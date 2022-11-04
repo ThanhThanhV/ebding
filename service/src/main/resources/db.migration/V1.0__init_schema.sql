@@ -1,0 +1,1 @@
+CREATE SCHEMA IF NOT EXISTS ebidding_bsr_service;
