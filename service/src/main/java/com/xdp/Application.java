@@ -18,7 +18,7 @@ import com.xdp.lib.annotation.GlobalException;
 @EnableAsync
 @EnableJpaRepositories({"com.xdp"})
 @EntityScan(basePackages = {"com.xdp"})
-@OpenAPIDefinition(info = @Info(title = "ebidding_bsr_service", version = "0.1", description = "Dự án eBidding cho BSR"))
+@OpenAPIDefinition(info = @Info(title = "ebidding-bsr-service", version = "0.1", description = "Đấu thầu điện tử BSR"))
 public class Application {
     public static void main(String[] args) {
         SpringApplication.run(Application.class, args);

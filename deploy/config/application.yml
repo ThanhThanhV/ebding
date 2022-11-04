@@ -11,7 +11,7 @@ spring:
     date-format: ${DATE_FORMAT}
     time-zone: ${TZ}
   application:
-    name: ebidding_bsr_service
+    name: ebidding-bsr-service
   output:
     ansi:
       enabled: never
@@ -30,11 +30,11 @@ spring:
     password: ${DB_PASSWORD}
   flyway:
     schemas:
-      - hcm_service
+      - ebidding_bsr_service
     enabled: false
   kafka:
     bootstrap-servers: ${KAFKA_URL}
-    group: ebidding_bsr_service
+    group: ebidding-bsr-service
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
@@ -71,7 +71,7 @@ cache:
   expries: 5
   expireAfter: write
 nspace:
-  scheduleTopic: ebidding_bsr_service
+  scheduleTopic: ebidding-bsr-service
   sync-service: md-service
   token: 1
   policy: false
@@ -79,7 +79,7 @@ nspace:
     config: ${REDIS_CONFIG}
     expires: 0
     expireAfter: write
-  application: "ebidding_bsr_service"
+  application: "ebidding-bsr-service"
   configType: '{"emp_form":{"type":["LEAVE"],"default":"LEAVE"}}'
   configInvolve: '{"emp_form":{"LEAVE":["RESPONSIBLE","OBSERVER"]}}'
   service:

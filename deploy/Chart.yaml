@@ -1,8 +1,8 @@
 apiVersion: v2
-name: ebidding_bsr_service
-description: Dự án eBidding cho BSR
+name: ebidding-bsr-service
+description: Đấu thầu điện tử BSR
 home: https://sicix.vn
-icon: https://gitlab.com/ndu6/sicix/-/raw/main/stable/icon/icon.ico?inline=false
+icon: https://gitlab.xdp.vn/ndu6/sicix/-/raw/main/stable/icon/icon.ico?inline=false
 keywords:
   - xdp
   - sicix

@@ -2,7 +2,7 @@ categories:
   - service
 questions:
   - variable: container.image.tag
-    description: "Dự án eBidding cho BSR"
+    description: "Đấu thầu điện tử BSR"
     type: enum
     default: "1.0.0"
     options: ["1.0.0", "1.0.1", "1.0.2"]

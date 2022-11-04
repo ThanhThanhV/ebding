@@ -1,3 +1,5 @@
+dbschema: ebidding_bsr_service
+applicationName: ebidding-bsr-service
 DB_HOST: 172.16.101.39
 DB_URL: jdbc:postgresql://172.16.101.39:5432/nspace?stringtype=unspecified
 DB_USERNAME: xdp
@@ -27,7 +29,7 @@ spring:
     date-format: ${DATE_FORMAT}
     time-zone: ${TZ}
   application:
-    name: ebidding_bsr_service
+    name: hcm-time
   profiles:
     active: local
   output:
@@ -64,7 +66,7 @@ spring:
     enabled: false
   kafka:
     bootstrap-servers: ${KAFKA_URL}
-    group: ebidding_bsr_service
+    group: ebidding-bsr-service
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
@@ -107,7 +109,7 @@ nspace:
     config: ${REDIS_CONFIG}
     expires: 0
     expireAfter: write
-  application: ebidding_bsr_service
+  application: ebidding-bsr-service
   service:
     task:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"0"}'
