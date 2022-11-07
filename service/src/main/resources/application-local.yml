@@ -1,5 +1,5 @@
-dbschema: ebidding_bsr_service
-applicationName: ebidding-bsr-service
+dbschema: bsr_sync_service
+applicationName: bsr-sync-service
 DB_HOST: 172.16.101.39
 DB_URL: jdbc:postgresql://172.16.101.39:5432/nspace?stringtype=unspecified
 DB_USERNAME: xdp
@@ -46,7 +46,7 @@ spring:
       properties:
         hibernate:
           dialect: org.hibernate.dialect.PostgreSQLDialect
-          default_schema: ebidding_bsr_service
+          default_schema: bsr_sync_service
   jpa:
     open-in-view: false
     hibernate:
@@ -54,7 +54,7 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
-        default_schema: ebidding_bsr_service
+        default_schema: bsr_sync_service
   datasource:
     driver-class-name: org.postgresql.Driver
     url: ${DB_URL}
@@ -62,11 +62,11 @@ spring:
     password: ${DB_PASSWORD}
   flyway:
     schemas:
-      - ebidding_bsr_service
+      - bsr_sync_service
     enabled: false
   kafka:
     bootstrap-servers: ${KAFKA_URL}
-    group: ebidding-bsr-service
+    group: bsr-sync-service
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
@@ -109,7 +109,7 @@ nspace:
     config: ${REDIS_CONFIG}
     expires: 0
     expireAfter: write
-  application: ebidding-bsr-service
+  application: bsr-sync-service
   service:
     task:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"0"}'
