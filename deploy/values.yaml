@@ -1,6 +1,6 @@
 namespace: ebidding
 replicaCount: 1
-appName: bsr-sync-service
+appName: ebidding-bsr-service
 instance: sicix
 timezone: Asia/Ho_Chi_Minh
 dateFormat: yyyy-MM-dd'T'HH:mm:ssZ
@@ -10,7 +10,7 @@ config:
 container:
   port: 8080
   image:
-    repository: registry.xdp.vn:5000/bsr-sync-service
+    repository: registry.xdp.vn:5000/ebidding-bsr-service
     pullPolicy: Always
     # Overrides the image tag whose default is the chart appVersion.
     tag: ""
@@ -36,7 +36,7 @@ configMap:
   files:
     application:
       enable: true
-      name: bsr-sync-service
+      name: ebidding-bsr-service
       key: application.yml
       path: config/application.yml
       mountPath: /ngs/config/application.yml
@@ -46,7 +46,7 @@ database:
   name: nspace
   address: 172.16.101.39
   port: 5432
-  schema: bsr_sync_service
+  schema: ebidding_bsr_service
   username: xdp
   password: gjEyCJRruMz28kw96OWXy5JBN9pOROXT
 

@@ -1,1 +1,1 @@
-CREATE SCHEMA IF NOT EXISTS bsr_sync_service;
+CREATE SCHEMA IF NOT EXISTS ebidding_bsr_service;
