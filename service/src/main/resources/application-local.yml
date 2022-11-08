@@ -1,9 +1,9 @@
 dbschema: ebidding_bsr_service
 applicationName: ebidding-bsr-service
-DB_HOST: 172.16.101.39
-DB_URL: jdbc:postgresql://172.16.101.39:5432/nspace?stringtype=unspecified
-DB_USERNAME: xdp
-DB_PASSWORD: gjEyCJRruMz28kw96OWXy5JBN9pOROXT
+DB_HOST: 172.16.101.45
+DB_URL: jdbc:sqlserver://172.16.101.45;databaseName=ebidding_bsr_service
+DB_USERNAME: sa
+DB_PASSWORD: 6th@E13ment
 KAFKA_URL: 172.16.101.36:9092
 REDIS_CONFIG: '{"singleServerConfig":{"tcpNoDelay":true,"idleConnectionTimeout":10000,"connectTimeout":10000,"timeout":3000,"retryAttempts":3,"retryInterval":1500,"password":null,"subscriptionsPerConnection":100,"clientName":hcm-payroll-service,"address":${REDIS_URL},"subscriptionConnectionMinimumIdleSize":1,"subscriptionConnectionPoolSize":50,"connectionMinimumIdleSize":10,"connectionPoolSize":64,"database":2,"dnsMonitoringInterval":5000},"threads":2,"nettyThreads":2}'
 REDIS_HOST: 172.16.101.36
@@ -17,7 +17,7 @@ DATE_FORMAT: yyyy-MM-dd'T'HH:mm:ssZ
 TZ: Asia/Ho_Chi_Minh
 
 server:
-  port: 8093
+  port: 8094
   compression:
     enabled: true
     mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
@@ -30,8 +30,6 @@ spring:
     time-zone: ${TZ}
   application:
     name: hcm-time
-  profiles:
-    active: local
   output:
     ansi:
       enabled: never
@@ -45,7 +43,7 @@ spring:
         ddl-auto: update
       properties:
         hibernate:
-          dialect: org.hibernate.dialect.PostgreSQLDialect
+          dialect: org.hibernate.dialect.SQLServer2012Dialect
           default_schema: ebidding_bsr_service
   jpa:
     open-in-view: false
@@ -53,10 +51,10 @@ spring:
       ddl-auto: update
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.PostgreSQLDialect
+        dialect: org.hibernate.dialect.SQLServer2012Dialect
         default_schema: ebidding_bsr_service
   datasource:
-    driver-class-name: org.postgresql.Driver
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
