@@ -1,4 +1,4 @@
-namespace: ebidding
+namespace: ebidding-service
 replicaCount: 1
 appName: ebidding-bsr-service
 instance: sicix
