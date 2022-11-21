@@ -46,11 +46,11 @@ configMap:
 
 database:
   name: nspace
-  address: 172.16.101.39
-  port: 5432
+  address: 172.16.101.45
+  port:
   schema: ebidding_bsr_service
-  username: xdp
-  password: gjEyCJRruMz28kw96OWXy5JBN9pOROXT
+  username: sa
+  password: 6th@E13ment
   url: jdbc:sqlserver://172.16.101.45;databaseName=ebidding_service
 redis:
   host: 172.16.101.36
