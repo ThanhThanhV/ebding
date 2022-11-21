@@ -1,13 +1,15 @@
-namespace: ebidding
+namespace: ebidding-service
 replicaCount: 1
 appName: ebidding-bsr-service
 instance: sicix
 timezone: Asia/Ho_Chi_Minh
 dateFormat: yyyy-MM-dd'T'HH:mm:ssZ
 apiKey: test
+
 config:
   location: /ngs/config/
 container:
+  env: dev
   port: 8080
   image:
     repository: registry.xdp.vn:5000/ebidding-bsr-service
@@ -44,12 +46,12 @@ configMap:
 
 database:
   name: nspace
-  address: 172.16.101.39
-  port: 5432
+  address: 172.16.101.45
+  port:
   schema: ebidding_bsr_service
-  username: xdp
-  password: gjEyCJRruMz28kw96OWXy5JBN9pOROXT
-
+  username: sa
+  password: 6th@E13ment
+  url: jdbc:sqlserver://172.16.101.45;databaseName=ebidding_service
 redis:
   host: 172.16.101.36
   port: 6379

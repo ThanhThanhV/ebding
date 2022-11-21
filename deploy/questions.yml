@@ -1,11 +1,19 @@
 categories:
   - service
 questions:
+  - variable: container.env
+    description: "Đấu thầu điện tử BSR"
+    type: enum
+    default: "dev"
+    options: ["dev","qas","prod"]
+    required: true
+    label: Api Version
+    group: "global Settings"
   - variable: container.image.tag
     description: "Đấu thầu điện tử BSR"
     type: enum
     default: "1.0.0"
-    options: ["1.0.0", "1.0.1", "1.0.2"]
+    options: ["1.0.0"]
     required: true
     label: Api Version
     group: "global Settings"
