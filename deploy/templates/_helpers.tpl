@@ -1,5 +1,6 @@
 {{- define "selectorLabels" -}}
 app.xdp.vn/name: {{ .Values.appName }}
+app.xdp.vn/env:  {{ .Values.container.env }}
 app.xdp.vn/instance:  {{ .Values.instance }}
 {{- end }}
 
