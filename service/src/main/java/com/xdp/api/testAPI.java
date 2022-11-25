@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/request-log")
+    @RequestMapping("/request-log")
 public class testAPI {
 
     @GetMapping(value = "/test-api")
