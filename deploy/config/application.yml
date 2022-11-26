@@ -21,7 +21,7 @@ spring:
       ddl-auto: update
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.SQLServer2012Dialect
+        dialect: org.hibernate.dialect.SQLServer2008Dialect
         default_schema: ebidding_bsr_service
   datasource:
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
