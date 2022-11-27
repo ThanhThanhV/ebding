@@ -43,7 +43,7 @@ spring:
         ddl-auto: update
       properties:
         hibernate:
-          dialect: org.hibernate.dialect.SQLServer2008Dialect
+          dialect: org.hibernate.dialect.SQLServer2012Dialect
           default_schema: ${dbschema}
   jpa:
     open-in-view: false
@@ -51,7 +51,7 @@ spring:
       ddl-auto: update
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.SQLServer2008Dialect
+        dialect: org.hibernate.dialect.SQLServer2012Dialect
         default_schema: ${dbschema}
   datasource:
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
@@ -159,14 +159,6 @@ nspace:
     request:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       url: ${ROUTE_CONTEXT}/wf/request
-    hcm:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
-      key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/hcm/generic
-    hcm-payroll:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
-      key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/hcm/payroll
     system:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}

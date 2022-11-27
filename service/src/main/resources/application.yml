@@ -45,7 +45,7 @@ spring:
         ddl-auto: update
       properties:
         hibernate:
-          dialect: org.hibernate.dialect.SQLServer2008Dialect
+          dialect: org.hibernate.dialect.SQLServer2012Dialect
           default_schema: ${dbschema}
   jpa:
     open-in-view: false
@@ -53,7 +53,7 @@ spring:
       ddl-auto: update
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.SQLServer2008Dialect
+        dialect: org.hibernate.dialect.SQLServer2012Dialect
         default_schema: ${dbschema}
   datasource:
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
