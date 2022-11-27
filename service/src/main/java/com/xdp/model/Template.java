@@ -20,6 +20,7 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
+@Table(name = "template")
 public class Template extends PersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")

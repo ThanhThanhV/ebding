@@ -29,7 +29,7 @@ spring:
     date-format: ${DATE_FORMAT}
     time-zone: ${TZ}
   application:
-    name: hcm-time
+    name: ebidding-bsr-service
   output:
     ansi:
       enabled: never
@@ -44,7 +44,7 @@ spring:
       properties:
         hibernate:
           dialect: org.hibernate.dialect.SQLServer2012Dialect
-          default_schema: ebidding_bsr_service
+          default_schema: ${dbschema}
   jpa:
     open-in-view: false
     hibernate:
@@ -52,7 +52,7 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.SQLServer2012Dialect
-        default_schema: ebidding_bsr_service
+        default_schema: ${dbschema}
   datasource:
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
     url: ${DB_URL}
@@ -60,7 +60,7 @@ spring:
     password: ${DB_PASSWORD}
   flyway:
     schemas:
-      - ebidding_bsr_service
+      - ${dbschema}
     enabled: false
   kafka:
     bootstrap-servers: ${KAFKA_URL}
@@ -101,6 +101,9 @@ cache:
   expries: 5
   expireAfter: write
 nspace:
+  tenant:
+    service: true
+    default: true
   token: 1
   policy: false
   cache:
@@ -156,14 +159,6 @@ nspace:
     request:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       url: ${ROUTE_CONTEXT}/wf/request
-    hcm:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
-      key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/hcm/generic
-    hcm-payroll:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
-      key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/hcm/payroll
     system:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
