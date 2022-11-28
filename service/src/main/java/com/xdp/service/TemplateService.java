@@ -58,10 +58,6 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
     public Template createTemplate(Long cid, String uid, TemplateCreateCommand command) {
         Template template = new Template();
 
-        if (command.getAttachmentId() == null) {
-            throw new BusinessException("biểu mẫu k có tài liệu đính kèm");
-        }
-
         Date start = command.getStartDate();
         Date now = new Date();
         if (start.before(now)) {
@@ -95,10 +91,6 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         Set<Integer> statusActive = new HashSet<>();
         statusActive.add(1);
         statusActive.add(2);
-
-        if (command.getAttachmentId() == null) {
-            throw new BusinessException("biểu mẫu k có tài liệu đính kèm");
-        }
 
         Optional<Template> templateCheck = repository.findById(id);
         if (templateCheck.isEmpty()) {
