@@ -1,25 +1,33 @@
 package com.xdp.api;
 
-import com.xdp.command.PurchaseRequisitionCriteria;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.PurchaseRequisitionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.text.ParseException;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/purchase-requisition")
-public class PurchaseRequisitionApi {
+public class PurchaseRequisitionApi{
     private final PurchaseRequisitionService purchaseRequisitionService;
 
     @GetMapping()
     public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
-                                 PurchaseRequisitionCriteria purchaseRequisitionCriteria, Pageable pageable) {
-        return ResponseUtils.handlerSuccess(purchaseRequisitionService.filter(companyId, uid, purchaseRequisitionCriteria, pageable));
+                                 @RequestParam(required = false) String query, @RequestParam(required = false) String priority,
+                                 @RequestParam(required = false) String requesterUnit, @RequestParam(required = false) String prType,
+                                 @RequestParam(required = false) String requester, @RequestParam(required = false) String state,
+                                 @RequestParam(required = false) String from, @RequestParam(required = false) String to,
+                                 Pageable pageable) {
+        try{
+            return ResponseUtils.handlerSuccess(purchaseRequisitionService.filter(companyId, uid, query, priority,
+                    requesterUnit, prType, requester, state, from, to, pageable));
+        }catch (ParseException ex){
+            return ResponseUtils.handlerException(ex);
+        }
+
     }
 }
