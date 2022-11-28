@@ -55,13 +55,4 @@ public class TemplateGroupApi extends BaseApi<TemplateGroup, String> {
         return ResponseUtils.handlerSuccess(service.updateTemplateGroup(cid, uid, command, id));
     }
 
-    @PutMapping("/change-state/{id}")
-    public ResponseEntity changeStateTemplateGroup(@RequestHeader("cid") Long cid,
-                                              @RequestHeader("uid") String uid,
-                                              @RequestParam("state") String state,
-                                              @PathVariable("id") String id) {
-        return ResponseUtils.handlerSuccess(service.changeStateTemplateGroup(cid, uid, id, state));
-    }
-
-
 }

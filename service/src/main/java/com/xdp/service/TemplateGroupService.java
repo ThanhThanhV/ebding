@@ -61,7 +61,7 @@ public class TemplateGroupService extends BaseService<TemplateGroup, String, Tem
 
         templateGroup.setCode(command.getCode());
         templateGroup.setDescription(command.getDescription());
-        templateGroup.setFunctionGroup(command.getFunction());
+        templateGroup.setFunctionGroup(command.getFunctionGroup());
         templateGroup.setType(command.getType());
         templateGroup.setCompanyId(cid);
         templateGroup.setStatus(Constant.ENTITY_ACTIVE);
@@ -96,23 +96,12 @@ public class TemplateGroupService extends BaseService<TemplateGroup, String, Tem
 
         templateGroup.setCode(command.getCode());
         templateGroup.setDescription(command.getDescription());
-        templateGroup.setFunctionGroup(command.getFunction());
+        templateGroup.setFunctionGroup(command.getFunctionGroup());
         templateGroup.setType(command.getType());
         templateGroup.setCompanyId(cid);
         templateGroup.setStatus(command.getStatus());
         return repository.save(templateGroup);
     }
 
-    public TemplateGroup changeStateTemplateGroup(Long cid, String uid, String id, String state) {
-        if (state.equals(Constant.ACTIVE)) {
-//            templateRepository.getListTemplateByGroupId(id);
-        } else if (state.equals(Constant.STOP)) {
-            templateRepository.stopTemplateByGroupId(id);
-        } else if (state.equals(Constant.UPDATE)) {
-            Date now = new Date();
-//            templateRepository.
-        }
-        return new TemplateGroup();
-    }
 
 }

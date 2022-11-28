@@ -22,6 +22,6 @@ public class TemplateUpdateCommand implements Serializable {
     private String language;
     private String attachmentId;
     private Date startDate;
-    private Date endDate;
+//    private Date endDate;
     private String templateGroupId;
 }
