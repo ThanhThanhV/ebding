@@ -25,22 +25,32 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
 
     public List<Template> getTemplateByGroupId(Long cid, String uid, String id) {
         Map<String, Date> templateDate = new HashMap<>();
+
         Date now = new Date();
         List<Template> list = repository.getTemplateByGroupId(id);
         for (Template t : list) {
             String name = t.getType() + t.getForm() + t.getMethod() + t.getRole() + t.getLanguage();
-            System.out.println("name:" + name);
 
-            if (templateDate.get(name) == null) {
+            if (templateDate.get(name) == null && t.getStartDate().before(now) ) {
                 templateDate.put(name, t.getStartDate());
-
-            } else {
+            } else if(templateDate.get(name) !=  null) {
                 Date current = templateDate.get(name);
                 if (current.before(t.getStartDate()) && t.getStartDate().before(now)) {
                     templateDate.put(name, t.getStartDate());
                 }
             }
+        }
 
+        for (int i = 0; i < list.size(); i++){
+            String name = list.get(i).getType() + list.get(i).getForm() + list.get(i).getMethod() + list.get(i).getRole() + list.get(i).getLanguage();
+            Date date = templateDate.get(name);
+            if (list.get(i).getStartDate().equals(date)){
+                list.get(i).setStatus(Constants.STATE_COMPLETED);
+            }
+            else if (list.get(i).getStartDate().after(date)){
+                list.get(i).setStatus(Constants.ENTITY_ACTIVE);
+            }else
+                list.get(i).setStatus(Constants.STATE_RESERVE);
         }
         return list;
     }
