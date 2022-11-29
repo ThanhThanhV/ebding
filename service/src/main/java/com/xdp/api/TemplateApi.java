@@ -1,11 +1,13 @@
 package com.xdp.api;
 
+import com.xdp.command.FilterTemplateCommand;
 import com.xdp.command.TemplateCreateCommand;
 import com.xdp.command.TemplateUpdateCommand;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.Template;
 import com.xdp.service.TemplateService;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,11 +22,12 @@ public class TemplateApi extends BaseApi<Template, String> {
         this.service = service;
     }
 
-    @GetMapping("/get-by-group/{id}")
+    @PostMapping("/get-by-group")
     public ResponseEntity getTemplateByGroupId(@RequestHeader("cid") Long cid,
-                                         @RequestHeader("uid") String uid,
-                                         @PathVariable("id") String id) {
-        return ResponseUtils.handlerSuccess(service.getTemplateByGroupId(cid, uid, id));
+                                               @RequestHeader("uid") String uid,
+                                               @RequestBody FilterTemplateCommand command,
+                                               Pageable pageable) {
+        return ResponseUtils.handlerSuccess(service.getTemplateByGroupId(cid, uid, command, pageable));
     }
 
     @PostMapping("/create")
