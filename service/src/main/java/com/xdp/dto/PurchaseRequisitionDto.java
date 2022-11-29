@@ -49,11 +49,13 @@ public class PurchaseRequisitionDto {
     private String remark;
     //    tax information
     private BigDecimal totalBaseAmount;
-    private BigDecimal pretaxTotal;
-    private Integer logisticTax;
+    private BigDecimal preTaxTotal;
+    private String logisticTaxCode;
     private Integer taxPercentage;
     private BigDecimal taxTotal;
     private BigDecimal generalTaxAmount;
+    private BigDecimal logisticCostAmount;
+    private String contractType;
     private Integer status;
     private String createBy;
     private Date createDate;
