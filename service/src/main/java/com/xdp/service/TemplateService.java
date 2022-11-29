@@ -112,7 +112,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         Date start = command.getStartDate();
         Date now = new Date();
         if (start.before(now)) {
-            throw new BusinessException("ngày ở quá khú");
+            throw new BusinessException("ngày ở quá khú 123");
         }
 
         Optional<Template> checkDate = repository.checkDateOfTemplate(command.getType(), command.getForm(),
