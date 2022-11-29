@@ -25,33 +25,27 @@ public class TemplateGroupApi extends BaseApi<TemplateGroup, String> {
 
     @GetMapping("/find")
     public ResponseEntity findTemplateGroup(@RequestHeader("cid") Long cid,
-                                           @RequestHeader("uid") String uid,
-                                           @RequestParam(value = "letter") String letter,
-                                           @RequestParam(required = false) Integer status,
-                                           Pageable pageable) {
-        return ResponseUtils.handlerSuccess(service.findTemplateGroup(cid, uid, letter, status, pageable));
-    }
-
-    @PostMapping("/filter")
-    public ResponseEntity filterTemplateGroup(@RequestHeader("cid") Long cid,
-                                           @RequestHeader("uid") String uid,
-                                           @RequestBody FilterTemplateGroupCommand command,
-                                           Pageable pageable) {
-        return ResponseUtils.handlerSuccess(service.filterTemplateGroup(cid, uid, command, pageable));
+                                            @RequestHeader("uid") String uid,
+                                            @RequestParam(value = "letter") String letter,
+                                            @RequestParam(required = false) Integer status,
+                                            @RequestParam(required = false) String function,
+                                            @RequestParam(required = false) String type,
+                                            Pageable pageable) {
+        return ResponseUtils.handlerSuccess(service.findTemplateGroup(cid, uid, letter, status, function, type, pageable));
     }
 
     @PostMapping("/create")
     public ResponseEntity createTemplateGroup(@RequestHeader("cid") Long cid,
-                                         @RequestHeader("uid") String uid,
-                                         @RequestBody TemplateGroupCreateCommand command) {
+                                              @RequestHeader("uid") String uid,
+                                              @RequestBody TemplateGroupCreateCommand command) {
         return ResponseUtils.handlerSuccess(service.createTemplateGroup(cid, uid, command));
     }
 
     @PutMapping("/update/{id}")
     public ResponseEntity updateTemplateGroup(@RequestHeader("cid") Long cid,
-                                         @RequestHeader("uid") String uid,
-                                         @RequestBody TemplateGroupUpdateCommand command,
-                                         @PathVariable("id") String id) {
+                                              @RequestHeader("uid") String uid,
+                                              @RequestBody TemplateGroupUpdateCommand command,
+                                              @PathVariable("id") String id) {
         return ResponseUtils.handlerSuccess(service.updateTemplateGroup(cid, uid, command, id));
     }
 
