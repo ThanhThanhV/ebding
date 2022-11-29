@@ -43,13 +43,13 @@ public class TemplateGroupService extends BaseService<TemplateGroup, String, Tem
         statusActive.add(2);
 
         if (command.getCode() == null) {
-            throw new BusinessException("commerce_term_code_is_null");
+            throw new BusinessException("template_group_code_is_null");
         }
 
         Optional<TemplateGroup> commerceTermCheck = repository.findByCompanyIdAndCodeAndStatusIn(
                 cid, command.getCode(), statusActive);
         if (!commerceTermCheck.isEmpty()) {
-            throw new BusinessException("commerce_term_is_existed");
+            throw new BusinessException("template_group_code_is_existed");
         }
 
         templateGroup.setCode(command.getCode());
@@ -70,19 +70,19 @@ public class TemplateGroupService extends BaseService<TemplateGroup, String, Tem
         statusActive.add(2);
 
         if (command.getCode() == null) {
-            throw new BusinessException("commerce_term_code_is_null");
+            throw new BusinessException("template_group_code_is_null");
         }
 
         Optional<TemplateGroup> templateGroupCheck = repository.findById(id);
         if (templateGroupCheck.isEmpty()) {
-            throw new BusinessException("commerce_term_version_is_not_existed");
+            throw new BusinessException("template_group_code_is_not_existed");
         }
 
         if (!templateGroupCheck.get().getCode().equals(command.getCode())) {
             Optional<TemplateGroup> unitCheckDuplicate = repository.findByCompanyIdAndCodeAndStatusIn(
                     cid, command.getCode(), statusActive);
             if (!unitCheckDuplicate.isEmpty()) {
-                throw new BusinessException("commerce_term_is_existed");
+                throw new BusinessException("template_group_code_is_existed");
             }
         }
         templateGroup = templateGroupCheck.get();

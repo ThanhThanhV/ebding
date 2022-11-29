@@ -18,8 +18,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.time.format.DateTimeFormatter;
-import java.time.temporal.TemporalAccessor;
 import java.util.*;
 
 @Service
@@ -71,6 +69,9 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
 
         for (int i = 0; i < list.size(); i++) {
             String name = list.get(i).getType() + list.get(i).getForm() + list.get(i).getMethod() + list.get(i).getRole() + list.get(i).getLanguage();
+            if (templateDate.size() == 0){
+                templateDate.put(name, new Date());
+            }
             Date date = templateDate.get(name);
             if (list.get(i).getStartDate().equals(date)) {
                 list.get(i).setStatus(Constants.STATE_COMPLETED);
@@ -112,14 +113,14 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         Date start = command.getStartDate();
         Date now = new Date();
         if (start.before(now)) {
-            throw new BusinessException("ngày ở quá khú");
+            throw new BusinessException("start_date_is_in_past");
         }
 
         Optional<Template> checkDate = repository.checkDateOfTemplate(command.getType(), command.getForm(),
                 command.getMethod(), command.getRole(),
                 command.getLanguage(), command.getTemplateGroupId(), command.getStartDate());
         if (checkDate.isPresent()) {
-            throw new BusinessException("đã tồn tại biểu mẫu vào ngày chọn");
+            throw new BusinessException("template_is_exist_in_day");
         }
 
         template.setType(command.getType());
@@ -151,17 +152,17 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         Date start = command.getStartDate();
         Date now = new Date();
         if (now.after(templateCheck.get().getStartDate())) {
-            throw new BusinessException("Không được phép chỉnh sửa");
+            throw new BusinessException("cannot_update_template");
         }
         if (start.before(now)) {
-            throw new BusinessException("ngày ở quá khú");
+            throw new BusinessException("start_date_is_in_past");
         }
 
         Optional<Template> checkDate = repository.checkDateOfTemplate(command.getType(), command.getForm(),
                 command.getMethod(), command.getRole(),
                 command.getLanguage(), command.getTemplateGroupId(), command.getStartDate());
         if (checkDate.isPresent()) {
-            throw new BusinessException("đã tồn tại biểu mẫu vào ngày chọn");
+            throw new BusinessException("template_is_exist_in_day");
         }
         template = templateCheck.get();
 
