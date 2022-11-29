@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.dto.PurchaseRequisitionDto;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.PurchaseRequisition;
@@ -17,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.text.ParseException;
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -58,5 +60,14 @@ public class PurchaseRequisitionService implements Loggable {
                 (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate, pageable);
         List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
+    }
+
+    @Transactional(readOnly = true)
+    public PurchaseRequisitionDto findOne(Long companyId, String userId, String id){
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndId(companyId, id);
+        if(purchaseRequisitionOptional.isEmpty()){
+            throw new BusinessException("pr_not_found");
+        }
+        return MapperUtils.map(purchaseRequisitionOptional.get(), PurchaseRequisitionDto.class);
     }
 }

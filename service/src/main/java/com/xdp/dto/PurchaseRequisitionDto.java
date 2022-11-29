@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
@@ -28,6 +29,31 @@ public class PurchaseRequisitionDto {
     private String actor;
     private String buyer;
     private String state;
+    private Integer durationOfContract;
+    private Date approvedDate;
+    private String financialSources;
+    private String purpose;
+    private String baseProposition;
+    private String necessaryDocument;
+    //    cost estimate information
+    private BigDecimal estimatedAmount;
+    private Date  estimatedApplyPlan;
+    private Integer estimatedReleasedNumber;
+    private String costEstStatus;
+    private Date costEstRequestReceiving;
+    private Date costEstRequestCompleting;
+    private Date costEstUpdate;
+    //    exchange rate information
+    private BigDecimal exchangeRate;
+    private Date exchangeRateDate;
+    private String remark;
+    //    tax information
+    private BigDecimal totalBaseAmount;
+    private BigDecimal pretaxTotal;
+    private Integer logisticTax;
+    private Integer taxPercentage;
+    private BigDecimal taxTotal;
+    private BigDecimal generalTaxAmount;
     private Integer status;
     private String createBy;
     private Date createDate;

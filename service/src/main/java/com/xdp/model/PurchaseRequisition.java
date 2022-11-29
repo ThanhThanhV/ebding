@@ -12,6 +12,7 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Entity
@@ -34,8 +35,33 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private String priority;
     private String requesterUnit;
     private String requester;
-    private String estimator;
     private String actor;
     private String buyer;
     private String state;
+    private Integer durationOfContract;
+    private Date approvedDate;
+    private String financialSources;
+    private String purpose;
+    private String baseProposition;
+    private String necessaryDocument;
+    //    cost estimate information
+    private BigDecimal estimatedAmount;
+    private Date estimatedApplyPlan;
+    private Integer estimatedReleasedNumber;
+    private String estimator;
+    private String costEstStatus;
+    private Date costEstRequestReceiving;
+    private Date costEstRequestCompleting;
+    private Date costEstUpdate;
+    //    exchange rate information
+    private BigDecimal exchangeRate;
+    private Date exchangeRateDate;
+    private String remark;
+    //    tax information
+    private BigDecimal totalBaseAmount;
+    private BigDecimal pretaxTotal;
+    private Integer logisticTax;
+    private Integer taxPercentage;
+    private BigDecimal taxTotal;
+    private BigDecimal generalTaxAmount;
 }

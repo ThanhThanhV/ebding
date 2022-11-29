@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Date;
+import java.util.Optional;
 
 @Repository
 public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisition, String> {
@@ -31,4 +32,6 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
                                      @Param("requester") String requester, @Param("requesterUnit") String requesterUnit,
                                      @Param("state") String state, @Param("from") Date from, @Param("to") Date to,
                                      Pageable pageable);
+
+    Optional<PurchaseRequisition> findByCompanyIdAndId(Long companyId, String id);
 }
