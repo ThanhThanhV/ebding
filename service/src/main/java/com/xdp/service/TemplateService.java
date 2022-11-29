@@ -1,19 +1,25 @@
 package com.xdp.service;
 
+import com.xdp.command.FilterTemplateCommand;
 import com.xdp.command.TemplateCreateCommand;
-import com.xdp.command.TemplateGroupUpdateCommand;
 import com.xdp.command.TemplateUpdateCommand;
 import com.xdp.config.share.utils.Constants;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.model.Template;
-import com.xdp.model.TemplateGroup;
 import com.xdp.repository.TemplateRepository;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.time.format.DateTimeFormatter;
+import java.time.temporal.TemporalAccessor;
 import java.util.*;
 
 @Service
@@ -23,17 +29,39 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         super(repository);
     }
 
-    public List<Template> getTemplateByGroupId(Long cid, String uid, String id) {
+    public Page getTemplateByGroupId(Long cid, String uid, FilterTemplateCommand command, Pageable pageable) {
         Map<String, Date> templateDate = new HashMap<>();
+        List<Template> result = new ArrayList<>();
+        List<Template> responseResult = new ArrayList<>();
 
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
         Date now = new Date();
-        List<Template> list = repository.getTemplateByGroupId(id);
+        Date start;
+        Date end;
+        try{
+            if (command.getStart() == null){
+                start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
+            }else {
+                start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(command.getStart()));
+            }
+            if (command.getStart() == null){
+                end = new SimpleDateFormat("yyyy-MM-dd").parse("3000-12-12");
+            } else {
+                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(command.getEnd()));
+            }
+        } catch (ParseException ex){
+            throw new BusinessException(ex.getMessage());
+        }
+        List<Template> list = repository.getTemplateByGroupId(
+                command.getId(), command.getType(), command.getForm(), command.getMethod(),
+                command.getRole(), command.getLanguage(), start , end);
+
         for (Template t : list) {
             String name = t.getType() + t.getForm() + t.getMethod() + t.getRole() + t.getLanguage();
 
-            if (templateDate.get(name) == null && t.getStartDate().before(now) ) {
+            if (templateDate.get(name) == null && t.getStartDate().before(now)) {
                 templateDate.put(name, t.getStartDate());
-            } else if(templateDate.get(name) !=  null) {
+            } else if (templateDate.get(name) != null) {
                 Date current = templateDate.get(name);
                 if (current.before(t.getStartDate()) && t.getStartDate().before(now)) {
                     templateDate.put(name, t.getStartDate());
@@ -41,18 +69,41 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             }
         }
 
-        for (int i = 0; i < list.size(); i++){
+        for (int i = 0; i < list.size(); i++) {
             String name = list.get(i).getType() + list.get(i).getForm() + list.get(i).getMethod() + list.get(i).getRole() + list.get(i).getLanguage();
             Date date = templateDate.get(name);
-            if (list.get(i).getStartDate().equals(date)){
+            if (list.get(i).getStartDate().equals(date)) {
                 list.get(i).setStatus(Constants.STATE_COMPLETED);
-            }
-            else if (list.get(i).getStartDate().after(date)){
+            } else if (list.get(i).getStartDate().after(date)) {
                 list.get(i).setStatus(Constants.ENTITY_ACTIVE);
-            }else
+            } else
                 list.get(i).setStatus(Constants.STATE_RESERVE);
         }
-        return list;
+
+        if (command.getStatus() != null){
+            for (Template t : list) {
+                if (t.getStatus() == command.getStatus()){
+                    result.add(t);
+                }
+            }
+        } else
+            result.addAll(list);
+
+        int checkSum = result.size() - pageable.getPageSize() * (pageable.getPageNumber());
+        if (checkSum < 0) {
+            return new PageImpl(new ArrayList(), pageable, result.size());
+        }
+        if (result.size() > pageable.getPageSize() * (pageable.getPageNumber() + 1)) {
+            for (int i = 0; i < pageable.getPageSize(); i++) {
+                responseResult.add(result.get(pageable.getPageSize() * pageable.getPageNumber() + i));
+            }
+        } else {
+            for (int i = 0; i < result.size() -  pageable.getPageSize()*pageable.getPageNumber(); i++) {
+                responseResult.add(result.get(pageable.getPageSize() * pageable.getPageNumber() + i));
+            }
+        }
+
+        return new PageImpl(responseResult, pageable, result.size());
     }
 
     public Template createTemplate(Long cid, String uid, TemplateCreateCommand command) {
