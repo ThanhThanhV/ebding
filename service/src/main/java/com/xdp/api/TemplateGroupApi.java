@@ -28,16 +28,10 @@ public class TemplateGroupApi extends BaseApi<TemplateGroup, String> {
                                            @RequestHeader("uid") String uid,
                                            @RequestParam(value = "letter") String letter,
                                            @RequestParam(required = false) Integer status,
+                                           @RequestParam(required = false) String function,
+                                           @RequestParam(required = false) String type,
                                            Pageable pageable) {
-        return ResponseUtils.handlerSuccess(service.findTemplateGroup(cid, uid, letter, status, pageable));
-    }
-
-    @PostMapping("/filter")
-    public ResponseEntity filterTemplateGroup(@RequestHeader("cid") Long cid,
-                                           @RequestHeader("uid") String uid,
-                                           @RequestBody FilterTemplateGroupCommand command,
-                                           Pageable pageable) {
-        return ResponseUtils.handlerSuccess(service.filterTemplateGroup(cid, uid, command, pageable));
+        return ResponseUtils.handlerSuccess(service.findTemplateGroup(cid, uid, letter, status, function, type, pageable));
     }
 
     @PostMapping("/create")
