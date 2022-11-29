@@ -69,10 +69,12 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
 
         for (int i = 0; i < list.size(); i++) {
             String name = list.get(i).getType() + list.get(i).getForm() + list.get(i).getMethod() + list.get(i).getRole() + list.get(i).getLanguage();
+            Map<String, Date> templateFor = new HashMap<>();
             if (templateDate.size() == 0){
-                templateDate.put(name, new Date());
+                templateFor.put(name, new Date());
             }
-            Date date = templateDate.get(name);
+            else templateFor = templateDate;
+            Date date = templateFor.get(name);
             if (list.get(i).getStartDate().equals(date)) {
                 list.get(i).setStatus(Constants.STATE_COMPLETED);
             } else if (list.get(i).getStartDate().after(date)) {
