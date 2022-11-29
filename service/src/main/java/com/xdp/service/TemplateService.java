@@ -23,25 +23,52 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         super(repository);
     }
 
-    public List<Template> getTemplateByGroupId(Long cid, String uid, String id){
-        return repository.getTemplateByGroupId(id);
+    public List<Template> getTemplateByGroupId(Long cid, String uid, String id) {
+        Map<String, Date> templateDate = new HashMap<>();
+
+        Date now = new Date();
+        List<Template> list = repository.getTemplateByGroupId(id);
+        for (Template t : list) {
+            String name = t.getType() + t.getForm() + t.getMethod() + t.getRole() + t.getLanguage();
+
+            if (templateDate.get(name) == null && t.getStartDate().before(now) ) {
+                templateDate.put(name, t.getStartDate());
+            } else if(templateDate.get(name) !=  null) {
+                Date current = templateDate.get(name);
+                if (current.before(t.getStartDate()) && t.getStartDate().before(now)) {
+                    templateDate.put(name, t.getStartDate());
+                }
+            }
+        }
+
+        for (int i = 0; i < list.size(); i++){
+            String name = list.get(i).getType() + list.get(i).getForm() + list.get(i).getMethod() + list.get(i).getRole() + list.get(i).getLanguage();
+            Date date = templateDate.get(name);
+            if (list.get(i).getStartDate().equals(date)){
+                list.get(i).setStatus(Constants.STATE_COMPLETED);
+            }
+            else if (list.get(i).getStartDate().after(date)){
+                list.get(i).setStatus(Constants.ENTITY_ACTIVE);
+            }else
+                list.get(i).setStatus(Constants.STATE_RESERVE);
+        }
+        return list;
     }
 
     public Template createTemplate(Long cid, String uid, TemplateCreateCommand command) {
         Template template = new Template();
 
-        if (command.getAttachmentId() == null) {
-            throw new BusinessException("biểu mẫu k có tài liệu đính kèm");
-        }
-
         Date start = command.getStartDate();
         Date now = new Date();
-        Date end = command.getEndDate();
-        if (end.before(start)) {
-            throw new BusinessException("after-date must be after before-date");
-        }
         if (start.before(now)) {
-            command.setStartDate(now);
+            throw new BusinessException("ngày ở quá khú");
+        }
+
+        Optional<Template> checkDate = repository.checkDateOfTemplate(command.getType(), command.getForm(),
+                command.getMethod(), command.getRole(),
+                command.getLanguage(), command.getTemplateGroupId(), command.getStartDate());
+        if (checkDate.isPresent()) {
+            throw new BusinessException("đã tồn tại biểu mẫu vào ngày chọn");
         }
 
         template.setType(command.getType());
@@ -51,7 +78,6 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         template.setLanguage(command.getLanguage());
         template.setAttachmentId(command.getAttachmentId());
         template.setStartDate(command.getStartDate());
-        template.setEndDate(command.getEndDate());
         template.setTemplateGroupId(command.getTemplateGroupId());
         template.setCompanyId(cid);
         template.setStatus(Constants.ENTITY_ACTIVE);
@@ -66,10 +92,6 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         statusActive.add(1);
         statusActive.add(2);
 
-        if (command.getAttachmentId() == null) {
-            throw new BusinessException("biểu mẫu k có tài liệu đính kèm");
-        }
-
         Optional<Template> templateCheck = repository.findById(id);
         if (templateCheck.isEmpty()) {
             throw new BusinessException("template_is_not_existed");
@@ -77,12 +99,18 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
 
         Date start = command.getStartDate();
         Date now = new Date();
-        Date end = command.getEndDate();
-        if (end.before(start)) {
-            throw new BusinessException("after-date must be after before-date");
+        if (now.after(templateCheck.get().getStartDate())) {
+            throw new BusinessException("Không được phép chỉnh sửa");
         }
         if (start.before(now)) {
-            command.setStartDate(now);
+            throw new BusinessException("ngày ở quá khú");
+        }
+
+        Optional<Template> checkDate = repository.checkDateOfTemplate(command.getType(), command.getForm(),
+                command.getMethod(), command.getRole(),
+                command.getLanguage(), command.getTemplateGroupId(), command.getStartDate());
+        if (checkDate.isPresent()) {
+            throw new BusinessException("đã tồn tại biểu mẫu vào ngày chọn");
         }
         template = templateCheck.get();
 
@@ -93,8 +121,6 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         template.setLanguage(command.getLanguage());
         template.setAttachmentId(command.getAttachmentId());
         template.setStartDate(command.getStartDate());
-        template.setEndDate(command.getEndDate());
-        template.setTemplateGroupId(command.getTemplateGroupId());
 
         return repository.save(template);
     }
@@ -108,68 +134,10 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         template = templateCheck.get();
         Optional<Template> templateActive = repository.checkStatusTemplate(template.getType(), template.getForm(),
                 template.getMethod(), template.getRole(), template.getLanguage(), template.getTemplateGroupId());
-        if(templateActive.isPresent()){
+        if (templateActive.isPresent()) {
             return true;
-        }else
+        } else
             return false;
     }
 
-    @Transactional
-    public Template changeStateTemplate(Long cid, String uid, String id) {
-        Template template = new Template();
-
-        Optional<Template> templateCheck = repository.findById(id);
-        if (templateCheck.isEmpty()) {
-            throw new BusinessException("template_is_not_existed");
-        }
-        template = templateCheck.get();
-
-        Optional<Template> templateActive = repository.checkStatusTemplate(template.getType(), template.getForm(),
-                template.getMethod(), template.getRole(), template.getLanguage(), template.getTemplateGroupId());
-
-        if (templateActive.isPresent() && !id.equals(templateActive.get().getId())) {
-            throw new BusinessException("đã có biểu mẫu ban hành");
-        }
-
-//        if (template.getEndDate() == null){
-//            template.setEndDate();
-//        }
-
-        Date start = template.getStartDate();
-        Date now = new Date();
-        Date end = template.getEndDate();
-
-        if (template.getStatus().equals(Constants.STATE_RESERVE)) {
-            throw new BusinessException("biểu mẫu đã ngừng ban hành");
-        }
-
-        if (template.getStatus().equals(Constants.ENTITY_ACTIVE)) {
-            if (start.before(now)) {
-                template.setStartDate(now);
-            }
-            template.setStatus(Constants.STATE_COMPLETED);
-        } else if (template.getStatus().equals(Constants.STATE_COMPLETED)) {
-            if (now.before(end)) {
-                template.setEndDate(now);
-            }
-            template.setStatus(Constants.STATE_RESERVE);
-        }
-
-        return repository.save(template);
-    }
-
-    @Transactional
-    public void deleteTemplate(Long cid, String uid, String id){
-        Template template ;
-
-        Optional<Template> templateCheck = repository.findById(id);
-        if (templateCheck.isEmpty()) {
-            throw new BusinessException("template_is_not_existed");
-        }
-        template = templateCheck.get();
-        if (!template.getStatus().equals(Constants.ENTITY_ACTIVE)){
-            throw new BusinessException("không được phép xóa");
-        }
-        repository.deleteById(id);
-    }
 }

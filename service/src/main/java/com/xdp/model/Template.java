@@ -33,6 +33,6 @@ public class Template extends PersistableEntity<String> {
     private String language;
     private String attachmentId;
     private Date startDate;
-    private Date endDate;
+//    private Date endDate;
     private String templateGroupId;
 }

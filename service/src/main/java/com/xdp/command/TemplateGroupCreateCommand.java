@@ -15,7 +15,7 @@ import java.io.Serializable;
 @Log4j2
 public class TemplateGroupCreateCommand implements Serializable {
     private String code;
-    private String function;
+    private String functionGroup;
     private String description;
     private String type;
 }

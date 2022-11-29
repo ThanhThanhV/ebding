@@ -42,21 +42,6 @@ public class TemplateApi extends BaseApi<Template, String> {
         return ResponseUtils.handlerSuccess(service.updateTemplate(cid, uid, command, id));
     }
 
-    @DeleteMapping("/delete/{id}")
-    public String deleteTemplate(@RequestHeader("cid") Long cid,
-                                             @RequestHeader("uid") String uid,
-                                             @PathVariable("id") String id) {
-        service.deleteTemplate(cid, uid, id);
-        return "Xóa thành công";
-    }
-
-    @PutMapping("/change-state/{id}")
-    public ResponseEntity changeStateTemplate(@RequestHeader("cid") Long cid,
-                                 @RequestHeader("uid") String uid,
-                                 @PathVariable("id") String id) {
-        return ResponseUtils.handlerSuccess(service.changeStateTemplate(cid, uid, id));
-    }
-
     @PutMapping("/check-state/{id}")
     public ResponseEntity checkStateTemplate(@RequestHeader("cid") Long cid,
                                               @RequestHeader("uid") String uid,
