@@ -59,9 +59,11 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private String remark;
     //    tax information
     private BigDecimal totalBaseAmount;
-    private BigDecimal pretaxTotal;
-    private Integer logisticTax;
+    private BigDecimal preTaxTotal;
+    private String logisticTaxCode;
     private Integer taxPercentage;
     private BigDecimal taxTotal;
     private BigDecimal generalTaxAmount;
+    private BigDecimal logisticCostAmount;
+    private String contractType;
 }

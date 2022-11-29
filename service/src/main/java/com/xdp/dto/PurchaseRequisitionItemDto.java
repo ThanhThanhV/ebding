@@ -33,6 +33,7 @@ public class PurchaseRequisitionItemDto {
     private String equivalentManufacturer;
     private String purpose;
     private String remark;
+    private BigDecimal pricePerUnit;
     private Integer status;
     private String createBy;
     private Date createDate;
