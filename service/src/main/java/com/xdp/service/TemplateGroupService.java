@@ -31,15 +31,8 @@ public class TemplateGroupService extends BaseService<TemplateGroup, String, Tem
         this.templateRepository = templateRepository;
     }
 
-    public Page findTemplateGroup(Long cid, String uid, String letter, Integer status, Pageable pageable) {
-        return repository.findByCompanyIdAndLetter(cid, letter, status, pageable);
-    }
-
-    public Page filterTemplateGroup(Long cid, String uid, FilterTemplateGroupCommand command, Pageable pageable) {
-        String function = command.getFunction();
-        String type = command.getType();
-        Integer status = command.getStatus();
-        return repository.filterByCompanyId(cid, function, type, status, pageable);
+    public Page findTemplateGroup(Long cid, String uid, String letter, Integer status, String function, String type, Pageable pageable) {
+        return repository.findByCompanyIdAndLetter(cid, letter, status, function, type, pageable);
     }
 
     public TemplateGroup createTemplateGroup(Long cid, String uid, TemplateGroupCreateCommand command) {
