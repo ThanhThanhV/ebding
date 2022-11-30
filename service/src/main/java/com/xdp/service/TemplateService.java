@@ -114,7 +114,18 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
 
         Date start = command.getStartDate();
         Date now = new Date();
-        if (start.before(now)) {
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+
+        String startFormat = formatter.format(command.getStartDate());
+        String nowFormat = formatter.format(now);
+        try {
+            command.setStartDate(new SimpleDateFormat("yyyy-MM-dd").parse(startFormat));
+        } catch (ParseException ex){
+            throw new BusinessException(ex.getMessage());
+        }
+
+
+        if (!startFormat.equals(nowFormat) && now.after(start)) {
             throw new BusinessException("start_date_is_in_past");
         }
 
@@ -154,10 +165,18 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
 
         Date start = command.getStartDate();
         Date now = new Date();
-        if (now.after(templateCheck.get().getStartDate())) {
-            throw new BusinessException("cannot_update_template");
+
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+
+        String startFormat = formatter.format(command.getStartDate());
+        String nowFormat = formatter.format(now);
+        try {
+            command.setStartDate(new SimpleDateFormat("yyyy-MM-dd").parse(startFormat));
+        } catch (ParseException ex){
+            throw new BusinessException(ex.getMessage());
         }
-        if (start.before(now)) {
+
+        if (!startFormat.equals(nowFormat) && now.after(start)) {
             throw new BusinessException("start_date_is_in_past");
         }
 
