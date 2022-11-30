@@ -120,7 +120,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
 
         Optional<Template> checkDate = repository.checkDateOfTemplate(command.getType(), command.getForm(),
                 command.getMethod(), command.getRole(),
-                command.getLanguage(), command.getTemplateGroupId(), command.getStartDate());
+                command.getLanguage(), command.getTemplateGroupId(), command.getStartDate(), null);
         if (checkDate.isPresent()) {
             throw new BusinessException("template_is_exist_in_day");
         }
@@ -147,6 +147,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         statusActive.add(2);
 
         Optional<Template> templateCheck = repository.findById(id);
+        template = templateCheck.get();
         if (templateCheck.isEmpty()) {
             throw new BusinessException("template_is_not_existed");
         }
@@ -162,12 +163,10 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
 
         Optional<Template> checkDate = repository.checkDateOfTemplate(command.getType(), command.getForm(),
                 command.getMethod(), command.getRole(),
-                command.getLanguage(), command.getTemplateGroupId(), command.getStartDate());
+                command.getLanguage(), command.getTemplateGroupId(), command.getStartDate(), id);
         if (checkDate.isPresent()) {
             throw new BusinessException("template_is_exist_in_day");
         }
-        template = templateCheck.get();
-
         template.setType(command.getType());
         template.setForm(command.getForm());
         template.setMethod(command.getMethod());
