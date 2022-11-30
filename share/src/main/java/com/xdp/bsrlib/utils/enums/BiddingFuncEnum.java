@@ -1,0 +1,33 @@
+package com.xdp.bsrlib.utils.enums;
+
+import lombok.Getter;
+
+import java.util.HashMap;
+import java.util.stream.Stream;
+
+@Getter
+public enum BiddingFuncEnum {
+    FUNCT_CREATE_ORDER("bid_function_create_order"),
+    FUNCT_ESTIMATION("bid_function_estimation"),
+    FUNCT_PACKAGE("bid_function_package"),
+    FUNCT_SELECTED_VENDOR("bid_function_select_vendor"),
+    FUNCT_CREATE_POLICY("bid_function_create_policy");
+
+    private final String value;
+
+    BiddingFuncEnum(String value){
+        this.value = value;
+    }
+
+    public static Stream<BiddingFuncEnum> stream() {
+        return Stream.of(BiddingFuncEnum.values());
+    }
+
+    public static HashMap<String, String> getList() {
+        HashMap<String, String> res = new HashMap<>();
+        for(BiddingFuncEnum s : values()){
+            res.put(s.name(), s.getValue());
+        }
+        return res;
+    }
+}

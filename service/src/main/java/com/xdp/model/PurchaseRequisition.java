@@ -1,0 +1,69 @@
+package com.xdp.model;
+
+import com.xdp.lib.models.PersistableEntity;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.GenericGenerator;
+
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.Id;
+import javax.persistence.Table;
+import java.math.BigDecimal;
+import java.util.Date;
+
+@Entity
+@Data
+@SuperBuilder
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = false)
+@Table(name = "purchase_requisition")
+public class PurchaseRequisition extends PersistableEntity<String> {
+    @Id
+    @GeneratedValue(generator = "uuid")
+    @GenericGenerator(name = "uuid", strategy = "uuid")
+    private String id;
+    private String code;
+    private String prNumber;
+    private String name;
+    private Date requestDate;
+    private String prType;
+    private String priority;
+    private String requesterUnit;
+    private String requester;
+    private String actor;
+    private String buyer;
+    private String state;
+    private Integer durationOfContract;
+    private Date approvedDate;
+    private String financialSources;
+    private String purpose;
+    private String baseProposition;
+    private String necessaryDocument;
+    //    cost estimate information
+    private BigDecimal estimatedAmount;
+    private Date estimatedApplyPlan;
+    private Integer estimatedReleasedNumber;
+    private String estimator;
+    private String costEstStatus;
+    private Date costEstRequestReceiving;
+    private Date costEstRequestCompleting;
+    private Date costEstUpdate;
+    //    exchange rate information
+    private BigDecimal exchangeRate;
+    private Date exchangeRateDate;
+    private String remark;
+    //    tax information
+    private BigDecimal totalBaseAmount;
+    private BigDecimal preTaxTotal;
+    private String logisticTaxCode;
+    private Integer taxPercentage;
+    private BigDecimal taxTotal;
+    private BigDecimal generalTaxAmount;
+    private BigDecimal logisticCostAmount;
+    private String contractType;
+}

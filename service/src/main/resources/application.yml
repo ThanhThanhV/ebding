@@ -29,7 +29,7 @@ spring:
     date-format: ${DATE_FORMAT}
     time-zone: ${TZ}
   application:
-    name: hcm-time
+    name: ebidding-bsr-service
   profiles:
     active: local
   output:
@@ -46,7 +46,7 @@ spring:
       properties:
         hibernate:
           dialect: org.hibernate.dialect.SQLServer2012Dialect
-          default_schema: ebidding_bsr_service
+          default_schema: ${dbschema}
   jpa:
     open-in-view: false
     hibernate:
@@ -54,7 +54,7 @@ spring:
     properties:
       hibernate:
         dialect: org.hibernate.dialect.SQLServer2012Dialect
-        default_schema: ebidding_bsr_service
+        default_schema: ${dbschema}
   datasource:
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
     url: ${DB_URL}
@@ -62,7 +62,7 @@ spring:
     password: ${DB_PASSWORD}
   flyway:
     schemas:
-      - ebidding_bsr_service
+      - ${dbschema}
     enabled: false
   kafka:
     bootstrap-servers: ${KAFKA_URL}

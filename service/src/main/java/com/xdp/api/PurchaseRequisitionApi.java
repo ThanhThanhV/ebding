@@ -1,0 +1,46 @@
+package com.xdp.api;
+
+import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.service.PurchaseRequisitionItemService;
+import com.xdp.service.PurchaseRequisitionService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.text.ParseException;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/purchase-requisition")
+public class PurchaseRequisitionApi{
+    private final PurchaseRequisitionService purchaseRequisitionService;
+    private final PurchaseRequisitionItemService purchaseRequisitionItemService;
+
+    @GetMapping()
+    public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
+                                 @RequestParam(required = false) String query, @RequestParam(required = false) String priority,
+                                 @RequestParam(required = false) String requesterUnit, @RequestParam(required = false) String prType,
+                                 @RequestParam(required = false) String requester, @RequestParam(required = false) String state,
+                                 @RequestParam(required = false) String from, @RequestParam(required = false) String to,
+                                 Pageable pageable) {
+        try{
+            return ResponseUtils.handlerSuccess(purchaseRequisitionService.filter(companyId, uid, query, priority,
+                    requesterUnit, prType, requester, state, from, to, pageable));
+        }catch (ParseException ex){
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/{id}/items")
+    public ResponseEntity findItemsByPR(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
+                                        @PathVariable("id") String purchaseRequisitionId){
+        return ResponseUtils.handlerSuccess(purchaseRequisitionItemService.findByIdOfPurchaseRequisition(companyId, purchaseRequisitionId));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity findOne(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                  @PathVariable("id") String purchaseRequisitionId){
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.findOne(companyId, userId, purchaseRequisitionId));
+    }
+}

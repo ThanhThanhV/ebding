@@ -1,0 +1,73 @@
+package com.xdp.service;
+
+import com.xdp.dto.PurchaseRequisitionDto;
+import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.PurchaseRequisition;
+import com.xdp.repository.PurchaseRequisitionRepository;
+import com.xdp.utils.DateFormatter;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang.StringUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.text.ParseException;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class PurchaseRequisitionService implements Loggable {
+    private final PurchaseRequisitionRepository purchaseRequisitionRepository;
+
+    @Transactional(readOnly = true)
+    public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, String priority, String requesterUnit,
+                                               String prType, String requester, String state, String from, String to,
+                                               Pageable pageable) throws ParseException {
+        Date fromDate = null;
+        Date toDate = null;
+
+        if(StringUtils.isEmpty(query)){
+            query = "#";
+        }
+        if(StringUtils.isEmpty(priority)){
+            priority = null;
+        }
+        if(StringUtils.isEmpty(requesterUnit)){
+            requesterUnit = null;
+        }
+        if(StringUtils.isEmpty(prType)){
+            prType = null;
+        }
+        if(StringUtils.isEmpty(requester)){
+            requester = null;
+        }
+        if(StringUtils.isEmpty(state)){
+            state = null;
+        }
+        if(from != null){
+            fromDate = DateFormatter.formatDate(from);
+        }
+        if(to != null){
+            toDate = DateFormatter.formatDate(to);
+        }
+        Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filter
+                (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate, pageable);
+        List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
+        return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
+    }
+
+    @Transactional(readOnly = true)
+    public PurchaseRequisitionDto findOne(Long companyId, String userId, String id){
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndId(companyId, id);
+        if(purchaseRequisitionOptional.isEmpty()){
+            throw new BusinessException("pr_not_found");
+        }
+        return MapperUtils.map(purchaseRequisitionOptional.get(), PurchaseRequisitionDto.class);
+    }
+}
