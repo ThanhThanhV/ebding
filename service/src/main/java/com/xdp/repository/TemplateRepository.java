@@ -47,7 +47,8 @@ public interface TemplateRepository extends BaseRepo<Template, String> {
             "and t.role = :role " +
             "and t.language = :language " +
             "and t.templateGroupId = :templateGroupId " +
-            "and t.startDate = :time")
+            "and t.startDate = :time " +
+            "and (id <> :id or COALESCE(:id, '#') = '#') ")
     Optional<Template> checkDateOfTemplate(String type, String form, String method,
-                                           String role, String language, String templateGroupId, Date time);
+                                           String role, String language, String templateGroupId, Date time, String id );
 }
