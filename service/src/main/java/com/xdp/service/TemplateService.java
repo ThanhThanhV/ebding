@@ -42,8 +42,8 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             }else {
                 start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(command.getStart()));
             }
-            if (command.getStart() == null){
-                end = new SimpleDateFormat("yyyy-MM-dd").parse("3000-12-12");
+            if (command.getEnd() == null){
+                end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
             } else {
                 end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(command.getEnd()));
             }
