@@ -32,7 +32,12 @@ public class TemplateGroupService extends BaseService<TemplateGroup, String, Tem
     }
 
     public Page findTemplateGroup(Long cid, String uid, String letter, Integer status, String function, String type, Pageable pageable) {
-        return repository.findByCompanyIdAndLetter(cid, letter, status, function, type, pageable);
+
+        Page result = repository.findByCompanyIdAndLetter(cid, letter, status, function, type, pageable);
+
+
+
+        return result;
     }
 
     public TemplateGroup createTemplateGroup(Long cid, String uid, TemplateGroupCreateCommand command) {
@@ -40,15 +45,20 @@ public class TemplateGroupService extends BaseService<TemplateGroup, String, Tem
 
         Set<Integer> statusActive = new HashSet<>();
         statusActive.add(1);
-        statusActive.add(2);
 
         if (command.getCode() == null) {
             throw new BusinessException("template_group_code_is_null");
         }
 
-        Optional<TemplateGroup> commerceTermCheck = repository.findByCompanyIdAndCodeAndStatusIn(
+        Optional<TemplateGroup> templateGroupCheck = repository.findByCompanyIdAndFunctionGroupAndTypeAndStatusIn(
+                cid, command.getFunctionGroup(), command.getType(), statusActive);
+        if (templateGroupCheck.isPresent()) {
+            throw new BusinessException("template_group_code_is_existed");
+        }
+
+        Optional<TemplateGroup> templateGroupCheckCode = repository.findByCompanyIdAndCodeAndStatusIn(
                 cid, command.getCode(), statusActive);
-        if (!commerceTermCheck.isEmpty()) {
+        if (templateGroupCheckCode.isPresent()) {
             throw new BusinessException("template_group_code_is_existed");
         }
 
@@ -67,7 +77,6 @@ public class TemplateGroupService extends BaseService<TemplateGroup, String, Tem
 
         Set<Integer> statusActive = new HashSet<>();
         statusActive.add(1);
-        statusActive.add(2);
 
         if (command.getCode() == null) {
             throw new BusinessException("template_group_code_is_null");
@@ -79,13 +88,17 @@ public class TemplateGroupService extends BaseService<TemplateGroup, String, Tem
         }
 
         if (!templateGroupCheck.get().getCode().equals(command.getCode())) {
-            Optional<TemplateGroup> unitCheckDuplicate = repository.findByCompanyIdAndCodeAndStatusIn(
-                    cid, command.getCode(), statusActive);
-            if (!unitCheckDuplicate.isEmpty()) {
+            Optional<TemplateGroup> templateGroupCheckDuplicate = repository.findByCompanyIdAndFunctionGroupAndTypeAndStatusIn(
+                    cid, command.getFunctionGroup(), command.getType(), statusActive);
+            if (templateGroupCheckDuplicate.isPresent()) {
                 throw new BusinessException("template_group_code_is_existed");
             }
         }
         templateGroup = templateGroupCheck.get();
+
+        if(!(templateGroup.getStatus() == Constant.ENTITY_ACTIVE)){
+            throw new BusinessException("template_group_is_expired");
+        }
 
         templateGroup.setCode(command.getCode());
         templateGroup.setDescription(command.getDescription());

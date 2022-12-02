@@ -23,9 +23,11 @@ public interface TemplateGroupRepository extends BaseRepo<TemplateGroup, String>
             "and (tg.functionGroup = :function or COALESCE(:function, '#') = '#') " +
             "and (tg.type = :type or COALESCE(:type, '#') = '#') " +
             "and (tg.status = :status or COALESCE(:status, 0) = 0) " +
-            "order by tg.createDate desc ")
+            "order by tg.status asc, tg.createDate desc ")
     Page<TemplateGroup> findByCompanyIdAndLetter(Long cid, String letter, Integer status, String function, String type, Pageable pageable);
 
     Optional<TemplateGroup> findByCompanyIdAndCodeAndStatusIn(Long companyId, String code, Set<Integer> status);
+
+    Optional<TemplateGroup> findByCompanyIdAndFunctionGroupAndTypeAndStatusIn(Long companyId, String functionGroup, String type , Set<Integer> status);
 
 }
