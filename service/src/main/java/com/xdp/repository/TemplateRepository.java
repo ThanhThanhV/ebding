@@ -25,7 +25,7 @@ public interface TemplateRepository extends BaseRepo<Template, String> {
             "and (t.role = :role or COALESCE(:role, '#') = '#') " +
             "and (t.language = :language or COALESCE(:language, '#') = '#') " +
             "and ((t.startDate BETWEEN :start AND :end))" +
-            "order by t.startDate desc")
+            "order by t.createDate desc")
     List<Template> getTemplateByGroupId(String id, String type, String form, String method,
                                         String role, String language, Date start, Date end);
 
