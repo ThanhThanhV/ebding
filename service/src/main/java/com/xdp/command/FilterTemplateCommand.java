@@ -8,6 +8,7 @@ import lombok.extern.log4j.Log4j2;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.Set;
 
 @Data
 @Builder
@@ -16,9 +17,9 @@ import java.util.Date;
 @Log4j2
 public class FilterTemplateCommand implements Serializable {
     private String id;
-    private String type;
-    private String form;
-    private String method;
+    private Set<String> type;
+    private Set<String> form;
+    private Set<String> method;
     private String role;
     private String language;
     private Integer status;
