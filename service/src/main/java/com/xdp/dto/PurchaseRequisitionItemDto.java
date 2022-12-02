@@ -35,6 +35,7 @@ public class PurchaseRequisitionItemDto {
     private BigDecimal pricePerUnit;
     private BigDecimal preTaxAmount;
     private Integer perUnit;
+    private String itemNumber;
     private Integer status;
     private String createBy;
     private Date createDate;
