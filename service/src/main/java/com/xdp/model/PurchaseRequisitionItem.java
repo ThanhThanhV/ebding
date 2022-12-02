@@ -44,4 +44,5 @@ public class PurchaseRequisitionItem extends PersistableEntity<String> {
     private BigDecimal pricePerUnit;
     private BigDecimal preTaxAmount;
     private Integer perUnit;
+    private String itemNumber;
 }

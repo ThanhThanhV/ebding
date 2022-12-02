@@ -1,0 +1,36 @@
+package com.xdp.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import java.util.Date;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class RequestForQuotationDto {
+    private String id;
+    private String rfqNumber;
+    private String rfqType;
+    private String vendor;
+    private String vendorShortName;
+    private String vendorFullName;
+    private String email;
+    private String phoneNumber;
+    private String city;
+    private String street;
+    private String taxIdentificationNumber;
+    private String internationalCallingCode;
+    private Date quotationDeadline;
+    private Integer status;
+    private String createBy;
+    private Date createDate;
+    private String updateBy;
+    private Date modifiedDate;
+    private Long version;
+}
