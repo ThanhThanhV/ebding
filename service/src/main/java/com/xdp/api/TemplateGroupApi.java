@@ -3,7 +3,6 @@ package com.xdp.api;
 import com.xdp.command.FilterTemplateGroupCommand;
 import com.xdp.command.TemplateGroupCreateCommand;
 import com.xdp.command.TemplateGroupUpdateCommand;
-import com.xdp.command.TemplateUpdateCommand;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.TemplateGroup;
@@ -23,15 +22,13 @@ public class TemplateGroupApi extends BaseApi<TemplateGroup, String> {
         this.service = service;
     }
 
-    @GetMapping("/find")
+    @PostMapping("/find")
     public ResponseEntity findTemplateGroup(@RequestHeader("cid") Long cid,
                                             @RequestHeader("uid") String uid,
                                             @RequestParam(value = "letter") String letter,
-                                            @RequestParam(required = false) Integer status,
-                                            @RequestParam(required = false) String function,
-                                            @RequestParam(required = false) String type,
+                                            @RequestBody FilterTemplateGroupCommand command,
                                             Pageable pageable) {
-        return ResponseUtils.handlerSuccess(service.findTemplateGroup(cid, uid, letter, status, function, type, pageable));
+        return ResponseUtils.handlerSuccess(service.findTemplateGroup(cid, uid, letter, command, pageable));
     }
 
     @PostMapping("/create")

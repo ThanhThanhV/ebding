@@ -16,7 +16,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -31,12 +30,9 @@ public class TemplateGroupService extends BaseService<TemplateGroup, String, Tem
         this.templateRepository = templateRepository;
     }
 
-    public Page findTemplateGroup(Long cid, String uid, String letter, Integer status, String function, String type, Pageable pageable) {
+    public Page findTemplateGroup(Long cid, String uid, String letter, FilterTemplateGroupCommand command, Pageable pageable) {
 
-        Page result = repository.findByCompanyIdAndLetter(cid, letter, status, function, type, pageable);
-
-
-
+        Page result = repository.findByCompanyIdAndLetter(cid, letter, command.getStatus(), command.getFunction(), command.getType(), pageable);
         return result;
     }
 
