@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.io.Serializable;
+import java.util.Set;
 
 @Data
 @Builder
@@ -14,7 +15,7 @@ import java.io.Serializable;
 @NoArgsConstructor
 @Log4j2
 public class FilterTemplateGroupCommand implements Serializable {
-    private String function;
-    private String type;
+    private Set<String> function;
+    private Set<String> type;
     private Integer status;
 }
