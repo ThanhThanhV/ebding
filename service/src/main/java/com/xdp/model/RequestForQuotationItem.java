@@ -22,7 +22,7 @@ import java.util.Date;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "request_for_quotation_item")
-public class RequestForQuotationItem  extends PersistableEntity<String> {
+public class RequestForQuotationItem extends PersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
@@ -30,19 +30,20 @@ public class RequestForQuotationItem  extends PersistableEntity<String> {
     private String prNumber;
     private String rfqNumber;
     private String itemNumber;
-//    number item line of pr in rfq
+    //    number item line of pr in rfq
     private Integer prItemNumber;
     private String materialCode;
+    //   short text
     private String name;
-//   short text
+    //   long text
     private String description;
-//   long text
     private String remark;
     private Date plannedDeliveryTime;
     private Integer quantity;
     private String unit;
     private BigDecimal netPrice;
     private Integer perUnit;
-//    currency
+    //    currency
     private String currencyCode;
+    private BigDecimal otherCost;
 }
