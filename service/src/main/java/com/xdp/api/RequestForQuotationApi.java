@@ -1,6 +1,7 @@
 package com.xdp.api;
 
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.service.RequestForQuotationItemService;
 import com.xdp.service.RequestForQuotationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -12,11 +13,23 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/request-for-quotation")
 public class RequestForQuotationApi {
     private final RequestForQuotationService requestForQuotationService;
+    private final RequestForQuotationItemService requestForQuotationItemService;
 
     @GetMapping("/purchase-requisition/{prNumber}")
     public ResponseEntity filterByPR(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
                                      @PathVariable("prNumber") String prNumber, @RequestParam(required = false) String state,
                                      @RequestParam(required = false) String query, Pageable pageable){
         return ResponseUtils.handlerSuccess(requestForQuotationService.filterByPR(companyId, uid, query, prNumber, state, pageable));
+    }
+
+    @GetMapping("/{rfqNumber}/items")
+    public ResponseEntity filterByRfq(@RequestHeader("cid") Long companyId, @PathVariable("rfqNumber") String rfqNumber,
+                                      Pageable pageable){
+        return ResponseUtils.handlerSuccess(requestForQuotationItemService.filterByRFQ(companyId, rfqNumber, pageable));
+    }
+
+    @GetMapping("/{rfqNumber}")
+    public ResponseEntity findOne(@RequestHeader("cid") Long companyId, @PathVariable("rfqNumber") String rfqNumber){
+        return ResponseUtils.handlerSuccess(requestForQuotationService.findOne(companyId, rfqNumber));
     }
 }

@@ -8,6 +8,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 @Repository
 public interface RequestForQuotationRepository  extends BaseRepo<RequestForQuotation, String> {
     @Query(value = "select rfq " +
@@ -21,4 +23,6 @@ public interface RequestForQuotationRepository  extends BaseRepo<RequestForQuota
             "order by rfq.createDate desc ")
     Page<RequestForQuotation> filter(@Param("companyId") Long companyId, @Param("query") String query, @Param("prNumber") String prNumber,
                                      @Param("state") String state, Pageable pageable);
+
+    Optional<RequestForQuotation> findByCompanyIdAndRfqNumber(Long companyId, String rfqNumber);
 }

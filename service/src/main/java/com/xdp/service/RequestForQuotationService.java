@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.dto.RequestForQuotationDto;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.RequestForQuotation;
@@ -13,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -26,5 +28,14 @@ public class RequestForQuotationService implements Loggable {
                                                             (companyId, query, prNumber, state, pageable);
         List<RequestForQuotationDto> requestForQuotationDtos = MapperUtils.map(requestForQuotationPage.getContent(), RequestForQuotationDto.class);
         return new PageImpl(requestForQuotationDtos, pageable, requestForQuotationPage.getTotalElements());
+    }
+
+    @Transactional(readOnly = true)
+    public RequestForQuotationDto findOne(Long companyId, String rfqNumber){
+        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByCompanyIdAndRfqNumber(companyId, rfqNumber);
+        if(rfqOptional.isEmpty()){
+            throw new BusinessException("rfq_not_found");
+        }
+        return MapperUtils.map(rfqOptional.get(), RequestForQuotationDto.class);
     }
 }
