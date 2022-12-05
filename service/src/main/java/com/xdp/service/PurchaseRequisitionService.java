@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.command.PRTestCommand;
 import com.xdp.dto.PurchaseRequisitionDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
@@ -79,5 +80,12 @@ public class PurchaseRequisitionService implements Loggable {
             throw new BusinessException("pr_not_found");
         }
         return MapperUtils.map(purchaseRequisitionOptional.get(), PurchaseRequisitionDto.class);
+    }
+
+    public PRTestCommand create(Long companyId, String uid, PRTestCommand prNumber) {
+        if (prNumber.getPriority() != null){
+            return prNumber;
+        }
+        else return new PRTestCommand();
     }
 }
