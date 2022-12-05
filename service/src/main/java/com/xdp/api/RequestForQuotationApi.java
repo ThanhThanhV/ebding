@@ -32,4 +32,11 @@ public class RequestForQuotationApi {
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId, @PathVariable("rfqNumber") String rfqNumber){
         return ResponseUtils.handlerSuccess(requestForQuotationService.findOne(companyId, rfqNumber));
     }
+
+    @GetMapping("/vendor/{vendorCode}")
+    public ResponseEntity findByVendor(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
+                                       @PathVariable("vendorCode") String vendorCode, @RequestParam(required = false) String state,
+                                       @RequestParam(required = false) String query, Pageable pageable){
+        return ResponseUtils.handlerSuccess(requestForQuotationService.filterByVendor(companyId, uid, vendorCode, state, query, pageable));
+    }
 }

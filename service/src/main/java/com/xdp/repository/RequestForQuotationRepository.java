@@ -25,4 +25,15 @@ public interface RequestForQuotationRepository  extends BaseRepo<RequestForQuota
                                      @Param("state") String state, Pageable pageable);
 
     Optional<RequestForQuotation> findByCompanyIdAndRfqNumber(Long companyId, String rfqNumber);
+
+    @Query(value = "select rfq " +
+            "from RequestForQuotation rfq " +
+            "where rfq.companyId = :companyId " +
+            "and rfq.vendor = :vendor " +
+            "and ((lower(rfq.rfqNumber) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "         or (lower(rfq.rfqTitle) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+            "and (rfq.state = :state or COALESCE(:state, '#') = '#') " +
+            "order by rfq.createDate desc ")
+    Page<RequestForQuotation> filterByVendor(@Param("companyId") Long companyId,  @Param("vendor") String vendor, @Param("query") String query,
+                                     @Param("state") String state, Pageable pageable);
 }

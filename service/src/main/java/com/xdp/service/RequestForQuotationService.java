@@ -37,9 +37,18 @@ public class RequestForQuotationService implements Loggable {
         if(rfqOptional.isEmpty()){
             throw new BusinessException("rfq_not_found");
         }
-        RequestForQuotation rfq = rfqOptional.get();;
+        RequestForQuotation rfq = rfqOptional.get();
         RequestForQuotationDto rfqDto = MapperUtils.map(rfq, RequestForQuotationDto.class);
         rfqDto.setPurchaseRequisition(purchaseRequisitionService.findByPrNumber(companyId, rfq.getPrNumber()));
         return rfqDto;
+    }
+
+    @Transactional(readOnly = true)
+    public Page<RequestForQuotationDto> filterByVendor(Long companyId, String uid, String vendor,
+                                                                     String state, String query, Pageable pageable) {
+        Page<RequestForQuotation> rfqPage = requestForQuotationRepository.filterByVendor
+                (companyId, vendor, query, state, pageable);
+        List<RequestForQuotationDto> rfqDtos = MapperUtils.map(rfqPage.getContent(), RequestForQuotationDto.class);
+        return new PageImpl(rfqDtos, pageable, rfqPage.getTotalElements());
     }
 }
