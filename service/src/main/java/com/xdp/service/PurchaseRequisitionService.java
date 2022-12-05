@@ -32,28 +32,28 @@ public class PurchaseRequisitionService implements Loggable {
         Date fromDate = null;
         Date toDate = null;
 
-        if(StringUtils.isEmpty(query)){
+        if (StringUtils.isEmpty(query)) {
             query = "#";
         }
-        if(StringUtils.isEmpty(priority)){
+        if (StringUtils.isEmpty(priority)) {
             priority = null;
         }
-        if(StringUtils.isEmpty(requesterUnit)){
+        if (StringUtils.isEmpty(requesterUnit)) {
             requesterUnit = null;
         }
-        if(StringUtils.isEmpty(prType)){
+        if (StringUtils.isEmpty(prType)) {
             prType = null;
         }
-        if(StringUtils.isEmpty(requester)){
+        if (StringUtils.isEmpty(requester)) {
             requester = null;
         }
-        if(StringUtils.isEmpty(state)){
+        if (StringUtils.isEmpty(state)) {
             state = null;
         }
-        if(from != null){
+        if (from != null) {
             fromDate = DateFormatter.formatDate(from);
         }
-        if(to != null){
+        if (to != null) {
             toDate = DateFormatter.formatDate(to);
         }
         Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filter
@@ -63,8 +63,18 @@ public class PurchaseRequisitionService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public PurchaseRequisitionDto findOne(Long companyId, String userId, String id){
+    public PurchaseRequisitionDto findOne(Long companyId, String userId, String id) {
         Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndId(companyId, id);
+        if (purchaseRequisitionOptional.isEmpty()) {
+            throw new BusinessException("pr_not_found");
+        }
+        return MapperUtils.map(purchaseRequisitionOptional.get(), PurchaseRequisitionDto.class);
+    }
+
+    @Transactional(readOnly = true)
+    public PurchaseRequisitionDto findByPrNumber(Long companyId, String prNumber) {
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
+                                                                                                    (companyId, prNumber);
         if(purchaseRequisitionOptional.isEmpty()){
             throw new BusinessException("pr_not_found");
         }
