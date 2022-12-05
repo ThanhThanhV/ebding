@@ -29,6 +29,7 @@ public class RequestForQuotationDto {
     private String internationalCallingCode;
     private Date quotationDeadline;
     private String rfqTitle;
+    private String divisionRefNo;
     private Integer status;
     private String createBy;
     private Date createDate;

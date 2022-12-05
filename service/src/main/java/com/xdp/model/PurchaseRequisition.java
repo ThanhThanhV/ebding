@@ -27,7 +27,9 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
-    private String code;
+//    so don hang
+    private String divisionRefNo;
+//    ma don hang
     private String prNumber;
     private String name;
     private Date requestDate;
