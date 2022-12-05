@@ -50,7 +50,7 @@ public class PurchaseRequisitionApi{
     @PostMapping("/create")
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                  @PathVariable("id") PRTestCommand command){
+                                  @RequestBody PRTestCommand command){
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.create(companyId, userId, command));
     }
 }
