@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.command.PRTestCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.PurchaseRequisitionItemService;
 import com.xdp.service.PurchaseRequisitionService;
@@ -44,5 +45,12 @@ public class PurchaseRequisitionApi{
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                   @PathVariable("id") String purchaseRequisitionId){
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.findOne(companyId, userId, purchaseRequisitionId));
+    }
+
+    @PostMapping("/create")
+    public ResponseEntity create(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                  @PathVariable("id") PRTestCommand command){
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.create(companyId, userId, command));
     }
 }
