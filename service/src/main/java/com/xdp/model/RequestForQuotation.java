@@ -46,4 +46,6 @@ public class RequestForQuotation extends PersistableEntity<String> {
     private String state;
     private String rfqTitle;
     private String divisionRefNo;
+//    cost estimator
+    private String estimator;
 }
