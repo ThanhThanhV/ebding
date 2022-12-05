@@ -34,8 +34,10 @@ public class PurchaseRequisitionApi{
 
     @GetMapping("/{id}/items")
     public ResponseEntity findItemsByPR(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
-                                        @PathVariable("id") String purchaseRequisitionId){
-        return ResponseUtils.handlerSuccess(purchaseRequisitionItemService.findByIdOfPurchaseRequisition(companyId, purchaseRequisitionId));
+                                        @PathVariable("id") String purchaseRequisitionId,
+                                        Pageable pageable){
+        return ResponseUtils.handlerSuccess(purchaseRequisitionItemService.findByIdOfPurchaseRequisition
+                                                                        (companyId, purchaseRequisitionId, pageable));
     }
 
     @GetMapping("/{id}")

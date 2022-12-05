@@ -34,4 +34,6 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
                                      Pageable pageable);
 
     Optional<PurchaseRequisition> findByCompanyIdAndId(Long companyId, String id);
+
+    Optional<PurchaseRequisition> findByCompanyIdAndPrNumber(Long companyId, String prNumber);
 }

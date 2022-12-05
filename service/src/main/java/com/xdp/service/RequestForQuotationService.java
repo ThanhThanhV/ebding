@@ -20,6 +20,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class RequestForQuotationService implements Loggable {
     private final RequestForQuotationRepository requestForQuotationRepository;
+    private final PurchaseRequisitionService purchaseRequisitionService;
 
     @Transactional(readOnly = true)
     public Page<RequestForQuotationDto> filterByPR(Long companyId, String userId, String query, String prNumber,
@@ -36,6 +37,9 @@ public class RequestForQuotationService implements Loggable {
         if(rfqOptional.isEmpty()){
             throw new BusinessException("rfq_not_found");
         }
-        return MapperUtils.map(rfqOptional.get(), RequestForQuotationDto.class);
+        RequestForQuotation rfq = rfqOptional.get();;
+        RequestForQuotationDto rfqDto = MapperUtils.map(rfq, RequestForQuotationDto.class);
+        rfqDto.setPurchaseRequisition(purchaseRequisitionService.findByPrNumber(companyId, rfq.getPrNumber()));
+        return rfqDto;
     }
 }

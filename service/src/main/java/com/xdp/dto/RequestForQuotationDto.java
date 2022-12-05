@@ -17,6 +17,7 @@ public class RequestForQuotationDto {
     private String id;
     private String rfqNumber;
     private String rfqType;
+    private PurchaseRequisitionDto purchaseRequisition;
     private String vendor;
     private String vendorShortName;
     private String vendorFullName;
