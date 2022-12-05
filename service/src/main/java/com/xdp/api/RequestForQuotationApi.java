@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.command.RfqUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.RequestForQuotationItemService;
 import com.xdp.service.RequestForQuotationService;
@@ -38,5 +39,11 @@ public class RequestForQuotationApi {
                                        @PathVariable("vendorCode") String vendorCode, @RequestParam(required = false) String state,
                                        @RequestParam(required = false) String query, Pageable pageable){
         return ResponseUtils.handlerSuccess(requestForQuotationService.filterByVendor(companyId, uid, vendorCode, state, query, pageable));
+    }
+
+    @PatchMapping("/{rfqNumber}")
+    public ResponseEntity update(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
+                                 @PathVariable("rfqNumber") String rfqNumber, @RequestBody RfqUpdateCommand updateCommand) {
+        return ResponseUtils.handlerSuccess(requestForQuotationService.update(companyId, actor, rfqNumber, updateCommand));
     }
 }

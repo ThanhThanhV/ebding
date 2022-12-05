@@ -1,11 +1,14 @@
 package com.xdp.service;
 
+import com.xdp.command.RfqUpdateCommand;
 import com.xdp.dto.RequestForQuotationDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.RequestForQuotation;
 import com.xdp.repository.RequestForQuotationRepository;
+import com.xdp.utils.DateFormatter;
+import com.xdp.utils.enums.RequestOfQuotationEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -13,6 +16,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.validation.Valid;
+import java.sql.Date;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -50,5 +56,23 @@ public class RequestForQuotationService implements Loggable {
                 (companyId, vendor, query, state, pageable);
         List<RequestForQuotationDto> rfqDtos = MapperUtils.map(rfqPage.getContent(), RequestForQuotationDto.class);
         return new PageImpl(rfqDtos, pageable, rfqPage.getTotalElements());
+    }
+
+    @Transactional
+    public RequestForQuotationDto update(Long companyId, String actor, String rfqNumber, @Valid RfqUpdateCommand command) {
+        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByCompanyIdAndRfqNumber(companyId, rfqNumber);
+        if (rfqOptional.isEmpty()) {
+            throw new BusinessException("rfq_not_found");
+        }
+        RequestForQuotation rfq = rfqOptional.get();
+        if(!RequestOfQuotationEnum.NEW.getValue().equals(rfq.getState())){
+            throw new BusinessException("state_of_rfq_not_valid");
+        }
+        rfq.setRfqTitle(command.getRfqTitle());
+        rfq.setQuotationDeadline(command.getQuotationDeadline());
+        rfq.setModifiedDate(Date.from(Instant.now()));
+        rfq.setUpdateBy(actor);
+        RequestForQuotation save = requestForQuotationRepository.save(rfq);
+        return MapperUtils.map(save, RequestForQuotationDto.class);
     }
 }

@@ -30,6 +30,7 @@ public class RequestForQuotationDto {
     private Date quotationDeadline;
     private String rfqTitle;
     private String divisionRefNo;
+    private String estimator;
     private Integer status;
     private String createBy;
     private Date createDate;
