@@ -28,6 +28,7 @@ public class RequestForQuotationDto {
     private String taxIdentificationNumber;
     private String internationalCallingCode;
     private Date quotationDeadline;
+    private String rfqTitle;
     private Integer status;
     private String createBy;
     private Date createDate;
