@@ -16,7 +16,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     @Query(value = "select pr " +
             "from PurchaseRequisition pr " +
             "where pr.companyId = :companyId " +
-            "  and ((lower(pr.code) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "  and ((lower(pr.divisionRefNo) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    or (lower(pr.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    or (lower(pr.prNumber) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "  and (pr.priority = :priority or COALESCE(:priority, '#') = '#') " +

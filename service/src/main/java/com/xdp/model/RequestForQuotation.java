@@ -45,4 +45,5 @@ public class RequestForQuotation extends PersistableEntity<String> {
     private Date quotationDeadline;
     private String state;
     private String rfqTitle;
+    private String divisionRefNo;
 }

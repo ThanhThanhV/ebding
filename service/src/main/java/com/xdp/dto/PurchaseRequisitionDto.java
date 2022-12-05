@@ -17,7 +17,7 @@ import java.util.Date;
 public class PurchaseRequisitionDto {
     private String id;
     private Long companyId;
-    private String code;
+    private String divisionRefNo;
     private String prNumber;
     private String name;
     private Date requestDate;
