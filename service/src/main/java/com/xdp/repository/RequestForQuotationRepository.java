@@ -36,4 +36,6 @@ public interface RequestForQuotationRepository  extends BaseRepo<RequestForQuota
             "order by rfq.createDate desc ")
     Page<RequestForQuotation> filterByVendor(@Param("companyId") Long companyId,  @Param("vendor") String vendor, @Param("query") String query,
                                      @Param("state") String state, Pageable pageable);
+
+    Boolean existsByCompanyIdAndRfqNumber(Long companyId, String rfqNumber);
 }
