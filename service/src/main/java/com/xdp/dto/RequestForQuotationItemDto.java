@@ -31,6 +31,10 @@ public class RequestForQuotationItemDto {
     private Integer perUnit;
     private String currencyCode;
     private BigDecimal otherCost;
+    private BigDecimal netTotalAmount;
+    private BigDecimal totalAmount;
+    private String totalAmountInWord;
+    private String serialNumber;
     private Integer status;
     private String createBy;
     private Date createDate;
