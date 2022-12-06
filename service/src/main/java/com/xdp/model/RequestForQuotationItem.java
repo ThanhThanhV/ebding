@@ -50,4 +50,5 @@ public class RequestForQuotationItem extends PersistableEntity<String> {
     private BigDecimal totalAmount;
     private String totalAmountInWord;
     private String serialNumber;
+    private String oem;
 }
