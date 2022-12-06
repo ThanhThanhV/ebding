@@ -1,6 +1,7 @@
 package com.xdp.service;
 
-import com.xdp.command.PRTestCommand;
+import com.xdp.command.PRCreateCommand;
+import com.xdp.command.PurchaseRequisitionCreateCommand;
 import com.xdp.dto.PurchaseRequisitionDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
@@ -82,10 +83,54 @@ public class PurchaseRequisitionService implements Loggable {
         return MapperUtils.map(purchaseRequisitionOptional.get(), PurchaseRequisitionDto.class);
     }
 
-    public PRTestCommand create(Long companyId, String uid, PRTestCommand prNumber) {
-        if (prNumber.getPriority() != null){
-            return prNumber;
+    @Transactional
+    public PurchaseRequisitionDto create(Long companyId, String actor, PurchaseRequisitionCreateCommand command){
+        PRCreateCommand prCommand = command.getPrCommand();
+        Boolean isExist = purchaseRequisitionRepository.existsByCompanyIdAndPrNumber
+                (companyId, prCommand.getPrNumber());
+        if(isExist){
+            throw new BusinessException("pr_exist");
         }
-        else return new PRTestCommand();
+        PurchaseRequisition pr = PurchaseRequisition.builder()
+                .companyId(companyId)
+                .prNumber(prCommand.getPrNumber())
+                .divisionRefNo(prCommand.getDivisionRefNo())
+                .name(prCommand.getName())
+                .requestDate(prCommand.getRequestDate())
+                .prType(prCommand.getPrType())
+                .priority(prCommand.getPriority())
+                .requesterUnit(prCommand.getRequesterUnit())
+                .requester(prCommand.getRequester())
+                .buyer(prCommand.getBuyer())
+                .state(prCommand.getState())
+                .durationOfContract(prCommand.getDurationOfContract())
+                .approvedDate(prCommand.getApprovedDate())
+                .actor(prCommand.getActor())
+                .financialSources(prCommand.getFinancialSources())
+                .purpose(prCommand.getPurpose())
+                .baseProposition(prCommand.getBaseProposition())
+                .necessaryDocument(prCommand.getNecessaryDocument())
+                .estimatedAmount(prCommand.getEstimatedAmount())
+                .estimatedApplyPlan(prCommand.getEstimatedApplyPlan())
+                .estimatedReleasedNumber(prCommand.getEstimatedReleasedNumber())
+                .estimator(prCommand.getEstimator())
+                .costEstStatus(prCommand.getCostEstStatus())
+                .costEstRequestCompleting(prCommand.getCostEstRequestCompleting())
+                .costEstRequestReceiving(prCommand.getCostEstRequestReceiving())
+                .costEstUpdate(prCommand.getCostEstUpdate())
+                .exchangeRate(prCommand.getExchangeRate())
+                .exchangeRateDate(prCommand.getExchangeRateDate())
+                .remark(prCommand.getRemark())
+                .totalBaseAmount(prCommand.getTotalBaseAmount())
+                .preTaxTotal(prCommand.getPreTaxTotal())
+                .logisticTaxCode(prCommand.getLogisticTaxCode())
+                .logisticCostAmount(prCommand.getLogisticCostAmount())
+                .taxPercentage(prCommand.getTaxPercentage())
+                .taxTotal(prCommand.getTaxTotal())
+                .generalTaxAmount(prCommand.getGeneralTaxAmount())
+                .contractType(prCommand.getContractType())
+                .createBy(actor)
+                .build();
+        return MapperUtils.map(purchaseRequisitionRepository.save(pr), PurchaseRequisitionDto.class);
     }
 }

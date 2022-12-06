@@ -36,4 +36,6 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     Optional<PurchaseRequisition> findByCompanyIdAndId(Long companyId, String id);
 
     Optional<PurchaseRequisition> findByCompanyIdAndPrNumber(Long companyId, String prNumber);
+
+    Boolean existsByCompanyIdAndPrNumber(Long companyId, String prNumber);
 }
