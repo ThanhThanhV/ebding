@@ -1,5 +1,8 @@
 package com.xdp.service;
 
+import com.xdp.command.RequestOfQuotationCreateCommand;
+import com.xdp.command.RfqCreateCommand;
+import com.xdp.command.RfqItemCreateCommand;
 import com.xdp.command.RfqUpdateCommand;
 import com.xdp.dto.RequestForQuotationDto;
 import com.xdp.lib.exceptions.BusinessException;
@@ -7,7 +10,6 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.RequestForQuotation;
 import com.xdp.repository.RequestForQuotationRepository;
-import com.xdp.utils.DateFormatter;
 import com.xdp.utils.enums.RequestOfQuotationEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -74,5 +76,42 @@ public class RequestForQuotationService implements Loggable {
         rfq.setUpdateBy(actor);
         RequestForQuotation save = requestForQuotationRepository.save(rfq);
         return MapperUtils.map(save, RequestForQuotationDto.class);
+    }
+
+    @Transactional
+    public RequestForQuotationDto create(Long companyId, String actor, RequestOfQuotationCreateCommand createCommand){
+        RfqCreateCommand command = createCommand.getRfqCreateCommand();
+        List<RfqItemCreateCommand> itemCreateCommands = createCommand.getItemCreateCommands();
+        if(itemCreateCommands.isEmpty()){
+            throw new BusinessException("rfq_item_empty");
+        }
+        RfqItemCreateCommand firstItemCreateCommand = itemCreateCommands.get(0);
+        String prNumber = firstItemCreateCommand.getPrNumber();
+        Boolean isExist = requestForQuotationRepository.existsByCompanyIdAndRfqNumber(companyId, command.getRfqNumber());
+        if(isExist){
+            throw new BusinessException("rfq_is_exists");
+        }
+        RequestForQuotation rfq = RequestForQuotation.builder()
+                .companyId(companyId)
+                .prNumber(prNumber)
+                .rfqNumber(command.getRfqNumber())
+                .vendor(command.getVendor())
+                .vendorFullName(command.getVendorFullName())
+                .vendorShortName(command.getVendorShortName())
+                .email(command.getEmail())
+                .phoneNumber(command.getPhoneNumber())
+                .city(command.getCity())
+                .street(command.getStreet())
+                .taxIdentificationNumber(command.getTaxIdentificationNumber())
+                .internationalCallingCode(command.getInternationalCallingCode())
+                .quotationDeadline(command.getQuotationDeadline())
+                .state(command.getState())
+                .rfqTitle(command.getRfqTitle())
+                .divisionRefNo(command.getDivisionRefNo())
+                .estimator(command.getEstimator())
+                .createBy(actor)
+                .build();
+        return MapperUtils.map(requestForQuotationRepository.save(rfq), RequestForQuotationDto.class);
+//        TODO save item into rfq item table
     }
 }

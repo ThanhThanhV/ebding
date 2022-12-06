@@ -1,0 +1,39 @@
+package com.xdp.command;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import java.io.Serializable;
+import java.util.Date;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class RfqCreateCommand implements Serializable {
+    private String rfqNumber;
+    private String rfqType;
+    private String vendor;
+    //    BU_SORT1
+    private String vendorShortName;
+    //    MC_NAME2
+    private String vendorFullName;
+    private String email;
+    private String phoneNumber;
+    private String city;
+    private String street;
+    //    MST
+    private String taxIdentificationNumber;
+    //    Country for telephone
+    private String internationalCallingCode;
+    private Date quotationDeadline;
+    private String state;
+    private String rfqTitle;
+    private String divisionRefNo;
+    //    cost estimator
+    private String estimator;
+}

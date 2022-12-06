@@ -132,5 +132,6 @@ public class PurchaseRequisitionService implements Loggable {
                 .createBy(actor)
                 .build();
         return MapperUtils.map(purchaseRequisitionRepository.save(pr), PurchaseRequisitionDto.class);
+//        TODO save pr item in pr item table
     }
 }
