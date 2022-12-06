@@ -35,6 +35,7 @@ public class RequestForQuotationItemDto {
     private BigDecimal totalAmount;
     private String totalAmountInWord;
     private String serialNumber;
+    private String oem;
     private Integer status;
     private String createBy;
     private Date createDate;
