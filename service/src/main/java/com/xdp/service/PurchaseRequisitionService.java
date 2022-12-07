@@ -2,7 +2,9 @@ package com.xdp.service;
 
 import com.xdp.command.PRCreateCommand;
 import com.xdp.command.PurchaseRequisitionCreateCommand;
+import com.xdp.dto.PurchaseRequisitionCreateDto;
 import com.xdp.dto.PurchaseRequisitionDto;
+import com.xdp.event.PrCreateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -11,6 +13,7 @@ import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.DateFormatter;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -26,6 +29,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class PurchaseRequisitionService implements Loggable {
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, String priority, String requesterUnit,
@@ -131,7 +135,16 @@ public class PurchaseRequisitionService implements Loggable {
                 .contractType(prCommand.getContractType())
                 .createBy(actor)
                 .build();
-        return MapperUtils.map(purchaseRequisitionRepository.save(pr), PurchaseRequisitionDto.class);
-//        TODO save pr item in pr item table
+        PurchaseRequisition purchaseRequisition = purchaseRequisitionRepository.save(pr);
+
+//        publish event to create pr item
+        PurchaseRequisitionCreateDto prCreateDto = PurchaseRequisitionCreateDto.builder()
+                .purchaseRequisitionId(purchaseRequisition.getId())
+                .actor(actor)
+                .items(command.getPrItemCommand())
+                .build();
+        applicationEventPublisher.publishEvent(new PrCreateEvent(companyId, prCreateDto));
+
+        return MapperUtils.map(purchaseRequisition, PurchaseRequisitionDto.class);
     }
 }
