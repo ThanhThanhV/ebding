@@ -33,7 +33,7 @@ public class PurchaseRequisitionService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, String priority, String requesterUnit,
-                                               String prType, String requester, String state, String from, String to,
+                                               String prType, String requester, List<String> state, String from, String to,
                                                Pageable pageable) throws ParseException {
         Date fromDate = null;
         Date toDate = null;
@@ -53,7 +53,7 @@ public class PurchaseRequisitionService implements Loggable {
         if (StringUtils.isEmpty(requester)) {
             requester = null;
         }
-        if (StringUtils.isEmpty(state)) {
+        if (state == null || state.isEmpty()) {
             state = null;
         }
         if (from != null) {

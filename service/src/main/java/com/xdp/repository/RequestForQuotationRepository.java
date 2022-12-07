@@ -7,7 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
-
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -19,10 +19,10 @@ public interface RequestForQuotationRepository  extends BaseRepo<RequestForQuota
             "and ((lower(rfq.rfqNumber) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "         or (lower(rfq.vendor) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')" +
             "         or (lower(rfq.vendorFullName) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
-            "and (rfq.state = :state or COALESCE(:state, '#') = '#') " +
+            "and (rfq.state in (:state) or COALESCE(:state, '#') = '#') " +
             "order by rfq.createDate desc ")
     Page<RequestForQuotation> filter(@Param("companyId") Long companyId, @Param("query") String query, @Param("prNumber") String prNumber,
-                                     @Param("state") String state, Pageable pageable);
+                                     @Param("state") List<String> state, Pageable pageable);
 
     Optional<RequestForQuotation> findByCompanyIdAndRfqNumber(Long companyId, String rfqNumber);
 
@@ -32,10 +32,10 @@ public interface RequestForQuotationRepository  extends BaseRepo<RequestForQuota
             "and rfq.vendor = :vendor " +
             "and ((lower(rfq.rfqNumber) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "         or (lower(rfq.rfqTitle) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
-            "and (rfq.state = :state or COALESCE(:state, '#') = '#') " +
+            "and (rfq.state in (:state) or COALESCE(:state, '#') = '#') " +
             "order by rfq.createDate desc ")
     Page<RequestForQuotation> filterByVendor(@Param("companyId") Long companyId,  @Param("vendor") String vendor, @Param("query") String query,
-                                     @Param("state") String state, Pageable pageable);
+                                     @Param("state") List<String> state, Pageable pageable);
 
     Boolean existsByCompanyIdAndRfqNumber(Long companyId, String rfqNumber);
 }
