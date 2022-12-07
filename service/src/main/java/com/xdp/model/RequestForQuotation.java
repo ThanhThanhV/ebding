@@ -48,4 +48,6 @@ public class RequestForQuotation extends PersistableEntity<String> {
     private String divisionRefNo;
 //    cost estimator
     private String estimator;
+    private Date publishDate;
+    private String currencyCode;
 }

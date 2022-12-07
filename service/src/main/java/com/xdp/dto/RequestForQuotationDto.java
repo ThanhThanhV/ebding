@@ -32,6 +32,8 @@ public class RequestForQuotationDto {
     private String divisionRefNo;
     private String estimator;
     private String state;
+    private Date publishDate;
+    private String currencyCode;
     private Integer status;
     private String createBy;
     private Date createDate;
