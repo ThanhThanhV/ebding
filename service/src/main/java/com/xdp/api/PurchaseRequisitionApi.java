@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.text.ParseException;
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -22,7 +23,7 @@ public class PurchaseRequisitionApi{
     public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
                                  @RequestParam(required = false) String query, @RequestParam(required = false) String priority,
                                  @RequestParam(required = false) String requesterUnit, @RequestParam(required = false) String prType,
-                                 @RequestParam(required = false) String requester, @RequestParam(required = false) String state,
+                                 @RequestParam(required = false) String requester, @RequestParam(required = false) List<String> state,
                                  @RequestParam(required = false) String from, @RequestParam(required = false) String to,
                                  Pageable pageable) {
         try{

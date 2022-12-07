@@ -32,7 +32,10 @@ public class RequestForQuotationService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page<RequestForQuotationDto> filterByPR(Long companyId, String userId, String query, String prNumber,
-                                                   String state, Pageable pageable){
+                                                   List<String> state, Pageable pageable){
+        if (state == null || state.isEmpty()) {
+            state = null;
+        }
         Page<RequestForQuotation> requestForQuotationPage = requestForQuotationRepository.filter
                                                             (companyId, query, prNumber, state, pageable);
         List<RequestForQuotationDto> requestForQuotationDtos = MapperUtils.map(requestForQuotationPage.getContent(), RequestForQuotationDto.class);
@@ -53,7 +56,10 @@ public class RequestForQuotationService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page<RequestForQuotationDto> filterByVendor(Long companyId, String uid, String vendor,
-                                                                     String state, String query, Pageable pageable) {
+                                                                     List<String> state, String query, Pageable pageable) {
+        if (state == null || state.isEmpty()) {
+            state = null;
+        }
         Page<RequestForQuotation> rfqPage = requestForQuotationRepository.filterByVendor
                 (companyId, vendor, query, state, pageable);
         List<RequestForQuotationDto> rfqDtos = MapperUtils.map(rfqPage.getContent(), RequestForQuotationDto.class);

@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -23,14 +24,14 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "  and (pr.prType = :prType or COALESCE(:prType, '#') = '#') " +
             "  and (pr.requester = :requester or COALESCE(:requester, '#') = '#') " +
             "  and (pr.requesterUnit = :requesterUnit or COALESCE(:requesterUnit, '#') = '#') " +
-            "  and (pr.state = :state or COALESCE(:state, '#') = '#') " +
+            "  and (pr.state in (:state) or COALESCE(:state, '#') = '#') " +
             "  and (pr.requestDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (pr.requestDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "order by pr.createDate desc")
     Page<PurchaseRequisition> filter(@Param("companyId") Long companyId, @Param("query") String query,
                                      @Param("priority") String priority, @Param("prType") String prType,
                                      @Param("requester") String requester, @Param("requesterUnit") String requesterUnit,
-                                     @Param("state") String state, @Param("from") Date from, @Param("to") Date to,
+                                     @Param("state") List<String> state, @Param("from") Date from, @Param("to") Date to,
                                      Pageable pageable);
 
     Optional<PurchaseRequisition> findByCompanyIdAndId(Long companyId, String id);
