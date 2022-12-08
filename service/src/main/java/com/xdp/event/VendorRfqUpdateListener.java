@@ -6,8 +6,8 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.service.RequestForQuotationItemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 @Component
 @Lazy(value = false)
@@ -16,7 +16,7 @@ public class VendorRfqUpdateListener implements InternalEventListener<VendorRfqU
     private final RequestForQuotationItemService requestForQuotationItemService;
 
     @Override
-    @TransactionalEventListener
+    @EventListener
     public void onEvent(VendorRfqUpdateEvent event) {
         getLogger().info("Processing event: '{}'", event.toString());
         VendorRfqUpdateDto data = event.getData();
