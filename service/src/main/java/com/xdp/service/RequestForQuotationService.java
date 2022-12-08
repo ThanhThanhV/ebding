@@ -5,6 +5,8 @@ import com.xdp.command.RfqCreateCommand;
 import com.xdp.command.RfqItemCreateCommand;
 import com.xdp.command.RfqUpdateCommand;
 import com.xdp.dto.RequestForQuotationDto;
+import com.xdp.dto.RequestForQuotationCreateDto;
+import com.xdp.event.RfqCreateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -12,6 +14,7 @@ import com.xdp.model.RequestForQuotation;
 import com.xdp.repository.RequestForQuotationRepository;
 import com.xdp.utils.enums.RequestOfQuotationEnum;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -29,6 +32,7 @@ import java.util.Optional;
 public class RequestForQuotationService implements Loggable {
     private final RequestForQuotationRepository requestForQuotationRepository;
     private final PurchaseRequisitionService purchaseRequisitionService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional(readOnly = true)
     public Page<RequestForQuotationDto> filterByPR(Long companyId, String userId, String query, String prNumber,
@@ -117,7 +121,16 @@ public class RequestForQuotationService implements Loggable {
                 .estimator(command.getEstimator())
                 .createBy(actor)
                 .build();
-        return MapperUtils.map(requestForQuotationRepository.save(rfq), RequestForQuotationDto.class);
-//        TODO save item into rfq item table
+        RequestForQuotation savedRfq = requestForQuotationRepository.save(rfq);
+
+//        publish event to save data of item in rfq
+        RequestForQuotationCreateDto createDto = RequestForQuotationCreateDto
+                .builder()
+                .actor(actor)
+                .items(createCommand.getItemCreateCommands())
+                .build();
+        applicationEventPublisher.publishEvent(new RfqCreateEvent(companyId, createDto));
+
+        return MapperUtils.map(savedRfq, RequestForQuotationDto.class);
     }
 }

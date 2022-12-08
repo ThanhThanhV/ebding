@@ -1,7 +1,5 @@
 package com.xdp.event;
 
-import com.xdp.command.PRItemCreateCommand;
-import com.xdp.command.PurchaseRequisitionCreateCommand;
 import com.xdp.dto.PurchaseRequisitionCreateDto;
 import com.xdp.event.common.InternalEventListener;
 import com.xdp.lib.utils.Loggable;
