@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.command.PRItemCreateCommand;
 import com.xdp.dto.PurchaseRequisitionItemDto;
+import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.PurchaseRequisitionItem;
 import com.xdp.repository.PurchaseRequisitionItemRepository;
@@ -19,7 +20,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class PurchaseRequisitionItemService {
+public class PurchaseRequisitionItemService implements Loggable {
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
 
     @Transactional(readOnly = true)
@@ -32,6 +33,7 @@ public class PurchaseRequisitionItemService {
 
     @Transactional
     public List<PurchaseRequisitionItemDto> create(Long companyId, String actor, String purchaseRequisitionId, List<PRItemCreateCommand> prItemCreateCommands){
+       getLogger().info("Create pr item in pr id '{}' in company '{}'", purchaseRequisitionId, companyId);
         List<PurchaseRequisitionItem> items = purchaseRequisitionItemRepository.saveAll
                 (buildCommand(companyId, actor, purchaseRequisitionId, prItemCreateCommands));
         return MapperUtils.map(items, PurchaseRequisitionItemDto.class);

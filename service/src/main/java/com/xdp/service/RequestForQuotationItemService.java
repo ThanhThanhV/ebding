@@ -1,7 +1,9 @@
 package com.xdp.service;
 
 import com.xdp.command.RfqItemCreateCommand;
+import com.xdp.command.VendorRfqUpdateCommand;
 import com.xdp.dto.RequestForQuotationItemDto;
+import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.RequestForQuotationItem;
 import com.xdp.repository.RequestForQuotationItemRepository;
@@ -13,14 +15,14 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.stream.Collector;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class RequestForQuotationItemService {
+public class RequestForQuotationItemService implements Loggable {
     private final RequestForQuotationItemRepository requestForQuotationItemRepository;
 
     @Transactional(readOnly = true)
@@ -34,6 +36,35 @@ public class RequestForQuotationItemService {
     public List<RequestForQuotationItemDto> create(Long companyId, String actor, List<RfqItemCreateCommand> itemCreateCommands){
         List<RequestForQuotationItem> items = requestForQuotationItemRepository.saveAll(build(companyId, actor, itemCreateCommands));
         return MapperUtils.map(items, RequestForQuotationItemDto.class);
+    }
+
+    @Transactional
+    public void updateQuotation(Long companyId, String actor, String rfqNumber, String prNumber,
+                                List<VendorRfqUpdateCommand.VendorRfqItemUpdateCommand> itemUpdateCommands){
+//        FIXME not save rfq item
+        getLogger().info("Update quotation for rfq '{}' of purchase requisition '{}' in company '{}' by vendor",
+                rfqNumber, prNumber, companyId);
+        List<String> rfqItemNumbers = itemUpdateCommands.stream()
+                .map(VendorRfqUpdateCommand.VendorRfqItemUpdateCommand::getItemNumber)
+                .collect(Collectors.toList());
+        List<RequestForQuotationItem> rfqItems = requestForQuotationItemRepository.findByCompanyIdAndRfqNumberAndPrNumberAndItemNumberIn
+                (companyId, rfqNumber, prNumber, rfqItemNumbers);
+        Date now = Date.from(Instant.now());
+        List<RequestForQuotationItem> result = new ArrayList<>();
+        for(RequestForQuotationItem item : rfqItems){
+            for(VendorRfqUpdateCommand.VendorRfqItemUpdateCommand command : itemUpdateCommands){
+                if(item.getItemNumber().equals(command.getItemNumber())){
+                    item.setNetPrice(command.getNetPrice());
+                    item.setNetTotalAmount(command.getNetTotalAmount());
+                    item.setPlannedDeliveryTime(command.getPlannedDeliveryTime());
+                    item.setRemark(command.getRemark());
+                    item.setUpdateBy(actor);
+                    item.setModifiedDate(now);
+                    result.add(item);
+                }
+            }
+        }
+        requestForQuotationItemRepository.saveAll(result);
     }
 
     private List<RequestForQuotationItem> build(Long companyId, String actor, List<RfqItemCreateCommand> itemCreateCommands){
@@ -53,10 +84,7 @@ public class RequestForQuotationItemService {
                         .netPrice(item.getNetPrice())
                         .perUnit(item.getPerUnit())
                         .currencyCode(item.getCurrencyCode())
-                        .otherCost(item.getOtherCost())
                         .netTotalAmount(item.getNetTotalAmount())
-                        .totalAmount(item.getTotalAmount())
-                        .totalAmountInWord(item.getTotalAmountInWord())
                         .serialNumber(item.getSerialNumber())
                         .oem(item.getOem())
                         .createBy(actor)

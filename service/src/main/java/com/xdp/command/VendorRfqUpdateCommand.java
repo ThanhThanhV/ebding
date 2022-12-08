@@ -1,0 +1,40 @@
+package com.xdp.command;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import javax.validation.constraints.NotBlank;
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.List;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class VendorRfqUpdateCommand implements Serializable {
+    @NotBlank
+    private String vendor;
+    private BigDecimal netTotalCost;
+    private BigDecimal otherCost;
+    private BigDecimal totalAmount;
+    private String totalAmountInWord;
+    private List<VendorRfqItemUpdateCommand> rfqItems;
+
+    @Data
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    public static class VendorRfqItemUpdateCommand implements Serializable {
+        private String itemNumber;
+        private BigDecimal netPrice;
+        private BigDecimal netTotalAmount;
+        private Date plannedDeliveryTime;
+        private String remark;
+    }
+}

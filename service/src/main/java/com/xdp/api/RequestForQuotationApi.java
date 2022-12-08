@@ -2,6 +2,7 @@ package com.xdp.api;
 
 import com.xdp.command.RequestOfQuotationCreateCommand;
 import com.xdp.command.RfqUpdateCommand;
+import com.xdp.command.VendorRfqUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.RequestForQuotationItemService;
 import com.xdp.service.RequestForQuotationService;
@@ -54,5 +55,12 @@ public class RequestForQuotationApi {
     public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
                                  @RequestBody RequestOfQuotationCreateCommand createCommand){
         return ResponseUtils.handlerSuccess(requestForQuotationService.create(companyId, actor, createCommand));
+    }
+
+    @PutMapping("/{rfqNumber}/quotation")
+    public ResponseEntity updateQuotation(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
+                                          @PathVariable("rfqNumber") String rfqNumber,
+                                          @RequestBody VendorRfqUpdateCommand vendorRfqUpdateCommand){
+        return ResponseUtils.handlerSuccess(requestForQuotationService.updateQuotationByVendor(companyId, actor, rfqNumber, vendorRfqUpdateCommand));
     }
 }
