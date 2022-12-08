@@ -6,9 +6,8 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.service.PurchaseRequisitionItemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Lazy;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 @Component
 @Lazy(value = false)
@@ -17,7 +16,7 @@ public class PrCreateListener implements InternalEventListener<PrCreateEvent>, L
     private final PurchaseRequisitionItemService purchaseRequisitionItemService;
 
     @Override
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    @EventListener
     public void onEvent(PrCreateEvent event) {
         getLogger().info("Processing event: '{}'", event.toString());
         PurchaseRequisitionCreateDto data = event.getData();

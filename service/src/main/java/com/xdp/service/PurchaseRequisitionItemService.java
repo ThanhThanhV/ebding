@@ -34,15 +34,15 @@ public class PurchaseRequisitionItemService implements Loggable {
     @Transactional
     public List<PurchaseRequisitionItemDto> create(Long companyId, String actor, String purchaseRequisitionId, List<PRItemCreateCommand> prItemCreateCommands){
        getLogger().info("Create pr item in pr id '{}' in company '{}'", purchaseRequisitionId, companyId);
-        List<PurchaseRequisitionItem> items = purchaseRequisitionItemRepository.saveAll
-                (buildCommand(companyId, actor, purchaseRequisitionId, prItemCreateCommands));
+        List<PurchaseRequisitionItem> purchaseRequisitionItems = buildCommand(companyId, actor, purchaseRequisitionId, prItemCreateCommands);
+        List<PurchaseRequisitionItem> items = purchaseRequisitionItemRepository.saveAll(purchaseRequisitionItems);
         return MapperUtils.map(items, PurchaseRequisitionItemDto.class);
     }
 
     private List<PurchaseRequisitionItem> buildCommand(Long companyId, String actor, String purchaseRequisitionId,
                                                        List<PRItemCreateCommand> prItemCreateCommands) {
         Date now = Date.from(Instant.now());
-        List<PurchaseRequisitionItem> prItems = prItemCreateCommands.stream().map(item ->
+        return prItemCreateCommands.stream().map(item ->
                 PurchaseRequisitionItem.builder()
                         .companyId(companyId)
                         .purchaseRequisitionId(purchaseRequisitionId)
@@ -71,6 +71,5 @@ public class PurchaseRequisitionItemService implements Loggable {
                         .updateBy(actor)
                         .build())
                 .collect(Collectors.toList());
-        return prItems;
     }
 }
