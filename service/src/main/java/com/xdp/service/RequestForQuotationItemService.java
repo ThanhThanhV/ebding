@@ -3,10 +3,12 @@ package com.xdp.service;
 import com.xdp.command.RfqItemCreateCommand;
 import com.xdp.command.VendorRfqUpdateCommand;
 import com.xdp.dto.RequestForQuotationItemDto;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.RequestForQuotationItem;
 import com.xdp.repository.RequestForQuotationItemRepository;
+import com.xdp.utils.DateFormatter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -40,31 +42,34 @@ public class RequestForQuotationItemService implements Loggable {
 
     @Transactional
     public void updateQuotation(Long companyId, String actor, String rfqNumber, String prNumber,
-                                List<VendorRfqUpdateCommand.VendorRfqItemUpdateCommand> itemUpdateCommands){
-//        FIXME not save rfq item
+                                List<VendorRfqUpdateCommand.VendorRfqItemUpdateCommand> itemUpdateCommands) {
         getLogger().info("Update quotation for rfq '{}' of purchase requisition '{}' in company '{}' by vendor",
                 rfqNumber, prNumber, companyId);
-        List<String> rfqItemNumbers = itemUpdateCommands.stream()
-                .map(VendorRfqUpdateCommand.VendorRfqItemUpdateCommand::getItemNumber)
-                .collect(Collectors.toList());
-        List<RequestForQuotationItem> rfqItems = requestForQuotationItemRepository.findByCompanyIdAndRfqNumberAndPrNumberAndItemNumberIn
-                (companyId, rfqNumber, prNumber, rfqItemNumbers);
-        Date now = Date.from(Instant.now());
-        List<RequestForQuotationItem> result = new ArrayList<>();
-        for(RequestForQuotationItem item : rfqItems){
-            for(VendorRfqUpdateCommand.VendorRfqItemUpdateCommand command : itemUpdateCommands){
-                if(item.getItemNumber().equals(command.getItemNumber())){
-                    item.setNetPrice(command.getNetPrice());
-                    item.setNetTotalAmount(command.getNetTotalAmount());
-                    item.setPlannedDeliveryTime(command.getPlannedDeliveryTime());
-                    item.setRemark(command.getRemark());
-                    item.setUpdateBy(actor);
-                    item.setModifiedDate(now);
-                    result.add(item);
+        try{
+            List<String> rfqItemNumbers = itemUpdateCommands.stream()
+                    .map(VendorRfqUpdateCommand.VendorRfqItemUpdateCommand::getItemNumber)
+                    .collect(Collectors.toList());
+            List<RequestForQuotationItem> rfqItems = requestForQuotationItemRepository.findByCompanyIdAndRfqNumberAndPrNumberAndItemNumberIn
+                    (companyId, rfqNumber, prNumber, rfqItemNumbers);
+            Date now = Date.from(Instant.now());
+            List<RequestForQuotationItem> result = new ArrayList<>();
+            for(RequestForQuotationItem item : rfqItems){
+                for(VendorRfqUpdateCommand.VendorRfqItemUpdateCommand command : itemUpdateCommands){
+                    if(item.getItemNumber().equals(command.getItemNumber())){
+                        item.setNetPrice(command.getNetPrice());
+                        item.setNetTotalAmount(command.getNetTotalAmount());
+                        item.setPlannedDeliveryTime(DateFormatter.formatDate(command.getPlannedDeliveryTime()));
+                        item.setRemark(command.getRemark());
+                        item.setUpdateBy(actor);
+                        item.setModifiedDate(now);
+                        result.add(item);
+                    }
                 }
             }
+            requestForQuotationItemRepository.saveAll(result);
+        } catch (Exception ex) {
+            throw new BusinessException(ex.getMessage());
         }
-        requestForQuotationItemRepository.saveAll(result);
     }
 
     private List<RequestForQuotationItem> build(Long companyId, String actor, List<RfqItemCreateCommand> itemCreateCommands){

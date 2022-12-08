@@ -9,7 +9,6 @@ import lombok.extern.log4j.Log4j2;
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Date;
 import java.util.List;
 
 @Data
@@ -34,7 +33,7 @@ public class VendorRfqUpdateCommand implements Serializable {
         private String itemNumber;
         private BigDecimal netPrice;
         private BigDecimal netTotalAmount;
-        private Date plannedDeliveryTime;
+        private String plannedDeliveryTime;
         private String remark;
     }
 }
