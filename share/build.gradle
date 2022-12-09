@@ -12,6 +12,7 @@ dependencies {
     implementation "org.springframework.boot:spring-boot-starter-data-jpa"
     implementation "jakarta.validation:jakarta.validation-api"
     implementation 'com.googlecode.json-simple:json-simple:1.1.1'
+    implementation 'javax.mail:mail:1.4.7'
     runtimeOnly "com.microsoft.sqlserver:mssql-jdbc"
 }
 

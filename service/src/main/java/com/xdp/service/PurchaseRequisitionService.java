@@ -1,14 +1,23 @@
 package com.xdp.service;
 
+import com.xdp.command.PRAttachmentCommand;
+import com.xdp.command.PRCreateCommand;
+import com.xdp.command.PurchaseRequisitionCreateCommand;
+import com.xdp.dto.PurchaseRequisitionCreateDto;
 import com.xdp.dto.PurchaseRequisitionDto;
+import com.xdp.event.PrCreateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.Document;
 import com.xdp.model.PurchaseRequisition;
+import com.xdp.repository.DocumentRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.DateFormatter;
+import com.xdp.utils.constant.Constant;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -19,55 +28,169 @@ import java.text.ParseException;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class PurchaseRequisitionService implements Loggable {
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
+    private final ApplicationEventPublisher applicationEventPublisher;
+
+    private final DocumentRepository documentRepository;
 
     @Transactional(readOnly = true)
-    public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, String priority, String requesterUnit,
-                                               String prType, String requester, String state, String from, String to,
+    public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
+                                               String prType, List<String> requester, List<String> state, String from, String to,
+                                               String estimateReceivingFrom, String estimateReceivingTo,
                                                Pageable pageable) throws ParseException {
+//        from date of creating pr
         Date fromDate = null;
+//        to date of creating pr
         Date toDate = null;
+        Date costEstReceivingTo = null;
+        Date costEstReceivingFrom = null;
 
-        if(StringUtils.isEmpty(query)){
+        if (StringUtils.isEmpty(query)) {
             query = "#";
         }
-        if(StringUtils.isEmpty(priority)){
+        if (priority == null || priority.isEmpty()) {
             priority = null;
         }
-        if(StringUtils.isEmpty(requesterUnit)){
+        if (requesterUnit == null || requesterUnit.isEmpty()) {
             requesterUnit = null;
         }
-        if(StringUtils.isEmpty(prType)){
+        if (StringUtils.isEmpty(prType)) {
             prType = null;
         }
-        if(StringUtils.isEmpty(requester)){
+        if (requester == null || requester.isEmpty()) {
             requester = null;
         }
-        if(StringUtils.isEmpty(state)){
+        if (state == null || state.isEmpty()) {
             state = null;
         }
-        if(from != null){
+        if (from != null) {
             fromDate = DateFormatter.formatDate(from);
         }
-        if(to != null){
+        if (to != null) {
             toDate = DateFormatter.formatDate(to);
         }
+        if (estimateReceivingFrom != null) {
+            costEstReceivingFrom = DateFormatter.formatDate(estimateReceivingFrom);
+        }
+        if (estimateReceivingTo != null) {
+            costEstReceivingTo = DateFormatter.formatDate(estimateReceivingTo);
+        }
         Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filter
-                (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate, pageable);
+                (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate,
+                        costEstReceivingFrom, costEstReceivingTo, pageable);
         List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
     }
 
     @Transactional(readOnly = true)
-    public PurchaseRequisitionDto findOne(Long companyId, String userId, String id){
+    public PurchaseRequisitionDto findOne(Long companyId, String userId, String id) {
         Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndId(companyId, id);
+        if (purchaseRequisitionOptional.isEmpty()) {
+            throw new BusinessException("pr_not_found");
+        }
+        return MapperUtils.map(purchaseRequisitionOptional.get(), PurchaseRequisitionDto.class);
+    }
+
+    @Transactional(readOnly = true)
+    public PurchaseRequisitionDto findByPrNumber(Long companyId, String prNumber) {
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
+                                                                                                    (companyId, prNumber);
         if(purchaseRequisitionOptional.isEmpty()){
             throw new BusinessException("pr_not_found");
         }
         return MapperUtils.map(purchaseRequisitionOptional.get(), PurchaseRequisitionDto.class);
+    }
+
+    @Transactional
+    public void updateGeneralComment(Long companyId, String prNumber, String generalComment){
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
+                (companyId, prNumber);
+        if(purchaseRequisitionOptional.isEmpty()){
+            throw new BusinessException("pr_not_found");
+        }
+        PurchaseRequisition pr = purchaseRequisitionOptional.get();
+        pr.setGeneralComment(generalComment);
+        purchaseRequisitionRepository.save(pr);
+    }
+
+    @Transactional
+    public PurchaseRequisitionDto create(Long companyId, String actor, PurchaseRequisitionCreateCommand command){
+        PRCreateCommand prCommand = command.getPrCommand();
+        Boolean isExist = purchaseRequisitionRepository.existsByCompanyIdAndPrNumber
+                (companyId, prCommand.getPrNumber());
+        if(isExist){
+            throw new BusinessException("pr_exist");
+        }
+        PurchaseRequisition pr = PurchaseRequisition.builder()
+                .companyId(companyId)
+                .prNumber(prCommand.getPrNumber())
+                .divisionRefNo(prCommand.getDivisionRefNo())
+                .name(prCommand.getName())
+                .requestDate(prCommand.getRequestDate())
+                .prType(prCommand.getPrType())
+                .priority(prCommand.getPriority())
+                .requesterUnit(prCommand.getRequesterUnit())
+                .requester(prCommand.getRequester())
+                .buyer(prCommand.getBuyer())
+                .state(prCommand.getState())
+                .durationOfContract(prCommand.getDurationOfContract())
+                .approvedDate(prCommand.getApprovedDate())
+                .actor(prCommand.getActor())
+                .financialSources(prCommand.getFinancialSources())
+                .purpose(prCommand.getPurpose())
+                .baseProposition(prCommand.getBaseProposition())
+                .necessaryDocument(prCommand.getNecessaryDocument())
+                .estimatedAmount(prCommand.getEstimatedAmount())
+                .estimatedApplyPlan(prCommand.getEstimatedApplyPlan())
+                .estimatedReleasedNumber(prCommand.getEstimatedReleasedNumber())
+                .estimator(prCommand.getEstimator())
+                .costEstStatus(prCommand.getCostEstStatus())
+                .costEstRequestCompleting(prCommand.getCostEstRequestCompleting())
+                .costEstRequestReceiving(prCommand.getCostEstRequestReceiving())
+                .costEstUpdate(prCommand.getCostEstUpdate())
+                .exchangeRate(prCommand.getExchangeRate())
+                .exchangeRateDate(prCommand.getExchangeRateDate())
+                .remark(prCommand.getRemark())
+                .totalBaseAmount(prCommand.getTotalBaseAmount())
+                .preTaxTotal(prCommand.getPreTaxTotal())
+                .logisticTaxCode(prCommand.getLogisticTaxCode())
+                .logisticCostAmount(prCommand.getLogisticCostAmount())
+                .taxPercentage(prCommand.getTaxPercentage())
+                .taxTotal(prCommand.getTaxTotal())
+                .generalTaxAmount(prCommand.getGeneralTaxAmount())
+                .contractType(prCommand.getContractType())
+                .createBy(actor)
+                .build();
+        PurchaseRequisition purchaseRequisition = purchaseRequisitionRepository.save(pr);
+
+        // save attachment to document
+        List<PRAttachmentCommand> attachmentCommands = command.getPrAttachmentCommand();
+        if (attachmentCommands.size() > 0) {
+            List<Document> docs = attachmentCommands.stream().map(item ->
+                    Document.builder()
+                    .refId(purchaseRequisition.getPrNumber())
+                    .refType("purchase_requisition")
+                    .contentType(Constant.DOCTYPE_LINK)
+                    .contentId(item.getUrl())
+                    .name(item.getName())
+                    .build()
+            ).collect(Collectors.toList());
+            documentRepository.saveAll(docs);
+        }
+
+//        publish event to create pr item
+        PurchaseRequisitionCreateDto prCreateDto = PurchaseRequisitionCreateDto.builder()
+                .purchaseRequisitionId(purchaseRequisition.getId())
+                .actor(actor)
+                .items(command.getPrItemCommand())
+                .build();
+        applicationEventPublisher.publishEvent(new PrCreateEvent(companyId, prCreateDto));
+
+        return MapperUtils.map(purchaseRequisition, PurchaseRequisitionDto.class);
     }
 }

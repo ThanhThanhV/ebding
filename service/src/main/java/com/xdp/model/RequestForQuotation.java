@@ -12,6 +12,7 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Entity
@@ -44,4 +45,17 @@ public class RequestForQuotation extends PersistableEntity<String> {
     private String internationalCallingCode;
     private Date quotationDeadline;
     private String state;
+    private String rfqTitle;
+    private String divisionRefNo;
+//    cost estimator
+    private String estimator;
+    private Date publishDate;
+    private String currencyCode;
+    private BigDecimal netTotalCost;
+    private BigDecimal otherCost;
+    private BigDecimal totalAmount;
+    private String totalAmountInWord;
+    private BigDecimal vatAmount;
+    private Integer vatPercent;
+    private String otherCostRemark;
 }

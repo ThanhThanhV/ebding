@@ -1,0 +1,40 @@
+package com.xdp.command;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Date;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class RFQItemPushCommand implements Serializable {
+    private String prNumber;
+    private String rfqNumber;
+    private String itemNumber;
+    //    number item line of pr in rfq
+    private Integer prItemNumber;
+    private String materialCode;
+    //   short text
+    private String name;
+    //   long text
+    private String description;
+    private String remark;
+    private Date plannedDeliveryTime;
+    private Integer quantity;
+    private String unit;
+    private BigDecimal netPrice;
+    private Integer perUnit;
+    //    currency
+    private String currencyCode;
+    private BigDecimal netTotalAmount;
+    private String serialNumber;
+    private String oem;
+}

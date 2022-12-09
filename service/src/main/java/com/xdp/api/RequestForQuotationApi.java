@@ -1,22 +1,72 @@
 package com.xdp.api;
 
+import com.xdp.command.RequestOfQuotationCreateCommand;
+import com.xdp.command.RfqUpdateCommand;
+import com.xdp.command.VendorRfqUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.service.RequestForQuotationItemService;
 import com.xdp.service.RequestForQuotationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/request-for-quotation")
 public class RequestForQuotationApi {
     private final RequestForQuotationService requestForQuotationService;
+    private final RequestForQuotationItemService requestForQuotationItemService;
 
     @GetMapping("/purchase-requisition/{prNumber}")
     public ResponseEntity filterByPR(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
-                                     @PathVariable("prNumber") String prNumber, @RequestParam(required = false) String state,
+                                     @PathVariable("prNumber") String prNumber, @RequestParam(required = false) List<String> state,
                                      @RequestParam(required = false) String query, Pageable pageable){
         return ResponseUtils.handlerSuccess(requestForQuotationService.filterByPR(companyId, uid, query, prNumber, state, pageable));
+    }
+
+    @GetMapping("/{rfqNumber}/items")
+    public ResponseEntity filterByRfq(@RequestHeader("cid") Long companyId, @PathVariable("rfqNumber") String rfqNumber,
+                                      Pageable pageable){
+        return ResponseUtils.handlerSuccess(requestForQuotationItemService.filterByRFQ(companyId, rfqNumber, pageable));
+    }
+
+    @GetMapping("/{rfqNumber}")
+    public ResponseEntity findOne(@RequestHeader("cid") Long companyId, @PathVariable("rfqNumber") String rfqNumber){
+        return ResponseUtils.handlerSuccess(requestForQuotationService.findOne(companyId, rfqNumber));
+    }
+
+    @GetMapping("/vendor/{vendorCode}")
+    public ResponseEntity findByVendor(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
+                                       @PathVariable("vendorCode") String vendorCode, @RequestParam(required = false) List<String> state,
+                                       @RequestParam(required = false) String query, Pageable pageable){
+        return ResponseUtils.handlerSuccess(requestForQuotationService.filterByVendor(companyId, uid, vendorCode, state, query, pageable));
+    }
+
+    @PatchMapping("/{rfqNumber}")
+    public ResponseEntity update(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
+                                 @PathVariable("rfqNumber") String rfqNumber, @RequestBody RfqUpdateCommand updateCommand) {
+        return ResponseUtils.handlerSuccess(requestForQuotationService.update(companyId, actor, rfqNumber, updateCommand));
+    }
+
+    @PostMapping()
+    public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
+                                 @RequestBody RequestOfQuotationCreateCommand createCommand){
+        return ResponseUtils.handlerSuccess(requestForQuotationService.create(companyId, actor, createCommand));
+    }
+
+    @PutMapping("send/{rfqNumber}")
+    public ResponseEntity pushRFQ(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
+                                 @PathVariable("rfqNumber") String rfqNumber) {
+        return ResponseUtils.handlerSuccess(requestForQuotationService.pushRFQ(companyId, actor, rfqNumber));
+    }
+
+    @PutMapping("/{rfqNumber}/quotation")
+    public ResponseEntity updateQuotation(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
+                                          @PathVariable("rfqNumber") String rfqNumber,
+                                          @RequestBody VendorRfqUpdateCommand vendorRfqUpdateCommand){
+        return ResponseUtils.handlerSuccess(requestForQuotationService.updateQuotationByVendor(companyId, actor, rfqNumber, vendorRfqUpdateCommand));
     }
 }

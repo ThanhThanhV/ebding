@@ -5,4 +5,12 @@ public class Constant extends com.xdp.lib.utils.Constants{
     public static final String STOP = "stop";
     public static final String UPDATE = "update";
 
+    // for type of document
+    public static final String DOCTYPE_LINK = "link";
+    public static final String DOCTYPE_ATTACHMENT = "attachment";
+    public static final String DOCTYPE_FILE = "file";
+
+    public static final String ACTION_ADD = "add";
+    public static final String ACTION_UPDATE = "update";
+    public static final String ACTION_DELETE = "delete";
 }

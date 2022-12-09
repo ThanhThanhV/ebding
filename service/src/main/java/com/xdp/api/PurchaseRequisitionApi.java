@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.command.PurchaseRequisitionCreateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.PurchaseRequisitionItemService;
 import com.xdp.service.PurchaseRequisitionService;
@@ -9,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.text.ParseException;
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -19,14 +21,16 @@ public class PurchaseRequisitionApi{
 
     @GetMapping()
     public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
-                                 @RequestParam(required = false) String query, @RequestParam(required = false) String priority,
-                                 @RequestParam(required = false) String requesterUnit, @RequestParam(required = false) String prType,
-                                 @RequestParam(required = false) String requester, @RequestParam(required = false) String state,
+                                 @RequestParam(required = false) String query, @RequestParam(required = false) List<String> priority,
+                                 @RequestParam(required = false) List<String> requesterUnit, @RequestParam(required = false) String prType,
+                                 @RequestParam(required = false) List<String> requester, @RequestParam(required = false) List<String> state,
                                  @RequestParam(required = false) String from, @RequestParam(required = false) String to,
+                                 @RequestParam(required = false) String estimateReceivingFrom,
+                                 @RequestParam(required = false) String estimateReceivingTo,
                                  Pageable pageable) {
         try{
             return ResponseUtils.handlerSuccess(purchaseRequisitionService.filter(companyId, uid, query, priority,
-                    requesterUnit, prType, requester, state, from, to, pageable));
+                    requesterUnit, prType, requester, state, from, to, estimateReceivingFrom, estimateReceivingTo, pageable));
         }catch (ParseException ex){
             return ResponseUtils.handlerException(ex);
         }
@@ -34,13 +38,21 @@ public class PurchaseRequisitionApi{
 
     @GetMapping("/{id}/items")
     public ResponseEntity findItemsByPR(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
-                                        @PathVariable("id") String purchaseRequisitionId){
-        return ResponseUtils.handlerSuccess(purchaseRequisitionItemService.findByIdOfPurchaseRequisition(companyId, purchaseRequisitionId));
+                                        @PathVariable("id") String purchaseRequisitionId,
+                                        Pageable pageable){
+        return ResponseUtils.handlerSuccess(purchaseRequisitionItemService.findByIdOfPurchaseRequisition
+                                                                        (companyId, purchaseRequisitionId, pageable));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                   @PathVariable("id") String purchaseRequisitionId){
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.findOne(companyId, userId, purchaseRequisitionId));
+    }
+
+    @PostMapping()
+    public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                 @RequestBody PurchaseRequisitionCreateCommand createCommand){
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.create(companyId, userId, createCommand));
     }
 }
