@@ -174,7 +174,7 @@ public class PurchaseRequisitionService implements Loggable {
             List<Document> docs = attachmentCommands.stream().map(item ->
                     Document.builder()
                     .refId(purchaseRequisition.getPrNumber())
-                    .refType(PurchaseRequisition.class.getName())
+                    .refType("purchase_requisition")
                     .contentType(Constant.DOCTYPE_LINK)
                     .contentId(item.getUrl())
                     .name(item.getName())
