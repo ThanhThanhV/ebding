@@ -21,4 +21,5 @@ public class DocumentDto {
     private String contentType;
     private String contentId;
     private Integer status;
+    private String name;
 }

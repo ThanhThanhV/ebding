@@ -107,6 +107,18 @@ public class PurchaseRequisitionService implements Loggable {
     }
 
     @Transactional
+    public void updateGeneralComment(Long companyId, String prNumber, String generalComment){
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
+                (companyId, prNumber);
+        if(purchaseRequisitionOptional.isEmpty()){
+            throw new BusinessException("pr_not_found");
+        }
+        PurchaseRequisition pr = purchaseRequisitionOptional.get();
+        pr.setGeneralComment(generalComment);
+        purchaseRequisitionRepository.save(pr);
+    }
+
+    @Transactional
     public PurchaseRequisitionDto create(Long companyId, String actor, PurchaseRequisitionCreateCommand command){
         PRCreateCommand prCommand = command.getPrCommand();
         Boolean isExist = purchaseRequisitionRepository.existsByCompanyIdAndPrNumber
@@ -162,9 +174,10 @@ public class PurchaseRequisitionService implements Loggable {
             List<Document> docs = attachmentCommands.stream().map(item ->
                     Document.builder()
                     .refId(purchaseRequisition.getPrNumber())
-                    .refType(String.valueOf(PurchaseRequisition.class))
+                    .refType("purchase_requisition")
                     .contentType(Constant.DOCTYPE_LINK)
                     .contentId(item.getUrl())
+                    .name(item.getName())
                     .build()
             ).collect(Collectors.toList());
             documentRepository.saveAll(docs);
