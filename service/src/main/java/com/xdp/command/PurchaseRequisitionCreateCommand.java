@@ -17,4 +17,5 @@ import java.util.List;
 public class PurchaseRequisitionCreateCommand implements Serializable {
     private PRCreateCommand prCommand;
     private List<PRItemCreateCommand> prItemCommand;
+    private List<PRAttachmentCommand> prAttachmentCommand;
 }

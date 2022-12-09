@@ -39,6 +39,9 @@ public class RequestForQuotationDto {
     private BigDecimal otherCost;
     private BigDecimal totalAmount;
     private String totalAmountInWord;
+    private Integer vatPercent;
+    private BigDecimal vatAmount;
+    private String otherCostRemark;
     private Integer status;
     private String createBy;
     private Date createDate;

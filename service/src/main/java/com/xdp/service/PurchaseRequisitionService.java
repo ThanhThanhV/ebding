@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.command.PRAttachmentCommand;
 import com.xdp.command.PRCreateCommand;
 import com.xdp.command.PurchaseRequisitionCreateCommand;
 import com.xdp.dto.PurchaseRequisitionCreateDto;
@@ -8,9 +9,12 @@ import com.xdp.event.PrCreateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.Document;
 import com.xdp.model.PurchaseRequisition;
+import com.xdp.repository.DocumentRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.DateFormatter;
+import com.xdp.utils.constant.Constant;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
@@ -24,6 +28,7 @@ import java.text.ParseException;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -31,26 +36,33 @@ public class PurchaseRequisitionService implements Loggable {
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
 
+    private final DocumentRepository documentRepository;
+
     @Transactional(readOnly = true)
-    public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, String priority, String requesterUnit,
-                                               String prType, String requester, List<String> state, String from, String to,
+    public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
+                                               String prType, List<String> requester, List<String> state, String from, String to,
+                                               String estimateReceivingFrom, String estimateReceivingTo,
                                                Pageable pageable) throws ParseException {
+//        from date of creating pr
         Date fromDate = null;
+//        to date of creating pr
         Date toDate = null;
+        Date costEstReceivingTo = null;
+        Date costEstReceivingFrom = null;
 
         if (StringUtils.isEmpty(query)) {
             query = "#";
         }
-        if (StringUtils.isEmpty(priority)) {
+        if (priority == null || priority.isEmpty()) {
             priority = null;
         }
-        if (StringUtils.isEmpty(requesterUnit)) {
+        if (requesterUnit == null || requesterUnit.isEmpty()) {
             requesterUnit = null;
         }
         if (StringUtils.isEmpty(prType)) {
             prType = null;
         }
-        if (StringUtils.isEmpty(requester)) {
+        if (requester == null || requester.isEmpty()) {
             requester = null;
         }
         if (state == null || state.isEmpty()) {
@@ -62,8 +74,15 @@ public class PurchaseRequisitionService implements Loggable {
         if (to != null) {
             toDate = DateFormatter.formatDate(to);
         }
+        if (estimateReceivingFrom != null) {
+            costEstReceivingFrom = DateFormatter.formatDate(estimateReceivingFrom);
+        }
+        if (estimateReceivingTo != null) {
+            costEstReceivingTo = DateFormatter.formatDate(estimateReceivingTo);
+        }
         Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filter
-                (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate, pageable);
+                (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate,
+                        costEstReceivingFrom, costEstReceivingTo, pageable);
         List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
     }
@@ -136,6 +155,20 @@ public class PurchaseRequisitionService implements Loggable {
                 .createBy(actor)
                 .build();
         PurchaseRequisition purchaseRequisition = purchaseRequisitionRepository.save(pr);
+
+        // save attachment to document
+        List<PRAttachmentCommand> attachmentCommands = command.getPrAttachmentCommand();
+        if (attachmentCommands.size() > 0) {
+            List<Document> docs = attachmentCommands.stream().map(item ->
+                    Document.builder()
+                    .refId(purchaseRequisition.getPrNumber())
+                    .refType(String.valueOf(PurchaseRequisition.class))
+                    .contentType(Constant.DOCTYPE_LINK)
+                    .contentId(item.getUrl())
+                    .build()
+            ).collect(Collectors.toList());
+            documentRepository.saveAll(docs);
+        }
 
 //        publish event to create pr item
         PurchaseRequisitionCreateDto prCreateDto = PurchaseRequisitionCreateDto.builder()

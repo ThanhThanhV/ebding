@@ -24,6 +24,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.validation.Valid;
+import java.math.BigDecimal;
 import java.sql.Date;
 import java.time.Instant;
 import java.util.ArrayList;
@@ -226,9 +227,13 @@ public class RequestForQuotationService implements Loggable {
         }
         RequestForQuotation rfq = rfqOptional.get();
         rfq.setNetTotalCost(updateCommand.getNetTotalCost());
-        rfq.setOtherCost(updateCommand.getOtherCost());
+        rfq.setOtherCost(updateCommand.getOtherCost() == null ? BigDecimal.ZERO : updateCommand.getOtherCost());
         rfq.setTotalAmount(updateCommand.getTotalAmount());
         rfq.setTotalAmountInWord(updateCommand.getTotalAmountInWord());
+        rfq.setVatAmount(updateCommand.getVatAmount());
+        rfq.setVatPercent(updateCommand.getVatPercent());
+        rfq.setCurrencyCode(updateCommand.getCurrency());
+        rfq.setOtherCostRemark(updateCommand.getOtherCostRemark());
 
 //        publish event to save data of quotation in item
         VendorRfqUpdateDto updateDto = VendorRfqUpdateDto.builder()
