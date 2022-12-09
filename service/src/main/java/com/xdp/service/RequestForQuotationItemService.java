@@ -88,6 +88,7 @@ public class RequestForQuotationItemService implements Loggable {
                         .unit(item.getUnit())
                         .netPrice(item.getNetPrice())
                         .perUnit(item.getPerUnit())
+                        .currencyCode(item.getCurrencyCode())
                         .netTotalAmount(item.getNetTotalAmount())
                         .serialNumber(item.getSerialNumber())
                         .oem(item.getOem())
