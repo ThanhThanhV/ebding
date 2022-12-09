@@ -145,6 +145,9 @@ public class RequestForQuotationService implements Loggable {
         rfq.setOtherCost(updateCommand.getOtherCost());
         rfq.setTotalAmount(updateCommand.getTotalAmount());
         rfq.setTotalAmountInWord(updateCommand.getTotalAmountInWord());
+        rfq.setVatAmount(updateCommand.getVatAmount());
+        rfq.setVatPercent(updateCommand.getVatPercent());
+        rfq.setCurrencyCode(updateCommand.getCurrency());
 
 //        publish event to save data of quotation in item
         VendorRfqUpdateDto updateDto = VendorRfqUpdateDto.builder()
