@@ -30,10 +30,7 @@ public class RequestForQuotationItemDto {
     private BigDecimal netPrice;
     private Integer perUnit;
     private String currencyCode;
-    private BigDecimal otherCost;
     private BigDecimal netTotalAmount;
-    private BigDecimal totalAmount;
-    private String totalAmountInWord;
     private String serialNumber;
     private String oem;
     private Integer status;

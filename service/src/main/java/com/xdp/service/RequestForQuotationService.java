@@ -1,12 +1,11 @@
 package com.xdp.service;
 
-import com.xdp.command.RequestOfQuotationCreateCommand;
-import com.xdp.command.RfqCreateCommand;
-import com.xdp.command.RfqItemCreateCommand;
-import com.xdp.command.RfqUpdateCommand;
+import com.xdp.command.*;
 import com.xdp.dto.RequestForQuotationDto;
 import com.xdp.dto.RequestForQuotationCreateDto;
+import com.xdp.dto.VendorRfqUpdateDto;
 import com.xdp.event.RfqCreateEvent;
+import com.xdp.event.VendorRfqUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -149,5 +148,30 @@ public class RequestForQuotationService implements Loggable {
         applicationEventPublisher.publishEvent(new RfqCreateEvent(companyId, createDto));
 
         return MapperUtils.map(savedRfq, RequestForQuotationDto.class);
+    }
+
+    @Transactional
+    public RequestForQuotationDto updateQuotationByVendor(Long companyId, String actor, String rfqNumber, VendorRfqUpdateCommand updateCommand) {
+        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByCompanyIdAndVendorAndRfqNumber
+                (companyId, updateCommand.getVendor(), rfqNumber);
+        if (rfqOptional.isEmpty()) {
+            throw new BusinessException("rfq_not_found");
+        }
+        RequestForQuotation rfq = rfqOptional.get();
+        rfq.setNetTotalCost(updateCommand.getNetTotalCost());
+        rfq.setOtherCost(updateCommand.getOtherCost());
+        rfq.setTotalAmount(updateCommand.getTotalAmount());
+        rfq.setTotalAmountInWord(updateCommand.getTotalAmountInWord());
+
+//        publish event to save data of quotation in item
+        VendorRfqUpdateDto updateDto = VendorRfqUpdateDto.builder()
+                .actor(actor)
+                .rfqNumber(rfq.getRfqNumber())
+                .prNumber(rfq.getPrNumber())
+                .itemUpdateCommandList(updateCommand.getRfqItems())
+                .build();
+        applicationEventPublisher.publishEvent(new VendorRfqUpdateEvent(companyId, updateDto));
+
+        return MapperUtils.map(requestForQuotationRepository.save(rfq), RequestForQuotationDto.class);
     }
 }

@@ -38,4 +38,7 @@ public interface RequestForQuotationRepository  extends BaseRepo<RequestForQuota
                                      @Param("state") List<String> state, Pageable pageable);
 
     Boolean existsByCompanyIdAndRfqNumber(Long companyId, String rfqNumber);
+
+    Optional<RequestForQuotation> findByCompanyIdAndVendorAndRfqNumber(Long companyId, String vendor, String rfqNumber);
+
 }
