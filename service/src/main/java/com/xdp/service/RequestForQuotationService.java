@@ -167,7 +167,7 @@ public class RequestForQuotationService implements Loggable {
         rfq.setTotalAmountInWord(updateCommand.getTotalAmountInWord());
         rfq.setVatAmount(updateCommand.getVatAmount());
         rfq.setVatPercent(updateCommand.getVatPercent());
-        rfq.setCurrencyCode(updateCommand.getCurrency());
+        rfq.setCurrencyCode(updateCommand.getCurrencyCode());
         rfq.setOtherCostRemark(updateCommand.getOtherCostRemark());
 
 //        publish event to save data of quotation in item
