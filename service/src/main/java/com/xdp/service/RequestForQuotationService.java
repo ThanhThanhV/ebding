@@ -89,6 +89,23 @@ public class RequestForQuotationService implements Loggable {
     }
 
     @Transactional
+    public RequestForQuotationDto pushRFQ(Long companyId, String actor, String rfqNumber) {
+        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByCompanyIdAndRfqNumber(companyId, rfqNumber);
+        if (rfqOptional.isEmpty()) {
+            throw new BusinessException("rfq_not_found");
+        }
+        RequestForQuotation rfq = rfqOptional.get();
+        if(!RequestOfQuotationEnum.NEW.getValue().equals(rfq.getState())){
+            throw new BusinessException("state_of_rfq_not_valid");
+        }
+
+        rfq.setState(RequestOfQuotationEnum.RECEIVED_QUOTE.getValue());
+
+        RequestForQuotation save = requestForQuotationRepository.save(rfq);
+        return MapperUtils.map(save, RequestForQuotationDto.class);
+    }
+
+    @Transactional
     public RequestForQuotationDto create(Long companyId, String actor, RequestOfQuotationCreateCommand createCommand){
         RfqCreateCommand command = createCommand.getRfqCreateCommand();
         List<RfqItemCreateCommand> itemCreateCommands = createCommand.getItemCreateCommands();
