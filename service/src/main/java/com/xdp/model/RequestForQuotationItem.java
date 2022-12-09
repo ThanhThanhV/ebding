@@ -43,6 +43,8 @@ public class RequestForQuotationItem extends PersistableEntity<String> {
     private String unit;
     private BigDecimal netPrice;
     private Integer perUnit;
+    //    currency
+    private String currencyCode;
     private BigDecimal netTotalAmount;
     private String serialNumber;
     private String oem;
