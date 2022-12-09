@@ -55,4 +55,10 @@ public class RequestForQuotationApi {
                                  @RequestBody RequestOfQuotationCreateCommand createCommand){
         return ResponseUtils.handlerSuccess(requestForQuotationService.create(companyId, actor, createCommand));
     }
+
+    @PutMapping("send/{rfqNumber}")
+    public ResponseEntity pushRFQ(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
+                                 @PathVariable("rfqNumber") String rfqNumber) {
+        return ResponseUtils.handlerSuccess(requestForQuotationService.pushRFQ(companyId, actor, rfqNumber));
+    }
 }
