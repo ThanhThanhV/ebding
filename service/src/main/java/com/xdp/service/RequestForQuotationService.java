@@ -85,6 +85,8 @@ public class RequestForQuotationService implements Loggable {
         rfq.setModifiedDate(Date.from(Instant.now()));
         rfq.setUpdateBy(actor);
         RequestForQuotation save = requestForQuotationRepository.save(rfq);
+//        update general comment
+        purchaseRequisitionService.updateGeneralComment(companyId, rfq.getPrNumber(), command.getGeneralComment());
         return MapperUtils.map(save, RequestForQuotationDto.class);
     }
 
