@@ -7,6 +7,7 @@ import com.xdp.dto.VendorRfqUpdateDto;
 import com.xdp.event.RfqCreateEvent;
 import com.xdp.event.VendorRfqUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.RequestForQuotation;
@@ -14,6 +15,7 @@ import com.xdp.model.RequestForQuotationItem;
 import com.xdp.repository.RequestForQuotationItemRepository;
 import com.xdp.repository.RequestForQuotationRepository;
 import com.xdp.utils.enums.RequestOfQuotationEnum;
+import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -38,6 +40,8 @@ public class RequestForQuotationService implements Loggable {
     private final RequestForQuotationItemRepository requestForQuotationItemRepository;
     private final PurchaseRequisitionService purchaseRequisitionService;
     private final ApplicationEventPublisher applicationEventPublisher;
+
+    private final PushToSap push;
 
     @Transactional(readOnly = true)
     public Page<RequestForQuotationDto> filterByPR(Long companyId, String userId, String query, String prNumber,
@@ -113,6 +117,7 @@ public class RequestForQuotationService implements Loggable {
         RFQPushCommand rfqPushCommand = new RFQPushCommand();
         List<RFQItemPushCommand> rfqItemPushCommand = new ArrayList<>();
 
+
         RFQContentPushCommand rfqContentPushCommand = new RFQContentPushCommand();
         rfqPushCommand.setRfqContentPushCommand(
                 rfqContentPushCommand
@@ -167,8 +172,9 @@ public class RequestForQuotationService implements Loggable {
 
         rfqPushCommand.setRfqItemPushCommands(rfqItemPushCommand);
 
+        JsonObject payload = JsonObject.mapFrom(rfqPushCommand);
 
-
+        push.pushData(companyId, Constants.SYSTEM, "vi", payload, "/bsr-sync/eprocure-to-sap/push-rfq");
         return MapperUtils.map(save, RequestForQuotationDto.class);
     }
 
