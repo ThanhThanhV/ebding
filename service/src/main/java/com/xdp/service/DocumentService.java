@@ -25,8 +25,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         super(repository);
     }
 
-    public Page<DocumentDto> filterByRef(String application, String refType, String refId, Pageable pageable) {
-        Page<Document> docs =  repository.findByApplicationAndRefTypeAndRefId(application, refType, refId, pageable);
+    public Page<DocumentDto> filterByRef(String refType, String refId, Pageable pageable) {
+        Page<Document> docs =  repository.findByRefTypeAndRefId(refType, refId, pageable);
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
     }

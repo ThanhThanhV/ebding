@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.command.PRAttachmentCommand;
 import com.xdp.command.PRCreateCommand;
 import com.xdp.command.PurchaseRequisitionCreateCommand;
 import com.xdp.dto.PurchaseRequisitionCreateDto;
@@ -8,9 +9,12 @@ import com.xdp.event.PrCreateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.Document;
 import com.xdp.model.PurchaseRequisition;
+import com.xdp.repository.DocumentRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.DateFormatter;
+import com.xdp.utils.constant.Constant;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
@@ -24,12 +28,15 @@ import java.text.ParseException;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class PurchaseRequisitionService implements Loggable {
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
+
+    private final DocumentRepository documentRepository;
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
@@ -160,6 +167,21 @@ public class PurchaseRequisitionService implements Loggable {
                 .createBy(actor)
                 .build();
         PurchaseRequisition purchaseRequisition = purchaseRequisitionRepository.save(pr);
+
+        // save attachment to document
+        List<PRAttachmentCommand> attachmentCommands = command.getPrAttachmentCommand();
+        if (attachmentCommands.size() > 0) {
+            List<Document> docs = attachmentCommands.stream().map(item ->
+                    Document.builder()
+                    .refId(purchaseRequisition.getPrNumber())
+                    .refType(PurchaseRequisition.class.getName())
+                    .contentType(Constant.DOCTYPE_LINK)
+                    .contentId(item.getUrl())
+                    .name(item.getName())
+                    .build()
+            ).collect(Collectors.toList());
+            documentRepository.saveAll(docs);
+        }
 
 //        publish event to create pr item
         PurchaseRequisitionCreateDto prCreateDto = PurchaseRequisitionCreateDto.builder()

@@ -22,15 +22,14 @@ public class DocumentApi extends BaseApi<Document, String> {
         this.documentService = service;
     }
 
-    @GetMapping(value = "{application}/{refType}/{refId}")
+    @GetMapping(value = "/{refType}/{refId}")
     public ResponseEntity getByRefId(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
-                                     @PathVariable("application") String application,
                                      @PathVariable("refType") String refType,
                                      @PathVariable("refId") String refId,
                                      Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(documentService.filterByRef(application, refType, refId, pageable));
+            return ResponseUtils.handlerSuccess(documentService.filterByRef(refType, refId, pageable));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
