@@ -32,4 +32,5 @@ public class Document extends PersistableEntity<String> {
     // ref to constant
     private String contentType;
     private String contentId;
+    private String name;
 }
