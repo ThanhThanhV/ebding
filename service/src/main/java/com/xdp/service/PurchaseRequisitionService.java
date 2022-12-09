@@ -32,25 +32,30 @@ public class PurchaseRequisitionService implements Loggable {
     private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional(readOnly = true)
-    public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, String priority, String requesterUnit,
-                                               String prType, String requester, List<String> state, String from, String to,
+    public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
+                                               String prType, List<String> requester, List<String> state, String from, String to,
+                                               String estimateReceivingFrom, String estimateReceivingTo,
                                                Pageable pageable) throws ParseException {
+//        from date of creating pr
         Date fromDate = null;
+//        to date of creating pr
         Date toDate = null;
+        Date costEstReceivingTo = null;
+        Date costEstReceivingFrom = null;
 
         if (StringUtils.isEmpty(query)) {
             query = "#";
         }
-        if (StringUtils.isEmpty(priority)) {
+        if (priority == null || priority.isEmpty()) {
             priority = null;
         }
-        if (StringUtils.isEmpty(requesterUnit)) {
+        if (requesterUnit == null || requesterUnit.isEmpty()) {
             requesterUnit = null;
         }
         if (StringUtils.isEmpty(prType)) {
             prType = null;
         }
-        if (StringUtils.isEmpty(requester)) {
+        if (requester == null || requester.isEmpty()) {
             requester = null;
         }
         if (state == null || state.isEmpty()) {
@@ -62,8 +67,15 @@ public class PurchaseRequisitionService implements Loggable {
         if (to != null) {
             toDate = DateFormatter.formatDate(to);
         }
+        if (estimateReceivingFrom != null) {
+            costEstReceivingFrom = DateFormatter.formatDate(estimateReceivingFrom);
+        }
+        if (estimateReceivingTo != null) {
+            costEstReceivingTo = DateFormatter.formatDate(estimateReceivingTo);
+        }
         Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filter
-                (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate, pageable);
+                (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate,
+                        costEstReceivingFrom, costEstReceivingTo, pageable);
         List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
     }
