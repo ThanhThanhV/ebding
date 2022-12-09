@@ -6,6 +6,10 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 @Data
 @Builder
 @AllArgsConstructor
@@ -18,5 +22,6 @@ public class HistoryDto {
     private String refId;
     private Integer status;
     private String content;
+    private Map<String, Object> contentJson;
     private String action;
 }

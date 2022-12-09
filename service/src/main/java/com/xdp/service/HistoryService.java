@@ -1,5 +1,7 @@
 package com.xdp.service;
 
+import camundajar.impl.com.google.gson.Gson;
+import camundajar.impl.scala.util.parsing.json.JSONObject;
 import com.xdp.dto.HistoryDto;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -13,6 +15,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
 
 @Service
@@ -23,8 +26,8 @@ public class HistoryService extends BaseService<History, String, HistoryReposito
     }
 
     public Page<HistoryDto> filterByRef(String refType, String refId, Pageable pageable) {
-        Page<History> docs =  repository.findByRefTypeAndRefId(refType, refId, pageable);
-        List<HistoryDto> dtos = MapperUtils.map(docs.getContent(), HistoryDto.class);
-        return new PageImpl<>(dtos, pageable, docs.getTotalElements());
+        Page<History> histories =  repository.findByRefTypeAndRefId(refType, refId, pageable);
+        List<HistoryDto> dtos = MapperUtils.map(histories.getContent(), HistoryDto.class);
+        return new PageImpl<>(dtos, pageable, histories.getTotalElements());
     }
 }
