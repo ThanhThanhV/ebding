@@ -21,14 +21,16 @@ public class PurchaseRequisitionApi{
 
     @GetMapping()
     public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
-                                 @RequestParam(required = false) String query, @RequestParam(required = false) String priority,
-                                 @RequestParam(required = false) String requesterUnit, @RequestParam(required = false) String prType,
-                                 @RequestParam(required = false) String requester, @RequestParam(required = false) List<String> state,
+                                 @RequestParam(required = false) String query, @RequestParam(required = false) List<String> priority,
+                                 @RequestParam(required = false) List<String> requesterUnit, @RequestParam(required = false) String prType,
+                                 @RequestParam(required = false) List<String> requester, @RequestParam(required = false) List<String> state,
                                  @RequestParam(required = false) String from, @RequestParam(required = false) String to,
+                                 @RequestParam(required = false) String estimateReceivingFrom,
+                                 @RequestParam(required = false) String estimateReceivingTo,
                                  Pageable pageable) {
         try{
             return ResponseUtils.handlerSuccess(purchaseRequisitionService.filter(companyId, uid, query, priority,
-                    requesterUnit, prType, requester, state, from, to, pageable));
+                    requesterUnit, prType, requester, state, from, to, estimateReceivingFrom, estimateReceivingTo, pageable));
         }catch (ParseException ex){
             return ResponseUtils.handlerException(ex);
         }
