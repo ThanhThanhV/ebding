@@ -57,4 +57,5 @@ public class RequestForQuotation extends PersistableEntity<String> {
     private String totalAmountInWord;
     private BigDecimal vatAmount;
     private Integer vatPercent;
+    private String otherCostRemark;
 }

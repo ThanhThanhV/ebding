@@ -27,6 +27,7 @@ public class VendorRfqUpdateCommand implements Serializable {
     private String currency;
     private Integer vatPercent;
     private BigDecimal vatAmount;
+    private String otherCostRemark;
 
     @Data
     @Builder
