@@ -20,6 +20,6 @@ public class RfqCreateListener implements InternalEventListener<RfqCreateEvent>,
     public void onEvent(RfqCreateEvent event) {
         getLogger().info("Processing event: '{}'", event.toString());
         RequestForQuotationCreateDto data = event.getData();
-        requestForQuotationItemService.create(event.getCompanyId(), data.getActor(), data.getItems());
+        requestForQuotationItemService.create(event.getCompanyId(), data.getActor(), data.getRfqNumber(), data.getItems());
     }
 }
