@@ -27,10 +27,11 @@ public class PurchaseRequisitionApi{
                                  @RequestParam(required = false) String from, @RequestParam(required = false) String to,
                                  @RequestParam(required = false) String estimateReceivingFrom,
                                  @RequestParam(required = false) String estimateReceivingTo,
+                                 @RequestParam(required = false) Boolean includeRfq,
                                  Pageable pageable) {
         try{
             return ResponseUtils.handlerSuccess(purchaseRequisitionService.filter(companyId, uid, query, priority,
-                    requesterUnit, prType, requester, state, from, to, estimateReceivingFrom, estimateReceivingTo, pageable));
+                    requesterUnit, prType, requester, state, from, to, estimateReceivingFrom, estimateReceivingTo, includeRfq, pageable));
         }catch (ParseException ex){
             return ResponseUtils.handlerException(ex);
         }

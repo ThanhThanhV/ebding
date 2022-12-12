@@ -37,6 +37,29 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
                                      @Param("costEstReceivingFrom") Date costEstReceivingFrom, @Param("costEstReceivingTo") Date costEstReceivingTo,
                                      Pageable pageable);
 
+    @Query(value = "select distinct pr " +
+            "from PurchaseRequisition pr join RequestForQuotation rfq on pr.prNumber = rfq.prNumber " +
+            "where pr.companyId = :companyId " +
+            "  and ((lower(pr.divisionRefNo) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    or (lower(pr.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    or (lower(pr.prNumber) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+            "  and (pr.priority in (:priority) or COALESCE(:priority, '#') = '#') " +
+            "  and (pr.prType = :prType or COALESCE(:prType, '#') = '#') " +
+            "  and (pr.requester in (:requester) or COALESCE(:requester, '#') = '#') " +
+            "  and (pr.requesterUnit in (:requesterUnit) or COALESCE(:requesterUnit, '#') = '#') " +
+            "  and (pr.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "  and (pr.requestDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (pr.requestDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (pr.costEstRequestReceiving >= :costEstReceivingFrom or COALESCE(:costEstReceivingFrom, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (pr.costEstRequestReceiving <= :costEstReceivingTo or COALESCE(:costEstReceivingTo, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "order by pr.createDate desc")
+    Page<PurchaseRequisition> filterPRHavingRFQ(@Param("companyId") Long companyId, @Param("query") String query,
+                                     @Param("priority") List<String> priority, @Param("prType") String prType,
+                                     @Param("requester") List<String> requester, @Param("requesterUnit") List<String> requesterUnit,
+                                     @Param("state") List<String> state, @Param("from") Date from, @Param("to") Date to,
+                                     @Param("costEstReceivingFrom") Date costEstReceivingFrom, @Param("costEstReceivingTo") Date costEstReceivingTo,
+                                     Pageable pageable);
+
     Optional<PurchaseRequisition> findByCompanyIdAndId(Long companyId, String id);
 
     Optional<PurchaseRequisition> findByCompanyIdAndPrNumber(Long companyId, String prNumber);
