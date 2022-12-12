@@ -41,7 +41,7 @@ public class PurchaseRequisitionService implements Loggable {
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
                                                String prType, List<String> requester, List<String> state, String from, String to,
-                                               String estimateReceivingFrom, String estimateReceivingTo,
+                                               String estimateReceivingFrom, String estimateReceivingTo, Boolean includeRfq,
                                                Pageable pageable) throws ParseException {
 //        from date of creating pr
         Date fromDate = null;
@@ -80,9 +80,19 @@ public class PurchaseRequisitionService implements Loggable {
         if (estimateReceivingTo != null) {
             costEstReceivingTo = DateFormatter.formatDate(estimateReceivingTo);
         }
-        Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filter
-                (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate,
-                        costEstReceivingFrom, costEstReceivingTo, pageable);
+        Page<PurchaseRequisition> pagedPurchaseRequisition;
+//        get all purchase requisition
+        if(includeRfq == null || !includeRfq){
+            pagedPurchaseRequisition = purchaseRequisitionRepository.filter
+                    (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate,
+                            costEstReceivingFrom, costEstReceivingTo, pageable);
+        }else{
+//        get all purchase requisition which have request for quotation
+            pagedPurchaseRequisition = purchaseRequisitionRepository.filterPRHavingRFQ
+                    (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate,
+                            costEstReceivingFrom, costEstReceivingTo, pageable);
+        }
+
         List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
     }
