@@ -69,4 +69,5 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private BigDecimal logisticCostAmount;
     private String contractType;
     private String generalComment;
+    private String processState;
 }
