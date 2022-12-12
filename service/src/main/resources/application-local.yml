@@ -119,6 +119,10 @@ nspace:
     expireAfter: write
   application: ebidding-bsr-service
   service:
+    bsr:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      url: ${ROUTE_CONTEXT}/eprocure
     task:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"0"}'
       key: ${API_KEY}
