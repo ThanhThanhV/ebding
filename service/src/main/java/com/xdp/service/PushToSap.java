@@ -34,8 +34,6 @@ public class PushToSap {
             HttpEntity httpEntity = HttpUtils.createRequestEntity(HttpMethod.POST, httpHeaders, payload);
             message = this.uri + url;
 
-            message = "http://localhost:8093/eprocure-to-sap/push-rfq";
-
             RestTemplate restTemplate = new RestTemplate();
             ResponseEntity<String> responseEntity = restTemplate.exchange(
                     message,
