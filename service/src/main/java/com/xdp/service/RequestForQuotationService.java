@@ -110,70 +110,6 @@ public class RequestForQuotationService implements Loggable {
         rfq.setState(RequestForQuotationEnum.RECEIVED_QUOTE.getValue());
 
         RequestForQuotation save = requestForQuotationRepository.save(rfq);
-
-        List<RequestForQuotationItem> items = requestForQuotationItemRepository.findByCompanyIdAndRfqNumber(companyId, rfqNumber);
-
-        RFQPushCommand rfqPushCommand = new RFQPushCommand();
-        List<RFQItemPushCommand> rfqItemPushCommand = new ArrayList<>();
-
-
-        RFQContentPushCommand rfqContentPushCommand = new RFQContentPushCommand();
-        rfqPushCommand.setRfqContentPushCommand(
-                rfqContentPushCommand
-                        .builder()
-                        .rfqNumber(rfq.getRfqNumber())
-                        .rfqType(rfq.getRfqType())
-                        .prNumber(rfq.getPrNumber())
-                        .vendor(rfq.getVendor())
-                        .vendorShortName(rfq.getVendorShortName())
-                        .vendorFullName(rfq.getVendorFullName())
-                        .email(rfq.getEmail())
-                        .phoneNumber(rfq.getPhoneNumber())
-                        .city(rfq.getCity())
-                        .street(rfq.getStreet())
-                        .taxIdentificationNumber(rfq.getTaxIdentificationNumber())
-                        .internationalCallingCode(rfq.getInternationalCallingCode())
-                        .quotationDeadline(rfq.getQuotationDeadline())
-                        .state(rfq.getState())
-                        .rfqTitle(rfq.getRfqTitle())
-                        .divisionRefNo(rfq.getDivisionRefNo())
-                        .estimator(rfq.getEstimator())
-                        .publishDate(rfq.getPublishDate())
-                        .currencyCode(rfq.getCurrencyCode())
-                        .netTotalCost(rfq.getNetTotalCost())
-                        .otherCost(rfq.getOtherCost())
-                        .totalAmount(rfq.getTotalAmount())
-                        .totalAmountInWord(rfq.getTotalAmountInWord())
-                        .build());
-
-        for (RequestForQuotationItem i : items) {
-            RFQItemPushCommand value = new RFQItemPushCommand();
-            rfqItemPushCommand.add(value.builder()
-                    .prNumber(i.getPrNumber())
-                    .rfqNumber(i.getRfqNumber())
-                    .itemNumber(i.getItemNumber())
-                    .prItemNumber(i.getPrItemNumber())
-                    .materialCode(i.getMaterialCode())
-                    .name(i.getName())
-                    .description(i.getDescription())
-                    .remark(i.getRemark())
-                    .plannedDeliveryTime(i.getPlannedDeliveryTime())
-                    .quantity(i.getQuantity())
-                    .unit(i.getUnit())
-                    .netPrice(i.getNetPrice())
-                    .perUnit(i.getPerUnit())
-                    .currencyCode(i.getCurrencyCode())
-                    .netTotalAmount(i.getNetTotalAmount())
-                    .serialNumber(i.getSerialNumber())
-                    .oem(i.getOem())
-                    .build());
-        }
-
-        rfqPushCommand.setRfqItemPushCommands(rfqItemPushCommand);
-
-        JsonObject payload = JsonObject.mapFrom(rfqPushCommand);
-
-        push.pushData(companyId, Constants.SYSTEM, "vi", payload, "/bsr-sync/eprocure-to-sap/push-rfq");
         return MapperUtils.map(save, RequestForQuotationDto.class);
     }
 
@@ -290,8 +226,11 @@ public class RequestForQuotationService implements Loggable {
         }
 
 //        call internal api to integrate rfq with SAP
+        for (RFQPushCommand rfqPushCommand : request) {
+            JsonObject payload = JsonObject.mapFrom(rfqPushCommand);
 
-
+            push.pushData(companyId, Constants.SYSTEM, "vi", payload, "/bsr-sync/eprocure-to-sap/push-rfq");
+        }
 //        update state of rfq after integrating with SAP successful
         Date now = Date.from(Instant.now());
         for (RequestForQuotation rfq : requestForQuotations) {
