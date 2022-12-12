@@ -9,7 +9,7 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.model.TemplateGroup;
 import com.xdp.repository.TemplateGroupRepository;
 import com.xdp.repository.TemplateRepository;
-import com.xdp.utils.constant.Constant;
+import com.xdp.utils.constant.Constants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -63,7 +63,7 @@ public class TemplateGroupService extends BaseService<TemplateGroup, String, Tem
         templateGroup.setFunctionGroup(command.getFunctionGroup());
         templateGroup.setType(command.getType());
         templateGroup.setCompanyId(cid);
-        templateGroup.setStatus(Constant.ENTITY_ACTIVE);
+        templateGroup.setStatus(Constants.ENTITY_ACTIVE);
         return repository.save(templateGroup);
     }
 
@@ -92,7 +92,7 @@ public class TemplateGroupService extends BaseService<TemplateGroup, String, Tem
         }
         templateGroup = templateGroupCheck.get();
 
-        if(!(templateGroup.getStatus() == Constant.ENTITY_ACTIVE)){
+        if(!(templateGroup.getStatus() == Constants.ENTITY_ACTIVE)){
             throw new BusinessException("template_group_is_expired");
         }
 

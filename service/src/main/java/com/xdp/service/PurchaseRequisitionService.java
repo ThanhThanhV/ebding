@@ -14,7 +14,7 @@ import com.xdp.model.PurchaseRequisition;
 import com.xdp.repository.DocumentRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.DateFormatter;
-import com.xdp.utils.constant.Constant;
+import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
@@ -175,7 +175,7 @@ public class PurchaseRequisitionService implements Loggable {
                     Document.builder()
                     .refId(purchaseRequisition.getPrNumber())
                     .refType("purchase_requisition")
-                    .contentType(Constant.DOCTYPE_LINK)
+                    .contentType(Constants.DOCTYPE_LINK)
                     .contentId(item.getUrl())
                     .name(item.getName())
                     .build()

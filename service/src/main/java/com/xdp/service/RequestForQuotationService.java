@@ -1,5 +1,8 @@
 package com.xdp.service;
 
+import com.google.gson.Gson;
+import com.xdp.bsrlib.dto.ObjectChangeDto;
+import com.xdp.bsrlib.utils.enums.ObjectDiff;
 import com.xdp.command.*;
 import com.xdp.dto.RequestForQuotationDto;
 import com.xdp.dto.RequestForQuotationCreateDto;
@@ -7,16 +10,19 @@ import com.xdp.dto.VendorRfqUpdateDto;
 import com.xdp.event.RfqCreateEvent;
 import com.xdp.event.VendorRfqUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Constants;
+import com.xdp.utils.constant.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.History;
 import com.xdp.model.RequestForQuotation;
 import com.xdp.model.RequestForQuotationItem;
+import com.xdp.repository.HistoryRepository;
 import com.xdp.repository.RequestForQuotationItemRepository;
 import com.xdp.repository.RequestForQuotationRepository;
 import com.xdp.utils.enums.RequestOfQuotationEnum;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
+import org.javers.core.diff.Diff;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -24,6 +30,8 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.javers.core.Javers;
+import org.javers.core.JaversBuilder;
 
 import javax.validation.Valid;
 import java.math.BigDecimal;
@@ -41,6 +49,7 @@ public class RequestForQuotationService implements Loggable {
     private final PurchaseRequisitionService purchaseRequisitionService;
     private final ApplicationEventPublisher applicationEventPublisher;
 
+    private final HistoryRepository historyRepository;
     private final PushToSap push;
 
     @Transactional(readOnly = true)
@@ -86,6 +95,8 @@ public class RequestForQuotationService implements Loggable {
             throw new BusinessException("rfq_not_found");
         }
         RequestForQuotation rfq = rfqOptional.get();
+        RequestForQuotation oldRfq = MapperUtils.copy(rfq, new RequestForQuotation());
+//
         if (!RequestOfQuotationEnum.NEW.getValue().equals(rfq.getState())) {
             throw new BusinessException("state_of_rfq_not_valid");
         }
@@ -94,6 +105,19 @@ public class RequestForQuotationService implements Loggable {
         rfq.setModifiedDate(Date.from(Instant.now()));
         rfq.setUpdateBy(actor);
         RequestForQuotation save = requestForQuotationRepository.save(rfq);
+
+        // update change history
+        List<ObjectChangeDto> diffs = ObjectDiff.compare(oldRfq, save);
+        Gson gson = new Gson();
+        History history = History.builder()
+                .content(gson.toJson(diffs))
+                .refType(RequestForQuotation.class.getSimpleName())
+                .refId(rfq.getRfqNumber())
+                .action(Constants.ACTION_UPDATE)
+                .createBy(actor)
+                .build();
+        historyRepository.save(history);
+
 //        update general comment
         purchaseRequisitionService.updateGeneralComment(companyId, rfq.getPrNumber(), command.getGeneralComment());
         return MapperUtils.map(save, RequestForQuotationDto.class);
