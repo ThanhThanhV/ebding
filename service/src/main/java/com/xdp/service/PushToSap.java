@@ -22,7 +22,7 @@ public class PushToSap {
     @Value("${nspace.service.bsr.url:http://api.gateway.svc.cluster.local:8082/nspace/storage}")
     public String uri;
 
-    public Object pushData(Long cid, String uid, String locale, JsonObject payload, String url) {
+    public void pushData(Long cid, String uid, String locale, JsonObject payload, String url) {
         String message;
         try {
             JsonObject headers = new JsonObject(this.headers);
@@ -34,14 +34,14 @@ public class PushToSap {
             HttpEntity httpEntity = HttpUtils.createRequestEntity(HttpMethod.POST, httpHeaders, payload);
             message = this.uri + url;
 
+            message = "http://localhost:8093/eprocure-to-sap/push-rfq";
+
             RestTemplate restTemplate = new RestTemplate();
             ResponseEntity<String> responseEntity = restTemplate.exchange(
                     message,
                     HttpMethod.POST,
                     httpEntity,
                     String.class);
-
-            return responseEntity.getBody();
 
         } catch (Exception var11) {
             String responseBody = ((HttpClientErrorException) var11).getResponseBodyAsString();
