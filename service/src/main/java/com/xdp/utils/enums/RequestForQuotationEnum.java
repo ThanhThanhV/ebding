@@ -3,7 +3,7 @@ package com.xdp.utils.enums;
 import lombok.Getter;
 
 @Getter
-public enum RequestOfQuotationEnum {
+public enum RequestForQuotationEnum {
     NEW("NEW"),
     SENT_RFQ("SENT_RFQ"),
     RECEIVED_QUOTE("RECEIVED_QUOTE"),
@@ -14,7 +14,7 @@ public enum RequestOfQuotationEnum {
     SENT_QUOTE_TO_SAP("SENT_QUOTE_TO_SAP");
     private final String value;
 
-    RequestOfQuotationEnum(String value) {
+    RequestForQuotationEnum(String value) {
         this.value = value;
     }
 }

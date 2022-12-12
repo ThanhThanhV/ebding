@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface RequestForQuotationRepository  extends BaseRepo<RequestForQuotation, String> {
@@ -40,5 +41,7 @@ public interface RequestForQuotationRepository  extends BaseRepo<RequestForQuota
     Boolean existsByCompanyIdAndRfqNumber(Long companyId, String rfqNumber);
 
     Optional<RequestForQuotation> findByCompanyIdAndVendorAndRfqNumber(Long companyId, String vendor, String rfqNumber);
+
+    List<RequestForQuotation> findByCompanyIdAndRfqNumberInAndState(Long companyId, Set<String> rfqNumbers, String state);
 
 }

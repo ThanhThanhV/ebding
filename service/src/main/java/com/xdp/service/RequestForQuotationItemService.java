@@ -35,8 +35,8 @@ public class RequestForQuotationItemService implements Loggable {
     }
 
     @Transactional
-    public List<RequestForQuotationItemDto> create(Long companyId, String actor, List<RfqItemCreateCommand> itemCreateCommands){
-        List<RequestForQuotationItem> items = requestForQuotationItemRepository.saveAll(build(companyId, actor, itemCreateCommands));
+    public List<RequestForQuotationItemDto> create(Long companyId, String actor, String rfqNumber, List<RfqItemCreateCommand> itemCreateCommands){
+        List<RequestForQuotationItem> items = requestForQuotationItemRepository.saveAll(build(companyId, actor, rfqNumber, itemCreateCommands));
         return MapperUtils.map(items, RequestForQuotationItemDto.class);
     }
 
@@ -72,13 +72,13 @@ public class RequestForQuotationItemService implements Loggable {
         }
     }
 
-    private List<RequestForQuotationItem> build(Long companyId, String actor, List<RfqItemCreateCommand> itemCreateCommands){
+    private List<RequestForQuotationItem> build(Long companyId, String actor, String rfqNumber, List<RfqItemCreateCommand> itemCreateCommands){
         Date now = Date.from(Instant.now());
         List<RequestForQuotationItem> items = itemCreateCommands.stream().map(item ->
                 RequestForQuotationItem.builder()
                         .companyId(companyId)
                         .prNumber(item.getPrNumber())
-                        .rfqNumber(item.getRfqNumber())
+                        .rfqNumber(rfqNumber)
                         .materialCode(item.getMaterialCode())
                         .name(item.getName())
                         .description(item.getDescription())

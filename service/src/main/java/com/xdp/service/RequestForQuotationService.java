@@ -14,24 +14,21 @@ import com.xdp.model.RequestForQuotation;
 import com.xdp.model.RequestForQuotationItem;
 import com.xdp.repository.RequestForQuotationItemRepository;
 import com.xdp.repository.RequestForQuotationRepository;
-import com.xdp.utils.enums.RequestOfQuotationEnum;
+import com.xdp.utils.enums.RequestForQuotationEnum;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.validation.Valid;
 import java.math.BigDecimal;
-import java.sql.Date;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -86,7 +83,7 @@ public class RequestForQuotationService implements Loggable {
             throw new BusinessException("rfq_not_found");
         }
         RequestForQuotation rfq = rfqOptional.get();
-        if (!RequestOfQuotationEnum.NEW.getValue().equals(rfq.getState())) {
+        if (!RequestForQuotationEnum.NEW.getValue().equals(rfq.getState())) {
             throw new BusinessException("state_of_rfq_not_valid");
         }
         rfq.setRfqTitle(command.getRfqTitle());
@@ -106,11 +103,11 @@ public class RequestForQuotationService implements Loggable {
             throw new BusinessException("rfq_not_found");
         }
         RequestForQuotation rfq = rfqOptional.get();
-        if (!RequestOfQuotationEnum.NEW.getValue().equals(rfq.getState())) {
+        if (!RequestForQuotationEnum.NEW.getValue().equals(rfq.getState())) {
             throw new BusinessException("state_of_rfq_not_valid");
         }
 
-        rfq.setState(RequestOfQuotationEnum.RECEIVED_QUOTE.getValue());
+        rfq.setState(RequestForQuotationEnum.RECEIVED_QUOTE.getValue());
 
         RequestForQuotation save = requestForQuotationRepository.save(rfq);
 
@@ -219,6 +216,7 @@ public class RequestForQuotationService implements Loggable {
         RequestForQuotationCreateDto createDto = RequestForQuotationCreateDto
                 .builder()
                 .actor(actor)
+                .rfqNumber(rfq.getRfqNumber())
                 .items(createCommand.getItemCreateCommands())
                 .build();
         applicationEventPublisher.publishEvent(new RfqCreateEvent(companyId, createDto));
@@ -253,5 +251,54 @@ public class RequestForQuotationService implements Loggable {
         applicationEventPublisher.publishEvent(new VendorRfqUpdateEvent(companyId, updateDto));
 
         return MapperUtils.map(requestForQuotationRepository.save(rfq), RequestForQuotationDto.class);
+    }
+
+    @Transactional
+    public void integrateQuotation(Long companyId, String actor, RfqIntegrateCommand command) {
+        getLogger().info("Integrate rfq information to SAP");
+        List<RequestForQuotation> requestForQuotations = requestForQuotationRepository.findByCompanyIdAndRfqNumberInAndState
+                (companyId, command.getRfqNumbers(), RequestForQuotationEnum.SENT_QUOTE_VALID.getValue());
+        if (requestForQuotations.isEmpty()) {
+            throw new BusinessException("state_all_rfq_invalid");
+        }
+        List<RFQPushCommand> request = new ArrayList<>();
+        List<String> validRfqNumbers = requestForQuotations.stream().map(RequestForQuotation::getRfqNumber).collect(Collectors.toList());
+
+        List<RequestForQuotationItem> rfqItems = requestForQuotationItemRepository.findByCompanyIdAndRfqNumberIn(companyId, validRfqNumbers);
+        Map<String, List<RequestForQuotationItem>> map = new HashMap<>();
+        for (RequestForQuotation rfq : requestForQuotations) {
+            if (!map.containsKey(rfq.getRfqNumber())) {
+                List<RequestForQuotationItem> items = rfqItems.stream()
+                        .filter(o -> o.getRfqNumber().equals(rfq.getRfqNumber()))
+                        .collect(Collectors.toList());
+                map.put(rfq.getRfqNumber(), items);
+            }
+        }
+
+        for (Map.Entry<String, List<RequestForQuotationItem>> entry : map.entrySet()) {
+            for (RequestForQuotation rfq : requestForQuotations) {
+                if (rfq.getRfqNumber().equals(entry.getKey())) {
+                    RFQContentPushCommand contentPushCommand = MapperUtils.map(rfq, RFQContentPushCommand.class);
+                    List<RFQItemPushCommand> itemPushCommand = MapperUtils.map(entry.getValue(), RFQItemPushCommand.class);
+                    RFQPushCommand pushCommand = RFQPushCommand.builder()
+                            .rfqContentPushCommand(contentPushCommand)
+                            .rfqItemPushCommands(itemPushCommand)
+                            .build();
+                    request.add(pushCommand);
+                }
+            }
+        }
+
+//        call internal api to integrate rfq with SAP
+
+
+//        update state of rfq after integrating with SAP successful
+        Date now = Date.from(Instant.now());
+        for (RequestForQuotation rfq : requestForQuotations) {
+            rfq.setState(RequestForQuotationEnum.SENT_QUOTE_TO_SAP.getValue());
+            rfq.setUpdateBy(actor);
+            rfq.setModifiedDate(now);
+        }
+        requestForQuotationRepository.saveAll(requestForQuotations);
     }
 }
