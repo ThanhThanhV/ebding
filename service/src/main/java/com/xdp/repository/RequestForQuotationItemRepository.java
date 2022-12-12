@@ -15,4 +15,6 @@ public interface RequestForQuotationItemRepository extends BaseRepo<RequestForQu
 
     List<RequestForQuotationItem> findByCompanyIdAndRfqNumberAndPrNumberAndItemNumberIn
             (Long companyId, String rfqNumber, String prNumber, List<String> itemNumbers);
+
+    List<RequestForQuotationItem> findByCompanyIdAndRfqNumberIn(Long companyId, List<String> rfqNumber);
 }
