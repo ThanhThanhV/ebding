@@ -22,7 +22,7 @@ public class PurchaseRequisitionApi{
     @GetMapping()
     public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
                                  @RequestParam(required = false) String query, @RequestParam(required = false) List<String> priority,
-                                 @RequestParam(required = false) List<String> requesterUnit, @RequestParam(required = false) String prType,
+                                 @RequestParam(required = false) List<String> requesterUnit, @RequestParam(required = false) List<String> prType,
                                  @RequestParam(required = false) List<String> requester, @RequestParam(required = false) List<String> state,
                                  @RequestParam(required = false) String from, @RequestParam(required = false) String to,
                                  Pageable pageable) {
@@ -37,7 +37,7 @@ public class PurchaseRequisitionApi{
     @GetMapping("/enquire-quotation")
     public ResponseEntity filterByRfq(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
                                       @RequestParam(required = false) String query, @RequestParam(required = false) List<String> priority,
-                                      @RequestParam(required = false) List<String> requesterUnit, @RequestParam(required = false) String prType,
+                                      @RequestParam(required = false) List<String> requesterUnit, @RequestParam(required = false) List<String> prType,
                                       @RequestParam(required = false) List<String> requester, @RequestParam(required = false) List<String> processState,
                                       @RequestParam(required = false) String estimateReceivingFrom,
                                       @RequestParam(required = false) String estimateReceivingTo,
