@@ -40,7 +40,7 @@ public class PurchaseRequisitionService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
-                                               String prType, List<String> requester, List<String> state, String from, String to,
+                                               List<String> prType, List<String> requester, List<String> state, String from, String to,
                                                Pageable pageable) throws ParseException {
 //        from date of creating pr
         Date fromDate = null;
@@ -58,7 +58,7 @@ public class PurchaseRequisitionService implements Loggable {
         if (requesterUnit == null || requesterUnit.isEmpty()) {
             requesterUnit = null;
         }
-        if (StringUtils.isEmpty(prType)) {
+        if (prType == null || prType.isEmpty()) {
             prType = null;
         }
         if (requester == null || requester.isEmpty()) {
@@ -82,7 +82,7 @@ public class PurchaseRequisitionService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filterPREnquireRFQ(Long companyId, String userId, String query, List<String> priority,
-                                                           List<String> requesterUnit, String prType, List<String> requester,
+                                                           List<String> requesterUnit, List<String> prType, List<String> requester,
                                                            List<String> processState,
                                                            String estimateReceivingFrom, String estimateReceivingTo,
                                                            Pageable pageable) throws ParseException {
@@ -98,7 +98,7 @@ public class PurchaseRequisitionService implements Loggable {
         if (requesterUnit == null || requesterUnit.isEmpty()) {
             requesterUnit = null;
         }
-        if (StringUtils.isEmpty(prType)) {
+        if (prType == null || prType.isEmpty()) {
             prType = null;
         }
         if (requester == null || requester.isEmpty()) {
