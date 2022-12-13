@@ -38,13 +38,13 @@ public class PurchaseRequisitionApi{
     public ResponseEntity filterByRfq(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
                                       @RequestParam(required = false) String query, @RequestParam(required = false) List<String> priority,
                                       @RequestParam(required = false) List<String> requesterUnit, @RequestParam(required = false) List<String> prType,
-                                      @RequestParam(required = false) List<String> requester, @RequestParam(required = false) List<String> processState,
+                                      @RequestParam(required = false) List<String> estimator, @RequestParam(required = false) List<String> processState,
                                       @RequestParam(required = false) String estimateReceivingFrom,
                                       @RequestParam(required = false) String estimateReceivingTo,
                                       Pageable pageable) {
         try {
             return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterPREnquireRFQ
-           (companyId, uid, query, priority, requesterUnit, prType, requester, processState, estimateReceivingFrom, estimateReceivingTo, pageable));
+           (companyId, uid, query, priority, requesterUnit, prType, estimator, processState, estimateReceivingFrom, estimateReceivingTo, pageable));
         } catch (ParseException ex) {
             return ResponseUtils.handlerException(ex);
         }
