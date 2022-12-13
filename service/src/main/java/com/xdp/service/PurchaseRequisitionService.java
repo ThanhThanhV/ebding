@@ -14,7 +14,7 @@ import com.xdp.model.PurchaseRequisition;
 import com.xdp.repository.DocumentRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.DateFormatter;
-import com.xdp.utils.constant.Constant;
+import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
@@ -41,7 +41,6 @@ public class PurchaseRequisitionService implements Loggable {
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
                                                String prType, List<String> requester, List<String> state, String from, String to,
-                                               String estimateReceivingFrom, String estimateReceivingTo,
                                                Pageable pageable) throws ParseException {
 //        from date of creating pr
         Date fromDate = null;
@@ -74,14 +73,45 @@ public class PurchaseRequisitionService implements Loggable {
         if (to != null) {
             toDate = DateFormatter.formatDate(to);
         }
+        Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filter
+                (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate, pageable);
+
+        List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
+        return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PurchaseRequisitionDto> filterPREnquireRFQ(Long companyId, String userId, String query, List<String> priority,
+                                                           List<String> requesterUnit, String prType, List<String> requester,
+                                                           List<String> processState,
+                                                           String estimateReceivingFrom, String estimateReceivingTo,
+                                                           Pageable pageable) throws ParseException {
+        Date costEstReceivingTo = null;
+        Date costEstReceivingFrom = null;
+
+        if (StringUtils.isEmpty(query)) {
+            query = "#";
+        }
+        if (priority == null || priority.isEmpty()) {
+            priority = null;
+        }
+        if (requesterUnit == null || requesterUnit.isEmpty()) {
+            requesterUnit = null;
+        }
+        if (StringUtils.isEmpty(prType)) {
+            prType = null;
+        }
+        if (requester == null || requester.isEmpty()) {
+            requester = null;
+        }
         if (estimateReceivingFrom != null) {
             costEstReceivingFrom = DateFormatter.formatDate(estimateReceivingFrom);
         }
         if (estimateReceivingTo != null) {
             costEstReceivingTo = DateFormatter.formatDate(estimateReceivingTo);
         }
-        Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filter
-                (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate,
+        Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filterPREnquireRFQ
+                (companyId, query, priority, prType, requester, requesterUnit, processState,
                         costEstReceivingFrom, costEstReceivingTo, pageable);
         List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
@@ -175,7 +205,7 @@ public class PurchaseRequisitionService implements Loggable {
                     Document.builder()
                     .refId(purchaseRequisition.getPrNumber())
                     .refType("purchase_requisition")
-                    .contentType(Constant.DOCTYPE_LINK)
+                    .contentType(Constants.DOCTYPE_LINK)
                     .contentId(item.getUrl())
                     .name(item.getName())
                     .build()

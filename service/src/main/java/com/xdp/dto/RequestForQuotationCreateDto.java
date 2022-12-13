@@ -16,5 +16,6 @@ import java.util.List;
 @Log4j2
 public class RequestForQuotationCreateDto {
     private String actor;
+    private String rfqNumber;
     private List<RfqItemCreateCommand> items;
 }
