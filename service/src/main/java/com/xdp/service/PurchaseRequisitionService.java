@@ -82,7 +82,7 @@ public class PurchaseRequisitionService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filterPREnquireRFQ(Long companyId, String userId, String query, List<String> priority,
-                                                           List<String> requesterUnit, List<String> prType, List<String> requester,
+                                                           List<String> requesterUnit, List<String> prType, List<String> estimator,
                                                            List<String> processState,
                                                            String estimateReceivingFrom, String estimateReceivingTo,
                                                            Pageable pageable) throws ParseException {
@@ -101,8 +101,8 @@ public class PurchaseRequisitionService implements Loggable {
         if (prType == null || prType.isEmpty()) {
             prType = null;
         }
-        if (requester == null || requester.isEmpty()) {
-            requester = null;
+        if (estimator == null || estimator.isEmpty()) {
+            estimator = null;
         }
         if (estimateReceivingFrom != null) {
             costEstReceivingFrom = DateFormatter.formatDate(estimateReceivingFrom);
@@ -111,7 +111,7 @@ public class PurchaseRequisitionService implements Loggable {
             costEstReceivingTo = DateFormatter.formatDate(estimateReceivingTo);
         }
         Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filterPREnquireRFQ
-                (companyId, query, priority, prType, requester, requesterUnit, processState,
+                (companyId, query, priority, prType, estimator, requesterUnit, processState,
                         costEstReceivingFrom, costEstReceivingTo, pageable);
         List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
