@@ -21,7 +21,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "    or (lower(pr.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    or (lower(pr.prNumber) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "  and (pr.priority in (:priority) or COALESCE(:priority, '#') = '#') " +
-            "  and (pr.prType = :prType or COALESCE(:prType, '#') = '#') " +
+            "  and (pr.prType in (:prType) or COALESCE(:prType, '#') = '#') " +
             "  and (pr.requester in (:requester) or COALESCE(:requester, '#') = '#') " +
             "  and (pr.requesterUnit in (:requesterUnit) or COALESCE(:requesterUnit, '#') = '#') " +
             "  and (pr.state in (:state) or COALESCE(:state, '#') = '#') " +
@@ -29,7 +29,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "  and (pr.requestDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "order by pr.createDate desc")
     Page<PurchaseRequisition> filter(@Param("companyId") Long companyId, @Param("query") String query,
-                                     @Param("priority") List<String> priority, @Param("prType") String prType,
+                                     @Param("priority") List<String> priority, @Param("prType") List<String> prType,
                                      @Param("requester") List<String> requester, @Param("requesterUnit") List<String> requesterUnit,
                                      @Param("state") List<String> state, @Param("from") Date from, @Param("to") Date to,
                                      Pageable pageable);
@@ -41,7 +41,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "    or (lower(pr.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    or (lower(pr.prNumber) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "  and (pr.priority in (:priority) or COALESCE(:priority, '#') = '#') " +
-            "  and (pr.prType = :prType or COALESCE(:prType, '#') = '#') " +
+            "  and (pr.prType in (:prType) or COALESCE(:prType, '#') = '#') " +
             "  and (pr.requester in (:requester) or COALESCE(:requester, '#') = '#') " +
             "  and (pr.requesterUnit in (:requesterUnit) or COALESCE(:requesterUnit, '#') = '#') " +
             "  and (pr.processState in (:processState) or COALESCE(:processState, '#') = '#') " +
@@ -49,7 +49,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "  and (pr.costEstRequestReceiving <= :costEstReceivingTo or COALESCE(:costEstReceivingTo, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "order by pr.createDate desc")
     Page<PurchaseRequisition> filterPREnquireRFQ(@Param("companyId") Long companyId, @Param("query") String query,
-                                                 @Param("priority") List<String> priority, @Param("prType") String prType,
+                                                 @Param("priority") List<String> priority, @Param("prType") List<String> prType,
                                                  @Param("requester") List<String> requester, @Param("requesterUnit") List<String> requesterUnit,
                                                  @Param("processState") List<String> processState,
                                                  @Param("costEstReceivingFrom") Date costEstReceivingFrom, @Param("costEstReceivingTo") Date costEstReceivingTo,
