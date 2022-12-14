@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.math.BigDecimal;
 
 @Entity
@@ -28,9 +25,11 @@ public class PurchaseRequisitionItem extends PersistableEntity<String> {
     private String id;
     private String purchaseRequisitionId;
     private String materialCode;
+    @Column(columnDefinition = "nvarchar")
     private String materialName;
     private String partNumber;
     private String manufacturer;
+    @Column(columnDefinition = "nvarchar")
     private String specifications;
     private Integer quantity;
     private String unit;
@@ -39,7 +38,9 @@ public class PurchaseRequisitionItem extends PersistableEntity<String> {
     private BigDecimal taxAmount;
     private BigDecimal totalAmount;
     private String equivalentManufacturer;
+    @Column(columnDefinition = "nvarchar")
     private String purpose;
+    @Column(columnDefinition = "nvarchar")
     private String remark;
     private BigDecimal pricePerUnit;
     private BigDecimal preTaxAmount;
