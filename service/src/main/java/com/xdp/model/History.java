@@ -27,7 +27,7 @@ public class History extends PersistableEntity<String> {
     private String refType;
     private String refId;
     // {key1: val1, key2: val2, ..} json
-    @Lob
+    @Column(columnDefinition = "nvarchar", length=2000)
     private String content;
     @NotNull
     private String action;
