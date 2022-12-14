@@ -271,4 +271,17 @@ public class RequestForQuotationService implements Loggable {
         }
         requestForQuotationRepository.saveAll(requestForQuotations);
     }
+
+    @Transactional
+    public void updateAfterSendMail(Long companyId, String actor, String rfqNumber, String state){
+        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByCompanyIdAndRfqNumber(companyId, rfqNumber);
+        if (rfqOptional.isEmpty()) {
+            throw new BusinessException("rfq_not_found");
+        }
+        RequestForQuotation requestForQuotation = rfqOptional.get();
+        requestForQuotation.setState(state);
+        requestForQuotation.setModifiedDate(Date.from(Instant.now()));
+        requestForQuotation.setUpdateBy(actor);
+        requestForQuotationRepository.save(requestForQuotation);
+    }
 }
