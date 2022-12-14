@@ -42,6 +42,7 @@ public class RequestForQuotationDto {
     private Integer vatPercent;
     private BigDecimal vatAmount;
     private String otherCostRemark;
+    private String reply;
     private Integer status;
     private String createBy;
     private Date createDate;
