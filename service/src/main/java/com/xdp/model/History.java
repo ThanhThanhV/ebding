@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import javax.validation.constraints.NotNull;
 
 @Entity
@@ -30,6 +27,7 @@ public class History extends PersistableEntity<String> {
     private String refType;
     private String refId;
     // {key1: val1, key2: val2, ..} json
+    @Column(columnDefinition = "nvarchar", length=2000)
     private String content;
     @NotNull
     private String action;

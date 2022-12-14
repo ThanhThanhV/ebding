@@ -15,5 +15,5 @@ import java.util.List;
 
 @Repository
 public interface DocumentRepository extends JpaRepository<Document, String>, BaseRepo<Document, String> {
-    Page<Document> findByRefTypeAndRefId(String refType, String refId, Pageable pageable);
+    Page<Document> findByRefTypeAndRefIdAndStatus(String refType, String refId, Integer status, Pageable pageable);
 }

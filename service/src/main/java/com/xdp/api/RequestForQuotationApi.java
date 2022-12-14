@@ -46,7 +46,7 @@ public class RequestForQuotationApi {
         return ResponseUtils.handlerSuccess(requestForQuotationService.filterByVendor(companyId, uid, vendorCode, state, query, pageable));
     }
 
-    @PatchMapping("/{rfqNumber}")
+    @PutMapping("/{rfqNumber}")
     public ResponseEntity update(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
                                  @PathVariable("rfqNumber") String rfqNumber, @RequestBody RfqUpdateCommand updateCommand) {
         return ResponseUtils.handlerSuccess(requestForQuotationService.update(companyId, actor, rfqNumber, updateCommand));

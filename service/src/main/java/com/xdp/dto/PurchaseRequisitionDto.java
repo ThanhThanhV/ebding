@@ -57,6 +57,7 @@ public class PurchaseRequisitionDto {
     private BigDecimal logisticCostAmount;
     private String contractType;
     private String processState;
+    private String generalComment;
     private Integer status;
     private String createBy;
     private Date createDate;

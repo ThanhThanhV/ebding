@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.xdp.dto.DocumentDto;
 import com.xdp.dto.PurchaseRequisitionDto;
 import com.xdp.lib.service.BaseService;
+import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.Document;
@@ -26,7 +27,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     }
 
     public Page<DocumentDto> filterByRef(String refType, String refId, Pageable pageable) {
-        Page<Document> docs =  repository.findByRefTypeAndRefId(refType, refId, pageable);
+        Page<Document> docs =  repository.findByRefTypeAndRefIdAndStatus(refType, refId, Constants.ENTITY_ACTIVE, pageable);
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
     }
