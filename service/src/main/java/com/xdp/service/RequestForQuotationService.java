@@ -22,6 +22,7 @@ import com.xdp.repository.RequestForQuotationRepository;
 import com.xdp.utils.enums.RequestForQuotationEnum;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang.StringUtils;
 import org.javers.core.diff.Diff;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -93,8 +94,9 @@ public class RequestForQuotationService implements Loggable {
         }
         RequestForQuotation rfq = rfqOptional.get();
         RequestForQuotation oldRfq = MapperUtils.copy(rfq, new RequestForQuotation());
-//
-        if (!RequestForQuotationEnum.NEW.getValue().equals(rfq.getState())) {
+        List<String> validState = List.of(RequestForQuotationEnum.NEW.getValue(), RequestForQuotationEnum.REQUEST_SEND_QUOTE_AGAIN.getValue());
+
+        if (StringUtils.isEmpty(rfq.getState()) || !validState.contains(rfq.getState())) {
             throw new BusinessException("state_of_rfq_not_valid");
         }
         rfq.setRfqTitle(command.getRfqTitle());
