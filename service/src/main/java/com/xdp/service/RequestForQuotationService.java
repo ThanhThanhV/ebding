@@ -94,7 +94,11 @@ public class RequestForQuotationService implements Loggable {
         }
         RequestForQuotation rfq = rfqOptional.get();
         RequestForQuotation oldRfq = MapperUtils.copy(rfq, new RequestForQuotation());
-        List<String> validState = List.of(RequestForQuotationEnum.NEW.getValue(), RequestForQuotationEnum.REQUEST_SEND_QUOTE_AGAIN.getValue());
+        List<String> validState = List.of(RequestForQuotationEnum.NEW.getValue(),
+                RequestForQuotationEnum.SENT_RFQ.getValue(),
+                RequestForQuotationEnum.SENT_QUOTE_LATE.getValue(),
+                RequestForQuotationEnum.RECEIVED_QUOTE.getValue(),
+                RequestForQuotationEnum.REQUEST_SEND_QUOTE_AGAIN.getValue());
 
         if (StringUtils.isEmpty(rfq.getState()) || !validState.contains(rfq.getState())) {
             throw new BusinessException("state_of_rfq_not_valid");
@@ -102,6 +106,7 @@ public class RequestForQuotationService implements Loggable {
         rfq.setRfqTitle(command.getRfqTitle());
         rfq.setQuotationDeadline(command.getQuotationDeadline());
         rfq.setModifiedDate(Date.from(Instant.now()));
+        rfq.setReply(command.getReply());
         rfq.setUpdateBy(actor);
         RequestForQuotation save = requestForQuotationRepository.save(rfq);
 

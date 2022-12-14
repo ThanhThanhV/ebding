@@ -60,4 +60,5 @@ public class RequestForQuotation extends PersistableEntity<String> {
     private Integer vatPercent;
     @Column(columnDefinition = "nvarchar")
     private String otherCostRemark;
+    private String reply;
 }
