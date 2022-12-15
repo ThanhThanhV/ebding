@@ -15,6 +15,7 @@ import com.xdp.repository.DocumentRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.TaxCodeHeaderEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
@@ -24,6 +25,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.text.ParseException;
 import java.util.Date;
 import java.util.List;
@@ -156,6 +158,8 @@ public class PurchaseRequisitionService implements Loggable {
         if(isExist){
             throw new BusinessException("pr_exist");
         }
+        BigDecimal taxPercent = StringUtils.isEmpty(prCommand.getTaxPercentage()) ?
+                BigDecimal.ZERO : TaxCodeHeaderEnum.valueOf(prCommand.getTaxPercentage()).getTaxPercent();
         PurchaseRequisition pr = PurchaseRequisition.builder()
                 .companyId(companyId)
                 .prNumber(prCommand.getPrNumber())
@@ -190,7 +194,7 @@ public class PurchaseRequisitionService implements Loggable {
                 .preTaxTotal(prCommand.getPreTaxTotal())
                 .logisticTaxCode(prCommand.getLogisticTaxCode())
                 .logisticCostAmount(prCommand.getLogisticCostAmount())
-                .taxPercentage(prCommand.getTaxPercentage())
+                .taxPercentage(taxPercent)
                 .taxTotal(prCommand.getTaxTotal())
                 .generalTaxAmount(prCommand.getGeneralTaxAmount())
                 .contractType(prCommand.getContractType())

@@ -9,7 +9,6 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
-import javax.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -39,7 +38,7 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private String actor;
     private String buyer;
     private String state;
-    private Integer durationOfContract;
+    private BigDecimal durationOfContract;
     private Date approvedDate;
     private String financialSources;
     @Column(columnDefinition = "nvarchar")
@@ -49,7 +48,7 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     //    cost estimate information
     private BigDecimal estimatedAmount;
     private Date estimatedApplyPlan;
-    private Integer estimatedReleasedNumber;
+    private BigDecimal estimatedReleasedNumber;
     private String estimator;
     private String costEstStatus;
     private Date costEstRequestReceiving;
@@ -64,7 +63,7 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private BigDecimal totalBaseAmount;
     private BigDecimal preTaxTotal;
     private String logisticTaxCode;
-    private Integer taxPercentage;
+    private BigDecimal taxPercentage;
     private BigDecimal taxTotal;
     private BigDecimal generalTaxAmount;
     private BigDecimal logisticCostAmount;

@@ -31,7 +31,7 @@ public class PurchaseRequisitionItem extends PersistableEntity<String> {
     private String manufacturer;
     @Column(columnDefinition = "nvarchar")
     private String specifications;
-    private Integer quantity;
+    private BigDecimal quantity;
     private String unit;
     private BigDecimal valuationPrice;
     private String currencyCode;
@@ -44,7 +44,7 @@ public class PurchaseRequisitionItem extends PersistableEntity<String> {
     private String remark;
     private BigDecimal pricePerUnit;
     private BigDecimal preTaxAmount;
-    private Integer perUnit;
+    private BigDecimal perUnit;
     private String itemNumber;
     private String prNumber;
 }

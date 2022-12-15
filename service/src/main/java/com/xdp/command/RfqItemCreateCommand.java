@@ -28,10 +28,10 @@ public class RfqItemCreateCommand implements Serializable {
     private String description;
     private String remark;
     private Date plannedDeliveryTime;
-    private Integer quantity;
+    private BigDecimal quantity;
     private String unit;
     private BigDecimal netPrice;
-    private Integer perUnit;
+    private BigDecimal perUnit;
     //    currency
     private String currencyCode;
     private BigDecimal otherCost;
