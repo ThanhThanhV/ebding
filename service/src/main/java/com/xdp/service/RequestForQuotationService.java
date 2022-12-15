@@ -192,7 +192,7 @@ public class RequestForQuotationService implements Loggable {
     }
 
     @Transactional
-    public RequestForQuotationDto updateQuotationByVendor(Long companyId, String actor, String rfqNumber, VendorRfqUpdateCommand updateCommand) {
+    public RequestForQuotationDto updateQuotationByVendor(Long companyId, String actor, String rfqNumber, @Valid VendorRfqUpdateCommand updateCommand) {
         Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByCompanyIdAndVendorAndRfqNumber
                 (companyId, updateCommand.getVendor(), rfqNumber);
         if (rfqOptional.isEmpty()) {
