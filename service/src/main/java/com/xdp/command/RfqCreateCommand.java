@@ -34,6 +34,10 @@ public class RfqCreateCommand implements Serializable {
     private String state;
     private String rfqTitle;
     private String divisionRefNo;
+    private Date publishDate;
     //    cost estimator
     private String estimator;
+    private String name2;
+    private String name3;
+    private String name4;
 }
