@@ -25,22 +25,23 @@ public interface RequestForQuotationRepository  extends BaseRepo<RequestForQuota
     Page<RequestForQuotation> filter(@Param("companyId") Long companyId, @Param("query") String query, @Param("prNumber") String prNumber,
                                      @Param("state") List<String> state, Pageable pageable);
 
+    Optional<RequestForQuotation> findByRfqNumber(String rfqNumber);
+
     Optional<RequestForQuotation> findByCompanyIdAndRfqNumber(Long companyId, String rfqNumber);
 
     @Query(value = "select rfq " +
             "from RequestForQuotation rfq " +
-            "where rfq.companyId = :companyId " +
-            "and rfq.vendor = :vendor " +
+            "where rfq.vendor = :vendor " +
             "and ((lower(rfq.rfqNumber) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "         or (lower(rfq.rfqTitle) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "and (rfq.state in (:state) or COALESCE(:state, '#') = '#') " +
             "order by rfq.createDate desc ")
-    Page<RequestForQuotation> filterByVendor(@Param("companyId") Long companyId,  @Param("vendor") String vendor, @Param("query") String query,
+    Page<RequestForQuotation> filterByVendor(@Param("vendor") String vendor, @Param("query") String query,
                                      @Param("state") List<String> state, Pageable pageable);
 
     Boolean existsByCompanyIdAndRfqNumber(Long companyId, String rfqNumber);
 
-    Optional<RequestForQuotation> findByCompanyIdAndVendorAndRfqNumber(Long companyId, String vendor, String rfqNumber);
+    Optional<RequestForQuotation> findByVendorAndRfqNumber(String vendor, String rfqNumber);
 
     List<RequestForQuotation> findByCompanyIdAndRfqNumberInAndState(Long companyId, Set<String> rfqNumbers, String state);
 
