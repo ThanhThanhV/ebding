@@ -23,15 +23,12 @@ import com.xdp.utils.enums.RequestForQuotationEnum;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
-import org.javers.core.diff.Diff;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.javers.core.Javers;
-import org.javers.core.JaversBuilder;
 
 import javax.validation.Valid;
 import java.math.BigDecimal;
@@ -64,7 +61,8 @@ public class RequestForQuotationService implements Loggable {
 
     @Transactional(readOnly = true)
     public RequestForQuotationDto findOne(Long companyId, String rfqNumber) {
-        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByCompanyIdAndRfqNumber(companyId, rfqNumber);
+//        TODO temp not check by company id
+        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByRfqNumber(rfqNumber);
         if (rfqOptional.isEmpty()) {
             throw new BusinessException("rfq_not_found");
         }
@@ -77,11 +75,12 @@ public class RequestForQuotationService implements Loggable {
     @Transactional(readOnly = true)
     public Page<RequestForQuotationDto> filterByVendor(Long companyId, String uid, String vendor,
                                                        List<String> state, String query, Pageable pageable) {
+        //        TODO temp not check company id
         if (state == null || state.isEmpty()) {
             state = null;
         }
         Page<RequestForQuotation> rfqPage = requestForQuotationRepository.filterByVendor
-                (companyId, vendor, query, state, pageable);
+                (vendor, query, state, pageable);
         List<RequestForQuotationDto> rfqDtos = MapperUtils.map(rfqPage.getContent(), RequestForQuotationDto.class);
         return new PageImpl(rfqDtos, pageable, rfqPage.getTotalElements());
     }
@@ -129,7 +128,8 @@ public class RequestForQuotationService implements Loggable {
 
     @Transactional
     public RequestForQuotationDto pushRFQ(Long companyId, String actor, String rfqNumber) {
-        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByCompanyIdAndRfqNumber(companyId, rfqNumber);
+//        TODO temp not check company id
+        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByRfqNumber(rfqNumber);
         if (rfqOptional.isEmpty()) {
             throw new BusinessException("rfq_not_found");
         }
@@ -196,8 +196,9 @@ public class RequestForQuotationService implements Loggable {
 
     @Transactional
     public RequestForQuotationDto updateQuotationByVendor(Long companyId, String actor, String rfqNumber, @Valid VendorRfqUpdateCommand updateCommand) {
-        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByCompanyIdAndVendorAndRfqNumber
-                (companyId, updateCommand.getVendor(), rfqNumber);
+        //        TODO temp not check company id
+        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByVendorAndRfqNumber
+                (updateCommand.getVendor(), rfqNumber);
         if (rfqOptional.isEmpty()) {
             throw new BusinessException("rfq_not_found");
         }
