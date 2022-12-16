@@ -15,7 +15,7 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 @Log4j2
-public class PRCreateCommand implements Serializable {
+public class    PRCreateCommand implements Serializable {
     //    so don hang
     private String divisionRefNo;
     //    ma don hang

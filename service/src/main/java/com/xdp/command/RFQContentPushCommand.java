@@ -44,4 +44,7 @@ public class RFQContentPushCommand implements Serializable {
     private BigDecimal otherCost;
     private BigDecimal totalAmount;
     private String totalAmountInWord;
+    private String name2;
+    private String name3;
+    private String name4;
 }
