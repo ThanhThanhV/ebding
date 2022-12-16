@@ -16,6 +16,7 @@ import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.PurchaseRequisitionDocumentEnum;
+import com.xdp.utils.enums.PurchaseRequisitionPriorityEnum;
 import com.xdp.utils.enums.TaxCodeHeaderEnum;
 import io.vertx.core.json.Json;
 import io.vertx.core.json.JsonObject;
@@ -164,6 +165,14 @@ public class PurchaseRequisitionService implements Loggable {
         BigDecimal taxPercent = StringUtils.isEmpty(prCommand.getTaxPercentage()) ?
                 BigDecimal.ZERO : TaxCodeHeaderEnum.valueOf(prCommand.getTaxPercentage()).getTaxPercent();
         String necessaryDocument = concatNecessaryDocument(command.getPrCommand().getNecessaryDocument());
+        String priority = null;
+        if(PurchaseRequisitionPriorityEnum.URGENT.getValue().equals(prCommand.getPriority())){
+            priority = PurchaseRequisitionPriorityEnum.URGENT.name();
+        }else if(PurchaseRequisitionPriorityEnum.EMERGENCY.getValue().equals(prCommand.getPriority())){
+            priority = PurchaseRequisitionPriorityEnum.EMERGENCY.name();
+        }else if(PurchaseRequisitionPriorityEnum.NORMAL.getValue().equals(prCommand.getPriority())){
+            priority = PurchaseRequisitionPriorityEnum.NORMAL.name();
+        }
         PurchaseRequisition pr = PurchaseRequisition.builder()
                 .companyId(companyId)
                 .prNumber(prCommand.getPrNumber())
@@ -171,7 +180,7 @@ public class PurchaseRequisitionService implements Loggable {
                 .name(prCommand.getName())
                 .requestDate(prCommand.getRequestDate())
                 .prType(prCommand.getPrType())
-                .priority(prCommand.getPriority())
+                .priority(priority)
                 .requesterUnit(prCommand.getRequesterUnit())
                 .requester(prCommand.getRequester())
                 .buyer(prCommand.getBuyer())

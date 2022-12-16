@@ -171,7 +171,7 @@ public class RequestForQuotationService implements Loggable {
                 .taxIdentificationNumber(command.getTaxIdentificationNumber())
                 .internationalCallingCode(command.getInternationalCallingCode())
                 .quotationDeadline(command.getQuotationDeadline())
-                .state(command.getState())
+                .state(RequestForQuotationEnum.NEW.getValue())
                 .rfqTitle(command.getRfqTitle())
                 .divisionRefNo(command.getDivisionRefNo())
                 .estimator(command.getEstimator())
