@@ -61,4 +61,7 @@ public class RequestForQuotation extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar")
     private String otherCostRemark;
     private String reply;
+    private String name2;
+    private String name3;
+    private String name4;
 }

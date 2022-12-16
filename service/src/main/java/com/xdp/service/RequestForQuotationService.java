@@ -176,6 +176,9 @@ public class RequestForQuotationService implements Loggable {
                 .divisionRefNo(command.getDivisionRefNo())
                 .estimator(command.getEstimator())
                 .createBy(actor)
+                .name2(command.getName2())
+                .name3(command.getName3())
+                .name4(command.getName4())
                 .build();
         RequestForQuotation savedRfq = requestForQuotationRepository.save(rfq);
 
