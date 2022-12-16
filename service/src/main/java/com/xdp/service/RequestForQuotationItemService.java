@@ -29,7 +29,7 @@ public class RequestForQuotationItemService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page<RequestForQuotationItemDto> filterByRFQ(Long companyId, String rfqNumber, Pageable pageable){
-        Page<RequestForQuotationItem> page = requestForQuotationItemRepository.findByCompanyIdAndRfqNumber(companyId, rfqNumber, pageable);
+        Page<RequestForQuotationItem> page = requestForQuotationItemRepository.findByRfqNumber(companyId, rfqNumber, pageable);
         List<RequestForQuotationItemDto> dtos = MapperUtils.map(page.getContent(), RequestForQuotationItemDto.class);
         return new PageImpl(dtos, pageable, page.getTotalElements());
     }
