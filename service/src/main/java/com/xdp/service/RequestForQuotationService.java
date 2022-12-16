@@ -134,7 +134,7 @@ public class RequestForQuotationService implements Loggable {
             throw new BusinessException("rfq_not_found");
         }
         RequestForQuotation rfq = rfqOptional.get();
-        if (!RequestForQuotationEnum.NEW.getValue().equals(rfq.getState())) {
+        if (!RequestForQuotationEnum.SENT_RFQ.getValue().equals(rfq.getState())) {
             throw new BusinessException("state_of_rfq_not_valid");
         }
 
