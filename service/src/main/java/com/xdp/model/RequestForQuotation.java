@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -31,9 +28,11 @@ public class RequestForQuotation extends PersistableEntity<String> {
     private String rfqType;
     private String prNumber;
     private String vendor;
-//    BU_SORT1
+    //    BU_SORT1
+    @Column(columnDefinition = "nvarchar")
     private String vendorShortName;
-//    MC_NAME2
+    //    MC_NAME2
+    @Column(columnDefinition = "nvarchar")
     private String vendorFullName;
     private String email;
     private String phoneNumber;
@@ -45,17 +44,21 @@ public class RequestForQuotation extends PersistableEntity<String> {
     private String internationalCallingCode;
     private Date quotationDeadline;
     private String state;
+    @Column(columnDefinition = "nvarchar")
     private String rfqTitle;
     private String divisionRefNo;
-//    cost estimator
+    //    cost estimator
     private String estimator;
     private Date publishDate;
     private String currencyCode;
     private BigDecimal netTotalCost;
     private BigDecimal otherCost;
     private BigDecimal totalAmount;
+    @Column(columnDefinition = "nvarchar")
     private String totalAmountInWord;
     private BigDecimal vatAmount;
-    private Integer vatPercent;
+    private BigDecimal vatPercent;
+    @Column(columnDefinition = "nvarchar")
     private String otherCostRemark;
+    private String reply;
 }

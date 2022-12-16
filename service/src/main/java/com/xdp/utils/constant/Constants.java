@@ -13,4 +13,6 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String ACTION_ADD = "add";
     public static final String ACTION_UPDATE = "update";
     public static final String ACTION_DELETE = "delete";
+
+    public static final String CHECKED_DOCUMENT = "x";
 }

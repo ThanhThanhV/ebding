@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -31,6 +28,7 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private String divisionRefNo;
 //    ma don hang
     private String prNumber;
+    @Column(columnDefinition = "nvarchar")
     private String name;
     private Date requestDate;
     private String prType;
@@ -40,16 +38,17 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private String actor;
     private String buyer;
     private String state;
-    private Integer durationOfContract;
+    private BigDecimal durationOfContract;
     private Date approvedDate;
     private String financialSources;
+    @Column(columnDefinition = "nvarchar")
     private String purpose;
     private String baseProposition;
     private String necessaryDocument;
     //    cost estimate information
     private BigDecimal estimatedAmount;
     private Date estimatedApplyPlan;
-    private Integer estimatedReleasedNumber;
+    private BigDecimal estimatedReleasedNumber;
     private String estimator;
     private String costEstStatus;
     private Date costEstRequestReceiving;
@@ -58,16 +57,18 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     //    exchange rate information
     private BigDecimal exchangeRate;
     private Date exchangeRateDate;
+    @Column(columnDefinition = "nvarchar")
     private String remark;
     //    tax information
     private BigDecimal totalBaseAmount;
     private BigDecimal preTaxTotal;
     private String logisticTaxCode;
-    private Integer taxPercentage;
+    private BigDecimal taxPercentage;
     private BigDecimal taxTotal;
     private BigDecimal generalTaxAmount;
     private BigDecimal logisticCostAmount;
     private String contractType;
+    @Column(columnDefinition = "nvarchar")
     private String generalComment;
     private String processState;
 }

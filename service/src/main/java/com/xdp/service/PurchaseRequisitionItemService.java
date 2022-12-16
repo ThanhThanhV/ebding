@@ -6,13 +6,16 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.PurchaseRequisitionItem;
 import com.xdp.repository.PurchaseRequisitionItemRepository;
+import com.xdp.utils.enums.TaxCodeHeaderEnum;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.Date;
 import java.util.List;
@@ -56,20 +59,18 @@ public class PurchaseRequisitionItemService implements Loggable {
                         .valuationPrice(item.getValuationPrice())
                         .specifications(item.getSpecifications())
                         .quantity(item.getQuantity())
-                        .taxAmount(item.getTaxAmount())
+                        .taxAmount(null)
                         .purpose(item.getPurpose())
                         .remark(item.getRemark())
                         .unit(item.getUnit())
                         .perUnit(item.getPerUnit())
                         .preTaxAmount(item.getPreTaxAmount())
-                        .taxAmount(item.getTaxAmount())
                         .totalAmount(item.getTotalAmount())
                         .remark(item.getRemark())
                         .pricePerUnit(item.getPricePerUnit())
                         .createBy(actor)
                         .createDate(now)
                         .updateBy(actor)
-                        .build())
-                .collect(Collectors.toList());
+                        .build()).collect(Collectors.toList());
     }
 }

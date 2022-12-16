@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -31,18 +28,22 @@ public class RequestForQuotationItem extends PersistableEntity<String> {
     private String rfqNumber;
     private String itemNumber;
     //    number item line of pr in rfq
-    private Integer prItemNumber;
+    private BigDecimal prItemNumber;
     private String materialCode;
     //   short text
+    @Column(columnDefinition = "nvarchar")
     private String name;
     //   long text
+    @Column(columnDefinition = "nvarchar")
     private String description;
+    @Column(columnDefinition = "nvarchar")
     private String remark;
     private Date plannedDeliveryTime;
-    private Integer quantity;
+    private BigDecimal quantity;
+    @Column(columnDefinition = "nvarchar")
     private String unit;
     private BigDecimal netPrice;
-    private Integer perUnit;
+    private BigDecimal perUnit;
     //    currency
     private String currencyCode;
     private BigDecimal netTotalAmount;

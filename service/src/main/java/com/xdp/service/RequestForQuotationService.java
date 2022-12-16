@@ -22,6 +22,7 @@ import com.xdp.repository.RequestForQuotationRepository;
 import com.xdp.utils.enums.RequestForQuotationEnum;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang.StringUtils;
 import org.javers.core.diff.Diff;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -93,13 +94,19 @@ public class RequestForQuotationService implements Loggable {
         }
         RequestForQuotation rfq = rfqOptional.get();
         RequestForQuotation oldRfq = MapperUtils.copy(rfq, new RequestForQuotation());
-//
-        if (!RequestForQuotationEnum.NEW.getValue().equals(rfq.getState())) {
+        List<String> validState = List.of(RequestForQuotationEnum.NEW.getValue(),
+                RequestForQuotationEnum.SENT_RFQ.getValue(),
+                RequestForQuotationEnum.SENT_QUOTE_LATE.getValue(),
+                RequestForQuotationEnum.RECEIVED_QUOTE.getValue(),
+                RequestForQuotationEnum.REQUEST_SEND_QUOTE_AGAIN.getValue());
+
+        if (StringUtils.isEmpty(rfq.getState()) || !validState.contains(rfq.getState())) {
             throw new BusinessException("state_of_rfq_not_valid");
         }
         rfq.setRfqTitle(command.getRfqTitle());
         rfq.setQuotationDeadline(command.getQuotationDeadline());
         rfq.setModifiedDate(Date.from(Instant.now()));
+        rfq.setReply(command.getReply());
         rfq.setUpdateBy(actor);
         RequestForQuotation save = requestForQuotationRepository.save(rfq);
 
@@ -185,7 +192,7 @@ public class RequestForQuotationService implements Loggable {
     }
 
     @Transactional
-    public RequestForQuotationDto updateQuotationByVendor(Long companyId, String actor, String rfqNumber, VendorRfqUpdateCommand updateCommand) {
+    public RequestForQuotationDto updateQuotationByVendor(Long companyId, String actor, String rfqNumber, @Valid VendorRfqUpdateCommand updateCommand) {
         Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByCompanyIdAndVendorAndRfqNumber
                 (companyId, updateCommand.getVendor(), rfqNumber);
         if (rfqOptional.isEmpty()) {
