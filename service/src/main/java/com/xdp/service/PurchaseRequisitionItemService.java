@@ -45,36 +45,32 @@ public class PurchaseRequisitionItemService implements Loggable {
     private List<PurchaseRequisitionItem> buildCommand(Long companyId, String actor, String purchaseRequisitionId,
                                                        List<PRItemCreateCommand> prItemCreateCommands) {
         Date now = Date.from(Instant.now());
-        return prItemCreateCommands.stream().map(item -> {
-            BigDecimal taxAmount = StringUtils.isEmpty(item.getTaxAmount()) ?
-                    BigDecimal.ZERO : TaxCodeHeaderEnum.valueOf(item.getTaxAmount()).getTaxPercent();
-            return PurchaseRequisitionItem.builder()
-                    .companyId(companyId)
-                    .purchaseRequisitionId(purchaseRequisitionId)
-                    .itemNumber(item.getItemNumber())
-                    .materialCode(item.getMaterialCode())
-                    .materialName(item.getMaterialName())
-                    .partNumber(item.getPartNumber())
-                    .currencyCode(item.getCurrencyCode())
-                    .manufacturer(item.getManufacturer())
-                    .equivalentManufacturer(item.getEquivalentManufacturer())
-                    .valuationPrice(item.getValuationPrice())
-                    .specifications(item.getSpecifications())
-                    .quantity(item.getQuantity())
-                    .taxAmount(taxAmount)
-                    .purpose(item.getPurpose())
-                    .remark(item.getRemark())
-                    .unit(item.getUnit())
-                    .perUnit(item.getPerUnit())
-                    .preTaxAmount(item.getPreTaxAmount())
-                    .totalAmount(item.getTotalAmount())
-                    .remark(item.getRemark())
-                    .pricePerUnit(item.getPricePerUnit())
-                    .createBy(actor)
-                    .createDate(now)
-                    .updateBy(actor)
-                    .build();
-        })
-                .collect(Collectors.toList());
+        return prItemCreateCommands.stream().map(item ->
+                PurchaseRequisitionItem.builder()
+                        .companyId(companyId)
+                        .purchaseRequisitionId(purchaseRequisitionId)
+                        .itemNumber(item.getItemNumber())
+                        .materialCode(item.getMaterialCode())
+                        .materialName(item.getMaterialName())
+                        .partNumber(item.getPartNumber())
+                        .currencyCode(item.getCurrencyCode())
+                        .manufacturer(item.getManufacturer())
+                        .equivalentManufacturer(item.getEquivalentManufacturer())
+                        .valuationPrice(item.getValuationPrice())
+                        .specifications(item.getSpecifications())
+                        .quantity(item.getQuantity())
+                        .taxAmount(null)
+                        .purpose(item.getPurpose())
+                        .remark(item.getRemark())
+                        .unit(item.getUnit())
+                        .perUnit(item.getPerUnit())
+                        .preTaxAmount(item.getPreTaxAmount())
+                        .totalAmount(item.getTotalAmount())
+                        .remark(item.getRemark())
+                        .pricePerUnit(item.getPricePerUnit())
+                        .createBy(actor)
+                        .createDate(now)
+                        .updateBy(actor)
+                        .build()).collect(Collectors.toList());
     }
 }
