@@ -134,8 +134,8 @@ public class PurchaseRequisitionService implements Loggable {
 
     @Transactional(readOnly = true)
     public PurchaseRequisitionDto findByPrNumber(Long companyId, String prNumber) {
-        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
-                                                                                                    (companyId, prNumber);
+//        temp not check company id
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByPrNumber(prNumber);
         if(purchaseRequisitionOptional.isEmpty()){
             throw new BusinessException("pr_not_found");
         }
