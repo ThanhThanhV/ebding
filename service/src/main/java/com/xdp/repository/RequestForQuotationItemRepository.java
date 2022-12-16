@@ -11,7 +11,7 @@ import java.util.List;
 @Repository
 public interface RequestForQuotationItemRepository extends BaseRepo<RequestForQuotationItem, String> {
     Page<RequestForQuotationItem> findByCompanyIdAndRfqNumber(Long companyId, String rfqNumber, Pageable pageable);
-    Page<RequestForQuotationItem> findByRfqNumber(Long companyId, String rfqNumber, Pageable pageable);
+    Page<RequestForQuotationItem> findByRfqNumber(String rfqNumber, Pageable pageable);
 
     List<RequestForQuotationItem> findByCompanyIdAndRfqNumber(Long companyId, String rfqNumber);
 
