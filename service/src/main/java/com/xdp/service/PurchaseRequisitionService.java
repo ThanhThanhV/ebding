@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.command.PRAttachmentCommand;
 import com.xdp.command.PRCreateCommand;
+import com.xdp.command.PRItemCreateCommand;
 import com.xdp.command.PurchaseRequisitionCreateCommand;
 import com.xdp.dto.PurchaseRequisitionCreateDto;
 import com.xdp.dto.PurchaseRequisitionDto;
@@ -18,7 +19,6 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.PurchaseRequisitionDocumentEnum;
 import com.xdp.utils.enums.PurchaseRequisitionPriorityEnum;
 import com.xdp.utils.enums.TaxCodeHeaderEnum;
-import io.vertx.core.json.Json;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
@@ -161,6 +161,10 @@ public class PurchaseRequisitionService implements Loggable {
                 (companyId, prCommand.getPrNumber());
         if(isExist){
             throw new BusinessException("pr_exist");
+        }
+        List<PRItemCreateCommand> prItemCreateCommands = command.getPrItemCommand();
+        if(prItemCreateCommands.isEmpty()){
+            throw new BusinessException("list_pr_item_empty");
         }
         BigDecimal taxPercent = StringUtils.isEmpty(prCommand.getTaxPercentage()) ?
                 BigDecimal.ZERO : TaxCodeHeaderEnum.valueOf(prCommand.getTaxPercentage()).getTaxPercent();

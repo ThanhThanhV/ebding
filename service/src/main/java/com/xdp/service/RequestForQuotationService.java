@@ -153,6 +153,9 @@ public class RequestForQuotationService implements Loggable {
         }
         RfqItemCreateCommand firstItemCreateCommand = itemCreateCommands.get(0);
         String prNumber = firstItemCreateCommand.getPrNumber();
+        if(StringUtils.isEmpty(prNumber)){
+            throw new BusinessException("pr_number_empty");
+        }
         Boolean isExist = requestForQuotationRepository.existsByCompanyIdAndRfqNumber(companyId, command.getRfqNumber());
         if (isExist) {
             throw new BusinessException("rfq_is_exists");

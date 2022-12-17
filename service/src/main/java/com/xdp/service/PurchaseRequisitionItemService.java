@@ -6,17 +6,15 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.PurchaseRequisitionItem;
 import com.xdp.repository.PurchaseRequisitionItemRepository;
-import com.xdp.utils.enums.TaxCodeHeaderEnum;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -45,6 +43,20 @@ public class PurchaseRequisitionItemService implements Loggable {
     private List<PurchaseRequisitionItem> buildCommand(Long companyId, String actor, String purchaseRequisitionId,
                                                        List<PRItemCreateCommand> prItemCreateCommands) {
         Date now = Date.from(Instant.now());
+        List<String> distinctPrItemNumbers = prItemCreateCommands
+                .stream()
+                .map(PRItemCreateCommand::getItemNumber)
+                .distinct()
+                .collect(Collectors.toList());
+        List<PRItemCreateCommand> result = new ArrayList<>();
+        for (String itemNumber : distinctPrItemNumbers) {
+            PRItemCreateCommand item = prItemCreateCommands
+                    .stream()
+                    .filter(o -> o.getItemNumber().equals(itemNumber))
+                    .findFirst()
+                    .get();
+            result.add(item);
+        }
         return prItemCreateCommands.stream().map(item ->
                 PurchaseRequisitionItem.builder()
                         .companyId(companyId)
