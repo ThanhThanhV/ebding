@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.command.PRAttachmentCommand;
 import com.xdp.command.PRCreateCommand;
+import com.xdp.command.PRItemCreateCommand;
 import com.xdp.command.PurchaseRequisitionCreateCommand;
 import com.xdp.dto.PurchaseRequisitionCreateDto;
 import com.xdp.dto.PurchaseRequisitionDto;
@@ -15,6 +16,10 @@ import com.xdp.repository.DocumentRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.PurchaseRequisitionDocumentEnum;
+import com.xdp.utils.enums.PurchaseRequisitionPriorityEnum;
+import com.xdp.utils.enums.TaxCodeHeaderEnum;
+import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
@@ -24,6 +29,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.text.ParseException;
 import java.util.Date;
 import java.util.List;
@@ -128,8 +134,8 @@ public class PurchaseRequisitionService implements Loggable {
 
     @Transactional(readOnly = true)
     public PurchaseRequisitionDto findByPrNumber(Long companyId, String prNumber) {
-        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
-                                                                                                    (companyId, prNumber);
+//        temp not check company id
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByPrNumber(prNumber);
         if(purchaseRequisitionOptional.isEmpty()){
             throw new BusinessException("pr_not_found");
         }
@@ -156,6 +162,21 @@ public class PurchaseRequisitionService implements Loggable {
         if(isExist){
             throw new BusinessException("pr_exist");
         }
+        List<PRItemCreateCommand> prItemCreateCommands = command.getPrItemCommand();
+        if(prItemCreateCommands.isEmpty()){
+            throw new BusinessException("list_pr_item_empty");
+        }
+        BigDecimal taxPercent = StringUtils.isEmpty(prCommand.getTaxPercentage()) ?
+                BigDecimal.ZERO : TaxCodeHeaderEnum.valueOf(prCommand.getTaxPercentage()).getTaxPercent();
+        String necessaryDocument = concatNecessaryDocument(command.getPrCommand().getNecessaryDocument());
+        String priority = null;
+        if(PurchaseRequisitionPriorityEnum.URGENT.getValue().equals(prCommand.getPriority())){
+            priority = PurchaseRequisitionPriorityEnum.URGENT.name();
+        }else if(PurchaseRequisitionPriorityEnum.EMERGENCY.getValue().equals(prCommand.getPriority())){
+            priority = PurchaseRequisitionPriorityEnum.EMERGENCY.name();
+        }else if(PurchaseRequisitionPriorityEnum.NORMAL.getValue().equals(prCommand.getPriority())){
+            priority = PurchaseRequisitionPriorityEnum.NORMAL.name();
+        }
         PurchaseRequisition pr = PurchaseRequisition.builder()
                 .companyId(companyId)
                 .prNumber(prCommand.getPrNumber())
@@ -163,7 +184,7 @@ public class PurchaseRequisitionService implements Loggable {
                 .name(prCommand.getName())
                 .requestDate(prCommand.getRequestDate())
                 .prType(prCommand.getPrType())
-                .priority(prCommand.getPriority())
+                .priority(priority)
                 .requesterUnit(prCommand.getRequesterUnit())
                 .requester(prCommand.getRequester())
                 .buyer(prCommand.getBuyer())
@@ -174,7 +195,7 @@ public class PurchaseRequisitionService implements Loggable {
                 .financialSources(prCommand.getFinancialSources())
                 .purpose(prCommand.getPurpose())
                 .baseProposition(prCommand.getBaseProposition())
-                .necessaryDocument(prCommand.getNecessaryDocument())
+                .necessaryDocument(necessaryDocument)
                 .estimatedAmount(prCommand.getEstimatedAmount())
                 .estimatedApplyPlan(prCommand.getEstimatedApplyPlan())
                 .estimatedReleasedNumber(prCommand.getEstimatedReleasedNumber())
@@ -190,7 +211,7 @@ public class PurchaseRequisitionService implements Loggable {
                 .preTaxTotal(prCommand.getPreTaxTotal())
                 .logisticTaxCode(prCommand.getLogisticTaxCode())
                 .logisticCostAmount(prCommand.getLogisticCostAmount())
-                .taxPercentage(prCommand.getTaxPercentage())
+                .taxPercentage(taxPercent)
                 .taxTotal(prCommand.getTaxTotal())
                 .generalTaxAmount(prCommand.getGeneralTaxAmount())
                 .contractType(prCommand.getContractType())
@@ -222,5 +243,44 @@ public class PurchaseRequisitionService implements Loggable {
         applicationEventPublisher.publishEvent(new PrCreateEvent(companyId, prCreateDto));
 
         return MapperUtils.map(purchaseRequisition, PurchaseRequisitionDto.class);
+    }
+
+    private String concatNecessaryDocument(String necessaryDocument) {
+        if(StringUtils.isEmpty(necessaryDocument)){
+            return null;
+        }
+        JsonObject object = new JsonObject(necessaryDocument);
+        String certificateOfOrigin = object.getString("certificateOfOrgin");
+        String letterOfGuarantee = object.getString("letterOfGuarantee");
+        String manufCertOfConformance = object.getString("manufCertOfConformance");
+        String materialTestCert = object.getString("materialTestCert");
+        String others = object.getString("others");
+        String finalNecessaryDocument = "";
+        if (Constants.CHECKED_DOCUMENT.equalsIgnoreCase(certificateOfOrigin)) {
+            finalNecessaryDocument = StringUtils.isEmpty(finalNecessaryDocument)
+                    ? PurchaseRequisitionDocumentEnum.CERTIFICATE_OF_ORIGIN.getValue()
+                    : finalNecessaryDocument + "," + PurchaseRequisitionDocumentEnum.CERTIFICATE_OF_ORIGIN.getValue();
+        }
+        if (Constants.CHECKED_DOCUMENT.equalsIgnoreCase(letterOfGuarantee)) {
+            finalNecessaryDocument = StringUtils.isEmpty(finalNecessaryDocument)
+                    ? PurchaseRequisitionDocumentEnum.LETTER_OF_GUARANTEE.getValue()
+                    : finalNecessaryDocument + "," + PurchaseRequisitionDocumentEnum.LETTER_OF_GUARANTEE.getValue();
+        }
+        if (Constants.CHECKED_DOCUMENT.equalsIgnoreCase(manufCertOfConformance)) {
+            finalNecessaryDocument = StringUtils.isEmpty(finalNecessaryDocument) ?
+                    PurchaseRequisitionDocumentEnum.MANUL_CERT_OF_CONFORMANCE.getValue()
+                    : finalNecessaryDocument + "," + PurchaseRequisitionDocumentEnum.MANUL_CERT_OF_CONFORMANCE.getValue();
+        }
+        if (Constants.CHECKED_DOCUMENT.equalsIgnoreCase(materialTestCert)) {
+            finalNecessaryDocument = StringUtils.isEmpty(finalNecessaryDocument) ?
+                    PurchaseRequisitionDocumentEnum.MATERIAL_TEST_CERT.getValue()
+                    : finalNecessaryDocument + "," + PurchaseRequisitionDocumentEnum.MATERIAL_TEST_CERT.getValue();
+        }
+        if (Constants.CHECKED_DOCUMENT.equalsIgnoreCase(others)) {
+            finalNecessaryDocument = StringUtils.isEmpty(finalNecessaryDocument) ?
+                    PurchaseRequisitionDocumentEnum.OTHER.getValue()
+                    : finalNecessaryDocument + "," + PurchaseRequisitionDocumentEnum.OTHER.getValue();
+        }
+        return finalNecessaryDocument;
     }
 }

@@ -28,7 +28,7 @@ public class RequestForQuotationItem extends PersistableEntity<String> {
     private String rfqNumber;
     private String itemNumber;
     //    number item line of pr in rfq
-    private Integer prItemNumber;
+    private BigDecimal prItemNumber;
     private String materialCode;
     //   short text
     @Column(columnDefinition = "nvarchar")
@@ -39,11 +39,11 @@ public class RequestForQuotationItem extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar")
     private String remark;
     private Date plannedDeliveryTime;
-    private Integer quantity;
+    private BigDecimal quantity;
     @Column(columnDefinition = "nvarchar")
     private String unit;
     private BigDecimal netPrice;
-    private Integer perUnit;
+    private BigDecimal perUnit;
     //    currency
     private String currencyCode;
     private BigDecimal netTotalAmount;

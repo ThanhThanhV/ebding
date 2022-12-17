@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
@@ -19,6 +20,7 @@ public class PRCreateCommand implements Serializable {
     //    so don hang
     private String divisionRefNo;
     //    ma don hang
+    @NotNull(message = "pr_number_not_null")
     private String prNumber;
     private String name;
     private Date requestDate;
@@ -29,7 +31,7 @@ public class PRCreateCommand implements Serializable {
     private String actor;
     private String buyer;
     private String state;
-    private Integer durationOfContract;
+    private BigDecimal durationOfContract;
     private Date approvedDate;
     private String financialSources;
     private String purpose;
@@ -38,7 +40,7 @@ public class PRCreateCommand implements Serializable {
     //    cost estimate information
     private BigDecimal estimatedAmount;
     private Date estimatedApplyPlan;
-    private Integer estimatedReleasedNumber;
+    private BigDecimal estimatedReleasedNumber;
     private String estimator;
     private String costEstStatus;
     private Date costEstRequestReceiving;
@@ -52,7 +54,7 @@ public class PRCreateCommand implements Serializable {
     private BigDecimal totalBaseAmount;
     private BigDecimal preTaxTotal;
     private String logisticTaxCode;
-    private Integer taxPercentage;
+    private String taxPercentage;
     private BigDecimal taxTotal;
     private BigDecimal generalTaxAmount;
     private BigDecimal logisticCostAmount;

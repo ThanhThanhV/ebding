@@ -14,6 +14,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -42,6 +43,20 @@ public class PurchaseRequisitionItemService implements Loggable {
     private List<PurchaseRequisitionItem> buildCommand(Long companyId, String actor, String purchaseRequisitionId,
                                                        List<PRItemCreateCommand> prItemCreateCommands) {
         Date now = Date.from(Instant.now());
+        List<String> distinctPrItemNumbers = prItemCreateCommands
+                .stream()
+                .map(PRItemCreateCommand::getItemNumber)
+                .distinct()
+                .collect(Collectors.toList());
+        List<PRItemCreateCommand> result = new ArrayList<>();
+        for (String itemNumber : distinctPrItemNumbers) {
+            PRItemCreateCommand item = prItemCreateCommands
+                    .stream()
+                    .filter(o -> o.getItemNumber().equals(itemNumber))
+                    .findFirst()
+                    .get();
+            result.add(item);
+        }
         return prItemCreateCommands.stream().map(item ->
                 PurchaseRequisitionItem.builder()
                         .companyId(companyId)
@@ -56,20 +71,18 @@ public class PurchaseRequisitionItemService implements Loggable {
                         .valuationPrice(item.getValuationPrice())
                         .specifications(item.getSpecifications())
                         .quantity(item.getQuantity())
-                        .taxAmount(item.getTaxAmount())
+                        .taxAmount(null)
                         .purpose(item.getPurpose())
                         .remark(item.getRemark())
                         .unit(item.getUnit())
                         .perUnit(item.getPerUnit())
                         .preTaxAmount(item.getPreTaxAmount())
-                        .taxAmount(item.getTaxAmount())
                         .totalAmount(item.getTotalAmount())
                         .remark(item.getRemark())
                         .pricePerUnit(item.getPricePerUnit())
                         .createBy(actor)
                         .createDate(now)
                         .updateBy(actor)
-                        .build())
-                .collect(Collectors.toList());
+                        .build()).collect(Collectors.toList());
     }
 }

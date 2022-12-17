@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
@@ -20,17 +21,18 @@ public class PRItemCreateCommand implements Serializable {
     private String partNumber;
     private String manufacturer;
     private String specifications;
-    private Integer quantity;
+    private BigDecimal quantity;
     private String unit;
     private BigDecimal valuationPrice;
     private String currencyCode;
-    private BigDecimal taxAmount;
+    private String taxAmount;
     private BigDecimal totalAmount;
     private String equivalentManufacturer;
     private String purpose;
     private String remark;
     private BigDecimal pricePerUnit;
     private BigDecimal preTaxAmount;
-    private Integer perUnit;
+    private BigDecimal perUnit;
+    @NotNull(message = "item_number_not_null")
     private String itemNumber;
 }

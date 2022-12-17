@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
@@ -17,7 +18,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class VendorRfqUpdateCommand implements Serializable {
-    @NotBlank
+    @NotBlank(message = "vendor_not_null")
     private String vendor;
     private BigDecimal netTotalCost;
     private BigDecimal otherCost;
@@ -25,7 +26,7 @@ public class VendorRfqUpdateCommand implements Serializable {
     private String totalAmountInWord;
     private List<VendorRfqItemUpdateCommand> rfqItems;
     private String currencyCode;
-    private Integer vatPercent;
+    private BigDecimal vatPercent;
     private BigDecimal vatAmount;
     private String otherCostRemark;
 
@@ -34,8 +35,11 @@ public class VendorRfqUpdateCommand implements Serializable {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class VendorRfqItemUpdateCommand implements Serializable {
+        @NotBlank(message = "rfq_item_number_not_null")
         private String itemNumber;
+        @NotNull(message = "net_price_not_null")
         private BigDecimal netPrice;
+        @NotNull(message = "net_total_amount_not_null")
         private BigDecimal netTotalAmount;
         private String plannedDeliveryTime;
         private String remark;

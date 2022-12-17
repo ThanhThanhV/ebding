@@ -16,6 +16,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.validation.Valid;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
@@ -29,7 +30,7 @@ public class RequestForQuotationItemService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page<RequestForQuotationItemDto> filterByRFQ(Long companyId, String rfqNumber, Pageable pageable){
-        Page<RequestForQuotationItem> page = requestForQuotationItemRepository.findByCompanyIdAndRfqNumber(companyId, rfqNumber, pageable);
+        Page<RequestForQuotationItem> page = requestForQuotationItemRepository.findByRfqNumber(rfqNumber, pageable);
         List<RequestForQuotationItemDto> dtos = MapperUtils.map(page.getContent(), RequestForQuotationItemDto.class);
         return new PageImpl(dtos, pageable, page.getTotalElements());
     }
@@ -49,8 +50,11 @@ public class RequestForQuotationItemService implements Loggable {
             List<String> rfqItemNumbers = itemUpdateCommands.stream()
                     .map(VendorRfqUpdateCommand.VendorRfqItemUpdateCommand::getItemNumber)
                     .collect(Collectors.toList());
-            List<RequestForQuotationItem> rfqItems = requestForQuotationItemRepository.findByCompanyIdAndRfqNumberAndPrNumberAndItemNumberIn
-                    (companyId, rfqNumber, prNumber, rfqItemNumbers);
+            List<RequestForQuotationItem> rfqItems = requestForQuotationItemRepository.findByRfqNumberAndPrNumberAndItemNumberIn
+                    (rfqNumber, prNumber, rfqItemNumbers);
+            if(rfqItems.isEmpty()){
+                throw new BusinessException("rfq_item_empty");
+            }
             Date now = Date.from(Instant.now());
             List<RequestForQuotationItem> result = new ArrayList<>();
             for(RequestForQuotationItem item : rfqItems){
@@ -72,13 +76,27 @@ public class RequestForQuotationItemService implements Loggable {
         }
     }
 
-    private List<RequestForQuotationItem> build(Long companyId, String actor, String rfqNumber, List<RfqItemCreateCommand> itemCreateCommands){
+    private List<RequestForQuotationItem> build(Long companyId, String actor, String rfqNumber, @Valid List<RfqItemCreateCommand> itemCreateCommands){
         Date now = Date.from(Instant.now());
-        List<RequestForQuotationItem> items = itemCreateCommands.stream().map(item ->
+        List<String> distinctRfqItemNumbers = itemCreateCommands
+                .stream()
+                .map(RfqItemCreateCommand::getItemNumber)
+                .distinct().collect(Collectors.toList());
+        List<RfqItemCreateCommand> result = new ArrayList<>();
+        for (String itemNumber : distinctRfqItemNumbers) {
+            RfqItemCreateCommand item = itemCreateCommands
+                    .stream()
+                    .filter(o -> o.getItemNumber().equals(itemNumber))
+                    .findFirst()
+                    .get();
+            result.add(item);
+        }
+        List<RequestForQuotationItem> items = result.stream().map(item ->
                 RequestForQuotationItem.builder()
                         .companyId(companyId)
                         .prNumber(item.getPrNumber())
                         .rfqNumber(rfqNumber)
+                        .itemNumber(item.getItemNumber())
                         .materialCode(item.getMaterialCode())
                         .name(item.getName())
                         .description(item.getDescription())
