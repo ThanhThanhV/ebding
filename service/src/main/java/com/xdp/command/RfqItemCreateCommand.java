@@ -17,11 +17,10 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class RfqItemCreateCommand implements Serializable {
-    @NotNull
+    @NotNull(message = "pr_number_not_null")
     private String prNumber;
-    @NotNull
     private String rfqNumber;
-    @NotNull
+    @NotNull(message = "rfq_item_number_not_null")
     private String itemNumber;
     //    number item line of pr in rfq
     private Integer prItemNumber;

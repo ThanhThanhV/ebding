@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -15,6 +16,7 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class RfqCreateCommand implements Serializable {
+    @NotNull(message = "rfq_number_not_null")
     private String rfqNumber;
     private String rfqType;
     private String vendor;

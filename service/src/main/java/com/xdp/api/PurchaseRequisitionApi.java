@@ -67,7 +67,12 @@ public class PurchaseRequisitionApi{
 
     @PostMapping()
     public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                 @RequestBody @Valid PurchaseRequisitionCreateCommand createCommand){
-        return ResponseUtils.handlerSuccess(purchaseRequisitionService.create(companyId, userId, createCommand));
+                                 @RequestBody @Valid PurchaseRequisitionCreateCommand createCommand) {
+        try {
+            return ResponseUtils.handlerSuccess(purchaseRequisitionService.create(companyId, userId, createCommand));
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
+        }
     }
 }
+

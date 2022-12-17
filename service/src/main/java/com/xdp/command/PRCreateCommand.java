@@ -20,7 +20,7 @@ public class PRCreateCommand implements Serializable {
     //    so don hang
     private String divisionRefNo;
     //    ma don hang
-    @NotNull
+    @NotNull(message = "pr_number_not_null")
     private String prNumber;
     private String name;
     private Date requestDate;

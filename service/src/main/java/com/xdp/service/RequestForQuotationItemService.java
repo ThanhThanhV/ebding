@@ -96,6 +96,7 @@ public class RequestForQuotationItemService implements Loggable {
                         .companyId(companyId)
                         .prNumber(item.getPrNumber())
                         .rfqNumber(rfqNumber)
+                        .itemNumber(item.getItemNumber())
                         .materialCode(item.getMaterialCode())
                         .name(item.getName())
                         .description(item.getDescription())
