@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
@@ -16,8 +17,10 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class RfqItemCreateCommand implements Serializable {
+    @NotNull(message = "pr_number_not_null")
     private String prNumber;
     private String rfqNumber;
+    @NotNull(message = "rfq_item_number_not_null")
     private String itemNumber;
     //    number item line of pr in rfq
     private Integer prItemNumber;

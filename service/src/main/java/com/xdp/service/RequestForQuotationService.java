@@ -134,9 +134,10 @@ public class RequestForQuotationService implements Loggable {
             throw new BusinessException("rfq_not_found");
         }
         RequestForQuotation rfq = rfqOptional.get();
-        if (!RequestForQuotationEnum.NEW.getValue().equals(rfq.getState())) {
-            throw new BusinessException("state_of_rfq_not_valid");
-        }
+//        TODO temp not check state of RFQ
+//        if (!RequestForQuotationEnum.SENT_RFQ.getValue().equals(rfq.getState())) {
+//            throw new BusinessException("state_of_rfq_not_valid");
+//        }
 
         rfq.setState(RequestForQuotationEnum.RECEIVED_QUOTE.getValue());
 
@@ -195,7 +196,7 @@ public class RequestForQuotationService implements Loggable {
     }
 
     @Transactional
-    public RequestForQuotationDto updateQuotationByVendor(Long companyId, String actor, String rfqNumber, @Valid VendorRfqUpdateCommand updateCommand) {
+    public RequestForQuotationDto updateQuotationByVendor(Long companyId, String actor, String rfqNumber, VendorRfqUpdateCommand updateCommand) {
         //        TODO temp not check company id
         Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByVendorAndRfqNumber
                 (updateCommand.getVendor(), rfqNumber);
