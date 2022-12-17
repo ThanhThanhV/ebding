@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
@@ -15,10 +16,11 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 @Log4j2
-public class    PRCreateCommand implements Serializable {
+public class PRCreateCommand implements Serializable {
     //    so don hang
     private String divisionRefNo;
     //    ma don hang
+    @NotNull(message = "pr_number_not_null")
     private String prNumber;
     private String name;
     private Date requestDate;

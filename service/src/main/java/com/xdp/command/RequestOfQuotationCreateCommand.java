@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.validation.Valid;
 import java.io.Serializable;
 import java.util.List;
 
@@ -15,6 +16,8 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class RequestOfQuotationCreateCommand implements Serializable {
+    @Valid
     private RfqCreateCommand rfqCreateCommand;
+    @Valid
     private List<RfqItemCreateCommand> itemCreateCommands;
 }

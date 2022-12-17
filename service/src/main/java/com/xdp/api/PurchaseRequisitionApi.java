@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.text.ParseException;
 import java.util.List;
 
@@ -66,7 +67,12 @@ public class PurchaseRequisitionApi{
 
     @PostMapping()
     public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                 @RequestBody PurchaseRequisitionCreateCommand createCommand){
-        return ResponseUtils.handlerSuccess(purchaseRequisitionService.create(companyId, userId, createCommand));
+                                 @RequestBody @Valid PurchaseRequisitionCreateCommand createCommand) {
+        try {
+            return ResponseUtils.handlerSuccess(purchaseRequisitionService.create(companyId, userId, createCommand));
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
+        }
     }
 }
+

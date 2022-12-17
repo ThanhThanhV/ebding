@@ -18,7 +18,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class VendorRfqUpdateCommand implements Serializable {
-    @NotBlank
+    @NotBlank(message = "vendor_not_null")
     private String vendor;
     private BigDecimal netTotalCost;
     private BigDecimal otherCost;
@@ -35,13 +35,12 @@ public class VendorRfqUpdateCommand implements Serializable {
     @AllArgsConstructor
     @NoArgsConstructor
     public static class VendorRfqItemUpdateCommand implements Serializable {
-        @NotBlank
+        @NotBlank(message = "rfq_item_number_not_null")
         private String itemNumber;
-        @NotNull
+        @NotNull(message = "net_price_not_null")
         private BigDecimal netPrice;
-        @NotNull
+        @NotNull(message = "net_total_amount_not_null")
         private BigDecimal netTotalAmount;
-        @NotNull
         private String plannedDeliveryTime;
         private String remark;
     }
