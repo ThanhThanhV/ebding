@@ -23,8 +23,7 @@ public class EmailApi {
     public ResponseEntity send(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String actor,
                                @RequestBody EmailSendCommand cmd) {
-        requestForQuotationService.updateAfterSendMail
-                (companyId, actor, cmd.getRfqNumber(), RequestForQuotationEnum.SENT_RFQ.getValue());
+        requestForQuotationService.updateStateAfterSendRFQ(companyId, actor, cmd.getRfqNumber());
         //        TODO resolve send mail in separate thread
         SendEmailCommand command = SendEmailCommand.builder()
                 .attachments(cmd.getAttachments())
