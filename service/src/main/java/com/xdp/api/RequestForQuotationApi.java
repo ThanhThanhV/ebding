@@ -42,9 +42,9 @@ public class RequestForQuotationApi {
 
     @GetMapping("/vendor/{vendorCode}")
     public ResponseEntity findByVendor(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
-                                       @PathVariable("vendorCode") String vendorCode, @RequestParam(required = false) List<String> vendorState,
+                                       @PathVariable("vendorCode") String vendorCode, @RequestParam(required = false) List<String> state,
                                        @RequestParam(required = false) String query, Pageable pageable){
-        return ResponseUtils.handlerSuccess(requestForQuotationService.filterByVendor(companyId, uid, vendorCode, vendorState, query, pageable));
+        return ResponseUtils.handlerSuccess(requestForQuotationService.filterByVendor(companyId, uid, vendorCode, state, query, pageable));
     }
 
     @PutMapping("/{rfqNumber}")
