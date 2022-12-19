@@ -96,8 +96,7 @@ public class RequestForQuotationService implements Loggable {
         List<String> validState = List.of(RequestForQuotationEnum.NEW.getValue(),
                 RequestForQuotationEnum.SENT_RFQ.getValue(),
                 RequestForQuotationEnum.SENT_QUOTE_LATE.getValue(),
-                RequestForQuotationEnum.RECEIVED_QUOTE.getValue(),
-                RequestForQuotationEnum.REQUEST_SEND_QUOTE_AGAIN.getValue());
+                RequestForQuotationEnum.RECEIVED_QUOTE.getValue());
 
         if (StringUtils.isEmpty(rfq.getState()) || !validState.contains(rfq.getState())) {
             throw new BusinessException("state_of_rfq_not_valid");
@@ -275,5 +274,18 @@ public class RequestForQuotationService implements Loggable {
             rfq.setModifiedDate(now);
         }
         requestForQuotationRepository.saveAll(requestForQuotations);
+    }
+
+    @Transactional
+    public void updateAfterSendMail(Long companyId, String actor, String rfqNumber, String state){
+        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByCompanyIdAndRfqNumber(companyId, rfqNumber);
+        if (rfqOptional.isEmpty()) {
+            throw new BusinessException("rfq_not_found");
+        }
+        RequestForQuotation requestForQuotation = rfqOptional.get();
+        requestForQuotation.setState(state);
+        requestForQuotation.setModifiedDate(Date.from(Instant.now()));
+        requestForQuotation.setUpdateBy(actor);
+        requestForQuotationRepository.save(requestForQuotation);
     }
 }
