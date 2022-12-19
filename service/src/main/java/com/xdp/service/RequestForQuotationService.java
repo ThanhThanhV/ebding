@@ -96,8 +96,7 @@ public class RequestForQuotationService implements Loggable {
         List<String> validState = List.of(RequestForQuotationEnum.NEW.getValue(),
                 RequestForQuotationEnum.SENT_RFQ.getValue(),
                 RequestForQuotationEnum.SENT_QUOTE_LATE.getValue(),
-                RequestForQuotationEnum.RECEIVED_QUOTE.getValue(),
-                RequestForQuotationEnum.REQUEST_SEND_QUOTE_AGAIN.getValue());
+                RequestForQuotationEnum.RECEIVED_QUOTE.getValue());
 
         if (StringUtils.isEmpty(rfq.getState()) || !validState.contains(rfq.getState())) {
             throw new BusinessException("state_of_rfq_not_valid");

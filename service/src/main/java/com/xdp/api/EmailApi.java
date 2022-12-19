@@ -23,13 +23,9 @@ public class EmailApi {
     public ResponseEntity send(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String actor,
                                @RequestBody EmailSendCommand cmd) {
-        if (!cmd.isSendRFQAgain()) {
-            requestForQuotationService.updateAfterSendMail
-                    (companyId, actor, cmd.getRfqNumber(), RequestForQuotationEnum.SENT_RFQ.getValue());
-        } else {
-            requestForQuotationService.updateAfterSendMail
-                    (companyId, actor, cmd.getRfqNumber(), RequestForQuotationEnum.REQUEST_SEND_QUOTE_AGAIN.getValue());
-        }
+        requestForQuotationService.updateAfterSendMail
+                (companyId, actor, cmd.getRfqNumber(), RequestForQuotationEnum.SENT_RFQ.getValue());
+        //        TODO resolve send mail in separate thread
         SendEmailCommand command = SendEmailCommand.builder()
                 .attachments(cmd.getAttachments())
                 .bcc(cmd.getBcc())
