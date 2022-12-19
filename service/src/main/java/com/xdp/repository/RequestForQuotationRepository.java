@@ -35,10 +35,10 @@ public interface RequestForQuotationRepository  extends BaseRepo<RequestForQuota
             "and rfq.state <> 'NEW' " +
             "and ((lower(rfq.rfqNumber) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "         or (lower(rfq.rfqTitle) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
-            "and (rfq.vendorState in (:vendorState) or COALESCE(:vendorState, '#') = '#') " +
+            "and (rfq.state in (:state) or COALESCE(:state, '#') = '#') " +
             "order by rfq.createDate desc ")
     Page<RequestForQuotation> filterByVendor(@Param("vendor") String vendor, @Param("query") String query,
-                                     @Param("vendorState") List<String> vendorState, Pageable pageable);
+                                     @Param("state") List<String> state, Pageable pageable);
 
     Boolean existsByCompanyIdAndRfqNumber(Long companyId, String rfqNumber);
 

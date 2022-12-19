@@ -74,13 +74,13 @@ public class RequestForQuotationService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page<RequestForQuotationDto> filterByVendor(Long companyId, String uid, String vendor,
-                                                       List<String> vendorState, String query, Pageable pageable) {
+                                                       List<String> state, String query, Pageable pageable) {
         //        TODO temp not check company id
-        if (vendorState == null || vendorState.isEmpty()) {
-            vendorState = null;
+        if (state == null || state.isEmpty()) {
+            state = null;
         }
         Page<RequestForQuotation> rfqPage = requestForQuotationRepository.filterByVendor
-                (vendor, query, vendorState, pageable);
+                (vendor, query, state, pageable);
         List<RequestForQuotationDto> rfqDtos = MapperUtils.map(rfqPage.getContent(), RequestForQuotationDto.class);
         return new PageImpl(rfqDtos, pageable, rfqPage.getTotalElements());
     }
@@ -133,12 +133,11 @@ public class RequestForQuotationService implements Loggable {
             throw new BusinessException("rfq_not_found");
         }
         RequestForQuotation rfq = rfqOptional.get();
-        if (!RequestForQuotationEnum.RECEIVED_RFQ.getValue().equals(rfq.getVendorState())) {
+        if (!RequestForQuotationEnum.SENT_RFQ.getValue().equals(rfq.getState())) {
             throw new BusinessException("state_of_rfq_not_valid");
         }
 
         rfq.setState(RequestForQuotationEnum.RECEIVED_QUOTE.getValue());
-        rfq.setVendorState(RequestForQuotationEnum.SENT_QUOTE.getValue());
 
         RequestForQuotation save = requestForQuotationRepository.save(rfq);
         return MapperUtils.map(save, RequestForQuotationDto.class);
@@ -172,7 +171,6 @@ public class RequestForQuotationService implements Loggable {
                 .internationalCallingCode(command.getInternationalCallingCode())
                 .quotationDeadline(command.getQuotationDeadline())
                 .state(RequestForQuotationEnum.NEW.getValue())
-                .vendorState(RequestForQuotationEnum.NEW.getValue())
                 .rfqTitle(command.getRfqTitle())
                 .divisionRefNo(command.getDivisionRefNo())
                 .estimator(command.getEstimator())
@@ -204,7 +202,7 @@ public class RequestForQuotationService implements Loggable {
             throw new BusinessException("rfq_not_found");
         }
         RequestForQuotation rfq = rfqOptional.get();
-        if(!RequestForQuotationEnum.RECEIVED_RFQ.getValue().equals(rfq.getVendorState())){
+        if(!RequestForQuotationEnum.SENT_RFQ.getValue().equals(rfq.getState())){
             throw new BusinessException("state_of_rfq_not_valid");
         }
         rfq.setNetTotalCost(updateCommand.getNetTotalCost());
@@ -288,7 +286,6 @@ public class RequestForQuotationService implements Loggable {
         }
         RequestForQuotation requestForQuotation = rfqOptional.get();
         requestForQuotation.setState(RequestForQuotationEnum.SENT_RFQ.getValue());
-        requestForQuotation.setVendorState(RequestForQuotationEnum.RECEIVED_RFQ.getValue());
         requestForQuotation.setModifiedDate(Date.from(Instant.now()));
         requestForQuotation.setUpdateBy(actor);
         requestForQuotationRepository.save(requestForQuotation);
