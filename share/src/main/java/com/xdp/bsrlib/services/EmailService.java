@@ -99,7 +99,7 @@ public class EmailService {
             Multipart multipart = new MimeMultipart();
 
             // set content text
-            messageBodyPart.setContent(cmd.getContent(), "text/html");
+            messageBodyPart.setContent(cmd.getContent(), "text/html; charset=utf-8");
             multipart.addBodyPart(messageBodyPart);
 
             // set attachment
