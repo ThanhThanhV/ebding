@@ -10,6 +10,7 @@ import com.xdp.dto.VendorRfqUpdateDto;
 import com.xdp.event.RfqCreateEvent;
 import com.xdp.event.VendorRfqUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.model.PurchaseRequisition;
 import com.xdp.utils.constant.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -156,6 +157,7 @@ public class RequestForQuotationService implements Loggable {
         if (isExist) {
             throw new BusinessException("rfq_is_exists");
         }
+
         RequestForQuotation rfq = RequestForQuotation.builder()
                 .companyId(companyId)
                 .prNumber(prNumber)
@@ -180,6 +182,20 @@ public class RequestForQuotationService implements Loggable {
                 .name4(command.getName4())
                 .build();
         RequestForQuotation savedRfq = requestForQuotationRepository.save(rfq);
+
+        //        if pr is not exist then temp create pr with pr number
+        PRCreateCommand prCommand = PRCreateCommand.builder()
+                .prNumber(prNumber)
+                .build();
+        List<PRItemCreateCommand> prItemCreateCommand = new ArrayList<>();
+        List<PRAttachmentCommand> prAttachmentCommands = new ArrayList<>();
+        PurchaseRequisitionCreateCommand prCreateCommand = PurchaseRequisitionCreateCommand
+                .builder()
+                .prCommand(prCommand)
+                .prItemCommand(prItemCreateCommand)
+                .prAttachmentCommand(prAttachmentCommands)
+                .build();
+        purchaseRequisitionService.createOrUpdate(companyId, actor, prCreateCommand, Constants.INDIRECT_ACTION);
 
 //        publish event to save data of item in rfq
         RequestForQuotationCreateDto createDto = RequestForQuotationCreateDto

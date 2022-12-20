@@ -155,28 +155,101 @@ public class PurchaseRequisitionService implements Loggable {
     }
 
     @Transactional
-    public PurchaseRequisitionDto create(Long companyId, String actor, PurchaseRequisitionCreateCommand command){
+    public PurchaseRequisitionDto createOrUpdate(Long companyId, String actor, PurchaseRequisitionCreateCommand command, String source){
         PRCreateCommand prCommand = command.getPrCommand();
-        Boolean isExist = purchaseRequisitionRepository.existsByCompanyIdAndPrNumber
-                (companyId, prCommand.getPrNumber());
-        if(isExist){
-            throw new BusinessException("pr_exist");
-        }
-        List<PRItemCreateCommand> prItemCreateCommands = command.getPrItemCommand();
-        if(prItemCreateCommands.isEmpty()){
-            throw new BusinessException("list_pr_item_empty");
-        }
         BigDecimal taxPercent = StringUtils.isEmpty(prCommand.getTaxPercentage()) ?
                 BigDecimal.ZERO : TaxCodeHeaderEnum.valueOf(prCommand.getTaxPercentage()).getTaxPercent();
         String necessaryDocument = concatNecessaryDocument(command.getPrCommand().getNecessaryDocument());
-        String priority = null;
-        if(PurchaseRequisitionPriorityEnum.URGENT.getValue().equals(prCommand.getPriority())){
-            priority = PurchaseRequisitionPriorityEnum.URGENT.name();
-        }else if(PurchaseRequisitionPriorityEnum.EMERGENCY.getValue().equals(prCommand.getPriority())){
-            priority = PurchaseRequisitionPriorityEnum.EMERGENCY.name();
-        }else if(PurchaseRequisitionPriorityEnum.NORMAL.getValue().equals(prCommand.getPriority())){
-            priority = PurchaseRequisitionPriorityEnum.NORMAL.name();
+        String priority = determinePriority(prCommand.getPriority());
+
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
+                (companyId, prCommand.getPrNumber());
+        PurchaseRequisition purchaseRequisition;
+
+//        if pr is not exist then create new pr
+//        else pr is already exist then update pr
+        if(purchaseRequisitionOptional.isEmpty()){
+            purchaseRequisition = create(companyId, prCommand, necessaryDocument, taxPercent, actor, priority);
+        }else {
+            purchaseRequisition = purchaseRequisitionOptional.get();
+            if(Constants.DIRECT_ACTION.equals(source)){
+                update(actor, prCommand, purchaseRequisition, taxPercent, necessaryDocument, priority);
+            }
         }
+
+        // save attachment to document
+//        TODO update attachment if data of attachment has changed
+        List<PRAttachmentCommand> attachmentCommands = command.getPrAttachmentCommand();
+        if (attachmentCommands.size() > 0) {
+            List<Document> docs = attachmentCommands.stream().map(item ->
+                    Document.builder()
+                    .refId(purchaseRequisition.getPrNumber())
+                    .refType(PurchaseRequisition.class.getSimpleName())
+                    .contentType(Constants.DOCTYPE_LINK)
+                    .contentId(item.getUrl())
+                    .name(item.getName())
+                    .build()
+            ).collect(Collectors.toList());
+            documentRepository.saveAll(docs);
+        }
+
+//        publish event to create pr item
+//        TODO update item if data of item has changed
+        List<PRItemCreateCommand> prItemCreateCommands = command.getPrItemCommand();
+        if(prItemCreateCommands.size() > 0){
+            PurchaseRequisitionCreateDto prCreateDto = PurchaseRequisitionCreateDto.builder()
+                    .purchaseRequisitionId(purchaseRequisition.getId())
+                    .actor(actor)
+                    .items(command.getPrItemCommand())
+                    .build();
+            applicationEventPublisher.publishEvent(new PrCreateEvent(companyId, prCreateDto));
+        }
+        return MapperUtils.map(purchaseRequisition, PurchaseRequisitionDto.class);
+    }
+
+    private void update(String actor, PRCreateCommand prCommand, PurchaseRequisition pr, BigDecimal taxPercent,
+                        String necessaryDocument, String priority) {
+        pr.setDivisionRefNo(prCommand.getDivisionRefNo());
+        pr.setName(prCommand.getName());
+        pr.setRequestDate(prCommand.getRequestDate());
+        pr.setPrType(prCommand.getPrType());
+        pr.setPriority(priority);
+        pr.setRequesterUnit(prCommand.getRequesterUnit());
+        pr.setRequester(prCommand.getRequester());
+        pr.setBuyer(prCommand.getBuyer());
+        pr.setState(prCommand.getState());
+        pr.setDurationOfContract(prCommand.getDurationOfContract());
+        pr.setApprovedDate(prCommand.getApprovedDate());
+        pr.setActor(prCommand.getActor());
+        pr.setFinancialSources(prCommand.getFinancialSources());
+        pr.setPurpose(prCommand.getPurpose());
+        pr.setBaseProposition(prCommand.getBaseProposition());
+        pr.setNecessaryDocument(necessaryDocument);
+        pr.setEstimatedAmount(prCommand.getEstimatedAmount());
+        pr.setEstimatedApplyPlan(prCommand.getEstimatedApplyPlan());
+        pr.setEstimatedReleasedNumber(prCommand.getEstimatedReleasedNumber());
+        pr.setEstimator(prCommand.getEstimator());
+        pr.setCostEstStatus(prCommand.getCostEstStatus());
+        pr.setCostEstRequestCompleting(prCommand.getCostEstRequestCompleting());
+        pr.setCostEstRequestReceiving(prCommand.getCostEstRequestReceiving());
+        pr.setCostEstUpdate(prCommand.getCostEstUpdate());
+        pr.setExchangeRate(prCommand.getExchangeRate());
+        pr.setExchangeRateDate(prCommand.getExchangeRateDate());
+        pr.setRemark(prCommand.getRemark());
+        pr.setTotalBaseAmount(prCommand.getTotalBaseAmount());
+        pr.setPreTaxTotal(prCommand.getPreTaxTotal());
+        pr.setLogisticTaxCode(prCommand.getLogisticTaxCode());
+        pr.setLogisticCostAmount(prCommand.getLogisticCostAmount());
+        pr.setTaxPercentage(taxPercent);
+        pr.setTaxTotal(prCommand.getTaxTotal());
+        pr.setGeneralTaxAmount(prCommand.getGeneralTaxAmount());
+        pr.setContractType(prCommand.getContractType());
+        pr.setUpdateBy(actor);
+        purchaseRequisitionRepository.save(pr);
+    }
+
+    private PurchaseRequisition create(Long companyId, PRCreateCommand prCommand, String necessaryDocument,
+                                       BigDecimal taxPercent, String actor, String priority) {
         PurchaseRequisition pr = PurchaseRequisition.builder()
                 .companyId(companyId)
                 .prNumber(prCommand.getPrNumber())
@@ -217,32 +290,19 @@ public class PurchaseRequisitionService implements Loggable {
                 .contractType(prCommand.getContractType())
                 .createBy(actor)
                 .build();
-        PurchaseRequisition purchaseRequisition = purchaseRequisitionRepository.save(pr);
+        return purchaseRequisitionRepository.save(pr);
+    }
 
-        // save attachment to document
-        List<PRAttachmentCommand> attachmentCommands = command.getPrAttachmentCommand();
-        if (attachmentCommands.size() > 0) {
-            List<Document> docs = attachmentCommands.stream().map(item ->
-                    Document.builder()
-                    .refId(purchaseRequisition.getPrNumber())
-                    .refType(PurchaseRequisition.class.getSimpleName())
-                    .contentType(Constants.DOCTYPE_LINK)
-                    .contentId(item.getUrl())
-                    .name(item.getName())
-                    .build()
-            ).collect(Collectors.toList());
-            documentRepository.saveAll(docs);
+    private String determinePriority(String priority){
+        if(PurchaseRequisitionPriorityEnum.URGENT.getValue().equals(priority)){
+            return PurchaseRequisitionPriorityEnum.URGENT.name();
+        }else if(PurchaseRequisitionPriorityEnum.EMERGENCY.getValue().equals(priority)){
+            return PurchaseRequisitionPriorityEnum.EMERGENCY.name();
+        }else if(PurchaseRequisitionPriorityEnum.NORMAL.getValue().equals(priority)){
+            return PurchaseRequisitionPriorityEnum.NORMAL.name();
         }
-
-//        publish event to create pr item
-        PurchaseRequisitionCreateDto prCreateDto = PurchaseRequisitionCreateDto.builder()
-                .purchaseRequisitionId(purchaseRequisition.getId())
-                .actor(actor)
-                .items(command.getPrItemCommand())
-                .build();
-        applicationEventPublisher.publishEvent(new PrCreateEvent(companyId, prCreateDto));
-
-        return MapperUtils.map(purchaseRequisition, PurchaseRequisitionDto.class);
+        getLogger().info("Invalid priority: '{}'" +  priority);
+        return priority;
     }
 
     private String concatNecessaryDocument(String necessaryDocument) {
