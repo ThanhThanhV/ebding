@@ -15,4 +15,6 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String ACTION_DELETE = "delete";
 
     public static final String CHECKED_DOCUMENT = "x";
+    public static final String DIRECT_ACTION = "direct";
+    public static final String INDIRECT_ACTION = "indirect";
 }
