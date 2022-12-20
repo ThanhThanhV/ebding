@@ -194,7 +194,6 @@ public class PurchaseRequisitionService implements Loggable {
         }
 
 //        publish event to create pr item
-//        TODO update item if data of item has changed
         List<PRItemCreateCommand> prItemCreateCommands = command.getPrItemCommand();
         if(prItemCreateCommands.size() > 0){
             PurchaseRequisitionCreateDto prCreateDto = PurchaseRequisitionCreateDto.builder()

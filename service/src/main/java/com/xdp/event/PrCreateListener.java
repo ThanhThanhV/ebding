@@ -20,6 +20,6 @@ public class PrCreateListener implements InternalEventListener<PrCreateEvent>, L
     public void onEvent(PrCreateEvent event) {
         getLogger().info("Processing event: '{}'", event.toString());
         PurchaseRequisitionCreateDto data = event.getData();
-        purchaseRequisitionItemService.create(event.getCompanyId(), data.getActor(), data.getPurchaseRequisitionId(), data.getItems());
+        purchaseRequisitionItemService.createOrUpdate(event.getCompanyId(), data.getActor(), data.getPurchaseRequisitionId(), data.getItems());
     }
 }
