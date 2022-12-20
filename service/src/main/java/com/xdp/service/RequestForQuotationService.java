@@ -96,8 +96,7 @@ public class RequestForQuotationService implements Loggable {
         List<String> validState = List.of(RequestForQuotationEnum.NEW.getValue(),
                 RequestForQuotationEnum.SENT_RFQ.getValue(),
                 RequestForQuotationEnum.SENT_QUOTE_LATE.getValue(),
-                RequestForQuotationEnum.RECEIVED_QUOTE.getValue(),
-                RequestForQuotationEnum.REQUEST_SEND_QUOTE_AGAIN.getValue());
+                RequestForQuotationEnum.RECEIVED_QUOTE.getValue());
 
         if (StringUtils.isEmpty(rfq.getState()) || !validState.contains(rfq.getState())) {
             throw new BusinessException("state_of_rfq_not_valid");
@@ -134,10 +133,9 @@ public class RequestForQuotationService implements Loggable {
             throw new BusinessException("rfq_not_found");
         }
         RequestForQuotation rfq = rfqOptional.get();
-//        TODO temp not check state of RFQ
-//        if (!RequestForQuotationEnum.SENT_RFQ.getValue().equals(rfq.getState())) {
-//            throw new BusinessException("state_of_rfq_not_valid");
-//        }
+        if (!RequestForQuotationEnum.SENT_RFQ.getValue().equals(rfq.getState())) {
+            throw new BusinessException("state_of_rfq_not_valid");
+        }
 
         rfq.setState(RequestForQuotationEnum.RECEIVED_QUOTE.getValue());
 
@@ -204,6 +202,9 @@ public class RequestForQuotationService implements Loggable {
             throw new BusinessException("rfq_not_found");
         }
         RequestForQuotation rfq = rfqOptional.get();
+        if(!RequestForQuotationEnum.SENT_RFQ.getValue().equals(rfq.getState())){
+            throw new BusinessException("state_of_rfq_not_valid");
+        }
         rfq.setNetTotalCost(updateCommand.getNetTotalCost());
         rfq.setOtherCost(updateCommand.getOtherCost() == null ? BigDecimal.ZERO : updateCommand.getOtherCost());
         rfq.setTotalAmount(updateCommand.getTotalAmount());
@@ -275,5 +276,18 @@ public class RequestForQuotationService implements Loggable {
             rfq.setModifiedDate(now);
         }
         requestForQuotationRepository.saveAll(requestForQuotations);
+    }
+
+    @Transactional
+    public void updateStateAfterSendRFQ(Long companyId, String actor, String rfqNumber){
+        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByCompanyIdAndRfqNumber(companyId, rfqNumber);
+        if (rfqOptional.isEmpty()) {
+            throw new BusinessException("rfq_not_found");
+        }
+        RequestForQuotation requestForQuotation = rfqOptional.get();
+        requestForQuotation.setState(RequestForQuotationEnum.SENT_RFQ.getValue());
+        requestForQuotation.setModifiedDate(Date.from(Instant.now()));
+        requestForQuotation.setUpdateBy(actor);
+        requestForQuotationRepository.save(requestForQuotation);
     }
 }

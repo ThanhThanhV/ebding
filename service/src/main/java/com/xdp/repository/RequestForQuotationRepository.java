@@ -32,6 +32,7 @@ public interface RequestForQuotationRepository  extends BaseRepo<RequestForQuota
     @Query(value = "select rfq " +
             "from RequestForQuotation rfq " +
             "where rfq.vendor = :vendor " +
+            "and rfq.state <> 'NEW' " +
             "and ((lower(rfq.rfqNumber) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "         or (lower(rfq.rfqTitle) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "and (rfq.state in (:state) or COALESCE(:state, '#') = '#') " +
