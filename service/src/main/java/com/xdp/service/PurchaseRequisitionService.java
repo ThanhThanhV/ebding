@@ -1,18 +1,13 @@
 package com.xdp.service;
 
-import com.xdp.command.PRAttachmentCommand;
-import com.xdp.command.PRCreateCommand;
-import com.xdp.command.PRItemCreateCommand;
-import com.xdp.command.PurchaseRequisitionCreateCommand;
+import com.xdp.command.*;
 import com.xdp.dto.PurchaseRequisitionCreateDto;
 import com.xdp.dto.PurchaseRequisitionDto;
 import com.xdp.event.PrCreateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.Document;
 import com.xdp.model.PurchaseRequisition;
-import com.xdp.repository.DocumentRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
@@ -42,7 +37,8 @@ public class PurchaseRequisitionService implements Loggable {
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
 
-    private final DocumentRepository documentRepository;
+//    private final DocumentRepository documentRepository;
+    private final DocumentService documentService;
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
@@ -178,19 +174,19 @@ public class PurchaseRequisitionService implements Loggable {
         }
 
         // save attachment to document
-//        TODO update attachment if data of attachment has changed
         List<PRAttachmentCommand> attachmentCommands = command.getPrAttachmentCommand();
         if (attachmentCommands.size() > 0) {
-            List<Document> docs = attachmentCommands.stream().map(item ->
-                    Document.builder()
-                    .refId(purchaseRequisition.getPrNumber())
-                    .refType(PurchaseRequisition.class.getSimpleName())
-                    .contentType(Constants.DOCTYPE_LINK)
-                    .contentId(item.getUrl())
-                    .name(item.getName())
-                    .build()
-            ).collect(Collectors.toList());
-            documentRepository.saveAll(docs);
+            List<DocumentCreateCommand> createCommands = attachmentCommands.stream().map(item ->
+                    DocumentCreateCommand.builder()
+                            .companyId(companyId)
+                            .refId(purchaseRequisition.getPrNumber())
+                            .refType(PurchaseRequisition.class.getSimpleName())
+                            .contentType(Constants.DOCTYPE_LINK)
+                            .contentId(item.getUrl())
+                            .name(item.getName())
+                            .build())
+                    .collect(Collectors.toList());
+            documentService.mergeDocument(createCommands);
         }
 
 //        publish event to create pr item
