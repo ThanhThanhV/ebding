@@ -13,6 +13,7 @@ import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.PurchaseRequisitionDocumentEnum;
 import com.xdp.utils.enums.PurchaseRequisitionPriorityEnum;
+import com.xdp.utils.enums.PurchaseRequisitionProcessEnum;
 import com.xdp.utils.enums.TaxCodeHeaderEnum;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
@@ -165,11 +166,14 @@ public class PurchaseRequisitionService implements Loggable {
 //        if pr is not exist then create new pr
 //        else pr is already exist then update pr
         if(purchaseRequisitionOptional.isEmpty()){
-            purchaseRequisition = create(companyId, prCommand, necessaryDocument, taxPercent, actor, priority);
+            purchaseRequisition = create(companyId, prCommand, necessaryDocument, taxPercent, actor, priority, source);
         }else {
             purchaseRequisition = purchaseRequisitionOptional.get();
             if(Constants.DIRECT_ACTION.equals(source)){
                 update(actor, prCommand, purchaseRequisition, taxPercent, necessaryDocument, priority);
+            }
+            if(Constants.INDIRECT_ACTION.equals(source)){
+                updateAfterPullRfq(purchaseRequisition);
             }
         }
 
@@ -244,7 +248,7 @@ public class PurchaseRequisitionService implements Loggable {
     }
 
     private PurchaseRequisition create(Long companyId, PRCreateCommand prCommand, String necessaryDocument,
-                                       BigDecimal taxPercent, String actor, String priority) {
+                                       BigDecimal taxPercent, String actor, String priority, String source) {
         PurchaseRequisition pr = PurchaseRequisition.builder()
                 .companyId(companyId)
                 .prNumber(prCommand.getPrNumber())
@@ -285,6 +289,9 @@ public class PurchaseRequisitionService implements Loggable {
                 .contractType(prCommand.getContractType())
                 .createBy(actor)
                 .build();
+        if(Constants.INDIRECT_ACTION.equals(source)){
+            pr.setProcessState(PurchaseRequisitionProcessEnum.NEW.getValue());
+        }
         return purchaseRequisitionRepository.save(pr);
     }
 
@@ -337,5 +344,40 @@ public class PurchaseRequisitionService implements Loggable {
                     : finalNecessaryDocument + "," + PurchaseRequisitionDocumentEnum.OTHER.getValue();
         }
         return finalNecessaryDocument;
+    }
+
+    private void updateAfterPullRfq(PurchaseRequisition purchaseRequisition){
+        if(purchaseRequisition.getProcessState() == null){
+            purchaseRequisition.setProcessState(PurchaseRequisitionProcessEnum.NEW.getValue());
+        }else {
+            if (!PurchaseRequisitionProcessEnum.COMPLETE.getValue().equals(purchaseRequisition.getProcessState())) {
+                return;
+            }
+            purchaseRequisition.setProcessState(PurchaseRequisitionProcessEnum.PROCESSING.getValue());
+        }
+        purchaseRequisitionRepository.save(purchaseRequisition);
+    }
+
+    @Transactional
+    public void updateAfterSendRFQ(Long companyId, String prNumber){
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
+                (companyId, prNumber);
+        if(purchaseRequisitionOptional.isEmpty()){
+            throw new BusinessException("pr_not_found");
+        }
+        PurchaseRequisition pr = purchaseRequisitionOptional.get();
+        pr.setProcessState(PurchaseRequisitionProcessEnum.PROCESSING.getValue());
+        purchaseRequisitionRepository.save(pr);
+    }
+
+    @Transactional
+    public void updateAfterReceivingQuotation(String prNumber){
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByPrNumber(prNumber);
+        if(purchaseRequisitionOptional.isEmpty()){
+            throw new BusinessException("pr_not_found");
+        }
+        PurchaseRequisition pr = purchaseRequisitionOptional.get();
+        pr.setProcessState(PurchaseRequisitionProcessEnum.COMPLETE.getValue());
+        purchaseRequisitionRepository.save(pr);
     }
 }
