@@ -46,4 +46,5 @@ public interface RequestForQuotationRepository  extends BaseRepo<RequestForQuota
 
     List<RequestForQuotation> findByCompanyIdAndRfqNumberInAndState(Long companyId, Set<String> rfqNumbers, String state);
 
+    List<RequestForQuotation> findByPrNumber(String prNumber);
 }
