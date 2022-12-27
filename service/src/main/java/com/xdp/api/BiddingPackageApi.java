@@ -51,7 +51,7 @@ public class BiddingPackageApi {
         return ResponseUtils.handlerSuccess(biddingPackageDocumentService.findByBiddingPackage(companyId, code, pageable));
     }
 
-    @GetMapping("/{code}/shortlist")
+    @GetMapping("/{code}/vendor-shortlist")
     public ResponseEntity filterVendorShortlistByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                                 @PathVariable("code") String code, Pageable pageable){
         return ResponseUtils.handlerSuccess(vendorShortlistService.findByBiddingPackage(companyId, code, pageable));
