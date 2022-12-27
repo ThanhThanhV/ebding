@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -19,7 +20,7 @@ import javax.persistence.Table;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "vendor_shorlist")
-public class VendorShortlist {
+public class VendorShortlist extends PersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")

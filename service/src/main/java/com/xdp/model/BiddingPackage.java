@@ -33,6 +33,7 @@ public class BiddingPackage extends PersistableEntity<String> {
     private String biddingType;
 //    phuong thuc lua chon nha thau
     private String vendorSelectionMethod;
+    private String biddingPackageType;
     private BigDecimal totalAmount;
     private String totalAmountInWord;
     private BigDecimal estimatedCost;
@@ -51,4 +52,5 @@ public class BiddingPackage extends PersistableEntity<String> {
     private Integer deliverTerm;
     private String deliverTimeUnit;
     private String fundResource;
+    private String contractType;
 }
