@@ -20,8 +20,8 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "bidding_package_item")
-public class BiddingPackageItem  extends PersistableEntity<String> {
+@Table(name = "bidding_package_material")
+public class BiddingPackageMaterial extends PersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
