@@ -2,14 +2,12 @@ package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingPackage;
-import com.xdp.model.PurchaseRequisition;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
 import java.util.List;
 
 @Repository
@@ -26,8 +24,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
             "order by pa.createDate desc")
     Page<BiddingPackage> filter(@Param("companyId") Long companyId, @Param("query") String query,
-                                     @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
-                                     @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
-                                     @Param("biddingPackageType") List<String> biddingPackageType, Pageable pageable);
+                                @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
+                                @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
+                                @Param("biddingPackageType") List<String> biddingPackageType, Pageable pageable);
 
 }

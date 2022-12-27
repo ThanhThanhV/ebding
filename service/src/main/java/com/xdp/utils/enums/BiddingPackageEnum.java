@@ -4,7 +4,7 @@ import lombok.Getter;
 
 @Getter
 public enum BiddingPackageEnum {
-    WAITING_FOR_APPROVAL("WAITING_FOR_APPROVAL"),
+    PENDING("PENDING"),
     APPROVED("APPROVED"),
     REJECTED("REJECTED"),
     DELETED("DELETED");
