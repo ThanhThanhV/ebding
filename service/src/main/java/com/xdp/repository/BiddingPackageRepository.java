@@ -9,6 +9,7 @@ import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, String> {
@@ -28,4 +29,5 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                 @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
                                 @Param("biddingPackageType") List<String> biddingPackageType, Pageable pageable);
 
+    Optional<BiddingPackage> findByCompanyIdAndCode(Long companyId, String code);
 }
