@@ -1,7 +1,10 @@
 package com.xdp.api;
 
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.service.BiddingPackageDocumentService;
+import com.xdp.service.BiddingPackageItemService;
 import com.xdp.service.BiddingPackageService;
+import com.xdp.service.VendorShortlistService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +17,9 @@ import java.util.List;
 @RequestMapping("/bidding-package")
 public class BiddingPackageApi {
     private final BiddingPackageService biddingPackageService;
+    private final BiddingPackageItemService biddingPackageItemService;
+    private final BiddingPackageDocumentService biddingPackageDocumentService;
+    private final VendorShortlistService vendorShortlistService;
 
     @GetMapping
     public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
@@ -25,5 +31,29 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) List<String> biddingPackageType, Pageable pageable){
         return ResponseUtils.handlerSuccess(biddingPackageService.filter
                 (companyId, query, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, pageable));
+    }
+
+    @GetMapping("/{code}")
+    public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
+                                  @PathVariable("code") String code){
+        return ResponseUtils.handlerSuccess(biddingPackageService.findOne(companyId, code));
+    }
+
+    @GetMapping("/{code}/items")
+    public ResponseEntity filterItemsByBiddingPackage(@RequestHeader("cid") Long companyId,
+                                                      @PathVariable("code") String code, Pageable pageable){
+        return ResponseUtils.handlerSuccess(biddingPackageItemService.findByBiddingPackage(companyId, code, pageable));
+    }
+
+    @GetMapping("/{code}/documents")
+    public ResponseEntity filterDocumentsByBiddingPackage(@RequestHeader("cid") Long companyId,
+                                                          @PathVariable("code") String code, Pageable pageable){
+        return ResponseUtils.handlerSuccess(biddingPackageDocumentService.findByBiddingPackage(companyId, code, pageable));
+    }
+
+    @GetMapping("/{code}/vendor-shortlist")
+    public ResponseEntity filterVendorShortlistByBiddingPackage(@RequestHeader("cid") Long companyId,
+                                                                @PathVariable("code") String code, Pageable pageable){
+        return ResponseUtils.handlerSuccess(vendorShortlistService.findByBiddingPackage(companyId, code, pageable));
     }
 }

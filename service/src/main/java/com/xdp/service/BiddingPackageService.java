@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.dto.BiddingPackageDto;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackage;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -46,5 +48,14 @@ public class BiddingPackageService implements Loggable {
                 (companyId, query, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, pageable);
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
         return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
+    }
+
+    @Transactional(readOnly = true)
+    public BiddingPackageDto findOne(Long companyId, String code){
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCode(companyId, code);
+        if(biddingPackageOptional.isEmpty()){
+            throw new BusinessException("bidding_package_not_found");
+        }
+        return MapperUtils.map(biddingPackageOptional.get(), BiddingPackageDto.class);
     }
 }
