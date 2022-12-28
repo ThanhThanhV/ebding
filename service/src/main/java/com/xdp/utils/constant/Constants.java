@@ -15,4 +15,15 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String ACTION_DELETE = "delete";
 
     public static final String CHECKED_DOCUMENT = "x";
+
+    public static final String BAD_REQUEST = "400";
+    public static final String NOT_FOUND = "404";
+    public static final String NEW = "NEW";
+    public static final String PENDING = "PENDING";
+    public static final String APPROVED = "APPROVED";
+    public static final String REJECT = "REJECT";
+
+
+
+
 }
