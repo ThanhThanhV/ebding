@@ -43,6 +43,14 @@ public class BiddingPackageDto {
     private String deliverTimeUnit;
     private String fundResource;
     private String contractType;
+    private Date closeTime;
+    private Date openTime;
+    private Date modifiedCloseTime;
+    private Date modifiedOpenTime;
+    private Integer validityBids;
+    private String validityBidsTimeUnit;
+    private Integer modifiedValidityBids;
+    private String modifiedValidityBidsTimeUnit;
     private Integer status;
     private String createBy;
     private Date createDate;
