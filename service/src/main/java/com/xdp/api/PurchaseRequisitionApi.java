@@ -4,6 +4,7 @@ import com.xdp.command.PurchaseRequisitionCreateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.PurchaseRequisitionItemService;
 import com.xdp.service.PurchaseRequisitionService;
+import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -69,7 +70,8 @@ public class PurchaseRequisitionApi{
     public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                  @RequestBody @Valid PurchaseRequisitionCreateCommand createCommand) {
         try {
-            return ResponseUtils.handlerSuccess(purchaseRequisitionService.create(companyId, userId, createCommand));
+            return ResponseUtils.handlerSuccess(purchaseRequisitionService.createOrUpdate(companyId, userId, createCommand,
+                    Constants.DIRECT_ACTION));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
         }

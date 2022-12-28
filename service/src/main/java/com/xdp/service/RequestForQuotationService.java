@@ -104,7 +104,6 @@ public class RequestForQuotationService implements Loggable {
         rfq.setRfqTitle(command.getRfqTitle());
         rfq.setQuotationDeadline(command.getQuotationDeadline());
         rfq.setModifiedDate(Date.from(Instant.now()));
-        rfq.setReply(command.getReply());
         rfq.setUpdateBy(actor);
         RequestForQuotation save = requestForQuotationRepository.save(rfq);
 
@@ -140,6 +139,15 @@ public class RequestForQuotationService implements Loggable {
         rfq.setState(RequestForQuotationEnum.RECEIVED_QUOTE.getValue());
 
         RequestForQuotation save = requestForQuotationRepository.save(rfq);
+
+//        update process state of pr after sending quotation to bsr
+        List<RequestForQuotation> requestForQuotations = requestForQuotationRepository.findByPrNumber(rfq.getPrNumber());
+        List<RequestForQuotation> sentQuotationRfq = requestForQuotations.stream()
+                .filter(o -> RequestForQuotationEnum.RECEIVED_QUOTE.getValue().equals(o.getState()))
+                .collect(Collectors.toList());
+        if(requestForQuotations.size() == sentQuotationRfq.size()){
+            purchaseRequisitionService.updateAfterReceivingQuotation(rfq.getPrNumber());
+        }
         return MapperUtils.map(save, RequestForQuotationDto.class);
     }
 
@@ -156,6 +164,7 @@ public class RequestForQuotationService implements Loggable {
         if (isExist) {
             throw new BusinessException("rfq_is_exists");
         }
+
         RequestForQuotation rfq = RequestForQuotation.builder()
                 .companyId(companyId)
                 .prNumber(prNumber)
@@ -180,6 +189,20 @@ public class RequestForQuotationService implements Loggable {
                 .name4(command.getName4())
                 .build();
         RequestForQuotation savedRfq = requestForQuotationRepository.save(rfq);
+
+        //        if pr is not exist then temp create pr with pr number
+        PRCreateCommand prCommand = PRCreateCommand.builder()
+                .prNumber(prNumber)
+                .build();
+        List<PRItemCreateCommand> prItemCreateCommand = new ArrayList<>();
+        List<PRAttachmentCommand> prAttachmentCommands = new ArrayList<>();
+        PurchaseRequisitionCreateCommand prCreateCommand = PurchaseRequisitionCreateCommand
+                .builder()
+                .prCommand(prCommand)
+                .prItemCommand(prItemCreateCommand)
+                .prAttachmentCommand(prAttachmentCommands)
+                .build();
+        purchaseRequisitionService.createOrUpdate(companyId, actor, prCreateCommand, Constants.INDIRECT_ACTION);
 
 //        publish event to save data of item in rfq
         RequestForQuotationCreateDto createDto = RequestForQuotationCreateDto
@@ -289,5 +312,8 @@ public class RequestForQuotationService implements Loggable {
         requestForQuotation.setModifiedDate(Date.from(Instant.now()));
         requestForQuotation.setUpdateBy(actor);
         requestForQuotationRepository.save(requestForQuotation);
+
+//        update process state of pr after sending rfq by cost estimator
+        purchaseRequisitionService.updateAfterSendRFQ(companyId, requestForQuotation.getPrNumber());
     }
 }

@@ -11,4 +11,6 @@ import java.util.List;
 @Repository
 public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequisitionItem, String> {
     Page<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionId(Long companyId, String purchaseRequisitionId, Pageable pageable);
+    List<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdAndItemNumberIn
+            (Long companyId, String purchaseRequisitionId, List<String> itemNumbers);
 }
