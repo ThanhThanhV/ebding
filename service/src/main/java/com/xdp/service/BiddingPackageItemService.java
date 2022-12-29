@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.command.BiddingPackageCreateCommand;
 import com.xdp.dto.BiddingPackageItemDto;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -12,7 +13,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -20,11 +24,48 @@ public class BiddingPackageItemService implements Loggable {
     private final BiddingPackageItemRepository biddingPackageItemRepository;
 
     @Transactional(readOnly = true)
-    public Page<BiddingPackageItemDto> findByBiddingPackage(Long companyId, String biddingPackageCode, Pageable pageable){
+    public Page<BiddingPackageItemDto> findByBiddingPackage(Long companyId, String biddingPackageCode, Pageable pageable) {
         Page<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCode
                 (companyId, biddingPackageCode, pageable);
         List<BiddingPackageItemDto> biddingPackageItemDtos = MapperUtils.map(packageItems.getContent(),
                 BiddingPackageItemDto.class);
         return new PageImpl<>(biddingPackageItemDtos, pageable, packageItems.getTotalElements());
+    }
+
+    @Transactional
+    public List<BiddingPackageItemDto> create(Long companyId, String actor, String biddingPackageCode,
+                                              List<BiddingPackageCreateCommand.BiddingPackageItemCreateCommand> itemCreateCommands) {
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.saveAll(build(companyId, actor, biddingPackageCode, itemCreateCommands));
+        return MapperUtils.map(biddingPackageItems, BiddingPackageItemDto.class);
+    }
+
+    private List<BiddingPackageItem> build(Long companyId, String actor, String biddingPackageCode,
+                                           List<BiddingPackageCreateCommand.BiddingPackageItemCreateCommand> itemCreateCommands) {
+        Date now = Date.from(Instant.now());
+        return itemCreateCommands.stream().map(item ->
+                BiddingPackageItem.builder()
+                        .companyId(companyId)
+                        .materialCode(item.getMaterialCode())
+                        .materialName(item.getMaterialName())
+                        .prNumber(item.getPrNumber())
+                        .specification(item.getSpecification())
+                        .partNo(item.getPartNo())
+                        .manufacturer(item.getManufacturer())
+                        .equivalentManufacturer(item.getEquivalentManufacturer())
+                        .quantity(item.getQuantity())
+                        .unit(item.getUnit())
+                        .valuationPrice(item.getValuationPrice())
+                        .currencyCode(item.getCurrencyCode())
+                        .netPrice(item.getNetPrice())
+                        .taxAmount(item.getTaxAmount())
+                        .totalAmount(item.getTotalAmount())
+                        .purpose(item.getPurpose())
+                        .remark(item.getRemark())
+                        .biddingPackageCode(biddingPackageCode)
+                        .createBy(actor)
+                        .updateBy(actor)
+                        .createDate(now)
+                        .build()
+        ).collect(Collectors.toList());
     }
 }

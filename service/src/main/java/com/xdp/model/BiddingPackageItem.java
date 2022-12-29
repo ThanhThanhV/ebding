@@ -31,7 +31,7 @@ public class BiddingPackageItem extends PersistableEntity<String> {
     private String prNumber;
     private String specification;
     private String partNo;
-    private String manufacture;
+    private String manufacturer;
     private String equivalentManufacturer;
     private Integer quantity;
     private String unit;
