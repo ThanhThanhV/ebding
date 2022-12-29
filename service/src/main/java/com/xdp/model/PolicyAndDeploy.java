@@ -9,7 +9,6 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
-import java.util.Date;
 
 @Entity
 @Data
@@ -27,9 +26,5 @@ public class PolicyAndDeploy extends PersistableEntity<String> {
     private String decisionId; // mã quyết định
     private String estimateReason;
     private String base; // căn cứ ...
-    private String vendor; // nhà thầu đề xuất
-    private String deploymentTeamId;
-    private String employeeId;
-    private Integer time;
     private String state;
 }
