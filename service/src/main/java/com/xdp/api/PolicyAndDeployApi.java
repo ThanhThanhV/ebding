@@ -1,0 +1,73 @@
+package com.xdp.api;
+
+import com.xdp.bsr.response.BsrResponse;
+import com.xdp.command.PolicyAndDeployCreateCommand;
+import com.xdp.command.PolicyAndDeployUpdateCommand;
+import com.xdp.command.TemplateCreateCommand;
+import com.xdp.lib.api.BaseApi;
+import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.model.Document;
+import com.xdp.model.PolicyAndDeploy;
+import com.xdp.service.DocumentService;
+import com.xdp.service.PolicyAndDeployService;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/policy-deploy")
+public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
+    private final PolicyAndDeployService policyAndDeployService;
+
+    public PolicyAndDeployApi(PolicyAndDeployService service) {
+        super(service);
+        this.policyAndDeployService = service;
+    }
+
+    @PostMapping("/create")
+    public ResponseEntity createPolicyAndDeploy(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @RequestBody PolicyAndDeployCreateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.createPolicyAndDeploy(cid, uid, command));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @PutMapping("/update/{id}")
+    public ResponseEntity updatePolicyAndDeploy(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @PathVariable(value = "id") String id,
+                                                @RequestBody PolicyAndDeployUpdateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.updatePolicyAndDeploy(cid, uid, id, command));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/get-by-bidding/{id}")
+    public ResponseEntity getPolicyAndDeploy(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @PathVariable(value = "id") String id){
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.getPolicyAndDeploy(cid, uid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @PutMapping("/change-state/{id}")
+    public ResponseEntity changeStatePolicyAndDeploy(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @PathVariable(value = "id") String id){
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.changeStatePolicyAndDeploy(cid, uid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+}
+

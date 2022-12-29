@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.command.BiddingPackageCreateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.BiddingPackageDocumentService;
 import com.xdp.service.BiddingPackageItemService;
@@ -10,6 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -55,5 +57,15 @@ public class BiddingPackageApi {
     public ResponseEntity filterVendorShortlistByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                                 @PathVariable("code") String code, Pageable pageable){
         return ResponseUtils.handlerSuccess(vendorShortlistService.findByBiddingPackage(companyId, code, pageable));
+    }
+
+    @PostMapping
+    public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                 @RequestBody @Valid BiddingPackageCreateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageService.create(companyId, userId, command));
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
+        }
     }
 }

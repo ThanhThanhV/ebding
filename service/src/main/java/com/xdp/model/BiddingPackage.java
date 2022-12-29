@@ -14,6 +14,7 @@ import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
 import javax.persistence.Table;
 import java.math.BigDecimal;
+import java.util.Date;
 
 @Entity
 @Data
@@ -53,4 +54,12 @@ public class BiddingPackage extends PersistableEntity<String> {
     private String deliverTimeUnit;
     private String fundResource;
     private String contractType;
+    private Date closeTime;
+    private Date openTime;
+    private Date newCloseTime;
+    private Date newOpenTime;
+    private Integer validityBids;
+    private String validityBidsTimeUnit;
+    private Integer modifiedValidityBids;
+    private String modifiedValidityBidsTimeUnit;
 }
