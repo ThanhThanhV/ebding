@@ -1,0 +1,71 @@
+package com.xdp.command;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import javax.validation.constraints.NotBlank;
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.List;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class BiddingPackageCreateCommand  implements Serializable {
+    @NotBlank
+    private String name;
+    //    hinh thuc lua chon nha thau
+    @NotBlank
+    private String biddingType;
+    //    phuong thuc lua chon nha thau
+    private String vendorSelectionMethod;
+    private String biddingPackageType;
+    private BigDecimal totalAmount;
+    private String totalAmountInWord;
+    private BigDecimal estimatedCost;
+    private String estimatedCostInWord;
+    private String prNumbers;
+    private BigDecimal taxAmount;
+    private String currencyCode;
+    private Integer executionTerm;
+    private String executionTimeUnit;
+    private Integer warrantyTerm;
+    private String warrantyTimeUnit;
+    private Integer deliverTerm;
+    private String deliverTimeUnit;
+    private String fundResource;
+    private String contractType;
+    private List<BiddingPackageItemCreateCommand> items;
+
+    @Data
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    @Log4j2
+    public static class BiddingPackageItemCreateCommand implements Serializable{
+        @NotBlank
+        private String materialCode;
+        @NotBlank
+        private String materialName;
+        @NotBlank
+        private String prNumber;
+        private String specification;
+        private String partNo;
+        private String manufacturer;
+        private String equivalentManufacturer;
+        private Integer quantity;
+        private String unit;
+        private BigDecimal valuationPrice;
+        private String currencyCode;
+        private BigDecimal netPrice;
+        private BigDecimal taxAmount;
+        private BigDecimal totalAmount;
+        private String purpose;
+        private String remark;
+    }
+}
