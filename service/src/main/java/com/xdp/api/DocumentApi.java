@@ -1,5 +1,7 @@
 package com.xdp.api;
 
+import com.xdp.command.DocumentActionCommand;
+import com.xdp.command.EmailSendCommand;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
@@ -30,6 +32,17 @@ public class DocumentApi extends BaseApi<Document, String> {
                                      Pageable pageable) {
         try {
             return ResponseUtils.handlerSuccess(documentService.filterByRef(refType, refId, pageable));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping(value = "/sign")
+    public ResponseEntity sign(@RequestHeader("cid") Long cid,
+                                 @RequestHeader("uid") String uid,
+                                 @RequestBody DocumentActionCommand cmd) {
+        try {
+            return ResponseUtils.handlerSuccess(documentService.sign(cmd));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
