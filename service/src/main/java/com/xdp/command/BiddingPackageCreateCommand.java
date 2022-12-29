@@ -17,13 +17,14 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class BiddingPackageCreateCommand  implements Serializable {
-    @NotBlank
+    @NotBlank(message = "name_not_null")
     private String name;
     //    hinh thuc lua chon nha thau
-    @NotBlank
+    @NotBlank(message = "bidding_type_not_null")
     private String biddingType;
     //    phuong thuc lua chon nha thau
     private String vendorSelectionMethod;
+    @NotBlank(message = "bidding_package_type_not_null")
     private String biddingPackageType;
     private BigDecimal totalAmount;
     private String totalAmountInWord;
