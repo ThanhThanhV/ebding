@@ -8,10 +8,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 
 @Repository
 public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, String> {
 
-    List<PolicyAndDeploy> findByBiddingId(String biddingId);
+    Optional<PolicyAndDeploy> findByBiddingId(String biddingId);
 }

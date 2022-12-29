@@ -16,6 +16,7 @@ import java.util.List;
 @Log4j2
 public class DeploymentTeamDto {
     private String deploymentTeamId;
-    private List<String> employeeId;
+    private String employeeId;
+    private String role;
     private Integer time;
 }
