@@ -56,8 +56,8 @@ public class BiddingPackage extends PersistableEntity<String> {
     private String contractType;
     private Date closeTime;
     private Date openTime;
-    private Date modifiedCloseTime;
-    private Date modifiedOpenTime;
+    private Date newCloseTime;
+    private Date newOpenTime;
     private Integer validityBids;
     private String validityBidsTimeUnit;
     private Integer modifiedValidityBids;
