@@ -20,6 +20,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -41,6 +42,14 @@ public class PurchaseRequisitionItemService implements Loggable {
         getLogger().info("Create or update pr item in pr id '{}' in company '{}'",
                 purchaseRequisitionId, companyId);
         process(companyId, actor, purchaseRequisitionId, prItemCreateCommands);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<PurchaseRequisitionItemDto> filterPrItemsByAvailablePrs(Long companyId, Set<String> prIds, Pageable pageable){
+        Page<PurchaseRequisitionItem> page = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionIdIn
+                (companyId, prIds, pageable);
+        List<PurchaseRequisitionItemDto> prItemDtos = MapperUtils.map(page.getContent(), PurchaseRequisitionItemDto.class);
+        return new PageImpl<>(prItemDtos, pageable, page.getTotalElements());
     }
 
     private void process(Long companyId, String actor, String purchaseRequisitionId,

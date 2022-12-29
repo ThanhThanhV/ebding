@@ -61,7 +61,11 @@ public class BiddingPackageApi {
 
     @PostMapping
     public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                 @RequestBody @Valid BiddingPackageCreateCommand command){
-        return ResponseUtils.handlerSuccess(biddingPackageService.create(companyId, userId, command));
+                                 @RequestBody @Valid BiddingPackageCreateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageService.create(companyId, userId, command));
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
+        }
     }
 }
