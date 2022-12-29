@@ -78,10 +78,10 @@ public class PurchaseRequisitionApi{
         }
     }
 
-    @GetMapping("/items")
-    public ResponseEntity filterPrItemsByAvailablePrs(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+    @GetMapping("/available-items")
+    public ResponseEntity filterAvailablePrItemsByPrs(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                           @RequestParam("prIds") Set<String> prIds, Pageable pageable){
-        return ResponseUtils.handlerSuccess(purchaseRequisitionItemService.filterPrItemsByAvailablePrs(companyId, prIds, pageable));
+        return ResponseUtils.handlerSuccess(purchaseRequisitionItemService.filterAvailablePrItems(companyId, prIds, pageable));
     }
 
     @GetMapping("/available/{prType}")

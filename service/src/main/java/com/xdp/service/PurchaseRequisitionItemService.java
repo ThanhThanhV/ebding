@@ -4,18 +4,17 @@ import com.xdp.command.PRItemCreateCommand;
 import com.xdp.dto.PurchaseRequisitionItemDto;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.PurchaseRequisition;
 import com.xdp.model.PurchaseRequisitionItem;
 import com.xdp.repository.PurchaseRequisitionItemRepository;
-import com.xdp.utils.enums.TaxCodeHeaderEnum;
+import com.xdp.repository.PurchaseRequisitionRepository;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
@@ -27,6 +26,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class PurchaseRequisitionItemService implements Loggable {
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
+    private final PurchaseRequisitionRepository purchaseRequisitionRepository;
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionItemDto> findByIdOfPurchaseRequisition(Long companyId, String purchaseRequisitionId, Pageable pageable){
@@ -45,9 +45,12 @@ public class PurchaseRequisitionItemService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public Page<PurchaseRequisitionItemDto> filterPrItemsByAvailablePrs(Long companyId, Set<String> prIds, Pageable pageable){
-        Page<PurchaseRequisitionItem> page = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionIdIn
-                (companyId, prIds, pageable);
+    public Page<PurchaseRequisitionItemDto> filterAvailablePrItems(Long companyId, Set<String> prIds, Pageable pageable){
+        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndIdIn(companyId, prIds);
+
+        Set<String> prNumbers = purchaseRequisitions.stream().map(PurchaseRequisition::getPrNumber).collect(Collectors.toSet());
+        Page<PurchaseRequisitionItem> page = purchaseRequisitionItemRepository.findAvailablePrItem(companyId, prNumbers, pageable);
+
         List<PurchaseRequisitionItemDto> prItemDtos = MapperUtils.map(page.getContent(), PurchaseRequisitionItemDto.class);
         return new PageImpl<>(prItemDtos, pageable, page.getTotalElements());
     }

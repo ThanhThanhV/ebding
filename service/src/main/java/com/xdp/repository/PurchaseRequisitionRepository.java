@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisition, String> {
@@ -73,9 +74,11 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "    select pri.materialCode " +
             "    from PurchaseRequisitionItem pri " +
             "             join BiddingPackageItem bpi " +
-            "                  on pri.prNumber = bpi.prNumber and pri.materialCode = bpi.materialCode " +
+            "                  on pri.materialCode = bpi.materialCode " +
             "    where pri.companyId = :companyId " +
             "      and bpi.prNumber in (:prNumbers) " +
             ")")
     List<PurchaseRequisition> findAvailablePrByType(@Param("companyId") Long companyId, @Param("prNumbers") List<String> prNumbers);
+
+    List<PurchaseRequisition> findByCompanyIdAndIdIn(Long companyId, Set<String> ids);
 }
