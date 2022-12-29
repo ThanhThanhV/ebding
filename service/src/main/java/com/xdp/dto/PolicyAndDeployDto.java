@@ -16,10 +16,10 @@ import java.util.List;
 @Log4j2
 public class PolicyAndDeployDto {
     private String biddingId; // mã gói thầu
-    private String decisionId; // mã quyết định
+    private List<String> decisionId; // mã quyết định
     private String estimateReason;
     private String base; // căn cứ ...
     private String state;
-    private List<String> vendor; // nhà thầu đề xuất
+    private List<VendorPolicyAndDeployDto> vendor; // nhà thầu đề xuất
     private List<DeploymentTeamDto> deploymentTeam;
 }
