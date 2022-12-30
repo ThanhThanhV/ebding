@@ -18,10 +18,12 @@ public class DocumentActionCommand implements Serializable {
     @NonNull
     private String refId;
     @NonNull
+    private String requester;
+    @NonNull
     private String type; //EP_123, 456
     private String title;
     private String content;
-    private List<HashMap<String, String>> additional;
+    private List<HashMap<String, String>> additions;
     @NonNull
     private List<DocumentItemCommand> documents;
 }
