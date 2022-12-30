@@ -1,6 +1,6 @@
 package com.xdp.service;
 
-import com.xdp.command.BiddingPackageCreateCommand;
+import com.xdp.command.BiddingPackageCreateUpdateCommand;
 import com.xdp.dto.BiddingPackageItemDto;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -33,14 +33,22 @@ public class BiddingPackageItemService implements Loggable {
     }
 
     @Transactional
-    public List<BiddingPackageItemDto> create(Long companyId, String actor, String biddingPackageCode,
-                                              List<BiddingPackageCreateCommand.BiddingPackageItemCreateCommand> itemCreateCommands) {
+    public List<BiddingPackageItemDto> createOrUpdate(Long companyId, String actor, String biddingPackageCode,
+                                                      List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemCreateCommands) {
+//        remove items
+        removeAllItems(companyId, biddingPackageCode);
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.saveAll(build(companyId, actor, biddingPackageCode, itemCreateCommands));
         return MapperUtils.map(biddingPackageItems, BiddingPackageItemDto.class);
     }
 
+    private void removeAllItems(Long companyId, String biddingPackageCode) {
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCode
+                (companyId, biddingPackageCode);
+        biddingPackageItemRepository.deleteAll(biddingPackageItems);
+    }
+
     private List<BiddingPackageItem> build(Long companyId, String actor, String biddingPackageCode,
-                                           List<BiddingPackageCreateCommand.BiddingPackageItemCreateCommand> itemCreateCommands) {
+                                           List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemCreateCommands) {
         Date now = Date.from(Instant.now());
         return itemCreateCommands.stream().map(item ->
                 BiddingPackageItem.builder()
@@ -62,6 +70,7 @@ public class BiddingPackageItemService implements Loggable {
                         .purpose(item.getPurpose())
                         .remark(item.getRemark())
                         .biddingPackageCode(biddingPackageCode)
+                        .itemNumber(item.getItemNumber())
                         .createBy(actor)
                         .updateBy(actor)
                         .createDate(now)

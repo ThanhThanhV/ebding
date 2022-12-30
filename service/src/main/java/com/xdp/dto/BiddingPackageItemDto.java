@@ -33,6 +33,7 @@ public class BiddingPackageItemDto {
     private String purpose;
     private String remark;
     private String biddingPackageCode;
+    private String itemNumber;
     private Integer status;
     private String createBy;
     private Date createDate;

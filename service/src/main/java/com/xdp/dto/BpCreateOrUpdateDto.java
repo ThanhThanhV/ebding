@@ -1,6 +1,6 @@
 package com.xdp.dto;
 
-import com.xdp.command.BiddingPackageCreateCommand;
+import com.xdp.command.BiddingPackageCreateUpdateCommand;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,8 +14,8 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Log4j2
-public class BiddingPackageCreateDto {
+public class BpCreateOrUpdateDto {
     private String biddingPackageCode;
     private String actor;
-    private List<BiddingPackageCreateCommand.BiddingPackageItemCreateCommand> items;
+    private List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> items;
 }
