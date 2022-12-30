@@ -1,6 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.command.BiddingPackageCreateCommand;
+import com.xdp.command.BiddingPackageCreateUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.BiddingPackageDocumentService;
 import com.xdp.service.BiddingPackageItemService;
@@ -60,10 +60,10 @@ public class BiddingPackageApi {
     }
 
     @PostMapping
-    public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                 @RequestBody @Valid BiddingPackageCreateCommand command) {
+    public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                 @RequestBody @Valid BiddingPackageCreateUpdateCommand command) {
         try {
-            return ResponseUtils.handlerSuccess(biddingPackageService.create(companyId, userId, command));
+            return ResponseUtils.handlerSuccess(biddingPackageService.createOrUpdate(companyId, userId, command));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
         }

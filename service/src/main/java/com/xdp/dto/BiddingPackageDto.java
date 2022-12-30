@@ -51,6 +51,8 @@ public class BiddingPackageDto {
     private String validityBidsTimeUnit;
     private Integer modifiedValidityBids;
     private String modifiedValidityBidsTimeUnit;
+    private String divisionRefNo;
+    private String department;
     private Integer status;
     private String createBy;
     private Date createDate;

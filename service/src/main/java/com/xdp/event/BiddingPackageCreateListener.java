@@ -1,6 +1,6 @@
 package com.xdp.event;
 
-import com.xdp.dto.BiddingPackageCreateDto;
+import com.xdp.dto.BpCreateOrUpdateDto;
 import com.xdp.event.common.InternalEventListener;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.service.BiddingPackageItemService;
@@ -12,14 +12,14 @@ import org.springframework.stereotype.Component;
 @Component
 @Lazy(value = false)
 @RequiredArgsConstructor
-public class BiddingPackageCreateListener implements InternalEventListener<BiddingPackageCreateEvent>, Loggable {
+public class BiddingPackageCreateListener implements InternalEventListener<BpCreateOrUpdateEvent>, Loggable {
     private final BiddingPackageItemService biddingPackageItemService;
 
     @Override
     @EventListener
-    public void onEvent(BiddingPackageCreateEvent event) {
+    public void onEvent(BpCreateOrUpdateEvent event) {
         getLogger().info("Processing event: '{}'", event.toString());
-        BiddingPackageCreateDto data = event.getData();
-        biddingPackageItemService.create(event.getCompanyId(), data.getActor(), data.getBiddingPackageCode(), data.getItems());
+        BpCreateOrUpdateDto data = event.getData();
+        biddingPackageItemService.createOrUpdate(event.getCompanyId(), data.getActor(), data.getBiddingPackageCode(), data.getItems());
     }
 }

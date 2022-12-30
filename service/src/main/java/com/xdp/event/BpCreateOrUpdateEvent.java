@@ -1,14 +1,14 @@
 package com.xdp.event;
 
-import com.xdp.dto.BiddingPackageCreateDto;
+import com.xdp.dto.BpCreateOrUpdateDto;
 import com.xdp.event.common.GenericInternalEvent;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
-public class BiddingPackageCreateEvent extends GenericInternalEvent<BiddingPackageCreateDto> {
-    public BiddingPackageCreateEvent(Long companyId, BiddingPackageCreateDto data) {
+public class BpCreateOrUpdateEvent extends GenericInternalEvent<BpCreateOrUpdateDto> {
+    public BpCreateOrUpdateEvent(Long companyId, BpCreateOrUpdateDto data) {
         super(companyId, data);
     }
 }
