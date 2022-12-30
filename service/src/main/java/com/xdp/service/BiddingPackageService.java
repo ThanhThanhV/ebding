@@ -1,9 +1,9 @@
 package com.xdp.service;
 
-import com.xdp.command.BiddingPackageCreateCommand;
-import com.xdp.dto.BiddingPackageCreateDto;
+import com.xdp.command.BiddingPackageCreateUpdateCommand;
+import com.xdp.dto.BpCreateOrUpdateDto;
 import com.xdp.dto.BiddingPackageDto;
-import com.xdp.event.BiddingPackageCreateEvent;
+import com.xdp.event.BpCreateOrUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -68,21 +68,65 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional
-    public BiddingPackageDto create(Long companyId, String actor, BiddingPackageCreateCommand createCommand){
-        BiddingPackage command = build(companyId, actor, createCommand);
-        BiddingPackage biddingPackage = biddingPackageRepository.save(command);
+    public BiddingPackageDto createOrUpdate(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
+        getLogger().info("Create or update bidding package in company '{}'", companyId);
+        BiddingPackage biddingPackage;
+
+        if (StringUtils.isEmpty(createCommand.getCode())) {
+            biddingPackage = create(companyId, actor, createCommand);
+        } else {
+            biddingPackage = update(companyId, actor, createCommand);
+        }
 
 //      create bidding package item
-        BiddingPackageCreateDto createDto  = BiddingPackageCreateDto.builder()
+        BpCreateOrUpdateDto createDto = BpCreateOrUpdateDto.builder()
                 .actor(actor)
                 .items(createCommand.getItems())
                 .biddingPackageCode(biddingPackage.getCode())
                 .build();
-        applicationEventPublisher.publishEvent(new BiddingPackageCreateEvent(companyId, createDto));
+        applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
         return MapperUtils.map(biddingPackage, BiddingPackageDto.class);
     }
 
-    private BiddingPackage build(Long companyId, String actor, BiddingPackageCreateCommand createCommand){
+    private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand){
+        BiddingPackage command = build(companyId, actor, createCommand);
+        return biddingPackageRepository.save(command);
+    }
+
+    private BiddingPackage update(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCode
+                (companyId, createCommand.getCode());
+        if (biddingPackageOptional.isEmpty()) {
+            throw new BusinessException("bidding_package_not_found");
+        }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        biddingPackage.setName(createCommand.getName());
+        biddingPackage.setBiddingType(createCommand.getBiddingType());
+        biddingPackage.setBiddingPackageType(createCommand.getBiddingPackageType());
+        biddingPackage.setVendorSelectionMethod(createCommand.getVendorSelectionMethod());
+        biddingPackage.setTotalAmount(createCommand.getTotalAmount());
+        biddingPackage.setTotalAmountInWord(createCommand.getTotalAmountInWord());
+        biddingPackage.setEstimatedCost(createCommand.getEstimatedCost());
+        biddingPackage.setEstimatedCostInWord(createCommand.getEstimatedCostInWord());
+        biddingPackage.setTaxAmount(createCommand.getTaxAmount());
+        biddingPackage.setPrNumbers(createCommand.getPrNumbers());
+        biddingPackage.setCurrencyCode(createCommand.getCurrencyCode());
+        biddingPackage.setExecutionTerm(createCommand.getExecutionTerm());
+        biddingPackage.setExecutionTimeUnit(createCommand.getExecutionTimeUnit());
+        biddingPackage.setWarrantyTerm(createCommand.getWarrantyTerm());
+        biddingPackage.setWarrantyTimeUnit(createCommand.getWarrantyTimeUnit());
+        biddingPackage.setDeliverTerm(createCommand.getDeliverTerm());
+        biddingPackage.setDeliverTimeUnit(createCommand.getDeliverTimeUnit());
+        biddingPackage.setFundResource(createCommand.getFundResource());
+        biddingPackage.setContractType(createCommand.getContractType());
+        biddingPackage.setDivisionRefNos(createCommand.getDivisionRefNo());
+        biddingPackage.setDepartment(createCommand.getDepartment());
+        biddingPackage.setUpdateBy(actor);
+        biddingPackage.setModifiedDate(Date.from(Instant.now()));
+        return biddingPackageRepository.save(biddingPackage);
+    }
+
+    private BiddingPackage build(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand){
         return BiddingPackage.builder()
                 .companyId(companyId)
                 .code(generateCode())
@@ -106,6 +150,8 @@ public class BiddingPackageService implements Loggable {
                 .deliverTimeUnit(createCommand.getDeliverTimeUnit())
                 .fundResource(createCommand.getFundResource())
                 .contractType(createCommand.getContractType())
+                .divisionRefNos(createCommand.getDivisionRefNo())
+                .department(createCommand.getDepartment())
                 .createBy(actor)
                 .updateBy(actor)
                 .build();

@@ -25,6 +25,8 @@ public class PolicyDeployAndTeam extends PersistableEntity<String> {
     private String biddingId; // mã gói thầu
     private String deploymentTeamId;
     private String employeeId;
+    private String employeeName;
+    private String employeePart;
     private String role;
     private Integer time;
 }

@@ -24,5 +24,9 @@ public class PolicyDeployAndVendor extends PersistableEntity<String> {
     private String id;
     private String biddingId; // mã gói thầu
     private String vendorId; // nhà thầu đề xuất
+    private String vendorCode; // Mã nhà thầu đề xuất
+    private String vendorName; // Tên nhà thầu đề xuất
+    private String vendorMail; // Mail nhà thầu đề xuất
+    private String vendorPhone; // SĐT nhà thầu đề xuất
     private String reason;
 }

@@ -16,7 +16,8 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Log4j2
-public class BiddingPackageCreateCommand  implements Serializable {
+public class BiddingPackageCreateUpdateCommand implements Serializable {
+    private String code;
     @NotBlank(message = "name_not_null")
     private String name;
     //    hinh thuc lua chon nha thau
@@ -41,6 +42,8 @@ public class BiddingPackageCreateCommand  implements Serializable {
     private String deliverTimeUnit;
     private String fundResource;
     private String contractType;
+    private String divisionRefNo;
+    private String department;
     private List<BiddingPackageItemCreateCommand> items;
 
     @Data
@@ -68,5 +71,8 @@ public class BiddingPackageCreateCommand  implements Serializable {
         private BigDecimal totalAmount;
         private String purpose;
         private String remark;
+        @NotBlank
+        private String itemNumber;
+        private String divisionRefNo;
     }
 }
