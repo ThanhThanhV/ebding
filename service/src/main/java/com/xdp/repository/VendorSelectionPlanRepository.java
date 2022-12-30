@@ -1,0 +1,29 @@
+package com.xdp.repository;
+
+import com.xdp.lib.repo.BaseRepo;
+import com.xdp.model.VendorSelectionPlan;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionPlan, String> {
+    @Query(value = "select vsp " +
+            "from VendorSelectionPlan vsp " +
+            "where vsp.companyId = :companyId " +
+            "  and (((lower(vsp.biddingPackageCode)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    or (lower(vsp.biddingPackageName) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+            "  and (vsp.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "  and (vsp.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
+            "  and (vsp.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
+            "  and (vsp.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
+            "order by vsp.createDate desc")
+    Page<VendorSelectionPlan> filter(@Param("companyId") Long companyId, @Param("query") String query,
+                                @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
+                                @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+                                @Param("contractType") List<String> contractType, Pageable pageable);
+}
