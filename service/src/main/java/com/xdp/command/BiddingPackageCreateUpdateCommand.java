@@ -73,5 +73,6 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
         private String remark;
         @NotBlank
         private String itemNumber;
+        private String divisionRefNo;
     }
 }

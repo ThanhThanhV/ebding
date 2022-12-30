@@ -34,6 +34,7 @@ public class BiddingPackageItemDto {
     private String remark;
     private String biddingPackageCode;
     private String itemNumber;
+    private String divisionRefNo;
     private Integer status;
     private String createBy;
     private Date createDate;
