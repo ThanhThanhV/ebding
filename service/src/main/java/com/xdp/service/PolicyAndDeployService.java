@@ -41,7 +41,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     public PolicyAndDeploy createPolicyAndDeploy(Long cid, String uid, PolicyAndDeployCreateCommand command) {
 
         PolicyAndDeploy result;
-        StringBuilder decisions = new StringBuilder();
+
         List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
         List<PolicyDeployAndVendor> listVendor = new ArrayList<>();
 
@@ -50,6 +50,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             throw new BsrException(Constants.BAD_REQUEST, "policy_deploy_is_existed");
         }
 
+        StringBuilder decisions = new StringBuilder();
         for (String a : command.getDecisionId()){
             decisions.append(a).append(",");
         }
@@ -58,6 +59,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             PolicyDeployAndVendor item = new PolicyDeployAndVendor();
             item.setBiddingId(command.getBiddingId());
             item.setVendorId(dto.getVendorId());
+            item.setVendorCode(dto.getVendorCode());
+            item.setVendorName(dto.getVendorName());
+            item.setVendorMail(dto.getVendorMail());
+            item.setVendorPhone(dto.getVendorPhone());
             item.setReason(dto.getReason());
             item.setStatus(1);
             listVendor.add(item);
@@ -70,6 +75,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setBiddingId(command.getBiddingId());
             policyDeployAndTeam.setDeploymentTeamId(dto.getDeploymentTeamId());
             policyDeployAndTeam.setEmployeeId(dto.getEmployeeId());
+            policyDeployAndTeam.setEmployeeName(dto.getEmployeeName());
+            policyDeployAndTeam.setEmployeePart(dto.getEmployeePart());
             policyDeployAndTeam.setRole(dto.getRole());
             policyDeployAndTeam.setTime(dto.getTime());
             policyDeployAndTeam.setStatus(1);
@@ -119,6 +126,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             PolicyDeployAndVendor item = new PolicyDeployAndVendor();
             item.setBiddingId(id);
             item.setVendorId(dto.getVendorId());
+            item.setVendorCode(dto.getVendorCode());
+            item.setVendorName(dto.getVendorName());
+            item.setVendorMail(dto.getVendorMail());
+            item.setVendorPhone(dto.getVendorPhone());
             item.setReason(dto.getReason());
             listVendor.add(item);
         }
@@ -129,6 +140,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             PolicyDeployAndTeam policyDeployAndTeam = new PolicyDeployAndTeam();
             policyDeployAndTeam.setBiddingId(id);
             policyDeployAndTeam.setDeploymentTeamId(dto.getDeploymentTeamId());
+            policyDeployAndTeam.setEmployeeName(dto.getEmployeeName());
+            policyDeployAndTeam.setEmployeePart(dto.getEmployeePart());
             policyDeployAndTeam.setEmployeeId(dto.getEmployeeId());
             policyDeployAndTeam.setRole(dto.getRole());
             policyDeployAndTeam.setTime(dto.getTime());
