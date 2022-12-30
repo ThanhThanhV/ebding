@@ -44,4 +44,5 @@ public class BiddingPackageItem extends PersistableEntity<String> {
     private String remark;
     private String biddingPackageCode;
     private String itemNumber;
+    private String divisionRefNo;
 }

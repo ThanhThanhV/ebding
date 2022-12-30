@@ -71,6 +71,7 @@ public class BiddingPackageItemService implements Loggable {
                         .remark(item.getRemark())
                         .biddingPackageCode(biddingPackageCode)
                         .itemNumber(item.getItemNumber())
+                        .divisionRefNo(item.getDivisionRefNo())
                         .createBy(actor)
                         .updateBy(actor)
                         .createDate(now)

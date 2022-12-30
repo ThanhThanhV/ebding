@@ -119,7 +119,7 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setDeliverTimeUnit(createCommand.getDeliverTimeUnit());
         biddingPackage.setFundResource(createCommand.getFundResource());
         biddingPackage.setContractType(createCommand.getContractType());
-        biddingPackage.setDivisionRefNo(createCommand.getDivisionRefNo());
+        biddingPackage.setDivisionRefNos(createCommand.getDivisionRefNo());
         biddingPackage.setDepartment(createCommand.getDepartment());
         biddingPackage.setUpdateBy(actor);
         biddingPackage.setModifiedDate(Date.from(Instant.now()));
@@ -150,7 +150,7 @@ public class BiddingPackageService implements Loggable {
                 .deliverTimeUnit(createCommand.getDeliverTimeUnit())
                 .fundResource(createCommand.getFundResource())
                 .contractType(createCommand.getContractType())
-                .divisionRefNo(createCommand.getDivisionRefNo())
+                .divisionRefNos(createCommand.getDivisionRefNo())
                 .department(createCommand.getDepartment())
                 .createBy(actor)
                 .updateBy(actor)

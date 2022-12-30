@@ -63,6 +63,6 @@ public class BiddingPackage extends PersistableEntity<String> {
     private Integer modifiedValidityBids;
     private String modifiedValidityBidsTimeUnit;
 //    so don hang - so van thu
-    private String divisionRefNo;
+    private String divisionRefNos;
     private String department;
 }
