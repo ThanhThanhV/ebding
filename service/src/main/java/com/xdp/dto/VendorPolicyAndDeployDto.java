@@ -6,9 +6,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import java.util.Date;
-import java.util.List;
-
 @Data
 @Builder
 @AllArgsConstructor
@@ -16,5 +13,9 @@ import java.util.List;
 @Log4j2
 public class VendorPolicyAndDeployDto {
     private String vendorId;
+    private String vendorCode; // Mã nhà thầu đề xuất
+    private String vendorName; // Tên nhà thầu đề xuất
+    private String vendorMail; // Mail nhà thầu đề xuất
+    private String vendorPhone; // SĐT nhà thầu đề xuất
     private String reason;
 }
