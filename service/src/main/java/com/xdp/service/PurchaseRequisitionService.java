@@ -11,10 +11,7 @@ import com.xdp.model.PurchaseRequisition;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
-import com.xdp.utils.enums.PurchaseRequisitionDocumentEnum;
-import com.xdp.utils.enums.PurchaseRequisitionPriorityEnum;
-import com.xdp.utils.enums.PurchaseRequisitionProcessEnum;
-import com.xdp.utils.enums.TaxCodeHeaderEnum;
+import com.xdp.utils.enums.*;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
@@ -204,6 +201,18 @@ public class PurchaseRequisitionService implements Loggable {
             applicationEventPublisher.publishEvent(new PrCreateEvent(companyId, prCreateDto));
         }
         return MapperUtils.map(purchaseRequisition, PurchaseRequisitionDto.class);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PurchaseRequisitionDto> findAvailablePrByType(Long companyId, String prType) {
+        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrTypeAndStateNotLike
+                (companyId, prType, PurchaseRequisitionStateEnum.DELETED.getValue());
+        List<String> prNumbers = purchaseRequisitions.stream()
+                .map(PurchaseRequisition::getPrNumber)
+                .collect(Collectors.toList());
+        List<PurchaseRequisition> availablePrByType = purchaseRequisitionRepository.findAvailablePrByType
+                (companyId, prNumbers);
+        return MapperUtils.map(availablePrByType, PurchaseRequisitionDto.class);
     }
 
     private void update(String actor, PRCreateCommand prCommand, PurchaseRequisition pr, BigDecimal taxPercent,

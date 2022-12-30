@@ -1,0 +1,27 @@
+package com.xdp.command;
+
+import com.xdp.dto.DeploymentTeamDto;
+import com.xdp.dto.VendorPolicyAndDeployDto;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import java.io.Serializable;
+import java.util.Date;
+import java.util.List;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class PolicyAndDeployCreateCommand implements Serializable {
+    private String biddingId; // mã gói thầu
+    private List<String> decisionId; // mã quyết định
+    private String estimateReason;
+    private String base; // căn cứ ...
+    private List<VendorPolicyAndDeployDto> vendor; // nhà thầu đề xuất
+    private List<DeploymentTeamDto> deploymentTeam;
+}

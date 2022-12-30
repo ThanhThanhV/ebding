@@ -1,0 +1,81 @@
+package com.xdp.service;
+
+import com.xdp.command.BiddingPackageCreateUpdateCommand;
+import com.xdp.dto.BiddingPackageItemDto;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackageItem;
+import com.xdp.repository.BiddingPackageItemRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.Date;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class BiddingPackageItemService implements Loggable {
+    private final BiddingPackageItemRepository biddingPackageItemRepository;
+
+    @Transactional(readOnly = true)
+    public Page<BiddingPackageItemDto> findByBiddingPackage(Long companyId, String biddingPackageCode, Pageable pageable) {
+        Page<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCode
+                (companyId, biddingPackageCode, pageable);
+        List<BiddingPackageItemDto> biddingPackageItemDtos = MapperUtils.map(packageItems.getContent(),
+                BiddingPackageItemDto.class);
+        return new PageImpl<>(biddingPackageItemDtos, pageable, packageItems.getTotalElements());
+    }
+
+    @Transactional
+    public List<BiddingPackageItemDto> createOrUpdate(Long companyId, String actor, String biddingPackageCode,
+                                                      List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemCreateCommands) {
+//        remove items
+        removeAllItems(companyId, biddingPackageCode);
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.saveAll(build(companyId, actor, biddingPackageCode, itemCreateCommands));
+        return MapperUtils.map(biddingPackageItems, BiddingPackageItemDto.class);
+    }
+
+    private void removeAllItems(Long companyId, String biddingPackageCode) {
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCode
+                (companyId, biddingPackageCode);
+        biddingPackageItemRepository.deleteAll(biddingPackageItems);
+    }
+
+    private List<BiddingPackageItem> build(Long companyId, String actor, String biddingPackageCode,
+                                           List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemCreateCommands) {
+        Date now = Date.from(Instant.now());
+        return itemCreateCommands.stream().map(item ->
+                BiddingPackageItem.builder()
+                        .companyId(companyId)
+                        .materialCode(item.getMaterialCode())
+                        .materialName(item.getMaterialName())
+                        .prNumber(item.getPrNumber())
+                        .specification(item.getSpecification())
+                        .partNo(item.getPartNo())
+                        .manufacturer(item.getManufacturer())
+                        .equivalentManufacturer(item.getEquivalentManufacturer())
+                        .quantity(item.getQuantity())
+                        .unit(item.getUnit())
+                        .valuationPrice(item.getValuationPrice())
+                        .currencyCode(item.getCurrencyCode())
+                        .netPrice(item.getNetPrice())
+                        .taxAmount(item.getTaxAmount())
+                        .totalAmount(item.getTotalAmount())
+                        .purpose(item.getPurpose())
+                        .remark(item.getRemark())
+                        .biddingPackageCode(biddingPackageCode)
+                        .itemNumber(item.getItemNumber())
+                        .divisionRefNo(item.getDivisionRefNo())
+                        .createBy(actor)
+                        .updateBy(actor)
+                        .createDate(now)
+                        .build()
+        ).collect(Collectors.toList());
+    }
+}

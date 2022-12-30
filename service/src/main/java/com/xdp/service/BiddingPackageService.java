@@ -1,0 +1,164 @@
+package com.xdp.service;
+
+import com.xdp.command.BiddingPackageCreateUpdateCommand;
+import com.xdp.dto.BpCreateOrUpdateDto;
+import com.xdp.dto.BiddingPackageDto;
+import com.xdp.event.BpCreateOrUpdateEvent;
+import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackage;
+import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.utils.enums.BiddingPackageEnum;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang.StringUtils;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class BiddingPackageService implements Loggable {
+    private final BiddingPackageRepository biddingPackageRepository;
+    private final ApplicationEventPublisher applicationEventPublisher;
+
+    @Transactional(readOnly = true)
+    public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
+                                          List<String> vendorSelectionMethod,
+                                          List<String> contractType, List<String> biddingPackageType, Pageable pageable){
+        if(StringUtils.isEmpty(query)){
+            query = "#";
+        }
+        if(state == null || state.isEmpty()){
+            state = null;
+        }
+        if(biddingType == null || biddingType.isEmpty()){
+            biddingType = null;
+        }
+        if(vendorSelectionMethod == null || vendorSelectionMethod.isEmpty()){
+            vendorSelectionMethod = null;
+        }
+        if(contractType == null || contractType.isEmpty()){
+            contractType = null;
+        }
+        if(biddingPackageType == null || biddingPackageType.isEmpty()){
+            biddingPackageType = null;
+        }
+        Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filter
+                (companyId, query, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, pageable);
+        List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
+        return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
+    }
+
+    @Transactional(readOnly = true)
+    public BiddingPackageDto findOne(Long companyId, String code){
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCode(companyId, code);
+        if(biddingPackageOptional.isEmpty()){
+            throw new BusinessException("bidding_package_not_found");
+        }
+        return MapperUtils.map(biddingPackageOptional.get(), BiddingPackageDto.class);
+    }
+
+    @Transactional
+    public BiddingPackageDto createOrUpdate(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
+        getLogger().info("Create or update bidding package in company '{}'", companyId);
+        BiddingPackage biddingPackage;
+
+        if (StringUtils.isEmpty(createCommand.getCode())) {
+            biddingPackage = create(companyId, actor, createCommand);
+        } else {
+            biddingPackage = update(companyId, actor, createCommand);
+        }
+
+//      create bidding package item
+        BpCreateOrUpdateDto createDto = BpCreateOrUpdateDto.builder()
+                .actor(actor)
+                .items(createCommand.getItems())
+                .biddingPackageCode(biddingPackage.getCode())
+                .build();
+        applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
+        return MapperUtils.map(biddingPackage, BiddingPackageDto.class);
+    }
+
+    private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand){
+        BiddingPackage command = build(companyId, actor, createCommand);
+        return biddingPackageRepository.save(command);
+    }
+
+    private BiddingPackage update(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCode
+                (companyId, createCommand.getCode());
+        if (biddingPackageOptional.isEmpty()) {
+            throw new BusinessException("bidding_package_not_found");
+        }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        biddingPackage.setName(createCommand.getName());
+        biddingPackage.setBiddingType(createCommand.getBiddingType());
+        biddingPackage.setBiddingPackageType(createCommand.getBiddingPackageType());
+        biddingPackage.setVendorSelectionMethod(createCommand.getVendorSelectionMethod());
+        biddingPackage.setTotalAmount(createCommand.getTotalAmount());
+        biddingPackage.setTotalAmountInWord(createCommand.getTotalAmountInWord());
+        biddingPackage.setEstimatedCost(createCommand.getEstimatedCost());
+        biddingPackage.setEstimatedCostInWord(createCommand.getEstimatedCostInWord());
+        biddingPackage.setTaxAmount(createCommand.getTaxAmount());
+        biddingPackage.setPrNumbers(createCommand.getPrNumbers());
+        biddingPackage.setCurrencyCode(createCommand.getCurrencyCode());
+        biddingPackage.setExecutionTerm(createCommand.getExecutionTerm());
+        biddingPackage.setExecutionTimeUnit(createCommand.getExecutionTimeUnit());
+        biddingPackage.setWarrantyTerm(createCommand.getWarrantyTerm());
+        biddingPackage.setWarrantyTimeUnit(createCommand.getWarrantyTimeUnit());
+        biddingPackage.setDeliverTerm(createCommand.getDeliverTerm());
+        biddingPackage.setDeliverTimeUnit(createCommand.getDeliverTimeUnit());
+        biddingPackage.setFundResource(createCommand.getFundResource());
+        biddingPackage.setContractType(createCommand.getContractType());
+        biddingPackage.setDivisionRefNos(createCommand.getDivisionRefNo());
+        biddingPackage.setDepartment(createCommand.getDepartment());
+        biddingPackage.setUpdateBy(actor);
+        biddingPackage.setModifiedDate(Date.from(Instant.now()));
+        return biddingPackageRepository.save(biddingPackage);
+    }
+
+    private BiddingPackage build(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand){
+        return BiddingPackage.builder()
+                .companyId(companyId)
+                .code(generateCode())
+                .name(createCommand.getName())
+                .biddingType(createCommand.getBiddingType())
+                .vendorSelectionMethod(createCommand.getVendorSelectionMethod())
+                .biddingPackageType(createCommand.getBiddingPackageType())
+                .totalAmount(createCommand.getTotalAmount())
+                .totalAmountInWord(createCommand.getTotalAmountInWord())
+                .estimatedCost(createCommand.getEstimatedCost())
+                .estimatedCostInWord(createCommand.getEstimatedCostInWord())
+                .taxAmount(createCommand.getTaxAmount())
+                .state(BiddingPackageEnum.PENDING.getValue())
+                .prNumbers(createCommand.getPrNumbers())
+                .currencyCode(createCommand.getCurrencyCode())
+                .executionTerm(createCommand.getExecutionTerm())
+                .executionTimeUnit(createCommand.getExecutionTimeUnit())
+                .warrantyTerm(createCommand.getWarrantyTerm())
+                .warrantyTimeUnit(createCommand.getWarrantyTimeUnit())
+                .deliverTerm(createCommand.getDeliverTerm())
+                .deliverTimeUnit(createCommand.getDeliverTimeUnit())
+                .fundResource(createCommand.getFundResource())
+                .contractType(createCommand.getContractType())
+                .divisionRefNos(createCommand.getDivisionRefNo())
+                .department(createCommand.getDepartment())
+                .createBy(actor)
+                .updateBy(actor)
+                .build();
+    }
+
+    private String generateCode(){
+        Date now = Date.from(Instant.now());
+        return "GT-"+  now.getTime();
+    }
+}

@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 import javax.validation.Valid;
 import java.text.ParseException;
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequiredArgsConstructor
@@ -75,6 +76,17 @@ public class PurchaseRequisitionApi{
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
         }
+    }
+
+    @GetMapping("/available-items")
+    public ResponseEntity filterAvailablePrItemsByPrs(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                          @RequestParam("prIds") Set<String> prIds, Pageable pageable){
+        return ResponseUtils.handlerSuccess(purchaseRequisitionItemService.filterAvailablePrItems(companyId, prIds, pageable));
+    }
+
+    @GetMapping("/available/{prType}")
+    public ResponseEntity findAvailablePrByType(@RequestHeader("cid") Long companyId, @PathVariable("prType") String prType){
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.findAvailablePrByType(companyId, prType));
     }
 }
 

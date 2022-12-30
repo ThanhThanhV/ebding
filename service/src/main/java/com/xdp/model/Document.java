@@ -33,4 +33,6 @@ public class Document extends PersistableEntity<String> {
     private String contentType;
     private String contentId;
     private String name;
+    private String state; // null, normal, signing, signed, reject, reference
+    private String ref; // tham chiếu tới id của văn bản gốc
 }

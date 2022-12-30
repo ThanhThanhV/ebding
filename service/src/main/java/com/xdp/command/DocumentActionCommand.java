@@ -1,0 +1,29 @@
+package com.xdp.command;
+
+import lombok.*;
+import lombok.extern.log4j.Log4j2;
+
+import java.io.Serializable;
+import java.util.HashMap;
+import java.util.List;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class DocumentActionCommand implements Serializable {
+    @NonNull
+    private String refType;
+    @NonNull
+    private String refId;
+    @NonNull
+    private String requester;
+    @NonNull
+    private String type; //EP_123, 456
+    private String title;
+    private String content;
+    private List<HashMap<String, String>> additions;
+    @NonNull
+    private List<DocumentItemCommand> documents;
+}
