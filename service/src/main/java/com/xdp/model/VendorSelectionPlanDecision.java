@@ -31,4 +31,5 @@ public class VendorSelectionPlanDecision extends PersistableEntity<String> {
     private String description;
     private String releaseOffice;
     private String vendorSelectionPlanId;
+    private String decision;
 }

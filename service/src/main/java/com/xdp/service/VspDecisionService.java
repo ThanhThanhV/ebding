@@ -30,6 +30,7 @@ public class VspDecisionService {
                     .releaseDate(item.getReleaseDate())
                     .releaseOffice(item.getReleaseOffice())
                     .vendorSelectionPlanId(vendorSelectionPlanId)
+                    .decision(item.getDecision())
                     .createBy(actor)
                     .createDate(now)
                     .build()
