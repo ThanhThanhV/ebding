@@ -58,5 +58,6 @@ public class VspCreateCommand  implements Serializable {
         private String releaseDate;
         private String description;
         private String releaseOffice;
+        private String decision;
     }
 }
