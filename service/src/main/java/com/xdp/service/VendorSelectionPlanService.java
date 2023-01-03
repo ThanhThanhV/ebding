@@ -6,6 +6,9 @@ import com.xdp.dto.VendorSelectionPlanDto;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.VendorSelectionPlan;
+import com.xdp.model.VendorSelectionPlanDecision;
+import com.xdp.repository.DocumentRepository;
+import com.xdp.repository.VendorSelectionPlanDecisionRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -14,6 +17,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
@@ -23,6 +27,7 @@ import java.util.logging.Handler;
 @RequiredArgsConstructor
 public class VendorSelectionPlanService {
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
+    private final VendorSelectionPlanDecisionRepository vendorSelectionPlanDecisionRepository;
 
     @Transactional(readOnly = true)
     public Page<VendorSelectionPlanDto> filter(Long companyId, String actor, String query, List<String> state,
@@ -35,7 +40,6 @@ public class VendorSelectionPlanService {
     }
 
     public VendorSelectionPlanDetailDto detail(Long companyId, String id) {
-//        HashMap<String, Object> result = new HashMap<>();
 
         Optional<VendorSelectionPlan> vendorSelectionPlanOpt= vendorSelectionPlanRepository.findByCompanyIdAndIdAndStatus(
                 companyId, id, Constants.ENTITY_ACTIVE);
@@ -47,6 +51,12 @@ public class VendorSelectionPlanService {
         VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanOpt.get();
 
         VendorSelectionPlanDetailDto result = MapperUtils.map(vendorSelectionPlan, VendorSelectionPlanDetailDto.class);
+
+        List<VendorSelectionPlanDecision> decides = vendorSelectionPlanDecisionRepository.findByCompanyIdAndVendorSelectionPlanIdAndStatus(
+                companyId, vendorSelectionPlan.getId(), Constants.ENTITY_ACTIVE
+        );
+
+        result.setDecides(Arrays.asList(decides.toArray()));
 
         return result;
     }
