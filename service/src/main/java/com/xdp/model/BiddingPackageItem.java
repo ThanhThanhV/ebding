@@ -45,8 +45,4 @@ public class BiddingPackageItem extends PersistableEntity<String> {
     private String biddingPackageCode;
     private String itemNumber;
     private String divisionRefNo;
-    private String vendorSelectionPlanId;
-    private BigDecimal generalNetPrice;
-    private BigDecimal generalTaxAmount;
-    private BigDecimal generalTotalAmount;
 }
