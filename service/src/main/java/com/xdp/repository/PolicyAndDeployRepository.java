@@ -15,4 +15,5 @@ import java.util.Optional;
 public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, String> {
 
     Optional<PolicyAndDeploy> findByBiddingId(String biddingId);
+    Optional<PolicyAndDeploy> findByBiddingIdAndStateIn(String biddingId, List<String> state);
 }
