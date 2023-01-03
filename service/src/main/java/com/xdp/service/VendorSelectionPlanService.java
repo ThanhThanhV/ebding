@@ -1,6 +1,9 @@
 package com.xdp.service;
 
+import com.xdp.bsr.exception.BsrException;
+import com.xdp.dto.VendorSelectionPlanDetailDto;
 import com.xdp.dto.VendorSelectionPlanDto;
+import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.VendorSelectionPlan;
 import com.xdp.repository.VendorSelectionPlanRepository;
@@ -11,7 +14,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Optional;
+import java.util.logging.Handler;
 
 @Service
 @RequiredArgsConstructor
@@ -26,5 +32,22 @@ public class VendorSelectionPlanService {
                 (companyId, query, state, biddingType, vendorSelectionMethod, contractType, pageable);
         List<VendorSelectionPlanDto> dto = MapperUtils.map(page.getContent(), VendorSelectionPlanDto.class);
         return new PageImpl<>(dto, pageable, page.getTotalElements());
+    }
+
+    public VendorSelectionPlanDetailDto detail(Long companyId, String id) {
+//        HashMap<String, Object> result = new HashMap<>();
+
+        Optional<VendorSelectionPlan> vendorSelectionPlanOpt= vendorSelectionPlanRepository.findByCompanyIdAndIdAndStatus(
+                companyId, id, Constants.ENTITY_ACTIVE);
+
+        if (vendorSelectionPlanOpt.isEmpty()) {
+            throw new BsrException(400, "not-found");
+        }
+
+        VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanOpt.get();
+
+        VendorSelectionPlanDetailDto result = MapperUtils.map(vendorSelectionPlan, VendorSelectionPlanDetailDto.class);
+
+        return result;
     }
 }

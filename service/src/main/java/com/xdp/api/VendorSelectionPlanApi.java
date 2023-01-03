@@ -1,5 +1,7 @@
 package com.xdp.api;
 
+import com.xdp.bsr.response.BsrResponse;
+import com.xdp.command.PolicyAndDeployUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.VendorSelectionPlanService;
 import lombok.RequiredArgsConstructor;
@@ -25,5 +27,16 @@ public class VendorSelectionPlanApi {
                                  Pageable pageable){
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.filter
                 (companyId, userId, query, state, biddingType, vendorSelectionMethod, contractType, pageable));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity updatePolicyAndDeploy(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @PathVariable(value = "id") String id) {
+        try {
+            return ResponseUtils.handlerSuccess(vendorSelectionPlanService.detail(cid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
     }
 }
