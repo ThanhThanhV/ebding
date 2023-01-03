@@ -74,7 +74,7 @@ public class VendorSelectionPlanService {
                 companyId, vendorSelectionPlan.getId(), Constants.ENTITY_ACTIVE
         );
 
-        result.setDecides(Arrays.asList(decides.toArray()));
+        result.setDecisions(Arrays.asList(decides.toArray()));
 
         return result;
     }

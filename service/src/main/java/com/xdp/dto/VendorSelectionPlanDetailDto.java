@@ -41,5 +41,5 @@ public class VendorSelectionPlanDetailDto {
     private String updateBy;
     private Date modifiedDate;
     private Long version;
-    private List<Object> decides;
+    private List<Object> decisions;
 }
