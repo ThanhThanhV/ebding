@@ -88,7 +88,7 @@ public class BiddingPackageService implements Loggable {
         return MapperUtils.map(biddingPackage, BiddingPackageDto.class);
     }
 
-    public BiddingPackage renewBiddingPackage(Long companyId, String actor, String code, Date renewTime) {
+    public BiddingPackage extendBiddingPackage(Long companyId, String actor, String code, Date renewTime) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCode
                 (companyId, code);
         if (biddingPackageOptional.isEmpty()) {

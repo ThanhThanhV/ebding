@@ -70,12 +70,12 @@ public class BiddingPackageApi {
         }
     }
 
-    @PutMapping("/renew/{code}")
+    @PutMapping("/extend/{code}")
     public ResponseEntity renewBiddingPackage(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                               @PathVariable("code") String code,
                                               @RequestBody Date renewTime) {
         try {
-            return ResponseUtils.handlerSuccess(biddingPackageService.renewBiddingPackage(companyId, userId, code, renewTime));
+            return ResponseUtils.handlerSuccess(biddingPackageService.extendBiddingPackage(companyId, userId, code, renewTime));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
         }
