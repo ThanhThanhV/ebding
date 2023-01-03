@@ -88,6 +88,17 @@ public class BiddingPackageService implements Loggable {
         return MapperUtils.map(biddingPackage, BiddingPackageDto.class);
     }
 
+    public BiddingPackage renewBiddingPackage(Long companyId, String actor, String code, Date renewTime) {
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCode
+                (companyId, code);
+        if (biddingPackageOptional.isEmpty()) {
+            throw new BusinessException("bidding_package_not_found");
+        }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        biddingPackage.setNewCloseTime(renewTime);
+        return biddingPackageRepository.save(biddingPackage);
+    }
+
     private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand){
         BiddingPackage command = build(companyId, actor, createCommand);
         return biddingPackageRepository.save(command);
