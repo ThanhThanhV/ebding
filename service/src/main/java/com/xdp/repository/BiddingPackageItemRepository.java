@@ -13,4 +13,7 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
     Page<BiddingPackageItem> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode, Pageable pageable);
 
     List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
+
+//    List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndMaterialCodeAndItemNumber
+//            (Long companyId, String biddingPackageCode, String materialCode, String itemNumber);
 }

@@ -1,0 +1,62 @@
+package com.xdp.command;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import javax.validation.Valid;
+import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
+import java.io.Serializable;
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.List;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class VspCreateCommand  implements Serializable {
+    private String id;
+    @NotBlank
+    private String biddingPackageCode;
+    private String biddingPackageName;
+    private String contractType;
+    private BigDecimal totalAmount;
+    private BigDecimal estimateCost;
+    private String vendorSelectionMethod;
+    private String authorizationLevel;
+    private String biddingType;
+    private String fundResource;
+    private String prNumbers;
+    private String divisionRefNos;
+    private String durationOfContract;
+    @NotNull
+    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    private Date estimateStartTime;
+    private Integer publishTimeNo;
+    private String publishTimeUnit;
+    private Integer partNumber;
+    @Valid
+    private List<VspPartCreateCommand> parts;
+    @Valid
+    private List<VspDecisionCreateCommand> decisions;
+
+    @Data
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    @Log4j2
+    public static class VspDecisionCreateCommand implements Serializable{
+        @NotBlank
+        private String number;
+        private String effectDate;
+        private String releaseDate;
+        private String description;
+        private String releaseOffice;
+    }
+}
