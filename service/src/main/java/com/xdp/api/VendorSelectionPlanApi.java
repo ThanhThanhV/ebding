@@ -1,7 +1,6 @@
 package com.xdp.api;
 
 import com.xdp.bsr.response.BsrResponse;
-import com.xdp.command.PolicyAndDeployUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.VendorSelectionPlanService;
 import lombok.RequiredArgsConstructor;
@@ -30,7 +29,7 @@ public class VendorSelectionPlanApi {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity updatePolicyAndDeploy(@RequestHeader("cid") Long cid,
+    public ResponseEntity getDetail(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @PathVariable(value = "id") String id) {
         try {
