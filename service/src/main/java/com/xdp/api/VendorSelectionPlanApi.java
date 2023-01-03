@@ -1,7 +1,7 @@
 package com.xdp.api;
 
-import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsr.response.BsrResponse;
+import com.xdp.command.VspCreateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.VendorSelectionPlanService;
 import lombok.RequiredArgsConstructor;
@@ -9,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -39,5 +40,11 @@ public class VendorSelectionPlanApi {
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
+    }
+
+    @PostMapping
+    public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                         @RequestBody @Valid VspCreateCommand command){
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.createOrUpdate(companyId, actorId, command));
     }
 }
