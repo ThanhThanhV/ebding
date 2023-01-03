@@ -35,6 +35,8 @@ public class BiddingPackageItemDto {
     private String biddingPackageCode;
     private String itemNumber;
     private String divisionRefNo;
+    private String partCode;
+    private String vendorSelectionPlanId;
     private Integer status;
     private String createBy;
     private Date createDate;

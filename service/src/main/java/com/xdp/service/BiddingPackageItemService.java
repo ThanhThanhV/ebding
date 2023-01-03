@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.command.BiddingPackageCreateUpdateCommand;
+import com.xdp.command.VspPartCreateCommand;
 import com.xdp.dto.BiddingPackageItemDto;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -14,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -77,5 +79,31 @@ public class BiddingPackageItemService implements Loggable {
                         .createDate(now)
                         .build()
         ).collect(Collectors.toList());
+    }
+
+    @Transactional
+    public void updateInfoByVendorSelectionPlan(Long companyId, String actor,
+                                                String vendorSelectionPlanId,
+                                                String partCode,
+                                                String biddingPackageCode,
+                                                List<VspPartCreateCommand.VspItemCreateCommand> vspItemCreateCommand) {
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCode
+                (companyId, biddingPackageCode);
+        List<BiddingPackageItem> updatedItems = new ArrayList<>();
+        for (VspPartCreateCommand.VspItemCreateCommand item : vspItemCreateCommand) {
+            for (BiddingPackageItem bpItem : biddingPackageItems) {
+//                FIXME update item by material code, pr number, item number
+                if (item.getMaterialCode().equals(bpItem.getMaterialCode())) {
+                    bpItem.setVendorSelectionPlanId(vendorSelectionPlanId);
+                    bpItem.setPartCode(partCode);
+                    bpItem.setUpdateBy(actor);
+                    updatedItems.add(bpItem);
+                }
+            }
+        }
+        if(updatedItems.isEmpty()){
+            getLogger().info("No bidding package item is updated");
+        }
+        biddingPackageItemRepository.saveAll(updatedItems);
     }
 }

@@ -1,12 +1,16 @@
 package com.xdp.api;
 
+import com.xdp.bsr.response.BsrResponse;
+import com.xdp.command.VspCreateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.VendorSelectionPlanService;
+import com.xdp.service.VspPartService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -14,6 +18,7 @@ import java.util.List;
 @RequestMapping("/vendor-selection-plan")
 public class VendorSelectionPlanApi {
     private final VendorSelectionPlanService vendorSelectionPlanService;
+    private final VspPartService vspPartService;
 
     @GetMapping
     public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
@@ -22,8 +27,32 @@ public class VendorSelectionPlanApi {
                                  @RequestParam(required = false) List<String> biddingType,
                                  @RequestParam(required = false) List<String> vendorSelectionMethod,
                                  @RequestParam(required = false) List<String> contractType,
+                                 @RequestParam(required = false) String from, @RequestParam(required = false) String to,
                                  Pageable pageable){
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.filter
-                (companyId, userId, query, state, biddingType, vendorSelectionMethod, contractType, pageable));
+                (companyId, userId, query, state, biddingType, vendorSelectionMethod, contractType, from, to, pageable));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity getDetail(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @PathVariable(value = "id") String id) {
+        try {
+            return ResponseUtils.handlerSuccess(vendorSelectionPlanService.detail(cid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping
+    public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                         @RequestBody @Valid VspCreateCommand command){
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.createOrUpdate(companyId, actorId, command));
+    }
+
+    @GetMapping("/{id}/part-items")
+    public ResponseEntity getItemsByParts(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                          @PathVariable String id){
+        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByParts(companyId, id));
     }
 }

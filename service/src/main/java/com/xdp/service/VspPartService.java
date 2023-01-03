@@ -1,0 +1,77 @@
+package com.xdp.service;
+
+import com.xdp.command.VspPartCreateCommand;
+import com.xdp.dto.VspPartCreateDto;
+import com.xdp.dto.VspPartDto;
+import com.xdp.event.VspPartCreateUpdateEvent;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackageItem;
+import com.xdp.model.VendorSelectionPlan;
+import com.xdp.model.VendorSelectionPlanPart;
+import com.xdp.repository.BiddingPackageItemRepository;
+import com.xdp.repository.VspPartRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class VspPartService {
+    private final VspPartRepository vspPartRepository;
+    private final ApplicationEventPublisher applicationEventPublisher;
+    private final BiddingPackageItemRepository biddingPackageItemRepository;
+
+    @Transactional
+    public void create(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode, List<VspPartCreateCommand> commands){
+        List<VendorSelectionPlanPart> vspPart = new ArrayList<>();
+        for(VspPartCreateCommand item : commands) {
+            VendorSelectionPlanPart vendorSelectionPlanPart = VendorSelectionPlanPart.builder()
+                    .companyId(companyId)
+                    .partCode(item.getPartCode())
+                    .generalNetPrice(item.getGeneralNetPrice())
+                    .generalTaxAmount(item.getGeneralTaxAmount())
+                    .generalTotalAmount(item.getGeneralTotalAmount())
+                    .vendorSelectionPlanId(vendorSelectionPlanId)
+                    .createBy(actor)
+                    .build();
+            vspPart.add(vendorSelectionPlanPart);
+        }
+       vspPartRepository.saveAll(vspPart);
+
+//        update vendor selection plan info for bidding package item
+        for(VspPartCreateCommand item : commands){
+            VspPartCreateDto createDto = VspPartCreateDto.builder()
+                    .actor(actor)
+                    .partCode(item.getPartCode())
+                    .vendorSelectionPlanId(vendorSelectionPlanId)
+                    .items(item.getItems())
+                    .biddingPackageCode(biddingPackageCode)
+                    .build();
+            applicationEventPublisher.publishEvent(new VspPartCreateUpdateEvent(companyId, createDto));
+        }
+    }
+
+    @Transactional(readOnly = true)
+    public List<VspPartDto> filterItemsByParts(Long companyId, String vendorSelectionPlanId){
+        List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByCompanyIdAndVendorSelectionPlanId
+                (companyId, vendorSelectionPlanId);
+        List<VspPartDto> vspPartDtos = MapperUtils.map(vspParts, VspPartDto.class);
+
+        List<BiddingPackageItem> bpItems = biddingPackageItemRepository.findByCompanyIdAndVendorSelectionPlanId
+                (companyId, vendorSelectionPlanId);
+
+        for(VspPartDto part : vspPartDtos){
+            part.setItems(new ArrayList<>());
+            List<BiddingPackageItem> items = bpItems.stream()
+                    .filter(item -> part.getPartCode().equals(item.getPartCode()))
+                    .collect(Collectors.toList());
+            part.getItems().addAll(items);
+        }
+        return vspPartDtos;
+    }
+
+}
