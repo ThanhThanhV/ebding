@@ -10,6 +10,7 @@ import com.xdp.model.VendorSelectionPlanDecision;
 import com.xdp.repository.DocumentRepository;
 import com.xdp.repository.VendorSelectionPlanDecisionRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
+import com.xdp.utils.DateFormatter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -17,10 +18,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Optional;
+import java.text.ParseException;
+import java.util.*;
 import java.util.logging.Handler;
 
 @Service
@@ -32,9 +31,23 @@ public class VendorSelectionPlanService {
     @Transactional(readOnly = true)
     public Page<VendorSelectionPlanDto> filter(Long companyId, String actor, String query, List<String> state,
                                                List<String> biddingType, List<String> vendorSelectionMethod,
-                                               List<String> contractType, Pageable pageable){
+                                               List<String> contractType, String from, String to,Pageable pageable) {
+
+        Date fromDate = null, toDate = null;
+
+        try {
+            if (from != null) {
+                fromDate = DateFormatter.formatDate(from);
+            }
+            if (to != null) {
+                toDate = DateFormatter.formatDate(to);
+            }
+        } catch (Exception ex) {
+            throw new BsrException(500, ex.getMessage());
+        }
+
         Page<VendorSelectionPlan> page = vendorSelectionPlanRepository.filter
-                (companyId, query, state, biddingType, vendorSelectionMethod, contractType, pageable);
+                (companyId, query, state, biddingType, vendorSelectionMethod, contractType, fromDate, toDate, pageable);
         List<VendorSelectionPlanDto> dto = MapperUtils.map(page.getContent(), VendorSelectionPlanDto.class);
         return new PageImpl<>(dto, pageable, page.getTotalElements());
     }

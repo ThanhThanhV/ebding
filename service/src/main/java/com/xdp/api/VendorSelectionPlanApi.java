@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.PolicyAndDeployUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
@@ -24,9 +25,10 @@ public class VendorSelectionPlanApi {
                                  @RequestParam(required = false) List<String> biddingType,
                                  @RequestParam(required = false) List<String> vendorSelectionMethod,
                                  @RequestParam(required = false) List<String> contractType,
+                                 @RequestParam(required = false) String from, @RequestParam(required = false) String to,
                                  Pageable pageable){
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.filter
-                (companyId, userId, query, state, biddingType, vendorSelectionMethod, contractType, pageable));
+                (companyId, userId, query, state, biddingType, vendorSelectionMethod, contractType, from, to, pageable));
     }
 
     @GetMapping("/{id}")
