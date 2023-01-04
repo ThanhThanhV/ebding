@@ -165,7 +165,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
 
         if (checkEbidding.isEmpty()) {
-            throw new BsrException("400", "policy_deploy_is_not_existed");
+            return new PolicyAndDeployDto();
         }
 
         PolicyAndDeploy bidding = checkEbidding.get();
