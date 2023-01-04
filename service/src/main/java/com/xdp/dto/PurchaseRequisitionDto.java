@@ -58,6 +58,8 @@ public class PurchaseRequisitionDto {
     private String contractType;
     private String processState;
     private String generalComment;
+    private String costEstimateRefNo;
+    private Date costEstimateSigning;
     private Integer status;
     private String createBy;
     private Date createDate;
