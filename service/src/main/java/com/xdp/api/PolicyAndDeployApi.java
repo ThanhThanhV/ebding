@@ -49,8 +49,8 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
 
     @GetMapping("/get-by-bidding/{id}")
     public ResponseEntity getPolicyAndDeploy(@RequestHeader("cid") Long cid,
-                                                @RequestHeader("uid") String uid,
-                                                @PathVariable(value = "id") String id){
+                                             @RequestHeader("uid") String uid,
+                                             @PathVariable(value = "id") String id) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getPolicyAndDeploy(cid, uid, id));
         } catch (Exception ex) {
@@ -60,10 +60,11 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
 
     @PutMapping("/change-state/{id}")
     public ResponseEntity changeStatePolicyAndDeploy(@RequestHeader("cid") Long cid,
-                                                @RequestHeader("uid") String uid,
-                                                @PathVariable(value = "id") String id){
+                                                     @RequestHeader("uid") String uid,
+                                                     @PathVariable(value = "id") String id,
+                                                     @RequestParam() String state) {
         try {
-            return ResponseUtils.handlerSuccess(policyAndDeployService.changeStatePolicyAndDeploy(cid, uid, id));
+            return ResponseUtils.handlerSuccess(policyAndDeployService.changeStatePolicyAndDeploy(cid, uid, id, state));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }

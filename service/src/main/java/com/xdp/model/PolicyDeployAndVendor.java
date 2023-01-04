@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
+import java.util.Date;
 
 @Entity
 @Data
@@ -28,5 +29,7 @@ public class PolicyDeployAndVendor extends PersistableEntity<String> {
     private String vendorName; // Tên nhà thầu đề xuất
     private String vendorMail; // Mail nhà thầu đề xuất
     private String vendorPhone; // SĐT nhà thầu đề xuất
+    private String reportNumber;
+    private Date reportDate;
     private String reason;
 }

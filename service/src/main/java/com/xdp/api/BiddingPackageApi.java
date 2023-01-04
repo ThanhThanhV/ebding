@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -64,6 +65,17 @@ public class BiddingPackageApi {
                                  @RequestBody @Valid BiddingPackageCreateUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(biddingPackageService.createOrUpdate(companyId, userId, command));
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
+        }
+    }
+
+    @PutMapping("/extend/{code}")
+    public ResponseEntity renewBiddingPackage(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                              @PathVariable("code") String code,
+                                              @RequestBody Date renewTime) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageService.extendBiddingPackage(companyId, userId, code, renewTime));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
         }

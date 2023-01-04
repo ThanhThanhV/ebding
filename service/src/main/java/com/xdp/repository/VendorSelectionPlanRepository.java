@@ -1,6 +1,7 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
+import com.xdp.model.TemplateGroup;
 import com.xdp.model.VendorSelectionPlan;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -8,7 +9,10 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionPlan, String> {
@@ -21,9 +25,15 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             "  and (vsp.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
             "  and (vsp.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (vsp.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
+            "  and (vsp.estimateStartTime >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (vsp.estimateStartTime <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "order by vsp.createDate desc")
     Page<VendorSelectionPlan> filter(@Param("companyId") Long companyId, @Param("query") String query,
-                                @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
-                                @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
-                                @Param("contractType") List<String> contractType, Pageable pageable);
+                                     @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
+                                     @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+                                     @Param("contractType") List<String> contractType,
+                                     @Param("from") Date from, @Param("to") Date to,
+                                     Pageable pageable);
+
+    Optional<VendorSelectionPlan> findByCompanyIdAndIdAndStatus(Long companyId, String id , Integer status);
 }

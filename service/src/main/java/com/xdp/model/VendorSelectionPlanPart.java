@@ -20,32 +20,14 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "vendor_selection_plan_item")
-public class VendorSelectionPlanItem extends PersistableEntity<String> {
+@Table(name = "vendor_selection_plan_part")
+public class VendorSelectionPlanPart extends PersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
-    private String materialCode;
-    private String materialName;
-    private String prNumber;
-    private String specification;
-    private String partNo;
-    private String manufacturer;
-    private String equivalentManufacturer;
-    private Integer quantity;
-    private String unit;
-    private BigDecimal valuationPrice;
-    private String currencyCode;
-    private BigDecimal netPrice;
-    private BigDecimal taxAmount;
-    private BigDecimal totalAmount;
-    private String purpose;
-    private String remark;
-    private String biddingPackageCode;
-    private String itemNumber;
-    private String divisionRefNo;
-    private String partNumber;
+    private String partCode;
+    private String vendorSelectionPlanId;
     private BigDecimal generalNetPrice;
     private BigDecimal generalTaxAmount;
     private BigDecimal generalTotalAmount;

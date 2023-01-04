@@ -1,0 +1,45 @@
+package com.xdp.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import java.math.BigDecimal;
+import java.util.Date;
+import java.util.List;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class VendorSelectionPlanDetailDto {
+    private String id;
+    private String biddingPackageCode;
+    private String biddingPackageName;
+    private String contractType;
+    private String totalAmount;
+    private BigDecimal estimateCost;
+    private String vendorSelectionMethod;
+    private String authorizationLevel;
+    private String state;
+    private String biddingType;
+    private String fundResource;
+    private String prNumbers;
+    private String divisionRefNos;
+    private String durationOfContract;
+    private Date estimateStartTime;
+    private Integer partNumber;
+    private Integer publishTimeNo;
+    private String publishTimeUnit;
+    private String reply;
+    private Integer status;
+    private String createBy;
+    private Date createDate;
+    private String updateBy;
+    private Date modifiedDate;
+    private Long version;
+    private List<Object> decisions;
+}
