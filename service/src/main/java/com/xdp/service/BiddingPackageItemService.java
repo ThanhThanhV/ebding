@@ -90,13 +90,14 @@ public class BiddingPackageItemService implements Loggable {
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCode
                 (companyId, biddingPackageCode);
         List<BiddingPackageItem> updatedItems = new ArrayList<>();
+        Date now = Date.from(Instant.now());
         for (VspPartCreateCommand.VspItemCreateCommand item : vspItemCreateCommand) {
             for (BiddingPackageItem bpItem : biddingPackageItems) {
-//                FIXME update item by material code, pr number, item number
-                if (item.getMaterialCode().equals(bpItem.getMaterialCode())) {
+                if (item.getId().equals(bpItem.getId())) {
                     bpItem.setVendorSelectionPlanId(vendorSelectionPlanId);
                     bpItem.setPartCode(partCode);
                     bpItem.setUpdateBy(actor);
+                    bpItem.setModifiedDate(now);
                     updatedItems.add(bpItem);
                 }
             }
