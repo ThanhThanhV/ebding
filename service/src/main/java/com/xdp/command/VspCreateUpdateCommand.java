@@ -20,7 +20,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Log4j2
-public class VspCreateCommand  implements Serializable {
+public class VspCreateUpdateCommand implements Serializable {
     private String id;
     @NotBlank
     private String biddingPackageCode;
@@ -29,17 +29,21 @@ public class VspCreateCommand  implements Serializable {
     private BigDecimal totalAmount;
     private BigDecimal estimateCost;
     private String vendorSelectionMethod;
+    @NotBlank
     private String authorizationLevel;
     private String biddingType;
     private String fundResource;
     private String prNumbers;
     private String divisionRefNos;
+    @NotNull
     private String durationOfContract;
     @NotNull
     @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private Date estimateStartTime;
+    @NotNull
     private Integer publishTimeNo;
     private String publishTimeUnit;
+    @NotNull
     private Integer partNumber;
     @Valid
     private List<VspPartCreateCommand> parts;

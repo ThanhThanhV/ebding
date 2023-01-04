@@ -1,7 +1,7 @@
 package com.xdp.api;
 
 import com.xdp.bsr.response.BsrResponse;
-import com.xdp.command.VspCreateCommand;
+import com.xdp.command.VspCreateUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.VendorSelectionPlanService;
 import com.xdp.service.VspPartService;
@@ -46,7 +46,7 @@ public class VendorSelectionPlanApi {
 
     @PostMapping
     public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                         @RequestBody @Valid VspCreateCommand command){
+                                         @RequestBody @Valid VspCreateUpdateCommand command){
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.createOrUpdate(companyId, actorId, command));
     }
 
