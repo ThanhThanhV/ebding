@@ -217,6 +217,9 @@ public class PurchaseRequisitionService implements Loggable {
 
     private void update(String actor, PRCreateCommand prCommand, PurchaseRequisition pr, BigDecimal taxPercent,
                         String necessaryDocument, String priority) {
+        if(StringUtils.isEmpty(prCommand.getState())){
+            prCommand.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());
+        }
         pr.setDivisionRefNo(prCommand.getDivisionRefNo());
         pr.setName(prCommand.getName());
         pr.setRequestDate(prCommand.getRequestDate());
@@ -253,11 +256,16 @@ public class PurchaseRequisitionService implements Loggable {
         pr.setGeneralTaxAmount(prCommand.getGeneralTaxAmount());
         pr.setContractType(prCommand.getContractType());
         pr.setUpdateBy(actor);
+        pr.setCostEstimateRefNo(prCommand.getCostEstimateRefNo());
+        pr.setCostEstimateSigning(prCommand.getCostEstimateSigning());
         purchaseRequisitionRepository.save(pr);
     }
 
     private PurchaseRequisition create(Long companyId, PRCreateCommand prCommand, String necessaryDocument,
                                        BigDecimal taxPercent, String actor, String priority, String source) {
+        if(StringUtils.isEmpty(prCommand.getState())){
+            prCommand.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());
+        }
         PurchaseRequisition pr = PurchaseRequisition.builder()
                 .companyId(companyId)
                 .prNumber(prCommand.getPrNumber())
@@ -297,6 +305,8 @@ public class PurchaseRequisitionService implements Loggable {
                 .generalTaxAmount(prCommand.getGeneralTaxAmount())
                 .contractType(prCommand.getContractType())
                 .createBy(actor)
+                .costEstimateRefNo(prCommand.getCostEstimateRefNo())
+                .costEstimateSigning(prCommand.getCostEstimateSigning())
                 .build();
         if(Constants.INDIRECT_ACTION.equals(source)){
             pr.setProcessState(PurchaseRequisitionProcessEnum.NEW.getValue());
