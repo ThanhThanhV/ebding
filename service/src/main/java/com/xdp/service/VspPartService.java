@@ -11,6 +11,7 @@ import com.xdp.model.VendorSelectionPlanPart;
 import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.VspPartRepository;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -56,13 +57,16 @@ public class VspPartService {
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartDto> filterItemsByParts(Long companyId, String vendorSelectionPlanId){
+    public List<VspPartDto> filterItemsByParts(Long companyId, String vendorSelectionPlanId, String query){
+        if(StringUtils.isEmpty(query)){
+            query = "#";
+        }
         List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByCompanyIdAndVendorSelectionPlanId
                 (companyId, vendorSelectionPlanId);
         List<VspPartDto> vspPartDtos = MapperUtils.map(vspParts, VspPartDto.class);
 
         List<BiddingPackageItem> bpItems = biddingPackageItemRepository.findByCompanyIdAndVendorSelectionPlanId
-                (companyId, vendorSelectionPlanId);
+                (companyId, vendorSelectionPlanId, query);
 
         for(VspPartDto part : vspPartDtos){
             part.setItems(new ArrayList<>());
