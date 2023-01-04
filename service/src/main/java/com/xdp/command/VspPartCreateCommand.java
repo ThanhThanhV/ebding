@@ -31,6 +31,8 @@ public class VspPartCreateCommand implements Serializable {
     @Log4j2
     public static class VspItemCreateCommand implements Serializable {
         @NotBlank
+        private String id;
+        @NotBlank
         private String materialCode;
         private String itemNumber;
     }
