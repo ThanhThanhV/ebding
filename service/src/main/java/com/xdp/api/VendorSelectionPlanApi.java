@@ -52,7 +52,7 @@ public class VendorSelectionPlanApi {
 
     @GetMapping("/{id}/part-items")
     public ResponseEntity getItemsByParts(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                          @PathVariable String id){
-        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByParts(companyId, id));
+                                          @PathVariable String id, @RequestParam(required = false) String query){
+        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByParts(companyId, id, query));
     }
 }
