@@ -42,7 +42,7 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
     private String deliverTimeUnit;
     private String fundResource;
     private String contractType;
-    private String divisionRefNo;
+    private String divisionRefNos;
     private String department;
     private List<BiddingPackageItemCreateCommand> items;
 
