@@ -55,4 +55,11 @@ public class VendorSelectionPlanApi {
                                           @PathVariable String id, @RequestParam(required = false) String query){
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByParts(companyId, id, query));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity delete(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                 @PathVariable String id) {
+        vendorSelectionPlanService.delete(companyId, actorId, id);
+        return ResponseUtils.handlerSuccess();
+    }
 }
