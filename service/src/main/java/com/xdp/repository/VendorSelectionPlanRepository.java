@@ -19,6 +19,7 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
     @Query(value = "select vsp " +
             "from VendorSelectionPlan vsp " +
             "where vsp.companyId = :companyId " +
+            "and vsp.status = 1 " +
             "  and (((lower(vsp.biddingPackageCode)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    or (lower(vsp.biddingPackageName) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "  and (vsp.state in (:state) or COALESCE(:state, '#') = '#') " +

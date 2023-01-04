@@ -12,6 +12,7 @@ import com.xdp.model.VendorSelectionPlanDecision;
 import com.xdp.repository.VendorSelectionPlanDecisionRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.DateFormatter;
+import com.xdp.utils.enums.VspStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.data.domain.Page;
@@ -99,6 +100,24 @@ public class VendorSelectionPlanService implements Loggable {
         vspPartService.create(companyId, actor, id, vspCreateUpdateCommand.getBiddingPackageCode(), vspCreateUpdateCommand.getParts());
         vspDecisionService.create(companyId,actor, id, vspCreateUpdateCommand.getDecisions());
         return MapperUtils.map(vendorSelectionPlan, VendorSelectionPlanDto.class);
+    }
+
+    @Transactional
+    public void delete(Long companyId, String actor, String id){
+        getLogger().info("Delete vendor selection plan '{}' in company '{}'", id, companyId);
+        Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByCompanyIdAndIdAndStatus
+                (companyId, id, Constants.ENTITY_ACTIVE);
+        if(vspOptional.isEmpty()){
+            throw new BsrException(400, "vendor_selection_plan_not_found");
+        }
+        VendorSelectionPlan vendorSelectionPlan = vspOptional.get();
+        if(!VspStateEnum.NEW.getValue().equals(vendorSelectionPlan.getState())){
+            throw new BsrException(400, "vsp_state_invalid");
+        }
+        vendorSelectionPlan.setStatus(Constants.ENTITY_INACTIVE);
+        vendorSelectionPlan.setUpdateBy(actor);
+        vendorSelectionPlan.setModifiedDate(Date.from(Instant.now()));
+        vendorSelectionPlanRepository.save(vendorSelectionPlan);
     }
 
     private VendorSelectionPlan update(Long companyId, String actor, String id, VspCreateUpdateCommand vspCreateUpdateCommand){
