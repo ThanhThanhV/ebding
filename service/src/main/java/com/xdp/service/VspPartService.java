@@ -27,7 +27,12 @@ public class VspPartService {
     private final BiddingPackageItemRepository biddingPackageItemRepository;
 
     @Transactional
-    public void create(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode, List<VspPartCreateCommand> commands){
+    public void create(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode,
+                       List<VspPartCreateCommand> commands){
+//        remove part of vendor selection plan
+        removeByVendorSelectionPlan(companyId, vendorSelectionPlanId);
+
+//        create new list parts
         List<VendorSelectionPlanPart> vspPart = new ArrayList<>();
         for(VspPartCreateCommand item : commands) {
             VendorSelectionPlanPart vendorSelectionPlanPart = VendorSelectionPlanPart.builder()
@@ -78,4 +83,9 @@ public class VspPartService {
         return vspPartDtos;
     }
 
+    private void removeByVendorSelectionPlan(Long companyId, String vendorSelectionPlanId){
+        List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByCompanyIdAndVendorSelectionPlanId
+                (companyId, vendorSelectionPlanId);
+        vspPartRepository.deleteAll(vspParts);
+    }
 }
