@@ -30,6 +30,7 @@ public class TemplateFindByConditionCommand implements Serializable {
     private String templeAttachmentId;
     @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy")
     private Date startDate;
+    private Boolean used;
 
     public String toQuery() {
         HashMap<String, String> fields = new HashMap<>();

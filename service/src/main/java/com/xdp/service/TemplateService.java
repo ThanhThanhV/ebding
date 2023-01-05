@@ -165,6 +165,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             throw new BusinessException("template_is_exist_in_day");
         }
 
+        template.setName(command.getName());
         template.setType(command.getType());
         template.setForm(command.getForm());
         template.setMethod(command.getMethod());

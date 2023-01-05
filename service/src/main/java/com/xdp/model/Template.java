@@ -26,6 +26,7 @@ public class Template extends PersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
+    private String name;
     private String type;
     private String form;
     private String method;
@@ -33,6 +34,6 @@ public class Template extends PersistableEntity<String> {
     private String language;
     private String attachmentId;
     private Date startDate;
-//    private Date endDate;
+    //    private Date endDate;
     private String templateGroupId;
 }

@@ -15,6 +15,7 @@ import java.util.Date;
 @Log4j2
 public class TemplateDto {
     private String type;
+    private String name;
     private String form;
     private String method;
     private String role;
