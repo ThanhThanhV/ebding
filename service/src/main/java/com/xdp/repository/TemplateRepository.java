@@ -7,6 +7,7 @@ import com.xdp.model.TemplateGroup;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Date;
@@ -48,7 +49,24 @@ public interface TemplateRepository extends BaseRepo<Template, String> {
             "and t.language = :language " +
             "and t.templateGroupId = :templateGroupId " +
             "and t.startDate = :time " +
-            "and (id <> :id or COALESCE(:id, '#') = '#') ")
+            "and (t.id <> :id or COALESCE(:id, '#') = '#') ")
     Optional<Template> checkDateOfTemplate(String type, String form, String method,
                                            String role, String language, String templateGroupId, Date time, String id );
+
+    @Query(value = "Select t, g.code as groupCode, g.functionGroup as groupFunc, g.type as groupType " +
+            "from Template t join TemplateGroup g on g.id = t.templateGroupId where " +
+            " t.companyId = :companyId " +
+            " and (g.code in :groupCode or COALESCE(:groupCode, '#') = '#') " +
+            " and (g.functionGroup in :groupFunc or COALESCE(:groupFunc, '#') = '#') " +
+            " and (g.type in :groupType or COALESCE(:groupType, '#') = '#') " +
+            " and (t.type in :templeType or COALESCE(:templeType, '#') = '#') " +
+            " and (t.form in :templeForm or COALESCE(:templeForm, '#') = '#') " +
+            " and (t.method in :templeMethod or COALESCE(:templeMethod, '#') = '#') " +
+            " and (t.role in :templeRole or COALESCE(:templeRole, '#') = '#') " +
+            " and (t.language in :templeLanguage or COALESCE(:templeLanguage, '#') = '#') " +
+            " and (t.startDate >= :startDate or COALESCE(:startDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            " and t.status = :status")
+    List<Template> getByConditions(Long companyId, Integer status, String groupCode, String groupFunc, String groupType,
+                                   String templeType, String templeForm, String templeMethod, String templeRole,
+                                   String templeLanguage, @Param("startDate") Date startDate);
 }

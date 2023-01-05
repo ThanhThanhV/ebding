@@ -1,7 +1,9 @@
 package com.xdp.service;
 
+import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.FilterTemplateCommand;
 import com.xdp.command.TemplateCreateCommand;
+import com.xdp.command.TemplateFindByConditionCommand;
 import com.xdp.command.TemplateUpdateCommand;
 import com.xdp.config.share.utils.Constants;
 import com.xdp.lib.exceptions.BusinessException;
@@ -11,6 +13,7 @@ import com.xdp.model.Template;
 import com.xdp.model.TemplateGroup;
 import com.xdp.repository.TemplateGroupRepository;
 import com.xdp.repository.TemplateRepository;
+import com.xdp.utils.DateFormatter;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -236,5 +239,14 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             return true;
         } else
             return false;
+    }
+
+    public List<Template> findByCondtions(Long cid, String uid, TemplateFindByConditionCommand command) {
+
+        List<Template> temps = repository.getByConditions(cid, Constants.ENTITY_ACTIVE, command.getGroupCode(),
+                command.getGroupFunc(), command.getGroupType(), command.getTempleType(), command.getTempleForm(),
+                command.getTempleMethod(), command.getTempleRole(), command.getTempleLanguage(), command.getStartDate());
+
+        return temps;
     }
 }

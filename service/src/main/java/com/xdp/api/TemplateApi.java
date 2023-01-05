@@ -2,6 +2,7 @@ package com.xdp.api;
 
 import com.xdp.command.FilterTemplateCommand;
 import com.xdp.command.TemplateCreateCommand;
+import com.xdp.command.TemplateFindByConditionCommand;
 import com.xdp.command.TemplateUpdateCommand;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
@@ -50,5 +51,12 @@ public class TemplateApi extends BaseApi<Template, String> {
                                              @RequestHeader("uid") String uid,
                                              @PathVariable("id") String id) {
         return ResponseUtils.handlerSuccess(service.checkStateTemplate(cid, uid, id));
+    }
+
+    @PostMapping("/find-by-conditions")
+    public ResponseEntity findByConditions(@RequestHeader("cid") Long cid,
+                                          @RequestHeader("uid") String uid,
+                                          @RequestBody TemplateFindByConditionCommand command) {
+        return ResponseUtils.handlerSuccess(service.findByCondtions(cid, uid, command));
     }
 }
