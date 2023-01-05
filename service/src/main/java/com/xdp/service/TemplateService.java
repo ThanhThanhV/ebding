@@ -268,6 +268,39 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
                 command.getGroupFunc(), command.getGroupType(), command.getTempleType(), command.getTempleForm(),
                 command.getTempleMethod(), command.getTempleRole(), command.getTempleLanguage(), command.getStartDate());
 
-        return temps;
+        Date now = new Date();
+        Map<String, Date> shortTempateList = new HashMap<>();
+
+        for (Template t : temps) {
+            String name = String.format("%s-%s-%s-%s-%s-%s", t.getTemplateGroupId(), t.getType(), t.getForm(),
+                    t.getMethod(), t.getRole(), t.getLanguage());
+
+            // nếu ngày hiệu lực lớn hơn ngày hiện tại thì bỏ qua
+            if (t.getStartDate().after(now)) continue;
+
+            // lấy ngày áp dụng gần nhất với ngày hiện tại
+            if (shortTempateList.get(name) == null) {
+                shortTempateList.put(name, t.getStartDate());
+
+            } else if (shortTempateList.get(name) != null) {
+                if (shortTempateList.get(name).before(t.getStartDate())
+                        && t.getStartDate().before(now)) {
+                    shortTempateList.put(name, t.getStartDate());
+                }
+            }
+        }
+
+        List<Template> result = temps.stream().filter(t -> {
+            String name = String.format("%s-%s-%s-%s-%s-%s", t.getTemplateGroupId(), t.getType(), t.getForm(),
+                    t.getMethod(), t.getRole(), t.getLanguage());
+
+            if (t.getStartDate().equals(shortTempateList.get(name))){
+                return true;
+            }else {
+                return false;
+            }
+        }).collect(Collectors.toList());
+
+        return result;
     }
 }
