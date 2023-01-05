@@ -23,10 +23,14 @@ public class PolicyDeployAndTeam extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String biddingId; // mã gói thầu
+    @Column(columnDefinition = "nvarchar")
     private String deploymentTeamId;
     private String employeeId;
+    @Column(columnDefinition = "nvarchar")
     private String employeeName;
+    @Column(columnDefinition = "nvarchar")
     private String employeePart;
+    @Column(columnDefinition = "nvarchar")
     private String role;
     private Integer time;
 }
