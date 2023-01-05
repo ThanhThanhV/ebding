@@ -58,7 +58,7 @@ public class BiddingPackageItemService implements Loggable {
                         .materialCode(item.getMaterialCode())
                         .materialName(item.getMaterialName())
                         .prNumber(item.getPrNumber())
-                        .specification(item.getSpecification())
+                        .specifications(item.getSpecification())
                         .partNo(item.getPartNo())
                         .manufacturer(item.getManufacturer())
                         .equivalentManufacturer(item.getEquivalentManufacturer())
