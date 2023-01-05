@@ -65,7 +65,7 @@ public interface TemplateRepository extends BaseRepo<Template, String> {
             " and (t.role in :templeRole or COALESCE(:templeRole, '#') = '#') " +
             " and (t.language in :templeLanguage or COALESCE(:templeLanguage, '#') = '#') " +
             " and (t.startDate >= :startDate or COALESCE(:startDate, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            " and t.status = :status")
+            " and t.status = :status and g.status=1")
     List<Template> getByConditions(Long companyId, Integer status, String groupCode, String groupFunc, String groupType,
                                    String templeType, String templeForm, String templeMethod, String templeRole,
                                    String templeLanguage, @Param("startDate") Date startDate);

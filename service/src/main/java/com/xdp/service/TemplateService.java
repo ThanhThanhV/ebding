@@ -67,6 +67,9 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
                 command.getId(), command.getType(), command.getForm(), command.getMethod(),
                 command.getRole(), command.getLanguage(), start, end);
 
+        // loại trạng thái = 0
+        Optional<TemplateGroup> templateGroupCheck = templateGroupRepository.findById(command.getId());
+
         // gán
         for (Template t : list) {
             String name = t.getType() + t.getForm() + t.getMethod() + t.getRole() + t.getLanguage();
@@ -83,9 +86,6 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
                 }
             }
         }
-
-        // loại trạng thái = 0
-        Optional<TemplateGroup> templateGroupCheck = templateGroupRepository.findById(command.getId());
 
         // nếu nhóm biểu mẫu không hiệu lực ==> all biểu mẫu là ko hiệu lực
         if (templateGroupCheck.get().getStatus().equals(Constants.TEMPLATE_GROUP_INACTIVE)) {
