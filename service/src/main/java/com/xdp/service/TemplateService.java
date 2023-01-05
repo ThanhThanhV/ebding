@@ -69,12 +69,16 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
                 command.getId(), command.getType(), command.getForm(), command.getMethod(),
                 command.getRole(), command.getLanguage(), start, end);
 
+        // gán
         for (Template t : list) {
             String name = t.getType() + t.getForm() + t.getMethod() + t.getRole() + t.getLanguage();
 
+            // lấy ngày áp dụng gần nhất với ngày hiện tại
             if (templateDate.get(name) == null && t.getStartDate().before(now)) {
                 templateDate.put(name, t.getStartDate());
+
             } else if (templateDate.get(name) != null) {
+
                 Date current = templateDate.get(name);
                 if (current.before(t.getStartDate()) && t.getStartDate().before(now)) {
                     templateDate.put(name, t.getStartDate());
@@ -82,13 +86,16 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             }
         }
 
+        // loại trạng thái = 0
         Optional<TemplateGroup> templateGroupCheck = templateGroupRepository.findById(command.getId());
 
+        // nếu nhóm biểu mẫu không hiệu lực ==> all biểu mẫu là ko hiệu lực
         if (templateGroupCheck.get().getStatus().equals(Constants.STATE_COMPLETED)) {
             for (int i = 0; i < list.size(); i++) {
-                list.get(i).setStatus(Constants.STATE_RESERVE);
+                list.get(i).setStatus(Constants.STATE_RESERVE); // các biểu mẫu hết hiệu lực
                 expiredTemplate.add(list.get(i));
             }
+        // nhóm biểu mẫu hiệu lực
         } else {
             for (int i = 0; i < list.size(); i++) {
                 String name = list.get(i).getType() + list.get(i).getForm() + list.get(i).getMethod()
@@ -103,14 +110,17 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
 
                 Date date = templateFor.get(name);
 
+                // những template hiệu lực
                 if (list.get(i).getStartDate().equals(date)) {
                     list.get(i).setStatus(Constants.STATE_COMPLETED);
                     activeTemplate.add(list.get(i));
                 }
+                // những template chưa tới hạn ban hành
                 else if (list.get(i).getStartDate().after(date)) {
                     list.get(i).setStatus(Constants.ENTITY_ACTIVE);
                     inactiveTemplate.add(list.get(i));
                 }
+                // những template hết hiệu lực
                 else {
                     list.get(i).setStatus(Constants.STATE_RESERVE);
                     expiredTemplate.add(list.get(i));
@@ -169,7 +179,8 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         Optional<Template> checkDate = repository.checkDateOfTemplate(command.getType(), command.getForm(),
                 command.getMethod(), command.getRole(),
                 command.getLanguage(), command.getTemplateGroupId(), command.getStartDate(), null);
-        if (checkDate.isPresent()) {
+
+        if (checkDate.isPresent()){
             throw new BusinessException("template_is_exist_in_day");
         }
 
