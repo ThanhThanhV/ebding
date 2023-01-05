@@ -14,6 +14,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
+
 @RestController
 @RequestMapping("/policy-deploy")
 public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
@@ -27,7 +29,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
     @PostMapping("/create")
     public ResponseEntity createPolicyAndDeploy(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
-                                                @RequestBody PolicyAndDeployCreateCommand command) {
+                                                @RequestBody @Valid PolicyAndDeployCreateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.createPolicyAndDeploy(cid, uid, command));
         } catch (Exception ex) {
