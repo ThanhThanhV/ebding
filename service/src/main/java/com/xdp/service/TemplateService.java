@@ -2,8 +2,9 @@ package com.xdp.service;
 
 import com.xdp.command.FilterTemplateCommand;
 import com.xdp.command.TemplateCreateCommand;
+import com.xdp.command.TemplateFindByConditionCommand;
 import com.xdp.command.TemplateUpdateCommand;
-import com.xdp.config.share.utils.Constants;
+import com.xdp.utils.constant.Constants;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -66,12 +67,19 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
                 command.getId(), command.getType(), command.getForm(), command.getMethod(),
                 command.getRole(), command.getLanguage(), start, end);
 
+        // loại trạng thái = 0
+        Optional<TemplateGroup> templateGroupCheck = templateGroupRepository.findById(command.getId());
+
+        // gán
         for (Template t : list) {
             String name = t.getType() + t.getForm() + t.getMethod() + t.getRole() + t.getLanguage();
 
+            // lấy ngày áp dụng gần nhất với ngày hiện tại
             if (templateDate.get(name) == null && t.getStartDate().before(now)) {
                 templateDate.put(name, t.getStartDate());
+
             } else if (templateDate.get(name) != null) {
+
                 Date current = templateDate.get(name);
                 if (current.before(t.getStartDate()) && t.getStartDate().before(now)) {
                     templateDate.put(name, t.getStartDate());
@@ -79,29 +87,40 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             }
         }
 
-        Optional<TemplateGroup> templateGroupCheck = templateGroupRepository.findById(command.getId());
-
-        if (templateGroupCheck.get().getStatus().equals(Constants.STATE_COMPLETED)) {
+        // nếu nhóm biểu mẫu không hiệu lực ==> all biểu mẫu là ko hiệu lực
+        if (templateGroupCheck.get().getStatus().equals(Constants.TEMPLATE_GROUP_INACTIVE)) {
             for (int i = 0; i < list.size(); i++) {
-                list.get(i).setStatus(Constants.STATE_RESERVE);
+                list.get(i).setStatus(Constants.TEMPLATE_PAST); // các biểu mẫu hết hiệu lực
                 expiredTemplate.add(list.get(i));
             }
+        // nhóm biểu mẫu hiệu lực
         } else {
             for (int i = 0; i < list.size(); i++) {
-                String name = list.get(i).getType() + list.get(i).getForm() + list.get(i).getMethod() + list.get(i).getRole() + list.get(i).getLanguage();
+                String name = list.get(i).getType() + list.get(i).getForm() + list.get(i).getMethod()
+                        + list.get(i).getRole() + list.get(i).getLanguage();
+
                 Map<String, Date> templateFor = new HashMap<>();
+
                 if (templateDate.get(name) == null) {
                     templateFor.put(name, new Date());
-                } else templateFor = templateDate;
+                }
+                else templateFor = templateDate;
+
                 Date date = templateFor.get(name);
+
+                // những template hiệu lực
                 if (list.get(i).getStartDate().equals(date)) {
-                    list.get(i).setStatus(Constants.STATE_COMPLETED);
+                    list.get(i).setStatus(Constants.TEMPLATE_NOW);
                     activeTemplate.add(list.get(i));
-                } else if (list.get(i).getStartDate().after(date)) {
-                    list.get(i).setStatus(Constants.ENTITY_ACTIVE);
+                }
+                // những template chưa tới hạn ban hành
+                else if (list.get(i).getStartDate().after(date)) {
+                    list.get(i).setStatus(Constants.TEMPLATE_FUTURE);
                     inactiveTemplate.add(list.get(i));
-                } else {
-                    list.get(i).setStatus(Constants.STATE_RESERVE);
+                }
+                // những template hết hiệu lực
+                else {
+                    list.get(i).setStatus(Constants.TEMPLATE_PAST);
                     expiredTemplate.add(list.get(i));
                 }
             }
@@ -158,10 +177,12 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         Optional<Template> checkDate = repository.checkDateOfTemplate(command.getType(), command.getForm(),
                 command.getMethod(), command.getRole(),
                 command.getLanguage(), command.getTemplateGroupId(), command.getStartDate(), null);
-        if (checkDate.isPresent()) {
+
+        if (checkDate.isPresent()){
             throw new BusinessException("template_is_exist_in_day");
         }
 
+        template.setName(command.getName());
         template.setType(command.getType());
         template.setForm(command.getForm());
         template.setMethod(command.getMethod());
@@ -212,6 +233,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         if (checkDate.isPresent()) {
             throw new BusinessException("template_is_exist_in_day");
         }
+        template.setName(command.getName());
         template.setType(command.getType());
         template.setForm(command.getForm());
         template.setMethod(command.getMethod());
@@ -236,5 +258,47 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             return true;
         } else
             return false;
+    }
+
+    public List<Template> findByCondtions(Long cid, String uid, TemplateFindByConditionCommand command) {
+
+        List<Template> temps = repository.getByConditions(cid, Constants.ENTITY_ACTIVE, command.getGroupCode(),
+                command.getGroupFunc(), command.getGroupType(), command.getTempleType(), command.getTempleForm(),
+                command.getTempleMethod(), command.getTempleRole(), command.getTempleLanguage(), command.getStartDate());
+
+        Date now = new Date();
+        Map<String, Date> shortTempateList = new HashMap<>();
+
+        for (Template t : temps) {
+            String name = String.format("%s-%s-%s-%s-%s-%s", t.getTemplateGroupId(), t.getType(), t.getForm(),
+                    t.getMethod(), t.getRole(), t.getLanguage());
+
+            // nếu ngày hiệu lực lớn hơn ngày hiện tại thì bỏ qua
+            if (t.getStartDate().after(now)) continue;
+
+            // lấy ngày áp dụng gần nhất với ngày hiện tại
+            if (shortTempateList.get(name) == null) {
+                shortTempateList.put(name, t.getStartDate());
+
+            } else if (shortTempateList.get(name) != null) {
+                if (shortTempateList.get(name).before(t.getStartDate())
+                        && t.getStartDate().before(now)) {
+                    shortTempateList.put(name, t.getStartDate());
+                }
+            }
+        }
+
+        List<Template> result = temps.stream().filter(t -> {
+            String name = String.format("%s-%s-%s-%s-%s-%s", t.getTemplateGroupId(), t.getType(), t.getForm(),
+                    t.getMethod(), t.getRole(), t.getLanguage());
+
+            if (t.getStartDate().equals(shortTempateList.get(name))){
+                return true;
+            }else {
+                return false;
+            }
+        }).collect(Collectors.toList());
+
+        return result;
     }
 }

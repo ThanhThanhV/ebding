@@ -26,10 +26,13 @@ public class PolicyDeployAndVendor extends PersistableEntity<String> {
     private String biddingId; // mã gói thầu
     private String vendorId; // nhà thầu đề xuất
     private String vendorCode; // Mã nhà thầu đề xuất
+    @Column(columnDefinition = "nvarchar")
     private String vendorName; // Tên nhà thầu đề xuất
     private String vendorMail; // Mail nhà thầu đề xuất
     private String vendorPhone; // SĐT nhà thầu đề xuất
+    @Column(columnDefinition = "nvarchar")
     private String reportNumber;
     private Date reportDate;
+    @Column(columnDefinition = "nvarchar")
     private String reason;
 }

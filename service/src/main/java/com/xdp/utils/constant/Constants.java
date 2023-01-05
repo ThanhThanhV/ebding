@@ -5,6 +5,12 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String STOP = "stop";
     public static final String UPDATE = "update";
 
+    public static final Integer TEMPLATE_GROUP_ACTIVE = 1;
+    public static final Integer TEMPLATE_GROUP_INACTIVE = 2;
+    public static final Integer TEMPLATE_PAST = 3;
+    public static final Integer TEMPLATE_NOW = 2;
+    public static final Integer TEMPLATE_FUTURE = 1;
+
     // for type of document
     public static final String DOCTYPE_LINK = "link";
     public static final String DOCTYPE_ATTACHMENT = "attachment";

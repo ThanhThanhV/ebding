@@ -29,7 +29,7 @@ public class BiddingPackageItem extends PersistableEntity<String> {
     private String materialCode;
     private String materialName;
     private String prNumber;
-    private String specification;
+    private String specifications;
     private String partNo;
     private String manufacturer;
     private String equivalentManufacturer;
@@ -47,4 +47,5 @@ public class BiddingPackageItem extends PersistableEntity<String> {
     private String divisionRefNo;
     private String partCode;
     private String vendorSelectionPlanId;
+    private String prItemId;
 }

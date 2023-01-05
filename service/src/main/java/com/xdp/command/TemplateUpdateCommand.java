@@ -24,4 +24,5 @@ public class TemplateUpdateCommand implements Serializable {
     private Date startDate;
 //    private Date endDate;
     private String templateGroupId;
+    private String name;
 }

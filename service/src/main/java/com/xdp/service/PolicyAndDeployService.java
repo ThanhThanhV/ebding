@@ -20,10 +20,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 
 @Service
@@ -33,10 +30,13 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     private final PolicyDeployAndTeamRepository policyDeployAndTeamRepository;
     private final PolicyDeployAndVendorRepository policyDeployAndVendorRepository;
 
-    public PolicyAndDeployService(PolicyAndDeployRepository repository, PolicyDeployAndTeamRepository policyDeployAndTeamRepository, PolicyDeployAndVendorRepository policyDeployAndVendorRepository) {
+    private final StateService stateService;
+
+    public PolicyAndDeployService(PolicyAndDeployRepository repository, PolicyDeployAndTeamRepository policyDeployAndTeamRepository, PolicyDeployAndVendorRepository policyDeployAndVendorRepository, StateService stateService) {
         super(repository);
         this.policyDeployAndTeamRepository = policyDeployAndTeamRepository;
         this.policyDeployAndVendorRepository = policyDeployAndVendorRepository;
+        this.stateService = stateService;
     }
 
     public PolicyAndDeploy createPolicyAndDeploy(Long cid, String uid, PolicyAndDeployCreateCommand command) {
@@ -204,8 +204,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             throw new BsrException("400", "policy_deploy_is_not_existed");
         }
         PolicyAndDeploy bidding = checkEbidding.get();
-        String[] states = getState(bidding.getState());
-        if (Arrays.asList(states).contains(state)) {
+
+        List<String> states = stateService.getNextState(checkEbidding.get().getState());
+        if (states.contains(state)) {
             bidding.setState(state);
         } else {
             throw new BsrException("400", "Cannot change state");

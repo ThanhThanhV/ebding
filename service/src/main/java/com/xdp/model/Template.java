@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -26,6 +23,8 @@ public class Template extends PersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
+    @Column(columnDefinition = "nvarchar")
+    private String name;
     private String type;
     private String form;
     private String method;
@@ -33,6 +32,6 @@ public class Template extends PersistableEntity<String> {
     private String language;
     private String attachmentId;
     private Date startDate;
-//    private Date endDate;
+    //    private Date endDate;
     private String templateGroupId;
 }

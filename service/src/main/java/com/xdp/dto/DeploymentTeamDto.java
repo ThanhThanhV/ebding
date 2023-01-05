@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.validation.constraints.NotBlank;
 import java.util.Date;
 import java.util.List;
 
@@ -20,5 +21,6 @@ public class DeploymentTeamDto {
     private String employeeName;
     private String employeePart;
     private String role;
+    @NotBlank
     private Integer time;
 }

@@ -1,4 +1,4 @@
-package com.xdp.bsrlib.dto;
+package com.xdp.bsrlib.services.dto;
 
 import lombok.*;
 import lombok.extern.log4j.Log4j2;
