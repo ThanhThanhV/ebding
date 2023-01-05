@@ -91,19 +91,27 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             }
         } else {
             for (int i = 0; i < list.size(); i++) {
-                String name = list.get(i).getType() + list.get(i).getForm() + list.get(i).getMethod() + list.get(i).getRole() + list.get(i).getLanguage();
+                String name = list.get(i).getType() + list.get(i).getForm() + list.get(i).getMethod()
+                        + list.get(i).getRole() + list.get(i).getLanguage();
+
                 Map<String, Date> templateFor = new HashMap<>();
+
                 if (templateDate.get(name) == null) {
                     templateFor.put(name, new Date());
-                } else templateFor = templateDate;
+                }
+                else templateFor = templateDate;
+
                 Date date = templateFor.get(name);
+
                 if (list.get(i).getStartDate().equals(date)) {
                     list.get(i).setStatus(Constants.STATE_COMPLETED);
                     activeTemplate.add(list.get(i));
-                } else if (list.get(i).getStartDate().after(date)) {
+                }
+                else if (list.get(i).getStartDate().after(date)) {
                     list.get(i).setStatus(Constants.ENTITY_ACTIVE);
                     inactiveTemplate.add(list.get(i));
-                } else {
+                }
+                else {
                     list.get(i).setStatus(Constants.STATE_RESERVE);
                     expiredTemplate.add(list.get(i));
                 }
@@ -216,6 +224,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         if (checkDate.isPresent()) {
             throw new BusinessException("template_is_exist_in_day");
         }
+        template.setName(command.getName());
         template.setType(command.getType());
         template.setForm(command.getForm());
         template.setMethod(command.getMethod());
