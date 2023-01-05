@@ -1,4 +1,4 @@
-package com.xdp.bsrlib.dto;
+package com.xdp.bsrlib.services.dto;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;

@@ -1,17 +1,15 @@
 package com.xdp.bsrlib.services;
 
 import java.net.URI;
-import java.net.URISyntaxException;
 import java.util.Date;
 import java.util.List;
 import java.util.Properties;
 
 import com.xdp.bsrlib.command.MailTemplateCommand;
 import com.xdp.bsrlib.command.SendEmailCommand;
-import com.xdp.bsrlib.dto.MailTemplateDto;
+import com.xdp.bsrlib.services.dto.MailTemplateDto;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.HttpUtils;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
