@@ -1,11 +1,10 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.FilterTemplateCommand;
 import com.xdp.command.TemplateCreateCommand;
 import com.xdp.command.TemplateFindByConditionCommand;
 import com.xdp.command.TemplateUpdateCommand;
-import com.xdp.config.share.utils.Constants;
+import com.xdp.utils.constant.Constants;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -13,7 +12,6 @@ import com.xdp.model.Template;
 import com.xdp.model.TemplateGroup;
 import com.xdp.repository.TemplateGroupRepository;
 import com.xdp.repository.TemplateRepository;
-import com.xdp.utils.DateFormatter;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -90,9 +88,9 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         Optional<TemplateGroup> templateGroupCheck = templateGroupRepository.findById(command.getId());
 
         // nếu nhóm biểu mẫu không hiệu lực ==> all biểu mẫu là ko hiệu lực
-        if (templateGroupCheck.get().getStatus().equals(Constants.STATE_COMPLETED)) {
+        if (templateGroupCheck.get().getStatus().equals(Constants.TEMPLATE_GROUP_INACTIVE)) {
             for (int i = 0; i < list.size(); i++) {
-                list.get(i).setStatus(Constants.STATE_RESERVE); // các biểu mẫu hết hiệu lực
+                list.get(i).setStatus(Constants.TEMPLATE_PAST); // các biểu mẫu hết hiệu lực
                 expiredTemplate.add(list.get(i));
             }
         // nhóm biểu mẫu hiệu lực
@@ -112,17 +110,17 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
 
                 // những template hiệu lực
                 if (list.get(i).getStartDate().equals(date)) {
-                    list.get(i).setStatus(Constants.STATE_COMPLETED);
+                    list.get(i).setStatus(Constants.TEMPLATE_NOW);
                     activeTemplate.add(list.get(i));
                 }
                 // những template chưa tới hạn ban hành
                 else if (list.get(i).getStartDate().after(date)) {
-                    list.get(i).setStatus(Constants.ENTITY_ACTIVE);
+                    list.get(i).setStatus(Constants.TEMPLATE_FUTURE);
                     inactiveTemplate.add(list.get(i));
                 }
                 // những template hết hiệu lực
                 else {
-                    list.get(i).setStatus(Constants.STATE_RESERVE);
+                    list.get(i).setStatus(Constants.TEMPLATE_PAST);
                     expiredTemplate.add(list.get(i));
                 }
             }
