@@ -8,13 +8,16 @@ import com.xdp.model.PurchaseRequisition;
 import com.xdp.model.PurchaseRequisitionItem;
 import com.xdp.repository.PurchaseRequisitionItemRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
+import com.xdp.utils.enums.TaxCodeHeaderEnum;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
@@ -97,8 +100,10 @@ public class PurchaseRequisitionItemService implements Loggable {
     private List<PurchaseRequisitionItem> createPrItems(Long companyId, List<PRItemCreateCommand> itemCreateCommands,
                                                         String purchaseRequisitionId, String actor, Date now) {
         List<PurchaseRequisitionItem> listPRItems = itemCreateCommands.stream().map(item -> {
-//            BigDecimal taxAmount = StringUtils.isEmpty(item.getTaxAmount()) ?
-//                    BigDecimal.ZERO : TaxCodeHeaderEnum.valueOf(item.getTaxAmount()).getTaxPercent();
+            BigDecimal taxAmount = BigDecimal.ZERO;
+            if(!StringUtils.isEmpty(item.getTaxAmount())){
+                taxAmount = TaxCodeHeaderEnum.valueOf(item.getTaxAmount()).getTaxPercent();
+            }
 
             return PurchaseRequisitionItem.builder()
                     .companyId(companyId)
@@ -113,7 +118,7 @@ public class PurchaseRequisitionItemService implements Loggable {
                     .valuationPrice(item.getValuationPrice())
                     .specifications(item.getSpecifications())
                     .quantity(item.getQuantity())
-                    .taxAmount(null)
+                    .taxAmount(taxAmount)
                     .purpose(item.getPurpose())
                     .unit(item.getUnit())
                     .perUnit(item.getPerUnit())
@@ -134,8 +139,10 @@ public class PurchaseRequisitionItemService implements Loggable {
         for (PRItemCreateCommand itemCreateCommand : itemCreateCommands) {
             for (PurchaseRequisitionItem item : prItems) {
                 if (itemCreateCommand.getItemNumber().equals(item.getItemNumber())) {
-//                    BigDecimal taxAmount = StringUtils.isEmpty(itemCreateCommand.getTaxAmount()) ?
-//                            BigDecimal.ZERO : TaxCodeHeaderEnum.valueOf(itemCreateCommand.getTaxAmount()).getTaxPercent();
+                    BigDecimal taxAmount = BigDecimal.ZERO;
+                    if(!StringUtils.isEmpty(itemCreateCommand.getTaxAmount())){
+                        taxAmount = TaxCodeHeaderEnum.valueOf(itemCreateCommand.getTaxAmount()).getTaxPercent();
+                    }
                     item.setMaterialCode(itemCreateCommand.getMaterialCode());
                     item.setMaterialName(itemCreateCommand.getMaterialName());
                     item.setPartNumber(itemCreateCommand.getPartNumber());
@@ -145,7 +152,7 @@ public class PurchaseRequisitionItemService implements Loggable {
                     item.setValuationPrice(itemCreateCommand.getValuationPrice());
                     item.setSpecifications(itemCreateCommand.getSpecifications());
                     item.setQuantity(itemCreateCommand.getQuantity());
-                    item.setTaxAmount(null);
+                    item.setTaxAmount(taxAmount);
                     item.setPurpose(itemCreateCommand.getPurpose());
                     item.setRemark(itemCreateCommand.getRemark());
                     item.setUnit(itemCreateCommand.getUnit());

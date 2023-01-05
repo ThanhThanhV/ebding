@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
@@ -45,13 +46,14 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
         List<PolicyDeployAndVendor> listVendor = new ArrayList<>();
 
-        Optional<PolicyAndDeploy> checkEbidding = repository.findByBiddingId(command.getBiddingId());
+        Optional<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndStateIn(command.getBiddingId(),
+                List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE));
         if (checkEbidding.isPresent()) {
             throw new BsrException(Constants.BAD_REQUEST, "policy_deploy_is_existed");
         }
 
         StringBuilder decisions = new StringBuilder();
-        for (String a : command.getDecisionId()){
+        for (String a : command.getDecisionId()) {
             decisions.append(a).append(",");
         }
 
@@ -63,6 +65,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             item.setVendorName(dto.getVendorName());
             item.setVendorMail(dto.getVendorMail());
             item.setVendorPhone(dto.getVendorPhone());
+            item.setReportNumber(dto.getReportNumber());
+            item.setReportDate(dto.getReportDate());
             item.setReason(dto.getReason());
             item.setStatus(1);
             listVendor.add(item);
@@ -103,17 +107,14 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
         List<PolicyDeployAndVendor> listVendor = new ArrayList<>();
 
-        Optional<PolicyAndDeploy> checkEbidding = repository.findByBiddingId(id);
+        Optional<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndStateIn(id,
+                List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT));
 
         if (checkEbidding.isEmpty()) {
-            throw new BsrException("400","policy_deploy_is_not_existed");
+            throw new BsrException("400", "policy_deploy_is_not_existed");
         }
 
-        if (!checkEbidding.get().getState().equals(Constants.NEW)){
-            throw new BsrException("400","Cannot update");
-        }
-
-        for (String a : command.getDecisionId()){
+        for (String a : command.getDecisionId()) {
             decisions.append(a).append(",");
         }
 
@@ -130,6 +131,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             item.setVendorName(dto.getVendorName());
             item.setVendorMail(dto.getVendorMail());
             item.setVendorPhone(dto.getVendorPhone());
+            item.setReportNumber(dto.getReportNumber());
+            item.setReportDate(dto.getReportDate());
             item.setReason(dto.getReason());
             listVendor.add(item);
         }
@@ -156,13 +159,13 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return repository.save(bidding);
     }
 
-    public PolicyAndDeployDto getPolicyAndDeploy(Long cid, String uid, String id){
+    public PolicyAndDeployDto getPolicyAndDeploy(Long cid, String uid, String id) {
         PolicyAndDeployDto result = new PolicyAndDeployDto();
         Optional<PolicyAndDeploy> checkEbidding = repository.findByBiddingId(id);
 
 
-        if (checkEbidding.isEmpty()){
-            throw new BsrException("400","policy_deploy_is_not_existed");
+        if (checkEbidding.isEmpty()) {
+            return new PolicyAndDeployDto();
         }
 
         PolicyAndDeploy bidding = checkEbidding.get();
@@ -170,15 +173,15 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingId(id);
         List<PolicyDeployAndTeam> deploymentTeams = policyDeployAndTeamRepository.findByBiddingId(id);
 
-        List<VendorPolicyAndDeployDto> listVendors =  new ArrayList<>();
-        List<DeploymentTeamDto> listTeams =  new ArrayList<>();
-        for (PolicyDeployAndVendor i : vendors){
+        List<VendorPolicyAndDeployDto> listVendors = new ArrayList<>();
+        List<DeploymentTeamDto> listTeams = new ArrayList<>();
+        for (PolicyDeployAndVendor i : vendors) {
             VendorPolicyAndDeployDto vendor = MapperUtils.map(i, VendorPolicyAndDeployDto.class);
             listVendors.add(vendor);
         }
 
-        for (PolicyDeployAndTeam i : deploymentTeams){
-            DeploymentTeamDto team =  MapperUtils.map(i, DeploymentTeamDto.class);
+        for (PolicyDeployAndTeam i : deploymentTeams) {
+            DeploymentTeamDto team = MapperUtils.map(i, DeploymentTeamDto.class);
             listTeams.add(team);
         }
 
@@ -192,30 +195,34 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return result;
     }
 
-    public PolicyAndDeployDto changeStatePolicyAndDeploy(Long cid, String uid, String id){
+    public PolicyAndDeployDto changeStatePolicyAndDeploy(Long cid, String uid, String id, String state) {
         PolicyAndDeployDto result = new PolicyAndDeployDto();
         Optional<PolicyAndDeploy> checkEbidding = repository.findByBiddingId(id);
 
 
-        if (checkEbidding.isEmpty()){
-            throw new BsrException("400","policy_deploy_is_not_existed");
+        if (checkEbidding.isEmpty()) {
+            throw new BsrException("400", "policy_deploy_is_not_existed");
         }
-
         PolicyAndDeploy bidding = checkEbidding.get();
-        bidding.setState(Constants.PENDING);
+        String[] states = getState(bidding.getState());
+        if (Arrays.asList(states).contains(state)) {
+            bidding.setState(state);
+        } else {
+            throw new BsrException("400", "Cannot change state");
+        }
 
         List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingId(id);
         List<PolicyDeployAndTeam> deploymentTeams = policyDeployAndTeamRepository.findByBiddingId(id);
 
-        List<VendorPolicyAndDeployDto> listVendors =  new ArrayList<>();
-        List<DeploymentTeamDto> listTeams =  new ArrayList<>();
-        for (PolicyDeployAndVendor i : vendors){
+        List<VendorPolicyAndDeployDto> listVendors = new ArrayList<>();
+        List<DeploymentTeamDto> listTeams = new ArrayList<>();
+        for (PolicyDeployAndVendor i : vendors) {
             VendorPolicyAndDeployDto vendor = MapperUtils.map(i, VendorPolicyAndDeployDto.class);
             listVendors.add(vendor);
         }
 
-        for (PolicyDeployAndTeam i : deploymentTeams){
-            DeploymentTeamDto team =  MapperUtils.map(i, DeploymentTeamDto.class);
+        for (PolicyDeployAndTeam i : deploymentTeams) {
+            DeploymentTeamDto team = MapperUtils.map(i, DeploymentTeamDto.class);
             listTeams.add(team);
         }
         repository.save(bidding);
@@ -228,6 +235,25 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         result.setVendor(listVendors);
         result.setDeploymentTeam(listTeams);
         return result;
+    }
+
+    private String[] getState(String currentState) {
+        List<String> list = new ArrayList<>();
+        if (currentState.equals(Constants.NEW)) {
+            return new String[]{Constants.PENDING};
+        } else if (currentState.equals(Constants.PENDING)) {
+            return new String[]{Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE, Constants.CANCELED_EOFFICE};
+        } else if (currentState.equals(Constants.APPROVED)) {
+            return new String[]{Constants.CANCELED_EPROCURE};
+        } else if (currentState.equals(Constants.REJECT)) {
+            return new String[]{Constants.PENDING};
+        } else if (currentState.equals(Constants.CANCELED_EPROCURE)) {
+            return new String[]{};
+        } else if (currentState.equals(Constants.CANCELED_EOFFICE)) {
+            return new String[]{};
+        } else if (currentState.equals(Constants.RETRIEVE)) {
+            return new String[]{Constants.PENDING};
+        } else return new String[]{};
     }
 
 }

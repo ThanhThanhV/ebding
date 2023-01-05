@@ -1,15 +1,16 @@
 package com.xdp.api;
 
-import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsr.response.BsrResponse;
-import com.xdp.command.PolicyAndDeployUpdateCommand;
+import com.xdp.command.VspCreateUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.VendorSelectionPlanService;
+import com.xdp.service.VspPartService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.List;
 
 @RestController
@@ -17,6 +18,7 @@ import java.util.List;
 @RequestMapping("/vendor-selection-plan")
 public class VendorSelectionPlanApi {
     private final VendorSelectionPlanService vendorSelectionPlanService;
+    private final VspPartService vspPartService;
 
     @GetMapping
     public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
@@ -32,7 +34,7 @@ public class VendorSelectionPlanApi {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity updatePolicyAndDeploy(@RequestHeader("cid") Long cid,
+    public ResponseEntity getDetail(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @PathVariable(value = "id") String id) {
         try {
@@ -40,5 +42,24 @@ public class VendorSelectionPlanApi {
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
+    }
+
+    @PostMapping
+    public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                         @RequestBody @Valid VspCreateUpdateCommand command){
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.createOrUpdate(companyId, actorId, command));
+    }
+
+    @GetMapping("/{id}/part-items")
+    public ResponseEntity getItemsByParts(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                          @PathVariable String id, @RequestParam(required = false) String query){
+        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByParts(companyId, id, query));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity delete(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                 @PathVariable String id) {
+        vendorSelectionPlanService.delete(companyId, actorId, id);
+        return ResponseUtils.handlerSuccess();
     }
 }

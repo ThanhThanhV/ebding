@@ -1,32 +1,40 @@
 package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
+import com.xdp.command.VspCreateUpdateCommand;
 import com.xdp.dto.VendorSelectionPlanDetailDto;
 import com.xdp.dto.VendorSelectionPlanDto;
 import com.xdp.lib.utils.Constants;
+import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.VendorSelectionPlan;
 import com.xdp.model.VendorSelectionPlanDecision;
-import com.xdp.repository.DocumentRepository;
 import com.xdp.repository.VendorSelectionPlanDecisionRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.DateFormatter;
+import com.xdp.utils.enums.VspStateEnum;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.text.ParseException;
-import java.util.*;
-import java.util.logging.Handler;
+import java.time.Instant;
+import java.util.Arrays;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
 
 @Service
 @RequiredArgsConstructor
-public class VendorSelectionPlanService {
+public class VendorSelectionPlanService implements Loggable {
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private final VendorSelectionPlanDecisionRepository vendorSelectionPlanDecisionRepository;
+    private final VspPartService vspPartService;
+    private final VspDecisionService vspDecisionService;
 
     @Transactional(readOnly = true)
     public Page<VendorSelectionPlanDto> filter(Long companyId, String actor, String query, List<String> state,
@@ -69,8 +77,94 @@ public class VendorSelectionPlanService {
                 companyId, vendorSelectionPlan.getId(), Constants.ENTITY_ACTIVE
         );
 
-        result.setDecides(Arrays.asList(decides.toArray()));
+        result.setDecisions(Arrays.asList(decides.toArray()));
 
         return result;
+    }
+
+    @Transactional
+    public VendorSelectionPlanDto createOrUpdate(Long companyId, String actor, VspCreateUpdateCommand vspCreateUpdateCommand){
+        getLogger().info("Create or update vendor selection plan");
+        VendorSelectionPlan vendorSelectionPlan;
+        if(StringUtils.isEmpty(vspCreateUpdateCommand.getId())){
+            vendorSelectionPlan = create(companyId, actor, vspCreateUpdateCommand);
+        }else{
+//            update vendor selection plan
+            vendorSelectionPlan = update(companyId, actor, vspCreateUpdateCommand.getId(), vspCreateUpdateCommand);
+        }
+        if(vspCreateUpdateCommand.getParts() == null || vspCreateUpdateCommand.getParts().isEmpty()){
+            throw new BsrException(400, "vendor_selection_plan_part_not_empty");
+        }
+//        create part of vendor selection plan
+        String id = vendorSelectionPlan.getId();
+        vspPartService.create(companyId, actor, id, vspCreateUpdateCommand.getBiddingPackageCode(), vspCreateUpdateCommand.getParts());
+        vspDecisionService.create(companyId,actor, id, vspCreateUpdateCommand.getDecisions());
+        return MapperUtils.map(vendorSelectionPlan, VendorSelectionPlanDto.class);
+    }
+
+    @Transactional
+    public void delete(Long companyId, String actor, String id){
+        getLogger().info("Delete vendor selection plan '{}' in company '{}'", id, companyId);
+        Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByCompanyIdAndIdAndStatus
+                (companyId, id, Constants.ENTITY_ACTIVE);
+        if(vspOptional.isEmpty()){
+            throw new BsrException(400, "vendor_selection_plan_not_found");
+        }
+        VendorSelectionPlan vendorSelectionPlan = vspOptional.get();
+        if(!VspStateEnum.NEW.getValue().equals(vendorSelectionPlan.getState())){
+            throw new BsrException(400, "vsp_state_invalid");
+        }
+        vendorSelectionPlan.setStatus(Constants.ENTITY_INACTIVE);
+        vendorSelectionPlan.setUpdateBy(actor);
+        vendorSelectionPlan.setModifiedDate(Date.from(Instant.now()));
+        vendorSelectionPlanRepository.save(vendorSelectionPlan);
+    }
+
+    private VendorSelectionPlan update(Long companyId, String actor, String id, VspCreateUpdateCommand vspCreateUpdateCommand){
+        Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByCompanyIdAndIdAndStatus
+                (companyId, id, Constants.ENTITY_ACTIVE);
+        if(vspOptional.isEmpty()){
+            throw new BsrException(400, "vendor_selection_plan_not_found");
+        }
+        VendorSelectionPlan vsp = vspOptional.get();
+        vsp.setDurationOfContract(vspCreateUpdateCommand.getDurationOfContract());
+        vsp.setEstimateStartTime(vspCreateUpdateCommand.getEstimateStartTime());
+        vsp.setPublishTimeNo(vsp.getPublishTimeNo());
+        vsp.setPartNumber(vsp.getPartNumber());
+        vsp.setAuthorizationLevel(vsp.getAuthorizationLevel());
+        vsp.setUpdateBy(actor);
+        vsp.setModifiedDate(Date.from(Instant.now()));
+        return vendorSelectionPlanRepository.save(vsp);
+    }
+
+
+    private VendorSelectionPlan create(Long companyId, String actor, VspCreateUpdateCommand vspCreateUpdateCommand) {
+        VendorSelectionPlan vsp = build(companyId, actor, vspCreateUpdateCommand);
+        return vendorSelectionPlanRepository.save(vsp);
+    }
+
+    private VendorSelectionPlan build(Long companyId, String actor, VspCreateUpdateCommand command) {
+        return VendorSelectionPlan.builder()
+                .companyId(companyId)
+                .biddingPackageCode(command.getBiddingPackageCode())
+                .biddingPackageName(command.getBiddingPackageName())
+                .biddingType(command.getBiddingType())
+                .contractType(command.getContractType())
+                .totalAmount(command.getTotalAmount())
+                .estimateCost(command.getEstimateCost())
+                .vendorSelectionMethod(command.getVendorSelectionMethod())
+                .authorizationLevel(command.getAuthorizationLevel())
+                .state("NEW")
+                .biddingType(command.getBiddingType())
+                .fundResource(command.getFundResource())
+                .prNumbers(command.getPrNumbers())
+                .divisionRefNos(command.getDivisionRefNos())
+                .durationOfContract(command.getDurationOfContract())
+                .estimateStartTime(command.getEstimateStartTime())
+                .publishTimeNo(command.getPublishTimeNo())
+                .publishTimeUnit(command.getPublishTimeUnit())
+                .partNumber(command.getPartNumber())
+                .createBy(actor)
+                .build();
     }
 }

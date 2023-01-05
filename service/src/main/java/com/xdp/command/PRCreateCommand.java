@@ -59,4 +59,6 @@ public class PRCreateCommand implements Serializable {
     private BigDecimal generalTaxAmount;
     private BigDecimal logisticCostAmount;
     private String contractType;
+    private String costEstimateRefNo;
+    private Date costEstimateSigning;
 }

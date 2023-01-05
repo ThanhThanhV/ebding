@@ -1,6 +1,8 @@
 package com.xdp.service;
 
+import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BiddingPackageCreateUpdateCommand;
+import com.xdp.command.BiddingTypeAndMethodUpdateCommand;
 import com.xdp.dto.BpCreateOrUpdateDto;
 import com.xdp.dto.BiddingPackageDto;
 import com.xdp.event.BpCreateOrUpdateEvent;
@@ -8,7 +10,10 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackage;
+import com.xdp.model.PolicyAndDeploy;
 import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.repository.PolicyAndDeployRepository;
+import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
@@ -29,6 +34,8 @@ import java.util.Optional;
 public class BiddingPackageService implements Loggable {
     private final BiddingPackageRepository biddingPackageRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
+
+    private final PolicyAndDeployRepository policyAndDeployRepository;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
@@ -99,6 +106,26 @@ public class BiddingPackageService implements Loggable {
         return biddingPackageRepository.save(biddingPackage);
     }
 
+    public BiddingPackage updateBiddingTypeAndMethod(Long companyId, String actor, String code, BiddingTypeAndMethodUpdateCommand command) {
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCode
+                (companyId, code);
+        if (biddingPackageOptional.isEmpty()) {
+            throw new BusinessException("bidding_package_not_found");
+        }
+
+        Optional<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByBiddingIdAndStateIn(code,
+                List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT));
+
+        if (checkEbidding.isEmpty()) {
+            throw new BsrException("400", "policy_deploy_is_not_existed");
+        }
+
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        biddingPackage.setBiddingType(command.getBiddingType());
+        biddingPackage.setVendorSelectionMethod(command.getVendorSelectionMethod());
+        return biddingPackageRepository.save(biddingPackage);
+    }
+
     private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand){
         BiddingPackage command = build(companyId, actor, createCommand);
         return biddingPackageRepository.save(command);
@@ -130,7 +157,7 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setDeliverTimeUnit(createCommand.getDeliverTimeUnit());
         biddingPackage.setFundResource(createCommand.getFundResource());
         biddingPackage.setContractType(createCommand.getContractType());
-        biddingPackage.setDivisionRefNos(createCommand.getDivisionRefNo());
+        biddingPackage.setDivisionRefNos(createCommand.getDivisionRefNos());
         biddingPackage.setDepartment(createCommand.getDepartment());
         biddingPackage.setUpdateBy(actor);
         biddingPackage.setModifiedDate(Date.from(Instant.now()));
@@ -161,7 +188,7 @@ public class BiddingPackageService implements Loggable {
                 .deliverTimeUnit(createCommand.getDeliverTimeUnit())
                 .fundResource(createCommand.getFundResource())
                 .contractType(createCommand.getContractType())
-                .divisionRefNos(createCommand.getDivisionRefNo())
+                .divisionRefNos(createCommand.getDivisionRefNos())
                 .department(createCommand.getDepartment())
                 .createBy(actor)
                 .updateBy(actor)
