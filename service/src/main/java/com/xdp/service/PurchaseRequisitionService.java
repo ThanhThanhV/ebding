@@ -151,8 +151,10 @@ public class PurchaseRequisitionService implements Loggable {
     @Transactional
     public PurchaseRequisitionDto createOrUpdate(Long companyId, String actor, PurchaseRequisitionCreateCommand command, String source){
         PRCreateCommand prCommand = command.getPrCommand();
-        BigDecimal taxPercent = StringUtils.isEmpty(prCommand.getTaxPercentage()) ?
-                BigDecimal.ZERO : TaxCodeHeaderEnum.valueOf(prCommand.getTaxPercentage()).getTaxPercent();
+        BigDecimal taxPercent = BigDecimal.ZERO;
+        if(!StringUtils.isEmpty(prCommand.getTaxPercentage())){
+            taxPercent = TaxCodeHeaderEnum.valueOf(prCommand.getTaxPercentage()).getTaxPercent();
+        }
         String necessaryDocument = concatNecessaryDocument(command.getPrCommand().getNecessaryDocument());
         String priority = determinePriority(prCommand.getPriority());
 
