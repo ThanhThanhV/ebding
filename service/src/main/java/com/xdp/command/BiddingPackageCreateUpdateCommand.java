@@ -53,6 +53,8 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
     @Log4j2
     public static class BiddingPackageItemCreateCommand implements Serializable{
         @NotBlank
+        private String prItemId;
+        @NotBlank
         private String materialCode;
         @NotBlank
         private String materialName;
