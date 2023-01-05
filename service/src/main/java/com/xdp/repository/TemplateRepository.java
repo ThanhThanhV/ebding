@@ -53,7 +53,7 @@ public interface TemplateRepository extends BaseRepo<Template, String> {
     Optional<Template> checkDateOfTemplate(String type, String form, String method,
                                            String role, String language, String templateGroupId, Date time, String id );
 
-    @Query(value = "Select t, g.code as groupCode, g.functionGroup as groupFunc, g.type as groupType " +
+    @Query(value = "Select distinct t, g.code as groupCode, g.functionGroup as groupFunc, g.type as groupType " +
             "from Template t join TemplateGroup g on g.id = t.templateGroupId where " +
             " t.companyId = :companyId " +
             " and (g.code in :groupCode or COALESCE(:groupCode, '#') = '#') " +
