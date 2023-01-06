@@ -16,4 +16,5 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Str
 
     List<PolicyAndDeploy> findByBiddingIdOrderByCreateDateDesc(String biddingId);
     Optional<PolicyAndDeploy> findByBiddingIdAndStateIn(String biddingId, List<String> state);
+    Optional<PolicyAndDeploy> findByBiddingId(String biddingId);
 }
