@@ -167,6 +167,40 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return repository.save(bidding);
     }
 
+    public PolicyAndDeployDto getPolicyAndDeployId(Long cid, String uid, String id) {
+        PolicyAndDeployDto result = new PolicyAndDeployDto();
+
+        Optional<PolicyAndDeploy> checkEbidding = repository.findById(id);
+
+        List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployId(id, checkEbidding.get().getId());
+        List<PolicyDeployAndTeam> deploymentTeams = policyDeployAndTeamRepository.findByBiddingIdAndPolicyDeployId(id, checkEbidding.get().getId());
+
+        List<VendorPolicyAndDeployDto> listVendors = new ArrayList<>();
+        List<DeploymentTeamDto> listTeams = new ArrayList<>();
+        for (PolicyDeployAndVendor j : vendors) {
+            VendorPolicyAndDeployDto vendor = MapperUtils.map(j, VendorPolicyAndDeployDto.class);
+            listVendors.add(vendor);
+        }
+
+        for (PolicyDeployAndTeam j : deploymentTeams) {
+            DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
+            listTeams.add(team);
+        }
+
+        result.setId(checkEbidding.get().getId());
+        result.setBiddingId(id);
+        result.setDecisionId(List.of(checkEbidding.get().getDecisionId().split(",")));
+        result.setEstimateReason(checkEbidding.get().getEstimateReason());
+        result.setBase(checkEbidding.get().getBase());
+        result.setState(checkEbidding.get().getState());
+        result.setVendor(listVendors);
+        result.setCancelReason(checkEbidding.get().getCancelReason());
+        result.setDeploymentTeam(listTeams);
+        result.setCreateDate(checkEbidding.get().getCreateDate());
+
+        return result;
+    }
+
     public List getPolicyAndDeploy(Long cid, String uid, String id) {
         List<PolicyAndDeployDto> response = new ArrayList<>();
         List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdOrderByCreateDateDesc(id);
@@ -194,7 +228,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             }
 
             result.setId(checkEbidding.get(i).getId());
-            result.setVersion(Constants.NAME.concat(String.valueOf(i+1)));
+            result.setVersion(Constants.NAME.concat(String.valueOf(i + 1)));
             result.setBiddingId(id);
             result.setDecisionId(List.of(checkEbidding.get(i).getDecisionId().split(",")));
             result.setEstimateReason(checkEbidding.get(i).getEstimateReason());
@@ -226,7 +260,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         boolean states = stateService.checkNextState(Constants.POLICY_AND_DEPLOY, Constants.POLICY_AND_DEPLOY, state);
         if (states) {
             bidding.setState(state);
-            if (state.equals(Constants.CANCELED_EOFFICE)){
+            if (state.equals(Constants.CANCELED_EOFFICE)) {
                 bidding.setCancelReason(cancelReason);
             }
         } else {
@@ -253,12 +287,12 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         notDeployAndPolicy.append("DIRECT_PURCHASE").append(",")
                 .append("COMPARE_COMPETITIVE_QUOTE").append(",");
 
-        if (String.valueOf(notDeployAndPolicy).contains(biddingType)){
+        if (String.valueOf(notDeployAndPolicy).contains(biddingType)) {
             check.setHaveDeployAndPolicy(false);
             check.setHavePolicy(false);
 
-        }else {
-            if (String.valueOf(notPolicy).contains(biddingType)){
+        } else {
+            if (String.valueOf(notPolicy).contains(biddingType)) {
                 check.setHavePolicy(false);
             }
         }
