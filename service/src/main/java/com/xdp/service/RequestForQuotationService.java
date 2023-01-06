@@ -1,7 +1,7 @@
 package com.xdp.service;
 
 import com.google.gson.Gson;
-import com.xdp.bsrlib.dto.ObjectChangeDto;
+import com.xdp.bsrlib.services.dto.ObjectChangeDto;
 import com.xdp.bsrlib.utils.enums.ObjectDiff;
 import com.xdp.command.*;
 import com.xdp.dto.RequestForQuotationDto;

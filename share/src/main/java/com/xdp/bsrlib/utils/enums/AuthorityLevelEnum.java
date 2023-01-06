@@ -7,7 +7,8 @@ import java.util.stream.Stream;
 
 @Getter
 public enum AuthorityLevelEnum {
-    AUTHORITY_LEVEL_GENERAL_DIRECTOR("authority_level_general_directory"),
+    AUTHORITY_LEVEL_GENERAL_DIRECTOR("authority_level_general_director"),
+    AUTHORITY_LEVEL_VICE_GENERAL_DIRECTOR("authority_level_vice_general_director"),
     AUTHORITY_LEVEL_GENERAL_ASSEMBLY("authority_level_general_assembly");
 
     private final String value;
