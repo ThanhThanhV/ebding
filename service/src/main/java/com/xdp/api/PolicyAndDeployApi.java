@@ -72,5 +72,17 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         }
     }
 
+    @GetMapping("/check")
+    public ResponseEntity checkCreatePolicyAndDeploy(@RequestHeader("cid") Long cid,
+                                                     @RequestHeader("uid") String uid,
+                                                     @RequestParam() String biddingType
+                                                     ) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.checkCreatePolicyAndDeploy(cid, uid, biddingType));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
 }
 

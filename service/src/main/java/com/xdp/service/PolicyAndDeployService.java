@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.PolicyAndDeployCreateCommand;
 import com.xdp.command.PolicyAndDeployUpdateCommand;
+import com.xdp.dto.CheckDeployAndPolicyDto;
 import com.xdp.dto.DeploymentTeamDto;
 import com.xdp.dto.PolicyAndDeployDto;
 import com.xdp.dto.VendorPolicyAndDeployDto;
@@ -173,7 +174,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         if (checkEbidding.isEmpty()) {
             return new ArrayList();
         }
-        for (int i = 0; i < checkEbidding.size(); i++){
+        for (int i = 0; i < checkEbidding.size(); i++) {
 
             PolicyAndDeployDto result = new PolicyAndDeployDto();
 
@@ -218,7 +219,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         }
         PolicyAndDeploy bidding = checkEbidding.get();
 
-        boolean states = stateService.checkNextState(Constants.POLICY_AND_DEPLOY,Constants.POLICY_AND_DEPLOY, state);
+        boolean states = stateService.checkNextState(Constants.POLICY_AND_DEPLOY, Constants.POLICY_AND_DEPLOY, state);
         if (states) {
             bidding.setState(state);
         } else {
@@ -226,6 +227,35 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         }
         repository.save(bidding);
         return result;
+    }
+
+
+    public CheckDeployAndPolicyDto checkCreatePolicyAndDeploy(Long cid, String uid, String biddingType) {
+        CheckDeployAndPolicyDto check = new CheckDeployAndPolicyDto();
+
+        check.setHaveDeployAndPolicy(true);
+        check.setHavePolicy(true);
+
+        StringBuilder notPolicy = new StringBuilder();
+        notPolicy.append("DOMESTIC_OPEN_BIDDING").append(",")
+                .append("INTERNATIONAL_OPEN_BIDDING").append(",")
+                .append("DOMESTIC_NORMAL_COMPETITIVE_OFFER").append(",")
+                .append("REGULAR_FOREIGN_COMPETITIVE_OFFER").append(",");
+
+        StringBuilder notDeployAndPolicy = new StringBuilder();
+        notDeployAndPolicy.append("DIRECT_PURCHASE").append(",")
+                .append("COMPARE_COMPETITIVE_QUOTE").append(",");
+
+        if (String.valueOf(notDeployAndPolicy).contains(biddingType)){
+            check.setHaveDeployAndPolicy(false);
+            check.setHavePolicy(false);
+
+        }else {
+            if (String.valueOf(notPolicy).contains(biddingType)){
+                check.setHavePolicy(false);
+            }
+        }
+        return check;
     }
 
     private String[] getState(String currentState) {
