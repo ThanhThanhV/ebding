@@ -73,4 +73,5 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private String processState;
     private String costEstimateRefNo;
     private Date costEstimateSigning;
+    private String currencyCode;
 }
