@@ -24,9 +24,9 @@ public class StateApi extends BaseApi<State, String> {
     @PostMapping("/create")
     public ResponseEntity createUnit(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
-                                     @RequestBody StateCreateCommand unitCreateCommand) {
+                                     @RequestBody StateCreateCommand cmd) {
         try {
-            return ResponseUtils.handlerSuccess(service.createNextState(unitCreateCommand));
+            return ResponseUtils.handlerSuccess(service.createNextState(cmd));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
@@ -36,16 +36,28 @@ public class StateApi extends BaseApi<State, String> {
     @PutMapping("/update")
     public ResponseEntity updateUnit(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
-                                     @RequestBody StateCreateCommand unitUpdateCommand) {
-        return ResponseUtils.handlerSuccess(service.updateNextState(unitUpdateCommand));
+                                     @RequestBody StateCreateCommand command) {
+        return ResponseUtils.handlerSuccess(service.updateNextState(command));
     }
 
 
     @GetMapping("/next-states")
     public ResponseEntity getNextState(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
+                                     @RequestParam String refId,
+                                     @RequestParam String refType,
                                      @RequestParam String currentState) {
-        return ResponseUtils.handlerSuccess(service.getNextState(currentState));
+
+        return ResponseUtils.handlerSuccess(service.getNextState(refId, refType, currentState));
+    }
+
+    @GetMapping("/states")
+    public ResponseEntity getAllState(@RequestHeader("cid") Long cid,
+                                       @RequestHeader("uid") String uid,
+                                       @RequestParam String refId,
+                                       @RequestParam String refType) {
+
+        return ResponseUtils.handlerSuccess(service.getAllStates(refId, refType));
     }
 
 //    @DeleteMapping("/delete/{id}")

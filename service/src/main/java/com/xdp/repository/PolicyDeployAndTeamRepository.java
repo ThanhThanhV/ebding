@@ -12,8 +12,8 @@ import java.util.Optional;
 
 @Repository
 public interface PolicyDeployAndTeamRepository extends BaseRepo<PolicyDeployAndTeam, String> {
-    List<PolicyDeployAndTeam> findByBiddingId(String biddingId);
+    List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployId(String biddingId, String policyDeployId);
 
     @Modifying
-    void deleteByBiddingId(String id);
+    void deleteByBiddingIdAndPolicyDeployId(String id, String policyDeployId);
 }

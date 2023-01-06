@@ -26,10 +26,21 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         this.policyAndDeployService = service;
     }
 
+    @GetMapping("/get-by-id/{id}")
+    public ResponseEntity getPolicyAndDeployId(@RequestHeader("cid") Long cid,
+                                             @RequestHeader("uid") String uid,
+                                             @PathVariable(value = "id") String id) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.getPolicyAndDeployId(cid, uid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
     @PostMapping("/create")
     public ResponseEntity createPolicyAndDeploy(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
-                                                @RequestBody @Valid PolicyAndDeployCreateCommand command) {
+                                                @RequestBody PolicyAndDeployCreateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.createPolicyAndDeploy(cid, uid, command));
         } catch (Exception ex) {
@@ -64,9 +75,22 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
     public ResponseEntity changeStatePolicyAndDeploy(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
                                                      @PathVariable(value = "id") String id,
-                                                     @RequestParam() String state) {
+                                                     @RequestParam() String state,
+                                                     @RequestBody() String cancelReason) {
         try {
-            return ResponseUtils.handlerSuccess(policyAndDeployService.changeStatePolicyAndDeploy(cid, uid, id, state));
+            return ResponseUtils.handlerSuccess(policyAndDeployService.changeStatePolicyAndDeploy(cid, uid, id, state, cancelReason));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/check")
+    public ResponseEntity checkCreatePolicyAndDeploy(@RequestHeader("cid") Long cid,
+                                                     @RequestHeader("uid") String uid,
+                                                     @RequestParam() String biddingType
+                                                     ) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.checkCreatePolicyAndDeploy(cid, uid, biddingType));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }

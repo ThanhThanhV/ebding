@@ -35,4 +35,5 @@ public class PolicyDeployAndVendor extends PersistableEntity<String> {
     private Date reportDate;
     @Column(columnDefinition = "nvarchar")
     private String reason;
+    private String policyDeployId;
 }

@@ -21,10 +21,8 @@ import java.util.List;
 @Log4j2
 public class PolicyAndDeployCreateCommand implements Serializable {
     private String biddingId; // mã gói thầu
-    @NotEmpty
     private List<String> decisionId; // mã quyết định
     private String estimateReason;
-    @NotBlank
     private String base; // căn cứ ...
     private List<VendorPolicyAndDeployDto> vendor; // nhà thầu đề xuất
     private List<DeploymentTeamDto> deploymentTeam;

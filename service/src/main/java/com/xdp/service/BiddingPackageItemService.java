@@ -14,6 +14,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
@@ -52,33 +53,44 @@ public class BiddingPackageItemService implements Loggable {
     private List<BiddingPackageItem> build(Long companyId, String actor, String biddingPackageCode,
                                            List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemCreateCommands) {
         Date now = Date.from(Instant.now());
-        return itemCreateCommands.stream().map(item ->
-                BiddingPackageItem.builder()
-                        .companyId(companyId)
-                        .materialCode(item.getMaterialCode())
-                        .materialName(item.getMaterialName())
-                        .prNumber(item.getPrNumber())
-                        .specifications(item.getSpecification())
-                        .partNo(item.getPartNo())
-                        .manufacturer(item.getManufacturer())
-                        .equivalentManufacturer(item.getEquivalentManufacturer())
-                        .quantity(item.getQuantity())
-                        .unit(item.getUnit())
-                        .valuationPrice(item.getValuationPrice())
-                        .currencyCode(item.getCurrencyCode())
-                        .netPrice(item.getNetPrice())
-                        .taxAmount(item.getTaxAmount())
-                        .totalAmount(item.getTotalAmount())
-                        .purpose(item.getPurpose())
-                        .remark(item.getRemark())
-                        .biddingPackageCode(biddingPackageCode)
-                        .itemNumber(item.getItemNumber())
-                        .divisionRefNo(item.getDivisionRefNo())
-                        .prItemId(item.getPrItemId())
-                        .createBy(actor)
-                        .updateBy(actor)
-                        .createDate(now)
-                        .build()
+        return itemCreateCommands.stream().map(item -> {
+//            calculate net price, total amount
+                    BigDecimal netPrice = null;
+                    BigDecimal totalAmount = null;
+                    if(item.getValuationPrice() != null && item.getQuantity() != null){
+                        netPrice = item.getValuationPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
+                    }
+                    if(netPrice != null && item.getTaxAmount() != null){
+                        BigDecimal taxPrice = netPrice.multiply(item.getTaxAmount()).divide(BigDecimal.valueOf(100));
+                        totalAmount = netPrice.add(taxPrice);
+                    }
+                    return BiddingPackageItem.builder()
+                            .companyId(companyId)
+                            .materialCode(item.getMaterialCode())
+                            .materialName(item.getMaterialName())
+                            .prNumber(item.getPrNumber())
+                            .specifications(item.getSpecification())
+                            .partNo(item.getPartNo())
+                            .manufacturer(item.getManufacturer())
+                            .equivalentManufacturer(item.getEquivalentManufacturer())
+                            .quantity(item.getQuantity())
+                            .unit(item.getUnit())
+                            .valuationPrice(item.getValuationPrice())
+                            .currencyCode(item.getCurrencyCode())
+                            .netPrice(netPrice)
+                            .taxAmount(item.getTaxAmount())
+                            .totalAmount(totalAmount)
+                            .purpose(item.getPurpose())
+                            .remark(item.getRemark())
+                            .biddingPackageCode(biddingPackageCode)
+                            .itemNumber(item.getItemNumber())
+                            .divisionRefNo(item.getDivisionRefNo())
+                            .prItemId(item.getPrItemId())
+                            .createBy(actor)
+                            .updateBy(actor)
+                            .createDate(now)
+                            .build();
+                }
         ).collect(Collectors.toList());
     }
 
