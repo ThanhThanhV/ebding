@@ -41,10 +41,10 @@ public class PurchaseRequisitionItemService implements Loggable {
 
     @Transactional
     public void createOrUpdate(Long companyId, String actor, String purchaseRequisitionId,
-                               List<PRItemCreateCommand> prItemCreateCommands) {
+                               List<PRItemCreateCommand> prItemCreateCommands, String currencyCode, BigDecimal prTaxPercent) {
         getLogger().info("Create or update pr item in pr id '{}' in company '{}'",
                 purchaseRequisitionId, companyId);
-        process(companyId, actor, purchaseRequisitionId, prItemCreateCommands);
+        process(companyId, actor, purchaseRequisitionId, prItemCreateCommands, currencyCode, prTaxPercent);
     }
 
     @Transactional(readOnly = true)
@@ -59,7 +59,7 @@ public class PurchaseRequisitionItemService implements Loggable {
     }
 
     private void process(Long companyId, String actor, String purchaseRequisitionId,
-                         List<PRItemCreateCommand> prItemCreateCommands) {
+                         List<PRItemCreateCommand> prItemCreateCommands, String currencyCode, BigDecimal prTaxPercent) {
         Date now = Date.from(Instant.now());
         List<String> distinctPrItemNumbers = prItemCreateCommands
                 .stream()
@@ -90,20 +90,41 @@ public class PurchaseRequisitionItemService implements Loggable {
             result.removeAll(existPrItemCommand);
 
 //            update pr item
-            updatePrItems(existPrItemCommand, existPRItem, actor, now);
+            updatePrItems(existPrItemCommand, existPRItem, actor, now, currencyCode, prTaxPercent);
         }
 
 //        create new pr item
-        createPrItems(companyId, result, purchaseRequisitionId, actor, now);
+        createPrItems(companyId, result, purchaseRequisitionId, actor, now, currencyCode, prTaxPercent);
     }
 
     private List<PurchaseRequisitionItem> createPrItems(Long companyId, List<PRItemCreateCommand> itemCreateCommands,
-                                                        String purchaseRequisitionId, String actor, Date now) {
+                                                        String purchaseRequisitionId, String actor, Date now,
+                                                        String currencyCode, BigDecimal prTaxPercent) {
         List<PurchaseRequisitionItem> listPRItems = itemCreateCommands.stream().map(item -> {
-//            BigDecimal taxAmount = BigDecimal.ZERO;
+//            calculate amount
+//                    TODO refactor code
 //            if(!StringUtils.isEmpty(item.getTaxAmount())){
 //                taxAmount = TaxCodeHeaderEnum.valueOf(item.getTaxAmount()).getTaxPercent();
 //            }
+            BigDecimal taxAmount = null;
+            if(StringUtils.isEmpty(item.getTaxAmount())){
+                taxAmount = prTaxPercent;
+            }
+
+//            TODO set price per by command unit after finishing cost estimate
+            BigDecimal preTaxAmount = null;
+            BigDecimal totalAmount = null;
+            BigDecimal pricePerUnit = null;
+            if(item.getValuationPrice() != null && item.getPerUnit() != null){
+                pricePerUnit = item.getValuationPrice().divide(item.getPerUnit());
+            }
+            if(item.getValuationPrice() != null && item.getQuantity() != null && item.getPerUnit() != null){
+                preTaxAmount = item.getValuationPrice().divide(item.getPerUnit()).multiply(item.getQuantity());
+            }
+            if(preTaxAmount != null && taxAmount != null){
+                BigDecimal taxPrice = preTaxAmount.multiply(taxAmount).divide(BigDecimal.valueOf(100));
+                totalAmount = preTaxAmount.add(taxPrice);
+            }
 
             return PurchaseRequisitionItem.builder()
                     .companyId(companyId)
@@ -112,20 +133,20 @@ public class PurchaseRequisitionItemService implements Loggable {
                     .materialCode(item.getMaterialCode())
                     .materialName(item.getMaterialName())
                     .partNumber(item.getPartNumber())
-                    .currencyCode(item.getCurrencyCode())
+                    .currencyCode(currencyCode)
                     .manufacturer(item.getManufacturer())
                     .equivalentManufacturer(item.getEquivalentManufacturer())
                     .valuationPrice(item.getValuationPrice())
                     .specifications(item.getSpecifications())
                     .quantity(item.getQuantity())
-                    .taxAmount(null)
+                    .taxAmount(taxAmount)
                     .purpose(item.getPurpose())
                     .unit(item.getUnit())
                     .perUnit(item.getPerUnit())
-                    .preTaxAmount(item.getPreTaxAmount())
-                    .totalAmount(item.getTotalAmount())
+                    .preTaxAmount(preTaxAmount)
+                    .totalAmount(totalAmount)
                     .remark(item.getRemark())
-                    .pricePerUnit(item.getPricePerUnit())
+                    .pricePerUnit(pricePerUnit)
                     .createBy(actor)
                     .createDate(now)
                     .updateBy(actor)
@@ -135,31 +156,49 @@ public class PurchaseRequisitionItemService implements Loggable {
     }
 
     private List<PurchaseRequisitionItem> updatePrItems(List<PRItemCreateCommand> itemCreateCommands,
-                                                        List<PurchaseRequisitionItem> prItems, String actor, Date now) {
+                                                        List<PurchaseRequisitionItem> prItems, String actor, Date now,
+                                                        String currencyCode, BigDecimal prTaxPercent) {
         for (PRItemCreateCommand itemCreateCommand : itemCreateCommands) {
             for (PurchaseRequisitionItem item : prItems) {
                 if (itemCreateCommand.getItemNumber().equals(item.getItemNumber())) {
-//                    BigDecimal taxAmount = BigDecimal.ZERO;
 //                    if(!StringUtils.isEmpty(itemCreateCommand.getTaxAmount())){
 //                        taxAmount = TaxCodeHeaderEnum.valueOf(itemCreateCommand.getTaxAmount()).getTaxPercent();
 //                    }
+//                    TODO refactor code
+                    BigDecimal taxAmount = null;
+                    if(StringUtils.isEmpty(itemCreateCommand.getTaxAmount())){
+                        taxAmount = prTaxPercent;
+                    }
+                    BigDecimal preTaxAmount = null;
+                    BigDecimal totalAmount = null;
+                    BigDecimal pricePerUnit = null;
+                    if(itemCreateCommand.getValuationPrice() != null && itemCreateCommand.getPerUnit() != null){
+                        pricePerUnit = itemCreateCommand.getValuationPrice().divide(item.getPerUnit());
+                    }
+                    if(itemCreateCommand.getValuationPrice() != null && itemCreateCommand.getQuantity() != null && itemCreateCommand.getPerUnit() != null){
+                        preTaxAmount = itemCreateCommand.getValuationPrice().divide(itemCreateCommand.getPerUnit()).multiply(itemCreateCommand.getQuantity());
+                    }
+                    if(preTaxAmount != null && taxAmount != null){
+                        BigDecimal taxPrice = preTaxAmount.multiply(taxAmount).divide(BigDecimal.valueOf(100));
+                        totalAmount = preTaxAmount.add(taxPrice);
+                    }
                     item.setMaterialCode(itemCreateCommand.getMaterialCode());
                     item.setMaterialName(itemCreateCommand.getMaterialName());
                     item.setPartNumber(itemCreateCommand.getPartNumber());
-                    item.setCurrencyCode(itemCreateCommand.getCurrencyCode());
+                    item.setCurrencyCode(currencyCode);
                     item.setManufacturer(itemCreateCommand.getManufacturer());
                     item.setEquivalentManufacturer(itemCreateCommand.getEquivalentManufacturer());
                     item.setValuationPrice(itemCreateCommand.getValuationPrice());
                     item.setSpecifications(itemCreateCommand.getSpecifications());
                     item.setQuantity(itemCreateCommand.getQuantity());
-                    item.setTaxAmount(null);
+                    item.setTaxAmount(taxAmount);
                     item.setPurpose(itemCreateCommand.getPurpose());
                     item.setRemark(itemCreateCommand.getRemark());
                     item.setUnit(itemCreateCommand.getUnit());
                     item.setPerUnit(itemCreateCommand.getPerUnit());
-                    item.setPreTaxAmount(itemCreateCommand.getPreTaxAmount());
-                    item.setTotalAmount(itemCreateCommand.getTotalAmount());
-                    item.setPricePerUnit(itemCreateCommand.getPricePerUnit());
+                    item.setPreTaxAmount(preTaxAmount);
+                    item.setTotalAmount(totalAmount);
+                    item.setPricePerUnit(pricePerUnit);
                     item.setUpdateBy(actor);
                     item.setModifiedDate(now);
                 }
