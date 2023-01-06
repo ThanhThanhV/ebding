@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.io.Serializable;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -15,11 +16,14 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class PolicyAndDeployDto {
+    private String version;
     private String biddingId; // mã gói thầu
     private List<String> decisionId; // mã quyết định
     private String estimateReason;
     private String base; // căn cứ ...
     private String state;
+    private String cancelReason;
     private List<VendorPolicyAndDeployDto> vendor; // nhà thầu đề xuất
     private List<DeploymentTeamDto> deploymentTeam;
+    private Date createDate;
 }
