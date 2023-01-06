@@ -20,6 +20,7 @@ public class PolicyAndDeployDto {
     private String estimateReason;
     private String base; // căn cứ ...
     private String state;
+    private String cancelReason;
     private List<VendorPolicyAndDeployDto> vendor; // nhà thầu đề xuất
     private List<DeploymentTeamDto> deploymentTeam;
 }
