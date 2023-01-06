@@ -193,6 +193,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 listTeams.add(team);
             }
 
+            result.setId(checkEbidding.get(i).getId());
             result.setVersion(Constants.NAME.concat(String.valueOf(i+1)));
             result.setBiddingId(id);
             result.setDecisionId(List.of(checkEbidding.get(i).getDecisionId().split(",")));
