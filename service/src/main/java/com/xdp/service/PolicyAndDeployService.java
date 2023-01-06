@@ -169,7 +169,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
     public List getPolicyAndDeploy(Long cid, String uid, String id) {
         List<PolicyAndDeployDto> response = new ArrayList<>();
-        List<PolicyAndDeploy> checkEbidding = repository.findByBiddingId(id);
+        List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdOrderByCreateDateDesc(id);
 
         if (checkEbidding.isEmpty()) {
             return new ArrayList();
@@ -193,7 +193,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 listTeams.add(team);
             }
 
-            result.setName(Constants.NAME.concat(String.valueOf(i+1)));
+            result.setVersion(Constants.NAME.concat(String.valueOf(i+1)));
             result.setBiddingId(id);
             result.setDecisionId(List.of(checkEbidding.get(i).getDecisionId().split(",")));
             result.setEstimateReason(checkEbidding.get(i).getEstimateReason());

@@ -15,7 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class PolicyAndDeployDto {
-    private String name;
+    private String version;
     private String biddingId; // mã gói thầu
     private List<String> decisionId; // mã quyết định
     private String estimateReason;
