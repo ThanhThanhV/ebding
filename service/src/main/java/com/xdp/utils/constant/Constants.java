@@ -32,6 +32,8 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String CANCELED_EOFFICE = "CANCELED_EOFFICE";
     public static final String RETRIEVE = "RETRIEVE";
 
+    public static final String POLICY_AND_DEPLOY = "deploy-and-policy";
+
 
 
 

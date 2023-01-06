@@ -36,16 +36,19 @@ public class StateApi extends BaseApi<State, String> {
     @PutMapping("/update")
     public ResponseEntity updateUnit(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
-                                     @RequestBody StateCreateCommand unitUpdateCommand) {
-        return ResponseUtils.handlerSuccess(service.updateNextState(unitUpdateCommand));
+                                     @RequestBody StateCreateCommand command) {
+        return ResponseUtils.handlerSuccess(service.updateNextState(command));
     }
 
 
     @GetMapping("/next-states")
     public ResponseEntity getNextState(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
+                                     @RequestParam String refId,
+                                     @RequestParam String refType,
                                      @RequestParam String currentState) {
-        return ResponseUtils.handlerSuccess(service.getNextState(currentState));
+
+        return ResponseUtils.handlerSuccess(service.getNextState(refId, refType, currentState));
     }
 
 //    @DeleteMapping("/delete/{id}")

@@ -1,6 +1,7 @@
 package com.xdp.command;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import io.swagger.v3.core.util.Json;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -19,6 +20,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class StateCreateCommand implements Serializable {
-    private String currentState;
-    private List<String> nextState;
+    private String refId;
+    private String refType;
+    private Object config;
 }
