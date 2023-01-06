@@ -172,6 +172,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         Optional<PolicyAndDeploy> checkEbidding = repository.findById(id);
 
+        if (checkEbidding.isEmpty()){
+            return new PolicyAndDeployDto();
+        }
+
         List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployId(id, checkEbidding.get().getId());
         List<PolicyDeployAndTeam> deploymentTeams = policyDeployAndTeamRepository.findByBiddingIdAndPolicyDeployId(id, checkEbidding.get().getId());
 
