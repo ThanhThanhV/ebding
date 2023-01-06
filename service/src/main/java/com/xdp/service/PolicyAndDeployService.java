@@ -228,7 +228,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 bidding.setCancelReason(cancelReason);
             }
         } else {
-            throw new BsrException("400", "Cannot change state");
+            throw new BsrException("400", "policy_deploy_cannot_change_state");
         }
         repository.save(bidding);
         return result;
