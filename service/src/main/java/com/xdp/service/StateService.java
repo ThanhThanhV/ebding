@@ -24,51 +24,61 @@ import java.util.Optional;
 public class StateService extends BaseService<State, String, StateRepository> implements Loggable {
 
     private HandleJson handleJson;
+
     public StateService(StateRepository repository) {
         super(repository);
     }
 
-    public State createNextState(StateCreateCommand command)  {
+    public State createNextState(StateCreateCommand command) {
         StringBuilder states = new StringBuilder();
         Optional<State> stateOptional = repository.findByRefIdAndRefType(command.getRefId(), command.getRefType());
 
-        if (stateOptional.isPresent()){
+        if (stateOptional.isPresent()) {
             throw new BsrException(400, "State is existed");
+        }
+
+        for (String i : command.getState()) {
+            states.append(i).append(",");
         }
 
         State state = new State();
         state.setRefId(command.getRefId());
         state.setRefType(command.getRefType());
+        state.setState(String.valueOf(states));
+
         String json = null;
-        try{
+        try {
             ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
             json = ow.writeValueAsString(command.getConfig());
-        } catch (JsonProcessingException ex){
+        } catch (JsonProcessingException ex) {
 
         }
-
         state.setConfig(json);
 
         return repository.save(state);
     }
 
-    public State updateNextState(StateCreateCommand command)  {
+    public State updateNextState(StateCreateCommand command) {
         StringBuilder states = new StringBuilder();
         Optional<State> stateOptional = repository.findByRefIdAndRefType(command.getRefId(), command.getRefType());
 
-        if (stateOptional.isEmpty()){
+        if (stateOptional.isEmpty()) {
             throw new BsrException(400, "State is not existed");
+        }
+        for (String i : command.getState()) {
+            states.append(i).append(",");
         }
 
         State state = stateOptional.get();
 
         state.setRefId(command.getRefId());
         state.setRefType(command.getRefType());
+        state.setState(String.valueOf(states));
         String json;
-        try{
+        try {
             ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
             json = ow.writeValueAsString(command.getConfig());
-        } catch (JsonProcessingException ex){
+        } catch (JsonProcessingException ex) {
             throw new BsrException(400, ex.getMessage());
         }
         state.setConfig(json);
@@ -76,48 +86,61 @@ public class StateService extends BaseService<State, String, StateRepository> im
         return repository.save(state);
     }
 
-    public List<JsonNode> getNextState(String refId, String refType, String state){
+    public List<JsonNode> getNextState(String refId, String refType, String state) {
         Optional<State> stateOptional = repository.findByRefIdAndRefType(refId, refType);
 
-        if (stateOptional.isEmpty()){
+        if (stateOptional.isEmpty()) {
             throw new BsrException(400, "State is not existed");
         }
 
         ObjectMapper mapper = new ObjectMapper();
         JsonNode rootNode = null;
-        try{
+        try {
             rootNode = mapper.readTree(stateOptional.get().getConfig());
-        } catch (JsonProcessingException ex){
+        } catch (JsonProcessingException ex) {
             System.out.println(ex.getMessage());
         }
 
-        if (rootNode.get(state) == null){
-            throw new BsrException(400,"State is not valid");
-        }else {
+        if (rootNode.get(state) == null) {
+            throw new BsrException(400, "State is not valid");
+        } else {
             return Arrays.asList(rootNode.get(state));
         }
 
     }
 
-    public boolean checkNextState(String refId, String refType, String state){
+    public boolean checkNextState(String refId, String refType, String state) {
         Optional<State> stateOptional = repository.findByRefIdAndRefType(refId, refType);
 
-        if (stateOptional.isEmpty()){
+        if (stateOptional.isEmpty()) {
             throw new BsrException(400, "State is not existed");
         }
 
         ObjectMapper mapper = new ObjectMapper();
         JsonNode rootNode = null;
-        try{
+        try {
             rootNode = mapper.readTree(stateOptional.get().getConfig());
-        } catch (JsonProcessingException ex){
+        } catch (JsonProcessingException ex) {
             System.out.println(ex.getMessage());
         }
-        if (rootNode.get(state) == null){
+        if (rootNode.get(state) == null) {
             return false;
-        }else {
+        } else {
             return true;
         }
+    }
+
+    public List getAllStates(String refId, String refType) {
+        Optional<State> stateOptional = repository.findByRefIdAndRefType(refId, refType);
+
+        if (stateOptional.isEmpty()) {
+            throw new BsrException(400, "State is not existed");
+        }
+        String states = stateOptional.get().getState();
+        if (states == null || states.equals("")) {
+            return new ArrayList<>();
+        } else
+            return List.of(states.split(","));
     }
 
 //    public List<String> nextState(String currentState, String state){

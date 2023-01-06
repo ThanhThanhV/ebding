@@ -26,4 +26,5 @@ public class State extends PersistableEntity<String> {
     private String refType;
     @Column(columnDefinition = "JSON")
     private String config;
+    private String state;
 }

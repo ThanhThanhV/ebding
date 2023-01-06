@@ -23,4 +23,5 @@ public class StateCreateCommand implements Serializable {
     private String refId;
     private String refType;
     private Object config;
+    private List<String> state;
 }
