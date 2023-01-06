@@ -20,7 +20,6 @@ import java.util.List;
 public class PolicyAndDeployUpdateCommand implements Serializable {
     private List<String> decisionId; // mã quyết định
     private String estimateReason;
-    @NotBlank
     private String base; // căn cứ ...
     private List<VendorPolicyAndDeployDto> vendor; // nhà thầu đề xuất
     private List<DeploymentTeamDto> deploymentTeam;
