@@ -202,6 +202,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             result.setVendor(listVendors);
             result.setCancelReason(checkEbidding.get(i).getCancelReason());
             result.setDeploymentTeam(listTeams);
+            result.setCreateDate(checkEbidding.get(i).getCreateDate());
 
             response.add(result);
         }
