@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.PolicyAndDeployCreateCommand;
 import com.xdp.command.PolicyAndDeployUpdateCommand;
@@ -205,8 +206,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         }
         PolicyAndDeploy bidding = checkEbidding.get();
 
-        List<String> states = stateService.getNextState(checkEbidding.get().getState());
-        if (states.contains(state)) {
+        boolean states = stateService.checkNextState(Constants.POLICY_AND_DEPLOY,Constants.POLICY_AND_DEPLOY, state);
+        if (states) {
             bidding.setState(state);
         } else {
             throw new BsrException("400", "Cannot change state");

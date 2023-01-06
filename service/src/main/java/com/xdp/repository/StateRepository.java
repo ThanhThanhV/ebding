@@ -9,5 +9,5 @@ import java.util.Optional;
 @Repository
 public interface StateRepository extends BaseRepo<State, String> {
 
-    Optional<State> findByCurrentState(String currentState);
+    Optional<State> findByRefIdAndRefType(String refId, String refType);
 }
