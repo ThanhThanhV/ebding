@@ -26,6 +26,17 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         this.policyAndDeployService = service;
     }
 
+    @GetMapping("/get-by-id/{id}")
+    public ResponseEntity getPolicyAndDeployId(@RequestHeader("cid") Long cid,
+                                             @RequestHeader("uid") String uid,
+                                             @PathVariable(value = "id") String id) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.getPolicyAndDeployId(cid, uid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
     @PostMapping("/create")
     public ResponseEntity createPolicyAndDeploy(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
