@@ -208,7 +208,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return response;
     }
 
-    public PolicyAndDeployDto changeStatePolicyAndDeploy(Long cid, String uid, String id, String state) {
+    public PolicyAndDeployDto changeStatePolicyAndDeploy(Long cid, String uid, String id, String state, String cancelReason) {
         PolicyAndDeployDto result = new PolicyAndDeployDto();
         Optional<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndStateIn(id,
                 List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE));
@@ -222,6 +222,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         boolean states = stateService.checkNextState(Constants.POLICY_AND_DEPLOY, Constants.POLICY_AND_DEPLOY, state);
         if (states) {
             bidding.setState(state);
+            if (state.equals(Constants.CANCELED_EOFFICE)){
+                bidding.setCancelReason(cancelReason);
+            }
         } else {
             throw new BsrException("400", "Cannot change state");
         }
