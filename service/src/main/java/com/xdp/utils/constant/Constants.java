@@ -33,6 +33,7 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String RETRIEVE = "RETRIEVE";
 
     public static final String POLICY_AND_DEPLOY = "deploy-and-policy";
+    public static final String NAME = "Chủ trương tổ triển khai 0";
 
 
 
