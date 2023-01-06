@@ -29,7 +29,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
     @PostMapping("/create")
     public ResponseEntity createPolicyAndDeploy(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
-                                                @RequestBody @Valid PolicyAndDeployCreateCommand command) {
+                                                @RequestBody PolicyAndDeployCreateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.createPolicyAndDeploy(cid, uid, command));
         } catch (Exception ex) {
