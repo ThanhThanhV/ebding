@@ -33,4 +33,5 @@ public class PolicyDeployAndTeam extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar")
     private String role;
     private Integer time;
+    private String policyDeployId;
 }
