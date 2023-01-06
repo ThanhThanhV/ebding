@@ -13,8 +13,8 @@ import java.util.Optional;
 
 @Repository
 public interface PolicyDeployAndVendorRepository extends BaseRepo<PolicyDeployAndVendor, String> {
-    List<PolicyDeployAndVendor> findByBiddingId(String biddingId);
+    List<PolicyDeployAndVendor> findByBiddingIdAndPolicyDeployId(String biddingId, String policyDeployId);
 
     @Modifying
-    void deleteByBiddingId(String id);
+    void deleteByBiddingIdAndPolicyDeployId(String id, String policyDeployId);
 }
