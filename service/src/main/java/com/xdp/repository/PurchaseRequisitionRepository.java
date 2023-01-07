@@ -64,21 +64,22 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
 
     List<PurchaseRequisition> findByCompanyIdAndPrTypeAndStateNotLike(Long companyId, String prType, String state);
 
-    @Query(value = "select distinct pr  " +
-            "from PurchaseRequisition pr " +
-            "         join PurchaseRequisitionItem pri " +
-            "              on pr.id = pri.purchaseRequisitionId " +
-            "where pr.companyId = :companyId " +
-            "and pr.prNumber in (:prNumbers) " +
-            "and pri.materialCode not in ( " +
-            "    select pri.materialCode " +
-            "    from PurchaseRequisitionItem pri " +
-            "             join BiddingPackageItem bpi " +
-            "                  on pri.materialCode = bpi.materialCode " +
-            "    where pri.companyId = :companyId " +
-            "      and bpi.prNumber in (:prNumbers) " +
-            ")")
-    List<PurchaseRequisition> findAvailablePrByType(@Param("companyId") Long companyId, @Param("prNumbers") List<String> prNumbers);
+    @Query(value = "select distinct pr " +
+           " from PurchaseRequisitionItem puri " +
+            "join PurchaseRequisition pr on puri.purchaseRequisitionId = pr.id " +
+            "where pr.companyId = :companyId "  +
+            "and pr.id in (:prIds) " +
+            "and pr.status = 1 " +
+            "and puri.id not in ( " +
+                "select pri.id " +
+                "from PurchaseRequisitionItem pri " +
+                "join BiddingPackageItem bipi " +
+                "on pri.id = bipi.prItemId " +
+                "where pri.companyId = :companyId " +
+                "and bipi.status = 1 " +
+            ")"
+    )
+    List<PurchaseRequisition> findAvailablePrByType(@Param("companyId") Long companyId, @Param("prIds") List<String> prIds);
 
     List<PurchaseRequisition> findByCompanyIdAndIdIn(Long companyId, Set<String> ids);
 }

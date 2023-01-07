@@ -22,22 +22,21 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
     Page<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdIn
             (Long companyId, Set<String> purchaseRequisitionIds, Pageable pageable);
 
-
-    @Query(value = "select pri " +
-            "from PurchaseRequisition pr " +
-            "         join PurchaseRequisitionItem pri " +
-            "              on pr.id = pri.purchaseRequisitionId " +
+    @Query(value = "select puri  " +
+            "from PurchaseRequisitionItem puri " +
+            "join PurchaseRequisition pr on puri.purchaseRequisitionId = pr.id " +
             "where pr.companyId = :companyId " +
-            "  and pr.prNumber in (:prNumbers) " +
-            "  and pri.materialCode not in ( " +
-            "    select pri.materialCode " +
-            "    from PurchaseRequisitionItem pri " +
-            "             join BiddingPackageItem bpi " +
-            "                  on pri.materialCode = bpi.materialCode " +
-            "    where pri.companyId = :companyId " +
-            "      and bpi.prNumber in (:prNumbers) " +
-            ")"
+            "and pr.id in (:prIds) " +
+            "and pr.status = 1 " +
+            "and puri.id not in ( " +
+                "select pri.id " +
+                "from PurchaseRequisitionItem pri " +
+                "join BiddingPackageItem bipi " +
+                "on pri.id = bipi.prItemId " +
+                "where pri.companyId = :companyId " +
+                "and bipi.status = 1" +
+            ") "
     )
     Page<PurchaseRequisitionItem> findAvailablePrItem(@Param("companyId") Long companyId,
-                                                      @Param("prNumbers") Set<String> prNumbers, Pageable pageable);
+                                                      @Param("prIds") Set<String> prIds, Pageable pageable);
 }
