@@ -211,11 +211,11 @@ public class PurchaseRequisitionService implements Loggable {
     public List<PurchaseRequisitionDto> findAvailablePrByType(Long companyId, String prType) {
         List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrTypeAndStateNotLike
                 (companyId, prType, PurchaseRequisitionStateEnum.DELETED.getValue());
-        List<String> prNumbers = purchaseRequisitions.stream()
-                .map(PurchaseRequisition::getPrNumber)
+        List<String> prIds = purchaseRequisitions.stream()
+                .map(PurchaseRequisition::getId)
                 .collect(Collectors.toList());
         List<PurchaseRequisition> availablePrByType = purchaseRequisitionRepository.findAvailablePrByType
-                (companyId, prNumbers);
+                (companyId, prIds);
         return MapperUtils.map(availablePrByType, PurchaseRequisitionDto.class);
     }
 
