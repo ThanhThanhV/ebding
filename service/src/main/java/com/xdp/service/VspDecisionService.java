@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -27,7 +28,20 @@ public class VspDecisionService implements Loggable {
         removeByVendorSelectionPlan(companyId, vendorSelectionPlanId);
 
         Date now = Date.from(Instant.now());
-        List<VendorSelectionPlanDecision> vspDecisions = commands.stream().map(item ->
+//        filter duplicate decision
+        List<String> distinctDecisionId = commands.stream()
+                .map(VspCreateUpdateCommand.VspDecisionCreateCommand::getDecision)
+                .distinct()
+                .collect(Collectors.toList());
+        List<VspCreateUpdateCommand.VspDecisionCreateCommand> result = new ArrayList<>();
+        for(String item : distinctDecisionId){
+            VspCreateUpdateCommand.VspDecisionCreateCommand command = commands.stream()
+                    .filter(o -> o.getDecision().equals(item))
+                    .findFirst()
+                    .get();
+            result.add(command);
+        }
+        List<VendorSelectionPlanDecision> vspDecisions = result.stream().map(item ->
             VendorSelectionPlanDecision.builder()
                     .companyId(companyId)
                     .number(item.getNumber())
