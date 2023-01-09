@@ -60,7 +60,7 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
         private String materialName;
         @NotBlank
         private String prNumber;
-        private String specification;
+        private String specifications;
         private String partNo;
         private String manufacturer;
         private String equivalentManufacturer;
