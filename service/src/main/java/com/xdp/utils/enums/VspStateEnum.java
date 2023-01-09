@@ -7,7 +7,9 @@ public enum VspStateEnum {
     NEW("NEW"),
     PENDING("PENDING"),
     APPROVED("APPROVED"),
-    REJECTED("REJECTED");
+    REJECTED("REJECTED"),
+    CANCEL("CANCEL"),
+    RECALL("RECALL");
 
     private final String value;
 
