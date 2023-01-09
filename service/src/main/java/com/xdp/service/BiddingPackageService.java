@@ -180,7 +180,7 @@ public class BiddingPackageService implements Loggable {
                 .estimatedCost(createCommand.getEstimatedCost())
                 .estimatedCostInWord(createCommand.getEstimatedCostInWord())
                 .taxAmount(createCommand.getTaxAmount())
-                .state(BiddingPackageEnum.PENDING.getValue())
+                .state(BiddingPackageEnum.NEW.getValue())
                 .prNumbers(createCommand.getPrNumbers())
                 .currencyCode(createCommand.getCurrencyCode())
                 .executionTerm(createCommand.getExecutionTerm())
