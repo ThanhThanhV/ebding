@@ -4,10 +4,8 @@ import com.xdp.command.PRItemCreateCommand;
 import com.xdp.dto.PurchaseRequisitionItemDto;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.PurchaseRequisition;
 import com.xdp.model.PurchaseRequisitionItem;
 import com.xdp.repository.PurchaseRequisitionItemRepository;
-import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.enums.TaxCodeHeaderEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
@@ -29,7 +27,6 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class PurchaseRequisitionItemService implements Loggable {
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
-    private final PurchaseRequisitionRepository purchaseRequisitionRepository;
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionItemDto> findByIdOfPurchaseRequisition(Long companyId, String purchaseRequisitionId, Pageable pageable){
@@ -41,10 +38,11 @@ public class PurchaseRequisitionItemService implements Loggable {
 
     @Transactional
     public void createOrUpdate(Long companyId, String actor, String purchaseRequisitionId,
-                               List<PRItemCreateCommand> prItemCreateCommands, String currencyCode, BigDecimal prTaxPercent) {
+                               List<PRItemCreateCommand> prItemCreateCommands, String currencyCode, BigDecimal prTaxPercent,
+                               String divisionRefNo) {
         getLogger().info("Create or update pr item in pr id '{}' in company '{}'",
                 purchaseRequisitionId, companyId);
-        process(companyId, actor, purchaseRequisitionId, prItemCreateCommands, currencyCode, prTaxPercent);
+        process(companyId, actor, purchaseRequisitionId, prItemCreateCommands, currencyCode, prTaxPercent, divisionRefNo);
     }
 
     @Transactional(readOnly = true)
@@ -56,7 +54,8 @@ public class PurchaseRequisitionItemService implements Loggable {
     }
 
     private void process(Long companyId, String actor, String purchaseRequisitionId,
-                         List<PRItemCreateCommand> prItemCreateCommands, String currencyCode, BigDecimal prTaxPercent) {
+                         List<PRItemCreateCommand> prItemCreateCommands, String currencyCode, BigDecimal prTaxPercent,
+                         String divisionRefNo) {
         Date now = Date.from(Instant.now());
         List<String> distinctPrItemNumbers = prItemCreateCommands
                 .stream()
@@ -87,16 +86,16 @@ public class PurchaseRequisitionItemService implements Loggable {
             result.removeAll(existPrItemCommand);
 
 //            update pr item
-            updatePrItems(existPrItemCommand, existPRItem, actor, now, currencyCode, prTaxPercent);
+            updatePrItems(existPrItemCommand, existPRItem, actor, now, currencyCode, prTaxPercent, divisionRefNo);
         }
 
 //        create new pr item
-        createPrItems(companyId, result, purchaseRequisitionId, actor, now, currencyCode, prTaxPercent);
+        createPrItems(companyId, result, purchaseRequisitionId, actor, now, currencyCode, prTaxPercent, divisionRefNo);
     }
 
     private List<PurchaseRequisitionItem> createPrItems(Long companyId, List<PRItemCreateCommand> itemCreateCommands,
                                                         String purchaseRequisitionId, String actor, Date now,
-                                                        String currencyCode, BigDecimal prTaxPercent) {
+                                                        String currencyCode, BigDecimal prTaxPercent, String divisionRefNo) {
         List<PurchaseRequisitionItem> listPRItems = itemCreateCommands.stream().map(item -> {
 //            calculate amount
 //                    TODO refactor code
@@ -108,7 +107,7 @@ public class PurchaseRequisitionItemService implements Loggable {
                 taxAmount = prTaxPercent;
             }
 
-//            TODO set price per by command unit after finishing cost estimate
+//            TODO set price per unit by command after finishing cost estimate
             BigDecimal preTaxAmount = null;
             BigDecimal totalAmount = null;
             BigDecimal pricePerUnit = null;
@@ -144,6 +143,7 @@ public class PurchaseRequisitionItemService implements Loggable {
                     .totalAmount(totalAmount)
                     .remark(item.getRemark())
                     .pricePerUnit(pricePerUnit)
+                    .divisionRefNo(divisionRefNo)
                     .createBy(actor)
                     .createDate(now)
                     .updateBy(actor)
@@ -154,7 +154,7 @@ public class PurchaseRequisitionItemService implements Loggable {
 
     private List<PurchaseRequisitionItem> updatePrItems(List<PRItemCreateCommand> itemCreateCommands,
                                                         List<PurchaseRequisitionItem> prItems, String actor, Date now,
-                                                        String currencyCode, BigDecimal prTaxPercent) {
+                                                        String currencyCode, BigDecimal prTaxPercent, String divisionRefNo) {
         for (PRItemCreateCommand itemCreateCommand : itemCreateCommands) {
             for (PurchaseRequisitionItem item : prItems) {
                 if (itemCreateCommand.getItemNumber().equals(item.getItemNumber())) {
@@ -196,6 +196,7 @@ public class PurchaseRequisitionItemService implements Loggable {
                     item.setPreTaxAmount(preTaxAmount);
                     item.setTotalAmount(totalAmount);
                     item.setPricePerUnit(pricePerUnit);
+                    item.setDivisionRefNo(divisionRefNo);
                     item.setUpdateBy(actor);
                     item.setModifiedDate(now);
                 }
