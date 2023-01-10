@@ -4,6 +4,7 @@ import lombok.Getter;
 
 @Getter
 public enum EOStateEnum {
+    SIGNING("SIGNING"),
     APPROVED("APPROVED"),
     REJECTED("REJECTED"),
     CANCELED("CANCELED");

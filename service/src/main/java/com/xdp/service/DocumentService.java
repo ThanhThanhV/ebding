@@ -92,6 +92,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 policyState = Constants.REJECT;
             } else if (state == EOStateEnum.CANCELED) {
                 policyState = Constants.CANCELED_EOFFICE;
+            } else if (state == EOStateEnum.SIGNING) {
+                policyState = Constants.PENDING;
             } else {
                 // policyState = null;
             }
@@ -182,6 +184,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 .build();
         JsonObject payload = JsonObject.mapFrom(eOfficePushCommand);
         // push.pushData(companyId, com.xdp.utils.constant.Constants.SYSTEM, "vi", payload, "/bsr-sync/eprocure-to-sap/push-eoffice");
+
+        this.updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING);
 
         return result;
     }
