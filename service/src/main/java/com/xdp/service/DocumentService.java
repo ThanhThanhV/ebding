@@ -234,10 +234,18 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
         }
         else {
-            // reject or canceled
-            this.updateRefState(companyId, refType, refId, EOStateEnum.REJECTED, documentAction.getReason());
-            // update document state
-            this.updateDocumentState(docs, EOStateEnum.REJECTED.getValue());
+            if (Objects.equals(documentAction.getState(), EOStateEnum.REJECTED.getValue())) {
+                // reject or canceled
+                this.updateRefState(companyId, refType, refId, EOStateEnum.REJECTED, documentAction.getReason());
+                // update document state
+                this.updateDocumentState(docs, EOStateEnum.REJECTED.getValue());
+            }
+            else {
+                // reject or canceled
+                this.updateRefState(companyId, refType, refId, EOStateEnum.CANCELED, documentAction.getReason());
+                // update document state
+                this.updateDocumentState(docs, EOStateEnum.CANCELED.getValue());
+            }
         }
         return result;
     }
