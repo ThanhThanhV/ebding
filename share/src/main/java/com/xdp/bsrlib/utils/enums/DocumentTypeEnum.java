@@ -8,6 +8,11 @@ import java.util.stream.Stream;
 @Getter
 public enum DocumentTypeEnum {
     DOC_TYPE_STATEMENT("doc_type_statement"),
+    DOC_TYPE_DECIDE("doc_type_decide"),
+    DOC_TYPE_REPORT("doc_type_report"),
+    DOC_TYPE_NOTE("doc_type_note"),
+    DOC_TYPE_NOTIFICATION("doc_type_notification"),
+    DOC_TYPE_DOCUMENTARY("doc_type_documentary"),
     DOC_TYPE_BRIEF_TENDER_OFFER("doc_type_brief_tender_offer");
 
     private final String value;
