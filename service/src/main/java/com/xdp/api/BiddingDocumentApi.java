@@ -2,10 +2,7 @@ package com.xdp.api;
 
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsr.response.BsrResponse;
-import com.xdp.command.BiddingDocumentCreateCommand;
-import com.xdp.command.BiddingPackageCreateUpdateCommand;
-import com.xdp.command.BiddingTypeAndMethodUpdateCommand;
-import com.xdp.command.TemplateCreateCommand;
+import com.xdp.command.*;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.ResponseUtils;
@@ -58,13 +55,14 @@ public class BiddingDocumentApi extends BaseApi<PolicyAndDeploy, String> {
     }
 
     //API update
-    @PostMapping("/update")
+    @PostMapping("/update/{id}")
     public ResponseEntity updateBiddingDocument(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
-                                                @RequestBody BiddingDocumentCreateCommand command) {
+                                                @PathVariable("id") String id,
+                                                @RequestBody BiddingDocumentUpdateCommand command) {
 
         try {
-            return ResponseUtils.handlerSuccess(biddingDocumentService.createBiddingDocument(cid, uid, command));
+            return ResponseUtils.handlerSuccess(biddingDocumentService.updateBiddingDocument(cid, uid, id, command));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }

@@ -1,6 +1,5 @@
 package com.xdp.service;
 
-import camundajar.impl.scala.util.parsing.json.JSONObject;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -10,7 +9,6 @@ import com.xdp.bsr.handler.HandleJson;
 import com.xdp.command.StateCreateCommand;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
-import com.xdp.lib.utils.StringUtil;
 import com.xdp.model.State;
 import com.xdp.repository.StateRepository;
 import org.springframework.stereotype.Service;
@@ -25,8 +23,11 @@ public class StateService extends BaseService<State, String, StateRepository> im
 
     private HandleJson handleJson;
 
-    public StateService(StateRepository repository) {
+    private final ObjectMapper mapper;
+
+    public StateService(StateRepository repository, ObjectMapper mapper) {
         super(repository);
+        this.mapper = mapper;
     }
 
     public State createNextState(StateCreateCommand command) {
@@ -93,7 +94,6 @@ public class StateService extends BaseService<State, String, StateRepository> im
             throw new BsrException(400, "State is not existed");
         }
 
-        ObjectMapper mapper = new ObjectMapper();
         JsonNode rootNode = null;
         try {
             rootNode = mapper.readTree(stateOptional.get().getConfig());
@@ -116,7 +116,6 @@ public class StateService extends BaseService<State, String, StateRepository> im
             throw new BsrException(400, "State is not existed");
         }
 
-        ObjectMapper mapper = new ObjectMapper();
         JsonNode rootNode = null;
         try {
             rootNode = mapper.readTree(stateOptional.get().getConfig());

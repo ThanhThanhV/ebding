@@ -1,6 +1,8 @@
 package com.xdp.service;
 
+import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BiddingDocumentCreateCommand;
+import com.xdp.command.BiddingDocumentUpdateCommand;
 import com.xdp.dto.BiddingDocumentDto;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -13,6 +15,8 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+
+import java.util.Optional;
 
 
 @Service
@@ -27,6 +31,12 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
     }
 
     public BiddingDocument createBiddingDocument(Long cid, String uid, BiddingDocumentCreateCommand command){
+
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingId(command.getBiddingId());
+
+        if(biddingDocumentOptional.isPresent()){
+            throw new BsrException(400,"bidding_document_is_existed");
+        }
 
         BiddingDocument biddingDocument;
         BiddingDocumentPart biddingDocumentPart;
@@ -43,15 +53,39 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         return biddingDocument;
     }
 
-    public BiddingDocument updateBiddingDocument(Long cid, String uid, BiddingDocumentCreateCommand command){
+    public BiddingDocument updateBiddingDocument(Long cid, String uid, String id, BiddingDocumentUpdateCommand command){
 
-        BiddingDocument biddingDocument;
-        BiddingDocumentPart biddingDocumentPart;
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
 
-        biddingDocument = MapperUtils.map(command, BiddingDocument.class);
-        biddingDocument.setCode(genCode(command.getType()));
+        if(biddingDocumentOptional.isEmpty()){
+            throw new BsrException(400,"bidding_document_is_not_existed");
+        }
 
-        biddingDocumentPart = MapperUtils.map(command.getBiddingDocumentPartDto(), BiddingDocumentPart.class);
+        Optional<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(id);
+
+        BiddingDocument biddingDocument = biddingDocumentOptional.get();
+        BiddingDocumentPart biddingDocumentPart = biddingDocumentPartOptional.get();
+
+        biddingDocument = BiddingDocument.builder()
+                .effectiveBiddingDocumentTime(command.getEffectiveBiddingDocumentTime())
+                .effectiveBiddingDocumentUnit(command.getEffectiveBiddingDocumentUnit())
+                .warrantyTime(command.getWarrantyTime())
+                .warrantyUnit(command.getWarrantyUnit())
+                .serviceLocation(command.getServiceLocation())
+                .bidCoverValue(command.getBidCoverValue())
+                .bidEffectiveCoverTime(command.getBidEffectiveCoverTime())
+                .bidEffectiveCoverUnit(command.getBidEffectiveCoverUnit())
+                .conductSurvey(command.getConductSurvey())
+                .alternativeTechnicalPlan(command.getAlternativeTechnicalPlan())
+                .specialSubvendor(command.getSpecialSubvendor())
+                .rangeWorkingForSubvendor(command.getRangeWorkingForSubvendor())
+                .build();
+
+        biddingDocumentPart = BiddingDocumentPart.builder()
+                .coverValue(command.getBiddingDocumentPartDto().getCoverValue())
+                .coverUnit(command.getBiddingDocumentPartDto().getCoverUnit())
+                .build();
+
 
         repository.save(biddingDocument);
         biddingDocumentPartRepository.save(biddingDocumentPart);
