@@ -99,23 +99,19 @@ public class PurchaseRequisitionItemService implements Loggable {
         List<PurchaseRequisitionItem> listPRItems = itemCreateCommands.stream().map(item -> {
 //            calculate amount
 //                    TODO refactor code
-//            if(!StringUtils.isEmpty(item.getTaxAmount())){
-//                taxAmount = TaxCodeHeaderEnum.valueOf(item.getTaxAmount()).getTaxPercent();
-//            }
-            BigDecimal taxAmount = null;
+            BigDecimal taxAmount;
+            getLogger().info("item.getTaxAmount: " + item.getTaxAmount());
             if(StringUtils.isEmpty(item.getTaxAmount())){
                 taxAmount = prTaxPercent;
+            }else{
+                taxAmount = TaxCodeHeaderEnum.valueOf(item.getTaxAmount()).getTaxPercent();
             }
-
-//            TODO set price per unit by command after finishing cost estimate
-            BigDecimal preTaxAmount = null;
             BigDecimal totalAmount = null;
-            BigDecimal pricePerUnit = null;
-            if(item.getValuationPrice() != null && item.getPerUnit() != null){
-                pricePerUnit = item.getValuationPrice().divide(item.getPerUnit());
-            }
-            if(item.getValuationPrice() != null && item.getQuantity() != null && item.getPerUnit() != null){
-                preTaxAmount = item.getValuationPrice().divide(item.getPerUnit()).multiply(item.getQuantity());
+            BigDecimal pricePerUnit = item.getPricePerUnit();
+            BigDecimal preTaxAmount = null;
+
+            if(pricePerUnit != null && item.getQuantity() != null){
+                preTaxAmount = pricePerUnit.multiply(item.getQuantity());
             }
             if(preTaxAmount != null && taxAmount != null){
                 BigDecimal taxPrice = preTaxAmount.multiply(taxAmount).divide(BigDecimal.valueOf(100));
@@ -158,22 +154,20 @@ public class PurchaseRequisitionItemService implements Loggable {
         for (PRItemCreateCommand itemCreateCommand : itemCreateCommands) {
             for (PurchaseRequisitionItem item : prItems) {
                 if (itemCreateCommand.getItemNumber().equals(item.getItemNumber())) {
-//                    if(!StringUtils.isEmpty(itemCreateCommand.getTaxAmount())){
-//                        taxAmount = TaxCodeHeaderEnum.valueOf(itemCreateCommand.getTaxAmount()).getTaxPercent();
-//                    }
 //                    TODO refactor code
-                    BigDecimal taxAmount = null;
+                    getLogger().info("item.getTaxAmount: " + itemCreateCommand.getTaxAmount());
+                    BigDecimal taxAmount;
                     if(StringUtils.isEmpty(itemCreateCommand.getTaxAmount())){
                         taxAmount = prTaxPercent;
+                    }else{
+                        taxAmount = TaxCodeHeaderEnum.valueOf(itemCreateCommand.getTaxAmount()).getTaxPercent();
                     }
                     BigDecimal preTaxAmount = null;
                     BigDecimal totalAmount = null;
-                    BigDecimal pricePerUnit = null;
-                    if(itemCreateCommand.getValuationPrice() != null && itemCreateCommand.getPerUnit() != null){
-                        pricePerUnit = itemCreateCommand.getValuationPrice().divide(item.getPerUnit());
-                    }
-                    if(itemCreateCommand.getValuationPrice() != null && itemCreateCommand.getQuantity() != null && itemCreateCommand.getPerUnit() != null){
-                        preTaxAmount = itemCreateCommand.getValuationPrice().divide(itemCreateCommand.getPerUnit()).multiply(itemCreateCommand.getQuantity());
+                    BigDecimal pricePerUnit = itemCreateCommand.getPricePerUnit();
+
+                    if(pricePerUnit != null && itemCreateCommand.getQuantity() != null){
+                        preTaxAmount = pricePerUnit.multiply(itemCreateCommand.getQuantity());
                     }
                     if(preTaxAmount != null && taxAmount != null){
                         BigDecimal taxPrice = preTaxAmount.multiply(taxAmount).divide(BigDecimal.valueOf(100));
