@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BiddingPackageCreateUpdateCommand;
+import com.xdp.command.BiddingPackageExtendCommand;
 import com.xdp.command.BiddingTypeAndMethodUpdateCommand;
 import com.xdp.dto.BpCreateOrUpdateDto;
 import com.xdp.dto.BiddingPackageDto;
@@ -36,6 +37,7 @@ public class BiddingPackageService implements Loggable {
     private final ApplicationEventPublisher applicationEventPublisher;
 
     private final PolicyAndDeployRepository policyAndDeployRepository;
+    private final StateService stateService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
@@ -95,14 +97,22 @@ public class BiddingPackageService implements Loggable {
         return MapperUtils.map(biddingPackage, BiddingPackageDto.class);
     }
 
-    public BiddingPackage extendBiddingPackage(Long companyId, String actor, String code, Date renewTime) {
+    public BiddingPackage extendBiddingPackage(Long companyId, String actor, String code, BiddingPackageExtendCommand command) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCode
                 (companyId, code);
         if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
-        biddingPackage.setNewCloseTime(renewTime);
+        if(!BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(biddingPackage.getState())){
+            throw new BusinessException("bidding_package_state_invalid");
+        }
+        boolean checkState = stateService.checkNextState(command.getRefId(), command.getRefType(), command.getState());
+        if(!checkState){
+            throw new BsrException(400, "next_state_not_invalid");
+        }
+        biddingPackage.setNewCloseTime(command.getRenewTime());
+        biddingPackage.setState(command.getState());
         return biddingPackageRepository.save(biddingPackage);
     }
 
