@@ -23,6 +23,9 @@ public class ReceiveEOfficeCommand implements Serializable {
     @NotBlank
     private String documentNo;
     @NotBlank
+    private String state; // EOStateEnum
+    private String reason;
+    @NotBlank
     private String type; //EP_123, 456
     private String symbol;
     @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyy HHmmss")

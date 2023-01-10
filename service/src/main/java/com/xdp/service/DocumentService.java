@@ -4,12 +4,16 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.*;
 import com.xdp.dto.DocumentDto;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Constants;
+import com.xdp.repository.PolicyAndDeployRepository;
+import com.xdp.utils.constant.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StringGeneratorUtils;
 import com.xdp.model.Document;
+import com.xdp.model.PolicyAndDeploy;
 import com.xdp.repository.DocumentRepository;
 import com.xdp.utils.enums.DocumentStatusEnum;
+import com.xdp.utils.enums.EOStateEnum;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
@@ -18,10 +22,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Objects;
+import javax.print.Doc;
+import java.io.BufferedInputStream;
+import java.io.FileOutputStream;
+import java.net.URL;
+import java.util.*;
 import java.util.stream.Collectors;
 
 
@@ -30,9 +35,13 @@ import java.util.stream.Collectors;
 public class DocumentService extends BaseService<Document, String, DocumentRepository> implements Loggable {
 
     private final PushToSap push;
-    public DocumentService(DocumentRepository repository, PushToSap _push) {
+    private PolicyAndDeployService policyAndDeployService;
+    private PolicyAndDeployRepository policyAndDeployRepository;
+    public DocumentService(DocumentRepository repository, PushToSap _push, PolicyAndDeployService _policyAndDeployService, PolicyAndDeployRepository _policyAndDeployRepository) {
         super(repository);
         this.push = _push;
+        this.policyAndDeployService = _policyAndDeployService;
+        this.policyAndDeployRepository = _policyAndDeployRepository;
     }
 
     public Page<DocumentDto> filterByRef(String refType, String refId, Pageable pageable) {
@@ -67,6 +76,43 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
     }
 
+    private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state, String reason) {
+        // chủ trương & tổ triển khai
+        if (Objects.equals(refType, PolicyAndDeploy.class.getSimpleName())) {
+            Optional<PolicyAndDeploy> policyAndDeploys = policyAndDeployRepository.findById(refId);
+            if (policyAndDeploys.isEmpty()) {
+                log.error(refType + " not found id = " + refId);
+                throw new BsrException(400, "not-found");
+            }
+
+            String policyState = null;
+            if (state == EOStateEnum.APPROVED) {
+                policyState = Constants.APPROVED;
+            } else if (state == EOStateEnum.REJECTED) {
+                policyState = Constants.REJECT;
+            } else if (state == EOStateEnum.CANCELED) {
+                policyState = Constants.CANCELED_EOFFICE;
+            } else if (state == EOStateEnum.SIGNING) {
+                policyState = Constants.PENDING;
+            } else {
+                // policyState = null;
+            }
+            policyAndDeployService.changeStatePolicyAndDeploy(
+                    companyId, null, policyAndDeploys.get().getBiddingId(), policyState, reason);
+        }
+    }
+
+    private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state) {
+        this.updateRefState(companyId, refType, refId, state, null);
+    }
+
+    private void updateDocumentState(List<Document> docs, String state) {
+        docs.forEach(doc -> {
+            doc.setState(state);
+        });
+        repository.saveAll(docs);
+    }
+
     /**
      * send to E-Office
      * @param documentAction
@@ -75,36 +121,56 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     public HashMap<String, String> sign(Long companyId, String uid, DocumentActionCommand documentAction) {
         HashMap<String, String> result = new HashMap<>();
 
-        List<String> documentIds = documentAction.getDocuments().stream().map(
-                DocumentItemCommand::getDocumentId).collect(Collectors.toList());
-
-        List<Document> documents = repository.findByRefTypeAndRefIdAndIdIn(
-                documentAction.getRefType(), documentAction.getRefId(), documentIds);
-
-        if (documents.size() == 0) {
+        if (documentAction.getDocuments().size() == 0) {
             throw new BsrException(400, "document-not-found");
         }
+        String eoSession = StringGeneratorUtils.getUUID();
 
-        documents.forEach(document -> {
-            documentAction.getDocuments().forEach(item -> {
-                if (Objects.equals(item.getDocumentId(), document.getId())) {
-                    if (item.getSignRequired()) {
-                        document.setState(DocumentStatusEnum.SIGNING.getValue());
-                    } else {
-                        document.setState(DocumentStatusEnum.REFERENCE.getValue());
-                    }
-                }
-            });
+        List<PushEOfficeItemCommand> files = new ArrayList<>();
+
+        documentAction.getDocuments().forEach(item -> {
+            Document doc = null;
+            Optional<Document> docs = repository.findByRefTypeAndRefIdAndContentTypeAndContentId(
+                    documentAction.getRefType(), documentAction.getRefId(), item.getContentType(), item.getContentId()
+            );
+            if (docs.isEmpty()) {
+                // create new item
+                doc = Document.builder()
+                        .companyId(companyId)
+                        .name(item.getName())
+                        .refType(documentAction.getRefType())
+                        .refId(documentAction.getRefId())
+                        .contentType(item.getContentType())
+                        .contentId(item.getContentId())
+                        .build();
+            } else {
+                doc = docs.get();
+            }
+            doc.setSession(eoSession);
+
+            String isSign = "FALSE";
+
+            if (item.getSignRequired()) {
+                doc.setState(DocumentStatusEnum.SIGNING.getValue());
+                isSign = "TRUE";
+            }
+            else {
+                doc.setState(DocumentStatusEnum.REFERENCE.getValue());
+            }
+
+            doc = repository.save(doc);
+
+            files.add(
+                    PushEOfficeItemCommand.builder()
+                        .isSign(isSign)
+                        .fileName(doc.getName())
+                        .fileUrl(item.getFileLink())
+                        .build());
+
         });
 
         // send to EO
-        String transactionId = documentAction.getRefType() + "." + documentAction.getRefId();
-        List<PushEOfficeItemCommand> files = documents.stream().map(document ->
-                PushEOfficeItemCommand.builder()
-                        .isSign(Objects.equals(document.getState(), DocumentStatusEnum.SIGNING.getValue()) ? "TRUE" : "FALSE")
-                        .fileName(document.getName())
-                        .fileUrl("") //@@@FIXME: dựa vào contentType = file/attachment để lấy thông tin file
-                        .build()).collect(Collectors.toList());
+        String transactionId = documentAction.getRefType() + "." + documentAction.getRefId() + "." + eoSession;
 
         PushEOfficeCommand eOfficePushCommand = PushEOfficeCommand.builder()
                 .transactionId(transactionId)
@@ -117,9 +183,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 .files(files)
                 .build();
         JsonObject payload = JsonObject.mapFrom(eOfficePushCommand);
-        //push.pushData(companyId, com.xdp.utils.constant.Constants.SYSTEM, "vi", payload, "/bsr-sync/eprocure-to-sap/push-eoffice");
+        // push.pushData(companyId, com.xdp.utils.constant.Constants.SYSTEM, "vi", payload, "/bsr-sync/eprocure-to-sap/push-eoffice");
 
-        repository.saveAll(documents);
+        this.updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING);
 
         return result;
     }
@@ -131,9 +197,56 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
      * @param documentAction
      * @return
      */
+    @Transactional
     public HashMap<String, String> receiveEOffice(Long companyId, String uid, ReceiveEOfficeCommand documentAction) {
         HashMap<String, String> result = new HashMap<>();
+        String[] array = documentAction.getDocumentNo().split("\\.");
+        String refType = array[0], refId = array[1], eoSession = array[2];
 
+        List<Document> docs = repository.findByRefTypeAndRefIdAndSessionAndStateAndStatus(
+                refType, refId, eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE
+        );
+
+        if (Objects.equals(documentAction.getState(), EOStateEnum.APPROVED.getValue()) && !documentAction.getFiles().isEmpty()) {
+            // check file
+            if (docs.size() != documentAction.getFiles().size()) {
+                // reject
+                this.updateRefState(companyId, refType, refId, EOStateEnum.REJECTED, documentAction.getReason());
+                // update document state
+                this.updateDocumentState(docs, EOStateEnum.REJECTED.getValue());
+            }
+            else {
+                this.updateRefState(companyId, refType, refId, EOStateEnum.APPROVED);
+                // update document state
+                this.updateDocumentState(docs, EOStateEnum.APPROVED.getValue());
+                // down file, upload file
+//                try (BufferedInputStream in = new BufferedInputStream(new URL(FILE_URL).openStream());
+//                     FileOutputStream fileOutputStream = new FileOutputStream(FILE_NAME)) {
+//                    byte dataBuffer[] = new byte[1024];
+//                    int bytesRead;
+//                    while ((bytesRead = in.read(dataBuffer, 0, 1024)) != -1) {
+//                        fileOutputStream.write(dataBuffer, 0, bytesRead);
+//                    }
+//                } catch (IOException e) {
+//                    // handle exception
+//                }
+
+            }
+        }
+        else {
+            if (Objects.equals(documentAction.getState(), EOStateEnum.REJECTED.getValue())) {
+                // reject or canceled
+                this.updateRefState(companyId, refType, refId, EOStateEnum.REJECTED, documentAction.getReason());
+                // update document state
+                this.updateDocumentState(docs, EOStateEnum.REJECTED.getValue());
+            }
+            else {
+                // reject or canceled
+                this.updateRefState(companyId, refType, refId, EOStateEnum.CANCELED, documentAction.getReason());
+                // update document state
+                this.updateDocumentState(docs, EOStateEnum.CANCELED.getValue());
+            }
+        }
         return result;
     }
 }
