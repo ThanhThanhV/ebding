@@ -1,0 +1,39 @@
+package com.xdp.command;
+
+import com.xdp.dto.BiddingDocumentPartDto;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import javax.persistence.Column;
+import java.io.Serializable;
+import java.util.Date;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class BiddingDocumentUpdateCommand implements Serializable {
+    private Long effectiveBiddingDocumentTime; // thời gian hiệu lực của HSDT
+    private String effectiveBiddingDocumentUnit; // đơn vị hiệu lực của HSDT
+    private Long warrantyTime;// cho HSYC // thời hạn bảo hành
+    @Column(columnDefinition = "nvarchar")
+    private String warrantyUnit;// cho HSYC // đơn vị thời hạn bảo hành
+    private String serviceLocation;// cho HSYC // địa điểm giao hàng
+    private Long bidCoverValue; // đảm bảo sự thầu
+    private Long bidEffectiveCoverTime; // hiệu lực cảu đảm bảo dự thầu
+    private String bidEffectiveCoverUnit;
+    @Column(columnDefinition = "nvarchar")
+    private String conductSurvey; // tổ chức khảo sát hiện trường
+    @Column(columnDefinition = "nvarchar")
+    private String alternativeTechnicalPlan; //nộp phương án kĩ thuật
+    @Column(columnDefinition = "nvarchar")
+    private String specialSubvendor;
+    @Column(columnDefinition = "nvarchar", length = 4000)
+    private String rangeWorkingForSubvendor;
+
+    private BiddingDocumentPartDto biddingDocumentPartDto;
+}

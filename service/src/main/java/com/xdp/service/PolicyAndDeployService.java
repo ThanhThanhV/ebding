@@ -271,6 +271,27 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             throw new BsrException("400", "policy_deploy_cannot_change_state");
         }
         repository.save(bidding);
+
+        List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployId(id, bidding.getId());
+        List<PolicyDeployAndTeam> deploymentTeams = policyDeployAndTeamRepository.findByBiddingIdAndPolicyDeployId(id,  bidding.getId());
+
+        List<VendorPolicyAndDeployDto> listVendors = new ArrayList<>();
+        List<DeploymentTeamDto> listTeams = new ArrayList<>();
+        for (PolicyDeployAndVendor j : vendors) {
+            VendorPolicyAndDeployDto vendor = MapperUtils.map(j, VendorPolicyAndDeployDto.class);
+            listVendors.add(vendor);
+        }
+
+        for (PolicyDeployAndTeam j : deploymentTeams) {
+            DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
+            listTeams.add(team);
+        }
+
+        result = MapperUtils.map(bidding, PolicyAndDeployDto.class);
+        result.setVendor(listVendors);
+        result.setDeploymentTeam(listTeams);
+        result.setNextStates(stateService.getNextState(Constants.POLICY_AND_DEPLOY, Constants.POLICY_AND_DEPLOY, state));
+
         return result;
     }
 
