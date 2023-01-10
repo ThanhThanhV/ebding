@@ -19,7 +19,7 @@ public class BiddingPackageItemDto {
     private String materialCode;
     private String materialName;
     private String prNumber;
-    private String specification;
+    private String specifications;
     private String partNo;
     private String manufacturer;
     private String equivalentManufacturer;

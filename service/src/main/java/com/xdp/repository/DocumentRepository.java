@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 
 @Repository
@@ -18,4 +19,6 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
     Page<Document> findByRefTypeAndRefIdAndStatus(String refType, String refId, Integer status, Pageable pageable);
     List<Document> findByRefTypeAndRefIdAndContentType(String refType, String refId, String contentType);
     List<Document> findByRefTypeAndRefIdAndIdIn(String refType, String refId, List<String> ids);
+    Optional<Document> findByRefTypeAndRefIdAndContentTypeAndContentId(String refType, String refId, String contentType, String contentId);
+    List<Document> findByRefTypeAndRefIdAndSessionAndStateAndStatus(String refType, String refId, String session, String state, Integer status);
 }
