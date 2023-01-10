@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -7,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Date;
 
@@ -16,11 +18,9 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class BiddingPackageExtendCommand implements Serializable {
+    @NotNull
+    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private Date renewTime;
-    @NotBlank
-    private String refId;
-    @NotBlank
-    private String refType;
     @NotBlank
     private String state;
 }

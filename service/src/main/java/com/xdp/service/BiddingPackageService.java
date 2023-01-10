@@ -107,9 +107,10 @@ public class BiddingPackageService implements Loggable {
         if(!BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(biddingPackage.getState())){
             throw new BusinessException("bidding_package_state_invalid");
         }
-        boolean checkState = stateService.checkNextState(command.getRefId(), command.getRefType(), command.getState());
-        if(!checkState){
-            throw new BsrException(400, "next_state_not_invalid");
+        boolean isValidNextState = stateService.validateNextState("bidding_package", "bidding_package",
+                biddingPackage.getState(),  command.getState());
+        if(!isValidNextState){
+            throw new BsrException("400", "next_state_not_invalid");
         }
         biddingPackage.setNewCloseTime(command.getRenewTime());
         biddingPackage.setState(command.getState());
