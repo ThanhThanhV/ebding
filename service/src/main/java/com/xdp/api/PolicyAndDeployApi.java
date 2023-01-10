@@ -76,7 +76,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
                                                      @RequestHeader("uid") String uid,
                                                      @PathVariable(value = "id") String id,
                                                      @RequestParam() String state,
-                                                     @RequestBody() String cancelReason) {
+                                                     @RequestBody(required = false) String cancelReason) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.changeStatePolicyAndDeploy(cid, uid, id, state, cancelReason));
         } catch (Exception ex) {
