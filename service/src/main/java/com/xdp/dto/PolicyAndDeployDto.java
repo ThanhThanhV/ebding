@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -27,4 +28,5 @@ public class PolicyAndDeployDto {
     private List<VendorPolicyAndDeployDto> vendor; // nhà thầu đề xuất
     private List<DeploymentTeamDto> deploymentTeam;
     private Date createDate;
+    private List<JsonNode> nextStates;
 }

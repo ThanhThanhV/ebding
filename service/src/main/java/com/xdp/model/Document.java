@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -32,7 +29,9 @@ public class Document extends PersistableEntity<String> {
     // ref to constant
     private String contentType;
     private String contentId;
+    @Column(columnDefinition = "nvarchar")
     private String name;
     private String state; // null, normal, signing, signed, reject, reference
     private String ref; // tham chiếu tới id của văn bản gốc
+    private String session; // session ký eoffice
 }
