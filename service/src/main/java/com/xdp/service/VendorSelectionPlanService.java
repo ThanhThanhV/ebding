@@ -4,6 +4,7 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.VspCreateUpdateCommand;
 import com.xdp.dto.VendorSelectionPlanDetailDto;
 import com.xdp.dto.VendorSelectionPlanDto;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -35,6 +36,7 @@ public class VendorSelectionPlanService implements Loggable {
     private final VendorSelectionPlanDecisionRepository vendorSelectionPlanDecisionRepository;
     private final VspPartService vspPartService;
     private final VspDecisionService vspDecisionService;
+    private final StateService stateService;
 
     @Transactional(readOnly = true)
     public Page<VendorSelectionPlanDto> filter(Long companyId, String actor, String query, List<String> state,
@@ -118,6 +120,26 @@ public class VendorSelectionPlanService implements Loggable {
         vendorSelectionPlan.setUpdateBy(actor);
         vendorSelectionPlan.setModifiedDate(Date.from(Instant.now()));
         vendorSelectionPlanRepository.save(vendorSelectionPlan);
+    }
+
+    @Transactional
+    public VendorSelectionPlan changeState(Long companyId, String userId, String id, String nextState){
+        Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByIdAndStatusAndStateIn(id, Constants.ENTITY_ACTIVE,
+                List.of(VspStateEnum.NEW.getValue(),
+                        VspStateEnum.PENDING.getValue(),
+                        VspStateEnum.CANCEL.getValue(),
+                        VspStateEnum.RECALL.getValue()));
+        if(vspOptional.isEmpty()){
+            throw new BusinessException("vendor_selection_plan_not_found");
+        }
+        boolean isExistNextState = stateService.checkNextState(com.xdp.utils.constant.Constants.VENDOR_SELECTION_PLAN,
+                com.xdp.utils.constant.Constants.VENDOR_SELECTION_PLAN, nextState);
+        if(!isExistNextState){
+            throw new BusinessException("vsp_state_invalid");
+        }
+        VendorSelectionPlan vsp = vspOptional.get();
+        vsp.setState(nextState);
+        return vendorSelectionPlanRepository.save(vsp);
     }
 
     private VendorSelectionPlan update(Long companyId, String actor, String id, VspCreateUpdateCommand vspCreateUpdateCommand){

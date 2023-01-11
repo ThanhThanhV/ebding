@@ -37,4 +37,6 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
                                      Pageable pageable);
 
     Optional<VendorSelectionPlan> findByCompanyIdAndIdAndStatus(Long companyId, String id , Integer status);
+
+    Optional<VendorSelectionPlan> findByIdAndStatusAndStateIn(String id, int status, List<String> states);
 }
