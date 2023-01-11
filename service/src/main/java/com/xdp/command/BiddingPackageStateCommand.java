@@ -15,4 +15,5 @@ import java.io.Serializable;
 @Log4j2
 public class BiddingPackageStateCommand implements Serializable {
     private String nextState;
+    private String reason;
 }
