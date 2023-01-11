@@ -27,6 +27,7 @@ import java.text.ParseException;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -220,6 +221,14 @@ public class PurchaseRequisitionService implements Loggable {
         return MapperUtils.map(availablePrByType, PurchaseRequisitionDto.class);
     }
 
+    @Transactional(readOnly = true)
+    public List<PurchaseRequisitionDto> filterByPrNumbers(Long companyId, Set<String> prNumbers){
+        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndStatusAndPrNumberIn
+                (companyId, Constants.ENTITY_ACTIVE, prNumbers);
+        List<PurchaseRequisitionDto> dto = MapperUtils.map(purchaseRequisitions, PurchaseRequisitionDto.class);
+        return dto;
+    }
+
     private void update(String actor, PRCreateCommand prCommand, PurchaseRequisition pr, BigDecimal taxPercent,
                         String necessaryDocument, String priority) {
         if(StringUtils.isEmpty(prCommand.getState())){
@@ -263,6 +272,7 @@ public class PurchaseRequisitionService implements Loggable {
         pr.setUpdateBy(actor);
         pr.setCostEstimateRefNo(prCommand.getCostEstimateRefNo());
         pr.setCostEstimateSigning(prCommand.getCostEstimateSigning());
+        pr.setCurrencyCode(prCommand.getCurrencyCode());
         purchaseRequisitionRepository.save(pr);
     }
 
@@ -312,6 +322,7 @@ public class PurchaseRequisitionService implements Loggable {
                 .createBy(actor)
                 .costEstimateRefNo(prCommand.getCostEstimateRefNo())
                 .costEstimateSigning(prCommand.getCostEstimateSigning())
+                .currencyCode(prCommand.getCurrencyCode())
                 .build();
         if(Constants.INDIRECT_ACTION.equals(source)){
             pr.setProcessState(PurchaseRequisitionProcessEnum.NEW.getValue());

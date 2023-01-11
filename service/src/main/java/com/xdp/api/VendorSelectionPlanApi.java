@@ -2,6 +2,7 @@ package com.xdp.api;
 
 import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.VspCreateUpdateCommand;
+import com.xdp.command.VspStateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.VendorSelectionPlanService;
 import com.xdp.service.VspPartService;
@@ -61,5 +62,12 @@ public class VendorSelectionPlanApi {
                                  @PathVariable String id) {
         vendorSelectionPlanService.delete(companyId, actorId, id);
         return ResponseUtils.handlerSuccess();
+    }
+
+    @PutMapping("/{id}/change-state")
+    public ResponseEntity changeState(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                      @PathVariable String id, @RequestBody VspStateCommand command){
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.changeState(companyId, actorId, id,
+                command.getNextState()));
     }
 }
