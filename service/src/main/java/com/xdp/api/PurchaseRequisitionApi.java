@@ -88,5 +88,11 @@ public class PurchaseRequisitionApi{
     public ResponseEntity findAvailablePrByType(@RequestHeader("cid") Long companyId, @PathVariable("prType") String prType){
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.findAvailablePrByType(companyId, prType));
     }
+
+    @GetMapping("/filter")
+    public ResponseEntity filterByPrNumbers(@RequestHeader("cid") Long companyId,
+                                            @RequestParam(value = "prNumbers", required = false) Set<String> prNumbers){
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterByPrNumbers(companyId, prNumbers));
+    }
 }
 
