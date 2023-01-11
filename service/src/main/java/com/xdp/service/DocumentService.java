@@ -4,7 +4,9 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.*;
 import com.xdp.dto.DocumentDto;
 import com.xdp.lib.service.BaseService;
+import com.xdp.model.VendorSelectionPlan;
 import com.xdp.repository.PolicyAndDeployRepository;
+import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -14,6 +16,7 @@ import com.xdp.model.PolicyAndDeploy;
 import com.xdp.repository.DocumentRepository;
 import com.xdp.utils.enums.DocumentStatusEnum;
 import com.xdp.utils.enums.EOStateEnum;
+import com.xdp.utils.enums.VspStateEnum;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
@@ -37,11 +40,19 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final PushToSap push;
     private PolicyAndDeployService policyAndDeployService;
     private PolicyAndDeployRepository policyAndDeployRepository;
-    public DocumentService(DocumentRepository repository, PushToSap _push, PolicyAndDeployService _policyAndDeployService, PolicyAndDeployRepository _policyAndDeployRepository) {
+    private VendorSelectionPlanRepository vendorSelectionPlanRepository;
+    private VendorSelectionPlanService vendorSelectionPlanService;
+    public DocumentService(DocumentRepository repository, PushToSap _push,
+                           PolicyAndDeployService _policyAndDeployService,
+                           PolicyAndDeployRepository _policyAndDeployRepository,
+                           VendorSelectionPlanService _vendorSelectionPlanService,
+                           VendorSelectionPlanRepository _vendorSelectionPlanRepository) {
         super(repository);
         this.push = _push;
         this.policyAndDeployService = _policyAndDeployService;
         this.policyAndDeployRepository = _policyAndDeployRepository;
+        this.vendorSelectionPlanRepository = _vendorSelectionPlanRepository;
+        this.vendorSelectionPlanService = _vendorSelectionPlanService;
     }
 
     public Page<DocumentDto> filterByRef(String refType, String refId, Pageable pageable) {
@@ -80,6 +91,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         // chủ trương & tổ triển khai
         if (Objects.equals(refType, PolicyAndDeploy.class.getSimpleName())) {
             Optional<PolicyAndDeploy> policyAndDeploys = policyAndDeployRepository.findById(refId);
+
             if (policyAndDeploys.isEmpty()) {
                 log.error(refType + " not found id = " + refId);
                 throw new BsrException(400, "not-found");
@@ -99,6 +111,29 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             policyAndDeployService.changeStatePolicyAndDeploy(
                     companyId, null, policyAndDeploys.get().getBiddingId(), policyState, reason);
+        }
+        else if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
+            Optional<VendorSelectionPlan> vendorSelectionPlans = vendorSelectionPlanRepository.findById(refId);
+
+            if (vendorSelectionPlans.isEmpty()) {
+                log.error(refType + " not found id = " + refId);
+                throw new BsrException(400, "not-found");
+            }
+
+            String policyState = null;
+            if (state == EOStateEnum.APPROVED) {
+                policyState = VspStateEnum.APPROVED.getValue();
+            } else if (state == EOStateEnum.REJECTED) {
+                policyState = VspStateEnum.REJECTED.getValue();
+            } else if (state == EOStateEnum.CANCELED) {
+                policyState = VspStateEnum.CANCEL.getValue();
+            } else if (state == EOStateEnum.SIGNING) {
+                policyState = VspStateEnum.PENDING.getValue();
+            } else {
+                // policyState = null;
+            }
+
+            vendorSelectionPlanService.changeState(companyId, null, refId, policyState);
         }
     }
 
