@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BiddingPackageCreateUpdateCommand;
 import com.xdp.command.VspPartCreateCommand;
 import com.xdp.dto.BiddingPackageItemDto;
@@ -13,12 +14,12 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.context.i18n.LocaleContextHolder;
+import com.xdp.lib.utils.MessageContext;
 
 import java.math.BigDecimal;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -52,8 +53,29 @@ public class BiddingPackageItemService implements Loggable {
 
     private List<BiddingPackageItem> build(Long companyId, String actor, String biddingPackageCode,
                                            List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemCreateCommands) {
+        // validate quantity available
+        List<String> prItemIds = itemCreateCommands.stream().map(
+                BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand::getPrItemId
+        ).collect(Collectors.toList());
+
+        List<Map<String, Integer>> unAvailablePrItemIds = biddingPackageItemRepository.getUnAvailablePrItemIn(
+                companyId, prItemIds);
+
+        HashMap<String, Integer> unAvailablePrItemKeyVal = new HashMap<>();
+        unAvailablePrItemIds.forEach(map -> {
+            unAvailablePrItemKeyVal.put(String.valueOf(map.get("id")), map.get("remain_quantity"));
+        });
+
+        // calculating
         Date now = Date.from(Instant.now());
         return itemCreateCommands.stream().map(item -> {
+                    // validate
+                    if (unAvailablePrItemKeyVal.containsKey(item.getPrItemId())) {
+                        if (item.getQuantity() > unAvailablePrItemKeyVal.get(item.getPrItemId())) {
+                            String errorMsg = MessageContext.getMessage("pr-item-unavailable" , LocaleContextHolder.getLocale());
+                            throw new BsrException(500,  errorMsg + " : " + item.getMaterialName());
+                        }
+                    }
 //            calculate net price, total amount
                     BigDecimal netPrice = null;
                     BigDecimal totalAmount = null;
