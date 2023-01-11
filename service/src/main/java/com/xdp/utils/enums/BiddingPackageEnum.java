@@ -13,8 +13,7 @@ public enum BiddingPackageEnum {
     CANCEL("CANCEL"),
     EXTEND("EXTEND"),
     VENDOR_SELECTION("VENDOR_SELECTION"),
-    VENDOR_SELECTION_COMPLETE("VENDOR_SELECTION_COMPLETE"),
-    DELETED("DELETED");
+    VENDOR_SELECTION_COMPLETE("VENDOR_SELECTION_COMPLETE");
 
     private final String value;
     BiddingPackageEnum(String value){
