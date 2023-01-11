@@ -46,4 +46,5 @@ public class VendorSelectionPlan extends PersistableEntity<String> {
     private String publishTimeUnit;
     private Integer partNumber;
     private String reply;
+    private String currencyCode;
 }
