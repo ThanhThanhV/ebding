@@ -1,5 +1,6 @@
 package com.xdp.repository;
 
+import com.xdp.dto.PurchaseRequisitionItemDto;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.PurchaseRequisitionItem;
 import org.springframework.data.domain.Page;
@@ -22,21 +23,26 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
     Page<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdIn
             (Long companyId, Set<String> purchaseRequisitionIds, Pageable pageable);
 
-    @Query(value = "select puri  " +
-            "from PurchaseRequisitionItem puri " +
-            "join PurchaseRequisition pr on puri.purchaseRequisitionId = pr.id " +
-            "where pr.companyId = :companyId " +
+    @Query(value = "select r.remain_quantity as quantity,  r.* " +
+            "from (select isnull(p1.remain_quantity, puri.quantity) as remain_quantity, puri.* " +
+            "from ebidding_bsr_service.purchase_requisition_item puri " +
+            "left join ( " +
+            "   SELECT *, CAST((quantity - used_quantity) as INTEGER) as remain_quantity from ( " +
+            "       SELECT pri.id, sum(bpi.quantity) as used_quantity, pri.quantity " +
+            "       from ebidding_bsr_service.bidding_package_item bpi " +
+            "       join ebidding_bsr_service.purchase_requisition_item pri " +
+            "       on bpi.pr_item_id = pri.id " +
+            "       where bpi.status = 1 " +
+            "       and pri.purchase_requisition_id in (:prIds) " +
+            "       group by pri.id, pri.quantity " +
+            "   ) p " +
+            ") p1 " +
+            "on p1.id = puri.id " +
+            "join ebidding_bsr_service.purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
+            "where pr.company_id = :companyId " +
             "and pr.id in (:prIds) " +
-            "and pr.status = 1 " +
-            "and puri.id not in ( " +
-                "select pri.id " +
-                "from PurchaseRequisitionItem pri " +
-                "join BiddingPackageItem bipi " +
-                "on pri.id = bipi.prItemId " +
-                "where pri.companyId = :companyId " +
-                "and bipi.status = 1" +
-            ") "
-    )
+            "and pr.status = 1) r where r.remain_quantity > 0"
+            , nativeQuery = true)
     Page<PurchaseRequisitionItem> findAvailablePrItem(@Param("companyId") Long companyId,
-                                                      @Param("prIds") Set<String> prIds, Pageable pageable);
+                                                           @Param("prIds") Set<String> prIds, Pageable pageable);
 }

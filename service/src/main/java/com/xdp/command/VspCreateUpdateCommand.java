@@ -45,6 +45,7 @@ public class VspCreateUpdateCommand implements Serializable {
     private String publishTimeUnit;
     @NotNull
     private Integer partNumber;
+    private String currencyCode;
     @Valid
     private List<VspPartCreateCommand> parts;
     @Valid

@@ -317,7 +317,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         } else {
             if (String.valueOf(notPolicy).contains(biddingType)) {
-                check.setHavePolicy(false);
+                check.setHavePolicy(true);
             }
         }
         return check;

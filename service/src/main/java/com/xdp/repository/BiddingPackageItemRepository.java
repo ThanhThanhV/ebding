@@ -8,7 +8,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Repository
 public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageItem, String> {
@@ -25,4 +27,18 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
     List<BiddingPackageItem> findByCompanyIdAndVendorSelectionPlanId(@Param("companyId") Long companyId,
                                                                      @Param("vendorSelectionPlanId") String vendorSelectionPlanId,
                                                                      @Param("query") String query);
+
+    @Query(value = "" +
+            "   SELECT id, CAST((quantity - used_quantity) as INTEGER) as remain_quantity from ( " +
+            "       SELECT pri.id, sum(bpi.quantity) as used_quantity, pri.quantity " +
+            "       from ebidding_bsr_service.bidding_package_item bpi " +
+            "       join ebidding_bsr_service.purchase_requisition_item pri " +
+            "       on bpi.pr_item_id = pri.id " +
+            "       where bpi.status = 1 " +
+            "       and bpi.company_id = :companyId " +
+            "       and pri.id in (:prItemIds) " +
+            "       group by pri.id, pri.quantity " +
+            "   ) p"
+            , nativeQuery = true)
+    List<Map<String, Integer>> getUnAvailablePrItemIn(@Param("companyId") Long companyId, List<String> prItemIds);
 }

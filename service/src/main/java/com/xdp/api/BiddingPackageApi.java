@@ -1,6 +1,8 @@
 package com.xdp.api;
 
 import com.xdp.command.BiddingPackageCreateUpdateCommand;
+import com.xdp.command.BiddingPackageExtendCommand;
+import com.xdp.command.BiddingPackageStateCommand;
 import com.xdp.command.BiddingTypeAndMethodUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.BiddingPackageDocumentService;
@@ -74,9 +76,9 @@ public class BiddingPackageApi {
     @PutMapping("/extend/{code}")
     public ResponseEntity renewBiddingPackage(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                               @PathVariable("code") String code,
-                                              @RequestBody Date renewTime) {
+                                              @RequestBody @Valid BiddingPackageExtendCommand command) {
         try {
-            return ResponseUtils.handlerSuccess(biddingPackageService.extendBiddingPackage(companyId, userId, code, renewTime));
+            return ResponseUtils.handlerSuccess(biddingPackageService.extendBiddingPackage(companyId, userId, code, command));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
         }
@@ -91,5 +93,11 @@ public class BiddingPackageApi {
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
         }
+    }
+
+    @PutMapping("/{code}/change-state")
+    public ResponseEntity changeState(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                      @PathVariable("code") String code, @RequestBody BiddingPackageStateCommand command){
+        return ResponseUtils.handlerSuccess(biddingPackageService.changeState(companyId, userId, code, command.getNextState()));
     }
 }

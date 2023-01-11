@@ -27,6 +27,7 @@ import java.text.ParseException;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -218,6 +219,14 @@ public class PurchaseRequisitionService implements Loggable {
         List<PurchaseRequisition> availablePrByType = purchaseRequisitionRepository.findAvailablePrByType
                 (companyId, prIds);
         return MapperUtils.map(availablePrByType, PurchaseRequisitionDto.class);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PurchaseRequisitionDto> filterByPrNumbers(Long companyId, Set<String> prNumbers){
+        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndStatusAndPrNumberIn
+                (companyId, Constants.ENTITY_ACTIVE, prNumbers);
+        List<PurchaseRequisitionDto> dto = MapperUtils.map(purchaseRequisitions, PurchaseRequisitionDto.class);
+        return dto;
     }
 
     private void update(String actor, PRCreateCommand prCommand, PurchaseRequisition pr, BigDecimal taxPercent,
