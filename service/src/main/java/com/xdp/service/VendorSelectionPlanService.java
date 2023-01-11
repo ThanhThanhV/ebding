@@ -186,6 +186,7 @@ public class VendorSelectionPlanService implements Loggable {
                 .publishTimeNo(command.getPublishTimeNo())
                 .publishTimeUnit(command.getPublishTimeUnit())
                 .partNumber(command.getPartNumber())
+                .currencyCode(command.getCurrencyCode())
                 .createBy(actor)
                 .build();
     }

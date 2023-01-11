@@ -35,6 +35,7 @@ public class VendorSelectionPlanDto {
     private String publishTimeUnit;
     private String reply;
     private Integer status;
+    private String currencyCode;
     private String createBy;
     private Date createDate;
     private String updateBy;
