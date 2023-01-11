@@ -123,7 +123,7 @@ public class VendorSelectionPlanService implements Loggable {
     }
 
     @Transactional
-    public VendorSelectionPlan changeState(Long companyId, String userId, String id, String nextState){
+    public VendorSelectionPlan changeState(Long companyId, String userId, String id, String nextState, String reason){
         Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByIdAndStatusAndStateIn(id, Constants.ENTITY_ACTIVE,
                 List.of(VspStateEnum.NEW.getValue(),
                         VspStateEnum.PENDING.getValue(),
@@ -139,6 +139,12 @@ public class VendorSelectionPlanService implements Loggable {
         }
         VendorSelectionPlan vsp = vspOptional.get();
         vsp.setState(nextState);
+        if(List.of(VspStateEnum.REJECTED.getValue(),
+                VspStateEnum.RECALL.getValue(),
+                VspStateEnum.CANCEL.getValue())
+                .contains(nextState)){
+            vsp.setReply(reason);
+        }
         return vendorSelectionPlanRepository.save(vsp);
     }
 
