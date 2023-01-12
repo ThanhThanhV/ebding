@@ -25,7 +25,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.lang.reflect.Array;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -153,6 +155,13 @@ public class BiddingPackageService implements Loggable {
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
+        List<String> validState = Arrays.asList(BiddingPackageEnum.NEW.getValue(),
+                BiddingPackageEnum.TRANSFER_ASSIGNMENT.getValue(),
+                BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue(),
+                BiddingPackageEnum.OPEN_BIDDING.getValue());
+        if(!validState.contains(biddingPackage.getState())){
+            throw new BusinessException("bidding_package_state_invalid");
+        }
         biddingPackage.setName(createCommand.getName());
         biddingPackage.setBiddingType(createCommand.getBiddingType());
         biddingPackage.setBiddingPackageType(createCommand.getBiddingPackageType());
