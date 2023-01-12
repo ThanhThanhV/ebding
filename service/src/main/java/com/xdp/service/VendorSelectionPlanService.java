@@ -150,7 +150,8 @@ public class VendorSelectionPlanService implements Loggable {
                 List.of(VspStateEnum.NEW.getValue(),
                         VspStateEnum.PENDING.getValue(),
                         VspStateEnum.CANCEL.getValue(),
-                        VspStateEnum.RECALL.getValue()));
+                        VspStateEnum.RECALL.getValue(),
+                        VspStateEnum.REJECTED.getValue()));
         if(vspOptional.isEmpty()){
             throw new BusinessException("vendor_selection_plan_not_found");
         }
