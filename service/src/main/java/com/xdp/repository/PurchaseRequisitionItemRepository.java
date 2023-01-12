@@ -1,6 +1,7 @@
 package com.xdp.repository;
 
 import com.xdp.dto.PurchaseRequisitionItemDto;
+import com.xdp.dto.PurchaseRequisitionItemInterface;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.PurchaseRequisitionItem;
 import org.springframework.data.domain.Page;
@@ -23,7 +24,13 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
     Page<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdIn
             (Long companyId, Set<String> purchaseRequisitionIds, Pageable pageable);
 
-    @Query(value = "select r.remain_quantity as quantity,  r.* " +
+    @Query(value = "select r.id as id, r.company_id as companyId, r.pr_number as prNumber, r.material_code as materialCode, " +
+                    "r.material_name as materialName, r.part_number as partNumber, r.manufacturer, r.specifications, " +
+                    "r.remain_quantity as quantity, r.unit, r.valuation_price as valuationPrice, r.currency_code as currencyCode, r.tax_amount as taxAmount, " +
+                    "r.total_amount as totalAmount, r.equivalent_manufacturer as equivalentManufacturer, r.purpose, " +
+                    "r.remark, r.price_per_unit as pricePerUnit, r.pre_tax_amount as preTaxAmount, " +
+                    "r.per_unit as perUnit, r.item_number as itemNumber, r.division_ref_no as divisionFefNo, r.status, " +
+                    "r.create_by as createBy, r.create_date as createDate, r.update_by as updateBy, r.modified_date as modifiedDate, r.version " +
                     "from (select isnull(p1.remain_quantity, puri.quantity) as remain_quantity, puri.* " +
                     "from ebidding_bsr_service.purchase_requisition_item puri " +
                     "left join ( " +
@@ -63,6 +70,6 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "and pr.id in (:prIds) " +
                     "and pr.status = 1) r where r.remain_quantity > 0"
             , nativeQuery = true)
-    Page<PurchaseRequisitionItem> findAvailablePrItem(@Param("companyId") Long companyId,
-                                                           @Param("prIds") Set<String> prIds, Pageable pageable);
+    Page<PurchaseRequisitionItemInterface> findAvailablePrItem(@Param("companyId") Long companyId,
+                                                               @Param("prIds") Set<String> prIds, Pageable pageable);
 }
