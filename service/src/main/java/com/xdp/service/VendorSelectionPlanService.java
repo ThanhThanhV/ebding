@@ -62,6 +62,28 @@ public class VendorSelectionPlanService implements Loggable {
         return new PageImpl<>(dto, pageable, page.getTotalElements());
     }
 
+    public VendorSelectionPlanDetailDto getDetailFromBidding(Long companyId, String biddingCode) {
+
+        Optional<VendorSelectionPlan> vendorSelectionPlanOpt= vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(
+                companyId, biddingCode, Constants.ENTITY_ACTIVE);
+
+        if (vendorSelectionPlanOpt.isEmpty()) {
+            throw new BsrException(400, "not-found");
+        }
+
+        VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanOpt.get();
+
+        VendorSelectionPlanDetailDto result = MapperUtils.map(vendorSelectionPlan, VendorSelectionPlanDetailDto.class);
+
+        List<VendorSelectionPlanDecision> decides = vendorSelectionPlanDecisionRepository.findByCompanyIdAndVendorSelectionPlanIdAndStatus(
+                companyId, vendorSelectionPlan.getId(), Constants.ENTITY_ACTIVE
+        );
+
+        result.setDecisions(Arrays.asList(decides.toArray()));
+
+        return result;
+    }
+
     public VendorSelectionPlanDetailDto detail(Long companyId, String id) {
 
         Optional<VendorSelectionPlan> vendorSelectionPlanOpt= vendorSelectionPlanRepository.findByCompanyIdAndIdAndStatus(
