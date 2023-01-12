@@ -44,9 +44,9 @@ public class Constants extends com.xdp.lib.utils.Constants{
 
     public static final String NAME = "Chủ trương tổ triển khai 0";
 
-
-
-
     public static final String DIRECT_ACTION = "direct";
     public static final String INDIRECT_ACTION = "indirect";
+
+    public static final String BIDDING_PACKAGE = "bidding_package";
+    public static final String VENDOR_SELECTION_PLAN = "vendor_selection_plan";
 }

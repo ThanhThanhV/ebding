@@ -214,4 +214,28 @@ public class BiddingPackageService implements Loggable {
         Date now = Date.from(Instant.now());
         return "GT-"+  now.getTime();
     }
+
+    @Transactional
+    public BiddingPackage changeState(Long companyId, String userId, String biddingPackageCode, String nextState, String reason){
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatusAndStateIn(biddingPackageCode,
+                Constants.ENTITY_ACTIVE,
+                List.of(BiddingPackageEnum.NEW.getValue(), BiddingPackageEnum.TRANSFER_ASSIGNMENT.getValue(),
+                        BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue(), BiddingPackageEnum.OPEN_BIDDING.getValue(),
+                        BiddingPackageEnum.CLOSE_BIDDING.getValue(), BiddingPackageEnum.OPEN_DOCUMENT.getValue(),
+                        BiddingPackageEnum.VENDOR_SELECTION.getValue(), BiddingPackageEnum.EXTEND.getValue()));
+        if(biddingPackageOptional.isEmpty()){
+            throw new BusinessException("bidding_package_not_found");
+        }
+        boolean isExistNextState = stateService.checkNextState
+                (Constants.BIDDING_PACKAGE, Constants.BIDDING_PACKAGE, nextState);
+        if(!isExistNextState){
+            throw new BusinessException("bidding_package_state_invalid");
+        }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        biddingPackage.setState(nextState);
+        if(BiddingPackageEnum.CANCEL.getValue().equals(nextState)){
+            biddingPackage.setReason(reason);
+        }
+        return biddingPackageRepository.save(biddingPackage);
+    }
 }

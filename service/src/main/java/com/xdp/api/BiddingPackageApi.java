@@ -2,6 +2,7 @@ package com.xdp.api;
 
 import com.xdp.command.BiddingPackageCreateUpdateCommand;
 import com.xdp.command.BiddingPackageExtendCommand;
+import com.xdp.command.BiddingPackageStateCommand;
 import com.xdp.command.BiddingTypeAndMethodUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.BiddingPackageDocumentService;
@@ -92,5 +93,11 @@ public class BiddingPackageApi {
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
         }
+    }
+
+    @PutMapping("/{code}/change-state")
+    public ResponseEntity changeState(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                      @PathVariable("code") String code, @RequestBody BiddingPackageStateCommand command){
+        return ResponseUtils.handlerSuccess(biddingPackageService.changeState(companyId, userId, code, command.getNextState(), command.getReason()));
     }
 }
