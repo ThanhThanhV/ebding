@@ -179,9 +179,9 @@ public class VendorSelectionPlanService implements Loggable {
         VendorSelectionPlan vsp = vspOptional.get();
         vsp.setDurationOfContract(vspCreateUpdateCommand.getDurationOfContract());
         vsp.setEstimateStartTime(vspCreateUpdateCommand.getEstimateStartTime());
-        vsp.setPublishTimeNo(vsp.getPublishTimeNo());
-        vsp.setPartNumber(vsp.getPartNumber());
-        vsp.setAuthorizationLevel(vsp.getAuthorizationLevel());
+        vsp.setPublishTimeNo(vspCreateUpdateCommand.getPublishTimeNo());
+        vsp.setPartNumber(vspCreateUpdateCommand.getPartNumber());
+        vsp.setAuthorizationLevel(vspCreateUpdateCommand.getAuthorizationLevel());
         vsp.setUpdateBy(actor);
         vsp.setModifiedDate(Date.from(Instant.now()));
         return vendorSelectionPlanRepository.save(vsp);
