@@ -49,7 +49,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         }
 
         BiddingDocument biddingDocument;
-        BiddingDocumentPart biddingDocumentPart;
+        List<BiddingDocumentPart> list = new ArrayList<>();
 
         biddingDocument = MapperUtils.map(command, BiddingDocument.class);
         biddingDocument.setCreateBy(uid);
@@ -59,10 +59,14 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         biddingDocument.setState(Constants.NEW);
         BiddingDocument result = repository.save(biddingDocument);
 
-        biddingDocumentPart = MapperUtils.map(command.getBiddingDocumentPartDto(), BiddingDocumentPart.class);
-        biddingDocumentPart.setBiddingDocumentId(result.getId());
+        for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()){
+            BiddingDocumentPart biddingDocumentPart;
+            biddingDocumentPart = MapperUtils.map(i, BiddingDocumentPart.class);
+            biddingDocumentPart.setBiddingDocumentId(result.getId());
+            list.add(biddingDocumentPart);
+        }
 
-        biddingDocumentPartRepository.save(biddingDocumentPart);
+        biddingDocumentPartRepository.saveAll(list);
 
         return biddingDocument;
     }
@@ -78,10 +82,9 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             throw new BsrException(400,"bidding_document_is_existed");
         }
 
-        Optional<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(id);
+        List<BiddingDocumentPart> biddingDocumentParts = biddingDocumentPartRepository.findByBiddingDocumentId(id);
 
         BiddingDocument biddingDocument = biddingDocumentOptional.get();
-        BiddingDocumentPart biddingDocumentPart = biddingDocumentPartOptional.get();
 
         biddingDocument.setEffectiveBiddingDocumentTime(command.getEffectiveBiddingDocumentTime());
         biddingDocument.setEffectiveBiddingDocumentUnit(command.getEffectiveBiddingDocumentUnit());
@@ -97,12 +100,17 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         biddingDocument.setRangeWorkingForSubvendor(command.getRangeWorkingForSubvendor());
         biddingDocument.setUpdateBy(uid);
 
-        biddingDocumentPart.setCoverValue(command.getBiddingDocumentPartDto().getCoverValue());
-        biddingDocumentPart.setCoverUnit(command.getBiddingDocumentPartDto().getCoverUnit());
-
+        for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()){
+            for (BiddingDocumentPart j : biddingDocumentParts){
+                if (i.getNumber().equals(j.getNumber())){
+                    j.setCoverUnit(i.getCoverUnit());
+                    j.setCoverValue(i.getCoverValue());
+                }
+            }
+        }
 
         repository.save(biddingDocument);
-        biddingDocumentPartRepository.save(biddingDocumentPart);
+        biddingDocumentPartRepository.saveAll(biddingDocumentParts);
 
         return biddingDocument;
     }
@@ -151,7 +159,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
     public BiddingDocumentDto getOneBiddingDocument(Long cid, String uid, String id){
         BiddingDocumentDto result;
-        BiddingDocumentPartDto resultPart;
+        List<BiddingDocumentPartDto> resultPart = null;
 
         Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
 
@@ -159,10 +167,12 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             throw new BsrException(400,"bidding_document_is_not_existed");
         }
 
-        Optional<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(id);
+        List<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(id);
 
         result = MapperUtils.map(biddingDocumentOptional.get(), BiddingDocumentDto.class);
-        resultPart = MapperUtils.map(biddingDocumentPartOptional.get(), BiddingDocumentPartDto.class);
+        for (BiddingDocumentPart i : biddingDocumentPartOptional){
+            resultPart.add(MapperUtils.map(i, BiddingDocumentPartDto.class));
+        }
 
         result.setBiddingDocumentPartDto(resultPart);
         return result;
@@ -187,15 +197,17 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         }
         repository.save(bidding);
 
-        BiddingDocumentPartDto resultPart;
+        List<BiddingDocumentPartDto> resultPart = null;
         Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
         if (biddingDocumentOptional.isEmpty()){
             throw new BsrException(400,"bidding_document_is_not_existed");
         }
-        Optional<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(id);
+        List<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(id);
 
         result = MapperUtils.map(biddingDocumentOptional.get(), BiddingDocumentDto.class);
-        resultPart = MapperUtils.map(biddingDocumentPartOptional.get(), BiddingDocumentPartDto.class);
+        for (BiddingDocumentPart i : biddingDocumentPartOptional){
+            resultPart.add(MapperUtils.map(i, BiddingDocumentPartDto.class));
+        }
 
         result.setBiddingDocumentPartDto(resultPart);
         return result;
