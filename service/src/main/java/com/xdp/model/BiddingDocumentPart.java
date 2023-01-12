@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 
 @Entity
 @Data
@@ -29,5 +26,6 @@ public class BiddingDocumentPart extends PersistableEntity<String> {
     private String part;
     private String processTime;
     private Long coverValue;
+    @Column()
     private Long coverUnit;
 }
