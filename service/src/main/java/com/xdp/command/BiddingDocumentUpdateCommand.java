@@ -10,6 +10,7 @@ import lombok.extern.log4j.Log4j2;
 import javax.persistence.Column;
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @Builder
@@ -35,5 +36,5 @@ public class BiddingDocumentUpdateCommand implements Serializable {
     @Column(columnDefinition = "nvarchar(4000)")
     private String rangeWorkingForSubvendor;
 
-    private BiddingDocumentPartDto biddingDocumentPartDto;
+    private List<BiddingDocumentPartDto> biddingDocumentPartDto;
 }
