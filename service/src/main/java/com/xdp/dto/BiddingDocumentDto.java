@@ -49,4 +49,5 @@ public class BiddingDocumentDto {
     private String evaluationId; // tiêu chuẩn đánh giá
     private String rangeWorking; // phạm vi công việc
 
+    private BiddingDocumentPartDto biddingDocumentPartDto;
 }
