@@ -45,6 +45,17 @@ public class VendorSelectionPlanApi {
         }
     }
 
+    @GetMapping("/get-by-bidding/{biddingCode}")
+    public ResponseEntity getDetailFromBidding(@RequestHeader("cid") Long cid,
+                                    @RequestHeader("uid") String uid,
+                                    @PathVariable(value = "biddingCode") String biddingCode) {
+        try {
+            return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getDetailFromBidding(cid, biddingCode));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
     @PostMapping
     public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                          @RequestBody @Valid VspCreateUpdateCommand command){
@@ -68,6 +79,6 @@ public class VendorSelectionPlanApi {
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                       @PathVariable String id, @RequestBody VspStateCommand command){
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.changeState(companyId, actorId, id,
-                command.getNextState()));
+                command.getNextState(), command.getReason()));
     }
 }

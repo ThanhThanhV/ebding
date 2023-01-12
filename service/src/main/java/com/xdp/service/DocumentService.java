@@ -133,7 +133,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 // policyState = null;
             }
 
-            vendorSelectionPlanService.changeState(companyId, null, refId, policyState);
+            vendorSelectionPlanService.changeState(companyId, null, refId, policyState, null);
         }
     }
 

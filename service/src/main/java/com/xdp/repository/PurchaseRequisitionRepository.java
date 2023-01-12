@@ -82,6 +82,9 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     )
     List<PurchaseRequisition> findAvailablePrByType(@Param("companyId") Long companyId, @Param("prIds") List<String> prIds);
 
+    List<PurchaseRequisition> findByCompanyIdAndStatusAndDivisionRefNoNotNullAndIdIn(Long companyId, int status, List<String> prIds);
+
+
     List<PurchaseRequisition> findByCompanyIdAndIdIn(Long companyId, Set<String> ids);
 
     List<PurchaseRequisition> findByCompanyIdAndStatusAndPrNumberIn(Long companyId, int status, Set<String> prNumber);

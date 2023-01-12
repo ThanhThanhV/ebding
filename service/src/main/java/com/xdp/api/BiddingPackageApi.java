@@ -98,6 +98,6 @@ public class BiddingPackageApi {
     @PutMapping("/{code}/change-state")
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                       @PathVariable("code") String code, @RequestBody BiddingPackageStateCommand command){
-        return ResponseUtils.handlerSuccess(biddingPackageService.changeState(companyId, userId, code, command.getNextState()));
+        return ResponseUtils.handlerSuccess(biddingPackageService.changeState(companyId, userId, code, command.getNextState(), command.getReason()));
     }
 }

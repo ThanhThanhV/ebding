@@ -18,6 +18,7 @@ import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.PolicyDeployAndTeamRepository;
 import com.xdp.repository.PolicyDeployAndVendorRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.BiddingPackageEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,12 +34,18 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     private final PolicyDeployAndVendorRepository policyDeployAndVendorRepository;
 
     private final StateService stateService;
+    private final BiddingPackageService biddingPackageService;
 
-    public PolicyAndDeployService(PolicyAndDeployRepository repository, PolicyDeployAndTeamRepository policyDeployAndTeamRepository, PolicyDeployAndVendorRepository policyDeployAndVendorRepository, StateService stateService) {
+    public PolicyAndDeployService(PolicyAndDeployRepository repository,
+                                  PolicyDeployAndTeamRepository policyDeployAndTeamRepository,
+                                  PolicyDeployAndVendorRepository policyDeployAndVendorRepository,
+                                  StateService stateService,
+                                  BiddingPackageService biddingPackageService) {
         super(repository);
         this.policyDeployAndTeamRepository = policyDeployAndTeamRepository;
         this.policyDeployAndVendorRepository = policyDeployAndVendorRepository;
         this.stateService = stateService;
+        this.biddingPackageService = biddingPackageService;
     }
 
     public PolicyAndDeploy createPolicyAndDeploy(Long cid, String uid, PolicyAndDeployCreateCommand command) {
@@ -100,6 +107,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setTime(dto.getTime());
             policyDeployAndTeam.setStatus(1);
             policyDeployAndTeam.setPolicyDeployId(response.getId());
+            policyDeployAndTeam.setDescription(dto.getDescription());
             listTeam.add(policyDeployAndTeam);
         }
         policyDeployAndTeamRepository.saveAll(listTeam);
@@ -156,6 +164,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setRole(dto.getRole());
             policyDeployAndTeam.setTime(dto.getTime());
             policyDeployAndTeam.setPolicyDeployId(checkEbidding.get().getId());
+            policyDeployAndTeam.setDescription(dto.getDescription());
             listTeam.add(policyDeployAndTeam);
         }
         policyDeployAndTeamRepository.saveAll(listTeam);
@@ -290,7 +299,11 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         result.setVendor(listVendors);
         result.setDeploymentTeam(listTeams);
         result.setNextStates(stateService.getNextState(Constants.POLICY_AND_DEPLOY, Constants.POLICY_AND_DEPLOY, state));
-
+//        update state of bidding package after policy deploy is approved
+        if(Constants.APPROVED.equals(state)){
+            biddingPackageService.changeState(cid, uid, bidding.getBiddingId(),
+                    BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue(), null);
+        }
         return result;
     }
 

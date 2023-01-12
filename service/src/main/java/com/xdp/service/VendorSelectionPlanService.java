@@ -62,6 +62,28 @@ public class VendorSelectionPlanService implements Loggable {
         return new PageImpl<>(dto, pageable, page.getTotalElements());
     }
 
+    public VendorSelectionPlanDetailDto getDetailFromBidding(Long companyId, String biddingCode) {
+
+        Optional<VendorSelectionPlan> vendorSelectionPlanOpt= vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(
+                companyId, biddingCode, Constants.ENTITY_ACTIVE);
+
+        if (vendorSelectionPlanOpt.isEmpty()) {
+            throw new BsrException(400, "not-found");
+        }
+
+        VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanOpt.get();
+
+        VendorSelectionPlanDetailDto result = MapperUtils.map(vendorSelectionPlan, VendorSelectionPlanDetailDto.class);
+
+        List<VendorSelectionPlanDecision> decides = vendorSelectionPlanDecisionRepository.findByCompanyIdAndVendorSelectionPlanIdAndStatus(
+                companyId, vendorSelectionPlan.getId(), Constants.ENTITY_ACTIVE
+        );
+
+        result.setDecisions(Arrays.asList(decides.toArray()));
+
+        return result;
+    }
+
     public VendorSelectionPlanDetailDto detail(Long companyId, String id) {
 
         Optional<VendorSelectionPlan> vendorSelectionPlanOpt= vendorSelectionPlanRepository.findByCompanyIdAndIdAndStatus(
@@ -123,7 +145,7 @@ public class VendorSelectionPlanService implements Loggable {
     }
 
     @Transactional
-    public VendorSelectionPlan changeState(Long companyId, String userId, String id, String nextState){
+    public VendorSelectionPlan changeState(Long companyId, String userId, String id, String nextState, String reason){
         Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByIdAndStatusAndStateIn(id, Constants.ENTITY_ACTIVE,
                 List.of(VspStateEnum.NEW.getValue(),
                         VspStateEnum.PENDING.getValue(),
@@ -139,6 +161,12 @@ public class VendorSelectionPlanService implements Loggable {
         }
         VendorSelectionPlan vsp = vspOptional.get();
         vsp.setState(nextState);
+        if(List.of(VspStateEnum.REJECTED.getValue(),
+                VspStateEnum.RECALL.getValue(),
+                VspStateEnum.CANCEL.getValue())
+                .contains(nextState)){
+            vsp.setReply(reason);
+        }
         return vendorSelectionPlanRepository.save(vsp);
     }
 
@@ -151,9 +179,9 @@ public class VendorSelectionPlanService implements Loggable {
         VendorSelectionPlan vsp = vspOptional.get();
         vsp.setDurationOfContract(vspCreateUpdateCommand.getDurationOfContract());
         vsp.setEstimateStartTime(vspCreateUpdateCommand.getEstimateStartTime());
-        vsp.setPublishTimeNo(vsp.getPublishTimeNo());
-        vsp.setPartNumber(vsp.getPartNumber());
-        vsp.setAuthorizationLevel(vsp.getAuthorizationLevel());
+        vsp.setPublishTimeNo(vspCreateUpdateCommand.getPublishTimeNo());
+        vsp.setPartNumber(vspCreateUpdateCommand.getPartNumber());
+        vsp.setAuthorizationLevel(vspCreateUpdateCommand.getAuthorizationLevel());
         vsp.setUpdateBy(actor);
         vsp.setModifiedDate(Date.from(Instant.now()));
         return vendorSelectionPlanRepository.save(vsp);

@@ -25,7 +25,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.lang.reflect.Array;
 import java.time.Instant;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -124,7 +126,8 @@ public class BiddingPackageService implements Loggable {
             throw new BusinessException("bidding_package_not_found");
         }
 
-        Optional<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByBiddingId(code);
+        Optional<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByBiddingIdAndStateIn(code,
+                List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT));
 
         List<String> status = List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT);
 
@@ -152,6 +155,13 @@ public class BiddingPackageService implements Loggable {
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
+        List<String> validState = Arrays.asList(BiddingPackageEnum.NEW.getValue(),
+                BiddingPackageEnum.TRANSFER_ASSIGNMENT.getValue(),
+                BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue(),
+                BiddingPackageEnum.OPEN_BIDDING.getValue());
+        if(!validState.contains(biddingPackage.getState())){
+            throw new BusinessException("bidding_package_state_invalid");
+        }
         biddingPackage.setName(createCommand.getName());
         biddingPackage.setBiddingType(createCommand.getBiddingType());
         biddingPackage.setBiddingPackageType(createCommand.getBiddingPackageType());
@@ -215,7 +225,7 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional
-    public BiddingPackage changeState(Long companyId, String userId, String biddingPackageCode, String nextState){
+    public BiddingPackage changeState(Long companyId, String userId, String biddingPackageCode, String nextState, String reason){
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatusAndStateIn(biddingPackageCode,
                 Constants.ENTITY_ACTIVE,
                 List.of(BiddingPackageEnum.NEW.getValue(), BiddingPackageEnum.TRANSFER_ASSIGNMENT.getValue(),
@@ -232,6 +242,9 @@ public class BiddingPackageService implements Loggable {
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
         biddingPackage.setState(nextState);
+        if(BiddingPackageEnum.CANCEL.getValue().equals(nextState)){
+            biddingPackage.setReason(reason);
+        }
         return biddingPackageRepository.save(biddingPackage);
     }
 }
