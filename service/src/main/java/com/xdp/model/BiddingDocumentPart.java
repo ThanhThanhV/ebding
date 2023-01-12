@@ -22,6 +22,7 @@ public class BiddingDocumentPart extends PersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
+    private Integer number;
     private String biddingDocumentId;
     private String part;
     private String processTime;

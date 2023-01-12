@@ -8,6 +8,7 @@ import lombok.extern.log4j.Log4j2;
 
 import javax.persistence.Column;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @Builder
@@ -49,5 +50,5 @@ public class BiddingDocumentDto {
     private String evaluationId; // tiêu chuẩn đánh giá
     private String rangeWorking; // phạm vi công việc
 
-    private BiddingDocumentPartDto biddingDocumentPartDto;
+    private List<BiddingDocumentPartDto> biddingDocumentPartDto;
 }

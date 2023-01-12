@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.command.PRItemCreateCommand;
 import com.xdp.dto.PurchaseRequisitionItemDto;
+import com.xdp.dto.PurchaseRequisitionItemInterface;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.PurchaseRequisitionItem;
@@ -47,7 +48,7 @@ public class PurchaseRequisitionItemService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionItemDto> filterAvailablePrItems(Long companyId, Set<String> prIds, Pageable pageable){
-        Page<PurchaseRequisitionItem> page = purchaseRequisitionItemRepository.findAvailablePrItem(companyId, prIds, pageable);
+        Page<PurchaseRequisitionItemInterface> page = purchaseRequisitionItemRepository.findAvailablePrItem(companyId, prIds, pageable);
 
         List<PurchaseRequisitionItemDto> prItemDtos = MapperUtils.map(page.getContent(), PurchaseRequisitionItemDto.class);
         return new PageImpl<>(prItemDtos, pageable, page.getTotalElements());

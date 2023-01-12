@@ -3,6 +3,7 @@ apply plugin: 'maven-publish'
 
 dependencies {
     implementation 'com.xdp:ns-lib'
+    implementation "com.xdp:ns-kafka"
     implementation "com.xdp:ns-utils"
     implementation "org.hibernate:hibernate-envers"
     implementation "org.springframework.boot:spring-boot-starter-validation"
