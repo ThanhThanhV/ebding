@@ -32,7 +32,7 @@ public class BiddingDocumentUpdateCommand implements Serializable {
     private String alternativeTechnicalPlan; //nộp phương án kĩ thuật
     @Column(columnDefinition = "nvarchar")
     private String specialSubvendor;
-    @Column(columnDefinition = "nvarchar", length = 4000)
+    @Column(columnDefinition = "nvarchar(4000)")
     private String rangeWorkingForSubvendor;
 
     private BiddingDocumentPartDto biddingDocumentPartDto;

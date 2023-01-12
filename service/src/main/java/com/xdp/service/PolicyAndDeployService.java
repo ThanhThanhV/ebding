@@ -107,6 +107,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setTime(dto.getTime());
             policyDeployAndTeam.setStatus(1);
             policyDeployAndTeam.setPolicyDeployId(response.getId());
+            policyDeployAndTeam.setDescription(dto.getDescription());
             listTeam.add(policyDeployAndTeam);
         }
         policyDeployAndTeamRepository.saveAll(listTeam);
@@ -163,6 +164,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setRole(dto.getRole());
             policyDeployAndTeam.setTime(dto.getTime());
             policyDeployAndTeam.setPolicyDeployId(checkEbidding.get().getId());
+            policyDeployAndTeam.setDescription(dto.getDescription());
             listTeam.add(policyDeployAndTeam);
         }
         policyDeployAndTeamRepository.saveAll(listTeam);

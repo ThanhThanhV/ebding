@@ -18,7 +18,7 @@ import java.util.Set;
 
 @Repository
 public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument, String>, BaseRepo<BiddingDocument, String> {
-    Optional<BiddingDocument> findByBiddingId(String biddingId);
+    Optional<BiddingDocument> findByBiddingIdAndStateIn(String biddingId, Set<String> state);
 
     @Query(value = "SELECT bd " +
             "from BiddingDocument bd " +

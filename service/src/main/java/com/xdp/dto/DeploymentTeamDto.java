@@ -23,4 +23,5 @@ public class DeploymentTeamDto {
     private String role;
     @NotBlank
     private Integer time;
+    private String description;
 }

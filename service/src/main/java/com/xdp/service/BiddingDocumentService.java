@@ -16,6 +16,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -36,9 +37,12 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         this.stateService = stateService;
     }
 
+    @Transactional
     public BiddingDocument createBiddingDocument(Long cid, String uid, BiddingDocumentCreateCommand command){
 
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingId(command.getBiddingId());
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingIdAndStateIn(command.getBiddingId(),
+                Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
+                        Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT));
 
         if(biddingDocumentOptional.isPresent()){
             throw new BsrException(400,"bidding_document_is_existed");
@@ -53,21 +57,25 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         biddingDocument.setCompanyId(cid);
         biddingDocument.setCode(genCode(command.getType()));
         biddingDocument.setState(Constants.NEW);
+        BiddingDocument result = repository.save(biddingDocument);
 
         biddingDocumentPart = MapperUtils.map(command.getBiddingDocumentPartDto(), BiddingDocumentPart.class);
+        biddingDocumentPart.setBiddingDocumentId(result.getId());
 
-        repository.save(biddingDocument);
         biddingDocumentPartRepository.save(biddingDocumentPart);
 
         return biddingDocument;
     }
 
+    @Transactional
     public BiddingDocument updateBiddingDocument(Long cid, String uid, String id, BiddingDocumentUpdateCommand command){
 
-        Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findByIdAndStateIn(id,
+                Set.of(Constants.NEW_BIDDING_DOCUMENT,
+                        Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT));
 
-        if(biddingDocumentOptional.isEmpty()){
-            throw new BsrException(400,"bidding_document_is_not_existed");
+        if(biddingDocumentOptional.isPresent()){
+            throw new BsrException(400,"bidding_document_is_existed");
         }
 
         Optional<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(id);
@@ -160,13 +168,14 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         return result;
     }
 
+    @Transactional
     public BiddingDocumentDto changeStateBiddingDocument(Long cid, String uid, String id, String state) {
         BiddingDocumentDto result = new BiddingDocumentDto();
         Optional<BiddingDocument> checkEbidding = repository.findByIdAndStateIn(id,
-                Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE));
-
+                Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
+                        Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT));
         if (checkEbidding.isEmpty()) {
-            throw new BsrException("400", "policy_deploy_is_not_existed");
+            throw new BsrException("400", "bidding_document_is_not_existed");
         }
         BiddingDocument bidding = checkEbidding.get();
 
@@ -174,10 +183,21 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         if (states) {
             bidding.setState(state);
         } else {
-            throw new BsrException("400", "policy_deploy_cannot_change_state");
+            throw new BsrException("400", "bidding_document_cannot_change_state");
         }
         repository.save(bidding);
 
+        BiddingDocumentPartDto resultPart;
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
+        if (biddingDocumentOptional.isEmpty()){
+            throw new BsrException(400,"bidding_document_is_not_existed");
+        }
+        Optional<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(id);
+
+        result = MapperUtils.map(biddingDocumentOptional.get(), BiddingDocumentDto.class);
+        resultPart = MapperUtils.map(biddingDocumentPartOptional.get(), BiddingDocumentPartDto.class);
+
+        result.setBiddingDocumentPartDto(resultPart);
         return result;
     }
 
