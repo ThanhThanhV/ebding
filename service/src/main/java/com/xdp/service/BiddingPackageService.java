@@ -124,7 +124,8 @@ public class BiddingPackageService implements Loggable {
             throw new BusinessException("bidding_package_not_found");
         }
 
-        Optional<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByBiddingId(code);
+        Optional<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByBiddingIdAndStateIn(code,
+                List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT));
 
         List<String> status = List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT);
 

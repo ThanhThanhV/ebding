@@ -51,8 +51,10 @@ spring:
       ddl-auto: update
     properties:
       hibernate:
+        show_sql: true
         dialect: org.hibernate.dialect.SQLServer2012Dialect
         default_schema: ${dbschema}
+        format_sql: true
   datasource:
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
     url: ${DB_URL}

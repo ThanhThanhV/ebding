@@ -3,20 +3,23 @@ package com.xdp.service;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BiddingDocumentCreateCommand;
 import com.xdp.command.BiddingDocumentUpdateCommand;
-import com.xdp.dto.BiddingDocumentDto;
+import com.xdp.dto.*;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.BiddingDocument;
-import com.xdp.model.BiddingDocumentPart;
+import com.xdp.model.*;
 import com.xdp.repository.BiddingDocumentPartRepository;
 import com.xdp.repository.BiddingDocumentRepository;
+import com.xdp.utils.constant.Constants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.Optional;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 
 @Service
@@ -25,9 +28,12 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
     private final BiddingDocumentPartRepository biddingDocumentPartRepository;
 
-    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository) {
+    private final StateService stateService;
+
+    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, StateService stateService) {
         super(repository);
         this.biddingDocumentPartRepository = biddingDocumentPartRepository;
+        this.stateService = stateService;
     }
 
     public BiddingDocument createBiddingDocument(Long cid, String uid, BiddingDocumentCreateCommand command){
@@ -42,8 +48,11 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         BiddingDocumentPart biddingDocumentPart;
 
         biddingDocument = MapperUtils.map(command, BiddingDocument.class);
+        biddingDocument.setCreateBy(uid);
+        biddingDocument.setTypeDocument(command.getType());
         biddingDocument.setCompanyId(cid);
         biddingDocument.setCode(genCode(command.getType()));
+        biddingDocument.setState(Constants.NEW);
 
         biddingDocumentPart = MapperUtils.map(command.getBiddingDocumentPartDto(), BiddingDocumentPart.class);
 
@@ -66,25 +75,22 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         BiddingDocument biddingDocument = biddingDocumentOptional.get();
         BiddingDocumentPart biddingDocumentPart = biddingDocumentPartOptional.get();
 
-        biddingDocument = BiddingDocument.builder()
-                .effectiveBiddingDocumentTime(command.getEffectiveBiddingDocumentTime())
-                .effectiveBiddingDocumentUnit(command.getEffectiveBiddingDocumentUnit())
-                .warrantyTime(command.getWarrantyTime())
-                .warrantyUnit(command.getWarrantyUnit())
-                .serviceLocation(command.getServiceLocation())
-                .bidCoverValue(command.getBidCoverValue())
-                .bidEffectiveCoverTime(command.getBidEffectiveCoverTime())
-                .bidEffectiveCoverUnit(command.getBidEffectiveCoverUnit())
-                .conductSurvey(command.getConductSurvey())
-                .alternativeTechnicalPlan(command.getAlternativeTechnicalPlan())
-                .specialSubvendor(command.getSpecialSubvendor())
-                .rangeWorkingForSubvendor(command.getRangeWorkingForSubvendor())
-                .build();
+        biddingDocument.setEffectiveBiddingDocumentTime(command.getEffectiveBiddingDocumentTime());
+        biddingDocument.setEffectiveBiddingDocumentUnit(command.getEffectiveBiddingDocumentUnit());
+        biddingDocument.setWarrantyTime(command.getWarrantyTime());
+        biddingDocument.setWarrantyUnit(command.getWarrantyUnit());
+        biddingDocument.setServiceLocation(command.getServiceLocation());
+        biddingDocument.setBidCoverValue(command.getBidCoverValue());
+        biddingDocument.setBidEffectiveCoverTime(command.getBidEffectiveCoverTime());
+        biddingDocument.setBidEffectiveCoverUnit(command.getBidEffectiveCoverUnit());
+        biddingDocument.setConductSurvey(command.getConductSurvey());
+        biddingDocument.setAlternativeTechnicalPlan(command.getAlternativeTechnicalPlan());
+        biddingDocument.setSpecialSubvendor(command.getSpecialSubvendor());
+        biddingDocument.setRangeWorkingForSubvendor(command.getRangeWorkingForSubvendor());
+        biddingDocument.setUpdateBy(uid);
 
-        biddingDocumentPart = BiddingDocumentPart.builder()
-                .coverValue(command.getBiddingDocumentPartDto().getCoverValue())
-                .coverUnit(command.getBiddingDocumentPartDto().getCoverUnit())
-                .build();
+        biddingDocumentPart.setCoverValue(command.getBiddingDocumentPartDto().getCoverValue());
+        biddingDocumentPart.setCoverUnit(command.getBiddingDocumentPartDto().getCoverUnit());
 
 
         repository.save(biddingDocument);
@@ -93,16 +99,108 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         return biddingDocument;
     }
 
-    public Page filterBiddingDocument(Long cid, String uid, Pageable pageable){
+    public Page filterBiddingDocument(Long cid, String uid, FilterBiddingDocumentDto filter, String letter, Pageable pageable){
 
-        return repository.findAll(pageable);
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+        Date now = new Date();
+        Date start;
+        Date end;
+        try {
+            if (filter.getStart() == null) {
+                start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
+            } else {
+                start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getStart()));
+            }
+            if (filter.getEnd() == null) {
+                end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
+            } else {
+                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getEnd()));
+            }
+        } catch (ParseException ex) {
+            throw new BusinessException(ex.getMessage());
+        }
+        if (filter.getState().size() == 0 ){
+            filter.setState(null);
+        }
+        if (filter.getCreateBy().size() == 0 ){
+            filter.setCreateBy(null);
+        }
+        if (filter.getBiddingMethod().size() == 0 ){
+            filter.setBiddingMethod(null);
+        }
+        if (filter.getBiddingType().size() == 0 ){
+            filter.setBiddingType(null);
+        }
+
+
+        Page list = repository.filterAndFind(
+                letter,start,end
+                ,filter.getName(), filter.getTypeDocument(), filter.getCreateBy(),
+                filter.getState(), filter.getBiddingType(), filter.getBiddingMethod(), pageable
+        );
+        return list;
+    }
+
+    public BiddingDocumentDto getOneBiddingDocument(Long cid, String uid, String id){
+        BiddingDocumentDto result;
+        BiddingDocumentPartDto resultPart;
+
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
+
+        if (biddingDocumentOptional.isEmpty()){
+            throw new BsrException(400,"bidding_document_is_not_existed");
+        }
+
+        Optional<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(id);
+
+        result = MapperUtils.map(biddingDocumentOptional.get(), BiddingDocumentDto.class);
+        resultPart = MapperUtils.map(biddingDocumentPartOptional.get(), BiddingDocumentPartDto.class);
+
+        result.setBiddingDocumentPartDto(resultPart);
+        return result;
+    }
+
+    public BiddingDocumentDto changeStateBiddingDocument(Long cid, String uid, String id, String state) {
+        BiddingDocumentDto result = new BiddingDocumentDto();
+        Optional<BiddingDocument> checkEbidding = repository.findByIdAndStateIn(id,
+                Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE));
+
+        if (checkEbidding.isEmpty()) {
+            throw new BsrException("400", "policy_deploy_is_not_existed");
+        }
+        BiddingDocument bidding = checkEbidding.get();
+
+        boolean states = stateService.checkNextState(Constants.BIDDING_DOCUMENT, Constants.BIDDING_DOCUMENT, state);
+        if (states) {
+            bidding.setState(state);
+        } else {
+            throw new BsrException("400", "policy_deploy_cannot_change_state");
+        }
+        repository.save(bidding);
+
+        return result;
     }
 
     private String genCode(String type){
+        List<BiddingDocument> check = repository.findByType(type);
+
+        if (check.size() == 0){
+            return type+"_000001";
+        }
+        String count[] = check.get(0).getCode().split("_");
+        Integer number = Integer.valueOf(count[1]);
+
+        int dem = 7;
+        while (number > 0) {
+            number /= 10;
+            dem--;    // tăng biến count lên 1
+        }
+        String format = "%0"+dem+"d";
+
         if (type.equals("HSMT")){
-            return "HSMT" + "1";
+            return "HSMT_" + String.format(format, Integer.parseInt(count[1]) +1);
         }else if (type.equals("HSYC")){
-            return "HSYC" + "1";
+            return "HSYC_" + String.format(format, Integer.parseInt(count[1]) +1);
         }
         else return "";
     }
