@@ -134,6 +134,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
 
             vendorSelectionPlanService.changeState(companyId, null, refId, policyState, null);
+        } else {
+            throw new BsrException(500, "refType-not-found");
         }
     }
 

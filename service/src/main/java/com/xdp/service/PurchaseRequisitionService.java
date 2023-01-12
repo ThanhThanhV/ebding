@@ -216,8 +216,11 @@ public class PurchaseRequisitionService implements Loggable {
         List<String> prIds = purchaseRequisitions.stream()
                 .map(PurchaseRequisition::getId)
                 .collect(Collectors.toList());
-        List<PurchaseRequisition> availablePrByType = purchaseRequisitionRepository.findAvailablePrByType
-                (companyId, prIds);
+//        FIXME get pr have items which have remain quantity greater than 0
+//        List<PurchaseRequisition> availablePrByType = purchaseRequisitionRepository.findAvailablePrByType
+//                (companyId, prIds);
+        List<PurchaseRequisition> availablePrByType = purchaseRequisitionRepository.findByCompanyIdAndStatusAndDivisionRefNoNotNullAndIdIn
+                (companyId, Constants.ENTITY_ACTIVE, prIds);
         return MapperUtils.map(availablePrByType, PurchaseRequisitionDto.class);
     }
 
