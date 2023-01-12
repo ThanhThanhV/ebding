@@ -20,7 +20,7 @@ public class BiddingDocumentDto {
     private String code;
     private Date biddingDocumentReleaseDate;
     private String numberDecision;
-    @Column(columnDefinition = "nvarchar", length = 400)
+    @Column(columnDefinition = "nvarchar(500)")
     private String biddingDocumentName;
     private String processTime;
     private Long effectiveBiddingDocumentTime; // thời gian hiệu lực của HSDT
@@ -44,7 +44,7 @@ public class BiddingDocumentDto {
     private Date openedBiddingDate;
     @Column(columnDefinition = "nvarchar")
     private String specialSubvendor;
-    @Column(columnDefinition = "nvarchar", length = 4000)
+    @Column(columnDefinition = "nvarchar(4000)")
     private String rangeWorkingForSubvendor;
     private String evaluationId; // tiêu chuẩn đánh giá
     private String rangeWorking; // phạm vi công việc
