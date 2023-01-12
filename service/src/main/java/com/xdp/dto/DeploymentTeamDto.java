@@ -24,4 +24,5 @@ public class DeploymentTeamDto {
     @NotBlank
     private Integer time;
     private String description;
+    private String gender;
 }
