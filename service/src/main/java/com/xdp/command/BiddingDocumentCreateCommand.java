@@ -10,6 +10,7 @@ import lombok.extern.log4j.Log4j2;
 import javax.persistence.Column;
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @Builder
@@ -47,5 +48,5 @@ public class BiddingDocumentCreateCommand implements Serializable {
     private String evaluationId; // tiêu chuẩn đánh giá
     private String rangeWorking; // phạm vi công việc
 
-    private BiddingDocumentPartDto biddingDocumentPartDto;
+    private List<BiddingDocumentPartDto> biddingDocumentPartDto;
 }

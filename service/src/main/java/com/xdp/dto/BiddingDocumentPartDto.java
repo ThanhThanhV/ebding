@@ -12,6 +12,7 @@ import lombok.extern.log4j.Log4j2;
 @NoArgsConstructor
 @Log4j2
 public class BiddingDocumentPartDto {
+    private Integer number;
     private String part;
     private String processTime;
     private Long coverValue;
