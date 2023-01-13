@@ -15,6 +15,7 @@ import java.util.Date;
 @Log4j2
 public class DocumentDto {
     private String id;
+    private String type;
     private String application;
     private String refType;
     private String refId;
@@ -22,4 +23,15 @@ public class DocumentDto {
     private String contentId;
     private Integer status;
     private String name;
+    private String session;
+    private String createDate;
+    private String createBy;
+    private String updateDate;
+    private String updateBy;
+    private String payload;
+
+//    public String getPayload() {
+//        if (this.payload.isEmpty()) return "{}";
+//        return "456";
+//    }
 }
