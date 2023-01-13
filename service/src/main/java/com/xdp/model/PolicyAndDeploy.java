@@ -24,7 +24,7 @@ public class PolicyAndDeploy extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String biddingId; // mã gói thầu
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String decisionId; // mã quyết định
     @Column(columnDefinition = "nvarchar", length = 4000)
     private String estimateReason;

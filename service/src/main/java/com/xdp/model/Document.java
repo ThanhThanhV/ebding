@@ -29,7 +29,7 @@ public class Document extends PersistableEntity<String> {
     // ref to constant
     private String contentType;
     private String contentId;
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String name;
     private String state; // null, normal, signing, signed, reject, reference
     private String ref; // tham chiếu tới id của văn bản gốc
