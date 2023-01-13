@@ -28,7 +28,7 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private String divisionRefNo;
 //    ma don hang
     private String prNumber;
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String name;
     private Date requestDate;
     private String prType;
@@ -41,7 +41,7 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private BigDecimal durationOfContract;
     private Date approvedDate;
     private String financialSources;
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String purpose;
     private String baseProposition;
     private String necessaryDocument;
@@ -57,7 +57,7 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     //    exchange rate information
     private BigDecimal exchangeRate;
     private Date exchangeRateDate;
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String remark;
     //    tax information
     private BigDecimal totalBaseAmount;
@@ -68,7 +68,7 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private BigDecimal generalTaxAmount;
     private BigDecimal logisticCostAmount;
     private String contractType;
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String generalComment;
     private String processState;
     private String costEstimateRefNo;

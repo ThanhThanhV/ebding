@@ -31,16 +31,16 @@ public class RequestForQuotationItem extends PersistableEntity<String> {
     private BigDecimal prItemNumber;
     private String materialCode;
     //   short text
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String name;
     //   long text
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String description;
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String remark;
     private Date plannedDeliveryTime;
     private BigDecimal quantity;
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String unit;
     private BigDecimal netPrice;
     private BigDecimal perUnit;

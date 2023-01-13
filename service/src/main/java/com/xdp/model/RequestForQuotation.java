@@ -29,10 +29,10 @@ public class RequestForQuotation extends PersistableEntity<String> {
     private String prNumber;
     private String vendor;
     //    BU_SORT1
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String vendorShortName;
     //    MC_NAME2
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String vendorFullName;
     private String email;
     private String phoneNumber;
@@ -44,7 +44,7 @@ public class RequestForQuotation extends PersistableEntity<String> {
     private String internationalCallingCode;
     private Date quotationDeadline;
     private String state;
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String rfqTitle;
     private String divisionRefNo;
     //    cost estimator
@@ -54,11 +54,11 @@ public class RequestForQuotation extends PersistableEntity<String> {
     private BigDecimal netTotalCost;
     private BigDecimal otherCost;
     private BigDecimal totalAmount;
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String totalAmountInWord;
     private BigDecimal vatAmount;
     private BigDecimal vatPercent;
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String otherCostRemark;
     private String name2;
     private String name3;

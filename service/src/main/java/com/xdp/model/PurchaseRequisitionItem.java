@@ -25,11 +25,11 @@ public class PurchaseRequisitionItem extends PersistableEntity<String> {
     private String id;
     private String purchaseRequisitionId;
     private String materialCode;
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String materialName;
     private String partNumber;
     private String manufacturer;
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String specifications;
     private BigDecimal quantity;
     private String unit;
@@ -38,9 +38,9 @@ public class PurchaseRequisitionItem extends PersistableEntity<String> {
     private BigDecimal taxAmount;
     private BigDecimal totalAmount;
     private String equivalentManufacturer;
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String purpose;
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "nvarchar(255)")
     private String remark;
     private BigDecimal pricePerUnit;
     private BigDecimal preTaxAmount;
