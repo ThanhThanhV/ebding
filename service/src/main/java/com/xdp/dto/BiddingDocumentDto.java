@@ -21,6 +21,11 @@ public class BiddingDocumentDto {
     private String code;
     private Date biddingDocumentReleaseDate;
     private String numberDecision;
+    private String biddingType;
+    private String biddingMethod;
+    @Column(columnDefinition = "nvarchar(255)")
+    private String sourceFund;
+    private String contractMethod;
     @Column(columnDefinition = "nvarchar(500)")
     private String biddingDocumentName;
     private String processTime;
