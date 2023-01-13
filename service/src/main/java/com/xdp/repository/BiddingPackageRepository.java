@@ -29,6 +29,6 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                 @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
                                 @Param("biddingPackageType") List<String> biddingPackageType, Pageable pageable);
 
-    Optional<BiddingPackage> findByCompanyIdAndCode(Long companyId, String code);
+    Optional<BiddingPackage> findByCompanyIdAndCodeAndStatus(Long companyId, String code, int status);
     Optional<BiddingPackage> findByCodeAndStatusAndStateIn(String code, int status, List<String> states);
 }
