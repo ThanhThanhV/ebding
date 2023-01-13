@@ -25,7 +25,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.lang.reflect.Array;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.Date;
@@ -40,6 +39,7 @@ public class BiddingPackageService implements Loggable {
 
     private final PolicyAndDeployRepository policyAndDeployRepository;
     private final StateService stateService;
+    private final BiddingPackageItemService biddingPackageItemService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
@@ -71,7 +71,7 @@ public class BiddingPackageService implements Loggable {
 
     @Transactional(readOnly = true)
     public BiddingPackageDto findOne(Long companyId, String code){
-        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCode(companyId, code);
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(companyId, code, Constants.ENTITY_ACTIVE);
         if(biddingPackageOptional.isEmpty()){
             throw new BusinessException("bidding_package_not_found");
         }
@@ -100,8 +100,8 @@ public class BiddingPackageService implements Loggable {
     }
 
     public BiddingPackage extendBiddingPackage(Long companyId, String actor, String code, BiddingPackageExtendCommand command) {
-        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCode
-                (companyId, code);
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
+                (companyId, code, Constants.ENTITY_ACTIVE);
         if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
@@ -120,8 +120,8 @@ public class BiddingPackageService implements Loggable {
     }
 
     public BiddingPackage updateBiddingTypeAndMethod(Long companyId, String actor, String code, BiddingTypeAndMethodUpdateCommand command) {
-        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCode
-                (companyId, code);
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
+                (companyId, code, Constants.ENTITY_ACTIVE);
         if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
@@ -149,8 +149,8 @@ public class BiddingPackageService implements Loggable {
     }
 
     private BiddingPackage update(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
-        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCode
-                (companyId, createCommand.getCode());
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
+                (companyId, createCommand.getCode(), Constants.ENTITY_ACTIVE);
         if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
@@ -246,5 +246,25 @@ public class BiddingPackageService implements Loggable {
             biddingPackage.setReason(reason);
         }
         return biddingPackageRepository.save(biddingPackage);
+    }
+
+    @Transactional
+    public void delete(Long companyId, String actor, String code){
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
+                (companyId, code, Constants.ENTITY_ACTIVE);
+        if(biddingPackageOptional.isEmpty()){
+            throw new BusinessException("bidding_package_not_found");
+        }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        if(!BiddingPackageEnum.NEW.getValue().equals(biddingPackage.getState())){
+            throw new BusinessException("bidding_package_state_invalid");
+        }
+        biddingPackage.setStatus(Constants.ENTITY_INACTIVE);
+        biddingPackage.setUpdateBy(actor);
+        biddingPackage.setModifiedDate(Date.from(Instant.now()));
+        biddingPackageRepository.save(biddingPackage);
+
+//        inactive items belongs to bidding package
+        biddingPackageItemService.deleteItemsByBiddingPackageCode(companyId, actor, code);
     }
 }

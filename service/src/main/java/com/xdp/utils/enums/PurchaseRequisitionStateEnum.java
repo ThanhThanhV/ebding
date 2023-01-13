@@ -8,6 +8,7 @@ public enum PurchaseRequisitionStateEnum {
     ESTIMATED("ESTIMATED"),
     PURCHASING("PURCHASING"),
     PURCHASED("PURCHASED"),
+    COMPLETE_PURCHASED("COMPLETE_PURCHASED"),
     DELETED("DELETED");
 
     private final String value;
