@@ -159,7 +159,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
     public BiddingDocumentDto getOneBiddingDocument(Long cid, String uid, String id){
         BiddingDocumentDto result;
-        List<BiddingDocumentPartDto> resultPart = null;
+        List<BiddingDocumentPartDto> resultPart = new ArrayList<>();
 
         Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
 
