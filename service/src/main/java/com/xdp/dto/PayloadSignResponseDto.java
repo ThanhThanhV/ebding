@@ -20,6 +20,11 @@ public class PayloadSignResponseDto {
     @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyy HHmmss")
     private Date approvedDate;
     private String symbol;
+    private String documentNo;
+    private String type;
+    private String state;
+    private String reason;
+    private Object[] files;
 
     public String getApprovedDate() {
         try {
