@@ -31,7 +31,6 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
                                      @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
                                      @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
                                      @Param("contractType") List<String> contractType,
-                                     @Param("from") Date from, @Param("to") Date to,
                                      Pageable pageable);
 
     Optional<VendorSelectionPlan> findByCompanyIdAndIdAndStatus(Long companyId, String id , Integer status);

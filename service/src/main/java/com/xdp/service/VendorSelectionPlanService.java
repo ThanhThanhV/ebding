@@ -57,7 +57,7 @@ public class VendorSelectionPlanService implements Loggable {
         }
 
         Page<VendorSelectionPlan> page = vendorSelectionPlanRepository.filter
-                (companyId, query, state, biddingType, vendorSelectionMethod, contractType, fromDate, toDate, pageable);
+                (companyId, query, state, biddingType, vendorSelectionMethod, contractType, pageable);
         List<VendorSelectionPlanDto> dto = MapperUtils.map(page.getContent(), VendorSelectionPlanDto.class);
         return new PageImpl<>(dto, pageable, page.getTotalElements());
     }
