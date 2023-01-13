@@ -68,7 +68,7 @@ public class VendorSelectionPlanService implements Loggable {
                 companyId, biddingCode, Constants.ENTITY_ACTIVE);
 
         if (vendorSelectionPlanOpt.isEmpty()) {
-            throw new BsrException(400, "not-found");
+            throw new BsrException(400, "bidding_do_not_have_vendor_selection");
         }
 
         VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanOpt.get();
