@@ -38,8 +38,7 @@ public class VspCreateUpdateCommand implements Serializable {
     @NotNull
     private String durationOfContract;
     @NotNull
-    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    private Date estimateStartTime;
+    private String estimateStartTime;
     @NotNull
     private Integer publishTimeNo;
     private String publishTimeUnit;

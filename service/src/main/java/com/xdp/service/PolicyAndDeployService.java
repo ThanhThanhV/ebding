@@ -274,7 +274,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         boolean states = stateService.checkNextState(Constants.POLICY_AND_DEPLOY, Constants.POLICY_AND_DEPLOY, state);
         if (states) {
             bidding.setState(state);
-            if (state.equals(Constants.CANCELED_EOFFICE)) {
+            if (state.equals(Constants.CANCELED_EPROCURE)) {
                 bidding.setCancelReason(cancelReason);
             }
         } else {
