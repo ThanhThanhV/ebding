@@ -4,6 +4,7 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BiddingPackageCreateUpdateCommand;
 import com.xdp.command.VspPartCreateCommand;
 import com.xdp.dto.BiddingPackageItemDto;
+import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageItem;
@@ -29,8 +30,8 @@ public class BiddingPackageItemService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageItemDto> findByBiddingPackage(Long companyId, String biddingPackageCode, Pageable pageable) {
-        Page<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCode
-                (companyId, biddingPackageCode, pageable);
+        Page<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, pageable);
         List<BiddingPackageItemDto> biddingPackageItemDtos = MapperUtils.map(packageItems.getContent(),
                 BiddingPackageItemDto.class);
         return new PageImpl<>(biddingPackageItemDtos, pageable, packageItems.getTotalElements());
@@ -46,8 +47,8 @@ public class BiddingPackageItemService implements Loggable {
     }
 
     private void removeAllItems(Long companyId, String biddingPackageCode) {
-        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCode
-                (companyId, biddingPackageCode);
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
         biddingPackageItemRepository.deleteAll(biddingPackageItems);
     }
 
@@ -122,8 +123,8 @@ public class BiddingPackageItemService implements Loggable {
                                                 String partCode,
                                                 String biddingPackageCode,
                                                 List<VspPartCreateCommand.VspItemCreateCommand> vspItemCreateCommand) {
-        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCode
-                (companyId, biddingPackageCode);
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
         List<BiddingPackageItem> updatedItems = new ArrayList<>();
         Date now = Date.from(Instant.now());
         for (VspPartCreateCommand.VspItemCreateCommand item : vspItemCreateCommand) {
@@ -141,5 +142,18 @@ public class BiddingPackageItemService implements Loggable {
             getLogger().info("No bidding package item is updated");
         }
         biddingPackageItemRepository.saveAll(updatedItems);
+    }
+
+    @Transactional
+    public void deleteItemsByBiddingPackageCode(Long companyId, String actor, String biddingPackageCode){
+        List<BiddingPackageItem> items = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        Date now = Date.from(Instant.now());
+        for(BiddingPackageItem item : items){
+            item.setStatus(Constants.ENTITY_INACTIVE);
+            item.setUpdateBy(actor);
+            item.setModifiedDate(now);
+        }
+        biddingPackageItemRepository.saveAll(items);
     }
 }

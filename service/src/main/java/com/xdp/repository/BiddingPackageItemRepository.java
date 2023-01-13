@@ -14,9 +14,9 @@ import java.util.Map;
 
 @Repository
 public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageItem, String> {
-    Page<BiddingPackageItem> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode, Pageable pageable);
+    Page<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String biddingPackageCode, int status, Pageable pageable);
 
-    List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
+    List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String biddingPackageCode, int status);
 
     @Query(value = "select bpi " +
             "from BiddingPackageItem bpi " +

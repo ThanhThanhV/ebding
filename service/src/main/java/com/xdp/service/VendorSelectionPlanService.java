@@ -190,6 +190,11 @@ public class VendorSelectionPlanService implements Loggable {
 
 
     private VendorSelectionPlan create(Long companyId, String actor, VspCreateUpdateCommand vspCreateUpdateCommand) {
+        boolean isExists = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNot
+                (companyId, vspCreateUpdateCommand.getBiddingPackageCode(), VspStateEnum.CANCEL.getValue());
+        if(isExists){
+            throw new BusinessException("bidding_package_belong_to_vendor_selection_plan");
+        }
         VendorSelectionPlan vsp = build(companyId, actor, vspCreateUpdateCommand);
         return vendorSelectionPlanRepository.save(vsp);
     }
