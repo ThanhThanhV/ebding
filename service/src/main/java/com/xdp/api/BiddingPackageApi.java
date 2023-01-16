@@ -109,7 +109,10 @@ public class BiddingPackageApi {
     }
 
     @GetMapping("/available")
-    public ResponseEntity filterAvailableBiddingPackage(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId){
-        return ResponseUtils.handlerSuccess(biddingPackageService.filterAvailableBiddingPackages(companyId, userId));
+    public ResponseEntity filterAvailableBiddingPackage(@RequestHeader("cid") Long companyId,
+                                                        @RequestHeader("uid") String userId,
+                                                        @RequestParam(required = false) String query,
+                                                        Pageable pageable){
+        return ResponseUtils.handlerSuccess(biddingPackageService.filterAvailableBiddingPackages(companyId, userId, query, pageable));
     }
 }
