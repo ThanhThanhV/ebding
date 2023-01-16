@@ -49,6 +49,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "      and vsp.status = 1 " +
             "      and vsp.state <> 'CANCEL' " +
             ") " +
-            "order by bp.createDate desc ")
-    List<BiddingPackage> filterAvailableBiddingPackages(@Param("companyId") Long companyId);
+            "  and (((lower(bp.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    or (lower(bp.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+            "order by bp.createDate desc "
+    )
+    Page<BiddingPackage> filterAvailableBiddingPackages
+            (@Param("companyId") Long companyId, @Param("query") String query, Pageable pageable);
 }

@@ -270,8 +270,12 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<BiddingPackageDto> filterAvailableBiddingPackages(Long companyId, String userId){
-        List<BiddingPackage> biddingPackages = biddingPackageRepository.filterAvailableBiddingPackages(companyId);
-        return MapperUtils.map(biddingPackages, BiddingPackageDto.class);
+    public Page<BiddingPackageDto> filterAvailableBiddingPackages(Long companyId, String userId, String query, Pageable pageable){
+        if(StringUtils.isEmpty(query)){
+            query = "#";
+        }
+        Page<BiddingPackage> biddingPackages = biddingPackageRepository.filterAvailableBiddingPackages(companyId, query, pageable);
+        List<BiddingPackageDto> dto = MapperUtils.map(biddingPackages.getContent(), BiddingPackageDto.class);
+        return new PageImpl<>(dto, pageable, biddingPackages.getTotalElements());
     }
 }
