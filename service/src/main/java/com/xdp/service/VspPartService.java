@@ -4,6 +4,7 @@ import com.xdp.command.VspPartCreateCommand;
 import com.xdp.dto.VspPartCreateDto;
 import com.xdp.dto.VspPartDto;
 import com.xdp.event.VspPartCreateUpdateEvent;
+import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageItem;
 import com.xdp.model.VendorSelectionPlan;
@@ -21,7 +22,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class VspPartService {
+public class VspPartService implements Loggable {
     private final VspPartRepository vspPartRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final BiddingPackageItemRepository biddingPackageItemRepository;
@@ -29,6 +30,7 @@ public class VspPartService {
     @Transactional
     public void create(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode,
                        List<VspPartCreateCommand> commands){
+        getLogger().info("Create vendor selection plan part with id '{}'", vendorSelectionPlanId);
 //        remove part of vendor selection plan
         removeByVendorSelectionPlan(companyId, vendorSelectionPlanId);
 
