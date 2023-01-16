@@ -268,4 +268,10 @@ public class BiddingPackageService implements Loggable {
 //        inactive items belongs to bidding package
         biddingPackageItemService.deleteItemsByBiddingPackageCode(companyId, actor, code);
     }
+
+    @Transactional(readOnly = true)
+    public List<BiddingPackageDto> filterAvailableBiddingPackages(Long companyId, String userId){
+        List<BiddingPackage> biddingPackages = biddingPackageRepository.filterAvailableBiddingPackages(companyId);
+        return MapperUtils.map(biddingPackages, BiddingPackageDto.class);
+    }
 }
