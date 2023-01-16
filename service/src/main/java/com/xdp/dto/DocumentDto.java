@@ -1,10 +1,12 @@
 package com.xdp.dto;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.apache.tomcat.util.json.JSONParser;
 
 import java.util.Date;
 
@@ -15,6 +17,7 @@ import java.util.Date;
 @Log4j2
 public class DocumentDto {
     private String id;
+    private String type;
     private String application;
     private String refType;
     private String refId;
@@ -22,4 +25,24 @@ public class DocumentDto {
     private String contentId;
     private Integer status;
     private String name;
+    private String session;
+    private String createDate;
+    private String createBy;
+    private String updateDate;
+    private String updateBy;
+    private String payload;
+    private String ref;
+    private String state;
+
+    public Object getPayload() {
+        try {
+            if (this.payload == null) {
+                return null;
+            }
+            return new ObjectMapper().readValue(this.payload, PayloadSignResponseDto.class);
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
 }

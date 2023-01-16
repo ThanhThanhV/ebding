@@ -26,18 +26,16 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             "  and (vsp.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
             "  and (vsp.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (vsp.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
-            "  and (vsp.estimateStartTime >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "  and (vsp.estimateStartTime <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "order by vsp.createDate desc")
     Page<VendorSelectionPlan> filter(@Param("companyId") Long companyId, @Param("query") String query,
                                      @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
                                      @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
                                      @Param("contractType") List<String> contractType,
-                                     @Param("from") Date from, @Param("to") Date to,
                                      Pageable pageable);
 
     Optional<VendorSelectionPlan> findByCompanyIdAndIdAndStatus(Long companyId, String id , Integer status);
     Optional<VendorSelectionPlan> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String id , Integer status);
 
     Optional<VendorSelectionPlan> findByIdAndStatusAndStateIn(String id, int status, List<String> states);
+    boolean existsByCompanyIdAndBiddingPackageCodeAndStateNot(Long companyId, String biddingPackageCode, String state);
 }

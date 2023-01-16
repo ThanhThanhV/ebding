@@ -57,7 +57,7 @@ public class VendorSelectionPlanService implements Loggable {
         }
 
         Page<VendorSelectionPlan> page = vendorSelectionPlanRepository.filter
-                (companyId, query, state, biddingType, vendorSelectionMethod, contractType, fromDate, toDate, pageable);
+                (companyId, query, state, biddingType, vendorSelectionMethod, contractType, pageable);
         List<VendorSelectionPlanDto> dto = MapperUtils.map(page.getContent(), VendorSelectionPlanDto.class);
         return new PageImpl<>(dto, pageable, page.getTotalElements());
     }
@@ -190,6 +190,11 @@ public class VendorSelectionPlanService implements Loggable {
 
 
     private VendorSelectionPlan create(Long companyId, String actor, VspCreateUpdateCommand vspCreateUpdateCommand) {
+        boolean isExists = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNot
+                (companyId, vspCreateUpdateCommand.getBiddingPackageCode(), VspStateEnum.CANCEL.getValue());
+        if(isExists){
+            throw new BusinessException("bidding_package_belong_to_vendor_selection_plan");
+        }
         VendorSelectionPlan vsp = build(companyId, actor, vspCreateUpdateCommand);
         return vendorSelectionPlanRepository.save(vsp);
     }

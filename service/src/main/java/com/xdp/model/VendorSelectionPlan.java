@@ -41,7 +41,7 @@ public class VendorSelectionPlan extends PersistableEntity<String> {
     private String prNumbers;
     private String divisionRefNos;
     private String durationOfContract;
-    private Date estimateStartTime;
+    private String estimateStartTime;
     private Integer publishTimeNo;
     private String publishTimeUnit;
     private Integer partNumber;
