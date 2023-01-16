@@ -80,8 +80,8 @@ public class BiddingPackageItemService implements Loggable {
 //            calculate net price, total amount
                     BigDecimal netPrice = null;
                     BigDecimal totalAmount = null;
-                    if(item.getValuationPrice() != null && item.getQuantity() != null){
-                        netPrice = item.getValuationPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
+                    if(item.getPricePerUnit() != null && item.getQuantity() != null){
+                        netPrice = item.getPricePerUnit().multiply(BigDecimal.valueOf(item.getQuantity()));
                     }
                     if(netPrice != null && item.getTaxAmount() != null){
                         BigDecimal taxPrice = netPrice.multiply(item.getTaxAmount()).divide(BigDecimal.valueOf(100));
@@ -109,6 +109,7 @@ public class BiddingPackageItemService implements Loggable {
                             .itemNumber(item.getItemNumber())
                             .divisionRefNo(item.getDivisionRefNo())
                             .prItemId(item.getPrItemId())
+                            .pricePerUnit(item.getPricePerUnit())
                             .createBy(actor)
                             .updateBy(actor)
                             .createDate(now)

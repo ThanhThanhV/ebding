@@ -38,6 +38,7 @@ public class BiddingPackageItemDto {
     private String partCode;
     private String vendorSelectionPlanId;
     private String prItemId;
+    private BigDecimal pricePerUnit;
     private Integer status;
     private String createBy;
     private Date createDate;
