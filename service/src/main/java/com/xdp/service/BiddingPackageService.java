@@ -156,9 +156,9 @@ public class BiddingPackageService implements Loggable {
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
         List<String> validState = Arrays.asList(BiddingPackageEnum.NEW.getValue(),
-                BiddingPackageEnum.TRANSFER_ASSIGNMENT.getValue(),
-                BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue(),
-                BiddingPackageEnum.OPEN_BIDDING.getValue());
+                BiddingPackageEnum.TRANSFERRING_ASSIGNMENT.getValue(),
+                BiddingPackageEnum.TRANSFERRED_ASSIGNMENT.getValue()
+                );
         if(!validState.contains(biddingPackage.getState())){
             throw new BusinessException("bidding_package_state_invalid");
         }
@@ -228,10 +228,11 @@ public class BiddingPackageService implements Loggable {
     public BiddingPackage changeState(Long companyId, String userId, String biddingPackageCode, String nextState, String reason){
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatusAndStateIn(biddingPackageCode,
                 Constants.ENTITY_ACTIVE,
-                List.of(BiddingPackageEnum.NEW.getValue(), BiddingPackageEnum.TRANSFER_ASSIGNMENT.getValue(),
-                        BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue(), BiddingPackageEnum.OPEN_BIDDING.getValue(),
-                        BiddingPackageEnum.CLOSE_BIDDING.getValue(), BiddingPackageEnum.OPEN_DOCUMENT.getValue(),
-                        BiddingPackageEnum.VENDOR_SELECTION.getValue(), BiddingPackageEnum.EXTEND.getValue()));
+                List.of(BiddingPackageEnum.NEW.getValue(), BiddingPackageEnum.TRANSFERRING_ASSIGNMENT.getValue(),
+                        BiddingPackageEnum.TRANSFERRED_ASSIGNMENT.getValue(), BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue(),
+                        BiddingPackageEnum.OPEN_BIDDING.getValue(), BiddingPackageEnum.CLOSE_BIDDING.getValue(),
+                        BiddingPackageEnum.OPEN_DOCUMENT.getValue(), BiddingPackageEnum.VENDOR_SELECTION.getValue(),
+                        BiddingPackageEnum.EXTEND.getValue(), BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue()));
         if(biddingPackageOptional.isEmpty()){
             throw new BusinessException("bidding_package_not_found");
         }
@@ -266,5 +267,15 @@ public class BiddingPackageService implements Loggable {
 
 //        inactive items belongs to bidding package
         biddingPackageItemService.deleteItemsByBiddingPackageCode(companyId, actor, code);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<BiddingPackageDto> filterAvailableBiddingPackages(Long companyId, String userId, String query, Pageable pageable){
+        if(StringUtils.isEmpty(query)){
+            query = "#";
+        }
+        Page<BiddingPackage> biddingPackages = biddingPackageRepository.filterAvailableBiddingPackages(companyId, query, pageable);
+        List<BiddingPackageDto> dto = MapperUtils.map(biddingPackages.getContent(), BiddingPackageDto.class);
+        return new PageImpl<>(dto, pageable, biddingPackages.getTotalElements());
     }
 }
