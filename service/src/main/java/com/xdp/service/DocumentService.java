@@ -142,6 +142,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
     }
 
+    private void validateBeforSign(String refType, String refId, List<Document> documents) {
+        // plan to select the vendor need both statement and decide documents
+        // @@@TODO: need to add condition for Hồ Sơ Mời Thầu
+        if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
+
+        }
+    }
+
     private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state) {
         this.updateRefState(companyId, refType, refId, state, null);
     }
@@ -179,6 +187,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         String eoSession = StringGeneratorUtils.getUUID();
 
         List<PushEOfficeItemCommand> files = new ArrayList<>();
+        List<Document> documents = new ArrayList<>();
 
         documentAction.getDocuments().forEach(item -> {
             Document doc = null;
@@ -212,6 +221,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             doc = repository.save(doc);
 
+            documents.add(doc);
+
             files.add(
                     PushEOfficeItemCommand.builder()
                         .isSign(isSign)
@@ -220,6 +231,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         .build());
 
         });
+
+        // Validate
+        validateBeforSign(documentAction.getRefType(), documentAction.getRefId(), documents);
 
         // send to EO
         String transactionId = documentAction.getRefType() + "." + documentAction.getRefId() + "." + eoSession;
