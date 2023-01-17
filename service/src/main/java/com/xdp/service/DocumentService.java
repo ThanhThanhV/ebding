@@ -65,6 +65,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
     }
 
+    public Page<DocumentDto> filterSignedByRef(String refType, String refId, Pageable pageable) {
+        Page<Document> docs =  repository.findSignedByRefTypeAndRefIdAndStatus(refType, refId, Constants.ENTITY_ACTIVE, pageable);
+        List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
+        return new PageImpl<>(dtos, pageable, docs.getTotalElements());
+    }
+
     @Transactional
     public void mergeDocument(List<DocumentCreateCommand> createCommands) {
         DocumentCreateCommand firstCreateCommand = createCommands.get(0);
