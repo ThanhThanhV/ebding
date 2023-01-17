@@ -107,7 +107,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "join ebidding_bsr_service.purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
                     "where pr.company_id = :companyId " +
                     "and puri.id in (:prItemIds) " +
-                    "and pr.status = 1) r where r.remain_quantity > 0", nativeQuery = true)
+                    "and pr.status = 1) r", nativeQuery = true)
     List<PurchaseRequisitionItemInterface> findAvailablePrItemLimit(@Param("companyId") Long companyId,
                                                                     @Param("prItemIds") List<String> prItemIds);
 }
