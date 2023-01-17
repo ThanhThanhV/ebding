@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.text.ParseException;
+import java.time.Instant;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -242,6 +243,11 @@ public class PurchaseRequisitionService implements Loggable {
 
     private void update(String actor, PRCreateCommand prCommand, PurchaseRequisition pr, BigDecimal taxPercent,
                         String necessaryDocument, String priority, String contractType) {
+        if(Constants.DELETED_OBJECT.equalsIgnoreCase(prCommand.getStatus())){
+//            TODO add event to notify pr which is deleted in SAP
+            getLogger().info("PR '{}' is deleted ", prCommand.getPrNumber());
+            return;
+        }
         if(StringUtils.isEmpty(prCommand.getState())){
             prCommand.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());
         }
@@ -449,5 +455,17 @@ public class PurchaseRequisitionService implements Loggable {
         PurchaseRequisition pr = purchaseRequisitionOptional.get();
         pr.setProcessState(PurchaseRequisitionProcessEnum.COMPLETE.getValue());
         purchaseRequisitionRepository.save(pr);
+    }
+
+    @Transactional
+    public void updateStateAfterCreateUpdateBp(Long companyId, Set<String> prNumbers){
+        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndStatusAndPrNumberIn
+                (companyId, Constants.ENTITY_ACTIVE, prNumbers);
+        Date now = Date.from(Instant.now());
+        for(PurchaseRequisition pr : purchaseRequisitions){
+            pr.setState(PurchaseRequisitionStateEnum.PURCHASED.getValue());
+            pr.setModifiedDate(now);
+        }
+        purchaseRequisitionRepository.saveAll(purchaseRequisitions);
     }
 }

@@ -94,6 +94,7 @@ public class BiddingPackageService implements Loggable {
                 .actor(actor)
                 .items(createCommand.getItems())
                 .biddingPackageCode(biddingPackage.getCode())
+                .prNumbers(createCommand.getPrNumbers())
                 .build();
         applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
         return MapperUtils.map(biddingPackage, BiddingPackageDto.class);
