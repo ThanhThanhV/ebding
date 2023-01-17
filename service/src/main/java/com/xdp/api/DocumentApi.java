@@ -38,6 +38,19 @@ public class DocumentApi extends BaseApi<Document, String> {
         }
     }
 
+    @GetMapping(value = "/{refType}/{refId}/signed")
+    public ResponseEntity getSignedByRefId(@RequestHeader("cid") Long cid,
+                                     @RequestHeader("uid") String uid,
+                                     @PathVariable("refType") String refType,
+                                     @PathVariable("refId") String refId,
+                                     Pageable pageable) {
+        try {
+            return ResponseUtils.handlerSuccess(documentService.filterSignedByRef(refType, refId, pageable));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
     @PostMapping(value = "/sign")
     public ResponseEntity sign(@RequestHeader("cid") Long cid,
                                  @RequestHeader("uid") String uid,
