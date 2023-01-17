@@ -13,14 +13,14 @@ import com.xdp.lib.utils.StaticContextAccessor;
 @Service
 @RequiredArgsConstructor
 public class EventFactory {
-    private final String NOTICE_TOPIC = "topic1";
+    private final String NOTICE_TOPIC = "notice";
 
-    public void publishSchedule(Long cid, EventRequest message) {
-        publish(NOTICE_TOPIC, cid,message);
+    public void publishNotice(Long cid, EventRequest message) {
+        publish(NOTICE_TOPIC, cid, message);
     }
 
     public void publish(String topic,Long cid, EventRequest message) {
-        StaticContextAccessor.getBean(EventPublish.class).publish(topic,cid, message);
+        StaticContextAccessor.getBean(EventPublish.class).publish(topic, cid, message);
     }
 }
 

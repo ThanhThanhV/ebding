@@ -48,6 +48,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "join ebidding_bsr_service.purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
                     "where pr.company_id = :companyId " +
                     "and pr.id in (:prIds) " +
+                    "and (puri.id in (:prItemIds) or COALESCE(:prItemIds, '#') = '#') " +
                     "and (((lower(puri.material_code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
                     "or (lower(puri.material_name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))" +
                     "and pr.status = 1) r where r.remain_quantity > 0",
@@ -69,13 +70,44 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "on p1.id = puri.id " +
                     "join ebidding_bsr_service.purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
                     "where pr.company_id = :companyId " +
-                    "and pr.id in (:prIds) " +
+                    "and (pr.id in (:prIds) " +
+                    "and (puri.id in (:prItemIds) or COALESCE(:prItemIds, '#') = '#') " +
                     "and (((lower(puri.material_code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
                     "or (lower(puri.material_name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))" +
                     "and pr.status = 1) r where r.remain_quantity > 0"
             , nativeQuery = true)
     Page<PurchaseRequisitionItemInterface> findAvailablePrItem(@Param("companyId") Long companyId,
                                                                @Param("prIds") Set<String> prIds,
+                                                               @Param("prItemIds") Set<String> prItemIds,
                                                                @Param("query") String query,
                                                                Pageable pageable);
+
+
+    @Query(value = "select r.id as id, r.company_id as companyId, r.pr_number as prNumber, r.material_code as materialCode, " +
+                    "r.material_name as materialName, r.part_number as partNumber, r.manufacturer, r.specifications, " +
+                    "r.remain_quantity as quantity, r.unit, r.valuation_price as valuationPrice, r.currency_code as currencyCode, r.tax_amount as taxAmount, " +
+                    "r.total_amount as totalAmount, r.equivalent_manufacturer as equivalentManufacturer, r.purpose, " +
+                    "r.remark, r.price_per_unit as pricePerUnit, r.pre_tax_amount as preTaxAmount, " +
+                    "r.per_unit as perUnit, r.item_number as itemNumber, r.division_ref_no as divisionRefNo, r.status, " +
+                    "r.create_by as createBy, r.create_date as createDate, r.update_by as updateBy, r.modified_date as modifiedDate, r.version " +
+                    "from (select isnull(p1.remain_quantity, puri.quantity) as remain_quantity, puri.* " +
+                    "from ebidding_bsr_service.purchase_requisition_item puri " +
+                    "left join ( " +
+                    "   SELECT *, CAST((quantity - used_quantity) as INTEGER) as remain_quantity from ( " +
+                    "       SELECT pri.id, sum(bpi.quantity) as used_quantity, pri.quantity " +
+                    "       from ebidding_bsr_service.bidding_package_item bpi " +
+                    "       join ebidding_bsr_service.purchase_requisition_item pri " +
+                    "       on bpi.pr_item_id = pri.id " +
+                    "       where bpi.status = 1 " +
+                    "       and pri.id in (:prItemIds) " +
+                    "       group by pri.id, pri.quantity " +
+                    "   ) p " +
+                    ") p1 " +
+                    "on p1.id = puri.id " +
+                    "join ebidding_bsr_service.purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
+                    "where pr.company_id = :companyId " +
+                    "and puri.id in (:prItemIds) " +
+                    "and pr.status = 1) r where r.remain_quantity > 0", nativeQuery = true)
+    List<PurchaseRequisitionItemInterface> findAvailablePrItemLimit(@Param("companyId") Long companyId,
+                                                                    @Param("prItemIds") List<String> prItemIds);
 }

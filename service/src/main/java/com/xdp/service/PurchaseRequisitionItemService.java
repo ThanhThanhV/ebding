@@ -48,7 +48,9 @@ public class PurchaseRequisitionItemService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionItemDto> filterAvailablePrItems(Long companyId, Set<String> prIds, String query, Pageable pageable){
-        Page<PurchaseRequisitionItemInterface> page = purchaseRequisitionItemRepository.findAvailablePrItem(companyId, prIds, query, pageable);
+        Page<PurchaseRequisitionItemInterface> page = purchaseRequisitionItemRepository.findAvailablePrItem(
+                companyId, prIds, null, query, pageable
+        );
 
         List<PurchaseRequisitionItemDto> prItemDtos = MapperUtils.map(page.getContent(), PurchaseRequisitionItemDto.class);
         return new PageImpl<>(prItemDtos, pageable, page.getTotalElements());
