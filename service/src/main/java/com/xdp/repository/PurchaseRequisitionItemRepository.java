@@ -70,7 +70,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "on p1.id = puri.id " +
                     "join ebidding_bsr_service.purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
                     "where pr.company_id = :companyId " +
-                    "and (pr.id in (:prIds) " +
+                    "and pr.id in (:prIds) " +
                     "and (puri.id in (:prItemIds) or COALESCE(:prItemIds, '#') = '#') " +
                     "and (((lower(puri.material_code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
                     "or (lower(puri.material_name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))" +
@@ -107,7 +107,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "join ebidding_bsr_service.purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
                     "where pr.company_id = :companyId " +
                     "and puri.id in (:prItemIds) " +
-                    "and pr.status = 1) r where r.remain_quantity > 0", nativeQuery = true)
+                    "and pr.status = 1) r", nativeQuery = true)
     List<PurchaseRequisitionItemInterface> findAvailablePrItemLimit(@Param("companyId") Long companyId,
                                                                     @Param("prItemIds") List<String> prItemIds);
 }
