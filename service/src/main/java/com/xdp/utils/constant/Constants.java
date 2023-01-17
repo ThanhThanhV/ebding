@@ -49,4 +49,8 @@ public class Constants extends com.xdp.lib.utils.Constants{
 
     public static final String BIDDING_PACKAGE = "bidding_package";
     public static final String VENDOR_SELECTION_PLAN = "vendor_selection_plan";
+    public static final String LUMP_SUM_CONTRACT_CODE = "1";
+    public static final String UNIT_RATE_CONTRACT_CODE = "2";
+    public static final String FIXED_PRICE_CONTRACT_CODE = "3";
+    public static final String FRAMEWORK_CONTRACT_CODE = "4";
 }

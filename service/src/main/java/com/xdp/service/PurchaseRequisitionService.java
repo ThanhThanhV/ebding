@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.bsrlib.utils.enums.ContractTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.PurchaseRequisitionCreateDto;
 import com.xdp.dto.PurchaseRequisitionDto;
@@ -29,6 +30,8 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+
+import static com.xdp.utils.constant.Constants.LUMP_SUM_CONTRACT_CODE;
 
 @Service
 @RequiredArgsConstructor
@@ -158,6 +161,7 @@ public class PurchaseRequisitionService implements Loggable {
         }
         String necessaryDocument = concatNecessaryDocument(command.getPrCommand().getNecessaryDocument());
         String priority = determinePriority(prCommand.getPriority());
+        String contractType = determineContractType(command.getPrCommand().getContractType());
 
         Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
                 (companyId, prCommand.getPrNumber());
@@ -166,11 +170,12 @@ public class PurchaseRequisitionService implements Loggable {
 //        if pr is not exist then create new pr
 //        else pr is already exist then update pr
         if(purchaseRequisitionOptional.isEmpty()){
-            purchaseRequisition = create(companyId, prCommand, necessaryDocument, taxPercent, actor, priority, source);
+            purchaseRequisition = create(companyId, prCommand, necessaryDocument, taxPercent, actor,
+                    priority, source, contractType);
         }else {
             purchaseRequisition = purchaseRequisitionOptional.get();
             if(Constants.DIRECT_ACTION.equals(source)){
-                update(actor, prCommand, purchaseRequisition, taxPercent, necessaryDocument, priority);
+                update(actor, prCommand, purchaseRequisition, taxPercent, necessaryDocument, priority, contractType);
             }
             if(Constants.INDIRECT_ACTION.equals(source)){
                 updateAfterPullRfq(purchaseRequisition);
@@ -236,7 +241,7 @@ public class PurchaseRequisitionService implements Loggable {
     }
 
     private void update(String actor, PRCreateCommand prCommand, PurchaseRequisition pr, BigDecimal taxPercent,
-                        String necessaryDocument, String priority) {
+                        String necessaryDocument, String priority, String contractType) {
         if(StringUtils.isEmpty(prCommand.getState())){
             prCommand.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());
         }
@@ -274,7 +279,7 @@ public class PurchaseRequisitionService implements Loggable {
         pr.setTaxPercentage(taxPercent);
         pr.setTaxTotal(prCommand.getTaxTotal());
         pr.setGeneralTaxAmount(prCommand.getGeneralTaxAmount());
-        pr.setContractType(prCommand.getContractType());
+        pr.setContractType(contractType);
         pr.setUpdateBy(actor);
         pr.setCostEstimateRefNo(prCommand.getCostEstimateRefNo());
         pr.setCostEstimateSigning(prCommand.getCostEstimateSigning());
@@ -283,7 +288,8 @@ public class PurchaseRequisitionService implements Loggable {
     }
 
     private PurchaseRequisition create(Long companyId, PRCreateCommand prCommand, String necessaryDocument,
-                                       BigDecimal taxPercent, String actor, String priority, String source) {
+                                       BigDecimal taxPercent, String actor, String priority, String source,
+                                       String contractType) {
         if(StringUtils.isEmpty(prCommand.getState())){
             prCommand.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());
         }
@@ -324,7 +330,7 @@ public class PurchaseRequisitionService implements Loggable {
                 .taxPercentage(taxPercent)
                 .taxTotal(prCommand.getTaxTotal())
                 .generalTaxAmount(prCommand.getGeneralTaxAmount())
-                .contractType(prCommand.getContractType())
+                .contractType(contractType)
                 .createBy(actor)
                 .costEstimateRefNo(prCommand.getCostEstimateRefNo())
                 .costEstimateSigning(prCommand.getCostEstimateSigning())
@@ -385,6 +391,29 @@ public class PurchaseRequisitionService implements Loggable {
                     : finalNecessaryDocument + "," + PurchaseRequisitionDocumentEnum.OTHER.getValue();
         }
         return finalNecessaryDocument;
+    }
+
+    private String determineContractType(String contractType){
+        if(StringUtils.isEmpty(contractType)){
+            return contractType;
+        }
+        String result = contractType;
+        switch (contractType){
+            case Constants.LUMP_SUM_CONTRACT_CODE:
+                result = ContractTypeEnum.LUMP_SUM_CONTRACT.name();
+                break;
+            case Constants.UNIT_RATE_CONTRACT_CODE:
+                result = ContractTypeEnum.UNIT_RATE_CONTRACT.name();
+                break;
+            case Constants.FIXED_PRICE_CONTRACT_CODE:
+                result = ContractTypeEnum.FIXED_PRICE_CONTRACT.name();
+                break;
+            case Constants.FRAMEWORK_CONTRACT_CODE:
+                result = ContractTypeEnum.FRAMEWORK_CONTRACT.name();
+                break;
+        }
+        getLogger().info("Invalid contract type: {}", contractType);
+        return result;
     }
 
     private void updateAfterPullRfq(PurchaseRequisition purchaseRequisition){
