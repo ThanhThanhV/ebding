@@ -117,7 +117,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     }
 
     @Transactional
-    public PolicyAndDeploy updatePolicyAndDeploy(Long cid, String uid, String id, PolicyAndDeployUpdateCommand command) {
+    public PolicyAndDeployUpdateCommand updatePolicyAndDeploy(Long cid, String uid, String id, PolicyAndDeployUpdateCommand command) {
         StringBuilder decisions = new StringBuilder();
         List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
         List<PolicyDeployAndVendor> listVendor = new ArrayList<>();
@@ -175,7 +175,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         bidding.setEstimateReason(command.getEstimateReason());
         bidding.setBase(command.getBase());
 
-        return repository.save(bidding);
+        repository.save(bidding);
+        return command;
     }
 
     public PolicyAndDeployDto getPolicyAndDeployId(Long cid, String uid, String id) {
