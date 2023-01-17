@@ -4,13 +4,17 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BiddingPackageCreateUpdateCommand;
 import com.xdp.command.VspPartCreateCommand;
 import com.xdp.dto.BiddingPackageItemDto;
+import com.xdp.dto.PurchaseRequisitionItemInterface;
+import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageItem;
 import com.xdp.repository.BiddingPackageItemRepository;
+import com.xdp.repository.PurchaseRequisitionItemRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,13 +30,34 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class BiddingPackageItemService implements Loggable {
     private final BiddingPackageItemRepository biddingPackageItemRepository;
+    private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageItemDto> findByBiddingPackage(Long companyId, String biddingPackageCode, Pageable pageable) {
-        Page<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCode
-                (companyId, biddingPackageCode, pageable);
+        Page<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, pageable);
+
+
         List<BiddingPackageItemDto> biddingPackageItemDtos = MapperUtils.map(packageItems.getContent(),
                 BiddingPackageItemDto.class);
+
+        //        Pageable _pageable = PageRequest.of(0, 1000);
+        List<String> prItemIds = packageItems.getContent().stream().map(BiddingPackageItem::getPrItemId).collect(Collectors.toList());
+
+        List<PurchaseRequisitionItemInterface> prItemPage = purchaseRequisitionItemRepository.findAvailablePrItemLimit(
+                companyId, prItemIds);
+
+        HashMap<String, Integer> prItemKeyQuantitys = new HashMap<>();
+        prItemPage.forEach(map -> {
+            prItemKeyQuantitys.put(String.valueOf(map.getId()), map.getQuantity());
+        });
+
+        biddingPackageItemDtos.forEach(item -> {
+            if (prItemKeyQuantitys.containsKey(item.getPrItemId())) {
+                item.setMaxQuantity(prItemKeyQuantitys.get(item.getPrItemId()) + item.getQuantity());
+            }
+        });
+
         return new PageImpl<>(biddingPackageItemDtos, pageable, packageItems.getTotalElements());
     }
 
@@ -46,8 +71,8 @@ public class BiddingPackageItemService implements Loggable {
     }
 
     private void removeAllItems(Long companyId, String biddingPackageCode) {
-        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCode
-                (companyId, biddingPackageCode);
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
         biddingPackageItemRepository.deleteAll(biddingPackageItems);
     }
 
@@ -79,8 +104,8 @@ public class BiddingPackageItemService implements Loggable {
 //            calculate net price, total amount
                     BigDecimal netPrice = null;
                     BigDecimal totalAmount = null;
-                    if(item.getValuationPrice() != null && item.getQuantity() != null){
-                        netPrice = item.getValuationPrice().multiply(BigDecimal.valueOf(item.getQuantity()));
+                    if(item.getPricePerUnit() != null && item.getQuantity() != null){
+                        netPrice = item.getPricePerUnit().multiply(BigDecimal.valueOf(item.getQuantity()));
                     }
                     if(netPrice != null && item.getTaxAmount() != null){
                         BigDecimal taxPrice = netPrice.multiply(item.getTaxAmount()).divide(BigDecimal.valueOf(100));
@@ -108,6 +133,7 @@ public class BiddingPackageItemService implements Loggable {
                             .itemNumber(item.getItemNumber())
                             .divisionRefNo(item.getDivisionRefNo())
                             .prItemId(item.getPrItemId())
+                            .pricePerUnit(item.getPricePerUnit())
                             .createBy(actor)
                             .updateBy(actor)
                             .createDate(now)
@@ -122,8 +148,8 @@ public class BiddingPackageItemService implements Loggable {
                                                 String partCode,
                                                 String biddingPackageCode,
                                                 List<VspPartCreateCommand.VspItemCreateCommand> vspItemCreateCommand) {
-        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCode
-                (companyId, biddingPackageCode);
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
         List<BiddingPackageItem> updatedItems = new ArrayList<>();
         Date now = Date.from(Instant.now());
         for (VspPartCreateCommand.VspItemCreateCommand item : vspItemCreateCommand) {
@@ -141,5 +167,18 @@ public class BiddingPackageItemService implements Loggable {
             getLogger().info("No bidding package item is updated");
         }
         biddingPackageItemRepository.saveAll(updatedItems);
+    }
+
+    @Transactional
+    public void deleteItemsByBiddingPackageCode(Long companyId, String actor, String biddingPackageCode){
+        List<BiddingPackageItem> items = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        Date now = Date.from(Instant.now());
+        for(BiddingPackageItem item : items){
+            item.setStatus(Constants.ENTITY_INACTIVE);
+            item.setUpdateBy(actor);
+            item.setModifiedDate(now);
+        }
+        biddingPackageItemRepository.saveAll(items);
     }
 }

@@ -34,4 +34,7 @@ public class Document extends PersistableEntity<String> {
     private String state; // null, normal, signing, signed, reject, reference
     private String ref; // tham chiếu tới id của văn bản gốc
     private String session; // session ký eoffice
+    private String type; // loại văn bản tờ trình, quyết định, báo cáo, ...
+    @Column(columnDefinition = "nvarchar(500)")
+    private String payload; // ngày ký, số văn thư
 }

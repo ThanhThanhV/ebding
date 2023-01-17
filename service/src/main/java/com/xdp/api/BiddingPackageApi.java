@@ -100,4 +100,19 @@ public class BiddingPackageApi {
                                       @PathVariable("code") String code, @RequestBody BiddingPackageStateCommand command){
         return ResponseUtils.handlerSuccess(biddingPackageService.changeState(companyId, userId, code, command.getNextState(), command.getReason()));
     }
+
+    @DeleteMapping("/{code}")
+    public ResponseEntity delete(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                 @PathVariable("code") String code){
+        biddingPackageService.delete(companyId, userId, code);
+        return ResponseUtils.handlerSuccess();
+    }
+
+    @GetMapping("/available")
+    public ResponseEntity filterAvailableBiddingPackage(@RequestHeader("cid") Long companyId,
+                                                        @RequestHeader("uid") String userId,
+                                                        @RequestParam(required = false) String query,
+                                                        Pageable pageable){
+        return ResponseUtils.handlerSuccess(biddingPackageService.filterAvailableBiddingPackages(companyId, userId, query, pageable));
+    }
 }

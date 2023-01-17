@@ -305,7 +305,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 //        update state of bidding package after policy deploy is approved
         if(Constants.APPROVED.equals(state)){
             biddingPackageService.changeState(cid, uid, bidding.getBiddingId(),
-                    BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue(), null);
+                    BiddingPackageEnum.TRANSFERRED_ASSIGNMENT.getValue(), null);
         }
         return result;
     }

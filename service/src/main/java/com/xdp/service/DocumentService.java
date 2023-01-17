@@ -1,5 +1,8 @@
 package com.xdp.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectWriter;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.*;
 import com.xdp.dto.DocumentDto;
@@ -139,13 +142,33 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
     }
 
+    private void validateBeforSign(String refType, String refId, List<Document> documents) {
+        // plan to select the vendor need both statement and decide documents
+        // @@@TODO: need to add condition for Hồ Sơ Mời Thầu
+        if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
+
+        }
+    }
+
     private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state) {
         this.updateRefState(companyId, refType, refId, state, null);
     }
 
-    private void updateDocumentState(List<Document> docs, String state) {
+    private void updateDocumentState(List<Document> docs, String state, ReceiveEOfficeCommand documentAction){
+        String playload;
+        try {
+            ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
+            playload = ow.writeValueAsString(documentAction);
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            playload = null;
+        }
+
+        String finalPlayload = playload;
+
         docs.forEach(doc -> {
             doc.setState(state);
+            doc.setPayload(finalPlayload);
         });
         repository.saveAll(docs);
     }
@@ -164,6 +187,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         String eoSession = StringGeneratorUtils.getUUID();
 
         List<PushEOfficeItemCommand> files = new ArrayList<>();
+        List<Document> documents = new ArrayList<>();
 
         documentAction.getDocuments().forEach(item -> {
             Document doc = null;
@@ -197,6 +221,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             doc = repository.save(doc);
 
+            documents.add(doc);
+
             files.add(
                     PushEOfficeItemCommand.builder()
                         .isSign(isSign)
@@ -205,6 +231,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         .build());
 
         });
+
+        // Validate
+        validateBeforSign(documentAction.getRefType(), documentAction.getRefId(), documents);
 
         // send to EO
         String transactionId = documentAction.getRefType() + "." + documentAction.getRefId() + "." + eoSession;
@@ -250,12 +279,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 // reject
                 this.updateRefState(companyId, refType, refId, EOStateEnum.REJECTED, documentAction.getReason());
                 // update document state
-                this.updateDocumentState(docs, EOStateEnum.REJECTED.getValue());
+                this.updateDocumentState(docs, EOStateEnum.REJECTED.getValue(), documentAction);
             }
             else {
                 this.updateRefState(companyId, refType, refId, EOStateEnum.APPROVED);
                 // update document state
-                this.updateDocumentState(docs, EOStateEnum.APPROVED.getValue());
+                this.updateDocumentState(docs, EOStateEnum.APPROVED.getValue(), documentAction);
                 // down file, upload file
 //                try (BufferedInputStream in = new BufferedInputStream(new URL(FILE_URL).openStream());
 //                     FileOutputStream fileOutputStream = new FileOutputStream(FILE_NAME)) {
@@ -275,13 +304,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 // reject or canceled
                 this.updateRefState(companyId, refType, refId, EOStateEnum.REJECTED, documentAction.getReason());
                 // update document state
-                this.updateDocumentState(docs, EOStateEnum.REJECTED.getValue());
+                this.updateDocumentState(docs, EOStateEnum.REJECTED.getValue(), documentAction);
             }
             else {
                 // reject or canceled
                 this.updateRefState(companyId, refType, refId, EOStateEnum.CANCELED, documentAction.getReason());
                 // update document state
-                this.updateDocumentState(docs, EOStateEnum.CANCELED.getValue());
+                this.updateDocumentState(docs, EOStateEnum.CANCELED.getValue(), documentAction);
             }
         }
         return result;

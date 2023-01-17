@@ -24,6 +24,7 @@ public class BiddingPackageItemDto {
     private String manufacturer;
     private String equivalentManufacturer;
     private Integer quantity;
+    private Integer maxQuantity;
     private String unit;
     private BigDecimal valuationPrice;
     private String currencyCode;
@@ -38,6 +39,7 @@ public class BiddingPackageItemDto {
     private String partCode;
     private String vendorSelectionPlanId;
     private String prItemId;
+    private BigDecimal pricePerUnit;
     private Integer status;
     private String createBy;
     private Date createDate;
