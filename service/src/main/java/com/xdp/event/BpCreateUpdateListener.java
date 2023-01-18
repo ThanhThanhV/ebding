@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 @Component
 @Lazy(value = false)
 @RequiredArgsConstructor
-public class BiddingPackageCreateListener implements InternalEventListener<BpCreateOrUpdateEvent>, Loggable {
+public class BpCreateUpdateListener implements InternalEventListener<BpCreateOrUpdateEvent>, Loggable {
     private final BiddingPackageItemService biddingPackageItemService;
 
     @Override
