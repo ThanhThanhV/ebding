@@ -17,5 +17,6 @@ import java.util.List;
 public class BpCreateOrUpdateDto {
     private String biddingPackageCode;
     private String actor;
+    private String prNumbers;
     private List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> items;
 }

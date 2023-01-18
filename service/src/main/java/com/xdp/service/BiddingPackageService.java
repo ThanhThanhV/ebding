@@ -6,7 +6,9 @@ import com.xdp.command.BiddingPackageExtendCommand;
 import com.xdp.command.BiddingTypeAndMethodUpdateCommand;
 import com.xdp.dto.BpCreateOrUpdateDto;
 import com.xdp.dto.BiddingPackageDto;
+import com.xdp.dto.BpDeleteDto;
 import com.xdp.event.BpCreateOrUpdateEvent;
+import com.xdp.event.BpDeleteEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -98,6 +100,7 @@ public class BiddingPackageService implements Loggable {
                 .actor(actor)
                 .items(createCommand.getItems())
                 .biddingPackageCode(biddingPackage.getCode())
+                .prNumbers(createCommand.getPrNumbers())
                 .build();
         applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
         return MapperUtils.map(biddingPackage, BiddingPackageDto.class);
@@ -271,6 +274,13 @@ public class BiddingPackageService implements Loggable {
 
 //        inactive items belongs to bidding package
         biddingPackageItemService.deleteItemsByBiddingPackageCode(companyId, actor, code);
+
+        BpDeleteDto data = BpDeleteDto.builder()
+                .prNumbers(biddingPackage.getPrNumbers())
+                .build();
+
+//        update state of purchase requisition
+        applicationEventPublisher.publishEvent(new BpDeleteEvent(companyId, data));
     }
 
     @Transactional(readOnly = true)

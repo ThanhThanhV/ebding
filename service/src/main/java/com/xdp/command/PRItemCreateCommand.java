@@ -35,4 +35,5 @@ public class PRItemCreateCommand implements Serializable {
     private BigDecimal perUnit;
     @NotNull(message = "item_number_not_null")
     private String itemNumber;
+    private String status;
 }

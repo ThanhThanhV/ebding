@@ -2,6 +2,7 @@ package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.PurchaseRequisition;
+import com.xdp.model.PurchaseRequisitionItem;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
@@ -89,4 +90,13 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     List<PurchaseRequisition> findByCompanyIdAndIdIn(Long companyId, Set<String> ids);
 
     List<PurchaseRequisition> findByCompanyIdAndStatusAndPrNumberIn(Long companyId, int status, Set<String> prNumber);
+
+    @Query(value = "select pri " +
+            "from PurchaseRequisitionItem pri join BiddingPackageItem bpi " +
+            "on pri.id = bpi.prItemId " +
+            "where pri.companyId = :companyId " +
+            "and pri.status = 1 " +
+            "and pri.status = 1 " +
+            "and pri.purchaseRequisitionId in (:prIds) ")
+    List<PurchaseRequisitionItem> filterPrItemInBiddingPackage(@Param("companyId") Long companyId, @Param("prIds") List<String> prIds);
 }
