@@ -4,10 +4,10 @@ import com.xdp.command.VspPartCreateCommand;
 import com.xdp.dto.VspPartCreateDto;
 import com.xdp.dto.VspPartDto;
 import com.xdp.event.VspPartCreateUpdateEvent;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageItem;
-import com.xdp.model.VendorSelectionPlan;
 import com.xdp.model.VendorSelectionPlanPart;
 import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.VspPartRepository;
@@ -52,6 +52,9 @@ public class VspPartService implements Loggable {
 
 //        update vendor selection plan info for bidding package item
         for(VspPartCreateCommand item : commands){
+            if(item.getItems() == null || item.getItems().isEmpty()){
+                throw new BusinessException("item_part_vsp_not_empty");
+            }
             VspPartCreateDto createDto = VspPartCreateDto.builder()
                     .actor(actor)
                     .partCode(item.getPartCode())
