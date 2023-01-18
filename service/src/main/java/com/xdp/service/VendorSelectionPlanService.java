@@ -121,6 +121,9 @@ public class VendorSelectionPlanService implements Loggable {
         }
 //        create part of vendor selection plan
         String id = vendorSelectionPlan.getId();
+        if(vspCreateUpdateCommand.getParts() == null || vspCreateUpdateCommand.getParts().isEmpty()){
+            throw new BusinessException("vsp_part_not_empty");
+        }
         vspPartService.create(companyId, actor, id, vspCreateUpdateCommand.getBiddingPackageCode(), vspCreateUpdateCommand.getParts());
         vspDecisionService.create(companyId,actor, id, vspCreateUpdateCommand.getDecisions());
         return MapperUtils.map(vendorSelectionPlan, VendorSelectionPlanDto.class);
@@ -181,6 +184,7 @@ public class VendorSelectionPlanService implements Loggable {
         vsp.setDurationOfContract(vspCreateUpdateCommand.getDurationOfContract());
         vsp.setEstimateStartTime(vspCreateUpdateCommand.getEstimateStartTime());
         vsp.setPublishTimeNo(vspCreateUpdateCommand.getPublishTimeNo());
+        vsp.setPublishTimeUnit(vspCreateUpdateCommand.getPublishTimeUnit());
         vsp.setPartNumber(vspCreateUpdateCommand.getPartNumber());
         vsp.setAuthorizationLevel(vspCreateUpdateCommand.getAuthorizationLevel());
         vsp.setUpdateBy(actor);
