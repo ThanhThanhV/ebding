@@ -9,6 +9,7 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.PurchaseRequisition;
+import com.xdp.model.PurchaseRequisitionItem;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
@@ -26,10 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.time.Instant;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.xdp.utils.constant.Constants.LUMP_SUM_CONTRACT_CODE;
@@ -462,9 +460,37 @@ public class PurchaseRequisitionService implements Loggable {
         List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndStatusAndPrNumberIn
                 (companyId, Constants.ENTITY_ACTIVE, prNumbers);
         Date now = Date.from(Instant.now());
-        for(PurchaseRequisition pr : purchaseRequisitions){
-            pr.setState(PurchaseRequisitionStateEnum.PURCHASED.getValue());
-            pr.setModifiedDate(now);
+        Map<String, List<PurchaseRequisitionItem>> map = new HashMap<>();
+
+        List<String> prIds = purchaseRequisitions.stream().map(PurchaseRequisition::getId).collect(Collectors.toList());
+
+        List<PurchaseRequisitionItem> purchaseRequisitionItems = purchaseRequisitionRepository.filterPrItemInBiddingPackage
+                (companyId, prIds);
+        for(PurchaseRequisitionItem item : purchaseRequisitionItems){
+            for(String prId : prIds){
+                if(item.getPurchaseRequisitionId().equals(prId)){
+                    if (!map.containsKey(prId)) {
+                        map.put(prId, new ArrayList<>());
+                    }
+                    map.get(prId).add(item);
+                }
+            }
+        }
+//        if pr have item line in bidding package (state != CANCEL) then update state of pr is PURCHASED
+//        if pr does not have any item line in bidding package (state != CANCEL) then state of pr is PURCHASING
+//        TODO need resolve case all item line in pr belong to bidding packages which they have state COMPLETE
+//        TODO case pr had cancel in SAP
+        for (Map.Entry<String, List<PurchaseRequisitionItem>> entry : map.entrySet()){
+            for(PurchaseRequisition pr : purchaseRequisitions){
+                if(entry.getKey().equals(pr.getId())){
+                    if(entry.getValue().isEmpty()){
+                        pr.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());
+                    }else{
+                        pr.setState(PurchaseRequisitionStateEnum.PURCHASED.getValue());
+                    }
+                    pr.setModifiedDate(now);
+                }
+            }
         }
         purchaseRequisitionRepository.saveAll(purchaseRequisitions);
     }
