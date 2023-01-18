@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.xdp.bsr.exception.BsrException;
+import com.xdp.bsrlib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.DocumentDto;
 import com.xdp.lib.service.BaseService;
@@ -60,6 +61,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
     public Page<DocumentDto> filterByRef(String refType, String refId, Pageable pageable) {
         Page<Document> docs =  repository.findByRefTypeAndRefIdAndStatus(refType, refId, Constants.ENTITY_ACTIVE, pageable);
+        List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
+        return new PageImpl<>(dtos, pageable, docs.getTotalElements());
+    }
+
+    public Page<DocumentDto> filterSignedByRef(String refType, String refId, Pageable pageable) {
+        Page<Document> docs =  repository.findSignedByRefTypeAndRefIdAndStatus(refType, refId, Constants.ENTITY_ACTIVE, pageable);
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
     }
@@ -145,9 +152,16 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private void validateBeforSign(String refType, String refId, List<Document> documents) {
         // plan to select the vendor need both statement and decide documents
         // @@@TODO: need to add condition for Hồ Sơ Mời Thầu
+        Set<String> conditions = new HashSet<String>(Arrays.asList(DocumentTypeEnum.DOC_TYPE_STATEMENT.name(),
+                DocumentTypeEnum.DOC_TYPE_DECIDE.name()));
         if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
-
+            documents.forEach(doc -> {
+                if (!Objects.equals(doc.getState(), DocumentStatusEnum.REFERENCE.getValue())) {
+                    conditions.remove(doc.getType());
+                }
+            });
         }
+        if (conditions.size() > 0) throw new BsrException(500, "not_enough_document_type");
     }
 
     private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state) {
