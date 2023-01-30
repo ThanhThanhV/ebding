@@ -26,7 +26,7 @@ public class EvaluationType extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String evaluationFormId;
-    private Integer isForBidding;
+    private boolean isForBidding;
     private Integer evaluationMethod;
     private String score;
     private String minScore;
