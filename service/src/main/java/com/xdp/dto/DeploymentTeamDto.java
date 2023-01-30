@@ -25,4 +25,5 @@ public class DeploymentTeamDto {
     private Integer time;
     private String description;
     private String gender;
+    private String email;
 }

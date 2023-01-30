@@ -7,6 +7,9 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsrlib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.DocumentDto;
+import com.xdp.dto.PolicyAndDeployNoticeDto;
+import com.xdp.event.BpDeleteEvent;
+import com.xdp.event.PolicyAnDeployEvent;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.lib.service.BaseService;
 import com.xdp.model.VendorSelectionPlan;
@@ -25,6 +28,7 @@ import com.xdp.utils.enums.VspStateEnum;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -48,8 +52,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private PolicyAndDeployRepository policyAndDeployRepository;
     private VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private VendorSelectionPlanService vendorSelectionPlanService;
+    private final ApplicationEventPublisher applicationEventPublisher;
     public DocumentService(DocumentRepository repository, PushToSap _push,
                            PolicyAndDeployService _policyAndDeployService,
+                           ApplicationEventPublisher _applicationEventPublisher,
                            PolicyAndDeployRepository _policyAndDeployRepository,
                            VendorSelectionPlanService _vendorSelectionPlanService,
                            VendorSelectionPlanRepository _vendorSelectionPlanRepository) {
@@ -59,6 +65,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.policyAndDeployRepository = _policyAndDeployRepository;
         this.vendorSelectionPlanRepository = _vendorSelectionPlanRepository;
         this.vendorSelectionPlanService = _vendorSelectionPlanService;
+        this.applicationEventPublisher = _applicationEventPublisher;
     }
 
     public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
@@ -146,6 +153,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     companyId, null, policyAndDeploys.get().getBiddingId(), policyState, reason);
 
             // send notification to team group -> event
+            PolicyAndDeployNoticeDto data = PolicyAndDeployNoticeDto.builder()
+                    .id(policyAndDeploys.get().getId())
+                    .state(policyState)
+                    .build();
+            applicationEventPublisher.publishEvent(new PolicyAnDeployEvent(companyId, data));
         }
         else if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
             Optional<VendorSelectionPlan> vendorSelectionPlans = vendorSelectionPlanRepository.findById(refId);

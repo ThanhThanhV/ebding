@@ -17,4 +17,5 @@ import java.util.List;
 @Log4j2
 public class PolicyAndDeployNoticeDto {
     private String id;
+    private String state;
 }
