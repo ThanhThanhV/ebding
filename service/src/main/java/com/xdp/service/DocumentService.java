@@ -142,6 +142,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             policyAndDeployService.changeStatePolicyAndDeploy(
                     companyId, null, policyAndDeploys.get().getBiddingId(), policyState, reason);
+
+            // send notification to team group -> event
         }
         else if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
             Optional<VendorSelectionPlan> vendorSelectionPlans = vendorSelectionPlanRepository.findById(refId);
