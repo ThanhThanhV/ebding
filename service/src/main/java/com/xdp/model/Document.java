@@ -37,4 +37,5 @@ public class Document extends PersistableEntity<String> {
     private String type; // loại văn bản tờ trình, quyết định, báo cáo, ...
     @Column(columnDefinition = "nvarchar(500)")
     private String payload; // ngày ký, số văn thư
+    private String option;
 }

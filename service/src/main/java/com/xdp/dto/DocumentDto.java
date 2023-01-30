@@ -33,6 +33,7 @@ public class DocumentDto {
     private String payload;
     private String ref;
     private String state;
+    private String option;
 
     public Object getPayload() {
         try {
