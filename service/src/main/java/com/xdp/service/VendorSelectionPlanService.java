@@ -181,6 +181,12 @@ public class VendorSelectionPlanService implements Loggable {
             throw new BsrException(400, "vendor_selection_plan_not_found");
         }
         VendorSelectionPlan vsp = vspOptional.get();
+        List<String> validState = List.of(VspStateEnum.NEW.getValue(),
+                VspStateEnum.RECALL.getValue(),
+                VspStateEnum.REJECTED.getValue());
+        if(!validState.contains(vsp.getState())){
+            throw new BsrException(400, "state_vsp_not_valid");
+        }
         vsp.setDurationOfContract(vspCreateUpdateCommand.getDurationOfContract());
         vsp.setEstimateStartTime(vspCreateUpdateCommand.getEstimateStartTime());
         vsp.setPublishTimeNo(vspCreateUpdateCommand.getPublishTimeNo());
@@ -214,7 +220,7 @@ public class VendorSelectionPlanService implements Loggable {
                 .estimateCost(command.getEstimateCost())
                 .vendorSelectionMethod(command.getVendorSelectionMethod())
                 .authorizationLevel(command.getAuthorizationLevel())
-                .state("NEW")
+                .state(VspStateEnum.NEW.getValue())
                 .biddingType(command.getBiddingType())
                 .fundResource(command.getFundResource())
                 .prNumbers(command.getPrNumbers())
