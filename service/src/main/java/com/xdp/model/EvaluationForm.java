@@ -30,4 +30,5 @@ public class EvaluationForm extends PersistableEntity<String> {
     private String biddingCode;
     private String biddingType;
     private String biddingMethod;
+    private String state;
 }
