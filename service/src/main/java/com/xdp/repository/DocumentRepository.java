@@ -34,7 +34,7 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
     Page<Document> findSignedByRefTypeAndRefIdAndStatus(String refType, String refId, Integer status, Pageable pageable);
     List<Document> findByRefTypeAndRefIdAndContentType(String refType, String refId, String contentType);
     List<Document> findByRefTypeAndRefIdAndIdIn(String refType, String refId, List<String> ids);
-    Optional<Document> findByRefTypeAndRefIdAndContentTypeAndTypeAndContentIdAndStatus(
+    List<Document> findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
             String refType, String refId, String contentType, String contentId, String type,Integer status);
     List<Document> findByRefTypeAndRefIdAndSessionAndStateAndStatus(String refType, String refId, String session, String state, Integer status);
 }

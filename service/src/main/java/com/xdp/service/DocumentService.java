@@ -66,13 +66,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             JsonObject data = Buffer.buffer(payload).toJsonObject();
             Document newEntity = data.mapTo(Document.class);
 
-            Optional<Document> exists = repository.findByRefTypeAndRefIdAndContentTypeAndTypeAndContentIdAndStatus(
+            List<Document> exists = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
                     newEntity.getRefType(), newEntity.getRefId(), newEntity.getContentType(), newEntity.getContentId(),
                     newEntity.getType(), Constants.ENTITY_ACTIVE
             );
 
-            if (exists.isPresent()) {
-                return this.update(exists.get().getId(), payload, userId, companyId);
+            if (exists.size() > 0) {
+                return this.update(exists.get(0).getId(), payload, userId, companyId);
             }
 
             return this.create(payload, userId, companyId);
@@ -232,7 +232,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         documentAction.getDocuments().forEach(item -> {
             Document doc = null;
-            Optional<Document> docs = repository.findByRefTypeAndRefIdAndContentTypeAndTypeAndContentIdAndStatus(
+            List<Document> docs = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
                     documentAction.getRefType(), documentAction.getRefId(), item.getContentType(), item.getContentId(),
                     documentAction.getType(), Constants.ENTITY_ACTIVE
             );
@@ -247,7 +247,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         .contentId(item.getContentId())
                         .build();
             } else {
-                doc = docs.get();
+                doc = docs.get(0);
             }
             doc.setSession(eoSession);
 
