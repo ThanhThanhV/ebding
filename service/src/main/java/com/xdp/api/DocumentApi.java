@@ -25,6 +25,17 @@ public class DocumentApi extends BaseApi<Document, String> {
         this.documentService = service;
     }
 
+    @PostMapping(value = "/update-or-create")
+    public ResponseEntity updateOrCreate(@RequestHeader("uid") String userId,
+                                      @RequestHeader("cid") Long companyId,
+                                      @RequestBody byte[] payload) {
+        try {
+            return ResponseUtils.handlerSuccess(documentService.updateOrCreate(payload, userId, companyId), this.defaultDto);
+        } catch (Exception var5) {
+            return ResponseUtils.handlerException(var5);
+        }
+    }
+
     @GetMapping(value = "/{refType}/{refId}")
     public ResponseEntity getByRefId(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,

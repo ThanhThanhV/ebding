@@ -37,4 +37,5 @@ public class PolicyDeployAndTeam extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(4000)")
     private String description;
     private String gender;
+    private String email;
 }
