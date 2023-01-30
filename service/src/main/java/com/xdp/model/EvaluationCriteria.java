@@ -30,7 +30,7 @@ public class EvaluationCriteria extends PersistableEntity<String> {
     private String request; //yêu cầu
     private String evaluationContent;//nội dung đánh giá
     private String evaluationRequest;//nội dung yêu cầu
-    private String score; //mức điểm
+    private Integer score; //mức điểm
     private String note; //ghi chú
     private String criteria;// tiêu chí
     private String role; // vị trí
