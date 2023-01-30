@@ -35,6 +35,6 @@ public class BiddingDocumentUpdateCommand implements Serializable {
     private String specialSubvendor;
     @Column(columnDefinition = "nvarchar(4000)")
     private String rangeWorkingForSubvendor;
-
+    private String vendorSelectionId;
     private List<BiddingDocumentPartDto> biddingDocumentPartDto;
 }

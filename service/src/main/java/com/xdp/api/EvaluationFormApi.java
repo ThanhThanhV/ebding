@@ -1,10 +1,13 @@
 package com.xdp.api;
 
+import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.EvaluationFormCreateCommand;
 import com.xdp.command.EvaluationFormUpdateCommand;
+import com.xdp.command.EvaluationFormCriteria;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.EvaluationFormService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,10 +34,31 @@ public class EvaluationFormApi {
         return ResponseUtils.handlerSuccess(evaluationFormService.update(companyId, actorId, id, command));
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
-                                  @RequestHeader("uid") String actorId,
-                                  @PathVariable("id") String id){
-        return ResponseUtils.handlerSuccess(evaluationFormService.findOne(companyId, id));
+    //API filter get list
+    @PostMapping("/filter")
+    public ResponseEntity filterBiddingDocument(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @RequestBody EvaluationFormCriteria filter,
+                                                @RequestParam String letter,
+                                                Pageable pageable) {
+
+        try {
+            return ResponseUtils.handlerSuccess(evaluationFormService.filterEvaluationForm(cid, uid, filter, letter, pageable));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    //API get one
+    @PostMapping("/get-by-id/{id}")
+    public ResponseEntity getOneBiddingDocument(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @PathVariable("id") String id) {
+
+        try {
+            return ResponseUtils.handlerSuccess(evaluationFormService.getOneEvaluationForm(cid, uid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
     }
 }
