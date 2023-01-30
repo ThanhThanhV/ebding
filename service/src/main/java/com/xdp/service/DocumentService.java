@@ -66,8 +66,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             JsonObject data = Buffer.buffer(payload).toJsonObject();
             Document newEntity = data.mapTo(Document.class);
 
-            Optional<Document> exists = repository.findByRefTypeAndRefIdAndContentTypeAndContentId(
-                    newEntity.getRefType(), newEntity.getRefId(), newEntity.getContentType(), newEntity.getContentId());
+            Optional<Document> exists = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndStatus(
+                    newEntity.getRefType(), newEntity.getRefId(), newEntity.getContentType(), newEntity.getContentId(),
+                    Constants.ENTITY_ACTIVE
+            );
 
             if (exists.isPresent()) {
                 return this.update(exists.get().getId(), payload, userId, companyId);
@@ -230,8 +232,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         documentAction.getDocuments().forEach(item -> {
             Document doc = null;
-            Optional<Document> docs = repository.findByRefTypeAndRefIdAndContentTypeAndContentId(
-                    documentAction.getRefType(), documentAction.getRefId(), item.getContentType(), item.getContentId()
+            Optional<Document> docs = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndStatus(
+                    documentAction.getRefType(), documentAction.getRefId(), item.getContentType(), item.getContentId(),
+                    Constants.ENTITY_ACTIVE
             );
             if (docs.isEmpty()) {
                 // create new item

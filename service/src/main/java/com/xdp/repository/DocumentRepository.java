@@ -3,6 +3,7 @@ package com.xdp.repository;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.Document;
 import com.xdp.model.PurchaseRequisition;
+import org.camunda.feel.syntaxtree.In;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -33,6 +34,7 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
     Page<Document> findSignedByRefTypeAndRefIdAndStatus(String refType, String refId, Integer status, Pageable pageable);
     List<Document> findByRefTypeAndRefIdAndContentType(String refType, String refId, String contentType);
     List<Document> findByRefTypeAndRefIdAndIdIn(String refType, String refId, List<String> ids);
-    Optional<Document> findByRefTypeAndRefIdAndContentTypeAndContentId(String refType, String refId, String contentType, String contentId);
+    Optional<Document> findByRefTypeAndRefIdAndContentTypeAndContentIdAndStatus(
+            String refType, String refId, String contentType, String contentId, Integer status);
     List<Document> findByRefTypeAndRefIdAndSessionAndStateAndStatus(String refType, String refId, String session, String state, Integer status);
 }
