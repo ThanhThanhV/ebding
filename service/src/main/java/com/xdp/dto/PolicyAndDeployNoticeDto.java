@@ -18,4 +18,5 @@ import java.util.List;
 public class PolicyAndDeployNoticeDto {
     private String id;
     private String state;
+    private Long companyId;
 }

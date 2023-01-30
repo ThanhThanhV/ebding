@@ -1,13 +1,13 @@
 package com.xdp.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.xdp.bsr.exception.BsrException;
+import com.xdp.bsrlib.services.NotificationService;
 import com.xdp.command.PolicyAndDeployCreateCommand;
 import com.xdp.command.PolicyAndDeployUpdateCommand;
-import com.xdp.dto.CheckDeployAndPolicyDto;
-import com.xdp.dto.DeploymentTeamDto;
-import com.xdp.dto.PolicyAndDeployDto;
-import com.xdp.dto.VendorPolicyAndDeployDto;
+import com.xdp.dto.*;
+import com.xdp.extern.NoticeConfigService;
+import com.xdp.extern.UserExternService;
+import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -35,17 +35,26 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
     private final StateService stateService;
     private final BiddingPackageService biddingPackageService;
+    private final NoticeConfigService noticeConfigService;
+    private final UserExternService userExternService;
+    private final NotificationService notificationService;
 
     public PolicyAndDeployService(PolicyAndDeployRepository repository,
                                   PolicyDeployAndTeamRepository policyDeployAndTeamRepository,
                                   PolicyDeployAndVendorRepository policyDeployAndVendorRepository,
                                   StateService stateService,
+                                  NoticeConfigService _noticeConfigService,
+                                  UserExternService _userExternService,
+                                  NotificationService _notificationService,
                                   BiddingPackageService biddingPackageService) {
         super(repository);
         this.policyDeployAndTeamRepository = policyDeployAndTeamRepository;
         this.policyDeployAndVendorRepository = policyDeployAndVendorRepository;
         this.stateService = stateService;
         this.biddingPackageService = biddingPackageService;
+        this.noticeConfigService = _noticeConfigService;
+        this.userExternService = _userExternService;
+        this.notificationService = _notificationService;
     }
 
     public PolicyAndDeploy createPolicyAndDeploy(Long cid, String uid, PolicyAndDeployCreateCommand command) {
@@ -360,4 +369,70 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         } else return new String[]{};
     }
 
+    public void sendNotification(PolicyAndDeployNoticeDto data) {
+        List<PolicyDeployAndTeam> members = policyDeployAndTeamRepository.findByPolicyDeployIdAndStatus(data.getId(), Constants.ENTITY_ACTIVE);
+        if (members.isEmpty()) return;
+
+        // get list of notification template
+        final String requester = "system";
+        final String application = "bsr-service";
+        final String chanel = "email";
+        Long companyId = data.getCompanyId();
+
+        List<NoticeConfigTemplateDto> temps = noticeConfigService.getTemplates(requester, companyId,
+                application, chanel, "bsr.policy_and_deploy", "vi");
+
+        if (temps.isEmpty()) throw new BsrException(500, "template-not-found");
+
+        // add notice template
+        Map<String, NoticeInfoDto> noticeTemps = new HashMap<>();
+        temps.forEach(tmp -> {
+            // action  = tempId + "." + status
+            NoticeInfoDto content = NoticeInfoDto.builder()
+                    .title(tmp.getTitle())
+                    .content(tmp.getContent())
+                    .users(new HashMap<>())
+                    .mapper(new HashMap<>())
+                    .build();
+            noticeTemps.put(tmp.getAction(), content);
+        });
+
+        // add user-id
+        members.forEach(item -> {
+            if (!Objects.equals(item.getEmail(), null)) {
+                // get uid of member by userName
+                UserInfoDto userInfo = userExternService.getUserInfoByUserName(requester, companyId, item.getEmail());
+                if (!userInfo.getId().isEmpty()) {
+                    // action  = tempId + "." + status
+                    String action = item.getDeploymentTeamId() + "." + data.getState();
+                    if (noticeTemps.containsKey(action)) {
+                        // add user
+                        Map<String, String> users = noticeTemps.get(action).getUsers();
+                        users.put(userInfo.getId(), userInfo.getFullName());
+                        noticeTemps.get(action).setUsers(users);
+
+                        // add mapper
+                        Map<String, Object> mapper = noticeTemps.get(action).getMapper();
+                        mapper.put("biddingId", item.getBiddingId());
+                        mapper.put("time", item.getTime());
+                        noticeTemps.get(action).setMapper(mapper);
+                    }
+                }
+            }
+        });
+
+        // mapper
+//        mapper.put("biddingId", members.get(0).getBiddingId());
+//        mapper.put("time", members.get(0).getTime());
+
+        // send
+        for(Map.Entry<String, NoticeInfoDto> entry : noticeTemps.entrySet()) {
+            if (entry.getValue().getUsers().isEmpty()) continue;
+
+            Set<String> toUserIds = entry.getValue().getUsers().keySet();
+            EventRequest event = notificationService.createNotice(companyId, chanel, entry.getValue().getTitle(),
+                    entry.getValue().getContent(), toUserIds, entry.getValue().getMapper());
+            notificationService.sendNotice(event);
+        };
+    }
 }

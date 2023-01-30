@@ -3,11 +3,14 @@ package com.xdp.api;
 import com.xdp.command.DocumentActionCommand;
 import com.xdp.command.EmailSendCommand;
 import com.xdp.command.ReceiveEOfficeCommand;
+import com.xdp.dto.PolicyAndDeployNoticeDto;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.Document;
+import com.xdp.model.PolicyAndDeploy;
 import com.xdp.service.DocumentService;
+import com.xdp.service.PolicyAndDeployService;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,10 +22,12 @@ import java.util.Map;
 @RequestMapping("/document")
 public class DocumentApi extends BaseApi<Document, String> {
     private final DocumentService documentService;
+    private final PolicyAndDeployService policyAndDeployService;
 
-    public DocumentApi(DocumentService service) {
+    public DocumentApi(DocumentService service, PolicyAndDeployService _policyAndDeployService) {
         super(service);
         this.documentService = service;
+        this.policyAndDeployService = _policyAndDeployService;
     }
 
     @PostMapping(value = "/update-or-create")
@@ -81,6 +86,18 @@ public class DocumentApi extends BaseApi<Document, String> {
             return ResponseUtils.handlerSuccess(documentService.receiveEOffice(cid, uid, cmd));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping(value = "/test")
+    public ResponseEntity test(@RequestHeader("uid") String userId,
+                               @RequestHeader("cid") Long companyId,
+                               @RequestBody PolicyAndDeployNoticeDto cmd) {
+        try {
+            policyAndDeployService.sendNotification(cmd);
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception var5) {
+            return ResponseUtils.handlerException(var5);
         }
     }
 }
