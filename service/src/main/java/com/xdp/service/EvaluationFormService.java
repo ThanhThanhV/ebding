@@ -24,7 +24,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Service
-public class EvaluationFormService  extends BaseService<EvaluationForm, String, EvaluationFormRepository> implements Loggable  {
+public class EvaluationFormService extends BaseService<EvaluationForm, String, EvaluationFormRepository> implements Loggable {
     private final StateService stateService;
 
     public EvaluationFormService(EvaluationFormRepository repository, StateService stateService) {
@@ -33,13 +33,14 @@ public class EvaluationFormService  extends BaseService<EvaluationForm, String, 
     }
 
     @Transactional
-    public EvaluationFormDto create(Long companyId, String actorId, EvaluationFormCreateCommand evaluationFormCreateCommand){
-        boolean isExist = repository.existByCompanyIdAndBiddingCodeAndStatus
+    public EvaluationFormDto create(Long companyId, String actorId, EvaluationFormCreateCommand evaluationFormCreateCommand) {
+        boolean isExist = repository.existsByCompanyIdAndBiddingCodeAndStatus
                 (companyId, evaluationFormCreateCommand.getBiddingCode(), Constants.ENTITY_ACTIVE);
-        if(isExist){
+        if (isExist) {
             throw new BusinessException("bidding_package_has_evaluation_form");
         }
         EvaluationForm evaluationForm = EvaluationForm.builder()
+                .companyId(companyId)
                 .code(generateCode())
                 .name(evaluationFormCreateCommand.getName())
                 .biddingCode(evaluationFormCreateCommand.getBiddingCode())
@@ -52,17 +53,17 @@ public class EvaluationFormService  extends BaseService<EvaluationForm, String, 
     }
 
     @Transactional
-    public EvaluationFormDto update(Long companyId, String actorId, String id, EvaluationFormUpdateCommand command){
+    public EvaluationFormDto update(Long companyId, String actorId, String id, EvaluationFormUpdateCommand command) {
         Optional<EvaluationForm> evaluationFormOptional = repository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
-        if(evaluationFormOptional.isEmpty()){
+        if (evaluationFormOptional.isEmpty()) {
             throw new BusinessException("evaluation_form_not_found");
         }
         EvaluationForm evaluationForm = evaluationFormOptional.get();
-        if(!evaluationForm.getBiddingCode().equals(command.getBiddingCode())){
-            boolean isExist = repository.existByCompanyIdAndBiddingCodeAndStatus
+        if (!evaluationForm.getBiddingCode().equals(command.getBiddingCode())) {
+            boolean isExist = repository.existsByCompanyIdAndBiddingCodeAndStatus
                     (companyId, command.getBiddingCode(), Constants.ENTITY_ACTIVE);
-            if(isExist){
+            if (isExist) {
                 throw new BusinessException("bidding_package_has_evaluation_form");
             }
         }
@@ -74,8 +75,10 @@ public class EvaluationFormService  extends BaseService<EvaluationForm, String, 
         return MapperUtils.map(repository.save(evaluationForm), EvaluationFormDto.class);
     }
 
-    private String generateCode(){
-        return "MDG_" + UUID.randomUUID().toString();
+
+    private String generateCode() {
+        Date now = Date.from(Instant.now());
+        return "MDG_" + now.getTime();
     }
 
     public Page filterEvaluationForm(Long cid, String uid, EvaluationFormCriteria criteria, String letter, Pageable pageable) {
@@ -103,7 +106,7 @@ public class EvaluationFormService  extends BaseService<EvaluationForm, String, 
         if (criteria.getCreateBy().size() == 0) {
             criteria.setCreateBy(null);
         }
-        if (criteria.getBiddingCode().size() == 0){
+        if (criteria.getBiddingCode().size() == 0) {
             criteria.setBiddingCode(null);
         }
 
@@ -115,13 +118,13 @@ public class EvaluationFormService  extends BaseService<EvaluationForm, String, 
         return list;
     }
 
-    public EvaluationForm getOneEvaluationForm(Long cid, String uid, String id){
+    public EvaluationForm getOneEvaluationForm(Long cid, String uid, String id) {
         EvaluationForm result;
 
         Optional<EvaluationForm> biddingDocumentOptional = repository.findById(id);
 
-        if (biddingDocumentOptional.isEmpty()){
-            throw new BsrException(400,"bidding_document_is_not_existed");
+        if (biddingDocumentOptional.isEmpty()) {
+            throw new BsrException(400, "evaluation_form_not_found");
         }
         result = biddingDocumentOptional.get();
         return result;

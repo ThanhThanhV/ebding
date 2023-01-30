@@ -2,11 +2,12 @@ package com.xdp.api;
 
 import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.EvaluationFormCreateCommand;
-import com.xdp.command.EvaluationFormUpdateCommand;
 import com.xdp.command.EvaluationFormCriteria;
+import com.xdp.command.EvaluationFormUpdateCommand;
+import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.model.EvaluationForm;
 import com.xdp.service.EvaluationFormService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,20 +15,24 @@ import org.springframework.web.bind.annotation.*;
 import javax.validation.Valid;
 
 @RestController
-@RequiredArgsConstructor
 @RequestMapping("/evaluation-form")
-public class EvaluationFormApi {
+public class EvaluationFormApi extends BaseApi<EvaluationForm, String> {
     private final EvaluationFormService evaluationFormService;
 
-    @PostMapping
+    public EvaluationFormApi(EvaluationFormService service) {
+        super(service);
+        this.evaluationFormService = service;
+    }
+
+    @PostMapping("/create")
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String actorId,
                                  @RequestBody @Valid EvaluationFormCreateCommand command) {
         return ResponseUtils.handlerSuccess(evaluationFormService.create(companyId, actorId, command));
     }
 
-    @PutMapping("/{id}")
-    public ResponseEntity create(@RequestHeader("cid") Long companyId,
+    @PutMapping("/{id}/update")
+    public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String actorId,
                                  @PathVariable("id") String id,
                                  @RequestBody @Valid EvaluationFormUpdateCommand command) {

@@ -14,7 +14,7 @@ import java.util.Optional;
 
 @Repository
 public interface EvaluationFormRepository extends JpaRepository<EvaluationForm, String>, BaseRepo<EvaluationForm, String> {
-    boolean existByCompanyIdAndBiddingCodeAndStatus(Long companyId, String biddingCode, int status);
+    boolean existsByCompanyIdAndBiddingCodeAndStatus(Long companyId, String biddingCode, int status);
     Optional<EvaluationForm> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
 
     @Query(value = "SELECT d " +
