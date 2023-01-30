@@ -27,6 +27,7 @@ public class EvaluationForm extends PersistableEntity<String> {
     private String id;
     private String code;
     private String name;
+    private String biddingCode;
     private String biddingType;
     private String biddingMethod;
 }
