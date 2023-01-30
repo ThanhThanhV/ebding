@@ -3,9 +3,11 @@ package com.xdp.repository;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.Document;
 import com.xdp.model.PurchaseRequisition;
+import org.camunda.feel.syntaxtree.In;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
@@ -16,9 +18,23 @@ import java.util.Optional;
 
 @Repository
 public interface DocumentRepository extends JpaRepository<Document, String>, BaseRepo<Document, String> {
+    @Query(value = "select doc from Document doc " +
+            "where doc.refType = :refType " +
+            "and doc.refId = :refId " +
+            "and doc.status = :status " +
+            "and doc.ref is null " +
+            "order by doc.createDate asc ")
     Page<Document> findByRefTypeAndRefIdAndStatus(String refType, String refId, Integer status, Pageable pageable);
+    @Query(value = "select doc from Document doc " +
+            "where doc.refType = :refType " +
+            "and doc.refId = :refId " +
+            "and doc.status = :status " +
+            "and doc.ref is not null " +
+            "order by doc.createDate asc ")
+    Page<Document> findSignedByRefTypeAndRefIdAndStatus(String refType, String refId, Integer status, Pageable pageable);
     List<Document> findByRefTypeAndRefIdAndContentType(String refType, String refId, String contentType);
     List<Document> findByRefTypeAndRefIdAndIdIn(String refType, String refId, List<String> ids);
-    Optional<Document> findByRefTypeAndRefIdAndContentTypeAndContentId(String refType, String refId, String contentType, String contentId);
+    List<Document> findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
+            String refType, String refId, String contentType, String contentId, String type,Integer status);
     List<Document> findByRefTypeAndRefIdAndSessionAndStateAndStatus(String refType, String refId, String session, String state, Integer status);
 }

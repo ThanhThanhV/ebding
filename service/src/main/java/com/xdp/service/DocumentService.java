@@ -4,8 +4,13 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.xdp.bsr.exception.BsrException;
+import com.xdp.bsrlib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.DocumentDto;
+import com.xdp.dto.PolicyAndDeployNoticeDto;
+import com.xdp.event.BpDeleteEvent;
+import com.xdp.event.PolicyAnDeployEvent;
+import com.xdp.lib.models.PersistableEntity;
 import com.xdp.lib.service.BaseService;
 import com.xdp.model.VendorSelectionPlan;
 import com.xdp.repository.PolicyAndDeployRepository;
@@ -20,8 +25,10 @@ import com.xdp.repository.DocumentRepository;
 import com.xdp.utils.enums.DocumentStatusEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.VspStateEnum;
+import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -45,8 +52,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private PolicyAndDeployRepository policyAndDeployRepository;
     private VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private VendorSelectionPlanService vendorSelectionPlanService;
+    private final ApplicationEventPublisher applicationEventPublisher;
     public DocumentService(DocumentRepository repository, PushToSap _push,
                            PolicyAndDeployService _policyAndDeployService,
+                           ApplicationEventPublisher _applicationEventPublisher,
                            PolicyAndDeployRepository _policyAndDeployRepository,
                            VendorSelectionPlanService _vendorSelectionPlanService,
                            VendorSelectionPlanRepository _vendorSelectionPlanRepository) {
@@ -56,10 +65,38 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.policyAndDeployRepository = _policyAndDeployRepository;
         this.vendorSelectionPlanRepository = _vendorSelectionPlanRepository;
         this.vendorSelectionPlanService = _vendorSelectionPlanService;
+        this.applicationEventPublisher = _applicationEventPublisher;
+    }
+
+    public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
+        try {
+            JsonObject data = Buffer.buffer(payload).toJsonObject();
+            Document newEntity = data.mapTo(Document.class);
+
+            List<Document> exists = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
+                    newEntity.getRefType(), newEntity.getRefId(), newEntity.getContentType(), newEntity.getContentId(),
+                    newEntity.getType(), Constants.ENTITY_ACTIVE
+            );
+
+            if (exists.size() > 0) {
+                return this.update(exists.get(0).getId(), payload, userId, companyId);
+            }
+
+            return this.create(payload, userId, companyId);
+
+        } catch (Exception ex) {
+            throw new BsrException(500, ex.getMessage());
+        }
     }
 
     public Page<DocumentDto> filterByRef(String refType, String refId, Pageable pageable) {
         Page<Document> docs =  repository.findByRefTypeAndRefIdAndStatus(refType, refId, Constants.ENTITY_ACTIVE, pageable);
+        List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
+        return new PageImpl<>(dtos, pageable, docs.getTotalElements());
+    }
+
+    public Page<DocumentDto> filterSignedByRef(String refType, String refId, Pageable pageable) {
+        Page<Document> docs =  repository.findSignedByRefTypeAndRefIdAndStatus(refType, refId, Constants.ENTITY_ACTIVE, pageable);
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
     }
@@ -114,6 +151,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             policyAndDeployService.changeStatePolicyAndDeploy(
                     companyId, null, policyAndDeploys.get().getBiddingId(), policyState, reason);
+
+            // send notification to team group -> event
+            PolicyAndDeployNoticeDto data = PolicyAndDeployNoticeDto.builder()
+                    .id(policyAndDeploys.get().getId())
+                    .state(policyState)
+                    .build();
+            applicationEventPublisher.publishEvent(new PolicyAnDeployEvent(companyId, data));
         }
         else if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
             Optional<VendorSelectionPlan> vendorSelectionPlans = vendorSelectionPlanRepository.findById(refId);
@@ -144,9 +188,18 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
     private void validateBeforSign(String refType, String refId, List<Document> documents) {
         // plan to select the vendor need both statement and decide documents
-        // @@@TODO: need to add condition for Hồ Sơ Mời Thầu
         if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
+            // @@@TODO: need to add condition for Hồ Sơ Mời Thầu
+            Set<String> conditions = new HashSet<String>(Arrays.asList(
+                    DocumentTypeEnum.DOC_TYPE_STATEMENT.name(),
+                    DocumentTypeEnum.DOC_TYPE_DECIDE.name()));
 
+            documents.forEach(doc -> {
+                if (!Objects.equals(doc.getState(), DocumentStatusEnum.REFERENCE.getValue())) {
+                    conditions.remove(doc.getType());
+                }
+            });
+            if (conditions.size() > 0) throw new BsrException(500, "not_enough_document_type");
         }
     }
 
@@ -191,8 +244,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         documentAction.getDocuments().forEach(item -> {
             Document doc = null;
-            Optional<Document> docs = repository.findByRefTypeAndRefIdAndContentTypeAndContentId(
-                    documentAction.getRefType(), documentAction.getRefId(), item.getContentType(), item.getContentId()
+            List<Document> docs = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
+                    documentAction.getRefType(), documentAction.getRefId(), item.getContentType(), item.getContentId(),
+                    documentAction.getType(), Constants.ENTITY_ACTIVE
             );
             if (docs.isEmpty()) {
                 // create new item
@@ -205,7 +259,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         .contentId(item.getContentId())
                         .build();
             } else {
-                doc = docs.get();
+                doc = docs.get(0);
             }
             doc.setSession(eoSession);
 
