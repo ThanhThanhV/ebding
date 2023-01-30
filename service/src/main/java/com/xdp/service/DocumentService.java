@@ -156,6 +156,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             PolicyAndDeployNoticeDto data = PolicyAndDeployNoticeDto.builder()
                     .id(policyAndDeploys.get().getId())
                     .state(policyState)
+                    .companyId(policyAndDeploys.get().getCompanyId())
                     .build();
             applicationEventPublisher.publishEvent(new PolicyAnDeployEvent(companyId, data));
         }
