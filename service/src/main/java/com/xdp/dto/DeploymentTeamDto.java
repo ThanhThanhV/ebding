@@ -26,4 +26,5 @@ public class DeploymentTeamDto {
     private String description;
     private String gender;
     private String email;
+    private String hierarchyArea; // viết tắt đơn vị
 }

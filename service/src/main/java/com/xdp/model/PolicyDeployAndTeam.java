@@ -38,4 +38,6 @@ public class PolicyDeployAndTeam extends PersistableEntity<String> {
     private String description;
     private String gender;
     private String email;
+    @Column(columnDefinition = "nvarchar(100)",length=100)
+    private String hierarchyArea; // viết tắt đơn vị
 }
