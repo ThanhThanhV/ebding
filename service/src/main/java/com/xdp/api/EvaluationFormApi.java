@@ -43,10 +43,9 @@ public class EvaluationFormApi extends BaseApi<EvaluationForm, String> {
     @PostMapping("/filter")
     public ResponseEntity filterBiddingDocument(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
-                                                @RequestBody EvaluationFormCriteria filter,
-                                                @RequestParam String letter,
+                                                @RequestBody(required = false) EvaluationFormCriteria filter,
+                                                @RequestParam(required = false) String letter,
                                                 Pageable pageable) {
-
         try {
             return ResponseUtils.handlerSuccess(evaluationFormService.filterEvaluationForm(cid, uid, filter, letter, pageable));
         } catch (Exception ex) {
