@@ -62,4 +62,5 @@ public class BiddingDocument extends PersistableEntity<String> {
     private String evaluationId; // tiêu chuẩn đánh giá
     private String rangeWorking; // phạm vi công việc
     private String state;
+    private String vendorSelectionId;
 }

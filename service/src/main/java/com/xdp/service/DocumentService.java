@@ -156,6 +156,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             PolicyAndDeployNoticeDto data = PolicyAndDeployNoticeDto.builder()
                     .id(policyAndDeploys.get().getId())
                     .state(policyState)
+                    .companyId(policyAndDeploys.get().getCompanyId())
                     .build();
             applicationEventPublisher.publishEvent(new PolicyAnDeployEvent(companyId, data));
         }
@@ -330,10 +331,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         if (Objects.equals(documentAction.getState(), EOStateEnum.APPROVED.getValue()) && !documentAction.getFiles().isEmpty()) {
             // check file
             if (docs.size() != documentAction.getFiles().size()) {
+                // @@@FIXME: count of files not enough
+                throw new BsrException(500, "count_of_files_not_enough");
                 // reject
-                this.updateRefState(companyId, refType, refId, EOStateEnum.REJECTED, documentAction.getReason());
+//                this.updateRefState(companyId, refType, refId, EOStateEnum.REJECTED, documentAction.getReason());
                 // update document state
-                this.updateDocumentState(docs, EOStateEnum.REJECTED.getValue(), documentAction);
+//                this.updateDocumentState(docs, EOStateEnum.REJECTED.getValue(), documentAction);
             }
             else {
                 this.updateRefState(companyId, refType, refId, EOStateEnum.APPROVED);

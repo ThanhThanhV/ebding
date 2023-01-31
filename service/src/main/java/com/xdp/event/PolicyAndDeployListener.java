@@ -24,6 +24,6 @@ public class PolicyAndDeployListener implements InternalEventListener<PolicyAnDe
     public void onEvent(PolicyAnDeployEvent event) {
         getLogger().info("Processing event notice: '{}'", event.toString());
         PolicyAndDeployNoticeDto data = event.getData();
-        //policyAndDeployService.sendNotification()
+        policyAndDeployService.sendNotification(data);
     }
 }

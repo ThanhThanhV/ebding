@@ -13,6 +13,7 @@ import java.util.Optional;
 @Repository
 public interface PolicyDeployAndTeamRepository extends BaseRepo<PolicyDeployAndTeam, String> {
     List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployId(String biddingId, String policyDeployId);
+    List<PolicyDeployAndTeam> findByPolicyDeployIdAndStatus(String policyDeployId, Integer status);
 
     @Modifying
     void deleteByBiddingIdAndPolicyDeployId(String id, String policyDeployId);

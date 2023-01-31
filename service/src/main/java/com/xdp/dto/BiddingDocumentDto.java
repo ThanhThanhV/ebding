@@ -16,6 +16,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class BiddingDocumentDto {
+    private String id;
     private String type;
     private String biddingId;
     private String code;
@@ -54,6 +55,7 @@ public class BiddingDocumentDto {
     private String rangeWorkingForSubvendor;
     private String evaluationId; // tiêu chuẩn đánh giá
     private String rangeWorking; // phạm vi công việc
-
+    private String state;
+    private String vendorSelectionId;
     private List<BiddingDocumentPartDto> biddingDocumentPartDto;
 }
