@@ -19,7 +19,8 @@ public interface EvaluationFormRepository extends JpaRepository<EvaluationForm, 
 
     @Query(value = "SELECT d " +
             "from EvaluationForm d " +
-            "where ((lower(d.name) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
+            "where (((lower(d.name) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
+            "or ((lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) ) " +
             "and ((d.createDate BETWEEN :start AND :end)) " +
             "and (:biddingCode IS NULL OR d.biddingCode IN :biddingCode) " +
             "and (:users IS NULL OR d.createBy IN :users) " +
