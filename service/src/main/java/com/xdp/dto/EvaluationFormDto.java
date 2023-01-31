@@ -20,6 +20,7 @@ public class EvaluationFormDto {
     private String biddingCode;
     private String biddingType;
     private String biddingMethod;
+    private String state;
     private Integer status;
     private String createBy;
     private Date createDate;
