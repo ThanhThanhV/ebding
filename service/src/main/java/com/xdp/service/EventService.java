@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.bsrlib.command.EventCommand;
 import com.xdp.bsrlib.services.NotificationService;
+import com.xdp.command.EventTestCommand;
 import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
@@ -20,13 +21,14 @@ public class EventService implements Loggable {
         this.notificationService = _notificationService;
     }
 
-    public Boolean sendTest(Long companyId, String uid) {
+    public Boolean sendTest(Long companyId, String uid, EventTestCommand command) {
         String subject = "subject_test";
-        String content = "subject_test";
+        String content = command.getContent();
+        String channel = command.getChanel();
         Map<String, Object> mapper = new HashMap<>();
 
-        Set<String> toUserIds = new HashSet<>();
-        toUserIds.add("a6eba2c4-0dd0-40a7-a7c2-80030d92ff2a");
+        Set<String> toUserIds = new HashSet<>(command.getUsers());
+//        toUserIds.add(uid);
         // toUserIds.add("8ebb254c-90a9-4b8d-a45b-bef107e7cc57");
 
         //        if (payload.getChannel().equals(Constants.NoticeType.email.name())
@@ -34,7 +36,7 @@ public class EventService implements Loggable {
         //            payload.setContent(new String(Base64.getEncoder().encode(payload.getContent().getBytes(StandardCharsets.UTF_8))));
         //        }
 
-        EventRequest event = notificationService.createNotice(companyId, "email", subject, content, toUserIds, mapper);
+        EventRequest event = notificationService.createNotice(companyId, channel, subject, content, toUserIds, mapper);
 
         notificationService.sendNotice(event);
 

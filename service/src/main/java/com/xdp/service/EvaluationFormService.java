@@ -12,7 +12,10 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EvaluationForm;
 import com.xdp.repository.EvaluationFormRepository;
+import com.xdp.utils.enums.EvaluationFormStateEnum;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -20,8 +23,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 public class EvaluationFormService extends BaseService<EvaluationForm, String, EvaluationFormRepository> implements Loggable {
@@ -44,8 +47,10 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
                 .code(generateCode())
                 .name(evaluationFormCreateCommand.getName())
                 .biddingCode(evaluationFormCreateCommand.getBiddingCode())
+                .biddingName(evaluationFormCreateCommand.getBiddingName())
                 .biddingMethod(evaluationFormCreateCommand.getBiddingMethod())
                 .biddingType(evaluationFormCreateCommand.getBiddingType())
+                .state(EvaluationFormStateEnum.NEW.getValue())
                 .createBy(actorId)
                 .build();
 
@@ -60,6 +65,11 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
             throw new BusinessException("evaluation_form_not_found");
         }
         EvaluationForm evaluationForm = evaluationFormOptional.get();
+        List<String> validState = List.of(EvaluationFormStateEnum.NEW.getValue(),
+                EvaluationFormStateEnum.UNCONFIRMED.getValue());
+        if(!validState.contains(evaluationForm.getState())){
+            throw new BusinessException("evaluation_form_state_invalid");
+        }
         if (!evaluationForm.getBiddingCode().equals(command.getBiddingCode())) {
             boolean isExist = repository.existsByCompanyIdAndBiddingCodeAndStatus
                     (companyId, command.getBiddingCode(), Constants.ENTITY_ACTIVE);
@@ -68,6 +78,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
             }
         }
         evaluationForm.setBiddingCode(command.getBiddingCode());
+        evaluationForm.setBiddingName(command.getBiddingName());
         evaluationForm.setBiddingMethod(command.getBiddingMethod());
         evaluationForm.setName(command.getName());
         evaluationForm.setUpdateBy(actorId);
@@ -82,51 +93,60 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
     }
 
     public Page filterEvaluationForm(Long cid, String uid, EvaluationFormCriteria criteria, String letter, Pageable pageable) {
-
+        Page evaluationForms;
+        List<EvaluationFormDto> dto;
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
         Date start;
         Date end;
+        if(StringUtils.isEmpty(letter)){
+            letter = null;
+        }
+
         try {
-            if (criteria.getStart() == null) {
-                start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
-            } else {
+            start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
+            if(criteria != null && criteria.getStart() != null){
                 start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(criteria.getStart()));
             }
-            if (criteria.getEnd() == null) {
-                end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
-            } else {
+            end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
+            if (criteria != null && criteria.getEnd() != null){
                 end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(criteria.getEnd()));
             }
         } catch (java.text.ParseException ex) {
             throw new BusinessException(ex.getMessage());
         }
-        if (criteria.getState().size() == 0) {
+
+        if(criteria == null){
+            evaluationForms = repository.filter(
+                    letter, start, end,
+                    null, null,
+                    null, pageable);
+            dto = MapperUtils.map(evaluationForms.getContent(), EvaluationFormDto.class);
+            return new PageImpl(dto, pageable, evaluationForms.getTotalElements());
+        }
+
+        if (criteria.getState() == null || criteria.getState().size() == 0) {
             criteria.setState(null);
         }
-        if (criteria.getCreateBy().size() == 0) {
+        if (criteria.getCreateBy() == null || criteria.getCreateBy().size() == 0) {
             criteria.setCreateBy(null);
         }
-        if (criteria.getBiddingCode().size() == 0) {
+        if (criteria.getBiddingCode() == null || criteria.getBiddingCode().size() == 0) {
             criteria.setBiddingCode(null);
         }
-
-
-        Page list = repository.filter(
+       evaluationForms = repository.filter(
                 letter, start, end,
                 criteria.getBiddingCode(), criteria.getCreateBy(),
                 criteria.getState(), pageable);
-        return list;
+        dto = MapperUtils.map(evaluationForms.getContent(), EvaluationFormDto.class);
+        return new PageImpl(dto, pageable, evaluationForms.getTotalElements());
     }
 
     public EvaluationForm getOneEvaluationForm(Long cid, String uid, String id) {
-        EvaluationForm result;
-
         Optional<EvaluationForm> biddingDocumentOptional = repository.findById(id);
 
         if (biddingDocumentOptional.isEmpty()) {
             throw new BsrException(400, "evaluation_form_not_found");
         }
-        result = biddingDocumentOptional.get();
-        return result;
+        return biddingDocumentOptional.get();
     }
 }

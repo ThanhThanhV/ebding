@@ -119,6 +119,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setDescription(dto.getDescription());
             policyDeployAndTeam.setGender(dto.getGender());
             policyDeployAndTeam.setEmail(dto.getEmail());
+            policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
             listTeam.add(policyDeployAndTeam);
         }
         policyDeployAndTeamRepository.saveAll(listTeam);
@@ -178,6 +179,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setDescription(dto.getDescription());
             policyDeployAndTeam.setGender(dto.getGender());
             policyDeployAndTeam.setEmail(dto.getEmail());
+            policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
             listTeam.add(policyDeployAndTeam);
         }
         policyDeployAndTeamRepository.saveAll(listTeam);

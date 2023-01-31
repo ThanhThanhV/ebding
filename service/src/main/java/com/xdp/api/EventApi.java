@@ -3,7 +3,9 @@ package com.xdp.api;
 import com.xdp.bsrlib.command.MailTemplateCommand;
 import com.xdp.bsrlib.command.SendEmailCommand;
 import com.xdp.bsrlib.services.EmailService;
+import com.xdp.command.BiddingDocumentCreateCommand;
 import com.xdp.command.EmailSendCommand;
+import com.xdp.command.EventTestCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.EventService;
 import com.xdp.service.RequestForQuotationService;
@@ -20,7 +22,8 @@ public class EventApi {
     private final EventService eventService;
     @PostMapping("/send-test")
     public ResponseEntity sendTest(@RequestHeader("cid") Long companyId,
-                                   @RequestHeader("uid") String uid) {
-        return ResponseUtils.handlerSuccess(eventService.sendTest(companyId, uid));
+                                   @RequestHeader("uid") String uid,
+                                   @RequestBody EventTestCommand command) {
+        return ResponseUtils.handlerSuccess(eventService.sendTest(companyId, uid, command));
     }
 }
