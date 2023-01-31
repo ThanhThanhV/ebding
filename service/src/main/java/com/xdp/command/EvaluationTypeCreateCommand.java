@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import lombok.extern.log4j.Log4j2;
 
+import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.util.List;
 
@@ -15,15 +16,16 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class EvaluationTypeCreateCommand  implements Serializable {
+    @NotBlank
     private String evaluationFormId;
     private boolean isForBidding;
-    private Integer evaluationMethod;
+    private String evaluationMethod;
     private String score;
     private String minScore;
     private String percentageScoreTech;
     private String percentageScorePrice;
-    private String type;
-    private List<EvaluationCriteriaCreateCommand> items;
+    private String evaluationId;
+    private List<EvaluationCriteriaCreateCommand> criteriaList;
 
     @Data
     @SuperBuilder

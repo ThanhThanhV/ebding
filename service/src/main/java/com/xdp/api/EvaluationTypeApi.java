@@ -1,5 +1,7 @@
 package com.xdp.api;
 
+import com.xdp.bsr.response.BsrResponse;
+import com.xdp.command.EvaluationTypeCreateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.EvaluationCriteriaService;
 import com.xdp.service.EvaluationTypeService;
@@ -8,6 +10,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/evaluation-type")
@@ -15,12 +19,12 @@ public class EvaluationTypeApi {
     private final EvaluationTypeService evaluationTypeService;
     private final EvaluationCriteriaService evaluationCriteriaService;
 
-    @GetMapping("/form/{evaluationFormId}/type/{type}")
+    @GetMapping("/form/{evaluationFormId}/type/{evaluationId}")
     public ResponseEntity filterByEvaluationForm(@RequestHeader("cid") Long companyId,
                                                  @RequestHeader("uid") String actorId,
                                                  @PathVariable String evaluationFormId,
-                                                 @PathVariable String type){
-        return ResponseUtils.handlerSuccess(evaluationTypeService.findOne(companyId, evaluationFormId, type));
+                                                 @PathVariable String evaluationId){
+        return ResponseUtils.handlerSuccess(evaluationTypeService.findOne(companyId, evaluationFormId, evaluationId));
     }
 
     @GetMapping("/{id}/criteria")
@@ -30,5 +34,24 @@ public class EvaluationTypeApi {
                                                          Pageable pageable){
         return ResponseUtils.handlerSuccess(evaluationCriteriaService.filterByEvaluationType(
                 companyId, evaluationTypeId, pageable));
+    }
+
+    @PostMapping
+    public ResponseEntity create(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String actorId,
+                                 @RequestBody @Valid EvaluationTypeCreateCommand command){
+        try{
+            return ResponseUtils.handlerSuccess(evaluationTypeService.create(companyId, actorId, command));
+        }catch (Exception ex){
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+//    DOING
+    @PutMapping
+    public ResponseEntity update(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String actorId,
+                                 @RequestBody EvaluationTypeCreateCommand command){
+        return ResponseUtils.handlerSuccess();
     }
 }

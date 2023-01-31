@@ -8,6 +8,6 @@ import java.util.Optional;
 
 @Repository
 public interface EvaluationTypeRepository extends BaseRepo<EvaluationType, String> {
-    Optional<EvaluationType> findByCompanyIdAndEvaluationFormIdAndTypeAndStatus
-            (Long companyId, String evaluationFormId, String type, int status);
+    Optional<EvaluationType> findByCompanyIdAndEvaluationFormIdAndEvaluationIdAndStatus
+            (Long companyId, String evaluationFormId, String evaluationId, int status);
 }
