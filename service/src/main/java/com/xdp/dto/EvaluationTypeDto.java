@@ -23,6 +23,7 @@ public class EvaluationTypeDto {
     private String percentageScoreTech;
     private String percentageScorePrice;
     private Integer status;
+    private String evaluationId;
     private String createBy;
     private Date createDate;
     private String updateBy;
