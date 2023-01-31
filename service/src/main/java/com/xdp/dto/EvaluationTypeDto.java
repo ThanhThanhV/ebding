@@ -1,0 +1,31 @@
+package com.xdp.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import java.util.Date;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class EvaluationTypeDto {
+    private String id;
+    private String evaluationFormId;
+    private boolean isForBidding;
+    private Integer evaluationMethod;
+    private String score;
+    private String minScore;
+    private String percentageScoreTech;
+    private String percentageScorePrice;
+    private Integer status;
+    private String createBy;
+    private Date createDate;
+    private String updateBy;
+    private Date modifiedDate;
+    private Long version;
+}

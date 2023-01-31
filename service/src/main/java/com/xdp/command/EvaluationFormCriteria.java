@@ -1,4 +1,4 @@
-package com.xdp.dto;
+package com.xdp.command;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,7 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Log4j2
-public class FilterEvaluationFormDto {
+public class EvaluationFormCriteria {
     private List<String> biddingCode;
     private List<String> state;
     private Date start;
