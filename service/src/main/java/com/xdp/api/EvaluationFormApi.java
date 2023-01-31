@@ -55,7 +55,7 @@ public class EvaluationFormApi extends BaseApi<EvaluationForm, String> {
     }
 
     //API get one
-    @PostMapping("/get-by-id/{id}")
+    @GetMapping("/get-by-id/{id}")
     public ResponseEntity getOneBiddingDocument(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @PathVariable("id") String id) {
