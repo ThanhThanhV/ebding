@@ -25,7 +25,6 @@ import java.time.Instant;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 public class EvaluationFormService extends BaseService<EvaluationForm, String, EvaluationFormRepository> implements Loggable {
@@ -65,6 +64,11 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
             throw new BusinessException("evaluation_form_not_found");
         }
         EvaluationForm evaluationForm = evaluationFormOptional.get();
+        List<String> validState = List.of(EvaluationFormStateEnum.NEW.getValue(),
+                EvaluationFormStateEnum.UNCONFIRMED.getValue());
+        if(!validState.contains(evaluationForm.getState())){
+            throw new BusinessException("evaluation_form_state_invalid");
+        }
         if (!evaluationForm.getBiddingCode().equals(command.getBiddingCode())) {
             boolean isExist = repository.existsByCompanyIdAndBiddingCodeAndStatus
                     (companyId, command.getBiddingCode(), Constants.ENTITY_ACTIVE);
