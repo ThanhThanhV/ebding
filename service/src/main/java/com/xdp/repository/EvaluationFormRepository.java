@@ -13,7 +13,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface EvaluationFormRepository extends JpaRepository<EvaluationForm, String>, BaseRepo<EvaluationForm, String> {
+public interface EvaluationFormRepository extends BaseRepo<EvaluationForm, String> {
     boolean existsByCompanyIdAndBiddingCodeAndStatus(Long companyId, String biddingCode, int status);
     Optional<EvaluationForm> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
 
