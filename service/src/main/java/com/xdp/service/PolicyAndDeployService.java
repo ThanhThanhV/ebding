@@ -404,7 +404,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             if (!Objects.equals(item.getEmail(), null)) {
                 // get uid of member by userName
                 UserInfoDto userInfo = userExternService.getUserInfoByUserName(requester, companyId, item.getEmail());
-                if (!userInfo.getId().isEmpty()) {
+                if (userInfo.getId() != null && !userInfo.getId().isEmpty()) {
                     // action  = tempId + "." + status
                     String action = item.getDeploymentTeamId() + "." + data.getState();
                     if (noticeTemps.containsKey(action)) {
