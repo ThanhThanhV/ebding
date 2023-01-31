@@ -247,7 +247,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             Document doc = null;
             List<Document> docs = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
                     documentAction.getRefType(), documentAction.getRefId(), item.getContentType(), item.getContentId(),
-                    documentAction.getType(), Constants.ENTITY_ACTIVE
+                    item.getType(), Constants.ENTITY_ACTIVE
             );
             if (docs.isEmpty()) {
                 // create new item
@@ -258,6 +258,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         .refId(documentAction.getRefId())
                         .contentType(item.getContentType())
                         .contentId(item.getContentId())
+                        .type(item.getType())
                         .build();
             } else {
                 doc = docs.get(0);

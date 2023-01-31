@@ -23,4 +23,5 @@ public class DocumentItemCommand implements Serializable {
     private String name;
     @NonNull
     private String fileLink;
+    private String type;
 }
