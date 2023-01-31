@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 
 @Entity
 @Data
@@ -26,8 +23,11 @@ public class EvaluationForm extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String code;
+    @Column(columnDefinition = "nvarchar(255)")
     private String name;
     private String biddingCode;
+    @Column(columnDefinition = "nvarchar(255)")
+    private String biddingName;
     private String biddingType;
     private String biddingMethod;
     private String state;

@@ -25,7 +25,6 @@ import java.time.Instant;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 public class EvaluationFormService extends BaseService<EvaluationForm, String, EvaluationFormRepository> implements Loggable {
@@ -48,6 +47,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
                 .code(generateCode())
                 .name(evaluationFormCreateCommand.getName())
                 .biddingCode(evaluationFormCreateCommand.getBiddingCode())
+                .biddingName(evaluationFormCreateCommand.getBiddingName())
                 .biddingMethod(evaluationFormCreateCommand.getBiddingMethod())
                 .biddingType(evaluationFormCreateCommand.getBiddingType())
                 .state(EvaluationFormStateEnum.NEW.getValue())
@@ -65,6 +65,11 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
             throw new BusinessException("evaluation_form_not_found");
         }
         EvaluationForm evaluationForm = evaluationFormOptional.get();
+        List<String> validState = List.of(EvaluationFormStateEnum.NEW.getValue(),
+                EvaluationFormStateEnum.UNCONFIRMED.getValue());
+        if(!validState.contains(evaluationForm.getState())){
+            throw new BusinessException("evaluation_form_state_invalid");
+        }
         if (!evaluationForm.getBiddingCode().equals(command.getBiddingCode())) {
             boolean isExist = repository.existsByCompanyIdAndBiddingCodeAndStatus
                     (companyId, command.getBiddingCode(), Constants.ENTITY_ACTIVE);
@@ -73,6 +78,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
             }
         }
         evaluationForm.setBiddingCode(command.getBiddingCode());
+        evaluationForm.setBiddingName(command.getBiddingName());
         evaluationForm.setBiddingMethod(command.getBiddingMethod());
         evaluationForm.setName(command.getName());
         evaluationForm.setUpdateBy(actorId);
