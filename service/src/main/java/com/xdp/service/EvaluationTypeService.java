@@ -1,9 +1,12 @@
 package com.xdp.service;
 
 import com.xdp.command.EvaluationTypeCreateCommand;
+import com.xdp.command.EvaluationTypeUpdateCommand;
 import com.xdp.dto.EvaluationTypeCreateDto;
 import com.xdp.dto.EvaluationTypeDto;
+import com.xdp.dto.EvaluationTypeUpdateDto;
 import com.xdp.event.EvaluationTypeCreateEvent;
+import com.xdp.event.EvaluationTypeUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -59,6 +62,36 @@ public class EvaluationTypeService implements Loggable {
                 .createCommands(command.getCriteriaList())
                 .build();
         applicationEventPublisher.publishEvent(new EvaluationTypeCreateEvent(companyId, data));
+
+        return MapperUtils.map(evaluationType, EvaluationTypeDto.class);
+    }
+
+    @Transactional
+    public EvaluationTypeDto update(Long companyId, String actorId, EvaluationTypeUpdateCommand command){
+// TODO       create function validate command to create each evaluation type
+//        FIXME check exist duplicate evaluation type
+//        FIXME base on evaluation id to set value for fields in evaluation type model
+        EvaluationType builder = EvaluationType.builder()
+                .companyId(companyId)
+                .evaluationFormId(command.getEvaluationFormId())
+                .isForBidding(command.isForBidding())
+                .evaluationMethod(command.getEvaluationMethod())
+                .score(command.getScore())
+                .minScore(command.getMinScore())
+                .percentageScorePrice(command.getPercentageScorePrice())
+                .percentageScoreTech(command.getPercentageScoreTech())
+                .evaluationId(command.getEvaluationId())
+                .createBy(actorId)
+                .build();
+        EvaluationType evaluationType = evaluationTypeRepository.save(builder);
+
+//        publish event to create evaluation criteria
+        EvaluationTypeUpdateDto data = EvaluationTypeUpdateDto.builder()
+                .actorId(actorId)
+                .evaluationTypeId(evaluationType.getId())
+                .updateCommands(command.getCriteriaList())
+                .build();
+        applicationEventPublisher.publishEvent(new EvaluationTypeUpdateEvent(companyId, data));
 
         return MapperUtils.map(evaluationType, EvaluationTypeDto.class);
     }
