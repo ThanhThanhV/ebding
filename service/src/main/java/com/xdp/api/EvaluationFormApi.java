@@ -3,6 +3,7 @@ package com.xdp.api;
 import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.EvaluationFormCreateCommand;
 import com.xdp.command.EvaluationFormCriteria;
+import com.xdp.command.EvaluationFormStateCommand;
 import com.xdp.command.EvaluationFormUpdateCommand;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
@@ -64,5 +65,13 @@ public class EvaluationFormApi extends BaseApi<EvaluationForm, String> {
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
+    }
+
+    @PutMapping("/{id}/change-state")
+    public ResponseEntity changeState(@RequestHeader("cid") Long companyId,
+                                      @RequestHeader("uid") String actorId,
+                                      @PathVariable("id") String id,
+                                      @RequestBody EvaluationFormStateCommand command) {
+        return ResponseUtils.handlerSuccess(evaluationFormService.changeState(companyId, actorId, id, command.getNextState()));
     }
 }

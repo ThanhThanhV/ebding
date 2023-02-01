@@ -31,7 +31,7 @@ public class EvaluationTypeService implements Loggable {
         Optional<EvaluationType> evaluationTypeOptional = evaluationTypeRepository.findByCompanyIdAndEvaluationFormIdAndEvaluationIdAndStatus
                 (companyId, evaluationFormId, evaluationId, Constants.ENTITY_ACTIVE);
         if(evaluationTypeOptional.isEmpty()){
-            throw new BusinessException("evaluation_type_not_found");
+            return new EvaluationTypeDto();
         }
         return MapperUtils.map(evaluationTypeOptional.get(), EvaluationTypeDto.class);
     }
