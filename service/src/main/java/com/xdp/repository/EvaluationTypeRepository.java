@@ -4,7 +4,10 @@ import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.EvaluationType;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 @Repository
 public interface EvaluationTypeRepository extends BaseRepo<EvaluationType, String> {
-
+    Optional<EvaluationType> findByCompanyIdAndEvaluationFormIdAndEvaluationIdAndStatus
+            (Long companyId, String evaluationFormId, String evaluationId, int status);
 }
