@@ -17,7 +17,7 @@ import java.util.List;
 @Log4j2
 public class BiddingDocumentDto {
     private String id;
-    private String type;
+    private String typeDocument;
     private String biddingId;
     private String code;
     private Date biddingDocumentReleaseDate;
