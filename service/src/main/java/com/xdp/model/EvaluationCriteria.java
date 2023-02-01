@@ -38,4 +38,5 @@ public class EvaluationCriteria extends PersistableEntity<String> {
     private String sameExperience;// kinh nghiệm tương tự
     private String qualification; // trình độ chuyên môn
     private String target; // chỉ tiêu
+    private Integer totalScore;// tổng điểm
 }

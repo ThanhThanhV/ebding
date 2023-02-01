@@ -21,9 +21,9 @@ public class EvaluationTypeCreateCommand  implements Serializable {
     private boolean isForBidding;
     private String evaluationMethod;
     private String score;
-    private String minScore;
-    private String percentageScoreTech;
-    private String percentageScorePrice;
+    private Integer minScore;
+    private Integer percentageScoreTech;
+    private Integer percentageScorePrice;
     private String evaluationId;
     private List<EvaluationCriteriaCreateCommand> criteriaList;
 
@@ -45,5 +45,6 @@ public class EvaluationTypeCreateCommand  implements Serializable {
         private String sameExperience;// kinh nghiệm tương tự
         private String qualification; // trình độ chuyên môn
         private String target; // chỉ tiêu
+        private Integer totalScore;// tổng điểm
     }
 }

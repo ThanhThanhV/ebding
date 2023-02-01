@@ -29,8 +29,8 @@ public class EvaluationType extends PersistableEntity<String> {
     private boolean isForBidding;
     private String evaluationMethod;
     private String score;
-    private String minScore;
-    private String percentageScoreTech;
-    private String percentageScorePrice;
+    private Integer minScore;
+    private Integer percentageScoreTech;
+    private Integer percentageScorePrice;
     private String evaluationId;
 }
