@@ -24,7 +24,7 @@ public class EvaluationTypeApi {
     public ResponseEntity filterByEvaluationForm(@RequestHeader("cid") Long companyId,
                                                  @RequestHeader("uid") String actorId,
                                                  @PathVariable String evaluationFormId,
-                                                 @PathVariable String evaluationId){
+                                                 @PathVariable String evaluationId) {
         return ResponseUtils.handlerSuccess(evaluationTypeService.findOne(companyId, evaluationFormId, evaluationId));
     }
 
@@ -32,7 +32,7 @@ public class EvaluationTypeApi {
     public ResponseEntity filterCriteriaByEvaluationType(@RequestHeader("cid") Long companyId,
                                                          @RequestHeader("uid") String actorId,
                                                          @PathVariable("id") String evaluationTypeId,
-                                                         Pageable pageable){
+                                                         Pageable pageable) {
         return ResponseUtils.handlerSuccess(evaluationCriteriaService.filterByEvaluationType(
                 companyId, evaluationTypeId, pageable));
     }
@@ -40,22 +40,10 @@ public class EvaluationTypeApi {
     @PostMapping
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String actorId,
-                                 @RequestBody @Valid EvaluationTypeCreateCommand command){
-        try{
-            return ResponseUtils.handlerSuccess(evaluationTypeService.create(companyId, actorId, command));
-        }catch (Exception ex){
-            return BsrResponse.handlerException(ex);
-        }
-    }
-
-//    DOING
-    @PutMapping
-    public ResponseEntity update(@RequestHeader("cid") Long companyId,
-                                 @RequestHeader("uid") String actorId,
-                                 @RequestBody EvaluationTypeUpdateCommand command){
-        try{
-            return ResponseUtils.handlerSuccess(evaluationTypeService.update(companyId, actorId, command));
-        }catch (Exception ex){
+                                 @RequestBody @Valid EvaluationTypeCreateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(evaluationTypeService.createOrUpdate(companyId, actorId, command));
+        } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
     }

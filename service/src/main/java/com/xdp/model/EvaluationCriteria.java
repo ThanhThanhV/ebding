@@ -26,6 +26,7 @@ public class EvaluationCriteria extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String evaluationTypeId;
+    private String evaluationId;
     private String description; //mô tả
     private String request; //yêu cầu
     private String evaluationContent;//nội dung đánh giá
