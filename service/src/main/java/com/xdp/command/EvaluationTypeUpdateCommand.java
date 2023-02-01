@@ -1,0 +1,50 @@
+package com.xdp.command;
+
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import lombok.extern.log4j.Log4j2;
+
+import javax.validation.constraints.NotBlank;
+import java.io.Serializable;
+import java.util.List;
+
+@Data
+@SuperBuilder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class EvaluationTypeUpdateCommand implements Serializable {
+    @NotBlank
+    private String evaluationFormId;
+    private boolean isForBidding;
+    private String evaluationMethod;
+    private String score;
+    private Integer minScore;
+    private Integer percentageScoreTech;
+    private Integer percentageScorePrice;
+    private String evaluationId;
+    private List<EvaluationCriteriaUpdateCommand> criteriaList;
+
+    @Data
+    @SuperBuilder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    @Log4j2
+    public static class EvaluationCriteriaUpdateCommand implements Serializable{
+        private String description; //mô tả
+        private String request; //yêu cầu
+        private String evaluationContent;//nội dung đánh giá
+        private String evaluationRequest;//nội dung yêu cầu
+        private Integer score; //mức điểm
+        private String note; //ghi chú
+        private String criteria;// tiêu chí
+        private String role; // vị trí
+        private String totalExperience; //tổng số năm kinh nghiệm
+        private String sameExperience;// kinh nghiệm tương tự
+        private String qualification; // trình độ chuyên môn
+        private String target; // chỉ tiêu
+        private Integer totalScore;// tổng điểm
+    }
+}

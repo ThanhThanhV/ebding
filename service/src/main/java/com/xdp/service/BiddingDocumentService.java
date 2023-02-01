@@ -138,17 +138,21 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
         List<BiddingDocument> findAll = repository.findAll();
         Set<String> states = new HashSet<>();
+        Set<String> biddingIds = new HashSet<>();
         Set<String> createBys = new HashSet<>();
         Set<String> biddingTypes = new HashSet<>();
         Set<String> biddingMethods = new HashSet<>();
 
         for (int i = 0; i < findAll.size(); i++) {
             states.add(findAll.get(i).getState());
+            biddingIds.add(findAll.get(i).getBiddingId());
             createBys.add(findAll.get(i).getCreateBy());
             biddingTypes.add(findAll.get(i).getBiddingType());
             biddingMethods.add(findAll.get(i).getBiddingMethod());
         }
-
+        if (filter.getBiddingIds().size() == 0 ){
+            filter.setBiddingIds(biddingIds);
+        }
         if (filter.getState().size() == 0 ){
             filter.setState(states);
         }
@@ -165,7 +169,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
         Page list = repository.filterAndFind(
                 letter,start,end
-                ,filter.getName(), filter.getTypeDocument(), filter.getCreateBy(),
+                ,filter.getBiddingIds(), filter.getTypeDocument(), filter.getCreateBy(),
                 filter.getState(), filter.getBiddingType(), filter.getBiddingMethod(), pageable
         );
         return list;

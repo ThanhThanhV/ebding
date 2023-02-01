@@ -16,7 +16,7 @@ import java.util.Set;
 @NoArgsConstructor
 @Log4j2
 public class FilterBiddingDocumentDto {
-    private String name;
+    private Set<String> biddingIds;
     private Set<String> state;
     private Date start;
     private Date end;

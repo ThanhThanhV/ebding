@@ -2,6 +2,7 @@ package com.xdp.api;
 
 import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.EvaluationTypeCreateCommand;
+import com.xdp.command.EvaluationTypeUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.EvaluationCriteriaService;
 import com.xdp.service.EvaluationTypeService;
@@ -51,7 +52,11 @@ public class EvaluationTypeApi {
     @PutMapping
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String actorId,
-                                 @RequestBody EvaluationTypeCreateCommand command){
-        return ResponseUtils.handlerSuccess();
+                                 @RequestBody EvaluationTypeUpdateCommand command){
+        try{
+            return ResponseUtils.handlerSuccess(evaluationTypeService.update(companyId, actorId, command));
+        }catch (Exception ex){
+            return BsrResponse.handlerException(ex);
+        }
     }
 }
