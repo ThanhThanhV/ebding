@@ -33,15 +33,15 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "and ((d.createDate BETWEEN :start AND :end)) " +
             "and (d.biddingDocumentName = :biddingDocumentName or COALESCE(:biddingDocumentName, 0) = 0) " +
             "and (:typeDocument IS NULL OR d.typeDocument = :typeDocument ) " +
-            "and (:users IS NULL OR d.createBy IN :users) " +
-            "and (:state IS NULL OR d.state IN :state) " +
-            "and (:biddingType IS NULL OR d.biddingType IN :biddingType ) " +
-            "and (:biddingMethod IS NULL OR d.biddingMethod IN :biddingMethod) " +
+            "and (d.createBy IS NULL OR d.createBy IN :users) " +
+            "and (d.state IS NULL OR d.state IN :state) " +
+            "and (d.biddingType IS NULL OR d.biddingType IN :biddingType ) " +
+            "and (d.biddingMethod IS NULL OR d.biddingMethod IN :biddingMethod) " +
             "order by d.createDate desc " +
             "")
     Page filterAndFind(String letter, Date start, Date end, String biddingDocumentName,
-                                        String typeDocument, List<String> users, List<String> state,
-                                        List<String> biddingType, List<String> biddingMethod, Pageable pageable);
+                                        String typeDocument, Set<String> users, Set<String> state,
+                                        Set<String> biddingType, Set<String> biddingMethod, Pageable pageable);
 
     Optional<BiddingDocument> findByIdAndStateIn(String id, Set<String> state);
 }
