@@ -56,6 +56,7 @@ public class EvaluationCriteriaService {
                     .sameExperience(item.getSameExperience())
                     .qualification(item.getQualification())
                     .target(item.getTarget())
+                    .totalScore(item.getTotalScore())
                     .createBy(actorId)
                     .build()
         ).collect(Collectors.toList());
