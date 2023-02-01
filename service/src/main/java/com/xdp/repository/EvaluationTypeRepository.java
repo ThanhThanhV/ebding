@@ -10,4 +10,6 @@ import java.util.Optional;
 public interface EvaluationTypeRepository extends BaseRepo<EvaluationType, String> {
     Optional<EvaluationType> findByCompanyIdAndEvaluationFormIdAndEvaluationIdAndStatus
             (Long companyId, String evaluationFormId, String evaluationId, int status);
+    boolean existsByCompanyIdAndEvaluationFormIdAndEvaluationIdAndStatus
+            (Long companyId, String evaluationFormId, String evaluationId, int status);
 }

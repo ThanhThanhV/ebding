@@ -41,6 +41,12 @@ public class EvaluationTypeService implements Loggable {
 // TODO       create function validate command to create each evaluation type
 //        FIXME check exist duplicate evaluation type
 //        FIXME base on evaluation id to set value for fields in evaluation type model
+        boolean isExist =
+                evaluationTypeRepository.existsByCompanyIdAndEvaluationFormIdAndEvaluationIdAndStatus
+                        (companyId, command.getEvaluationFormId(), command.getEvaluationId(), Constants.ENTITY_ACTIVE);
+        if(isExist){
+            throw new BusinessException("evaluation_type_exists");
+        }
         EvaluationType builder = EvaluationType.builder()
                 .companyId(companyId)
                 .evaluationFormId(command.getEvaluationFormId())
