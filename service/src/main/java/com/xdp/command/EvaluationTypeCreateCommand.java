@@ -25,6 +25,7 @@ public class EvaluationTypeCreateCommand  implements Serializable {
     private Integer percentageScoreTech;
     private Integer percentageScorePrice;
     private String evaluationId;
+    private String evaluationCode;
     private List<EvaluationCriteriaCreateCommand> criteriaList;
 
     @Data

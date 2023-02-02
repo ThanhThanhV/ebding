@@ -61,7 +61,7 @@ public class BiddingDocumentApi extends BaseApi<PolicyAndDeploy, String> {
     @PostMapping("/create")
     public ResponseEntity createBiddingDocument(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
-                                                @RequestBody BiddingDocumentCreateCommand command) {
+                                                @RequestBody @Valid BiddingDocumentCreateCommand command) {
 
         try {
             return ResponseUtils.handlerSuccess(biddingDocumentService.createBiddingDocument(cid, uid, command));
@@ -75,7 +75,7 @@ public class BiddingDocumentApi extends BaseApi<PolicyAndDeploy, String> {
     public ResponseEntity updateBiddingDocument(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @PathVariable("id") String id,
-                                                @RequestBody BiddingDocumentUpdateCommand command) {
+                                                @RequestBody @Valid BiddingDocumentUpdateCommand command) {
 
         try {
             return ResponseUtils.handlerSuccess(biddingDocumentService.updateBiddingDocument(cid, uid, id, command));
