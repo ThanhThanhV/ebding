@@ -33,8 +33,8 @@ public class EvaluationTypeService implements Loggable {
     public EvaluationTypeDto findOne(Long companyId, String evaluationFormId, String evaluationId) {
         Optional<EvaluationType> evaluationTypeOptional = evaluationTypeRepository.findByCompanyIdAndEvaluationFormIdAndEvaluationIdAndStatus
                 (companyId, evaluationFormId, evaluationId, Constants.ENTITY_ACTIVE);
-        if (evaluationTypeOptional.isEmpty()) {
-            throw new BusinessException("evaluation_type_not_found");
+        if(evaluationTypeOptional.isEmpty()){
+            return new EvaluationTypeDto();
         }
         return MapperUtils.map(evaluationTypeOptional.get(), EvaluationTypeDto.class);
     }
@@ -70,12 +70,11 @@ public class EvaluationTypeService implements Loggable {
             return MapperUtils.map(evaluationType, EvaluationTypeDto.class);
         }
         else {
-            return update(companyId,actorId, command.getEvaluationId(), command, optional.get());
+            return update(companyId, actorId, command.getEvaluationId(), command, optional.get());
         }
     }
 
-    @Transactional
-    public EvaluationTypeDto update(Long companyId, String actorId, String evaluationId, EvaluationTypeCreateCommand command, EvaluationType evaluationType) {
+    private EvaluationTypeDto update(Long companyId, String actorId, String evaluationId, EvaluationTypeCreateCommand command, EvaluationType evaluationType) {
 
         evaluationType.setEvaluationId(command.getEvaluationId());
         evaluationType.setForBidding(command.isForBidding());

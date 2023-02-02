@@ -158,4 +158,18 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         }
         return biddingDocumentOptional.get();
     }
+
+    @Transactional
+    public EvaluationFormDto changeState(Long companyId, String actorId, String id, String nextState){
+        Optional<EvaluationForm> evaluationFormOptional = repository.findByCompanyIdAndIdAndStatus
+                (companyId, id, Constants.ENTITY_ACTIVE);
+        if (evaluationFormOptional.isEmpty()) {
+            throw new BusinessException("evaluation_form_not_found");
+        }
+        EvaluationForm evaluationForm = evaluationFormOptional.get();
+        evaluationForm.setState(nextState);
+        evaluationForm.setUpdateBy(actorId);
+        evaluationForm.setModifiedDate(Date.from(Instant.now()));
+        return MapperUtils.map(repository.save(evaluationForm), EvaluationFormDto.class);
+    }
 }
