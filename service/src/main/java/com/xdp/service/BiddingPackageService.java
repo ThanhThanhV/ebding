@@ -4,6 +4,7 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BiddingPackageCreateUpdateCommand;
 import com.xdp.command.BiddingPackageExtendCommand;
 import com.xdp.command.BiddingTypeAndMethodUpdateCommand;
+import com.xdp.dto.BiddingPackageItemDto;
 import com.xdp.dto.BpCreateOrUpdateDto;
 import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.BpDeleteDto;
@@ -13,11 +14,13 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackage;
+import com.xdp.model.BiddingPackageItem;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
+import com.xdp.utils.enums.VspStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
@@ -84,10 +87,6 @@ public class BiddingPackageService implements Loggable {
     public BiddingPackageDto createOrUpdate(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
         getLogger().info("Create or update bidding package in company '{}'", companyId);
         BiddingPackage biddingPackage;
-
-        if(createCommand.getItems() == null || createCommand.getItems().isEmpty()){
-            throw new BusinessException("bp_item_not_empty");
-        }
 
         if (StringUtils.isEmpty(createCommand.getCode())) {
             biddingPackage = create(companyId, actor, createCommand);
@@ -291,5 +290,24 @@ public class BiddingPackageService implements Loggable {
         Page<BiddingPackage> biddingPackages = biddingPackageRepository.filterAvailableBiddingPackages(companyId, query, pageable);
         List<BiddingPackageDto> dto = MapperUtils.map(biddingPackages.getContent(), BiddingPackageDto.class);
         return new PageImpl<>(dto, pageable, biddingPackages.getTotalElements());
+    }
+
+    @Transactional
+    public BiddingPackageDto confirmItems(Long companyId, String userId, String code){
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
+                (companyId, code, Constants.ENTITY_ACTIVE);
+        if(biddingPackageOptional.isEmpty()){
+            throw new BusinessException("bidding_package_not_found");
+        }
+        Page<BiddingPackageItemDto> page = biddingPackageItemService.findByBiddingPackage(companyId, code, Pageable.unpaged());
+        if(!page.hasContent()){
+            throw new BusinessException("bp_item_not_empty");
+        }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        biddingPackage.setState(BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue());
+        biddingPackage.setUpdateBy(userId);
+        biddingPackage.setModifiedDate(Date.from(Instant.now()));
+        BiddingPackage saved = biddingPackageRepository.save(biddingPackage);
+        return MapperUtils.map(saved, BiddingPackageDto.class);
     }
 }

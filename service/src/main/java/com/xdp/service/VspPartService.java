@@ -94,8 +94,8 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public VspPartItemsDto filterItemsByParts_v2(Long companyId, String vendorSelectionPlanId, String query, String part,
-                                         Pageable pageable){
+    public VspPartItemsDto filterItemsByPartsV2(Long companyId, String vendorSelectionPlanId, String query, String part,
+                                                Pageable pageable){
         if(StringUtils.isEmpty(query)){
             query = "#";
         }
