@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.xdp.command.VspPartCreateCommand;
 import com.xdp.dto.VspPartCreateDto;
 import com.xdp.dto.VspPartDto;
+import com.xdp.dto.VspPartItemsDto;
 import com.xdp.event.VspPartCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
@@ -11,9 +12,13 @@ import com.xdp.model.BiddingPackageItem;
 import com.xdp.model.VendorSelectionPlanPart;
 import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.VspPartRepository;
+import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -86,6 +91,28 @@ public class VspPartService implements Loggable {
             part.getItems().addAll(items);
         }
         return vspPartDtos;
+    }
+
+    @Transactional(readOnly = true)
+    public VspPartItemsDto filterItemsByParts_v2(Long companyId, String vendorSelectionPlanId, String query, String part,
+                                         Pageable pageable){
+        if(StringUtils.isEmpty(query)){
+            query = "#";
+        }
+        if(StringUtils.isEmpty(part)){
+            part = Constants.DEFAULT_PART;
+        }
+        Optional<VendorSelectionPlanPart> vspPartOptional = vspPartRepository.findByCompanyIdAndVendorSelectionPlanIdAndPartCode
+                (companyId, vendorSelectionPlanId, part);
+        if(vspPartOptional.isEmpty()){
+            throw new BusinessException("vsp_part_not_found");
+        }
+        VendorSelectionPlanPart vendorSelectionPlanPart = vspPartOptional.get();
+        VspPartItemsDto dto = MapperUtils.map(vendorSelectionPlanPart, VspPartItemsDto.class);
+        Page<BiddingPackageItem> paged = biddingPackageItemRepository.findByItemsByPart(
+                companyId, vendorSelectionPlanId, query, part, pageable);
+        dto.setItems(new PageImpl<>(paged.getContent(), pageable, paged.getTotalElements()));
+        return dto;
     }
 
     private void removeByVendorSelectionPlan(Long companyId, String vendorSelectionPlanId){
