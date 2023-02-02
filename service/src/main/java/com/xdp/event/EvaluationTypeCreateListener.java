@@ -1,6 +1,6 @@
 package com.xdp.event;
 
-import com.xdp.dto.EvaluationTypeCreateDto;
+import com.xdp.dto.EvaluationTypeCreateUpdateDto;
 import com.xdp.event.common.InternalEventListener;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.service.EvaluationCriteriaService;
@@ -12,14 +12,14 @@ import org.springframework.stereotype.Component;
 @Component
 @Lazy(value = false)
 @RequiredArgsConstructor
-public class EvaluationTypeCreateListener implements InternalEventListener<EvaluationTypeCreateEvent>, Loggable {
+public class EvaluationTypeCreateListener implements InternalEventListener<EvaluationTypeCreateUpdateEvent>, Loggable {
     private final EvaluationCriteriaService evaluationCriteriaService;
 
     @Override
     @EventListener
-    public void onEvent(EvaluationTypeCreateEvent event) {
+    public void onEvent(EvaluationTypeCreateUpdateEvent event) {
         getLogger().info("Processing event: '{}'", event.toString());
-        EvaluationTypeCreateDto data = event.getData();
+        EvaluationTypeCreateUpdateDto data = event.getData();
         evaluationCriteriaService.create(event.getCompanyId(), data.getActorId(), data.getEvaluationTypeId(), data.getCreateCommands());
     }
 }

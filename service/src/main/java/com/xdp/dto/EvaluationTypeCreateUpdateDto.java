@@ -14,7 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Log4j2
-public class EvaluationTypeCreateDto {
+public class EvaluationTypeCreateUpdateDto {
     private String actorId;
     private String evaluationTypeId;
     private List<EvaluationTypeCreateCommand.EvaluationCriteriaCreateCommand> createCommands;
