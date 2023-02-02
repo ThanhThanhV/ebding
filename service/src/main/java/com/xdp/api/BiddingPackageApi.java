@@ -115,4 +115,10 @@ public class BiddingPackageApi {
                                                         Pageable pageable){
         return ResponseUtils.handlerSuccess(biddingPackageService.filterAvailableBiddingPackages(companyId, userId, query, pageable));
     }
+
+    @PutMapping("/{code}/confirm-items")
+    public ResponseEntity confirmItems(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                       @PathVariable("code") String code){
+        return ResponseUtils.handlerSuccess(biddingPackageService.confirmItems(companyId, userId, code));
+    }
 }

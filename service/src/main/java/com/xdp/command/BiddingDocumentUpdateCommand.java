@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import javax.persistence.Column;
+import javax.validation.constraints.NotEmpty;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
@@ -18,20 +19,26 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class BiddingDocumentUpdateCommand implements Serializable {
+    @NotEmpty(message = " is not empty")
     private Long effectiveBiddingDocumentTime; // thời gian hiệu lực của HSDT
+    @NotEmpty(message = " is not empty")
     private String effectiveBiddingDocumentUnit; // đơn vị hiệu lực của HSDT
     private Long warrantyTime;// cho HSYC // thời hạn bảo hành
     @Column(columnDefinition = "nvarchar(255)")
     private String warrantyUnit;// cho HSYC // đơn vị thời hạn bảo hành
     private String serviceLocation;// cho HSYC // địa điểm giao hàng
     private Long bidCoverValue; // đảm bảo sự thầu
+    @NotEmpty(message = " is not empty")
     private Long bidEffectiveCoverTime; // hiệu lực cảu đảm bảo dự thầu
+    @NotEmpty(message = " is not empty")
     private String bidEffectiveCoverUnit;
     @Column(columnDefinition = "nvarchar(255)")
     private String conductSurvey; // tổ chức khảo sát hiện trường
     @Column(columnDefinition = "nvarchar(255)")
+    @NotEmpty(message = " is not empty")
     private String alternativeTechnicalPlan; //nộp phương án kĩ thuật
     @Column(columnDefinition = "nvarchar(255)")
+    @NotEmpty(message = " is not empty")
     private String specialSubvendor;
     @Column(columnDefinition = "nvarchar(4000)")
     private String rangeWorkingForSubvendor;

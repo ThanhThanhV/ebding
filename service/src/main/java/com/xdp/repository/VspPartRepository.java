@@ -5,8 +5,11 @@ import com.xdp.model.VendorSelectionPlanPart;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface VspPartRepository extends BaseRepo<VendorSelectionPlanPart, String> {
     List<VendorSelectionPlanPart> findByCompanyIdAndVendorSelectionPlanId(Long companyId, String vendorSelectionPlanId);
+    Optional<VendorSelectionPlanPart> findByCompanyIdAndVendorSelectionPlanIdAndPartCode
+            (Long companyId, String vendorSelectionPlanId, String partCode);
 }
