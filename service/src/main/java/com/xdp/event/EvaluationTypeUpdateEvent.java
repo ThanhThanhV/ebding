@@ -1,6 +1,5 @@
 package com.xdp.event;
 
-import com.xdp.dto.EvaluationTypeCreateDto;
 import com.xdp.dto.EvaluationTypeUpdateDto;
 import com.xdp.event.common.GenericInternalEvent;
 import lombok.EqualsAndHashCode;
