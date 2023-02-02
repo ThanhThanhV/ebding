@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 
 @Entity
 @Data
@@ -26,16 +23,25 @@ public class EvaluationCriteria extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String evaluationTypeId;
+    private String evaluationId;
+    @Column(columnDefinition = "nvarchar(255)")
     private String description; //mô tả
+    @Column(columnDefinition = "nvarchar(1000)")
     private String request; //yêu cầu
+    @Column(columnDefinition = "nvarchar(255)")
     private String evaluationContent;//nội dung đánh giá
+    @Column(columnDefinition = "nvarchar(1000)")
     private String evaluationRequest;//nội dung yêu cầu
     private Integer score; //mức điểm
+    @Column(columnDefinition = "nvarchar(1000)")
     private String note; //ghi chú
+    @Column(columnDefinition = "nvarchar(1000)")
     private String criteria;// tiêu chí
+    @Column(columnDefinition = "nvarchar(255)")
     private String role; // vị trí
     private String totalExperience; //tổng số năm kinh nghiệm
     private String sameExperience;// kinh nghiệm tương tự
     private String qualification; // trình độ chuyên môn
     private String target; // chỉ tiêu
+    private Integer totalScore;// tổng điểm
 }

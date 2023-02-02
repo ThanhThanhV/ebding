@@ -1,10 +1,71 @@
 package com.xdp.service;
 
+import com.xdp.command.EvaluationTypeCreateCommand;
+import com.xdp.dto.EvaluationCriteriaDto;
+import com.xdp.lib.utils.Constants;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.EvaluationCriteria;
+import com.xdp.repository.EvaluationCriteriaRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class EvaluationCriteriaService {
+    private final EvaluationCriteriaRepository evaluationCriteriaRepository;
 
+    @Transactional(readOnly = true)
+    public Page<EvaluationCriteriaDto> filterByEvaluationType(Long companyId, String evaluationTypeId, Pageable pageable){
+        Page evaluationCriteria = evaluationCriteriaRepository.filter(companyId, evaluationTypeId, pageable);
+        List<EvaluationCriteriaDto> dto = MapperUtils.map(evaluationCriteria.getContent(), EvaluationCriteriaDto.class);
+        return new PageImpl<>(dto, pageable, evaluationCriteria.getTotalElements());
+    }
+
+    @Transactional
+    public void create(Long companyId, String actorId, String evaluationTypeId,
+                                        List<EvaluationTypeCreateCommand.EvaluationCriteriaCreateCommand> command){
+//        FIXME base on evaluation type id to set value for fields in evaluation criteria model
+//        use switch case
+        removeAllCriteria(companyId, evaluationTypeId);
+
+        process(companyId, actorId, evaluationTypeId, command);
+    }
+
+    private void process(Long companyId, String actorId, String evaluationTypeId,
+                                           List<EvaluationTypeCreateCommand.EvaluationCriteriaCreateCommand> command){
+        List<EvaluationCriteria> builders = command.stream().map(item ->
+            EvaluationCriteria.builder()
+                    .companyId(companyId)
+                    .evaluationTypeId(evaluationTypeId)
+                    .description(item.getDescription())
+                    .request(item.getRequest())
+                    .evaluationContent(item.getEvaluationContent())
+                    .evaluationRequest(item.getEvaluationRequest())
+                    .score(item.getScore())
+                    .note(item.getNote())
+                    .criteria(item.getCriteria())
+                    .role(item.getRole())
+                    .totalExperience(item.getTotalExperience())
+                    .sameExperience(item.getSameExperience())
+                    .qualification(item.getQualification())
+                    .target(item.getTarget())
+                    .totalScore(item.getTotalScore())
+                    .createBy(actorId)
+                    .build()
+        ).collect(Collectors.toList());
+        evaluationCriteriaRepository.saveAll(builders);
+    }
+
+    private void removeAllCriteria(Long companyId, String evaluationTypeId){
+        List<EvaluationCriteria> evaluationCriteria = evaluationCriteriaRepository.findByCompanyIdAndEvaluationTypeIdAndStatus
+                (companyId, evaluationTypeId, Constants.ENTITY_ACTIVE);
+        evaluationCriteriaRepository.deleteAll(evaluationCriteria);
+    }
 }

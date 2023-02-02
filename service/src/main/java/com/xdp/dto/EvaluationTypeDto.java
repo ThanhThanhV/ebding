@@ -17,12 +17,13 @@ public class EvaluationTypeDto {
     private String id;
     private String evaluationFormId;
     private boolean isForBidding;
-    private Integer evaluationMethod;
+    private String evaluationMethod;
     private String score;
-    private String minScore;
-    private String percentageScoreTech;
-    private String percentageScorePrice;
+    private Integer minScore;
+    private Integer percentageScoreTech;
+    private Integer percentageScorePrice;
     private Integer status;
+    private String evaluationId;
     private String createBy;
     private Date createDate;
     private String updateBy;

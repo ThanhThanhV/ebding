@@ -8,6 +8,7 @@ import lombok.extern.log4j.Log4j2;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 
 @Data
 @Builder
@@ -15,9 +16,9 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class EvaluationFormCriteria {
-    private List<String> biddingCode;
-    private List<String> state;
+    private Set<String> biddingName;
+    private Set<String> state;
     private Date start;
     private Date end;
-    private List<String> createBy;
+    private Set<String> createBy;
 }

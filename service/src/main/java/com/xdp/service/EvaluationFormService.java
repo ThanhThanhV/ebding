@@ -22,9 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.text.SimpleDateFormat;
 import java.time.Instant;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 public class EvaluationFormService extends BaseService<EvaluationForm, String, EvaluationFormRepository> implements Loggable {
@@ -115,28 +113,39 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
             throw new BusinessException(ex.getMessage());
         }
 
+        List<EvaluationForm> list = repository.findAll();
+        Set<String> states = new HashSet<>();
+        Set<String> createBys = new HashSet<>();
+        Set<String> biddingCodes = new HashSet<>();
+
+        for (int i = 0; i < list.size(); i++) {
+            states.add(list.get(i).getState());
+            createBys.add(list.get(i).getCreateBy());
+            biddingCodes.add(list.get(i).getBiddingName());
+        }
+
+
         if(criteria == null){
             evaluationForms = repository.filter(
-                    letter, start, end,
-                    null, null,
-                    null, pageable);
+                    letter, start, end
+                    , states, createBys, biddingCodes
+                    , pageable);
             dto = MapperUtils.map(evaluationForms.getContent(), EvaluationFormDto.class);
             return new PageImpl(dto, pageable, evaluationForms.getTotalElements());
         }
 
         if (criteria.getState() == null || criteria.getState().size() == 0) {
-            criteria.setState(null);
+            criteria.setState(states);
         }
         if (criteria.getCreateBy() == null || criteria.getCreateBy().size() == 0) {
-            criteria.setCreateBy(null);
+            criteria.setCreateBy(createBys);
         }
-        if (criteria.getBiddingCode() == null || criteria.getBiddingCode().size() == 0) {
-            criteria.setBiddingCode(null);
+        if (criteria.getBiddingName() == null || criteria.getBiddingName().size() == 0) {
+            criteria.setBiddingName(biddingCodes);
         }
        evaluationForms = repository.filter(
                 letter, start, end,
-                criteria.getBiddingCode(), criteria.getCreateBy(),
-                criteria.getState(), pageable);
+                criteria.getBiddingName(), criteria.getCreateBy(), criteria.getState(), pageable);
         dto = MapperUtils.map(evaluationForms.getContent(), EvaluationFormDto.class);
         return new PageImpl(dto, pageable, evaluationForms.getTotalElements());
     }
@@ -148,5 +157,19 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
             throw new BsrException(400, "evaluation_form_not_found");
         }
         return biddingDocumentOptional.get();
+    }
+
+    @Transactional
+    public EvaluationFormDto changeState(Long companyId, String actorId, String id, String nextState){
+        Optional<EvaluationForm> evaluationFormOptional = repository.findByCompanyIdAndIdAndStatus
+                (companyId, id, Constants.ENTITY_ACTIVE);
+        if (evaluationFormOptional.isEmpty()) {
+            throw new BusinessException("evaluation_form_not_found");
+        }
+        EvaluationForm evaluationForm = evaluationFormOptional.get();
+        evaluationForm.setState(nextState);
+        evaluationForm.setUpdateBy(actorId);
+        evaluationForm.setModifiedDate(Date.from(Instant.now()));
+        return MapperUtils.map(repository.save(evaluationForm), EvaluationFormDto.class);
     }
 }

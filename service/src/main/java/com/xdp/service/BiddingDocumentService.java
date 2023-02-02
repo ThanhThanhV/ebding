@@ -11,6 +11,7 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.repository.BiddingDocumentPartRepository;
 import com.xdp.repository.BiddingDocumentRepository;
+import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
@@ -28,12 +29,14 @@ import java.util.*;
 public class BiddingDocumentService extends BaseService<BiddingDocument, String, BiddingDocumentRepository> implements Loggable {
 
     private final BiddingDocumentPartRepository biddingDocumentPartRepository;
+    private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
 
     private final StateService stateService;
 
-    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, StateService stateService) {
+    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, StateService stateService) {
         super(repository);
         this.biddingDocumentPartRepository = biddingDocumentPartRepository;
+        this.vendorSelectionPlanRepository =  vendorSelectionPlanRepository;
         this.stateService = stateService;
     }
 
@@ -78,7 +81,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
                 Set.of(Constants.NEW_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT));
 
-        if(biddingDocumentOptional.isPresent()){
+        if(biddingDocumentOptional.isEmpty()){
             throw new BsrException(400,"bidding_document_is_existed");
         }
 
@@ -135,23 +138,41 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         } catch (ParseException ex) {
             throw new BusinessException(ex.getMessage());
         }
+
+        List<BiddingDocument> findAll = repository.findAll();
+        Set<String> states = new HashSet<>();
+        Set<String> biddingIds = new HashSet<>();
+        Set<String> createBys = new HashSet<>();
+        Set<String> biddingTypes = new HashSet<>();
+        Set<String> biddingMethods = new HashSet<>();
+
+        for (int i = 0; i < findAll.size(); i++) {
+            states.add(findAll.get(i).getState());
+            biddingIds.add(findAll.get(i).getBiddingId());
+            createBys.add(findAll.get(i).getCreateBy());
+            biddingTypes.add(findAll.get(i).getBiddingType());
+            biddingMethods.add(findAll.get(i).getBiddingMethod());
+        }
+        if (filter.getBiddingIds().size() == 0 ){
+            filter.setBiddingIds(biddingIds);
+        }
         if (filter.getState().size() == 0 ){
-            filter.setState(null);
+            filter.setState(states);
         }
         if (filter.getCreateBy().size() == 0 ){
-            filter.setCreateBy(null);
+            filter.setCreateBy(createBys);
         }
         if (filter.getBiddingMethod().size() == 0 ){
-            filter.setBiddingMethod(null);
+            filter.setBiddingMethod(biddingMethods);
         }
         if (filter.getBiddingType().size() == 0 ){
-            filter.setBiddingType(null);
+            filter.setBiddingType(biddingTypes);
         }
 
 
         Page list = repository.filterAndFind(
                 letter,start,end
-                ,filter.getName(), filter.getTypeDocument(), filter.getCreateBy(),
+                ,filter.getBiddingIds(), filter.getTypeDocument(), filter.getCreateBy(),
                 filter.getState(), filter.getBiddingType(), filter.getBiddingMethod(), pageable
         );
         return list;
