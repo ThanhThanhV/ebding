@@ -88,10 +88,6 @@ public class BiddingPackageService implements Loggable {
         getLogger().info("Create or update bidding package in company '{}'", companyId);
         BiddingPackage biddingPackage;
 
-//        if(createCommand.getItems() == null || createCommand.getItems().isEmpty()){
-//            throw new BusinessException("bp_item_not_empty");
-//        }
-
         if (StringUtils.isEmpty(createCommand.getCode())) {
             biddingPackage = create(companyId, actor, createCommand);
         } else {
