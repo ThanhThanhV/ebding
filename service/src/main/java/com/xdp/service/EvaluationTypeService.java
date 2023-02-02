@@ -86,7 +86,7 @@ public class EvaluationTypeService implements Loggable {
 
         evaluationTypeRepository.save(evaluationType);
 
-        evaluationCriteriaRepository.deleteByCompanyIdAndEvaluationTypeIdAndEvaluationId(companyId, evaluationType.getId(), evaluationId);
+//        evaluationCriteriaRepository.deleteByCompanyIdAndEvaluationTypeIdAndEvaluationId(companyId, evaluationType.getId(), evaluationId);
 
 //        publish event to create evaluation criteria
         EvaluationTypeCreateDto data = EvaluationTypeCreateDto.builder()
