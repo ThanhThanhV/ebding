@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.xdp.lib.dto.PageResponse;
 import com.xdp.model.BiddingPackageItem;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,5 +23,5 @@ public class VspPartItemsDto {
     private BigDecimal generalNetPrice;
     private BigDecimal generalTaxAmount;
     private BigDecimal generalTotalAmount;
-    private Page<BiddingPackageItem> items;
+    private PageResponse<BiddingPackageItem> items;
 }
