@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.EvaluationTypeCreateCommand;
 import com.xdp.dto.EvaluationTypeCreateUpdateDto;
 import com.xdp.dto.EvaluationTypeDto;
@@ -10,6 +11,7 @@ import com.xdp.model.EvaluationType;
 import com.xdp.repository.EvaluationCriteriaRepository;
 import com.xdp.repository.EvaluationTypeRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.EvaluationEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -31,7 +33,7 @@ public class EvaluationTypeService implements Loggable {
     public EvaluationTypeDto findOne(Long companyId, String evaluationFormId, String evaluationId) {
         Optional<EvaluationType> evaluationTypeOptional = evaluationTypeRepository.findByCompanyIdAndEvaluationFormIdAndEvaluationIdAndStatus
                 (companyId, evaluationFormId, evaluationId, Constants.ENTITY_ACTIVE);
-        if(evaluationTypeOptional.isEmpty()){
+        if (evaluationTypeOptional.isEmpty()) {
             return new EvaluationTypeDto();
         }
         return MapperUtils.map(evaluationTypeOptional.get(), EvaluationTypeDto.class);
@@ -45,8 +47,7 @@ public class EvaluationTypeService implements Loggable {
         EvaluationTypeDto dto;
         if (optional.isEmpty()) {
             dto = create(companyId, actorId, command);
-        }
-        else {
+        } else {
             dto = update(actorId, command, optional.get());
         }
         //        publish event to create evaluation criteria
@@ -59,32 +60,134 @@ public class EvaluationTypeService implements Loggable {
         return dto;
     }
 
-    private EvaluationTypeDto create(Long companyId, String actorId, EvaluationTypeCreateCommand command){
-        EvaluationType builder = EvaluationType.builder()
-                .companyId(companyId)
-                .evaluationFormId(command.getEvaluationFormId())
-                .isForBidding(command.isForBidding())
-                .evaluationMethod(command.getEvaluationMethod())
-                .score(command.getScore())
-                .minScore(command.getMinScore())
-                .percentageScorePrice(command.getPercentageScorePrice())
-                .percentageScoreTech(command.getPercentageScoreTech())
-                .evaluationId(command.getEvaluationId())
-                .createBy(actorId)
-                .build();
+    private EvaluationTypeDto create(Long companyId, String actorId, EvaluationTypeCreateCommand command) {
+        EvaluationType builder;
+        if (command.getEvaluationCode().equals(EvaluationEnum.DGTHLHSDT.getValue()) ||
+                command.getEvaluationCode().equals(EvaluationEnum.DGTHLHSDXKT.getValue()) ||
+                command.getEvaluationCode().equals(EvaluationEnum.DGTHLHSDXTC.getValue())) {
+            if (!command.getEvaluationMethod().equals("PASS_OR_FAIL")) {
+                throw new BsrException("Evaluation method is not valid");
+            }
+            builder = EvaluationType.builder()
+                    .companyId(companyId)
+                    .evaluationFormId(command.getEvaluationFormId())
+                    .isForBidding(command.isForBidding())
+                    .evaluationMethod(command.getEvaluationMethod())
+                    .evaluationId(command.getEvaluationId())
+                    .createBy(actorId)
+                    .build();
+        } else if (command.getEvaluationCode().equals(EvaluationEnum.DGTHLNLKN.getValue()) ||
+                command.getEvaluationCode().equals(EvaluationEnum.DGNTPDB.getValue())) {
+            if (!command.getEvaluationMethod().equals("PASS_OR_FAIL")) {
+                throw new BsrException("Evaluation method is not valid");
+            }
+            builder = EvaluationType.builder()
+                    .companyId(companyId)
+                    .evaluationFormId(command.getEvaluationFormId())
+                    .isForBidding(command.isForBidding())
+                    .evaluationMethod(command.getEvaluationMethod())
+                    .evaluationId(command.getEvaluationId())
+                    .createBy(actorId)
+                    .build();
+        } else if (command.getEvaluationCode().equals(EvaluationEnum.DGNSCC.getValue())) {
+            if (!command.getEvaluationMethod().equals("PASS_OR_FAIL")){
+                throw new BsrException("Evaluation method is not valid");
+            }
+            builder = EvaluationType.builder()
+                    .companyId(companyId)
+                    .evaluationFormId(command.getEvaluationFormId())
+                    .isForBidding(command.isForBidding())
+                    .evaluationMethod(command.getEvaluationMethod())
+                    .evaluationId(command.getEvaluationId())
+                    .createBy(actorId)
+                    .build();
+        } else if (command.getEvaluationCode().equals(EvaluationEnum.DGKT.getValue()) ||
+                command.getEvaluationCode().equals(EvaluationEnum.DGKTDVPAKTTT.getValue()))
+        {
+            if (!command.getEvaluationMethod().equals("PASS_OR_FAIL") || !command.getEvaluationMethod().equals("MARK")){
+                throw new BsrException("Evaluation method is not valid");
+            }
+            builder = EvaluationType.builder()
+                    .companyId(companyId)
+                    .evaluationFormId(command.getEvaluationFormId())
+                    .isForBidding(command.isForBidding())
+                    .evaluationMethod(command.getEvaluationMethod())
+                    .score(command.getScore())
+                    .minScore(command.getMinScore())
+                    .percentageScorePrice(command.getPercentageScorePrice())
+                    .percentageScoreTech(command.getPercentageScoreTech())
+                    .evaluationId(command.getEvaluationId())
+                    .createBy(actorId)
+                    .build();
+        } else if (command.getEvaluationCode().equals(EvaluationEnum.DGTC.getValue()))
+        {
+            if (!command.getEvaluationMethod().equals("LOWEST_PRICE")
+                    || !command.getEvaluationMethod().equals("EVALUATION_PRICE")
+                    || !command.getEvaluationMethod().equals("COMBINATION_TECH_PRICE")){
+                throw new BsrException("Evaluation method is not valid");
+            }
+            builder = EvaluationType.builder()
+                    .companyId(companyId)
+                    .evaluationFormId(command.getEvaluationFormId())
+                    .isForBidding(command.isForBidding())
+                    .evaluationMethod(command.getEvaluationMethod())
+                    .evaluationId(command.getEvaluationId())
+                    .createBy(actorId)
+                    .build();
+        } else
+            throw new BsrException(400, "evaluation type is not valid");
+
         return MapperUtils.map(evaluationTypeRepository.save(builder), EvaluationTypeDto.class);
     }
 
     private EvaluationTypeDto update(String actorId, EvaluationTypeCreateCommand command, EvaluationType evaluationType) {
-        evaluationType.setEvaluationId(command.getEvaluationId());
-        evaluationType.setForBidding(command.isForBidding());
-        evaluationType.setEvaluationMethod(command.getEvaluationMethod());
-        evaluationType.setScore(command.getScore());
-        evaluationType.setMinScore(command.getMinScore());
-        evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
-        evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
-        evaluationType.setUpdateBy(actorId);
-        evaluationType.setModifiedDate(Date.from(Instant.now()));
+        if (command.getEvaluationCode().equals(EvaluationEnum.DGTHLHSDT.getValue()) ||
+                command.getEvaluationCode().equals(EvaluationEnum.DGTHLHSDXKT.getValue()) ||
+                command.getEvaluationCode().equals(EvaluationEnum.DGTHLHSDXTC.getValue())) {
+            if (!command.getEvaluationMethod().equals("PASS_OR_FAIL")) {
+                throw new BsrException("Evaluation method is not valid");
+            }
+
+            evaluationType.setForBidding(command.isForBidding());
+            evaluationType.setEvaluationMethod(command.getEvaluationMethod());
+        } else if (command.getEvaluationCode().equals(EvaluationEnum.DGTHLNLKN.getValue()) ||
+                command.getEvaluationCode().equals(EvaluationEnum.DGNTPDB.getValue())) {
+            if (!command.getEvaluationMethod().equals("PASS_OR_FAIL")) {
+                throw new BsrException("Evaluation method is not valid");
+            }
+            evaluationType.setForBidding(command.isForBidding());
+            evaluationType.setEvaluationMethod(command.getEvaluationMethod());
+
+        } else if (command.getEvaluationCode().equals(EvaluationEnum.DGNSCC.getValue())) {
+            if (!command.getEvaluationMethod().equals("PASS_OR_FAIL")){
+                throw new BsrException("Evaluation method is not valid");
+            }
+            evaluationType.setForBidding(command.isForBidding());
+            evaluationType.setEvaluationMethod(command.getEvaluationMethod());
+        } else if (command.getEvaluationCode().equals(EvaluationEnum.DGKT.getValue()) ||
+                command.getEvaluationCode().equals(EvaluationEnum.DGKTDVPAKTTT.getValue()))
+        {
+            if (!command.getEvaluationMethod().equals("PASS_OR_FAIL") || !command.getEvaluationMethod().equals("MARK")){
+                throw new BsrException("Evaluation method is not valid");
+            }
+            evaluationType.setForBidding(command.isForBidding());
+            evaluationType.setEvaluationMethod(command.getEvaluationMethod());
+            evaluationType.setScore(command.getScore());
+            evaluationType.setMinScore(command.getMinScore());
+            evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
+            evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
+        } else if (command.getEvaluationCode().equals(EvaluationEnum.DGTC.getValue()))
+        {
+            if (!command.getEvaluationMethod().equals("LOWEST_PRICE")
+                    || !command.getEvaluationMethod().equals("EVALUATION_PRICE")
+                    || !command.getEvaluationMethod().equals("COMBINATION_TECH_PRICE")){
+                throw new BsrException("Evaluation method is not valid");
+            }
+            evaluationType.setForBidding(command.isForBidding());
+            evaluationType.setEvaluationMethod(command.getEvaluationMethod());
+        } else
+            throw new BsrException(400, "evaluation type is not valid");
+
         evaluationTypeRepository.save(evaluationType);
         return MapperUtils.map(evaluationType, EvaluationTypeDto.class);
     }
