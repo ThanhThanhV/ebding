@@ -11,6 +11,7 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.repository.BiddingDocumentPartRepository;
 import com.xdp.repository.BiddingDocumentRepository;
+import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
@@ -28,12 +29,14 @@ import java.util.*;
 public class BiddingDocumentService extends BaseService<BiddingDocument, String, BiddingDocumentRepository> implements Loggable {
 
     private final BiddingDocumentPartRepository biddingDocumentPartRepository;
+    private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
 
     private final StateService stateService;
 
-    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, StateService stateService) {
+    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, StateService stateService) {
         super(repository);
         this.biddingDocumentPartRepository = biddingDocumentPartRepository;
+        this.vendorSelectionPlanRepository =  vendorSelectionPlanRepository;
         this.stateService = stateService;
     }
 

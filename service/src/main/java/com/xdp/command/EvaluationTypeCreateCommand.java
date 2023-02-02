@@ -46,5 +46,6 @@ public class EvaluationTypeCreateCommand  implements Serializable {
         private String qualification; // trình độ chuyên môn
         private String target; // chỉ tiêu
         private Integer totalScore;// tổng điểm
+        private String evaluationId;
     }
 }
