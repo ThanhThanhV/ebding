@@ -1,13 +1,9 @@
 package com.xdp.service;
 
 import com.xdp.command.EvaluationTypeCreateCommand;
-import com.xdp.command.EvaluationTypeUpdateCommand;
-import com.xdp.dto.EvaluationTypeCreateDto;
+import com.xdp.dto.EvaluationTypeCreateUpdateDto;
 import com.xdp.dto.EvaluationTypeDto;
-import com.xdp.dto.EvaluationTypeUpdateDto;
-import com.xdp.event.EvaluationTypeCreateEvent;
-import com.xdp.event.EvaluationTypeUpdateEvent;
-import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.event.EvaluationTypeCreateUpdateEvent;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EvaluationType;
@@ -19,6 +15,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.util.Date;
 import java.util.Optional;
 
 @Service
@@ -44,38 +42,40 @@ public class EvaluationTypeService implements Loggable {
         Optional<EvaluationType> optional =
                 evaluationTypeRepository.findByCompanyIdAndEvaluationFormIdAndEvaluationIdAndStatus
                         (companyId, command.getEvaluationFormId(), command.getEvaluationId(), Constants.ENTITY_ACTIVE);
+        EvaluationTypeDto dto;
         if (optional.isEmpty()) {
-            EvaluationType builder = EvaluationType.builder()
-                    .companyId(companyId)
-                    .evaluationFormId(command.getEvaluationFormId())
-                    .isForBidding(command.isForBidding())
-                    .evaluationMethod(command.getEvaluationMethod())
-                    .score(command.getScore())
-                    .minScore(command.getMinScore())
-                    .percentageScorePrice(command.getPercentageScorePrice())
-                    .percentageScoreTech(command.getPercentageScoreTech())
-                    .evaluationId(command.getEvaluationId())
-                    .createBy(actorId)
-                    .build();
-            EvaluationType evaluationType = evaluationTypeRepository.save(builder);
-
-//        publish event to create evaluation criteria
-            EvaluationTypeCreateDto data = EvaluationTypeCreateDto.builder()
-                    .actorId(actorId)
-                    .evaluationTypeId(evaluationType.getId())
-                    .createCommands(command.getCriteriaList())
-                    .build();
-            applicationEventPublisher.publishEvent(new EvaluationTypeCreateEvent(companyId, data));
-
-            return MapperUtils.map(evaluationType, EvaluationTypeDto.class);
+            dto = create(companyId, actorId, command);
         }
         else {
-            return update(companyId, actorId, command.getEvaluationId(), command, optional.get());
+            dto = update(actorId, command, optional.get());
         }
+        //        publish event to create evaluation criteria
+        EvaluationTypeCreateUpdateDto data = EvaluationTypeCreateUpdateDto.builder()
+                .actorId(actorId)
+                .evaluationTypeId(dto.getId())
+                .createCommands(command.getCriteriaList())
+                .build();
+        applicationEventPublisher.publishEvent(new EvaluationTypeCreateUpdateEvent(companyId, data));
+        return dto;
     }
 
-    private EvaluationTypeDto update(Long companyId, String actorId, String evaluationId, EvaluationTypeCreateCommand command, EvaluationType evaluationType) {
+    private EvaluationTypeDto create(Long companyId, String actorId, EvaluationTypeCreateCommand command){
+        EvaluationType builder = EvaluationType.builder()
+                .companyId(companyId)
+                .evaluationFormId(command.getEvaluationFormId())
+                .isForBidding(command.isForBidding())
+                .evaluationMethod(command.getEvaluationMethod())
+                .score(command.getScore())
+                .minScore(command.getMinScore())
+                .percentageScorePrice(command.getPercentageScorePrice())
+                .percentageScoreTech(command.getPercentageScoreTech())
+                .evaluationId(command.getEvaluationId())
+                .createBy(actorId)
+                .build();
+        return MapperUtils.map(evaluationTypeRepository.save(builder), EvaluationTypeDto.class);
+    }
 
+    private EvaluationTypeDto update(String actorId, EvaluationTypeCreateCommand command, EvaluationType evaluationType) {
         evaluationType.setEvaluationId(command.getEvaluationId());
         evaluationType.setForBidding(command.isForBidding());
         evaluationType.setEvaluationMethod(command.getEvaluationMethod());
@@ -83,19 +83,9 @@ public class EvaluationTypeService implements Loggable {
         evaluationType.setMinScore(command.getMinScore());
         evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
         evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
-
+        evaluationType.setUpdateBy(actorId);
+        evaluationType.setModifiedDate(Date.from(Instant.now()));
         evaluationTypeRepository.save(evaluationType);
-
-        evaluationCriteriaRepository.deleteByCompanyIdAndEvaluationTypeIdAndEvaluationId(companyId, evaluationType.getId(), evaluationId);
-
-//        publish event to create evaluation criteria
-        EvaluationTypeCreateDto data = EvaluationTypeCreateDto.builder()
-                .actorId(actorId)
-                .evaluationTypeId(evaluationType.getId())
-                .createCommands(command.getCriteriaList())
-                .build();
-        applicationEventPublisher.publishEvent(new EvaluationTypeCreateEvent(companyId, data));
-
         return MapperUtils.map(evaluationType, EvaluationTypeDto.class);
     }
 }
