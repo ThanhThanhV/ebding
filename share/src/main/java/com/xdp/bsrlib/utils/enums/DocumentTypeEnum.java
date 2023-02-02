@@ -13,7 +13,8 @@ public enum DocumentTypeEnum {
     DOC_TYPE_NOTE("doc_type_note"),
     DOC_TYPE_NOTIFICATION("doc_type_notification"),
     DOC_TYPE_DOCUMENTARY("doc_type_documentary"),
-    DOC_TYPE_BRIEF_TENDER_OFFER("doc_type_brief_tender_offer");
+    DOC_TYPE_BRIEF_TENDER_OFFER("doc_type_brief_tender_offer"),
+    DOC_TYPE_REQUEST_DOCUMENTARY("doc_type_request_documentary");
 
     private final String value;
 
