@@ -5,6 +5,7 @@ import com.xdp.dto.VspPartCreateDto;
 import com.xdp.dto.VspPartDto;
 import com.xdp.dto.VspPartItemsDto;
 import com.xdp.event.VspPartCreateUpdateEvent;
+import com.xdp.lib.dto.PageResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -111,7 +112,9 @@ public class VspPartService implements Loggable {
         VspPartItemsDto dto = MapperUtils.map(vendorSelectionPlanPart, VspPartItemsDto.class);
         Page<BiddingPackageItem> paged = biddingPackageItemRepository.findByItemsByPart(
                 companyId, vendorSelectionPlanId, query, part, pageable);
-        dto.setItems(new PageImpl<>(paged.getContent(), pageable, paged.getTotalElements()));
+        Page items = new PageImpl<>(paged.getContent(), pageable, paged.getTotalElements());
+        PageResponse result = new PageResponse(items);
+        dto.setItems(result);
         return dto;
     }
 
