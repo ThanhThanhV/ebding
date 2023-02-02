@@ -86,6 +86,6 @@ public class VendorSelectionPlanApi {
     public ResponseEntity getItemsByPartsV2(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                           @PathVariable String id, @RequestParam(required = false) String query,
                                           @RequestParam(required = false) String part, Pageable pageable){
-        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByParts_v2(companyId, id, query, part, pageable));
+        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByPartsV2(companyId, id, query, part, pageable));
     }
 }
