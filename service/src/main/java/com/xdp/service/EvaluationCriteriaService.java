@@ -29,13 +29,14 @@ public class EvaluationCriteriaService {
     }
 
     @Transactional
-    public void create(Long companyId, String actorId, String evaluationTypeId,
+    public void create(Long companyId, boolean isForBidding, String actorId, String evaluationTypeId,
                                         List<EvaluationTypeCreateCommand.EvaluationCriteriaCreateCommand> command){
 //        FIXME base on evaluation type id to set value for fields in evaluation criteria model
 //        use switch case
         removeAllCriteria(companyId, evaluationTypeId);
-
-        process(companyId, actorId, evaluationTypeId, command);
+        if (isForBidding){
+            process(companyId, actorId, evaluationTypeId, command);
+        }
     }
 
     private void process(Long companyId, String actorId, String evaluationTypeId,
