@@ -25,10 +25,15 @@ public interface TemplateRepository extends BaseRepo<Template, String> {
             "and (t.method in :method or COALESCE(:method, '#') = '#') " +
             "and (t.role = :role or COALESCE(:role, '#') = '#') " +
             "and (t.language = :language or COALESCE(:language, '#') = '#') " +
+//            "and (t.biddingType = :biddingType or COALESCE(:biddingType, '#') = '#') " +
+//            "and (t.evaluateTechMethod = :evaluateTechMethod or COALESCE(:evaluateTechMethod, '#') = '#') " +
+//            "and (t.evaluateFinanceMethod = :evaluateFinanceMethod or COALESCE(:evaluateFinanceMethod, '#') = '#') " +
             "and ((t.startDate BETWEEN :start AND :end))" +
             "order by t.createDate desc")
     List<Template> getTemplateByGroupId(String id, Set<String> type, Set<String> form, Set<String> method,
-                                        String role, String language, Date start, Date end);
+                                        String role, String language,
+//                                        String biddingType, String evaluateTechMethod, String evaluateFinanceMethod,
+                                        Date start, Date end);
 
     @Query(value = "Select t from Template t where " +
             "t.type = :type " +
@@ -37,8 +42,12 @@ public interface TemplateRepository extends BaseRepo<Template, String> {
             "and t.role = :role " +
             "and t.language = :language " +
             "and t.templateGroupId = :templateGroupId " +
+            "and t.biddingType = :biddingType " +
+            "and t.evaluateTechMethod = :evaluateTechMethod " +
+            "and t.evaluateFinanceMethod = :evaluateFinanceMethod " +
             "and t.status = 2")
     Optional<Template> checkStatusTemplate(String type, String form, String method,
+                                           String biddingType, String evaluateTechMethod, String evaluateFinanceMethod,
                                            String role, String language, String templateGroupId);
 
     @Query(value = "Select t from Template t where " +
@@ -49,8 +58,12 @@ public interface TemplateRepository extends BaseRepo<Template, String> {
             "and t.language = :language " +
             "and t.templateGroupId = :templateGroupId " +
             "and t.startDate = :time " +
+            "and t.biddingType = :biddingType " +
+            "and t.evaluateTechMethod = :evaluateTechMethod " +
+            "and t.evaluateFinanceMethod = :evaluateFinanceMethod " +
             "and (t.id <> :id or COALESCE(:id, '#') = '#') ")
     Optional<Template> checkDateOfTemplate(String type, String form, String method,
+                                           String biddingType, String evaluateTechMethod, String evaluateFinanceMethod,
                                            String role, String language, String templateGroupId, Date time, String id );
 
     @Query(value = "Select distinct t, g.code as groupCode, g.functionGroup as groupFunc, g.type as groupType " +
