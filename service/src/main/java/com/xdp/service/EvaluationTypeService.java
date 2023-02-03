@@ -110,7 +110,7 @@ public class EvaluationTypeService implements Loggable {
             else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKT.getValue()) ||
                     (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKTDVPAKTTT.getValue())))
             {
-                if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL") || !CompareUtil.compare(command.getEvaluationMethod(), "MARK")){
+                if (!(CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL") || CompareUtil.compare(command.getEvaluationMethod(), "MARK"))){
                     throw new BsrException("Evaluation method is not valid");
                 }
                 builder = EvaluationType.builder()
@@ -128,9 +128,9 @@ public class EvaluationTypeService implements Loggable {
             }
             else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTC.getValue()))
             {
-                if (!CompareUtil.compare(command.getEvaluationMethod(), "LOWEST_PRICE")
-                        || !CompareUtil.compare(command.getEvaluationMethod(), "EVALUATION_PRICE")
-                        || !CompareUtil.compare(command.getEvaluationMethod(), "COMBINATION_TECH_PRICE")){
+                if (!(CompareUtil.compare(command.getEvaluationMethod(), "LOWEST_PRICE")
+                        || CompareUtil.compare(command.getEvaluationMethod(), "EVALUATION_PRICE")
+                        || CompareUtil.compare(command.getEvaluationMethod(), "COMBINATION_TECH_PRICE"))){
                     throw new BsrException("Evaluation method is not valid");
                 }
                 builder = EvaluationType.builder()
@@ -187,7 +187,7 @@ public class EvaluationTypeService implements Loggable {
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKT.getValue()) ||
                     CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKTDVPAKTTT.getValue()))
             {
-                if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL") || !CompareUtil.compare(command.getEvaluationMethod(), "MARK")){
+                if (!(CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL") || CompareUtil.compare(command.getEvaluationMethod(), "MARK"))){
                     throw new BsrException("Evaluation method is not valid");
                 }
                 evaluationType.setForBidding(command.isForBidding());
@@ -198,9 +198,9 @@ public class EvaluationTypeService implements Loggable {
                 evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTC.getValue()))
             {
-                if (!CompareUtil.compare(command.getEvaluationMethod(), "LOWEST_PRICE")
-                        || !CompareUtil.compare(command.getEvaluationMethod(), "EVALUATION_PRICE")
-                        || !CompareUtil.compare(command.getEvaluationMethod(), "COMBINATION_TECH_PRICE")){
+                if (!(CompareUtil.compare(command.getEvaluationMethod(), "LOWEST_PRICE")
+                        || CompareUtil.compare(command.getEvaluationMethod(), "EVALUATION_PRICE")
+                        || CompareUtil.compare(command.getEvaluationMethod(), "COMBINATION_TECH_PRICE"))){
                     throw new BsrException("Evaluation method is not valid");
                 }
                 evaluationType.setForBidding(command.isForBidding());
