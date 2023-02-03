@@ -24,6 +24,7 @@ public class EvaluationTypeDto {
     private Integer percentageScorePrice;
     private Integer status;
     private String evaluationId;
+    private Integer totalScore;
     private String createBy;
     private Date createDate;
     private String updateBy;
