@@ -21,4 +21,7 @@ public class TemplateDto {
     private String role;
     private String language;
     private Date createDate;
+    private String biddingType;
+    private String evaluateTechMethod;
+    private String evaluateFinanceMethod;
 }
