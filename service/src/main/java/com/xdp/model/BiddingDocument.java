@@ -24,6 +24,7 @@ public class BiddingDocument extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String biddingId;
+    private String biddingCode;
     private String typeDocument;
     private String code;
     private Date biddingDocumentReleaseDate;

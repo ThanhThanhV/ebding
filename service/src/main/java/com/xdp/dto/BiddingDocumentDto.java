@@ -19,6 +19,7 @@ public class BiddingDocumentDto {
     private String id;
     private String typeDocument;
     private String biddingId;
+    private String biddingCode;
     private String code;
     private Date biddingDocumentReleaseDate;
     private String numberDecision;

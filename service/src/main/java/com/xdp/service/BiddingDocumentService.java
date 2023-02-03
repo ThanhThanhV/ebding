@@ -169,7 +169,6 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             filter.setBiddingType(biddingTypes);
         }
 
-
         Page list = repository.filterAndFind(
                 letter,start,end
                 ,filter.getBiddingIds(), filter.getTypeDocument(), filter.getCreateBy(),
