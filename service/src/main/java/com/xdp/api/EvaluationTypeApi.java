@@ -38,9 +38,9 @@ public class EvaluationTypeApi {
     }
 
     @PostMapping
-    public ResponseEntity create(@RequestHeader("cid") Long companyId,
-                                 @RequestHeader("uid") String actorId,
-                                 @RequestBody @Valid EvaluationTypeCreateCommand command) {
+    public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId,
+                                         @RequestHeader("uid") String actorId,
+                                         @RequestBody @Valid EvaluationTypeCreateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(evaluationTypeService.createOrUpdate(companyId, actorId, command));
         } catch (Exception ex) {

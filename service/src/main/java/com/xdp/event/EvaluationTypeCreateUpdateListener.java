@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 @Component
 @Lazy(value = false)
 @RequiredArgsConstructor
-public class EvaluationTypeCreateListener implements InternalEventListener<EvaluationTypeCreateUpdateEvent>, Loggable {
+public class EvaluationTypeCreateUpdateListener implements InternalEventListener<EvaluationTypeCreateUpdateEvent>, Loggable {
     private final EvaluationCriteriaService evaluationCriteriaService;
 
     @Override
