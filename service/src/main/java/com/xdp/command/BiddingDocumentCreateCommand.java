@@ -9,6 +9,7 @@ import lombok.extern.log4j.Log4j2;
 
 import javax.persistence.Column;
 import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
@@ -31,7 +32,7 @@ public class BiddingDocumentCreateCommand implements Serializable {
     private String sourceFund;
     private String contractMethod;
     private String processTime;
-    @NotEmpty(message = "effectiveBiddingDocumentTime is not empty")
+    @NotNull(message = "effectiveBiddingDocumentTime is not empty")
     private Long effectiveBiddingDocumentTime; // thời gian hiệu lực của HSDT
     @NotEmpty(message = "effectiveBiddingDocumentUnit is not empty")
     private String effectiveBiddingDocumentUnit; // đơn vị hiệu lực của HSDT
@@ -40,7 +41,7 @@ public class BiddingDocumentCreateCommand implements Serializable {
     private String serviceLocation;// cho HSYC // địa điểm giao hàng
     private Long bidCoverValue; // đảm bảo sự thầu
     private String bidCoverUnit;
-    @NotEmpty(message = "bidEffectiveCoverTime is not empty")
+    @NotNull(message = "bidEffectiveCoverTime is not empty")
     private Long bidEffectiveCoverTime; // hiệu lực cảu đảm bảo dự thầu
     @NotEmpty(message = "bidEffectiveCoverUnit is not empty")
     private String bidEffectiveCoverUnit;

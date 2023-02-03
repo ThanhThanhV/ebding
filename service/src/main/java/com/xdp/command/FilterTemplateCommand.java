@@ -25,4 +25,7 @@ public class FilterTemplateCommand implements Serializable {
     private Integer status;
     private Date start;
     private Date end;
+    private Set<String> biddingType;
+    private String evaluateTechMethod;
+    private Set<String> evaluateFinanceMethod;
 }

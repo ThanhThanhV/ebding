@@ -8,6 +8,7 @@ import lombok.extern.log4j.Log4j2;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.Set;
 
 @Data
 @Builder
@@ -25,4 +26,7 @@ public class TemplateCreateCommand implements Serializable {
 //    private Date endDate;
     private String templateGroupId;
     private String name;
+    private Set<String> biddingType;
+    private String evaluateTechMethod;
+    private String evaluateFinanceMethod;
 }

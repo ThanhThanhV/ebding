@@ -25,13 +25,16 @@ public class Template extends PersistableEntity<String> {
     private String id;
     @Column(columnDefinition = "nvarchar(255)")
     private String name;
-    private String type;
-    private String form;
-    private String method;
+    private String type;// loại gói thầu
+    private String form; //hình thức
+    private String method; // phương thức
     private String role;
     private String language;
     private String attachmentId;
     private Date startDate;
     //    private Date endDate;
     private String templateGroupId;
+    private String biddingType;
+    private String evaluateTechMethod;
+    private String evaluateFinanceMethod;
 }
