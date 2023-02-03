@@ -22,7 +22,9 @@ public interface EvaluationFormRepository extends BaseRepo<EvaluationForm, Strin
 
     @Query(value = "SELECT d " +
             "from EvaluationForm d " +
-            "where (((lower(d.name) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
+            "where " +
+            "d.companyId = :companyId " +
+            "and (((lower(d.name) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
                 "or ((lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#'))) " +
             "and (d.createDate BETWEEN :start AND :end) " +
             "and (d.biddingCode IN (:biddingCode) OR COALESCE(:biddingCode, '#') = '#') " +
@@ -30,6 +32,7 @@ public interface EvaluationFormRepository extends BaseRepo<EvaluationForm, Strin
             "and (d.state IN (:state) OR COALESCE(:state, '#') = '#' ) " +
             "order by d.createDate desc " +
             "")
-    Page filter(@Param("letter") String letter, @Param("start") Date start, @Param("end") Date end, @Param("biddingName") Set<String> biddingCode,
+    Page filter(@Param("companyId") Long companyId,@Param("letter") String letter, @Param("start") Date start,
+                @Param("end") Date end, @Param("biddingName") Set<String> biddingCode,
                 @Param("users") Set<String> users, @Param("state") Set<String> state, Pageable pageable);
 }
