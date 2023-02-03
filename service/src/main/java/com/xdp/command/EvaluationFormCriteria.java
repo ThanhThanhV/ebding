@@ -16,7 +16,7 @@ import java.util.Set;
 @NoArgsConstructor
 @Log4j2
 public class EvaluationFormCriteria {
-    private Set<String> biddingName;
+    private Set<String> biddingCode;
     private Set<String> state;
     private Date start;
     private Date end;
