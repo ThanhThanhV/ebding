@@ -12,7 +12,7 @@ import org.springframework.stereotype.Component;
 @Component
 @Lazy(value = false)
 @RequiredArgsConstructor
-public class EvaluationTypeCreateListener implements InternalEventListener<EvaluationTypeCreateUpdateEvent>, Loggable {
+public class EvaluationTypeCreateUpdateListener implements InternalEventListener<EvaluationTypeCreateUpdateEvent>, Loggable {
     private final EvaluationCriteriaService evaluationCriteriaService;
 
     @Override
@@ -20,6 +20,6 @@ public class EvaluationTypeCreateListener implements InternalEventListener<Evalu
     public void onEvent(EvaluationTypeCreateUpdateEvent event) {
         getLogger().info("Processing event: '{}'", event.toString());
         EvaluationTypeCreateUpdateDto data = event.getData();
-        evaluationCriteriaService.create(event.getCompanyId(), data.getActorId(), data.getEvaluationTypeId(), data.getCreateCommands());
+        evaluationCriteriaService.create(event.getCompanyId(), data.isForBidding() , data.getActorId(), data.getEvaluationTypeId(), data.getCreateCommands());
     }
 }

@@ -7,11 +7,12 @@ import com.xdp.dto.EvaluationFormDto;
 import com.xdp.command.EvaluationFormCriteria;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Constants;
+
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EvaluationForm;
 import com.xdp.repository.EvaluationFormRepository;
+import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.EvaluationFormStateEnum;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.data.domain.Page;
@@ -93,59 +94,44 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
     public Page filterEvaluationForm(Long cid, String uid, EvaluationFormCriteria criteria, String letter, Pageable pageable) {
         Page evaluationForms;
         List<EvaluationFormDto> dto;
-        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+        SimpleDateFormat formatter = new SimpleDateFormat(Constants.PATTERN_FORMAT_DATE);
         Date start;
         Date end;
-        if(StringUtils.isEmpty(letter)){
+        if (StringUtils.isEmpty(letter)) {
             letter = null;
         }
-
         try {
-            start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
-            if(criteria != null && criteria.getStart() != null){
-                start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(criteria.getStart()));
+            start = new SimpleDateFormat(Constants.PATTERN_FORMAT_DATE).parse("1980-12-12T00:00:00");
+            if (criteria != null && criteria.getStart() != null) {
+                start = new SimpleDateFormat(Constants.PATTERN_FORMAT_DATE).parse(formatter.format(criteria.getStart()));
             }
-            end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
-            if (criteria != null && criteria.getEnd() != null){
-                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(criteria.getEnd()));
+            end = new SimpleDateFormat(Constants.PATTERN_FORMAT_DATE).parse("4000-12-12T00:00:00");
+            if (criteria != null && criteria.getEnd() != null) {
+                end = new SimpleDateFormat(Constants.PATTERN_FORMAT_DATE).parse(formatter.format(criteria.getEnd()));
             }
         } catch (java.text.ParseException ex) {
             throw new BusinessException(ex.getMessage());
         }
-
-        List<EvaluationForm> list = repository.findAll();
-        Set<String> states = new HashSet<>();
-        Set<String> createBys = new HashSet<>();
-        Set<String> biddingCodes = new HashSet<>();
-
-        for (int i = 0; i < list.size(); i++) {
-            states.add(list.get(i).getState());
-            createBys.add(list.get(i).getCreateBy());
-            biddingCodes.add(list.get(i).getBiddingName());
-        }
-
-
-        if(criteria == null){
+        if (criteria == null) {
             evaluationForms = repository.filter(
-                    letter, start, end
-                    , states, createBys, biddingCodes
+                    cid, letter, start, end
+                    , null, null, null
                     , pageable);
             dto = MapperUtils.map(evaluationForms.getContent(), EvaluationFormDto.class);
             return new PageImpl(dto, pageable, evaluationForms.getTotalElements());
         }
-
         if (criteria.getState() == null || criteria.getState().size() == 0) {
-            criteria.setState(states);
+            criteria.setState(null);
         }
         if (criteria.getCreateBy() == null || criteria.getCreateBy().size() == 0) {
-            criteria.setCreateBy(createBys);
+            criteria.setCreateBy(null);
         }
-        if (criteria.getBiddingName() == null || criteria.getBiddingName().size() == 0) {
-            criteria.setBiddingName(biddingCodes);
+        if (criteria.getBiddingCode() == null || criteria.getBiddingCode().size() == 0) {
+            criteria.setBiddingCode(null);
         }
-       evaluationForms = repository.filter(
-                letter, start, end,
-                criteria.getBiddingName(), criteria.getCreateBy(), criteria.getState(), pageable);
+        evaluationForms = repository.filter(
+                cid, letter, start, end,
+                criteria.getBiddingCode(), criteria.getCreateBy(), criteria.getState(), pageable);
         dto = MapperUtils.map(evaluationForms.getContent(), EvaluationFormDto.class);
         return new PageImpl(dto, pageable, evaluationForms.getTotalElements());
     }

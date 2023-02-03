@@ -66,14 +66,14 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             throw new BusinessException(ex.getMessage());
         }
 
-        if (!(command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
-            command.setBiddingType(command.getBiddingType().stream().sorted().collect(Collectors.toCollection(LinkedHashSet::new)));
-        }
-
-        StringBuilder biddingType = new StringBuilder();
-        for (String a : command.getBiddingType()) {
-            biddingType.append(a).append(";");
-        }
+//        if (!(command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
+//            command.setBiddingType(command.getBiddingType().stream().sorted().collect(Collectors.toCollection(LinkedHashSet::new)));
+//        }
+//
+//        StringBuilder biddingType = new StringBuilder();
+//        for (String a : command.getBiddingType()) {
+//            biddingType.append(a).append(";");
+//        }
 
         List<Template> list = repository.getTemplateByGroupId(
                 command.getId(), command.getType(), command.getForm(), command.getMethod(),
@@ -112,7 +112,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             for (int i = 0; i < list.size(); i++) {
                 String name = list.get(i).getType() + list.get(i).getForm() + list.get(i).getMethod()
                         + list.get(i).getRole() + list.get(i).getLanguage()
-                        + list.get(i).getBiddingType()+ list.get(i).getEvaluateTechMethod()+ list.get(i).getEvaluateFinanceMethod();
+                        + list.get(i).getBiddingType() + list.get(i).getEvaluateTechMethod() + list.get(i).getEvaluateFinanceMethod();
 
                 Map<String, Date> templateFor = new HashMap<>();
 
@@ -197,6 +197,8 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
                 (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
                         command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString()))) {
             throw new BsrException("Bidding Type is Empty");
+        } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
+            command.setBiddingType(Set.of(""));
         }
 
         StringBuilder biddingType = new StringBuilder();
@@ -228,7 +230,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         if (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
                 command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString())) {
             template.setForm(null);
-            template.setType(null);
+            template.setRole(null);
 
             if (command.getBiddingType() == null || command.getBiddingType().size() == 0) {
                 throw new BsrException("Bidding Type is not null");
@@ -281,6 +283,8 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
                 (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
                         command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString()))) {
             throw new BsrException("Bidding Type is Empty");
+        } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
+            command.setBiddingType(Set.of(""));
         }
 
         StringBuilder biddingType = new StringBuilder();
@@ -303,6 +307,9 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         template.setLanguage(command.getLanguage());
         template.setAttachmentId(command.getAttachmentId());
         template.setStartDate(command.getStartDate());
+        template.setBiddingType(String.valueOf(biddingType));
+        template.setEvaluateTechMethod(command.getEvaluateTechMethod());
+        template.setEvaluateFinanceMethod(command.getEvaluateFinanceMethod());
 
         return repository.save(template);
     }
