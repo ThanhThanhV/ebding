@@ -1,5 +1,7 @@
 package com.xdp.service;
 
+import com.xdp.bsr.exception.BsrException;
+import com.xdp.bsrlib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.FilterTemplateCommand;
 import com.xdp.command.TemplateCreateCommand;
 import com.xdp.command.TemplateFindByConditionCommand;
@@ -63,16 +65,28 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         } catch (ParseException ex) {
             throw new BusinessException(ex.getMessage());
         }
+
+        if (!(command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
+            command.setBiddingType(command.getBiddingType().stream().sorted().collect(Collectors.toCollection(LinkedHashSet::new)));
+        }
+
+        StringBuilder biddingType = new StringBuilder();
+        for (String a : command.getBiddingType()) {
+            biddingType.append(a).append(";");
+        }
+
         List<Template> list = repository.getTemplateByGroupId(
                 command.getId(), command.getType(), command.getForm(), command.getMethod(),
-                command.getRole(), command.getLanguage(), start, end);
+                command.getRole(), command.getLanguage(),
+//                String.valueOf(biddingType), command.getEvaluateTechMethod(), command.getEvaluateFinanceMethod(),
+                start, end);
 
         // loại trạng thái = 0
         Optional<TemplateGroup> templateGroupCheck = templateGroupRepository.findById(command.getId());
 
         // gán
         for (Template t : list) {
-            String name = t.getType() + t.getForm() + t.getMethod() + t.getRole() + t.getLanguage();
+            String name = t.getType() + t.getForm() + t.getMethod() + t.getRole() + t.getLanguage() + t.getBiddingType() + t.getEvaluateTechMethod() + t.getEvaluateFinanceMethod();
 
             // lấy ngày áp dụng gần nhất với ngày hiện tại
             if (templateDate.get(name) == null && t.getStartDate().before(now)) {
@@ -93,18 +107,18 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
                 list.get(i).setStatus(Constants.TEMPLATE_PAST); // các biểu mẫu hết hiệu lực
                 expiredTemplate.add(list.get(i));
             }
-        // nhóm biểu mẫu hiệu lực
+            // nhóm biểu mẫu hiệu lực
         } else {
             for (int i = 0; i < list.size(); i++) {
                 String name = list.get(i).getType() + list.get(i).getForm() + list.get(i).getMethod()
-                        + list.get(i).getRole() + list.get(i).getLanguage();
+                        + list.get(i).getRole() + list.get(i).getLanguage()
+                        + list.get(i).getBiddingType()+ list.get(i).getEvaluateTechMethod()+ list.get(i).getEvaluateFinanceMethod();
 
                 Map<String, Date> templateFor = new HashMap<>();
 
                 if (templateDate.get(name) == null) {
                     templateFor.put(name, new Date());
-                }
-                else templateFor = templateDate;
+                } else templateFor = templateDate;
 
                 Date date = templateFor.get(name);
 
@@ -174,11 +188,28 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             throw new BusinessException("start_date_is_in_past");
         }
 
+        if (!(command.getBiddingType() == null || command.getBiddingType().size() == 0) &&
+                (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
+                        command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString()))) {
+            command.setBiddingType(command.getBiddingType().stream().sorted().collect(Collectors.toCollection(LinkedHashSet::new)));
+
+        } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0) &&
+                (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
+                        command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString()))) {
+            throw new BsrException("Bidding Type is Empty");
+        }
+
+        StringBuilder biddingType = new StringBuilder();
+        for (String a : command.getBiddingType()) {
+            biddingType.append(a).append(";");
+        }
+
         Optional<Template> checkDate = repository.checkDateOfTemplate(command.getType(), command.getForm(),
                 command.getMethod(), command.getRole(),
+                String.valueOf(biddingType), command.getEvaluateTechMethod(), command.getEvaluateFinanceMethod(),
                 command.getLanguage(), command.getTemplateGroupId(), command.getStartDate(), null);
 
-        if (checkDate.isPresent()){
+        if (checkDate.isPresent()) {
             throw new BusinessException("template_is_exist_in_day");
         }
 
@@ -193,6 +224,20 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         template.setTemplateGroupId(command.getTemplateGroupId());
         template.setCompanyId(cid);
         template.setStatus(Constants.ENTITY_ACTIVE);
+
+        if (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
+                command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString())) {
+            template.setForm(null);
+            template.setType(null);
+
+            if (command.getBiddingType() == null || command.getBiddingType().size() == 0) {
+                throw new BsrException("Bidding Type is not null");
+            }
+
+            template.setBiddingType(String.valueOf(biddingType));
+            template.setEvaluateFinanceMethod(command.getEvaluateFinanceMethod());
+            template.setEvaluateTechMethod(command.getEvaluateTechMethod());
+        }
         return repository.save(template);
     }
 
@@ -227,8 +272,25 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             throw new BusinessException("start_date_is_in_past");
         }
 
+        if (!(command.getBiddingType() == null || command.getBiddingType().size() == 0) &&
+                (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
+                        command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString()))) {
+            command.setBiddingType(command.getBiddingType().stream().sorted().collect(Collectors.toCollection(LinkedHashSet::new)));
+
+        } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0) &&
+                (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
+                        command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString()))) {
+            throw new BsrException("Bidding Type is Empty");
+        }
+
+        StringBuilder biddingType = new StringBuilder();
+        for (String a : command.getBiddingType()) {
+            biddingType.append(a).append(";");
+        }
+
         Optional<Template> checkDate = repository.checkDateOfTemplate(command.getType(), command.getForm(),
                 command.getMethod(), command.getRole(),
+                String.valueOf(biddingType), command.getEvaluateTechMethod(), command.getEvaluateFinanceMethod(),
                 command.getLanguage(), command.getTemplateGroupId(), command.getStartDate(), id);
         if (checkDate.isPresent()) {
             throw new BusinessException("template_is_exist_in_day");
@@ -246,14 +308,15 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
     }
 
     public Boolean checkStateTemplate(Long cid, String uid, String id) {
-        Template template = new Template();
+        Template template;
         Optional<Template> templateCheck = repository.findById(id);
         if (templateCheck.isEmpty()) {
             throw new BusinessException("template_is_not_existed");
         }
         template = templateCheck.get();
-        Optional<Template> templateActive = repository.checkStatusTemplate(template.getType(), template.getForm(),
-                template.getMethod(), template.getRole(), template.getLanguage(), template.getTemplateGroupId());
+        Optional<Template> templateActive = repository.checkStatusTemplate(template.getType(), template.getForm(), template.getMethod(),
+                template.getBiddingType(), template.getEvaluateTechMethod(), template.getEvaluateFinanceMethod(),
+                template.getRole(), template.getLanguage(), template.getTemplateGroupId());
         if (templateActive.isPresent()) {
             return true;
         } else
@@ -292,9 +355,9 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             String name = String.format("%s-%s-%s-%s-%s-%s", t.getTemplateGroupId(), t.getType(), t.getForm(),
                     t.getMethod(), t.getRole(), t.getLanguage());
 
-            if (t.getStartDate().equals(shortTempateList.get(name))){
+            if (t.getStartDate().equals(shortTempateList.get(name))) {
                 return true;
-            }else {
+            } else {
                 return false;
             }
         }).collect(Collectors.toList());
