@@ -95,7 +95,7 @@ public class EvaluationTypeService implements Loggable {
                         .build();
             }
             else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNSCC.getValue())) {
-                if (! CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")){
+                if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")){
                     throw new BsrException("Evaluation method is not valid");
                 }
                 builder = EvaluationType.builder()
@@ -123,6 +123,7 @@ public class EvaluationTypeService implements Loggable {
                         .percentageScorePrice(command.getPercentageScorePrice())
                         .percentageScoreTech(command.getPercentageScoreTech())
                         .evaluationId(command.getEvaluationId())
+                        .totalScore(command.getTotalScore())
                         .createBy(actorId)
                         .build();
             }
@@ -196,6 +197,7 @@ public class EvaluationTypeService implements Loggable {
                 evaluationType.setMinScore(command.getMinScore());
                 evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
                 evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
+                evaluationType.setTotalScore(command.getTotalScore());
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTC.getValue()))
             {
                 if (!(CompareUtil.compare(command.getEvaluationMethod(), "LOWEST_PRICE")

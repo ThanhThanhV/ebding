@@ -33,4 +33,5 @@ public class EvaluationType extends PersistableEntity<String> {
     private Integer percentageScoreTech;
     private Integer percentageScorePrice;
     private String evaluationId;
+    private Integer totalScore;
 }
