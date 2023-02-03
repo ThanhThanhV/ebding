@@ -22,6 +22,7 @@ import java.util.List;
 public class BiddingDocumentCreateCommand implements Serializable {
     private String type;
     private String biddingId;
+    private String biddingCode;
     private String code;
     private Date biddingDocumentReleaseDate;
     private String numberDecision;
