@@ -55,4 +55,5 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String FRAMEWORK_CONTRACT_CODE = "4";
     public static final String DELETED_OBJECT = "x";
     public static final String DEFAULT_PART = "1";
+    public static final String PATTERN_FORMAT_DATE = "yyyy-MM-dd'T'HH:mm:ss";
 }
