@@ -466,6 +466,16 @@ public class PurchaseRequisitionService implements Loggable {
 
         List<PurchaseRequisitionItem> purchaseRequisitionItems = purchaseRequisitionRepository.filterPrItemInBiddingPackage
                 (companyId, prIds);
+//        case disable bidding package
+        if(purchaseRequisitionItems.isEmpty()){
+            for(PurchaseRequisition pr : purchaseRequisitions){
+                pr.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());
+                pr.setModifiedDate(now);
+            }
+            purchaseRequisitionRepository.saveAll(purchaseRequisitions);
+        }
+
+//        case update pr in bidding package
         for(PurchaseRequisitionItem item : purchaseRequisitionItems){
             for(String prId : prIds){
                 if(item.getPurchaseRequisitionId().equals(prId)){
