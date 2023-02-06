@@ -96,7 +96,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "on pri.id = bpi.prItemId " +
             "where pri.companyId = :companyId " +
             "and pri.status = 1 " +
-            "and pri.status = 1 " +
+            "and bpi.status = 1 " +
             "and pri.purchaseRequisitionId in (:prIds) ")
     List<PurchaseRequisitionItem> filterPrItemInBiddingPackage(@Param("companyId") Long companyId, @Param("prIds") List<String> prIds);
 }
