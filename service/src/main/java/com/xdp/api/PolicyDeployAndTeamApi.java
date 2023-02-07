@@ -1,0 +1,97 @@
+package com.xdp.api;
+
+import com.xdp.bsr.response.BsrResponse;
+import com.xdp.command.DeploymentTeamCreateCommand;
+import com.xdp.command.PolicyAndDeployCreateCommand;
+import com.xdp.command.PolicyAndDeployUpdateCommand;
+import com.xdp.lib.api.BaseApi;
+import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.model.PolicyDeployAndTeam;
+import com.xdp.service.PolicyDeployAndTeamService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.Set;
+
+@RestController
+@RequestMapping("/team")
+public class PolicyDeployAndTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
+    private final PolicyDeployAndTeamService policyAndDeployService;
+
+    public PolicyDeployAndTeamApi(PolicyDeployAndTeamService service) {
+        super(service);
+        this.policyAndDeployService = service;
+    }
+
+    @GetMapping("/get-by-id/{id}")
+    public ResponseEntity getPolicyAndDeployId(@RequestHeader("cid") Long cid,
+                                               @RequestHeader("uid") String uid,
+                                               @PathVariable(value = "id") String id) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.getPrDeploymentTeam(cid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/get-by-pr/{id}")
+    public ResponseEntity getByPRNumber(@RequestHeader("cid") Long cid,
+                                               @RequestHeader("uid") String uid,
+                                               @PathVariable(value = "id") String id) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.getByPrNumber(cid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/create")
+    public ResponseEntity createPolicyAndDeploy(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @RequestBody DeploymentTeamCreateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.createPrDeploymentTeam(cid, command));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @PutMapping("/update/{id}")
+    public ResponseEntity updatePolicyAndDeploy(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @PathVariable(value = "id") String id,
+                                                @RequestBody DeploymentTeamCreateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.updatePrDeploymentTeam(cid, command, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @PutMapping("/change-state/{id}")
+    public ResponseEntity changeStatePolicyAndDeploy(@RequestHeader("cid") Long cid,
+                                                     @RequestHeader("uid") String uid,
+                                                     @PathVariable(value = "id") String id,
+                                                     @RequestParam() String state,
+                                                     @RequestBody(required = false) String cancelReason) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.changeStatePolicyAndDeploy(cid, uid, id, state, cancelReason));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/have-expertise-estimate-team")
+    public ResponseEntity checkTeam(@RequestHeader("cid") Long cid,
+                                          @RequestHeader("uid") String uid,
+                                          @RequestBody(required = false) Set<String> prNumbers) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.checkTeam(cid, prNumbers));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+}
+

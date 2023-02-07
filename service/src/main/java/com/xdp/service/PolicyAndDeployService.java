@@ -276,7 +276,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     }
 
     public PolicyAndDeployDto changeStatePolicyAndDeploy(Long cid, String uid, String id, String state, String cancelReason) {
-        PolicyAndDeployDto result = new PolicyAndDeployDto();
+        PolicyAndDeployDto result;
         Optional<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndStateIn(id,
                 List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE));
 

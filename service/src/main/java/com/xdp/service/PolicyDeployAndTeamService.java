@@ -1,0 +1,245 @@
+package com.xdp.service;
+
+import com.xdp.bsr.exception.BsrException;
+import com.xdp.command.DeploymentTeamCreateCommand;
+import com.xdp.dto.DeploymentTeamDto;
+import com.xdp.dto.PolicyAndDeployDto;
+import com.xdp.lib.service.BaseService;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.PolicyAndDeploy;
+import com.xdp.model.PolicyDeployAndTeam;
+import com.xdp.repository.PolicyAndDeployRepository;
+import com.xdp.repository.PolicyDeployAndTeamRepository;
+import com.xdp.utils.constant.Constants;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.util.*;
+
+
+@Service
+@Log4j2
+public class PolicyDeployAndTeamService extends BaseService<PolicyDeployAndTeam, String, PolicyDeployAndTeamRepository> implements Loggable {
+    private final StateService stateService;
+
+//    private final PolicyAndDeployForTeamRepository policyAndDeployForTeamRepository;
+
+    private final PolicyAndDeployRepository policyAndDeployRepository;
+
+    public PolicyDeployAndTeamService(PolicyDeployAndTeamRepository repository, StateService stateService, PolicyAndDeployRepository policyAndDeployRepository) {
+        super(repository);
+        this.stateService = stateService;
+        this.policyAndDeployRepository = policyAndDeployRepository;
+    }
+
+    public List<PolicyDeployAndTeam> createPrDeploymentTeam(Long cid, DeploymentTeamCreateCommand command) {
+        if (!command.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
+                && command.getPrice().compareTo(new BigDecimal(5000000000.0)) < 0) {
+            throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+        }
+
+        Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateIn(command.getPrNumber(), Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE"));
+
+        if (optional.isPresent()) {
+            throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+        }
+        //tạo bên chủ trương : quyết định, căn cứ
+        StringBuilder decisions = new StringBuilder();
+        for (String a : command.getDecisionId()) {
+            decisions.append(a).append(",");
+        }
+
+        PolicyAndDeploy result = PolicyAndDeploy.builder()
+                .companyId(cid)
+                .decisionId(String.valueOf(decisions))
+                .estimateReason(command.getEstimateReason())
+                .base(command.getBase())
+                .prNumber(command.getPrNumber())
+                .state(Constants.NEW)
+                .build();
+        PolicyAndDeploy policyAndDeployForTeam = policyAndDeployRepository.save(result);
+        //tạo tổ thẩm định mời thầu
+        List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
+        for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
+            PolicyDeployAndTeam policyDeployAndTeam = new PolicyDeployAndTeam();
+            policyDeployAndTeam.setDeploymentTeamId(command.getDeploymentTeamId());
+            policyDeployAndTeam.setEmployeeId(dto.getEmployeeId());
+            policyDeployAndTeam.setEmployeeName(dto.getEmployeeName());
+            policyDeployAndTeam.setEmployeePart(dto.getEmployeePart());
+            policyDeployAndTeam.setRole(dto.getRole());
+            policyDeployAndTeam.setTime(dto.getTime());
+            policyDeployAndTeam.setStatus(1);
+            policyDeployAndTeam.setDescription(dto.getDescription());
+            policyDeployAndTeam.setGender(dto.getGender());
+            policyDeployAndTeam.setEmail(dto.getEmail());
+            policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+            policyDeployAndTeam.setPolicyDeployForTeamId(policyAndDeployForTeam.getId());
+            policyDeployAndTeam.setPrNumber(command.getPrNumber());
+            listTeam.add(policyDeployAndTeam);
+        }
+        return repository.saveAll(listTeam);
+    }
+
+    public List<PolicyDeployAndTeam> updatePrDeploymentTeam(Long cid, DeploymentTeamCreateCommand command, String prNumber) {
+        if (!command.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
+                && command.getPrice().compareTo(new BigDecimal(5000000000.0)) < 0) {
+            throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+        }
+
+        Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateIn(prNumber, Set.of("NEW", "REJECT", "RETRIEVE"));
+
+        if (optional.isEmpty()) {
+            throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+        }
+        //update bên chủ trương : quyết định, căn cứ
+        StringBuilder decisions = new StringBuilder();
+        for (String a : command.getDecisionId()) {
+            decisions.append(a).append(",");
+        }
+
+        Optional<PolicyAndDeploy> policyAndDeployOptional = policyAndDeployRepository.findByPrNumberAndStateIn(prNumber, Set.of("NEW", "REJECT", "RETRIEVE"));
+        PolicyAndDeploy policyAndDeploy = policyAndDeployOptional.get();
+        policyAndDeploy.setBase(command.getBase());
+        policyAndDeploy.setDecisionId(String.valueOf(decisions));
+        policyAndDeploy.setEstimateReason(command.getEstimateReason());
+        policyAndDeployRepository.save(policyAndDeploy);
+
+        //xóa tổ thẩm định mời thầu
+        repository.deleteByPrNumber(prNumber);
+        //tạo tổ thẩm định mời thầu
+        List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
+
+        for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
+            PolicyDeployAndTeam policyDeployAndTeam = new PolicyDeployAndTeam();
+            policyDeployAndTeam.setDeploymentTeamId(dto.getDeploymentTeamId());
+            policyDeployAndTeam.setEmployeeName(dto.getEmployeeName());
+            policyDeployAndTeam.setEmployeePart(dto.getEmployeePart());
+            policyDeployAndTeam.setEmployeeId(dto.getEmployeeId());
+            policyDeployAndTeam.setRole(dto.getRole());
+            policyDeployAndTeam.setTime(dto.getTime());
+            policyDeployAndTeam.setDescription(dto.getDescription());
+            policyDeployAndTeam.setGender(dto.getGender());
+            policyDeployAndTeam.setEmail(dto.getEmail());
+            policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+            policyDeployAndTeam.setPrNumber(prNumber);
+            listTeam.add(policyDeployAndTeam);
+        }
+
+        return repository.saveAll(listTeam);
+    }
+
+    public PolicyAndDeployDto getPrDeploymentTeam(Long cid, String id) {
+
+        PolicyAndDeployDto result = new PolicyAndDeployDto();
+
+        Optional<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findById(id);
+
+        if (checkEbidding.isEmpty()) {
+            return new PolicyAndDeployDto();
+        }
+
+        List<PolicyDeployAndTeam> deploymentTeams = repository.findByPrNumberAndPolicyDeployForTeamId(checkEbidding.get().getPrNumber(), checkEbidding.get().getId());
+
+        List<DeploymentTeamDto> listTeams = new ArrayList<>();
+        for (PolicyDeployAndTeam j : deploymentTeams) {
+            DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
+            listTeams.add(team);
+        }
+
+        result.setId(checkEbidding.get().getId());
+        result.setDecisionId(List.of(checkEbidding.get().getDecisionId().split(",")));
+        result.setEstimateReason(checkEbidding.get().getEstimateReason());
+        result.setBase(checkEbidding.get().getBase());
+        result.setState(checkEbidding.get().getState());
+        result.setDeploymentTeam(listTeams);
+        result.setPrNumber(checkEbidding.get().getPrNumber());
+        result.setCreateDate(checkEbidding.get().getCreateDate());
+        return result;
+    }
+
+    public List<PolicyAndDeployDto> getByPrNumber(Long cid, String prNumber) {
+        List<PolicyAndDeployDto> response = new ArrayList<>();
+        List<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByPrNumber(prNumber);
+
+        if (checkEbidding.size() == 0) {
+            return new ArrayList<>();
+        }
+
+        for (PolicyAndDeploy i : checkEbidding){
+            PolicyAndDeployDto result = new PolicyAndDeployDto();
+            List<PolicyDeployAndTeam> deploymentTeams = repository.findByPrNumberAndPolicyDeployForTeamId(i.getPrNumber(), i.getId());
+
+            List<DeploymentTeamDto> listTeams = new ArrayList<>();
+            for (PolicyDeployAndTeam j : deploymentTeams) {
+                DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
+                listTeams.add(team);
+            }
+
+            result.setId(i.getId());
+            result.setDecisionId(List.of(i.getDecisionId().split(",")));
+            result.setEstimateReason(i.getEstimateReason());
+            result.setBase(i.getBase());
+            result.setState(i.getState());
+            result.setDeploymentTeam(listTeams);
+            result.setPrNumber(i.getPrNumber());
+            result.setCreateDate(i.getCreateDate());
+            response.add(result);
+        }
+
+        return response;
+    }
+
+    public PolicyAndDeployDto changeStatePolicyAndDeploy(Long cid, String uid, String id, String state, String cancelReason) {
+        PolicyAndDeployDto result;
+        Optional<PolicyAndDeploy> checkEbiddingForTeam = policyAndDeployRepository.findByPrNumberAndStateIn(id,
+                Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE));
+
+        if (checkEbiddingForTeam.isEmpty()) {
+            throw new BsrException("400", "policy_deploy_is_not_existed");
+        }
+        PolicyAndDeploy team = checkEbiddingForTeam.get();
+
+        boolean states = stateService.checkNextState(Constants.POLICY_AND_DEPLOY, Constants.POLICY_AND_DEPLOY, state);
+        if (states) {
+            team.setState(state);
+            if (state.equals(Constants.CANCELED_EPROCURE)) {
+                team.setCancelReason(cancelReason);
+            }
+        } else {
+            throw new BsrException("400", "policy_deploy_cannot_change_state");
+        }
+        policyAndDeployRepository.save(team);
+        List<PolicyDeployAndTeam> deploymentTeams = repository.findByPrNumberAndPolicyDeployForTeamId(id, team.getId());
+
+        List<DeploymentTeamDto> listTeams = new ArrayList<>();
+        for (PolicyDeployAndTeam j : deploymentTeams) {
+            DeploymentTeamDto teamDeploy = MapperUtils.map(j, DeploymentTeamDto.class);
+            listTeams.add(teamDeploy);
+        }
+
+        result = MapperUtils.map(team, PolicyAndDeployDto.class);
+        result.setDeploymentTeam(listTeams);
+        result.setNextStates(stateService.getNextState(Constants.POLICY_DEPLOY_AND_TEAM, Constants.POLICY_DEPLOY_AND_TEAM, state));
+        return result;
+    }
+
+    public String checkTeam(Long cid, Set<String> prNumbers) {
+        List<PolicyAndDeploy> list = policyAndDeployRepository.findByPrNumberInAndStateIn(prNumbers,
+                Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE"));
+        if (list.size() == 0) {
+            return "NOT_HAVE_EXPERTISE_ESTIMATES_TEAM";
+        } else {
+            Set<String> prNumberInDB = new HashSet<>();
+            for (PolicyAndDeploy i : list) {
+                prNumberInDB.add(i.getPrNumber());
+            }
+            if (prNumbers.equals(prNumberInDB)) {
+                return "HAVE_FULL_EXPERTISE_ESTIMATES_TEAM";
+            } else {
+                return "HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM";
+            }
+        }
+    }
+}
