@@ -35,4 +35,6 @@ public interface EvaluationFormRepository extends BaseRepo<EvaluationForm, Strin
     Page filter(@Param("companyId") Long companyId,@Param("letter") String letter, @Param("start") Date start,
                 @Param("end") Date end, @Param("biddingName") Set<String> biddingCode,
                 @Param("users") Set<String> users, @Param("state") Set<String> state, Pageable pageable);
+
+    Optional<EvaluationForm> findByCompanyIdAndBiddingCodeAndStatus(Long companyId, String biddingCode, int status);
 }
