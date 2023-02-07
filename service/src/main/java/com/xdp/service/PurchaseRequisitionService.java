@@ -486,6 +486,15 @@ public class PurchaseRequisitionService implements Loggable {
                 }
             }
         }
+
+//      update state of pr if pr has no pr item in active bidding package
+        for(PurchaseRequisition pr : purchaseRequisitions){
+            if(!map.containsKey(pr.getId())){
+                pr.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());
+                pr.setModifiedDate(now);
+            }
+        }
+
 //        if pr have item line in bidding package (state != CANCEL) then update state of pr is PURCHASED
 //        if pr does not have any item line in bidding package (state != CANCEL) then state of pr is PURCHASING
 //        TODO need resolve case all item line in pr belong to bidding packages which they have state COMPLETE
@@ -493,11 +502,7 @@ public class PurchaseRequisitionService implements Loggable {
         for (Map.Entry<String, List<PurchaseRequisitionItem>> entry : map.entrySet()){
             for(PurchaseRequisition pr : purchaseRequisitions){
                 if(entry.getKey().equals(pr.getId())){
-                    if(entry.getValue().isEmpty()){
-                        pr.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());
-                    }else{
-                        pr.setState(PurchaseRequisitionStateEnum.PURCHASED.getValue());
-                    }
+                    pr.setState(PurchaseRequisitionStateEnum.PURCHASED.getValue());
                     pr.setModifiedDate(now);
                 }
             }
