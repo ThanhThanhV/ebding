@@ -42,4 +42,5 @@ public class PolicyDeployAndTeam extends PersistableEntity<String> {
     private String hierarchyArea; // viết tắt đơn vị
     private String prNumber;
     private String policyDeployForTeamId;
+    private boolean isSign;
 }

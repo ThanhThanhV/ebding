@@ -33,4 +33,5 @@ public class PolicyAndDeploy extends PersistableEntity<String> {
     private String state;
     private String cancelReason; //lí do hủy
     private String prNumber;
+    private String ref;
 }
