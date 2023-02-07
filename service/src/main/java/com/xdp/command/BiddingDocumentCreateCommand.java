@@ -42,18 +42,13 @@ public class BiddingDocumentCreateCommand implements Serializable {
     private String serviceLocation;// cho HSYC // địa điểm giao hàng
     private Long bidCoverValue; // đảm bảo sự thầu
     private String bidCoverUnit;
-    @NotNull(message = "bidEffectiveCoverTime is not empty")
     private Long bidEffectiveCoverTime; // hiệu lực cảu đảm bảo dự thầu
-    @NotEmpty(message = "bidEffectiveCoverUnit is not empty")
     private String bidEffectiveCoverUnit;
     private String multiPartBidding; // gói thầu đc chia thành nhiều phần
-    @NotEmpty(message = "conductSurvey is not empty")
     private String conductSurvey; // tổ chức khảo sát hiện trường
-    @NotEmpty(message = "alternativeTechnicalPlan is not empty")
     private String alternativeTechnicalPlan; //nộp phương án kĩ thuật
     private Date closedBiddingDate;
     private Date openedBiddingDate;
-    @NotEmpty(message = "specialSubvendor is not empty")
     private String specialSubvendor;
     private String rangeWorkingForSubvendor;
     private String evaluationId; // tiêu chuẩn đánh giá

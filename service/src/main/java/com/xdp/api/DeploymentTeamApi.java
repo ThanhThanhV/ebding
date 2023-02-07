@@ -2,24 +2,21 @@ package com.xdp.api;
 
 import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.DeploymentTeamCreateCommand;
-import com.xdp.command.PolicyAndDeployCreateCommand;
-import com.xdp.command.PolicyAndDeployUpdateCommand;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.PolicyDeployAndTeam;
-import com.xdp.service.PolicyDeployAndTeamService;
+import com.xdp.service.DeploymentTeamService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
 import java.util.Set;
 
 @RestController
 @RequestMapping("/team")
-public class PolicyDeployAndTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
-    private final PolicyDeployAndTeamService policyAndDeployService;
+public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
+    private final DeploymentTeamService policyAndDeployService;
 
-    public PolicyDeployAndTeamApi(PolicyDeployAndTeamService service) {
+    public DeploymentTeamApi(DeploymentTeamService service) {
         super(service);
         this.policyAndDeployService = service;
     }

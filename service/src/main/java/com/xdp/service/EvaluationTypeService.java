@@ -140,6 +140,8 @@ public class EvaluationTypeService implements Loggable {
                         .isForBidding(command.isForBidding())
                         .evaluationMethod(command.getEvaluationMethod())
                         .evaluationId(command.getEvaluationId())
+                        .percentageScorePrice(command.getPercentageScorePrice())
+                        .percentageScorePrice(command.getPercentageScoreTech())
                         .createBy(actorId)
                         .build();
             }
@@ -207,6 +209,8 @@ public class EvaluationTypeService implements Loggable {
                 }
                 evaluationType.setForBidding(command.isForBidding());
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
+                evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
+                evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
             } else
                 throw new BsrException(400, "evaluation type is not valid");
         }

@@ -13,6 +13,7 @@ import com.xdp.repository.BiddingDocumentPartRepository;
 import com.xdp.repository.BiddingDocumentRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.VspStateEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -42,6 +43,12 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
     @Transactional
     public BiddingDocument createBiddingDocument(Long cid, String uid, BiddingDocumentCreateCommand command){
+
+        boolean isExists = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatus
+                (cid, command.getBiddingCode(), VspStateEnum.CANCEL.getValue(), com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
+        if(isExists){
+            throw new BusinessException("bidding_package_belong_to_vendor_selection_plan");
+        }
 
         Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingIdAndStateIn(command.getBiddingId(),
                 Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,

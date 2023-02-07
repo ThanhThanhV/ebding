@@ -15,7 +15,7 @@ import com.xdp.model.PolicyAndDeploy;
 import com.xdp.model.PolicyDeployAndTeam;
 import com.xdp.model.PolicyDeployAndVendor;
 import com.xdp.repository.PolicyAndDeployRepository;
-import com.xdp.repository.PolicyDeployAndTeamRepository;
+import com.xdp.repository.DeploymentTeamRepository;
 import com.xdp.repository.PolicyDeployAndVendorRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
@@ -30,7 +30,7 @@ import java.util.*;
 @Log4j2
 public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String, PolicyAndDeployRepository> implements Loggable {
 
-    private final PolicyDeployAndTeamRepository policyDeployAndTeamRepository;
+    private final DeploymentTeamRepository deploymentTeamRepository;
     private final PolicyDeployAndVendorRepository policyDeployAndVendorRepository;
 
     private final StateService stateService;
@@ -40,7 +40,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     private final NotificationService notificationService;
 
     public PolicyAndDeployService(PolicyAndDeployRepository repository,
-                                  PolicyDeployAndTeamRepository policyDeployAndTeamRepository,
+                                  DeploymentTeamRepository deploymentTeamRepository,
                                   PolicyDeployAndVendorRepository policyDeployAndVendorRepository,
                                   StateService stateService,
                                   NoticeConfigService _noticeConfigService,
@@ -48,7 +48,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                                   NotificationService _notificationService,
                                   BiddingPackageService biddingPackageService) {
         super(repository);
-        this.policyDeployAndTeamRepository = policyDeployAndTeamRepository;
+        this.deploymentTeamRepository = deploymentTeamRepository;
         this.policyDeployAndVendorRepository = policyDeployAndVendorRepository;
         this.stateService = stateService;
         this.biddingPackageService = biddingPackageService;
@@ -122,7 +122,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
             listTeam.add(policyDeployAndTeam);
         }
-        policyDeployAndTeamRepository.saveAll(listTeam);
+        deploymentTeamRepository.saveAll(listTeam);
 
         return response;
     }
@@ -145,7 +145,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         }
 
         policyDeployAndVendorRepository.deleteByBiddingIdAndPolicyDeployId(id, checkEbidding.get().getId());
-        policyDeployAndTeamRepository.deleteByBiddingIdAndPolicyDeployId(id, checkEbidding.get().getId());
+        deploymentTeamRepository.deleteByBiddingIdAndPolicyDeployId(id, checkEbidding.get().getId());
 
         PolicyAndDeploy bidding = checkEbidding.get();
 
@@ -182,7 +182,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
             listTeam.add(policyDeployAndTeam);
         }
-        policyDeployAndTeamRepository.saveAll(listTeam);
+        deploymentTeamRepository.saveAll(listTeam);
 
         bidding.setDecisionId(String.valueOf(decisions));
         bidding.setEstimateReason(command.getEstimateReason());
@@ -202,7 +202,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         }
 
         List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployId(checkEbidding.get().getBiddingId(), checkEbidding.get().getId());
-        List<PolicyDeployAndTeam> deploymentTeams = policyDeployAndTeamRepository.findByBiddingIdAndPolicyDeployId(checkEbidding.get().getBiddingId(), checkEbidding.get().getId());
+        List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployId(checkEbidding.get().getBiddingId(), checkEbidding.get().getId());
 
         List<VendorPolicyAndDeployDto> listVendors = new ArrayList<>();
         List<DeploymentTeamDto> listTeams = new ArrayList<>();
@@ -242,7 +242,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             PolicyAndDeployDto result = new PolicyAndDeployDto();
 
             List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployId(id, checkEbidding.get(i).getId());
-            List<PolicyDeployAndTeam> deploymentTeams = policyDeployAndTeamRepository.findByBiddingIdAndPolicyDeployId(id, checkEbidding.get(i).getId());
+            List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployId(id, checkEbidding.get(i).getId());
 
             List<VendorPolicyAndDeployDto> listVendors = new ArrayList<>();
             List<DeploymentTeamDto> listTeams = new ArrayList<>();
@@ -297,7 +297,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         repository.save(bidding);
 
         List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployId(id, bidding.getId());
-        List<PolicyDeployAndTeam> deploymentTeams = policyDeployAndTeamRepository.findByBiddingIdAndPolicyDeployId(id,  bidding.getId());
+        List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployId(id,  bidding.getId());
 
         List<VendorPolicyAndDeployDto> listVendors = new ArrayList<>();
         List<DeploymentTeamDto> listTeams = new ArrayList<>();
@@ -372,7 +372,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     }
 
     public void sendNotification(PolicyAndDeployNoticeDto data) {
-        List<PolicyDeployAndTeam> members = policyDeployAndTeamRepository.findByPolicyDeployIdAndStatus(data.getId(), Constants.ENTITY_ACTIVE);
+        List<PolicyDeployAndTeam> members = deploymentTeamRepository.findByPolicyDeployIdAndStatus(data.getId(), Constants.ENTITY_ACTIVE);
         if (members.isEmpty()) return;
 
         // get list of notification template
