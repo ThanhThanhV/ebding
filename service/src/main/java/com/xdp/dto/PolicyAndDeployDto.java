@@ -27,6 +27,7 @@ public class PolicyAndDeployDto {
     private String cancelReason;
     private List<VendorPolicyAndDeployDto> vendor; // nhà thầu đề xuất
     private List<DeploymentTeamDto> deploymentTeam;
+    private String prNumber;
     private Date createDate;
     private List<JsonNode> nextStates;
 }

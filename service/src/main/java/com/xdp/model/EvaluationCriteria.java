@@ -24,7 +24,7 @@ public class EvaluationCriteria extends PersistableEntity<String> {
     private String id;
     private String evaluationTypeId;
     private String evaluationId;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "nvarchar(1000)")
     private String description; //mô tả
     @Column(columnDefinition = "nvarchar(1000)")
     private String request; //yêu cầu

@@ -146,9 +146,9 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
     }
 
     @Transactional
-    public EvaluationFormDto changeState(Long companyId, String actorId, String id, String nextState){
-        Optional<EvaluationForm> evaluationFormOptional = repository.findByCompanyIdAndIdAndStatus
-                (companyId, id, Constants.ENTITY_ACTIVE);
+    public EvaluationFormDto changeState(Long companyId, String actorId, String biddingCode, String nextState){
+        Optional<EvaluationForm> evaluationFormOptional = repository.findByCompanyIdAndBiddingCodeAndStatus
+                (companyId, biddingCode, Constants.ENTITY_ACTIVE);
         if (evaluationFormOptional.isEmpty()) {
             throw new BusinessException("evaluation_form_not_found");
         }

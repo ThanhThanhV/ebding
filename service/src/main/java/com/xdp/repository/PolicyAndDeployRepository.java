@@ -9,6 +9,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 
 @Repository
@@ -16,5 +17,9 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Str
 
     List<PolicyAndDeploy> findByBiddingIdOrderByCreateDateDesc(String biddingId);
     Optional<PolicyAndDeploy> findByBiddingIdAndStateIn(String biddingId, List<String> state);
-    Optional<PolicyAndDeploy> findByBiddingId(String biddingId);
+    Optional<PolicyAndDeploy> findByPrNumberAndStateIn(String prNumber, Set<String> state);
+
+    List<PolicyAndDeploy> findByPrNumber(String prNumber);
+
+    List<PolicyAndDeploy> findByPrNumberInAndStateIn(Set<String> prNumber, Set<String> state);
 }
