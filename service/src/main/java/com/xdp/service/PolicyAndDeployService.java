@@ -120,6 +120,13 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setGender(dto.getGender());
             policyDeployAndTeam.setEmail(dto.getEmail());
             policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+            if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
+                StringBuilder prNumbers = new StringBuilder();
+                for (String a : dto.getPrNumber()) {
+                    prNumbers.append(a).append(",");
+                }
+                policyDeployAndTeam.setPrNumber(String.valueOf(prNumbers));
+            }
             listTeam.add(policyDeployAndTeam);
         }
         deploymentTeamRepository.saveAll(listTeam);
