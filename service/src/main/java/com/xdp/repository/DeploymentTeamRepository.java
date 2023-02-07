@@ -6,12 +6,10 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
-import java.util.Optional;
-import java.util.Set;
 
 
 @Repository
-public interface PolicyDeployAndTeamRepository extends BaseRepo<PolicyDeployAndTeam, String> {
+public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, String> {
     List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployId(String biddingId, String policyDeployId);
 
     List<PolicyDeployAndTeam> findByPrNumberAndPolicyDeployForTeamId(String prNumber, String policyDeployForTeamId);

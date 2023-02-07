@@ -29,16 +29,11 @@ public class BiddingDocumentUpdateCommand implements Serializable {
     private String warrantyUnit;// cho HSYC // đơn vị thời hạn bảo hành
     private String serviceLocation;// cho HSYC // địa điểm giao hàng
     private Long bidCoverValue; // đảm bảo sự thầu
-    @NotNull(message = "bidEffectiveCoverTime is not empty")
     private Long bidEffectiveCoverTime; // hiệu lực cảu đảm bảo dự thầu
-    @NotEmpty(message = "bidEffectiveCoverUnit is not empty")
     private String bidEffectiveCoverUnit;
-    @Column(columnDefinition = "nvarchar(255)")
     private String conductSurvey; // tổ chức khảo sát hiện trường
     @Column(columnDefinition = "nvarchar(255)")
-    @NotEmpty(message = "alternativeTechnicalPlan is not empty")
     private String alternativeTechnicalPlan; //nộp phương án kĩ thuật
-    @Column(columnDefinition = "nvarchar(255)")
     @NotEmpty(message = "specialSubvendor is not empty")
     private String specialSubvendor;
     @Column(columnDefinition = "nvarchar(4000)")
