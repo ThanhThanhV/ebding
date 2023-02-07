@@ -487,7 +487,7 @@ public class PurchaseRequisitionService implements Loggable {
             }
         }
 
-//
+//      update state of pr if pr has no pr item in active bidding package
         for(PurchaseRequisition pr : purchaseRequisitions){
             if(!map.containsKey(pr.getId())){
                 pr.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());

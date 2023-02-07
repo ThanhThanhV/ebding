@@ -142,8 +142,10 @@ public class BiddingPackageService implements Loggable {
     private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand){
         BiddingPackage command = build(companyId, actor, createCommand);
         BiddingPackage biddingPackage = biddingPackageRepository.save(command);
-
-        Set<String> changedPrNumbers = Arrays.stream(createCommand.getPrNumbers().split(",")).collect(Collectors.toSet());
+        Set<String> changedPrNumbers = new HashSet<>();
+        if(!StringUtils.isEmpty(createCommand.getPrNumbers())){
+            changedPrNumbers = Arrays.stream(createCommand.getPrNumbers().split(",")).collect(Collectors.toSet());
+        }
 //       create bidding package item
         BpCreateOrUpdateDto createDto = BpCreateOrUpdateDto.builder()
                 .actor(actor)
@@ -173,8 +175,12 @@ public class BiddingPackageService implements Loggable {
 
 //        collect current pr numbers, updated pr numbers to determine state of related purchase requisitions
         String originalPrNumbers = biddingPackage.getPrNumbers();
-        List<String> originalPrNumberList = Stream.of(originalPrNumbers.split(",")).collect(Collectors.toList());
-        List<String> modifiedPrNumberList = Stream.of(createCommand.getPrNumbers().split(",")).collect(Collectors.toList());
+        List<String> originalPrNumberList = StringUtils.isEmpty(originalPrNumbers) ?
+                new ArrayList<>() :
+                Stream.of(originalPrNumbers.split(",")).collect(Collectors.toList());
+        List<String> modifiedPrNumberList = StringUtils.isEmpty(createCommand.getPrNumbers()) ?
+                new ArrayList<>() :
+                Stream.of(createCommand.getPrNumbers().split(",")).collect(Collectors.toList());
         originalPrNumberList.addAll(modifiedPrNumberList);
         Set<String> changedPrNumbers = new HashSet<>(originalPrNumberList);
 
