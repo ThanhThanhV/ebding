@@ -31,10 +31,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -93,15 +92,6 @@ public class BiddingPackageService implements Loggable {
         } else {
             biddingPackage = update(companyId, actor, createCommand);
         }
-
-//      create bidding package item
-        BpCreateOrUpdateDto createDto = BpCreateOrUpdateDto.builder()
-                .actor(actor)
-                .items(createCommand.getItems())
-                .biddingPackageCode(biddingPackage.getCode())
-                .prNumbers(createCommand.getPrNumbers())
-                .build();
-        applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
         return MapperUtils.map(biddingPackage, BiddingPackageDto.class);
     }
 
@@ -151,7 +141,19 @@ public class BiddingPackageService implements Loggable {
 
     private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand){
         BiddingPackage command = build(companyId, actor, createCommand);
-        return biddingPackageRepository.save(command);
+        BiddingPackage biddingPackage = biddingPackageRepository.save(command);
+
+        Set<String> changedPrNumbers = Arrays.stream(createCommand.getPrNumbers().split(",")).collect(Collectors.toSet());
+//       create bidding package item
+        BpCreateOrUpdateDto createDto = BpCreateOrUpdateDto.builder()
+                .actor(actor)
+                .items(createCommand.getItems())
+                .biddingPackageCode(biddingPackage.getCode())
+                .prNumbers(createCommand.getPrNumbers())
+                .changedPrNumbers(changedPrNumbers)
+                .build();
+        applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
+        return biddingPackage;
     }
 
     private BiddingPackage update(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
@@ -168,6 +170,14 @@ public class BiddingPackageService implements Loggable {
         if(!validState.contains(biddingPackage.getState())){
             throw new BusinessException("bidding_package_state_invalid");
         }
+
+//        collect current pr numbers, updated pr numbers to determine state of related purchase requisitions
+        String originalPrNumbers = biddingPackage.getPrNumbers();
+        List<String> originalPrNumberList = Stream.of(originalPrNumbers.split(",")).collect(Collectors.toList());
+        List<String> modifiedPrNumberList = Stream.of(createCommand.getPrNumbers().split(",")).collect(Collectors.toList());
+        originalPrNumberList.addAll(modifiedPrNumberList);
+        Set<String> changedPrNumbers = new HashSet<>(originalPrNumberList);
+
         biddingPackage.setName(createCommand.getName());
         biddingPackage.setBiddingType(createCommand.getBiddingType());
         biddingPackage.setBiddingPackageType(createCommand.getBiddingPackageType());
@@ -191,7 +201,18 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setDepartment(createCommand.getDepartment());
         biddingPackage.setUpdateBy(actor);
         biddingPackage.setModifiedDate(Date.from(Instant.now()));
-        return biddingPackageRepository.save(biddingPackage);
+        BiddingPackage modifiedBiddingPackage = biddingPackageRepository.save(biddingPackage);
+
+//        update bidding package item
+        BpCreateOrUpdateDto createDto = BpCreateOrUpdateDto.builder()
+                .actor(actor)
+                .items(createCommand.getItems())
+                .biddingPackageCode(biddingPackage.getCode())
+                .prNumbers(createCommand.getPrNumbers())
+                .changedPrNumbers(changedPrNumbers)
+                .build();
+        applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
+        return modifiedBiddingPackage;
     }
 
     private BiddingPackage build(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand){
