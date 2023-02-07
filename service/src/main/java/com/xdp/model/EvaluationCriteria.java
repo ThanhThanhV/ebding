@@ -39,9 +39,13 @@ public class EvaluationCriteria extends PersistableEntity<String> {
     private String criteria;// tiêu chí
     @Column(columnDefinition = "nvarchar(255)")
     private String role; // vị trí
+    @Column(columnDefinition = "nvarchar(255)")
     private String totalExperience; //tổng số năm kinh nghiệm
+    @Column(columnDefinition = "nvarchar(255)")
     private String sameExperience;// kinh nghiệm tương tự
+    @Column(columnDefinition = "nvarchar(255)")
     private String qualification; // trình độ chuyên môn
+    @Column(columnDefinition = "nvarchar(255)")
     private String target; // chỉ tiêu
     private Integer totalScore;// tổng điểm
 }
