@@ -10,7 +10,7 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.model.PolicyDeployAndTeam;
 import com.xdp.repository.PolicyAndDeployRepository;
-import com.xdp.repository.PolicyDeployAndTeamRepository;
+import com.xdp.repository.DeploymentTeamRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
@@ -21,14 +21,14 @@ import java.util.*;
 
 @Service
 @Log4j2
-public class PolicyDeployAndTeamService extends BaseService<PolicyDeployAndTeam, String, PolicyDeployAndTeamRepository> implements Loggable {
+public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, String, DeploymentTeamRepository> implements Loggable {
     private final StateService stateService;
 
 //    private final PolicyAndDeployForTeamRepository policyAndDeployForTeamRepository;
 
     private final PolicyAndDeployRepository policyAndDeployRepository;
 
-    public PolicyDeployAndTeamService(PolicyDeployAndTeamRepository repository, StateService stateService, PolicyAndDeployRepository policyAndDeployRepository) {
+    public DeploymentTeamService(DeploymentTeamRepository repository, StateService stateService, PolicyAndDeployRepository policyAndDeployRepository) {
         super(repository);
         this.stateService = stateService;
         this.policyAndDeployRepository = policyAndDeployRepository;
