@@ -359,6 +359,12 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return check;
     }
 
+    public List<PolicyDeployAndTeam> getEmployeePolicyAndDeploy(Long cid, String uid, String biddingId, String teamCode) {
+        List<PolicyDeployAndTeam> check = new ArrayList<>();
+        check = deploymentTeamRepository.findByBiddingIdAndDeploymentTeamId(biddingId, teamCode);
+        return check;
+    }
+
     private String[] getState(String currentState) {
         List<String> list = new ArrayList<>();
         if (currentState.equals(Constants.NEW)) {
