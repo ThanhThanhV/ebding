@@ -204,7 +204,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         Optional<PolicyAndDeploy> checkEbidding = repository.findById(id);
 
-        if (checkEbidding.isEmpty()){
+        if (checkEbidding.isEmpty()) {
             return new PolicyAndDeployDto();
         }
 
@@ -304,7 +304,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         repository.save(bidding);
 
         List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployId(id, bidding.getId());
-        List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployId(id,  bidding.getId());
+        List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployId(id, bidding.getId());
 
         List<VendorPolicyAndDeployDto> listVendors = new ArrayList<>();
         List<DeploymentTeamDto> listTeams = new ArrayList<>();
@@ -323,7 +323,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         result.setDeploymentTeam(listTeams);
         result.setNextStates(stateService.getNextState(Constants.POLICY_AND_DEPLOY, Constants.POLICY_AND_DEPLOY, state));
 //        update state of bidding package after policy deploy is approved
-        if(Constants.APPROVED.equals(state)){
+        if (Constants.APPROVED.equals(state)) {
             biddingPackageService.changeState(cid, uid, bidding.getBiddingId(),
                     BiddingPackageEnum.TRANSFERRED_ASSIGNMENT.getValue(), null);
         }
@@ -435,13 +435,65 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 //        mapper.put("time", members.get(0).getTime());
 
         // send
-        for(Map.Entry<String, NoticeInfoDto> entry : noticeTemps.entrySet()) {
+        for (Map.Entry<String, NoticeInfoDto> entry : noticeTemps.entrySet()) {
             if (entry.getValue().getUsers().isEmpty()) continue;
 
             Set<String> toUserIds = entry.getValue().getUsers().keySet();
             EventRequest event = notificationService.createNotice(companyId, chanel, entry.getValue().getTitle(),
                     entry.getValue().getContent(), toUserIds, entry.getValue().getMapper());
             notificationService.sendNotice(event);
-        };
+        }
+        ;
+    }
+
+    public PolicyAndDeployDto addOrAdjust(Long cid, String biddingId, String action, PolicyAndDeployCreateCommand command) {
+
+        Optional<PolicyAndDeploy> optional = repository.findByBiddingIdAndStateNotInAndRefIsNull
+                (biddingId, List.of("CANCEL_EPROCURE", "CANCEL_EOFFICE"));
+        if (!optional.get().getState().equals("APPROVED")) {
+            throw new BsrException("Cannot add or adjust");
+        }
+        if (action.equals("ADD")) {
+            //tạo 1 chủ trương mới
+            PolicyAndDeploy result = PolicyAndDeploy.builder()
+                    .biddingId(optional.get().getBiddingId())
+                    .decisionId(optional.get().getDecisionId())
+                    .estimateReason(optional.get().getEstimateReason())
+                    .base(optional.get().getBase())
+                    .cancelReason(optional.get().getCancelReason())
+                    .ref(optional.get().getId())
+                    .build();
+            PolicyAndDeploy response = repository.save(result);
+            //Tạo tổ triển khai mới
+            List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
+            for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
+                PolicyDeployAndTeam policyDeployAndTeam = new PolicyDeployAndTeam();
+                policyDeployAndTeam.setBiddingId(command.getBiddingId());
+                policyDeployAndTeam.setDeploymentTeamId(dto.getDeploymentTeamId());
+                policyDeployAndTeam.setEmployeeId(dto.getEmployeeId());
+                policyDeployAndTeam.setEmployeeName(dto.getEmployeeName());
+                policyDeployAndTeam.setEmployeePart(dto.getEmployeePart());
+                policyDeployAndTeam.setRole(dto.getRole());
+                policyDeployAndTeam.setTime(dto.getTime());
+                policyDeployAndTeam.setStatus(1);
+                policyDeployAndTeam.setPolicyDeployId(response.getId());
+                policyDeployAndTeam.setDescription(dto.getDescription());
+                policyDeployAndTeam.setGender(dto.getGender());
+                policyDeployAndTeam.setEmail(dto.getEmail());
+                policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+                if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
+                    StringBuilder prNumbers = new StringBuilder();
+                    for (String a : dto.getPrNumber()) {
+                        prNumbers.append(a).append(",");
+                    }
+                    policyDeployAndTeam.setPrNumber(String.valueOf(prNumbers));
+                }
+                listTeam.add(policyDeployAndTeam);
+            }
+            deploymentTeamRepository.saveAll(listTeam);
+        } else if (action.equals("ADJUST")) {
+            
+        } else return new PolicyAndDeployDto();
+        return new PolicyAndDeployDto();
     }
 }
