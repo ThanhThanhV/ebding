@@ -155,6 +155,8 @@ public class EvaluationTypeService implements Loggable {
                     .isForBidding(command.isForBidding())
                     .evaluationMethod(command.getEvaluationMethod())
                     .evaluationId(command.getEvaluationId())
+                    .percentageScorePrice(command.getPercentageScorePrice())
+                    .percentageScoreTech(command.getPercentageScoreTech())
                     .createBy(actorId)
                     .build();
         }
@@ -219,6 +221,8 @@ public class EvaluationTypeService implements Loggable {
             evaluationType.setForBidding(command.isForBidding());
             evaluationType.setEvaluationMethod(command.getEvaluationMethod());
             evaluationType.setEvaluationId(command.getEvaluationId());
+            evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
+            evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
         }
 
 
