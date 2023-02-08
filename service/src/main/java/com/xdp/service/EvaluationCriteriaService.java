@@ -32,7 +32,9 @@ public class EvaluationCriteriaService {
     public void create(Long companyId, boolean isForBidding, String actorId, String evaluationTypeId,
                                         List<EvaluationTypeCreateCommand.EvaluationCriteriaCreateCommand> command){
         removeAllCriteria(companyId, evaluationTypeId);
-        process(companyId, actorId, evaluationTypeId, command);
+        if (isForBidding){
+            process(companyId, actorId, evaluationTypeId, command);
+        }
     }
 
     private void process(Long companyId, String actorId, String evaluationTypeId,
