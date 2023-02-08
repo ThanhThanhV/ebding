@@ -18,8 +18,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
-import java.util.Date;
 import java.util.Optional;
 
 @Service
@@ -27,7 +25,6 @@ import java.util.Optional;
 public class EvaluationTypeService implements Loggable {
     private final EvaluationTypeRepository evaluationTypeRepository;
 
-    private final EvaluationCriteriaRepository evaluationCriteriaRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional(readOnly = true)
