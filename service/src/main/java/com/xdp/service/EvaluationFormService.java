@@ -107,6 +107,10 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
             }
             end = new SimpleDateFormat(Constants.PATTERN_FORMAT_DATE).parse("4000-12-12T00:00:00");
             if (criteria != null && criteria.getEnd() != null) {
+                Calendar c = Calendar.getInstance();
+                c.setTime(criteria.getEnd());
+                c.add(Calendar.DATE, 1);
+                criteria.setEnd(c.getTime());
                 end = new SimpleDateFormat(Constants.PATTERN_FORMAT_DATE).parse(formatter.format(criteria.getEnd()));
             }
         } catch (java.text.ParseException ex) {
