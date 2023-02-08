@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -20,7 +21,7 @@ import java.util.Date;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "estimate_appraisal")
-public class EstimateAppraisal {
+public class EstimateAppraisal extends PersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
@@ -33,7 +34,8 @@ public class EstimateAppraisal {
 //    bao cao du toan
     private String costEstimateRefNo;
 //    ngay ban hanh
-    private Date publishDate;
+    private Date approvedDate;
+    private String state;
 //    don vi lap du toan
     private String estimateReleaseUnit;
     private String budgetingAndAppraisalProcess;
@@ -49,5 +51,7 @@ public class EstimateAppraisal {
     private String approvedCapitalValue;
     private String estimatedValueAfterAppraisal;
     private String differentialFee;
-
+    private String evaluationResult;
+//    lay thong tin cua cac thanh vien to tham dinh du toan theo id cua to
+    private String estimateAppraisalTeamId;
 }
