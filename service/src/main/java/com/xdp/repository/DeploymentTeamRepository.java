@@ -20,5 +20,5 @@ public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, 
     void deleteByBiddingIdAndPolicyDeployId(String id, String policyDeployId);
 
     @Modifying
-    void deleteByPrNumber(String prNumber);
+    void deleteByPrNumberAndPolicyDeployForTeamId(String prNumber, String policyDeployForTeamId);
 }
