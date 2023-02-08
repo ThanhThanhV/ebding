@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -27,31 +24,42 @@ public class EstimateAppraisal extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String prNumber;
-//    so don hang
+    //    so don hang
+    @Column(columnDefinition = "nvarchar(255)")
     private String divisionRefNo;
     private String prName;
     private Date requestDate;
-//    bao cao du toan
+    //    bao cao du toan
     private String costEstimateRefNo;
-//    ngay ban hanh
+    //    ngay ban hanh
     private Date approvedDate;
     private String state;
-//    don vi lap du toan
+    //    don vi lap du toan
+    @Column(columnDefinition = "nvarchar(255)")
     private String estimateReleaseUnit;
+    @Column(columnDefinition = "nvarchar(100)")
     private String budgetingAndAppraisalProcess;
     private String estimator;
-    private Date validTo;
+    private Date validFrom;
     private String legalBasisAppreciate;
-    private String remark;
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String comment;
     private String estimateReleaseAppreciate;
+    @Column(columnDefinition = "nvarchar(1000)")
     private String inappropriateContent;
     private String estimateContentAppreciate;
+    @Column(columnDefinition = "nvarchar(1000)")
     private String unresponsiveContent;
+    @Column(columnDefinition = "nvarchar(1000)")
     private String estimateDeterminingMethod;
+    @Column(columnDefinition = "nvarchar(1000)")
     private String approvedCapitalValue;
+    @Column(columnDefinition = "nvarchar(1000)")
     private String estimatedValueAfterAppraisal;
+    @Column(columnDefinition = "nvarchar(1000)")
     private String differentialFee;
+    @Column(columnDefinition = "nvarchar(1000)")
     private String evaluationResult;
-//    lay thong tin cua cac thanh vien to tham dinh du toan theo id cua to
+    //    lay thong tin cua cac thanh vien to tham dinh du toan theo id cua to
     private String estimateAppraisalTeamId;
 }

@@ -25,7 +25,7 @@ public class EstimateAppraisalDto {
     private String estimateReleaseUnit;
     private String budgetingAndAppraisalProcess;
     private String estimator;
-    private Date validTo;
+    private Date validFrom;
     private String legalBasisAppreciate;
     private String remark;
     private String estimateReleaseAppreciate;

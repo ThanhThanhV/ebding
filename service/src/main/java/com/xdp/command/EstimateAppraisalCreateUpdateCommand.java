@@ -29,7 +29,7 @@ public class EstimateAppraisalCreateUpdateCommand implements Serializable {
     private String budgetingAndAppraisalProcess;
     private String estimator;
     @NotNull
-    private Date validTo;
+    private Date validFrom;
     private String legalBasisAppreciate;
     private String remark;
     private String estimateReleaseAppreciate;
