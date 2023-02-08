@@ -22,7 +22,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
     }
 
     @GetMapping("/get-by-id/{id}")
-    public ResponseEntity getPolicyAndDeployId(@RequestHeader("cid") Long cid,
+    public ResponseEntity getDeploymentTeam(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
                                                @PathVariable(value = "id") String id) {
         try {
@@ -44,7 +44,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
     }
 
     @PostMapping("/create")
-    public ResponseEntity createPolicyAndDeploy(@RequestHeader("cid") Long cid,
+    public ResponseEntity createDeploymentTeam(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @RequestBody DeploymentTeamCreateCommand command) {
         try {
@@ -55,7 +55,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
     }
 
     @PutMapping("/update/{id}")
-    public ResponseEntity updatePolicyAndDeploy(@RequestHeader("cid") Long cid,
+    public ResponseEntity updateDeploymentTeam(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @PathVariable(value = "id") String id,
                                                 @RequestBody DeploymentTeamCreateCommand command) {
@@ -67,7 +67,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
     }
 
     @PutMapping("/change-state/{id}")
-    public ResponseEntity changeStatePolicyAndDeploy(@RequestHeader("cid") Long cid,
+    public ResponseEntity changeStateDeploymentTeam(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
                                                      @PathVariable(value = "id") String id,
                                                      @RequestParam() String state,
