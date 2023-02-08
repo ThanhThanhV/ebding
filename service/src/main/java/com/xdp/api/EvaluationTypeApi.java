@@ -2,7 +2,6 @@ package com.xdp.api;
 
 import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.EvaluationTypeCreateCommand;
-import com.xdp.command.EvaluationTypeUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.EvaluationCriteriaService;
 import com.xdp.service.EvaluationTypeService;
