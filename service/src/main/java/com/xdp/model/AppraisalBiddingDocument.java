@@ -23,6 +23,8 @@ public class AppraisalBiddingDocument extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     @Column(columnDefinition = "nvarchar(255)")
+    private String biddingCode;
+    @Column(columnDefinition = "nvarchar(255)")
     private String biddingName;
     private String biddingDocumentCode;
     private String decisionId;

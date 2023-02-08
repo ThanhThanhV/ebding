@@ -84,7 +84,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     }
 
     @Transactional
-    public List<PolicyDeployAndTeam> updatePrDeploymentTeam(Long cid, DeploymentTeamCreateCommand command, String prNumber) {
+    public DeploymentTeamCreateCommand updatePrDeploymentTeam(Long cid, DeploymentTeamCreateCommand command, String prNumber) {
         if (!command.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
                 && command.getPrice().compareTo(new BigDecimal(5000000000.0)) < 0) {
             throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
@@ -109,7 +109,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         policyAndDeployRepository.save(policyAndDeploy);
 
         //xóa tổ thẩm định mời thầu
-        repository.deleteByPrNumber(prNumber);
+        repository.deleteByPrNumberAndPolicyDeployForTeamId(prNumber, policyAndDeploy.getId());
         //tạo tổ thẩm định mời thầu
         List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
 
@@ -129,7 +129,8 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             listTeam.add(policyDeployAndTeam);
         }
 
-        return repository.saveAll(listTeam);
+        repository.saveAll(listTeam);
+        return command;
     }
 
     public PolicyAndDeployDto getPrDeploymentTeam(Long cid, String id) {
