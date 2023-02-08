@@ -29,6 +29,7 @@ public class EvaluationCriteriaDto {
     private String qualification;
     private String target;
     private Integer totalScore;
+    private String document;
     private Integer status;
     private String createBy;
     private Date createDate;
