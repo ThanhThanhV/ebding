@@ -40,10 +40,11 @@ public class PurchaseRequisitionItemService implements Loggable {
     @Transactional
     public void createOrUpdate(Long companyId, String actor, String purchaseRequisitionId,
                                List<PRItemCreateCommand> prItemCreateCommands, String currencyCode, BigDecimal prTaxPercent,
-                               String divisionRefNo) {
+                               String divisionRefNo, String prNumber) {
         getLogger().info("Create or update pr item in pr id '{}' in company '{}'",
                 purchaseRequisitionId, companyId);
-        process(companyId, actor, purchaseRequisitionId, prItemCreateCommands, currencyCode, prTaxPercent, divisionRefNo);
+        process(companyId, actor, purchaseRequisitionId, prItemCreateCommands, currencyCode, prTaxPercent, divisionRefNo,
+                prNumber);
     }
 
     @Transactional(readOnly = true)
@@ -59,7 +60,7 @@ public class PurchaseRequisitionItemService implements Loggable {
 
     private void process(Long companyId, String actor, String purchaseRequisitionId,
                          List<PRItemCreateCommand> prItemCreateCommands, String currencyCode, BigDecimal prTaxPercent,
-                         String divisionRefNo) {
+                         String divisionRefNo, String prNumber) {
         Date now = Date.from(Instant.now());
         List<String> distinctPrItemNumbers = prItemCreateCommands
                 .stream()
@@ -90,16 +91,17 @@ public class PurchaseRequisitionItemService implements Loggable {
             result.removeAll(existPrItemCommand);
 
 //            update pr item
-            updatePrItems(existPrItemCommand, existPRItem, actor, now, currencyCode, prTaxPercent, divisionRefNo);
+            updatePrItems(existPrItemCommand, existPRItem, actor, now, currencyCode, prTaxPercent, divisionRefNo, prNumber);
         }
 
 //        create new pr item
-        createPrItems(companyId, result, purchaseRequisitionId, actor, now, currencyCode, prTaxPercent, divisionRefNo);
+        createPrItems(companyId, result, purchaseRequisitionId, actor, now, currencyCode, prTaxPercent, divisionRefNo, prNumber);
     }
 
     private List<PurchaseRequisitionItem> createPrItems(Long companyId, List<PRItemCreateCommand> itemCreateCommands,
                                                         String purchaseRequisitionId, String actor, Date now,
-                                                        String currencyCode, BigDecimal prTaxPercent, String divisionRefNo) {
+                                                        String currencyCode, BigDecimal prTaxPercent, String divisionRefNo,
+                                                        String prNumber) {
         List<PurchaseRequisitionItem> listPRItems = itemCreateCommands.stream().map(item -> {
 //            calculate amount
 //                    TODO refactor code
@@ -144,6 +146,7 @@ public class PurchaseRequisitionItemService implements Loggable {
                     .remark(item.getRemark())
                     .pricePerUnit(pricePerUnit)
                     .divisionRefNo(divisionRefNo)
+                    .prNumber(prNumber)
                     .createBy(actor)
                     .createDate(now)
                     .updateBy(actor)
@@ -154,7 +157,8 @@ public class PurchaseRequisitionItemService implements Loggable {
 
     private List<PurchaseRequisitionItem> updatePrItems(List<PRItemCreateCommand> itemCreateCommands,
                                                         List<PurchaseRequisitionItem> prItems, String actor, Date now,
-                                                        String currencyCode, BigDecimal prTaxPercent, String divisionRefNo) {
+                                                        String currencyCode, BigDecimal prTaxPercent, String divisionRefNo,
+                                                        String prNumber) {
         for (PRItemCreateCommand itemCreateCommand : itemCreateCommands) {
             for (PurchaseRequisitionItem item : prItems) {
                 if (itemCreateCommand.getItemNumber().equals(item.getItemNumber())) {
@@ -195,6 +199,7 @@ public class PurchaseRequisitionItemService implements Loggable {
                     item.setTotalAmount(totalAmount);
                     item.setPricePerUnit(pricePerUnit);
                     item.setDivisionRefNo(divisionRefNo);
+                    item.setPrNumber(prNumber);
                     item.setUpdateBy(actor);
                     item.setModifiedDate(now);
                 }

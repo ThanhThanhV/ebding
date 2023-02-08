@@ -18,8 +18,6 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
-import java.util.Date;
 import java.util.Optional;
 
 @Service
@@ -27,7 +25,6 @@ import java.util.Optional;
 public class EvaluationTypeService implements Loggable {
     private final EvaluationTypeRepository evaluationTypeRepository;
 
-    private final EvaluationCriteriaRepository evaluationCriteriaRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional(readOnly = true)
@@ -155,6 +152,11 @@ public class EvaluationTypeService implements Loggable {
                     .isForBidding(command.isForBidding())
                     .evaluationMethod(command.getEvaluationMethod())
                     .evaluationId(command.getEvaluationId())
+                    .percentageScorePrice(command.getPercentageScorePrice())
+                    .percentageScoreTech(command.getPercentageScoreTech())
+                    .minScore(command.getMinScore())
+                    .totalScore(command.getTotalScore())
+                    .score(command.getScore())
                     .createBy(actorId)
                     .build();
         }
@@ -219,6 +221,11 @@ public class EvaluationTypeService implements Loggable {
             evaluationType.setForBidding(command.isForBidding());
             evaluationType.setEvaluationMethod(command.getEvaluationMethod());
             evaluationType.setEvaluationId(command.getEvaluationId());
+            evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
+            evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
+            evaluationType.setMinScore(command.getMinScore());
+            evaluationType.setTotalScore(command.getTotalScore());
+            evaluationType.setScore(command.getScore());
         }
 
 
