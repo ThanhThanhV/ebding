@@ -48,5 +48,6 @@ public class EvaluationTypeCreateCommand  implements Serializable {
         private String qualification; // trình độ chuyên môn
         private String target; // chỉ tiêu
         private String evaluationId;
+        private String document;
     }
 }
