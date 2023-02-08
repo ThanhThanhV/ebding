@@ -48,6 +48,6 @@ public class EstimateAppraisal {
     private String estimateDeterminingMethod;
     private String approvedCapitalValue;
     private String estimatedValueAfterAppraisal;
-
+    private String differentialFee;
 
 }
