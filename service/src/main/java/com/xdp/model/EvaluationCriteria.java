@@ -48,4 +48,6 @@ public class EvaluationCriteria extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(255)")
     private String target; // chỉ tiêu
     private Integer totalScore;// tổng điểm
+    @Column(columnDefinition = "nvarchar(500)")
+    private String document;
 }
