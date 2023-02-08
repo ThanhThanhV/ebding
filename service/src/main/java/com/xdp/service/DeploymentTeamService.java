@@ -14,6 +14,7 @@ import com.xdp.repository.DeploymentTeamRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.*;
@@ -82,6 +83,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         return repository.saveAll(listTeam);
     }
 
+    @Transactional
     public List<PolicyDeployAndTeam> updatePrDeploymentTeam(Long cid, DeploymentTeamCreateCommand command, String prNumber) {
         if (!command.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
                 && command.getPrice().compareTo(new BigDecimal(5000000000.0)) < 0) {
@@ -191,6 +193,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         return response;
     }
 
+    @Transactional
     public PolicyAndDeployDto changeStatePolicyAndDeploy(Long cid, String uid, String id, String state, String cancelReason) {
         PolicyAndDeployDto result;
         Optional<PolicyAndDeploy> checkEbiddingForTeam = policyAndDeployRepository.findByPrNumberAndStateIn(id,
