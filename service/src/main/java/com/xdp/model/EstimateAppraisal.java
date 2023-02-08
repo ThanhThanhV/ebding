@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Entity
@@ -37,29 +38,41 @@ public class EstimateAppraisal extends PersistableEntity<String> {
     //    don vi lap du toan
     @Column(columnDefinition = "nvarchar(255)")
     private String estimateReleaseUnit;
+//    Quy trình lập và thẩm định dự toán
     @Column(columnDefinition = "nvarchar(100)")
     private String budgetingAndAppraisalProcess;
     private String estimator;
+//    Ngày hiệu lực *
     private Date validFrom;
+//    Về cơ sở pháp lý *
     private String legalBasisAppreciate;
     @Column(columnDefinition = "nvarchar(1000)")
     private String comment;
+//    Về thời gian lập dự toán *
     private String estimateReleaseAppreciate;
+//    Nội dung chưa phù hợp
     @Column(columnDefinition = "nvarchar(1000)")
     private String inappropriateContent;
+//    Về nội dung dự toán và cơ sở lập dự toán *
     private String estimateContentAppreciate;
+//    Nội dung chưa đáp ứng
     @Column(columnDefinition = "nvarchar(1000)")
     private String unresponsiveContent;
+//    Phương pháp xác định dự toán *
     @Column(columnDefinition = "nvarchar(1000)")
     private String estimateDeterminingMethod;
+//    Giá trị nguồn vốn được phê duyệt *
     @Column(columnDefinition = "nvarchar(1000)")
     private String approvedCapitalValue;
+//    Giá trị dự toán sau khi thẩm định *
     @Column(columnDefinition = "nvarchar(1000)")
     private String estimatedValueAfterAppraisal;
+//    Tăng giảm các khoản mục chi phí so với giá trị nguồn vốn được phê duyệt *
     @Column(columnDefinition = "nvarchar(1000)")
     private String differentialFee;
     @Column(columnDefinition = "nvarchar(1000)")
     private String evaluationResult;
     //    lay thong tin cua cac thanh vien to tham dinh du toan theo id cua to
     private String estimateAppraisalTeamId;
+    private BigDecimal totalBaseAmount;
 }

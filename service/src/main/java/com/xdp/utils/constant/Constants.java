@@ -1,5 +1,7 @@
 package com.xdp.utils.constant;
 
+import java.math.BigDecimal;
+
 public class Constants extends com.xdp.lib.utils.Constants{
     public static final String ACTIVE = "active";
     public static final String STOP = "stop";
@@ -58,4 +60,6 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String DELETED_OBJECT = "x";
     public static final String DEFAULT_PART = "1";
     public static final String PATTERN_FORMAT_DATE = "yyyy-MM-dd'T'HH:mm:ss";
+    public static final BigDecimal MIN_ESTIMATE_APPRAISAL_AMOUNT = BigDecimal.valueOf(Long.parseLong("5000000000"));
+
 }
