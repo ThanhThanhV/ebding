@@ -140,7 +140,11 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             if (filter.getEnd() == null) {
                 end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
             } else {
-                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getEnd()));
+                Calendar c = Calendar.getInstance();
+                c.setTime(filter.getEnd());
+                c.add(Calendar.DATE, 1);
+                filter.setEnd(c.getTime());
+                end  = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getEnd()));
             }
         } catch (ParseException ex) {
             throw new BusinessException(ex.getMessage());
