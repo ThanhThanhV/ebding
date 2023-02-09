@@ -193,6 +193,7 @@ public class VendorSelectionPlanService implements Loggable {
         vsp.setPublishTimeUnit(vspCreateUpdateCommand.getPublishTimeUnit());
         vsp.setPartNumber(vspCreateUpdateCommand.getPartNumber());
         vsp.setAuthorizationLevel(vspCreateUpdateCommand.getAuthorizationLevel());
+        vsp.setRequiredProfile(vspCreateUpdateCommand.getRequiredProfile());
         vsp.setUpdateBy(actor);
         vsp.setModifiedDate(Date.from(Instant.now()));
         return vendorSelectionPlanRepository.save(vsp);
@@ -231,6 +232,7 @@ public class VendorSelectionPlanService implements Loggable {
                 .publishTimeUnit(command.getPublishTimeUnit())
                 .partNumber(command.getPartNumber())
                 .currencyCode(command.getCurrencyCode())
+                .requiredProfile(command.getRequiredProfile())
                 .createBy(actor)
                 .build();
     }

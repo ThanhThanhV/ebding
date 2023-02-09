@@ -207,6 +207,7 @@ public class PurchaseRequisitionService implements Loggable {
                     .currencyCode(purchaseRequisition.getCurrencyCode())
                     .prTaxPercent(purchaseRequisition.getTaxPercentage())
                     .divisionRefNo(purchaseRequisition.getDivisionRefNo())
+                    .prNumber(purchaseRequisition.getPrNumber())
                     .build();
             applicationEventPublisher.publishEvent(new PrCreateEvent(companyId, prCreateDto));
         }
