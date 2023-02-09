@@ -43,6 +43,18 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
         }
     }
 
+    @GetMapping("/get-team/{id}")
+    public ResponseEntity getTeamApprovedByPRNumber(@RequestHeader("cid") Long cid,
+                                        @RequestHeader("uid") String uid,
+                                        @PathVariable(value = "id") String id) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.getTeamApprovedByPRNumber(cid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+
     @PostMapping("/create")
     public ResponseEntity createDeploymentTeam(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,

@@ -40,7 +40,7 @@ public class Constants extends com.xdp.lib.utils.Constants{
 
     public static final String DEPLOYMENT_TEAM = "deployment-team";
 
-    public static final String POLICY_DEPLOY_AND_TEAM = "deploy-policy-and-team";
+    public static final String POLICY_DEPLOY_AND_TEAM = "deployment-team";
     public static final String BIDDING_DOCUMENT = "bidding_document";
 
     public static final String APPRAISAL_BIDDING_DOCUMENT = "appraisal_bidding_document";

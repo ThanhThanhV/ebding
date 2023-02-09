@@ -498,7 +498,43 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             }
             deploymentTeamRepository.saveAll(listTeam);
         } else if (action.equals("ADJUST")) {
-            
+            //tạo 1 chủ trương mới
+            PolicyAndDeploy result = PolicyAndDeploy.builder()
+                    .biddingId(optional.get().getBiddingId())
+                    .decisionId(optional.get().getDecisionId())
+                    .estimateReason(optional.get().getEstimateReason())
+                    .base(optional.get().getBase())
+                    .cancelReason(optional.get().getCancelReason())
+                    .ref(optional.get().getId())
+                    .build();
+            PolicyAndDeploy response = repository.save(result);
+            //Tạo tổ triển khai mới
+            List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
+            for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
+                PolicyDeployAndTeam policyDeployAndTeam = new PolicyDeployAndTeam();
+                policyDeployAndTeam.setBiddingId(command.getBiddingId());
+                policyDeployAndTeam.setDeploymentTeamId(dto.getDeploymentTeamId());
+                policyDeployAndTeam.setEmployeeId(dto.getEmployeeId());
+                policyDeployAndTeam.setEmployeeName(dto.getEmployeeName());
+                policyDeployAndTeam.setEmployeePart(dto.getEmployeePart());
+                policyDeployAndTeam.setRole(dto.getRole());
+                policyDeployAndTeam.setTime(dto.getTime());
+                policyDeployAndTeam.setStatus(1);
+                policyDeployAndTeam.setPolicyDeployId(response.getId());
+                policyDeployAndTeam.setDescription(dto.getDescription());
+                policyDeployAndTeam.setGender(dto.getGender());
+                policyDeployAndTeam.setEmail(dto.getEmail());
+                policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+                if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
+                    StringBuilder prNumbers = new StringBuilder();
+                    for (String a : dto.getPrNumber()) {
+                        prNumbers.append(a).append(",");
+                    }
+                    policyDeployAndTeam.setPrNumber(String.valueOf(prNumbers));
+                }
+                listTeam.add(policyDeployAndTeam);
+            }
+            deploymentTeamRepository.saveAll(listTeam);
         } else return new PolicyAndDeployDto();
         return new PolicyAndDeployDto();
     }
