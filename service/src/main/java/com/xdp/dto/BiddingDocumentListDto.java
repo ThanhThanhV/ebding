@@ -28,4 +28,6 @@ public class BiddingDocumentListDto {
     private String state;
     private String vendorSelectionId;
     private String appraisalBiddingDocumentId;
+    private Date createDate;
+    private String createBy;
 }
