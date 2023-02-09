@@ -11,6 +11,7 @@ import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @SuperBuilder
@@ -44,8 +45,9 @@ public class EaCreateUpdateCommand implements Serializable {
     private String evaluationResult;
     @NotNull
     private BigDecimal totalBaseAmount;
-    @NotBlank
-    private String prState;
+    private String costEstimateProcessing;
+    private String remark;
+    private List<EaDecisionCreateCommand> decisions;
 
     @Data
     @SuperBuilder
@@ -58,6 +60,6 @@ public class EaCreateUpdateCommand implements Serializable {
         private Date releaseDate;
         private String description;
         private String releaseOffice;
-        private String decision;
+        private String decisionId;
     }
 }

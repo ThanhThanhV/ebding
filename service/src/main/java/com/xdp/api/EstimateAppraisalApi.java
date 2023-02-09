@@ -15,7 +15,7 @@ public class EstimateAppraisalApi {
     private final EstimateAppraisalService estimateAppraisalService;
 
     @GetMapping("/{id}")
-    public ResponseEntity findOneByPrNumber(@RequestHeader("cid") Long companyId,
+    public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId,
                                          @PathVariable String id){
         return ResponseUtils.handlerSuccess(estimateAppraisalService.findOne(companyId, actorId, id));
@@ -37,5 +37,12 @@ public class EstimateAppraisalApi {
                                          @RequestHeader("uid") String actorId,
                                          @PathVariable String prNumber){
         return ResponseUtils.handlerSuccess(estimateAppraisalService.findByPrNumber(companyId, actorId, prNumber));
+    }
+
+    @GetMapping("/purchase-requisition/{prNumber}/latest")
+    public ResponseEntity findActiveEaByPrNumber(@RequestHeader("cid") Long companyId,
+                                         @RequestHeader("uid") String actorId,
+                                         @PathVariable String prNumber){
+        return ResponseUtils.handlerSuccess(estimateAppraisalService.findActiveEstimateAppraisal(companyId, actorId, prNumber));
     }
 }

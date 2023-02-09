@@ -35,9 +35,13 @@ public class EstimateAppraisal extends PersistableEntity<String> {
     //    ngay ban hanh
     private Date approvedDate;
     private String state;
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String remark;
     //    don vi lap du toan
     @Column(columnDefinition = "nvarchar(255)")
     private String estimateReleaseUnit;
+    @Column(columnDefinition = "nvarchar(255)")
+    private String estimateReleaseCode;
 //    Quy trình lập và thẩm định dự toán
     @Column(columnDefinition = "nvarchar(100)")
     private String budgetingAndAppraisalProcess;

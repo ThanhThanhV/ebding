@@ -39,6 +39,16 @@ public class EstimateAppraisalService {
         return MapperUtils.map(estimateAppraisalOptional, EstimateAppraisalDto.class);
     }
 
+    @Transactional(readOnly = true)
+    public EstimateAppraisalDto findActiveEstimateAppraisal(Long companyId, String actorId, String prNumber){
+        Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndPrNumberAndStatusAndStateNot
+                (companyId, prNumber, Constants.ENTITY_ACTIVE, EstimateAppraisalEnum.CANCELED.getValue());
+        if(estimateAppraisalOptional.isEmpty()){
+            return new EstimateAppraisalDto();
+        }
+        return MapperUtils.map(estimateAppraisalOptional.get(), EstimateAppraisalDto.class);
+    }
+
     @Transactional
     public EstimateAppraisalDto createOrUpdate(Long companyId, String actorId, EaCreateUpdateCommand createUpdateCommand){
         Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndPrNumberAndStatusAndStateNot
@@ -82,6 +92,7 @@ public class EstimateAppraisalService {
                 .approvedCapitalValue(command.getApprovedCapitalValue())
                 .estimatedValueAfterAppraisal(command.getEstimatedValueAfterAppraisal())
                 .differentialFee(command.getDifferentialFee())
+                .remark(command.getRemark())
                 .createBy(actorId)
                 .build();
         return estimateAppraisalRepository.save(estimateAppraisal);
@@ -103,6 +114,7 @@ public class EstimateAppraisalService {
         estimateAppraisal.setApprovedCapitalValue(command.getApprovedCapitalValue());
         estimateAppraisal.setEstimatedValueAfterAppraisal(command.getEstimatedValueAfterAppraisal());
         estimateAppraisal.setDifferentialFee(command.getDifferentialFee());
+        estimateAppraisal.setRemark(command.getRemark());
         estimateAppraisal.setUpdateBy(actorId);
         estimateAppraisal.setModifiedDate(Date.from(Instant.now()));
         return estimateAppraisalRepository.save(estimateAppraisal);
