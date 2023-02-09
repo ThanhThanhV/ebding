@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.command.PrCostEstimateStateCommand;
 import com.xdp.command.PurchaseRequisitionCreateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.PurchaseRequisitionItemService;
@@ -99,6 +100,14 @@ public class PurchaseRequisitionApi{
     public ResponseEntity filterByPrNumbers(@RequestHeader("cid") Long companyId,
                                             @RequestParam(value = "prNumbers", required = false) Set<String> prNumbers){
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterByPrNumbers(companyId, prNumbers));
+    }
+
+    @PutMapping("/{prNumber}/cost-estimate-process")
+    public ResponseEntity updateCostEstimateProcess(@RequestHeader("cid") Long companyId,
+                                                    @RequestHeader("uid") String userId,
+                                                    @PathVariable String prNumber,
+                                                    @RequestBody PrCostEstimateStateCommand command){
+        return ResponseUtils.handlerSuccess();
     }
 }
 

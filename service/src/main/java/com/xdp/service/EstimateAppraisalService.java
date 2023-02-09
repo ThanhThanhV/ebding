@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.command.EaCreateUpdateCommand;
+import com.xdp.command.EaStateCommand;
 import com.xdp.dto.EaCreateUpdateDto;
 import com.xdp.dto.EaDecisionDto;
 import com.xdp.dto.EstimateAppraisalDto;
@@ -59,6 +60,21 @@ public class EstimateAppraisalService {
         List<EaDecisionDto> decisionDtos = estimateAppraisalDecisionService.filterByEstimateAppraisal(companyId, dto.getId());
         dto.setDecisions(decisionDtos);
         return dto;
+    }
+
+    @Transactional
+    public EstimateAppraisalDto changeState(Long companyId, String actorId, String id, EaStateCommand command){
+        Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndIdAndStatus
+                (companyId, id, Constants.ENTITY_ACTIVE);
+        if(estimateAppraisalOptional.isEmpty()){
+            throw new BusinessException("estimate_appraisal_not_found");
+        }
+        EstimateAppraisal estimateAppraisal = estimateAppraisalOptional.get();
+        estimateAppraisal.setState(command.getNextState());
+        estimateAppraisal.setModifiedDate(Date.from(Instant.now()));
+        estimateAppraisal.setUpdateBy(actorId);
+        EstimateAppraisal savedEA = estimateAppraisalRepository.save(estimateAppraisal);
+        return MapperUtils.map(savedEA, EstimateAppraisalDto.class);
     }
 
     @Transactional

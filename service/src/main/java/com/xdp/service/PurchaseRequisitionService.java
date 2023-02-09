@@ -510,4 +510,16 @@ public class PurchaseRequisitionService implements Loggable {
         }
         purchaseRequisitionRepository.saveAll(purchaseRequisitions);
     }
+
+    @Transactional
+    public PurchaseRequisitionDto updateCostEstimateProcess(Long companyId, String actor, String prNumber, PrCostEstimateStateCommand command){
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
+                (companyId, prNumber);
+        if(purchaseRequisitionOptional.isEmpty()){
+            throw new BusinessException("pr_not_found");
+        }
+
+//
+        return null;
+    }
 }
