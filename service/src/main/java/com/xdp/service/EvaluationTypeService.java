@@ -2,9 +2,11 @@ package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.EvaluationTypeCreateCommand;
+import com.xdp.dto.EvaluationCriteriaDto;
 import com.xdp.dto.EvaluationTypeCreateUpdateDto;
 import com.xdp.dto.EvaluationTypeDto;
 import com.xdp.event.EvaluationTypeCreateUpdateEvent;
+import com.xdp.lib.dto.PageResponse;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -14,7 +16,11 @@ import com.xdp.repository.EvaluationTypeRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.EvaluationEnum;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,6 +30,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class EvaluationTypeService implements Loggable {
     private final EvaluationTypeRepository evaluationTypeRepository;
+    private final EvaluationCriteriaService evaluationCriteriaService;
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
@@ -35,6 +42,25 @@ public class EvaluationTypeService implements Loggable {
             return new EvaluationTypeDto();
         }
         return MapperUtils.map(evaluationTypeOptional.get(), EvaluationTypeDto.class);
+    }
+
+    @Transactional(readOnly = true)
+    public EvaluationTypeDto findGeneralEvaluationType(Long companyId, String evaluationFormId, String evaluationId,
+                                                       Pageable pageable) {
+        Optional<EvaluationType> evaluationTypeOptional = evaluationTypeRepository.findByCompanyIdAndEvaluationFormIdAndEvaluationIdAndStatus
+                (companyId, evaluationFormId, evaluationId, Constants.ENTITY_ACTIVE);
+        if (evaluationTypeOptional.isEmpty()) {
+            return new EvaluationTypeDto();
+        }
+        EvaluationTypeDto dto = MapperUtils.map(evaluationTypeOptional.get(), EvaluationTypeDto.class);
+        if(!StringUtils.isEmpty(dto.getId())){
+            Page<EvaluationCriteriaDto> paged = evaluationCriteriaService.filterByEvaluationType
+                    (companyId, dto.getId(), pageable);
+            Page<EvaluationCriteriaDto> criteriaDtos = new PageImpl<>(paged.getContent(), pageable, paged.getTotalElements());
+            PageResponse<EvaluationCriteriaDto> response = new PageResponse<>(criteriaDtos);
+            dto.setCriteria(response);
+        }
+        return dto;
     }
 
     @Transactional
