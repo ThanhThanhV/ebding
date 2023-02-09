@@ -163,6 +163,38 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         return result;
     }
 
+    public List<PolicyAndDeployDto> getTeamApprovedByPRNumber(Long cid, String prNumber) {
+        List<PolicyAndDeployDto> response = new ArrayList<>();
+        List<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByPrNumberAndState(prNumber, "APPROVED");
+
+        if (checkEbidding.size() == 0) {
+            throw new BsrException(400,"chưa có tổ thẩm định dự toán hoặc chưa được phê duyệt");
+        }
+
+        for (PolicyAndDeploy i : checkEbidding){
+            PolicyAndDeployDto result = new PolicyAndDeployDto();
+            List<PolicyDeployAndTeam> deploymentTeams = repository.findByPrNumberAndPolicyDeployForTeamId(i.getPrNumber(), i.getId());
+
+            List<DeploymentTeamDto> listTeams = new ArrayList<>();
+            for (PolicyDeployAndTeam j : deploymentTeams) {
+                DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
+                listTeams.add(team);
+            }
+
+            result.setId(i.getId());
+            result.setDecisionId(List.of(i.getDecisionId().split(",")));
+            result.setEstimateReason(i.getEstimateReason());
+            result.setBase(i.getBase());
+            result.setState(i.getState());
+            result.setDeploymentTeam(listTeams);
+            result.setPrNumber(i.getPrNumber());
+            result.setCreateDate(i.getCreateDate());
+            response.add(result);
+        }
+
+        return response;
+    }
+
     public List<PolicyAndDeployDto> getByPrNumber(Long cid, String prNumber) {
         List<PolicyAndDeployDto> response = new ArrayList<>();
         List<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByPrNumber(prNumber);
@@ -206,7 +238,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         }
         PolicyAndDeploy team = checkEbiddingForTeam.get();
 
-        boolean states = stateService.checkNextState(Constants.POLICY_AND_DEPLOY, Constants.POLICY_AND_DEPLOY, state);
+        boolean states = stateService.checkNextState(Constants.POLICY_DEPLOY_AND_TEAM, Constants.POLICY_DEPLOY_AND_TEAM, state);
         if (states) {
             team.setState(state);
             if (state.equals(Constants.CANCELED_EPROCURE)) {
