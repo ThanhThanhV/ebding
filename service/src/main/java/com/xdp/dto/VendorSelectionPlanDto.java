@@ -36,6 +36,7 @@ public class VendorSelectionPlanDto {
     private String reply;
     private Integer status;
     private String currencyCode;
+    private String requiredProfile;
     private String createBy;
     private Date createDate;
     private String updateBy;

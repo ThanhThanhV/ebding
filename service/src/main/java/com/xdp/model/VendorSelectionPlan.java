@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -47,4 +44,6 @@ public class VendorSelectionPlan extends PersistableEntity<String> {
     private Integer partNumber;
     private String reply;
     private String currencyCode;
+    @Column(columnDefinition = "nvarchar(4000)")
+    private String requiredProfile;
 }

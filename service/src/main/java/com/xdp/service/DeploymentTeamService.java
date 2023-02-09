@@ -126,6 +126,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             policyDeployAndTeam.setEmail(dto.getEmail());
             policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
             policyDeployAndTeam.setPrNumber(prNumber);
+            policyDeployAndTeam.setPolicyDeployForTeamId(policyAndDeploy.getId());
             listTeam.add(policyDeployAndTeam);
         }
 
@@ -198,7 +199,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     public PolicyAndDeployDto changeStatePolicyAndDeploy(Long cid, String uid, String id, String state, String cancelReason) {
         PolicyAndDeployDto result;
         Optional<PolicyAndDeploy> checkEbiddingForTeam = policyAndDeployRepository.findByPrNumberAndStateIn(id,
-                Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE));
+                Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE, Constants.ADD, Constants.ADJUST));
 
         if (checkEbiddingForTeam.isEmpty()) {
             throw new BsrException("400", "policy_deploy_is_not_existed");
