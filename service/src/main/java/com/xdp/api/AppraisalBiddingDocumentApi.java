@@ -27,15 +27,25 @@ public class AppraisalBiddingDocumentApi extends BaseApi<AppraisalBiddingDocumen
     }
 
     //API filter get list
-
-    //API get one
-    @PostMapping("/get-by-id/{id}")
-    public ResponseEntity getOneBiddingDocument(@RequestHeader("cid") Long cid,
+    @GetMapping("/get-all/{id}")
+    public ResponseEntity getAllAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @PathVariable("id") String id) {
 
         try {
-            return ResponseUtils.handlerSuccess(appraisalBiddingDocumentService.getOneBiddingDocument(id));
+            return ResponseUtils.handlerSuccess(appraisalBiddingDocumentService.getAllAppraisalBiddingDocument(id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+    //API get one
+    @GetMapping("/get-by-id/{id}")
+    public ResponseEntity getOneAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @PathVariable("id") String id) {
+
+        try {
+            return ResponseUtils.handlerSuccess(appraisalBiddingDocumentService.getOneAppraisalBiddingDocument(id));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
@@ -43,7 +53,7 @@ public class AppraisalBiddingDocumentApi extends BaseApi<AppraisalBiddingDocumen
 
     //API create
     @PostMapping("/create")
-    public ResponseEntity createBiddingDocument(@RequestHeader("cid") Long cid,
+    public ResponseEntity createAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @RequestBody @Valid AppraisalBiddingDocumentCreateCommand command) {
 
@@ -55,29 +65,29 @@ public class AppraisalBiddingDocumentApi extends BaseApi<AppraisalBiddingDocumen
     }
 
     //API update
-    @PutMapping("/update/{id}")
-    public ResponseEntity updateBiddingDocument(@RequestHeader("cid") Long cid,
-                                                @RequestHeader("uid") String uid,
-                                                @PathVariable("id") String id,
-                                                @RequestBody @Valid AppraisalBiddingDocumentCreateCommand command) {
-
-        try {
-            return ResponseUtils.handlerSuccess(appraisalBiddingDocumentService.updateAppraisalBiddingDocument(cid, uid, id, command));
-        } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
-        }
-    }
-
-    //API change state
-//    @PutMapping("/change-state/{id}")
-//    public ResponseEntity changeStateBiddingDocument(@RequestHeader("cid") Long cid,
-//                                                     @RequestHeader("uid") String uid,
-//                                                     @PathVariable(value = "id") String id,
-//                                                     @RequestParam() String state) {
+//    @PutMapping("/update/{id}")
+//    public ResponseEntity updateAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
+//                                                @RequestHeader("uid") String uid,
+//                                                @PathVariable("id") String id,
+//                                                @RequestBody @Valid AppraisalBiddingDocumentCreateCommand command) {
+//
 //        try {
-//            return ResponseUtils.handlerSuccess(biddingDocumentService.changeStateBiddingDocument(cid, uid, id, state));
+//            return ResponseUtils.handlerSuccess(appraisalBiddingDocumentService.updateAppraisalBiddingDocument(cid, uid, id, command));
 //        } catch (Exception ex) {
 //            return BsrResponse.handlerException(ex);
 //        }
 //    }
+
+    //API change state
+    @PutMapping("/change-state/{id}")
+    public ResponseEntity changeStateBiddingDocument(@RequestHeader("cid") Long cid,
+                                                     @RequestHeader("uid") String uid,
+                                                     @PathVariable(value = "id") String id,
+                                                     @RequestParam() String state) {
+        try {
+            return ResponseUtils.handlerSuccess(appraisalBiddingDocumentService.changeStateAppraisalBiddingDocument(cid, uid, id, state));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
 }

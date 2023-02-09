@@ -19,6 +19,7 @@ public class AppraisalBiddingDocumentDto {
     private String id;
     private String biddingCode;
     private String biddingName;
+    private String biddingDocumentId;
     private String biddingDocumentCode;
     private List<String> decisionId;
     private List<String> legalGround; // căn cứ pháp lí
