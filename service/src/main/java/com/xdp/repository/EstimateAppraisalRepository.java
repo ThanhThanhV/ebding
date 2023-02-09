@@ -4,9 +4,16 @@ import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.EstimateAppraisal;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface EstimateAppraisalRepository extends BaseRepo<EstimateAppraisal, String> {
-    Optional<EstimateAppraisal> findByCompanyIdAndPrNumberAndStatus(Long companyId, String prNumber, int status);
+
+    Optional<EstimateAppraisal> findByCompanyIdAndPrNumberAndStatusAndStateNot
+            (Long companyId, String prNumber, int status, String state);
+
+    List<EstimateAppraisal> findByCompanyIdAndPrNumberAndStatus(Long companyId, String prNumber, int status);
+
+    Optional<EstimateAppraisal> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
 }
