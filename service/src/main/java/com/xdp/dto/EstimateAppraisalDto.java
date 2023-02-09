@@ -8,6 +8,7 @@ import lombok.extern.log4j.Log4j2;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @Builder
@@ -40,6 +41,7 @@ public class EstimateAppraisalDto {
     private String evaluationResult;
     private String estimateAppraisalTeamId;
     private BigDecimal totalBaseAmount;
+    private List<EaDecisionDto> decisions;
     private Integer status;
     private String createBy;
     private Date createDate;

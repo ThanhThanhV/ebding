@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -26,11 +23,13 @@ public class EstimateAppraisalDecision  extends PersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
+    @Column(columnDefinition = "nvarchar(255)")
     private String number;
     private Date effectDate;
     private Date releaseDate;
+    @Column(columnDefinition = "nvarchar(255)")
     private String description;
     private String releaseOffice;
     private String estimateAppraisalId;
-    private String decision;
+    private String decisionId;
 }
