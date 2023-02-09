@@ -45,6 +45,8 @@ public class VspCreateUpdateCommand implements Serializable {
     @NotNull
     private Integer partNumber;
     private String currencyCode;
+    private String requiredProfile;
+
     @Valid
     private List<VspPartCreateCommand> parts;
     @Valid
