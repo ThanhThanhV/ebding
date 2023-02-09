@@ -9,14 +9,16 @@ import lombok.extern.log4j.Log4j2;
 import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
 @Log4j2
-public class EstimateAppraisalCreateUpdateCommand implements Serializable {
+public class EaCreateUpdateCommand implements Serializable {
     private String prNumber;
     private String divisionRefNo;
     private String prName;
@@ -31,7 +33,7 @@ public class EstimateAppraisalCreateUpdateCommand implements Serializable {
     @NotNull
     private Date validFrom;
     private String legalBasisAppreciate;
-    private String remark;
+    private String comment;
     private String estimateReleaseAppreciate;
     private String inappropriateContent;
     private String estimateContentAppreciate;
@@ -41,4 +43,23 @@ public class EstimateAppraisalCreateUpdateCommand implements Serializable {
     private String estimatedValueAfterAppraisal;
     private String differentialFee;
     private String evaluationResult;
+    @NotNull
+    private BigDecimal totalBaseAmount;
+    private String costEstimateProcessing;
+    private String remark;
+    private List<EaDecisionCreateCommand> decisions;
+
+    @Data
+    @SuperBuilder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    @Log4j2
+    public static class EaDecisionCreateCommand implements Serializable{
+        private String number;
+        private Date effectDate;
+        private Date releaseDate;
+        private String description;
+        private String releaseOffice;
+        private String decisionId;
+    }
 }
