@@ -4,12 +4,17 @@ import lombok.Getter;
 
 @Getter
 public enum PrCostEstimateEnum {
-//    Chờ lập tổ thẩm định dự toán
-//Đang lập tổ thẩm định dự toán
-//Đã lập tổ thẩm định dự toán
-//Đang thẩm định dự toán
-//Đã thẩm định - Làm lại dự toán
-//Đã thẩm định - Dự toán hợp lệ
-//Không thẩm định dự toán
+    PENDING("PENDING"),
+    CREATING("CREATING"),
+    CREATED("CREATED"),
+    ESTIMATING("ESTIMATING"),
+    ESTIMATED_REWORK("ESTIMATED_REWORK"),
+    ESTIMATED_VALID("ESTIMATED_VALID"),
+    CANCEL("CANCEL");
 
+    private final String value;
+
+    PrCostEstimateEnum(String value){
+        this.value = value;
+    }
 }
