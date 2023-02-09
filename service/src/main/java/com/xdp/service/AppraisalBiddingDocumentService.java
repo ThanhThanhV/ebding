@@ -39,10 +39,10 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
 
     @Transactional
     public AppraisalBiddingDocument createAppraisalBiddingDocument(Long cid, String uid, AppraisalBiddingDocumentCreateCommand command) {
-        Optional<AppraisalBiddingDocument> check = repository.findByBiddingCodeAndBiddingDocumentIdAndStateIn(command.getBiddingCode(), command.getBiddingDocumentId(), Set.of("NEW", "PENDING", "APPROVED"));
+        Optional<AppraisalBiddingDocument> check = repository.findByBiddingCodeAndBiddingDocumentIdAndStateIn(command.getBiddingCode(), command.getBiddingDocumentId(), Set.of("NEW", "PENDING", "APPROVED","REJECT","RETRIEVE","ADJUST"));
 
         if (check.isPresent()) {
-            if (check.get().getState().equals("NEW")) {
+            if (check.get().getState().equals("NEW") || check.get().getState().equals("REJECT") ||  check.get().getState().equals("ADJUST")) {
                 updateAppraisalBiddingDocument(cid, uid, check.get().getId(), command);
             } else {
                 throw new BsrException(400, "appraisal_bidding_document_can_not_update");

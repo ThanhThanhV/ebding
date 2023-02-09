@@ -15,6 +15,6 @@ public class BiddingDocumentPartDto {
     private Integer number;
     private String part;
     private String processTime;
-    private Long coverValue;
+    private String coverValue;
     private String coverUnit;
 }
