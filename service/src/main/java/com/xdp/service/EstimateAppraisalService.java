@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.command.EaCreateUpdateCommand;
 import com.xdp.dto.EstimateAppraisalDto;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EstimateAppraisal;
 import com.xdp.repository.EstimateAppraisalRepository;
@@ -26,7 +27,7 @@ public class EstimateAppraisalService {
         Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if(estimateAppraisalOptional.isEmpty()){
-            return new EstimateAppraisalDto();
+            throw new BusinessException("estimate_appraisal_not_found");
         }
         return MapperUtils.map(estimateAppraisalOptional.get(), EstimateAppraisalDto.class);
     }
