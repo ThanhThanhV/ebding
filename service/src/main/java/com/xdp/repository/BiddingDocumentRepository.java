@@ -31,12 +31,12 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "from BiddingDocument d " +
             "where ((lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "and ((d.createDate BETWEEN :start AND :end)) " +
-            "and (d.biddingId IS NULL OR d.biddingId IN :biddingIds) " +
-            "and (:typeDocument IS NULL OR d.typeDocument = :typeDocument ) " +
-            "and (d.createBy IS NULL OR d.createBy IN :users) " +
-            "and (d.state IS NULL OR d.state IN :state) " +
-            "and (d.biddingType IS NULL OR d.biddingType IN :biddingType ) " +
-            "and (d.biddingMethod IS NULL OR d.biddingMethod IN :biddingMethod) " +
+            "and (d.biddingId IN :biddingIds OR COALESCE(:biddingIds, '#') = '#') " +
+            "and (d.typeDocument = :typeDocument OR COALESCE(:typeDocument, '#') = '#') " +
+            "and (d.createBy IN :users OR COALESCE(:users, '#') = '#') " +
+            "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
+            "and (d.biddingType IN :biddingType OR COALESCE(:biddingType, '#') = '#') " +
+            "and (d.biddingMethod IN :biddingMethod OR COALESCE(:biddingMethod, '#') = '#') " +
             "order by d.createDate desc " +
             "")
     Page filterAndFind(String letter, Date start, Date end, Set<String> biddingIds ,
