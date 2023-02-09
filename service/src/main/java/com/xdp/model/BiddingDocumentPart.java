@@ -28,7 +28,7 @@ public class BiddingDocumentPart extends PersistableEntity<String> {
     private String part;
     @Column(columnDefinition = "nvarchar(255)")
     private String processTime;
-    private Long coverValue;
+    private String coverValue;
     @Column(columnDefinition = "nvarchar(500)")
     private String coverUnit;
 }
