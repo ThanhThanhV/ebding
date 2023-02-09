@@ -36,6 +36,16 @@ public class EvaluationTypeApi {
                 companyId, evaluationTypeId, pageable));
     }
 
+    @GetMapping("/form/{evaluationFormId}/type/{evaluationId}/general")
+    public ResponseEntity filterGeneralByEvaluationForm(@RequestHeader("cid") Long companyId,
+                                                 @RequestHeader("uid") String actorId,
+                                                 @PathVariable String evaluationFormId,
+                                                 @PathVariable String evaluationId,
+                                                 Pageable pageable) {
+        return ResponseUtils.handlerSuccess(evaluationTypeService.findGeneralEvaluationType
+                (companyId, evaluationFormId, evaluationId, pageable));
+    }
+
     @PostMapping
     public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId,
