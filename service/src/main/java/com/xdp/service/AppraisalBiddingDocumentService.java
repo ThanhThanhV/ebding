@@ -140,7 +140,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         if (check.isEmpty()) {
             throw new BsrException(400, "not-found");
         }
-        result = MapperUtils.map(check, AppraisalBiddingDocumentDto.class);
+        result = MapperUtils.map(check.get(), AppraisalBiddingDocumentDto.class);
         result.setDecisionId(List.of(check.get().getDecisionId().split(";")));
         result.setLegalGround(List.of(check.get().getLegalGround().split(";")));
         result.setBiddingDocumentContent(List.of(check.get().getBiddingDocumentContent().split(";")));
