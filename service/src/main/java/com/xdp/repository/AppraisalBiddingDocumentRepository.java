@@ -18,4 +18,6 @@ public interface AppraisalBiddingDocumentRepository extends JpaRepository<Apprai
     List<AppraisalBiddingDocument> findByBiddingDocumentIdOrderByCreateDateDesc(String biddingDocumentId);
 
     Optional<AppraisalBiddingDocument> findByIdAndStateIn(String id, Set<String> state);
+
+    List<AppraisalBiddingDocument> findByBiddingDocumentIdInAndStateIn(Set<String> id, Set<String> state);
 }

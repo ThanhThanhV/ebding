@@ -72,6 +72,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
             appraisalBiddingDocument = AppraisalBiddingDocument.builder()
                     .biddingCode(command.getBiddingCode())
                     .biddingName(command.getBiddingName())
+                    .biddingDocumentId(command.getBiddingDocumentId())
                     .biddingDocumentCode(command.getBiddingDocumentCode())
                     .decisionId(String.valueOf(decisions))
                     .legalGround(String.valueOf(legalGround))
@@ -178,7 +179,6 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         result.setLegalGround(List.of(bidding.getLegalGround().split(";")));
         result.setBiddingDocumentContent(List.of(bidding.getBiddingDocumentContent().split(";")));
         result.setEmployee(List.of(bidding.getEmployee().split(";")));
-
         return result;
     }
 }
