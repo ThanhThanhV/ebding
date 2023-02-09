@@ -37,4 +37,6 @@ public interface EvaluationFormRepository extends BaseRepo<EvaluationForm, Strin
                 @Param("users") Set<String> users, @Param("state") Set<String> state, Pageable pageable);
 
     Optional<EvaluationForm> findByCompanyIdAndBiddingCodeAndStatus(Long companyId, String biddingCode, int status);
+
+    boolean existsByBiddingCode(String biddingCode);
 }
