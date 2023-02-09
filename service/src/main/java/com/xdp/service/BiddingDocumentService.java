@@ -9,14 +9,12 @@ import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
-import com.xdp.repository.AppraisalBiddingDocumentRepository;
-import com.xdp.repository.BiddingDocumentPartRepository;
-import com.xdp.repository.BiddingDocumentRepository;
-import com.xdp.repository.VendorSelectionPlanRepository;
+import com.xdp.repository.*;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.VspStateEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -31,14 +29,16 @@ import java.util.*;
 public class BiddingDocumentService extends BaseService<BiddingDocument, String, BiddingDocumentRepository> implements Loggable {
 
     private final BiddingDocumentPartRepository biddingDocumentPartRepository;
+    private final EvaluationFormRepository evaluationFormRepository;
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private final AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository;
 
     private final StateService stateService;
 
-    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, StateService stateService) {
+    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, StateService stateService) {
         super(repository);
         this.biddingDocumentPartRepository = biddingDocumentPartRepository;
+        this.evaluationFormRepository = evaluationFormRepository;
         this.vendorSelectionPlanRepository = vendorSelectionPlanRepository;
         this.appraisalBiddingDocumentRepository = appraisalBiddingDocumentRepository;
         this.stateService = stateService;
@@ -47,10 +47,15 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
     @Transactional
     public BiddingDocument createBiddingDocument(Long cid, String uid, BiddingDocumentCreateCommand command) {
 
-        boolean isExists = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatus
+        boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatus
                 (cid, command.getBiddingCode(), VspStateEnum.CANCEL.getValue(), com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
-        if (!isExists) {
+        if (!isExistsVendor) {
             throw new BsrException("bidding_package_not_have_bidding_method");
+        }
+
+        boolean isExistsEvaluation = evaluationFormRepository.existsByBiddingCode(command.getBiddingCode());
+        if (!isExistsEvaluation) {
+            throw new BsrException("bidding_package_not_have_evaluation_method");
         }
 
         Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingIdAndStateIn(command.getBiddingId(),
@@ -128,7 +133,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         return biddingDocument;
     }
 
-    public  List<BiddingDocumentListDto> filterBiddingDocument(Long cid, String uid, FilterBiddingDocumentDto filter, String letter, Pageable pageable) {
+    public Page filterBiddingDocument(Long cid, String uid, FilterBiddingDocumentDto filter, String letter, Pageable pageable) {
 
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
         Date now = new Date();
@@ -177,7 +182,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             }
         }
 
-        return result;
+        return new PageImpl(result, pageable, result.size());
     }
 
     public BiddingDocumentDto getOneBiddingDocument(Long cid, String uid, String id) {
