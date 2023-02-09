@@ -26,6 +26,7 @@ public class AppraisalBiddingDocument extends PersistableEntity<String> {
     private String biddingCode;
     @Column(columnDefinition = "nvarchar(255)")
     private String biddingName;
+    private String biddingDocumentId;
     private String biddingDocumentCode;
     private String decisionId;
     @Column(columnDefinition = "nvarchar(1000)")
@@ -45,4 +46,5 @@ public class AppraisalBiddingDocument extends PersistableEntity<String> {
     private String accept;
     @Column(columnDefinition = "nvarchar(1000)")
     private String employee;
+    private String state;
 }
