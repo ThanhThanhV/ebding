@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.command.EaCreateUpdateCommand;
+import com.xdp.dto.EaDecisionDto;
 import com.xdp.dto.EstimateAppraisalDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
@@ -21,6 +22,7 @@ import java.util.Optional;
 @RequiredArgsConstructor
 public class EstimateAppraisalService {
     private final EstimateAppraisalRepository estimateAppraisalRepository;
+    private final EstimateAppraisalDecisionService estimateAppraisalDecisionService;
 
     @Transactional(readOnly = true)
     public EstimateAppraisalDto findOne(Long companyId, String actorId, String id){
@@ -29,7 +31,10 @@ public class EstimateAppraisalService {
         if(estimateAppraisalOptional.isEmpty()){
             throw new BusinessException("estimate_appraisal_not_found");
         }
-        return MapperUtils.map(estimateAppraisalOptional.get(), EstimateAppraisalDto.class);
+        EstimateAppraisalDto dto = MapperUtils.map(estimateAppraisalOptional.get(), EstimateAppraisalDto.class);
+        List<EaDecisionDto> decisionDtos = estimateAppraisalDecisionService.filterByEstimateAppraisal(companyId, dto.getId());
+        dto.setDecisions(decisionDtos);
+        return dto;
     }
 
     @Transactional(readOnly = true)
@@ -46,7 +51,10 @@ public class EstimateAppraisalService {
         if(estimateAppraisalOptional.isEmpty()){
             return new EstimateAppraisalDto();
         }
-        return MapperUtils.map(estimateAppraisalOptional.get(), EstimateAppraisalDto.class);
+        EstimateAppraisalDto dto = MapperUtils.map(estimateAppraisalOptional.get(), EstimateAppraisalDto.class);
+        List<EaDecisionDto> decisionDtos = estimateAppraisalDecisionService.filterByEstimateAppraisal(companyId, dto.getId());
+        dto.setDecisions(decisionDtos);
+        return dto;
     }
 
     @Transactional
