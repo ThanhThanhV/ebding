@@ -247,6 +247,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         result.setVendor(listVendors);
         result.setCancelReason(checkEbidding.get().getCancelReason());
         result.setDeploymentTeam(listTeams);
+        result.setDescription(checkEbidding.get().getDescription());
         result.setCreateDate(checkEbidding.get().getCreateDate());
 
         return result;
@@ -575,19 +576,19 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     public Set<String> getTeamEmpty(Long cid, String uid, String biddingId) {
         List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateIn(biddingId, List.of("APPROVED"));
         List<String> policyIds = new ArrayList<>();
-        if (list.size() == 0) {
-            return new HashSet<>();
-        }
-        for (PolicyAndDeploy i : list) {
-            policyIds.add(i.getId());
-        }
-        List<PolicyDeployAndTeam> listTeam = deploymentTeamRepository.findByBiddingIdAndPolicyDeployIdIn(biddingId, policyIds);
         Set<String> team = new HashSet<>();
+        List<PolicyDeployAndTeam> listTeam;
+        if (list.size() > 0) {
+            for (PolicyAndDeploy i : list) {
+                policyIds.add(i.getId());
+            }
+            listTeam = deploymentTeamRepository.findByBiddingIdAndPolicyDeployIdIn(biddingId, policyIds);
 
-        for (PolicyDeployAndTeam i : listTeam) {
-            team.add(i.getDeploymentTeamId());
+            for (PolicyDeployAndTeam i : listTeam) {
+                team.add(i.getDeploymentTeamId());
+            }
         }
-        Set<String> teams = Set.of(list.get(0).getDecisionId().split(";"));
+        Set<String> teams = Set.of(list.get(0).getTeams().split(","));
         Set<String> result = teams.stream().filter(e -> !team.contains(e)).collect(Collectors.toSet());
 
         return result;
