@@ -75,6 +75,11 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             decisions.append(a).append(",");
         }
 
+        StringBuilder teams = new StringBuilder();
+        for (String a : command.getTeams()) {
+            teams.append(a).append(",");
+        }
+
         result = PolicyAndDeploy.builder()
                 .companyId(cid)
                 .createBy(uid)
@@ -83,6 +88,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 .estimateReason(command.getEstimateReason())
                 .base(command.getBase())
                 .state(Constants.NEW)
+                .teams(String.valueOf(teams))
                 .build();
 
         PolicyAndDeploy response = repository.save(result);
@@ -151,6 +157,11 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             decisions.append(a).append(",");
         }
 
+        StringBuilder teams = new StringBuilder();
+        for (String a : command.getTeams()) {
+            teams.append(a).append(",");
+        }
+
         policyDeployAndVendorRepository.deleteByBiddingIdAndPolicyDeployId(id, checkEbidding.get().getId());
         deploymentTeamRepository.deleteByBiddingIdAndPolicyDeployId(id, checkEbidding.get().getId());
 
@@ -194,6 +205,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         bidding.setDecisionId(String.valueOf(decisions));
         bidding.setEstimateReason(command.getEstimateReason());
         bidding.setBase(command.getBase());
+        bidding.setTeams(String.valueOf(teams));
 
         repository.save(bidding);
         return command;
@@ -459,7 +471,11 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         if (!optional.get().getState().equals("APPROVED")) {
             throw new BsrException("Cannot add or adjust");
         }
+
+        // nếu là bổ sung
         if (action.equals("ADD")) {
+
+
             //tạo 1 chủ trương mới
             PolicyAndDeploy result = PolicyAndDeploy.builder()
                     .biddingId(optional.get().getBiddingId())
@@ -497,8 +513,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 listTeam.add(policyDeployAndTeam);
             }
             deploymentTeamRepository.saveAll(listTeam);
+
+            // nếu là chỉnh sửa
         } else if (action.equals("ADJUST")) {
-            //tạo 1 chủ trương mới
+            //tạo 1 chủ trương mới từ 1 cái cũ
             PolicyAndDeploy result = PolicyAndDeploy.builder()
                     .biddingId(optional.get().getBiddingId())
                     .decisionId(optional.get().getDecisionId())
