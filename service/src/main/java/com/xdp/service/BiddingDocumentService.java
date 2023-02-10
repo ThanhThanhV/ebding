@@ -182,7 +182,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             }
         }
 
-        return new PageImpl(result, pageable, result.size());
+        return new PageImpl(result, pageable, list.getTotalElements());
     }
 
     public BiddingDocumentDto getOneBiddingDocument(Long cid, String uid, String id) {
