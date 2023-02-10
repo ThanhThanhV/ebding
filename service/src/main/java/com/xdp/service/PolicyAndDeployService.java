@@ -172,7 +172,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         for (VendorPolicyAndDeployDto dto : command.getVendor()) {
             PolicyDeployAndVendor item = new PolicyDeployAndVendor();
-            item.setBiddingId(id);
+            item.setBiddingId(checkEbidding.get().getBiddingId());
             item.setVendorId(dto.getVendorId());
             item.setVendorCode(dto.getVendorCode());
             item.setVendorName(dto.getVendorName());
@@ -189,7 +189,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
             PolicyDeployAndTeam policyDeployAndTeam = new PolicyDeployAndTeam();
-            policyDeployAndTeam.setBiddingId(id);
+            policyDeployAndTeam.setBiddingId(checkEbidding.get().getBiddingId());
             policyDeployAndTeam.setDeploymentTeamId(dto.getDeploymentTeamId());
             policyDeployAndTeam.setEmployeeName(dto.getEmployeeName());
             policyDeployAndTeam.setEmployeePart(dto.getEmployeePart());
@@ -203,8 +203,6 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
             listTeam.add(policyDeployAndTeam);
         }
-        deploymentTeamRepository.saveAll(listTeam);
-
         bidding.setDecisionId(String.valueOf(decisions));
         bidding.setEstimateReason(command.getEstimateReason());
         bidding.setBase(command.getBase());
