@@ -18,7 +18,8 @@ import java.util.Set;
 public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, String> {
 
     List<PolicyAndDeploy> findByBiddingIdOrderByCreateDateDesc(String biddingId);
-    Optional<PolicyAndDeploy> findByBiddingIdAndStateIn(String biddingId, List<String> state);
+    List<PolicyAndDeploy> findByBiddingIdAndStateIn(String biddingId, List<String> state);
+    Optional<PolicyAndDeploy> findByIdAndStateIn(String biddingId, List<String> state);
     Optional<PolicyAndDeploy> findByPrNumberAndStateIn(String prNumber, Set<String> state);
 
     List<PolicyAndDeploy> findByPrNumber(String prNumber);
