@@ -50,12 +50,12 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatus
                 (cid, command.getBiddingCode(), VspStateEnum.CANCEL.getValue(), com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
         if (!isExistsVendor) {
-            throw new BsrException("bidding_package_not_have_bidding_method");
+            throw new BsrException(400,"bidding_package_not_have_bidding_method");
         }
 
         boolean isExistsEvaluation = evaluationFormRepository.existsByBiddingCode(command.getBiddingCode());
         if (!isExistsEvaluation) {
-            throw new BsrException("bidding_package_not_have_evaluation_method");
+            throw new BsrException(400,"bidding_package_not_have_evaluation_method");
         }
 
         Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingIdAndStateIn(command.getBiddingId(),
