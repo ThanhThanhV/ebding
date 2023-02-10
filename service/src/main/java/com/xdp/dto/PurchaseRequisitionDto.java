@@ -61,6 +61,7 @@ public class PurchaseRequisitionDto {
     private String costEstimateRefNo;
     private Date costEstimateSigning;
     private String currencyCode;
+    private String costEstimateProcessing;
     private Integer status;
     private String createBy;
     private Date createDate;

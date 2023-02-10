@@ -24,6 +24,7 @@ public class PolicyAndDeployCreateCommand implements Serializable {
     private List<String> decisionId; // mã quyết định
     private String estimateReason;
     private String base; // căn cứ ...
+    private List<String> teams;
     private List<VendorPolicyAndDeployDto> vendor; // nhà thầu đề xuất
     private List<DeploymentTeamDto> deploymentTeam;
 }
