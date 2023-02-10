@@ -18,6 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -278,5 +279,15 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 return "HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM";
             }
         }
+    }
+
+    @Transactional(readOnly = true)
+    public PolicyAndDeployDto findLatestPolicyAndDeployByPrNumber(Long companyId, String prNumber) {
+        List<PolicyAndDeploy> policyAndDeploys = policyAndDeployRepository.findPolicyAndDeploysPrNumber
+                (companyId, prNumber);
+        if (policyAndDeploys.isEmpty()) {
+            return new PolicyAndDeployDto();
+        }
+        return MapperUtils.map(policyAndDeploys.get(0), PolicyAndDeployDto.class);
     }
 }

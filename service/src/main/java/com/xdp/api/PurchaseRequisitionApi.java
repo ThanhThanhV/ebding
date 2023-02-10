@@ -105,8 +105,8 @@ public class PurchaseRequisitionApi{
     @PutMapping("/{prNumber}/cost-estimate-process")
     public ResponseEntity updateCostEstimateProcess(@RequestHeader("cid") Long companyId,
                                                     @RequestHeader("uid") String userId,
-                                                    @PathVariable String prNumber,
-                                                    @RequestBody PrCostEstimateStateCommand command){
+                                                    @PathVariable String prNumber){
+        purchaseRequisitionService.updateCostEstimateProcess(companyId, userId, prNumber);
         return ResponseUtils.handlerSuccess();
     }
 }

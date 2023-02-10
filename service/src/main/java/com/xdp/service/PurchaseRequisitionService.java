@@ -2,12 +2,15 @@ package com.xdp.service;
 
 import com.xdp.bsrlib.utils.enums.ContractTypeEnum;
 import com.xdp.command.*;
+import com.xdp.dto.EstimateAppraisalDto;
+import com.xdp.dto.PolicyAndDeployDto;
 import com.xdp.dto.PurchaseRequisitionCreateDto;
 import com.xdp.dto.PurchaseRequisitionDto;
 import com.xdp.event.PrCreateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.EstimateAppraisal;
 import com.xdp.model.PurchaseRequisition;
 import com.xdp.model.PurchaseRequisitionItem;
 import com.xdp.repository.PurchaseRequisitionRepository;
@@ -24,19 +27,20 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.print.DocFlavor;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
-import static com.xdp.utils.constant.Constants.LUMP_SUM_CONTRACT_CODE;
-
 @Service
 @RequiredArgsConstructor
 public class PurchaseRequisitionService implements Loggable {
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final DeploymentTeamService deploymentTeamService;
+    private final EstimateAppraisalService estimateAppraisalService;
 
 //    private final DocumentRepository documentRepository;
     private final DocumentService documentService;
@@ -512,14 +516,62 @@ public class PurchaseRequisitionService implements Loggable {
     }
 
     @Transactional
-    public PurchaseRequisitionDto updateCostEstimateProcess(Long companyId, String actor, String prNumber, PrCostEstimateStateCommand command){
+    public void updateCostEstimateProcess(Long companyId, String actor, String prNumber) {
         Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
                 (companyId, prNumber);
-        if(purchaseRequisitionOptional.isEmpty()){
+        if (purchaseRequisitionOptional.isEmpty()) {
             throw new BusinessException("pr_not_found");
         }
+        PurchaseRequisition pr = purchaseRequisitionOptional.get();
 
-//
+        String costEstProcessState = determineCostEstProcess(companyId, prNumber, pr);
+        if(!StringUtils.isEmpty(costEstProcessState)){
+            pr.setCostEstimateProcessing(costEstProcessState);
+            pr.setModifiedDate(Date.from(Instant.now()));
+            pr.setUpdateBy(actor);
+            purchaseRequisitionRepository.save(pr);
+        }
+    }
+
+    private String determineCostEstProcess(Long companyId, String prNumber, PurchaseRequisition pr){
+        PolicyAndDeployDto policyAndDeployDto = deploymentTeamService.findLatestPolicyAndDeployByPrNumber(companyId, prNumber);
+        if (StringUtils.isEmpty(policyAndDeployDto.getId())) {
+            return PrCostEstimateEnum.PENDING.getValue();
+        }
+
+        EstimateAppraisalDto estimateAppraisal = estimateAppraisalService.findActiveEstimateAppraisal
+                (companyId, null, prNumber);
+        List<String> estimateAppraisalTeamStates = List.of("NEW", "PENDING", "RETRIEVE", "REJECT");
+        if (estimateAppraisalTeamStates.contains(policyAndDeployDto.getState())) {
+            return PrCostEstimateEnum.CREATING.getValue();
+        }
+
+        if ("APPROVED".equals(policyAndDeployDto.getState())) {
+            if (StringUtils.isEmpty(estimateAppraisal.getId())) {
+                return PrCostEstimateEnum.CREATED.getValue();
+            }
+
+            List<String> estimateAppraisalStates = List.of(
+                    EstimateAppraisalEnum.NEW.getValue(),
+                    EstimateAppraisalEnum.REJECTED.getValue(),
+                    EstimateAppraisalEnum.RECALL.getValue(),
+                    EstimateAppraisalEnum.CANCELED.getValue());
+
+            if (estimateAppraisalStates.contains(estimateAppraisal.getState())) {
+                return PrCostEstimateEnum.ESTIMATING.getValue();
+            }
+
+            if (EstimateAppraisalEnum.REWORK.getValue().equals(estimateAppraisal.getState())
+                    && Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT.compareTo(pr.getTotalBaseAmount()) < 0) {
+                return PrCostEstimateEnum.ESTIMATED_REWORK.getValue();
+            } else if (Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT.compareTo(pr.getTotalBaseAmount()) >= 0) {
+                return PrCostEstimateEnum.CANCEL.getValue();
+            }
+
+            if (EstimateAppraisalEnum.APPROVED.getValue().equals(estimateAppraisal.getState())) {
+                return PrCostEstimateEnum.ESTIMATED_VALID.getValue();
+            }
+        }
         return null;
     }
 }

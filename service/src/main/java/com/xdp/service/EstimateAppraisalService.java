@@ -7,6 +7,7 @@ import com.xdp.dto.EaDecisionDto;
 import com.xdp.dto.EstimateAppraisalDto;
 import com.xdp.event.EaCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EstimateAppraisal;
 import com.xdp.repository.EstimateAppraisalRepository;
@@ -24,7 +25,7 @@ import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class EstimateAppraisalService {
+public class EstimateAppraisalService implements Loggable {
     private final EstimateAppraisalRepository estimateAppraisalRepository;
     private final EstimateAppraisalDecisionService estimateAppraisalDecisionService;
     private final ApplicationEventPublisher applicationEventPublisher;

@@ -5,6 +5,7 @@ import com.xdp.model.History;
 import com.xdp.model.PolicyAndDeploy;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -26,5 +27,13 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Str
     Optional<PolicyAndDeploy> findByBiddingIdAndStateNotInAndRefIsNull(String biddingId, List<String> state);
 
     List<PolicyAndDeploy> findByPrNumberInAndStateIn(Set<String> prNumber, Set<String> state);
+
+    @Query(value = "select pad " +
+            "from PolicyAndDeploy pad " +
+            "where pad.companyId = :companyId " +
+            "and pad.prNumber = :prNumber " +
+            "and pad.status = 1 " +
+            "order by  pad.createDate desc")
+    List<PolicyAndDeploy> findPolicyAndDeploysPrNumber(Long companyId, String prNumber);
 
 }
