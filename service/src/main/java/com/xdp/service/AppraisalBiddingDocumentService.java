@@ -39,10 +39,10 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
 
     @Transactional
     public AppraisalBiddingDocument createAppraisalBiddingDocument(Long cid, String uid, AppraisalBiddingDocumentCreateCommand command) {
-        Optional<AppraisalBiddingDocument> check = repository.findByBiddingCodeAndBiddingDocumentIdAndStateIn(command.getBiddingCode(), command.getBiddingDocumentId(), Set.of("NEW", "PENDING", "APPROVED","REJECT","RETRIEVE","ADJUST"));
+        Optional<AppraisalBiddingDocument> check = repository.findByBiddingCodeAndBiddingDocumentIdAndStateIn(command.getBiddingCode(), command.getBiddingDocumentId(), Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE", "ADJUST"));
 
         if (check.isPresent()) {
-            if (check.get().getState().equals("NEW") || check.get().getState().equals("REJECT") ||  check.get().getState().equals("ADJUST")) {
+            if (check.get().getState().equals("NEW") || check.get().getState().equals("REJECT") || check.get().getState().equals("ADJUST")) {
                 updateAppraisalBiddingDocument(cid, uid, check.get().getId(), command);
             } else {
                 throw new BsrException(400, "appraisal_bidding_document_can_not_update");
@@ -151,7 +151,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
     public List<AppraisalBiddingDocument> getAllAppraisalBiddingDocument(String biddingDocumentId) {
         List<AppraisalBiddingDocument> check = repository.findByBiddingDocumentIdOrderByCreateDateDesc(biddingDocumentId);
         if (check.size() == 0) {
-            throw new BsrException(400, "not-found");
+            return new ArrayList<>();
         }
         return check;
     }
