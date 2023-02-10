@@ -474,7 +474,16 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         // nếu là bổ sung
         if (action.equals("ADD")) {
-
+            Set<String> teams = new HashSet<>();
+            for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
+                teams.add(dto.getDeploymentTeamId());
+            }
+            for (String i : teams){
+                Optional<PolicyAndDeploy> checkTeamCreated = repository.checkTeamCreated(i);
+                if (checkTeamCreated.isPresent()){
+                    throw new BsrException("team was created");
+                }
+            }
 
             //tạo 1 chủ trương mới
             PolicyAndDeploy result = PolicyAndDeploy.builder()
