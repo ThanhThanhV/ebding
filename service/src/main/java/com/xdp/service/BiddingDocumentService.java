@@ -166,7 +166,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         List<BiddingDocumentListDto> result = new ArrayList<>();
         Set<String> ids = new HashSet<>();
 
-        for (int i = 0; i < list.getTotalElements(); i++){
+        for (int i = 0; i < list.getNumberOfElements(); i++){
             BiddingDocumentListDto item = MapperUtils.map(list.getContent().get(i), BiddingDocumentListDto.class);
             result.add(item);
             ids.add(item.getId());
