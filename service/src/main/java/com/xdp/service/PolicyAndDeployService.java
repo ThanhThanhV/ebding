@@ -89,6 +89,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 .base(command.getBase())
                 .state(Constants.NEW)
                 .teams(String.valueOf(teams))
+                .description(command.getDescription())
                 .build();
 
         PolicyAndDeploy response = repository.save(result);
@@ -206,6 +207,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         bidding.setEstimateReason(command.getEstimateReason());
         bidding.setBase(command.getBase());
         bidding.setTeams(String.valueOf(teams));
+        bidding.setDescription(command.getDescription());
 
         repository.save(bidding);
         return command;
@@ -484,7 +486,6 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     throw new BsrException("team was created");
                 }
             }
-
             //tạo 1 chủ trương mới
             PolicyAndDeploy result = PolicyAndDeploy.builder()
                     .biddingId(optional.get().getBiddingId())
@@ -493,6 +494,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .base(optional.get().getBase())
                     .cancelReason(optional.get().getCancelReason())
                     .ref(optional.get().getId())
+                    .state("ADD")
                     .build();
             PolicyAndDeploy response = repository.save(result);
             //Tạo tổ triển khai mới
@@ -533,6 +535,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .base(optional.get().getBase())
                     .cancelReason(optional.get().getCancelReason())
                     .ref(optional.get().getId())
+                    .state("ADJUST")
                     .build();
             PolicyAndDeploy response = repository.save(result);
             //Tạo tổ triển khai mới

@@ -36,4 +36,5 @@ public class PolicyAndDeploy extends PersistableEntity<String> {
     private String prNumber;
     private String ref;
     private String teams;
+    private String description;
 }
