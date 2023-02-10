@@ -166,32 +166,30 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
 
     public List<PolicyAndDeployDto> getTeamApprovedByPRNumber(Long cid, String prNumber) {
         List<PolicyAndDeployDto> response = new ArrayList<>();
-        List<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByPrNumberAndState(prNumber, "APPROVED");
+        Optional<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByPrNumberAndState(prNumber, "APPROVED");
 
-        if (checkEbidding.size() == 0) {
-            throw new BsrException(400,"chưa có tổ thẩm định dự toán hoặc chưa được phê duyệt");
+        if (checkEbidding.isEmpty()) {
+            throw new BsrException(400, "chưa có tổ thẩm định dự toán hoặc chưa được phê duyệt");
         }
+        PolicyAndDeploy i = checkEbidding.get();
 
-        for (PolicyAndDeploy i : checkEbidding){
-            PolicyAndDeployDto result = new PolicyAndDeployDto();
-            List<PolicyDeployAndTeam> deploymentTeams = repository.findByPrNumberAndPolicyDeployForTeamId(i.getPrNumber(), i.getId());
+        PolicyAndDeployDto result = new PolicyAndDeployDto();
+        List<PolicyDeployAndTeam> deploymentTeams = repository.findByPrNumberAndPolicyDeployForTeamId(i.getPrNumber(), i.getId());
 
-            List<DeploymentTeamDto> listTeams = new ArrayList<>();
-            for (PolicyDeployAndTeam j : deploymentTeams) {
-                DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
-                listTeams.add(team);
-            }
-
-            result.setId(i.getId());
-            result.setDecisionId(List.of(i.getDecisionId().split(",")));
-            result.setEstimateReason(i.getEstimateReason());
-            result.setBase(i.getBase());
-            result.setState(i.getState());
-            result.setDeploymentTeam(listTeams);
-            result.setPrNumber(i.getPrNumber());
-            result.setCreateDate(i.getCreateDate());
-            response.add(result);
+        List<DeploymentTeamDto> listTeams = new ArrayList<>();
+        for (PolicyDeployAndTeam j : deploymentTeams) {
+            DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
+            listTeams.add(team);
         }
+        result.setId(i.getId());
+        result.setDecisionId(List.of(i.getDecisionId().split(",")));
+        result.setEstimateReason(i.getEstimateReason());
+        result.setBase(i.getBase());
+        result.setState(i.getState());
+        result.setDeploymentTeam(listTeams);
+        result.setPrNumber(i.getPrNumber());
+        result.setCreateDate(i.getCreateDate());
+        response.add(result);
 
         return response;
     }
@@ -204,7 +202,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             return new ArrayList<>();
         }
 
-        for (PolicyAndDeploy i : checkEbidding){
+        for (PolicyAndDeploy i : checkEbidding) {
             PolicyAndDeployDto result = new PolicyAndDeployDto();
             List<PolicyDeployAndTeam> deploymentTeams = repository.findByPrNumberAndPolicyDeployForTeamId(i.getPrNumber(), i.getId());
 
