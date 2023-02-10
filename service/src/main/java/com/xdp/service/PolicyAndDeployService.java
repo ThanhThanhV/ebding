@@ -203,6 +203,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
             listTeam.add(policyDeployAndTeam);
         }
+        deploymentTeamRepository.saveAll(listTeam);
         bidding.setDecisionId(String.valueOf(decisions));
         bidding.setEstimateReason(command.getEstimateReason());
         bidding.setBase(command.getBase());
