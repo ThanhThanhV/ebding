@@ -2,20 +2,25 @@ package com.xdp.service;
 
 import com.xdp.command.EaCreateUpdateCommand;
 import com.xdp.dto.EaDecisionDto;
+import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EstimateAppraisalDecision;
 import com.xdp.repository.EstimateAppraisalDecisionRepository;
+import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.ParseException;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class EstimateAppraisalDecisionService {
+public class EstimateAppraisalDecisionService implements Loggable {
     private final EstimateAppraisalDecisionRepository estimateAppraisalDecisionRepository;
 
     @Transactional
@@ -45,11 +50,18 @@ public class EstimateAppraisalDecisionService {
     private void process(Long companyId, String actor, String estimateAppraisalId,
                          List<EaCreateUpdateCommand.EaDecisionCreateCommand> commands){
         List<EstimateAppraisalDecision> decisions = commands.stream().map(item -> {
+            Date effectDate, releaseDate;
+            try{
+                effectDate = DateFormatter.formatDate(item.getEffectDate());
+                releaseDate = DateFormatter.formatDate(item.getEffectDate());
+            }catch (ParseException parseException){
+                throw new BusinessException("date_format_invalid");
+            }
             EstimateAppraisalDecision decision = EstimateAppraisalDecision.builder()
                     .companyId(companyId)
                     .number(item.getNumber())
-                    .effectDate(item.getEffectDate())
-                    .releaseDate(item.getReleaseDate())
+                    .effectDate(effectDate)
+                    .releaseDate(releaseDate)
                     .description(item.getDescription())
                     .releaseOffice(item.getReleaseOffice())
                     .decisionId(item.getDecisionId())
