@@ -138,7 +138,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         AppraisalBiddingDocumentDto result;
         Optional<AppraisalBiddingDocument> check = repository.findById(id);
         if (check.isEmpty()) {
-            throw new BsrException(400, "not-found");
+            return new AppraisalBiddingDocumentDto();
         }
         result = MapperUtils.map(check.get(), AppraisalBiddingDocumentDto.class);
         result.setDecisionId(List.of(check.get().getDecisionId().split(";")));
