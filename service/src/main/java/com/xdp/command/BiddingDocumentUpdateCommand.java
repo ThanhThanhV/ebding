@@ -28,7 +28,7 @@ public class BiddingDocumentUpdateCommand implements Serializable {
     @Column(columnDefinition = "nvarchar(255)")
     private String warrantyUnit;// cho HSYC // đơn vị thời hạn bảo hành
     private String serviceLocation;// cho HSYC // địa điểm giao hàng
-    private Long bidCoverValue; // đảm bảo sự thầu
+    private String bidCoverValue; // đảm bảo sự thầu
     private Long bidEffectiveCoverTime; // hiệu lực cảu đảm bảo dự thầu
     private String bidEffectiveCoverUnit;
     private String conductSurvey; // tổ chức khảo sát hiện trường
