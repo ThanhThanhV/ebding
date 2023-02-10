@@ -121,5 +121,16 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         }
     }
 
+    @GetMapping("/{id}/empty-team")
+    public ResponseEntity getTeamOrAdjustPolicyAndDeploy(@RequestHeader("cid") Long cid,
+                                                         @RequestHeader("uid") String uid,
+                                                         @PathVariable(value = "id") String id) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.getTeamEmpty(cid, uid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
 }
 

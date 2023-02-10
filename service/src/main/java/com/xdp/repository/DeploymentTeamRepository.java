@@ -11,6 +11,7 @@ import java.util.List;
 @Repository
 public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, String> {
     List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployId(String biddingId, String policyDeployId);
+    List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployIdIn(String biddingId, List<String> policyDeployId);
 
     List<PolicyDeployAndTeam> findByPrNumberAndPolicyDeployForTeamId(String prNumber, String policyDeployForTeamId);
 

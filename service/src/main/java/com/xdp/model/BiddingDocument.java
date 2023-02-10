@@ -43,7 +43,7 @@ public class BiddingDocument extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(255)")
     private String warrantyUnit;// cho HSYC // đơn vị thời hạn bảo hành
     private String serviceLocation;// cho HSYC // địa điểm giao hàng
-    private Long bidCoverValue; // đảm bảo sự thầu
+    private String bidCoverValue; // đảm bảo sự thầu
     @Column(columnDefinition = "nvarchar(255)")
     private String bidCoverUnit;
     private Long bidEffectiveCoverTime; // hiệu lực cảu đảm bảo dự thầu
