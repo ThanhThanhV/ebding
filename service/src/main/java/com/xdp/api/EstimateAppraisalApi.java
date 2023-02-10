@@ -2,6 +2,7 @@ package com.xdp.api;
 
 import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.EaCreateUpdateCommand;
+import com.xdp.command.EaStateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.EstimateAppraisalService;
 import lombok.RequiredArgsConstructor;
@@ -44,5 +45,17 @@ public class EstimateAppraisalApi {
                                          @RequestHeader("uid") String actorId,
                                          @PathVariable String prNumber){
         return ResponseUtils.handlerSuccess(estimateAppraisalService.findActiveEstimateAppraisal(companyId, actorId, prNumber));
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity changeState(@RequestHeader("cid") Long companyId,
+                                      @RequestHeader("uid") String actorId,
+                                      @PathVariable String id,
+                                      @RequestBody EaStateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(estimateAppraisalService.changeState(companyId, actorId, id, command));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
     }
 }
