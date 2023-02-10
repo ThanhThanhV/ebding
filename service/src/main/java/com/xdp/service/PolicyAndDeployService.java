@@ -165,8 +165,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             teams.append(a).append(",");
         }
 
-        policyDeployAndVendorRepository.deleteByBiddingIdAndPolicyDeployId(id, checkEbidding.get().getId());
-        deploymentTeamRepository.deleteByBiddingIdAndPolicyDeployId(id, checkEbidding.get().getId());
+        policyDeployAndVendorRepository.deleteByBiddingIdAndPolicyDeployId(checkEbidding.get().getBiddingId(), checkEbidding.get().getId());
+        deploymentTeamRepository.deleteByBiddingIdAndPolicyDeployId(checkEbidding.get().getBiddingId(), checkEbidding.get().getId());
 
         PolicyAndDeploy bidding = checkEbidding.get();
 
