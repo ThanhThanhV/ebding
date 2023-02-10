@@ -24,6 +24,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 
 @Service
@@ -480,9 +482,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
                 teams.add(dto.getDeploymentTeamId());
             }
-            for (String i : teams){
+            for (String i : teams) {
                 Optional<PolicyAndDeploy> checkTeamCreated = repository.checkTeamCreated(i);
-                if (checkTeamCreated.isPresent()){
+                if (checkTeamCreated.isPresent()) {
                     throw new BsrException("team was created");
                 }
             }
@@ -495,6 +497,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .cancelReason(optional.get().getCancelReason())
                     .ref(optional.get().getId())
                     .state("ADD")
+                    .teams(optional.get().getTeams())
                     .build();
             PolicyAndDeploy response = repository.save(result);
             //Tạo tổ triển khai mới
@@ -536,6 +539,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .cancelReason(optional.get().getCancelReason())
                     .ref(optional.get().getId())
                     .state("ADJUST")
+                    .teams(optional.get().getTeams())
                     .build();
             PolicyAndDeploy response = repository.save(result);
             //Tạo tổ triển khai mới
@@ -572,16 +576,21 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     public Set<String> getTeamEmpty(Long cid, String uid, String biddingId) {
         List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateIn(biddingId, List.of("APPROVED"));
         List<String> policyIds = new ArrayList<>();
-
-        for (PolicyAndDeploy i : list){
+        if (list.size() == 0) {
+            return new HashSet<>();
+        }
+        for (PolicyAndDeploy i : list) {
             policyIds.add(i.getId());
         }
         List<PolicyDeployAndTeam> listTeam = deploymentTeamRepository.findByBiddingIdAndPolicyDeployIdIn(biddingId, policyIds);
-        Set<String> teams = new HashSet<>();
+        Set<String> team = new HashSet<>();
 
-        for (PolicyDeployAndTeam i : listTeam){
-            teams.add(i.getId());
+        for (PolicyDeployAndTeam i : listTeam) {
+            team.add(i.getDeploymentTeamId());
         }
-        return teams;
+        Set<String> teams = Set.of(list.get(0).getDecisionId().split(";"));
+        Set<String> result = teams.stream().filter(e -> !team.contains(e)).collect(Collectors.toSet());
+
+        return result;
     }
 }
