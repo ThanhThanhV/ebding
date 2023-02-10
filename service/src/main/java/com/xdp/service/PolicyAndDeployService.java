@@ -66,7 +66,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndStateIn(command.getBiddingId(),
                 List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE));
-        if (checkEbidding.size() == 0) {
+        if (checkEbidding.size() > 0) {
             throw new BsrException(Constants.BAD_REQUEST, "policy_deploy_is_existed");
         }
 
