@@ -33,10 +33,4 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Str
             "and pad.status = 1 " +
             "order by  pad.createDate desc")
     List<PolicyAndDeploy> findPolicyAndDeploysPrNumber(Long companyId, String prNumber);
-
-    @Query(value = "select tg " +
-            "from PolicyAndDeploy tg " +
-            "where (lower(tg.teams) like concat ('%', lower(:teams), '%') or COALESCE(:teams, '#') = '#') " +
-            "")
-    List<PolicyAndDeploy> checkTeamCreated(String teams);
 }
