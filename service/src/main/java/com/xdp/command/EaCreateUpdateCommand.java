@@ -43,7 +43,6 @@ public class EaCreateUpdateCommand implements Serializable {
     private String estimatedValueAfterAppraisal;
     private String differentialFee;
     private String evaluationResult;
-    @NotNull
     private BigDecimal totalBaseAmount;
     private String costEstimateProcessing;
     private String remark;
