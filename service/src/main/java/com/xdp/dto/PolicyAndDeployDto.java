@@ -30,4 +30,5 @@ public class PolicyAndDeployDto {
     private String prNumber;
     private Date createDate;
     private List<JsonNode> nextStates;
+    private String description;
 }
