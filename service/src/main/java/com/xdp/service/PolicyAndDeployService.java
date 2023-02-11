@@ -473,12 +473,12 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         PolicyAndDeployDto responseResult = new PolicyAndDeployDto();
         Optional<PolicyAndDeploy> optional = repository.findByBiddingIdAndStateNotInAndRefIsNull
                 (biddingId, List.of("CANCEL_EPROCURE", "CANCEL_EOFFICE"));
-        if (optional.isEmpty()){
-            throw new BsrException("not found");
+        if (optional.isEmpty()) {
+            throw new BsrException(400, "not found");
         }
 
         if (!optional.get().getState().equals("APPROVED")) {
-            throw new BsrException("Cannot add or adjust");
+            throw new BsrException(400, "Cannot add or adjust");
         }
 
         // nếu là bổ sung
@@ -487,10 +487,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
                 teams.add(dto.getDeploymentTeamId());
             }
+            Set<String> teamEmpty = getTeamEmpty(cid, "system", command.getBiddingId());
             for (String i : teams) {
-                List<PolicyAndDeploy> checkTeamCreated = repository.checkTeamCreated(i);
-                if (checkTeamCreated.size() > 0) {
-                    throw new BsrException("team was created");
+                if (teamEmpty.contains(i)) {
+                    throw new BsrException(400,"team was created");
                 }
             }
             //tạo 1 chủ trương mới
