@@ -132,6 +132,7 @@ public class EstimateAppraisalService implements Loggable {
                 .legalBasisAppreciate(command.getLegalBasisAppreciate())
                 .comment(command.getComment())
                 .estimateReleaseAppreciate(command.getEstimateReleaseAppreciate())
+                .evaluationResult(command.getEvaluationResult())
                 .inappropriateContent(command.getInappropriateContent())
                 .estimateContentAppreciate(command.getEstimateContentAppreciate())
                 .unresponsiveContent(command.getUnresponsiveContent())
@@ -179,6 +180,7 @@ public class EstimateAppraisalService implements Loggable {
         estimateAppraisal.setRemark(command.getRemark());
         estimateAppraisal.setUpdateBy(actorId);
         estimateAppraisal.setModifiedDate(Date.from(Instant.now()));
+        estimateAppraisal.setEvaluationResult(command.getEvaluationResult());
         return estimateAppraisalRepository.save(estimateAppraisal);
     }
 }
