@@ -29,4 +29,5 @@ public class DeploymentTeamDto {
     private String hierarchyArea; // viết tắt đơn vị
     private List<String> prNumber;
     private String state;
+    private String note;
 }

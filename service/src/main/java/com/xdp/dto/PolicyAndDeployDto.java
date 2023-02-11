@@ -31,4 +31,5 @@ public class PolicyAndDeployDto {
     private Date createDate;
     private List<JsonNode> nextStates;
     private String description;
+    private String type;
 }

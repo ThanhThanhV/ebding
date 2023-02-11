@@ -43,4 +43,5 @@ public class PolicyDeployAndTeam extends PersistableEntity<String> {
     private String prNumber;
     private String policyDeployForTeamId;
     private Boolean isSign;
+    private String note;
 }
