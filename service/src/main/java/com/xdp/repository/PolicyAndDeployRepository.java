@@ -38,5 +38,5 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Str
             "from PolicyAndDeploy tg " +
             "where (lower(tg.teams) like concat ('%', lower(:teams), '%') or COALESCE(:teams, '#') = '#') " +
             "")
-    Optional<PolicyAndDeploy> checkTeamCreated(String teams);
+    List<PolicyAndDeploy> checkTeamCreated(String teams);
 }

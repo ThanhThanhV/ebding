@@ -488,8 +488,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 teams.add(dto.getDeploymentTeamId());
             }
             for (String i : teams) {
-                Optional<PolicyAndDeploy> checkTeamCreated = repository.checkTeamCreated(i);
-                if (checkTeamCreated.isPresent()) {
+                List<PolicyAndDeploy> checkTeamCreated = repository.checkTeamCreated(i);
+                if (checkTeamCreated.size() > 0) {
                     throw new BsrException("team was created");
                 }
             }
