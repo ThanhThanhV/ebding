@@ -9,6 +9,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/estimate-appraisal")
@@ -25,7 +27,7 @@ public class EstimateAppraisalApi {
     @PostMapping
     public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId,
-                                         @RequestBody EaCreateUpdateCommand command){
+                                         @RequestBody @Valid EaCreateUpdateCommand command){
         try{
             return ResponseUtils.handlerSuccess(estimateAppraisalService.createOrUpdate(companyId, actorId, command));
         }catch (Exception ex){
