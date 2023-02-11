@@ -290,6 +290,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             result.setCancelReason(checkEbidding.get(i).getCancelReason());
             result.setDeploymentTeam(listTeams);
             result.setCreateDate(checkEbidding.get(i).getCreateDate());
+            result.setType(checkEbidding.get(i).getType());
 
             response.add(result);
         }
@@ -468,10 +469,14 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         ;
     }
 
-    public PolicyAndDeployDto addOrAdjust(Long cid, String biddingId, String action, PolicyAndDeployCreateCommand command) {
-
+    public PolicyAndDeployCreateCommand addOrAdjust(Long cid, String biddingId, String action, PolicyAndDeployCreateCommand command) {
+        PolicyAndDeployDto responseResult = new PolicyAndDeployDto();
         Optional<PolicyAndDeploy> optional = repository.findByBiddingIdAndStateNotInAndRefIsNull
                 (biddingId, List.of("CANCEL_EPROCURE", "CANCEL_EOFFICE"));
+        if (optional.isEmpty()){
+            throw new BsrException("not found");
+        }
+
         if (!optional.get().getState().equals("APPROVED")) {
             throw new BsrException("Cannot add or adjust");
         }
@@ -497,6 +502,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .cancelReason(optional.get().getCancelReason())
                     .ref(optional.get().getId())
                     .state("ADD")
+                    .type("ADD")
                     .teams(optional.get().getTeams())
                     .build();
             PolicyAndDeploy response = repository.save(result);
@@ -540,6 +546,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .ref(optional.get().getId())
                     .state("ADJUST")
                     .teams(optional.get().getTeams())
+                    .type("ADJUST")
                     .build();
             PolicyAndDeploy response = repository.save(result);
             //Tạo tổ triển khai mới
@@ -559,6 +566,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 policyDeployAndTeam.setGender(dto.getGender());
                 policyDeployAndTeam.setEmail(dto.getEmail());
                 policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+                policyDeployAndTeam.setNote(dto.getNote());
                 if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
                     StringBuilder prNumbers = new StringBuilder();
                     for (String a : dto.getPrNumber()) {
@@ -569,8 +577,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 listTeam.add(policyDeployAndTeam);
             }
             deploymentTeamRepository.saveAll(listTeam);
-        } else return new PolicyAndDeployDto();
-        return new PolicyAndDeployDto();
+        } else return new PolicyAndDeployCreateCommand();
+
+        return command;
     }
 
     public Set<String> getTeamEmpty(Long cid, String uid, String biddingId) {
