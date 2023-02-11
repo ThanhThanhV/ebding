@@ -120,7 +120,7 @@ public class EstimateAppraisalService implements Loggable {
                 .companyId(companyId)
                 .prNumber(command.getPrNumber())
                 .divisionRefNo(command.getDivisionRefNo())
-                .prNumber(command.getPrNumber())
+                .prName(command.getPrName())
                 .requestDate(requestDate)
                 .costEstimateRefNo(command.getCostEstimateRefNo())
                 .approvedDate(approvedDate)
