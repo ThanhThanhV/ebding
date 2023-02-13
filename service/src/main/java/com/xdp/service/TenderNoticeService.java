@@ -3,6 +3,8 @@ package com.xdp.service;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.TenderNoticeCreateCommand;
 import com.xdp.command.TenderNoticeUpdateCommand;
+import com.xdp.dto.FilterTenderNoticeDto;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.model.BiddingDocument;
@@ -10,11 +12,14 @@ import com.xdp.model.TenderNotice;
 import com.xdp.repository.TenderNoticeRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 
 @Service
@@ -28,11 +33,59 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         this.stateService = stateService;
     }
 
+
+    public Page filterTenderNotice(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
+
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+        Date start;
+        Date end;
+        Date startPost;
+        Date endPost;
+
+        try {
+            if (filter.getStart() == null) {
+                start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
+            } else {
+                start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getStart()));
+            }
+            if (filter.getEnd() == null) {
+                end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
+            } else {
+                Calendar c = Calendar.getInstance();
+                c.setTime(filter.getEnd());
+                c.add(Calendar.DATE, 1);
+                filter.setEnd(c.getTime());
+                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getEnd()));
+            }
+
+            if (filter.getStartPost() == null) {
+                startPost = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
+            } else {
+                startPost = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getStartPost()));
+            }
+            if (filter.getEndPost() == null) {
+                endPost = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
+            } else {
+                Calendar c = Calendar.getInstance();
+                c.setTime(filter.getEnd());
+                c.add(Calendar.DATE, 1);
+                filter.setEnd(c.getTime());
+                endPost = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getEndPost()));
+            }
+        } catch (ParseException ex) {
+            throw new BusinessException(ex.getMessage());
+        }
+
+        return repository.filterAndFind(
+                letter, start, end, startPost, endPost,
+                filter.getBiddingIds(), filter.getStatus(), pageable);
+    }
+
     public TenderNotice create(Long cid, String uid, TenderNoticeCreateCommand command) {
         Optional<TenderNotice> check = repository.findByBiddingIdAndStatusIn(command.getBiddingId(), Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
 
-        if (check.isPresent()){
-            throw new BsrException(400,"cannot_create_tender_notice");
+        if (check.isPresent()) {
+            throw new BsrException(400, "cannot_create_tender_notice");
         }
         TenderNotice result = TenderNotice.builder()
                 .companyId(cid)
@@ -72,11 +125,12 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         return repository.save(result);
     }
 
+    @Transactional
     public TenderNotice update(Long cid, String uid, String id, TenderNoticeUpdateCommand command) {
         Optional<TenderNotice> check = repository.findByBiddingIdAndStatusIn(command.getBiddingId(), Set.of(Constants.ENTITY_ACTIVE));
 
-        if (check.isPresent()){
-            throw new BsrException(400,"cannot_create_tender_notice");
+        if (check.isEmpty()) {
+            throw new BsrException(400, "cannot_create_tender_notice");
         }
         Optional<TenderNotice> optional = repository.findById(id);
         TenderNotice result = optional.get();
@@ -104,10 +158,15 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         return optional.get();
     }
 
-    public void deleteById(Long cid, String uid, String id) {
+    @Transactional
+    public TenderNotice deleteById(Long cid, String uid, String id) {
         Optional<TenderNotice> optional = repository.findById(id);
+        if (optional.isEmpty()){
+            throw new BsrException("not_found");
+        }
         optional.get().setStatus(3);
         repository.save(optional.get());
+        return new TenderNotice();
     }
 
     private String genCode() {
