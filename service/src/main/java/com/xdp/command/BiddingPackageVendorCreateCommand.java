@@ -21,10 +21,10 @@ public class BiddingPackageVendorCreateCommand implements Serializable {
     @NotNull
     private String biddingPackageCode;
     @NotNull
-    private String vendorCode;
-    private String vendorName;
+    private String code;
+    private String formalName;
     private String taxIdentificationNumber;
-    private String viceGerent; // người đại diện
+    private String representative; // người đại diện
     private String email;
     private String phoneNumber;
     private String state;
