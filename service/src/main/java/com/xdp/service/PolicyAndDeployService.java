@@ -92,6 +92,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 .state(Constants.NEW)
                 .teams(String.valueOf(teams))
                 .description(command.getDescription())
+                .title(command.getTitle())
                 .build();
 
         PolicyAndDeploy response = repository.save(result);
@@ -209,6 +210,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         bidding.setBase(command.getBase());
         bidding.setTeams(String.valueOf(teams));
         bidding.setDescription(command.getDescription());
+        bidding.setTitle(command.getTitle());
 
         repository.save(bidding);
         return command;
@@ -260,6 +262,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         result.setCreateDate(checkEbidding.get().getCreateDate());
         result.setType(checkEbidding.get().getType());
         result.setTypeDecision(listTypeDecision);
+        result.setTitle(checkEbidding.get().getTitle());
         return result;
     }
 
@@ -301,7 +304,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             result.setDeploymentTeam(listTeams);
             result.setCreateDate(checkEbidding.get(i).getCreateDate());
             result.setType(checkEbidding.get(i).getType());
-
+            result.setTitle(checkEbidding.get(i).getTitle());
             response.add(result);
         }
 
@@ -514,6 +517,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .state("ADD")
                     .type("ADD")
                     .teams(optional.get().getTeams())
+                    .title(optional.get().getTitle())
                     .build();
             PolicyAndDeploy response = repository.save(result);
             //Tạo tổ triển khai mới
@@ -567,6 +571,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .state("ADJUST")
                     .teams(optional.get().getTeams())
                     .type("ADJUST")
+                    .title(optional.get().getTitle())
                     .build();
             PolicyAndDeploy response = repository.save(result);
             //Tạo tổ triển khai mới

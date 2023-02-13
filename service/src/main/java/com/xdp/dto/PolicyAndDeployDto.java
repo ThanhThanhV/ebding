@@ -33,4 +33,5 @@ public class PolicyAndDeployDto {
     private String description;
     private String type; // điểu chỉnh, bổ sung
     private List<String> typeDecision; // loại quyết định
+    private String title;
 }
