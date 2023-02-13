@@ -111,7 +111,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             item.setReason(dto.getReason());
             item.setStatus(1);
             item.setPolicyDeployId(response.getId());
-            listVendor.add(item);
+            if (!(dto.getVendorCode() == null)){
+                listVendor.add(item);
+            }
         }
         policyDeployAndVendorRepository.saveAll(listVendor);
 
