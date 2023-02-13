@@ -53,7 +53,7 @@ public class EstimateAppraisalDecisionService implements Loggable {
             Date effectDate, releaseDate;
             try{
                 effectDate = DateFormatter.formatDate(item.getEffectDate());
-                releaseDate = DateFormatter.formatDate(item.getEffectDate());
+                releaseDate = DateFormatter.formatDate(item.getReleaseDate());
             }catch (ParseException parseException){
                 throw new BusinessException("date_format_invalid");
             }
