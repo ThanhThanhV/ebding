@@ -39,7 +39,6 @@ public class EstimateAppraisalDto {
     private String estimatedValueAfterAppraisal;
     private String differentialFee;
     private String evaluationResult;
-    private String estimateAppraisalTeamId;
     private BigDecimal totalBaseAmount;
     private List<EaDecisionDto> decisions;
     private Integer status;

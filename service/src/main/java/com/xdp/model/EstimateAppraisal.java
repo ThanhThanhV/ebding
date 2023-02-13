@@ -76,7 +76,5 @@ public class EstimateAppraisal extends PersistableEntity<String> {
     private String differentialFee;
     @Column(columnDefinition = "nvarchar(1000)")
     private String evaluationResult;
-    //    lay thong tin cua cac thanh vien to tham dinh du toan theo id cua to
-    private String estimateAppraisalTeamId;
     private BigDecimal totalBaseAmount;
 }
