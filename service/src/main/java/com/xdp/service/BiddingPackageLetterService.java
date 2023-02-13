@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.command.BpLetterCriteria;
+import com.xdp.dto.BiddingPackageLetterDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageLetter;
@@ -18,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.text.ParseException;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -26,12 +28,14 @@ public class BiddingPackageLetterService {
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
 
     @Transactional(readOnly = true)
-    public Page<BiddingPackageLetter> filter(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
+    public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
         Page<BiddingPackageLetter> paged;
+        List<BiddingPackageLetterDto> dto;
         if (criteria == null) {
             paged = biddingPackageLetterRepository.filter
                     (companyId, null, null, null, null, null, null, pageable);
-            return new PageImpl<>(paged.getContent(), pageable, paged.getTotalElements());
+            dto = MapperUtils.map(paged.getContent(), BiddingPackageLetterDto.class);
+            return new PageImpl<>(dto, pageable, paged.getTotalElements());
         }
 
         if (StringUtils.isEmpty(criteria.getQuery())) {
@@ -67,16 +71,17 @@ public class BiddingPackageLetterService {
         paged = biddingPackageLetterRepository.filter(companyId, criteria.getQuery(),
                 criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(),
                 fromDate, toDate, pageable);
-        return new PageImpl<>(paged.getContent(), pageable, paged.getTotalElements());
+        dto = MapperUtils.map(paged.getContent(), BiddingPackageLetterDto.class);
+        return new PageImpl<>(dto, pageable, paged.getTotalElements());
     }
 
     @Transactional(readOnly = true)
-    public BiddingPackageLetter findOne(Long companyId, String userId, String id){
+    public BiddingPackageLetterDto findOne(Long companyId, String userId, String id){
         Optional<BiddingPackageLetter> biddingPackageLetterOptional = biddingPackageLetterRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if(biddingPackageLetterOptional.isEmpty()){
             throw new BusinessException("bidding_package_letter_not_found");
         }
-        return biddingPackageLetterOptional.get();
+        return MapperUtils.map(biddingPackageLetterOptional.get(), BiddingPackageLetterDto.class);
     }
 }
