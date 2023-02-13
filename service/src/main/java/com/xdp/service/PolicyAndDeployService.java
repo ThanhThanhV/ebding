@@ -93,6 +93,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 .teams(String.valueOf(teams))
                 .description(command.getDescription())
                 .title(command.getTitle())
+                .type(Constants.NEW)
                 .build();
 
         PolicyAndDeploy response = repository.save(result);
@@ -244,7 +245,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         List<String> listDecision = new ArrayList<>();
         List<String> listTypeDecision = new ArrayList<>();
         for (String i : listDecisionString){
-            List<String> a = List.of(checkEbidding.get().getDecisionId().split(";"));
+            List<String> a = List.of(i.split(";"));
             listDecision.add(a.get(1));
             listTypeDecision.add(a.get(0));
         }

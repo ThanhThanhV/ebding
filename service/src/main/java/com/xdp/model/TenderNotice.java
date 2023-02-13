@@ -20,7 +20,7 @@
 //@NoArgsConstructor
 //@EqualsAndHashCode(callSuper = false)
 //@Table(name = "tender_notice")
-//public class TenderNotice  extends PersistableEntity<String> {
+//public class TenderNotice extends PersistableEntity<String> {
 //    @Id
 //    @GeneratedValue(generator = "uuid")
 //    @GenericGenerator(name = "uuid", strategy = "uuid")
