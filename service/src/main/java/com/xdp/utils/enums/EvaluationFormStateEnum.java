@@ -8,7 +8,7 @@ public enum EvaluationFormStateEnum {
     PENDING("PENDING"),
     CONFIRMED("CONFIRMED"),
     UNCONFIRMED("UNCONFIRMED"),
-    REJECTED("REJECTED");
+    CANCELED("CANCELED");
 
     private final String value;
 

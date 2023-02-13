@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.xdp.utils.ValidList;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -47,7 +48,7 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
 //    private String buyerUnit;
     private List<BiddingPackageItemCreateCommand> items;
     @Valid
-    private List<BiddingPackageVendorCreateCommand> vendors;
+    private ValidList<BiddingPackageVendorCreateCommand> vendors;
 
     @Data
     @Builder

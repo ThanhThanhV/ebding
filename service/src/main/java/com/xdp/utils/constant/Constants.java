@@ -68,4 +68,11 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String PATTERN_FORMAT_DATE = "yyyy-MM-dd'T'HH:mm:ss";
     public static final BigDecimal MIN_ESTIMATE_APPRAISAL_AMOUNT = BigDecimal.valueOf(Long.parseLong("5000000000"));
 
+    public static final String TENDER_INVITATION_LETTER = "TENDER_INVITATION_LETTER";
+    public static final String EXTENSION_LETTER = "EXTENSION_LETTER";
+    public static final String PRICE_OFFER_LETTER = "PRICE_OFFER_LETTER";
+    public static final String CVMT = "CVMT";
+    public static final String CVGH = "CVGH";
+    public static final String CVCG = "CVCG";
+
 }

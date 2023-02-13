@@ -67,13 +67,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             List<BiddingPackageVendor> vendors = new ArrayList<>();
 
             for (BiddingPackageVendorCreateCommand item : payloads) {
-                BiddingPackageVendor vendor = this.repository.findByBiddingPackageCodeAndVendorCode(
-                        item.getBiddingPackageCode(), item.getVendorCode()).orElse(MapperUtils.map(item, BiddingPackageVendor.class));
+                BiddingPackageVendor vendor = this.repository.findByBiddingPackageCodeAndCode(
+                        item.getBiddingPackageCode(), item.getCode()).orElse(MapperUtils.map(item, BiddingPackageVendor.class));
 
-                vendor.setVendorName(item.getVendorName());
+                vendor.setFormalName(item.getFormalName());
                 vendor.setEmail(item.getEmail());
                 vendor.setPhoneNumber(item.getPhoneNumber());
-                vendor.setViceGerent(item.getViceGerent());
+                vendor.setRepresentative(item.getRepresentative());
                 vendor.setUpdateBy(userId);
 
                 if (vendor.isNew()) {

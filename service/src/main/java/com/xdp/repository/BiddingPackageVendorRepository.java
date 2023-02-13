@@ -16,5 +16,5 @@ import java.util.Optional;
 @Repository
 public interface BiddingPackageVendorRepository extends JpaRepository<BiddingPackageVendor, String>, BaseRepo<BiddingPackageVendor, String> {
     Page<BiddingPackageVendor> findByBiddingPackageCodeAndStatus(String biddingPackageCode, Integer status, Pageable pageable);
-    Optional<BiddingPackageVendor> findByBiddingPackageCodeAndVendorCode(String biddingPackageCode, String vendorCode);
+    Optional<BiddingPackageVendor> findByBiddingPackageCodeAndCode(String biddingPackageCode, String vendorCode);
 }

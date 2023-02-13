@@ -5,8 +5,10 @@ import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.service.BiddingPackageVendorService;
+import com.xdp.utils.ValidList;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
@@ -37,7 +39,7 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
     @PostMapping(value = "/update_or_create")
     public ResponseEntity create(@RequestHeader("uid") String userId,
                                  @RequestHeader("cid") Long companyId,
-                                 @RequestBody List<@Valid BiddingPackageVendorCreateCommand> payloads) {
+                                 @RequestBody @Valid ValidList< BiddingPackageVendorCreateCommand> payloads) {
         try {
             return ResponseUtils.handlerSuccess(
                     biddingPackageVendorService.bulkUpdateOrCreate(payloads, userId, companyId), this.defaultDto);
