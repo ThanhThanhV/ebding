@@ -67,4 +67,5 @@ public class TenderNotice extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(5000)")
     private String noticeContent; // nội dung
     private String noticeFillContent; // nội dung
+    private Date postDate;
 }

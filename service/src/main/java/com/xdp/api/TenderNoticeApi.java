@@ -4,10 +4,12 @@ import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.BiddingDocumentUpdateCommand;
 import com.xdp.command.TenderNoticeCreateCommand;
 import com.xdp.command.TenderNoticeUpdateCommand;
+import com.xdp.dto.FilterTenderNoticeDto;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.TenderNotice;
 import com.xdp.service.TenderNoticeService;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,19 +27,19 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     }
 
     //API filter get list
-//    @PostMapping("/filter")
-//    public ResponseEntity filterTenderNotice(@RequestHeader("cid") Long cid,
-//                                                @RequestHeader("uid") String uid,
-//                                                @RequestBody FilterBiddingDocumentDto filter,
-//                                                @RequestParam String letter,
-//                                                Pageable pageable) {
-//
-//        try {
-//            return ResponseUtils.handlerSuccess(tenderNoticeService.filterBiddingDocument(cid, uid, filter, letter, pageable));
-//        } catch (Exception ex) {
-//            return BsrResponse.handlerException(ex);
-//        }
-//    }
+    @PostMapping("/filter")
+    public ResponseEntity filterTenderNotice(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @RequestBody FilterTenderNoticeDto filter,
+                                                @RequestParam String noticeTitle,
+                                                Pageable pageable) {
+
+        try {
+            return ResponseUtils.handlerSuccess(tenderNoticeService.filterTenderNotice(cid, uid, filter, noticeTitle, pageable));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
 
     //API get one
     @GetMapping("/get-by-id/{id}")
@@ -54,7 +56,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
 
     //API create
     @PostMapping("/create")
-    public ResponseEntity createBiddingDocument(@RequestHeader("cid") Long cid,
+    public ResponseEntity createTenderNotice(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @RequestBody @Valid TenderNoticeCreateCommand command) {
 
@@ -67,7 +69,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
 
     //API update
     @PostMapping("/update/{id}")
-    public ResponseEntity updateBiddingDocument(@RequestHeader("cid") Long cid,
+    public ResponseEntity updateTenderNotice(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @PathVariable("id") String id,
                                                 @RequestBody @Valid TenderNoticeUpdateCommand command) {
@@ -79,4 +81,15 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
         }
     }
     //API change state
+    @PostMapping("/delete/{id}")
+    public ResponseEntity deleteTenderNotice(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @PathVariable("id") String id) {
+
+        try {
+            return ResponseUtils.handlerSuccess(tenderNoticeService.deleteById(cid, uid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
 }
