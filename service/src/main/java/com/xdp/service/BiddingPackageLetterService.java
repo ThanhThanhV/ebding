@@ -1,0 +1,87 @@
+package com.xdp.service;
+
+import com.xdp.command.BpLetterCriteria;
+import com.xdp.dto.BiddingPackageLetterDto;
+import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackageLetter;
+import com.xdp.repository.BiddingPackageLetterRepository;
+import com.xdp.utils.DateFormatter;
+import com.xdp.utils.constant.Constants;
+import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang.StringUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.text.ParseException;
+import java.util.Calendar;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class BiddingPackageLetterService {
+    private final BiddingPackageLetterRepository biddingPackageLetterRepository;
+
+    @Transactional(readOnly = true)
+    public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
+        Page<BiddingPackageLetter> paged;
+        List<BiddingPackageLetterDto> dto;
+        if (criteria == null) {
+            paged = biddingPackageLetterRepository.filter
+                    (companyId, null, null, null, null, null, null, pageable);
+            dto = MapperUtils.map(paged.getContent(), BiddingPackageLetterDto.class);
+            return new PageImpl<>(dto, pageable, paged.getTotalElements());
+        }
+
+        if (StringUtils.isEmpty(criteria.getQuery())) {
+            criteria.setQuery(null);
+        }
+
+        if (criteria.getBiddingPackageCodes() == null || criteria.getBiddingPackageCodes().isEmpty()) {
+            criteria.setBiddingPackageCodes(null);
+        }
+
+        if (criteria.getStates() == null || criteria.getStates().isEmpty()) {
+            criteria.setStates(null);
+        }
+
+        if (criteria.getTypes() == null || criteria.getTypes().isEmpty()) {
+            criteria.setTypes(null);
+        }
+
+        Date fromDate = null;
+        Date toDate = null;
+
+        if (!StringUtils.isEmpty(criteria.getFromDate())) {
+            fromDate = DateFormatter.formatDate(criteria.getFromDate());
+        }
+
+        if (!StringUtils.isEmpty(criteria.getToDate())) {
+            toDate = DateFormatter.formatDate(criteria.getToDate());
+            Calendar calendar = Calendar.getInstance();
+            calendar.setTime(toDate);
+            calendar.add(Calendar.DATE, 1);
+            toDate = calendar.getTime();
+        }
+        paged = biddingPackageLetterRepository.filter(companyId, criteria.getQuery(),
+                criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(),
+                fromDate, toDate, pageable);
+        dto = MapperUtils.map(paged.getContent(), BiddingPackageLetterDto.class);
+        return new PageImpl<>(dto, pageable, paged.getTotalElements());
+    }
+
+    @Transactional(readOnly = true)
+    public BiddingPackageLetterDto findOne(Long companyId, String userId, String id){
+        Optional<BiddingPackageLetter> biddingPackageLetterOptional = biddingPackageLetterRepository.findByCompanyIdAndIdAndStatus
+                (companyId, id, Constants.ENTITY_ACTIVE);
+        if(biddingPackageLetterOptional.isEmpty()){
+            throw new BusinessException("bidding_package_letter_not_found");
+        }
+        return MapperUtils.map(biddingPackageLetterOptional.get(), BiddingPackageLetterDto.class);
+    }
+}

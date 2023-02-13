@@ -8,11 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
-import java.math.BigDecimal;
+import javax.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -29,9 +25,11 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
     private String id;
     private String code;
     //    noi dung cong van
+    @Column(columnDefinition = "nvarchar(255)")
     private String description;
     private String biddingPackageCode;
     //    ten goi thau
+    @Column(columnDefinition = "nvarchar(500)")
     private String biddingPackageName;
     //    thoi diem dong thau
     private Date closedBiddingDate;
@@ -41,30 +39,41 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
     private Date openedBiddingDate;
     //    thoi diem mo thau moi
     private Date newOpenedBiddingDate;
-    //    gia tri dam bao du thau
-    private BigDecimal bidCoverValue;
-    // thời gian hiệu lực của HSDT
-    private Long effectiveBiddingTime;
-    // đơn vị hiệu lực của HSDT
-    private String effectiveBiddingUnit;
-    //    hieu luc cua bao dam du thau moi
-    private Long newEffectiveBiddingTime;
-//    don vi thoi gian cua hieu luc bao dam thoi gian du thau moi
-    private String newEffectiveBiddingUnit;
-//    Thời hạn hiệu lực của HSĐX
-    //    hieu luc cua ho so de xuat moi
-//    private String newEffectiveBiddingUnit;
+    //    gia tri dam bao du thau + don vi tien te
+    @Column(columnDefinition = "nvarchar(255)")
+    private String bidCoverValue;
+    //    noi nhan
+    @Column(columnDefinition = "nvarchar(255)")
+    private String recipient;
 
+    // thời gian hiệu lực của HSDT/HSDX
+    private Long effectiveBiddingDocumentTime;
+    // đơn vị hiệu lực của HSDT/HSDX
+    private String effectiveBiddingDocumentUnit;
+
+    // thời gian hiệu lực của HSDT/HSDX moi
+    private Long newEffectiveBiddingDocumentTime;
+    // đơn vị hiệu lực của HSDT/HSDX moi
+    private String newEffectiveBiddingDocumentUnit;
+
+    // hiệu lực của đảm bảo dự thầu
+    private Long bidEffectiveCoverTime;
+    //    don vi cua hieu luc cua dam bao du thau
+    private String bidEffectiveCoverUnit;
+
+    // hiệu lực của đảm bảo dự thầu moi
+    private Long newBidEffectiveCoverTime;
+    //    don vi cua hieu luc cua dam bao du thau moi
+    private String newBidEffectiveCoverUnit;
+
+    //    don vi tien te
     private String currencyCode;
     //    don vi mua hang
-    private String requestUnit;
-//    ghi chu
+    private String buyerUnit;
+    //    ghi chu
+    @Column(columnDefinition = "nvarchar(1000)")
     private String remark;
-    //    noi nhan
-//    private String
-//    loai cong van
+    //    loai cong van
     private String type;
-
-
-
+    private String state;
 }

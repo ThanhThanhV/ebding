@@ -30,6 +30,11 @@ public class EvaluationCriteriaDto {
     private String target;
     private Integer totalScore;
     private String document;
+    private String independentContractor;
+    private String allConsortiumMembers;
+    private String eachConsortiumMember;
+    private String leastConsortiumMember;
+    private String specialSubcontractors;
     private Integer status;
     private String createBy;
     private Date createDate;

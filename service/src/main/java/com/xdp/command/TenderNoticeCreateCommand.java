@@ -1,0 +1,48 @@
+package com.xdp.command;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import java.io.Serializable;
+import java.util.Date;
+import java.util.List;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class TenderNoticeCreateCommand implements Serializable {
+    private String biddingId;
+    private String biddingName;
+    private String typeBidding;
+    private String name; //tên dự án/dự toán mua sắm
+    private String typeContract; // loại hợp đồng
+    private String timeContract;// thời gian thực hiện hợp đồng
+    private String decisionApproved; // Quyết định phê duyệt
+    private String authority; // Cấp thẩm quyền
+    private Date releaseDate; // ngày ban hành
+    private Date startSelectVendorDate; // thời gian tổ chức lựa chọn nhà thầu
+    private String selectVendorType; //hình thức lựa chọn nhà thầu
+    private String selectVendorMethod; // phương thức lựa chọn nhà thầu
+    private String sourceFund;// Nguồn vốn
+    private String releasePrepareBiddingDocumentDate; // thời gian phát hành và chuẩn bị
+    private Date releaseBiddingDocumentDate; // thời gian phát hành
+    private Date closeBiddingDate;
+    private Date openBiddingDate;
+    private String contact;
+    private String email;
+    private String phone;
+    private String fax;
+    private Long BiddingDocumentFee; // giá bán 1 bộ HSMT/HSYC
+    private String BiddingDocumentFeeUnit;
+    private String releaseBiddingDocumentLocation; // địa điểm phát hành
+    private String bidCoverValue; // giá trị bảo đảm
+    private String timeCoverValue; // hiệu lực đảm bảo dự thầu
+    private String noticeForm; // Mẫu thông báo
+    private String noticeTitle; // Tiêu đề
+    private String noticeContent; // nội dung
+}
