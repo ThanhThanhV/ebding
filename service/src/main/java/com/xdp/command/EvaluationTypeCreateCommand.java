@@ -49,5 +49,15 @@ public class EvaluationTypeCreateCommand  implements Serializable {
         private String target; // chỉ tiêu
         private String evaluationId;
         private String document;
+        //    nha thau doc lap
+        private String independentContractor;
+        //    tong cac thanh vien lien danh
+        private String allConsortiumMembers;
+        //    moi thanh vien lien danh
+        private String eachConsortiumMember;
+        //    it nhat mot thanh vien lien danh
+        private String leastConsortiumMember;
+        //    nha thau phu dac biet
+        private String specialSubcontractors;
     }
 }

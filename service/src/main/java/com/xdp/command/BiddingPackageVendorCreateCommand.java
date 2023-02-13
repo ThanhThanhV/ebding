@@ -1,0 +1,31 @@
+package com.xdp.command;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import javax.persistence.Column;
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+import java.io.Serializable;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+@Valid
+public class BiddingPackageVendorCreateCommand implements Serializable {
+    @NotNull
+    private String biddingPackageCode;
+    @NotNull
+    private String vendorCode;
+    private String vendorName;
+    private String taxIdentificationNumber;
+    private String viceGerent; // người đại diện
+    private String email;
+    private String phoneNumber;
+    private String state;
+}

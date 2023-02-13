@@ -49,4 +49,19 @@ public class EvaluationCriteria extends PersistableEntity<String> {
     private String target; // chỉ tiêu
     @Column(columnDefinition = "nvarchar(500)")
     private String document;
+//    nha thau doc lap
+    @Column(columnDefinition = "nvarchar(255)")
+    private String independentContractor;
+//    tong cac thanh vien lien danh
+    @Column(columnDefinition = "nvarchar(255)")
+    private String allConsortiumMembers;
+//    moi thanh vien lien danh
+    @Column(columnDefinition = "nvarchar(255)")
+    private String eachConsortiumMember;
+//    it nhat mot thanh vien lien danh
+    @Column(columnDefinition = "nvarchar(255)")
+    private String leastConsortiumMember;
+//    nha thau phu dac biet
+    @Column(columnDefinition = "nvarchar(255)")
+    private String specialSubcontractors;
 }

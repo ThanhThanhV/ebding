@@ -56,6 +56,11 @@ public class EvaluationCriteriaService {
                     .qualification(item.getQualification())
                     .target(item.getTarget())
                     .document(item.getDocument())
+                    .independentContractor(item.getIndependentContractor())
+                    .allConsortiumMembers(item.getAllConsortiumMembers())
+                    .eachConsortiumMember(item.getEachConsortiumMember())
+                    .leastConsortiumMember(item.getLeastConsortiumMember())
+                    .specialSubcontractors(item.getSpecialSubcontractors())
                     .createBy(actorId)
                     .build()
         ).collect(Collectors.toList());

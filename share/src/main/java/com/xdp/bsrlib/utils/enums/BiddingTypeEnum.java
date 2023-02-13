@@ -19,6 +19,7 @@ public enum BiddingTypeEnum {
     INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER("international_short_term_competitive_offer"),
     DIRECT_PURCHASE("direct_purchase"),
     SELF_ACTUALIZATION("self_actualization"),
+    DIRECT_NEGOTIATE("direct_negotiate"),
 //    CONTRACT_EXTENSION("contract_extension"),
 //    ADDITIONAL_CONTRACT("additional_contract"),
     EXTENSION_AND_ADDITIONAL_CONTRACT("extension_and_additional_contract"),
