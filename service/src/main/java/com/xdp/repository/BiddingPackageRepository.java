@@ -1,5 +1,6 @@
 package com.xdp.repository;
 
+import com.xdp.dto.BpBdInterface;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingPackage;
 import org.springframework.data.domain.Page;
@@ -55,4 +56,23 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     )
     Page<BiddingPackage> filterAvailableBiddingPackages
             (@Param("companyId") Long companyId, @Param("query") String query, Pageable pageable);
+
+    @Query(value = "select bip.id as biddingPackageId," +
+            " bip.code as biddingPackageCode, bip.name as biddingPackageName,  " +
+            " bid.bidCoverValue as bidCoverValue, bid.bidCoverUnit, bid.bidEffectiveCoverTime as bidEffectiveCoverTime, " +
+            "bid.bidEffectiveCoverUnit as bidEffectiveCoverUnit, bid.effectiveBiddingDocumentTime as effectiveBiddingDocumentTime, " +
+            "bid.effectiveBiddingDocumentUnit as effectiveBiddingDocumentUnit," +
+            "bip.buyerUnit as buyerUnit, bip.state as biddingPackageState, bip.state as biddingDocumentState, " +
+            "bid.typeDocument as typeDocument " +
+            "from BiddingPackage bip join BiddingDocument bid " +
+            "on bip.code = bid.biddingCode " +
+            "where bip.companyId = :companyId " +
+            "and bip.status = 1 " +
+            "and bid.status = 1 " +
+            "and bid.state = 'NEW' " +
+            "and bip.state = 'VENDOR_SELECTION_PLAN' " +
+            "and bid.biddingType in ('DOMESTIC_LIMITED_BIDDING', 'INTERNATIONAL_LIMITED_BIDDING', " +
+            "                        'DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER', 'INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER', " +
+            "                        'APPOINTING_DOMESTIC_CONTRACTOR')")
+    List<BpBdInterface> filterBpForTenderInvitationLetter(@Param("companyId") Long companyId);
 }

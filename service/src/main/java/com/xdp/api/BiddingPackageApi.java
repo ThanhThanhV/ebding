@@ -121,4 +121,9 @@ public class BiddingPackageApi {
                                        @PathVariable("code") String code){
         return ResponseUtils.handlerSuccess(biddingPackageService.confirmItems(companyId, userId, code));
     }
+
+    @GetMapping("/tender-invitation-letter")
+    public ResponseEntity filterBpForLetter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId){
+        return ResponseUtils.handlerSuccess(biddingPackageService.filterBpForLetter(companyId, userId));
+    }
 }
