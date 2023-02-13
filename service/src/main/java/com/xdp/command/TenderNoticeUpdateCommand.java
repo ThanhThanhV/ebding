@@ -26,11 +26,9 @@ public class TenderNoticeUpdateCommand implements Serializable {
     private String email;
     private String phone;
     private String fax;
-    private String BiddingDocumentFee; // giá bán 1 bộ HSMT/HSYC
-    private Long BiddingDocumentFeeUnit;
+    private Long biddingDocumentFee; // giá bán 1 bộ HSMT/HSYC
+    private String biddingDocumentFeeUnit;
     private String releaseBiddingDocumentLocation;
-    private String bidCoverValue;
-    private String timeCoverValue;
     private String noticeForm;
     private String noticeTitle;
     private String noticeContent;

@@ -1,13 +1,17 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
-import com.xdp.model.BiddingDocument;
 import com.xdp.model.TenderNotice;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 
 @Repository
@@ -16,5 +20,22 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "from TenderNotice bd " +
             "order by bd.createDate " +
             "DESC")
-    List<BiddingDocument> findByTypeValue();
+    List<TenderNotice> findByTypeValue();
+
+    List<TenderNotice> findByBiddingId(String biddingId);
+
+    Optional<TenderNotice> findByBiddingIdAndStatusIn(String biddingId, Set<Integer> status);
+
+    @Query(value = "SELECT d " +
+            "from TenderNotice d " +
+            "where ((lower(d.noticeTitle) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#')) " +
+            "and (d.createDate BETWEEN :start AND :end) " +
+            "and (d.postDate BETWEEN :startPost AND :endPost) " +
+            "and (d.biddingId IN :biddingIds OR COALESCE(:biddingIds, '#') = '#') " +
+            "and (d.status IN :status OR COALESCE(:status, 1) = 1) " +
+            "order by d.createDate desc " +
+            "")
+    Page filterAndFind(String noticeTitle, Date start, Date end,
+                       Date startPost, Date endPost,
+                       Set<String> biddingIds, Set<Integer> status, Pageable pageable);
 }
