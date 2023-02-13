@@ -1,0 +1,34 @@
+package com.xdp.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import javax.persistence.Column;
+import java.util.Date;
+import java.util.List;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class BiddingDocumentListDto {
+    private String id;
+    private String typeDocument;
+    private String biddingId;
+    private String biddingCode;
+    private String biddingDocumentName;
+    private String code;
+    private Date biddingDocumentReleaseDate;
+    private String numberDecision;
+    private String biddingType;
+    private String biddingMethod;
+    private String state;
+    private String vendorSelectionId;
+    private String appraisalBiddingDocumentId;
+    private Date createDate;
+    private String createBy;
+}

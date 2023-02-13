@@ -1,51 +1,186 @@
 package com.xdp.service;
 
-import com.xdp.command.EstimateAppraisalCreateUpdateCommand;
+import com.xdp.command.EaCreateUpdateCommand;
+import com.xdp.command.EaStateCommand;
+import com.xdp.dto.EaCreateUpdateDto;
+import com.xdp.dto.EaDecisionDto;
 import com.xdp.dto.EstimateAppraisalDto;
+import com.xdp.event.EaCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EstimateAppraisal;
 import com.xdp.repository.EstimateAppraisalRepository;
+import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.EstimateAppraisalEnum;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.ParseException;
+import java.time.Instant;
+import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class EstimateAppraisalService {
+public class EstimateAppraisalService implements Loggable {
     private final EstimateAppraisalRepository estimateAppraisalRepository;
+    private final EstimateAppraisalDecisionService estimateAppraisalDecisionService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional(readOnly = true)
-    public EstimateAppraisalDto findByPrNumber(Long companyId, String actorId, String prNumber){
-        Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndPrNumberAndStatus
+    public EstimateAppraisalDto findOne(Long companyId, String actorId, String id){
+        Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndIdAndStatus
+                (companyId, id, Constants.ENTITY_ACTIVE);
+        if(estimateAppraisalOptional.isEmpty()){
+            throw new BusinessException("estimate_appraisal_not_found");
+        }
+        EstimateAppraisalDto dto = MapperUtils.map(estimateAppraisalOptional.get(), EstimateAppraisalDto.class);
+        List<EaDecisionDto> decisionDtos = estimateAppraisalDecisionService.filterByEstimateAppraisal(companyId, dto.getId());
+        dto.setDecisions(decisionDtos);
+        return dto;
+    }
+
+    @Transactional(readOnly = true)
+    public List<EstimateAppraisalDto> findByPrNumber(Long companyId, String actorId, String prNumber){
+        List<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndPrNumberAndStatus
                 (companyId, prNumber, Constants.ENTITY_ACTIVE);
+        return MapperUtils.map(estimateAppraisalOptional, EstimateAppraisalDto.class);
+    }
+
+    @Transactional(readOnly = true)
+    public EstimateAppraisalDto findActiveEstimateAppraisal(Long companyId, String actorId, String prNumber){
+        Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndPrNumberAndStatusAndStateNot
+                (companyId, prNumber, Constants.ENTITY_ACTIVE, EstimateAppraisalEnum.CANCELED.getValue());
         if(estimateAppraisalOptional.isEmpty()){
             return new EstimateAppraisalDto();
         }
-        return MapperUtils.map(estimateAppraisalOptional.get(), EstimateAppraisalDto.class);
+        EstimateAppraisalDto dto = MapperUtils.map(estimateAppraisalOptional.get(), EstimateAppraisalDto.class);
+        List<EaDecisionDto> decisionDtos = estimateAppraisalDecisionService.filterByEstimateAppraisal(companyId, dto.getId());
+        dto.setDecisions(decisionDtos);
+        return dto;
     }
 
     @Transactional
-    public EstimateAppraisal createOrUpdate(Long companyId, String actorId, EstimateAppraisalCreateUpdateCommand createUpdateCommand){
-        Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndPrNumberAndStatus
-                (companyId, createUpdateCommand.getPrNumber(), Constants.ENTITY_ACTIVE);
+    public EstimateAppraisalDto changeState(Long companyId, String actorId, String id, EaStateCommand command){
+        Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndIdAndStatus
+                (companyId, id, Constants.ENTITY_ACTIVE);
         if(estimateAppraisalOptional.isEmpty()){
-//            create
-        }else{
-//       update
+            throw new BusinessException("estimate_appraisal_not_found");
         }
-        return null;
+        EstimateAppraisal estimateAppraisal = estimateAppraisalOptional.get();
+        estimateAppraisal.setState(command.getNextState());
+        estimateAppraisal.setModifiedDate(Date.from(Instant.now()));
+        estimateAppraisal.setUpdateBy(actorId);
+        EstimateAppraisal savedEA = estimateAppraisalRepository.save(estimateAppraisal);
+        return MapperUtils.map(savedEA, EstimateAppraisalDto.class);
     }
 
-    private EstimateAppraisal create(Long companyId, String actorId, EstimateAppraisalCreateUpdateCommand createUpdateCommand){
+    @Transactional
+    public EstimateAppraisalDto createOrUpdate(Long companyId, String actorId, EaCreateUpdateCommand createUpdateCommand){
+        Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndPrNumberAndStatusAndStateNot
+                (companyId, createUpdateCommand.getPrNumber(), Constants.ENTITY_ACTIVE, EstimateAppraisalEnum.CANCELED.getValue());
+        EstimateAppraisal estimateAppraisal;
+        if(estimateAppraisalOptional.isEmpty()){
+            estimateAppraisal = create(companyId, actorId, createUpdateCommand);
+        }else{
+            estimateAppraisal = update(actorId, estimateAppraisalOptional.get(), createUpdateCommand);
+        }
 
-        return null;
+        EaCreateUpdateDto createUpdateDto = EaCreateUpdateDto.builder()
+                .estimateAppraisalId(estimateAppraisal.getId())
+                .actorId(actorId)
+                .decisionCreateCommandList(createUpdateCommand.getDecisions())
+                .build();
+        applicationEventPublisher.publishEvent(new EaCreateUpdateEvent(companyId, createUpdateDto));
+
+        return MapperUtils.map(estimateAppraisal, EstimateAppraisalDto.class);
     }
 
-    private EstimateAppraisal update(Long companyId, String actorId, EstimateAppraisalCreateUpdateCommand createUpdateCommand){
-        return null;
+    private EstimateAppraisal create(Long companyId, String actorId, EaCreateUpdateCommand command) {
+
+//        if(!(PurchaseRequisitionStateEnum.ESTIMATED.getValue().equals(command.getPrState())
+//                && command.getTotalBaseAmount().compareTo(Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT) > 0)){
+//            throw new BusinessException("condition_create_estimate_appraisal_invalid");
+//        }
+        Date requestDate, approvedDate, validFrom;
+        try{
+            requestDate = DateFormatter.formatDate(command.getRequestDate());
+            approvedDate = DateFormatter.formatDate(command.getApprovedDate());
+            validFrom = DateFormatter.formatDate(command.getValidFrom());
+        }catch (ParseException parseException){
+            throw new BusinessException("date_format_invalid");
+        }
+
+        EstimateAppraisal estimateAppraisal = EstimateAppraisal.builder()
+                .companyId(companyId)
+                .prNumber(command.getPrNumber())
+                .divisionRefNo(command.getDivisionRefNo())
+                .prName(command.getPrName())
+                .requestDate(requestDate)
+                .costEstimateRefNo(command.getCostEstimateRefNo())
+                .approvedDate(approvedDate)
+                .state(EstimateAppraisalEnum.NEW.getValue())
+                .estimateReleaseUnit(command.getEstimateReleaseUnit())
+                .budgetingAndAppraisalProcess(command.getBudgetingAndAppraisalProcess())
+                .estimator(command.getEstimator())
+                .validFrom(validFrom)
+                .legalBasisAppreciate(command.getLegalBasisAppreciate())
+                .comment(command.getComment())
+                .estimateReleaseAppreciate(command.getEstimateReleaseAppreciate())
+                .evaluationResult(command.getEvaluationResult())
+                .inappropriateContent(command.getInappropriateContent())
+                .estimateContentAppreciate(command.getEstimateContentAppreciate())
+                .unresponsiveContent(command.getUnresponsiveContent())
+                .estimateDeterminingMethod(command.getEstimateDeterminingMethod())
+                .approvedCapitalValue(command.getApprovedCapitalValue())
+                .estimatedValueAfterAppraisal(command.getEstimatedValueAfterAppraisal())
+                .differentialFee(command.getDifferentialFee())
+                .remark(command.getRemark())
+                .createBy(actorId)
+                .build();
+        return estimateAppraisalRepository.save(estimateAppraisal);
+    }
+
+    private EstimateAppraisal update(String actorId, EstimateAppraisal estimateAppraisal,
+                                     EaCreateUpdateCommand command) {
+        List<String> estimateAppraisalStates = List.of(
+                EstimateAppraisalEnum.NEW.getValue(),
+                EstimateAppraisalEnum.REJECTED.getValue(),
+                EstimateAppraisalEnum.RECALL.getValue(),
+                EstimateAppraisalEnum.REWORK.getValue()
+                );
+        if(!estimateAppraisalStates.contains(estimateAppraisal.getState())){
+            throw new BusinessException("estimate_appraisal_state_invalid");
+        }
+        Date validFrom;
+        try{
+            validFrom = DateFormatter.formatDate(command.getValidFrom());
+        }catch (ParseException parseException){
+            throw new BusinessException("date_format_invalid");
+        }
+        estimateAppraisal.setBudgetingAndAppraisalProcess(command.getBudgetingAndAppraisalProcess());
+        estimateAppraisal.setValidFrom(validFrom);
+        estimateAppraisal.setLegalBasisAppreciate(command.getLegalBasisAppreciate());
+        estimateAppraisal.setComment(command.getComment());
+        estimateAppraisal.setLegalBasisAppreciate(command.getLegalBasisAppreciate());
+        estimateAppraisal.setComment(command.getComment());
+        estimateAppraisal.setEstimateReleaseAppreciate(command.getEstimateReleaseAppreciate());
+        estimateAppraisal.setInappropriateContent(command.getInappropriateContent());
+        estimateAppraisal.setEstimateContentAppreciate(command.getEstimateContentAppreciate());
+        estimateAppraisal.setUnresponsiveContent(command.getUnresponsiveContent());
+        estimateAppraisal.setEstimateDeterminingMethod(command.getEstimateDeterminingMethod());
+        estimateAppraisal.setApprovedCapitalValue(command.getApprovedCapitalValue());
+        estimateAppraisal.setEstimatedValueAfterAppraisal(command.getEstimatedValueAfterAppraisal());
+        estimateAppraisal.setDifferentialFee(command.getDifferentialFee());
+        estimateAppraisal.setRemark(command.getRemark());
+        estimateAppraisal.setUpdateBy(actorId);
+        estimateAppraisal.setModifiedDate(Date.from(Instant.now()));
+        estimateAppraisal.setEvaluationResult(command.getEvaluationResult());
+        return estimateAppraisalRepository.save(estimateAppraisal);
     }
 }

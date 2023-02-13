@@ -10,6 +10,7 @@ import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Data
@@ -34,4 +35,9 @@ public class PolicyAndDeploy extends PersistableEntity<String> {
     private String cancelReason; //lí do hủy
     private String prNumber;
     private String ref;
+    private String teams;
+    private String description;
+    private String type;
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String title;
 }

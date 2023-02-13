@@ -1,10 +1,8 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
-import com.xdp.model.History;
 import com.xdp.model.PolicyAndDeploy;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -16,13 +14,23 @@ import java.util.Set;
 public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, String> {
 
     List<PolicyAndDeploy> findByBiddingIdOrderByCreateDateDesc(String biddingId);
-    Optional<PolicyAndDeploy> findByBiddingIdAndStateIn(String biddingId, List<String> state);
+    List<PolicyAndDeploy> findByBiddingIdAndStateIn(String biddingId, List<String> state);
+    Optional<PolicyAndDeploy> findByIdAndStateIn(String biddingId, List<String> state);
     Optional<PolicyAndDeploy> findByPrNumberAndStateIn(String prNumber, Set<String> state);
 
     List<PolicyAndDeploy> findByPrNumber(String prNumber);
+
+    Optional<PolicyAndDeploy> findByPrNumberAndState(String prNumber, String state);
 
     Optional<PolicyAndDeploy> findByBiddingIdAndStateNotInAndRefIsNull(String biddingId, List<String> state);
 
     List<PolicyAndDeploy> findByPrNumberInAndStateIn(Set<String> prNumber, Set<String> state);
 
+    @Query(value = "select pad " +
+            "from PolicyAndDeploy pad " +
+            "where pad.companyId = :companyId " +
+            "and pad.prNumber = :prNumber " +
+            "and pad.status = 1 " +
+            "order by  pad.createDate desc")
+    List<PolicyAndDeploy> findPolicyAndDeploysPrNumber(Long companyId, String prNumber);
 }

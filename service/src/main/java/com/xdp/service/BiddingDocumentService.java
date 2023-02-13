@@ -9,13 +9,12 @@ import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
-import com.xdp.repository.BiddingDocumentPartRepository;
-import com.xdp.repository.BiddingDocumentRepository;
-import com.xdp.repository.VendorSelectionPlanRepository;
+import com.xdp.repository.*;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.VspStateEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,32 +29,41 @@ import java.util.*;
 public class BiddingDocumentService extends BaseService<BiddingDocument, String, BiddingDocumentRepository> implements Loggable {
 
     private final BiddingDocumentPartRepository biddingDocumentPartRepository;
+    private final EvaluationFormRepository evaluationFormRepository;
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
+    private final AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository;
 
     private final StateService stateService;
 
-    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, StateService stateService) {
+    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, StateService stateService) {
         super(repository);
         this.biddingDocumentPartRepository = biddingDocumentPartRepository;
-        this.vendorSelectionPlanRepository =  vendorSelectionPlanRepository;
+        this.evaluationFormRepository = evaluationFormRepository;
+        this.vendorSelectionPlanRepository = vendorSelectionPlanRepository;
+        this.appraisalBiddingDocumentRepository = appraisalBiddingDocumentRepository;
         this.stateService = stateService;
     }
 
     @Transactional
-    public BiddingDocument createBiddingDocument(Long cid, String uid, BiddingDocumentCreateCommand command){
+    public BiddingDocument createBiddingDocument(Long cid, String uid, BiddingDocumentCreateCommand command) {
 
-        boolean isExists = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatus
+        boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatus
                 (cid, command.getBiddingCode(), VspStateEnum.CANCEL.getValue(), com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
-        if(!isExists){
-            throw new BsrException("bidding_package_not_have_bidding_method");
+        if (!isExistsVendor) {
+            throw new BsrException(400,"bidding_package_not_have_bidding_method");
+        }
+
+        boolean isExistsEvaluation = evaluationFormRepository.existsByBiddingCode(command.getBiddingCode());
+        if (!isExistsEvaluation) {
+            throw new BsrException(400,"bidding_package_not_have_evaluation_method");
         }
 
         Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingIdAndStateIn(command.getBiddingId(),
                 Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT));
 
-        if(biddingDocumentOptional.isPresent()){
-            throw new BsrException(400,"bidding_document_is_existed");
+        if (biddingDocumentOptional.isPresent()) {
+            throw new BsrException(400, "bidding_document_is_existed");
         }
 
         BiddingDocument biddingDocument;
@@ -69,7 +77,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         biddingDocument.setState(Constants.NEW);
         BiddingDocument result = repository.save(biddingDocument);
 
-        for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()){
+        for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
             BiddingDocumentPart biddingDocumentPart;
             biddingDocumentPart = MapperUtils.map(i, BiddingDocumentPart.class);
             biddingDocumentPart.setBiddingDocumentId(result.getId());
@@ -82,14 +90,14 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
     }
 
     @Transactional
-    public BiddingDocument updateBiddingDocument(Long cid, String uid, String id, BiddingDocumentUpdateCommand command){
+    public BiddingDocument updateBiddingDocument(Long cid, String uid, String id, BiddingDocumentUpdateCommand command) {
 
         Optional<BiddingDocument> biddingDocumentOptional = repository.findByIdAndStateIn(id,
                 Set.of(Constants.NEW_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT));
 
-        if(biddingDocumentOptional.isEmpty()){
-            throw new BsrException(400,"bidding_document_is_existed");
+        if (biddingDocumentOptional.isEmpty()) {
+            throw new BsrException(400, "bidding_document_is_existed");
         }
 
         List<BiddingDocumentPart> biddingDocumentParts = biddingDocumentPartRepository.findByBiddingDocumentId(id);
@@ -110,9 +118,9 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         biddingDocument.setRangeWorkingForSubvendor(command.getRangeWorkingForSubvendor());
         biddingDocument.setUpdateBy(uid);
 
-        for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()){
-            for (BiddingDocumentPart j : biddingDocumentParts){
-                if (i.getNumber().equals(j.getNumber())){
+        for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
+            for (BiddingDocumentPart j : biddingDocumentParts) {
+                if (i.getNumber().equals(j.getNumber())) {
                     j.setCoverUnit(i.getCoverUnit());
                     j.setCoverValue(i.getCoverValue());
                 }
@@ -125,7 +133,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         return biddingDocument;
     }
 
-    public Page filterBiddingDocument(Long cid, String uid, FilterBiddingDocumentDto filter, String letter, Pageable pageable){
+    public Page filterBiddingDocument(Long cid, String uid, FilterBiddingDocumentDto filter, String letter, Pageable pageable) {
 
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
         Date now = new Date();
@@ -144,64 +152,53 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
                 c.setTime(filter.getEnd());
                 c.add(Calendar.DATE, 1);
                 filter.setEnd(c.getTime());
-                end  = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getEnd()));
+                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getEnd()));
             }
         } catch (ParseException ex) {
             throw new BusinessException(ex.getMessage());
         }
 
-        List<BiddingDocument> findAll = repository.findAll();
-        Set<String> states = new HashSet<>();
-        Set<String> biddingIds = new HashSet<>();
-        Set<String> createBys = new HashSet<>();
-        Set<String> biddingTypes = new HashSet<>();
-        Set<String> biddingMethods = new HashSet<>();
-
-        for (int i = 0; i < findAll.size(); i++) {
-            states.add(findAll.get(i).getState());
-            biddingIds.add(findAll.get(i).getBiddingId());
-            createBys.add(findAll.get(i).getCreateBy());
-            biddingTypes.add(findAll.get(i).getBiddingType());
-            biddingMethods.add(findAll.get(i).getBiddingMethod());
-        }
-        if (filter.getBiddingIds().size() == 0 ){
-            filter.setBiddingIds(biddingIds);
-        }
-        if (filter.getState().size() == 0 ){
-            filter.setState(states);
-        }
-        if (filter.getCreateBy().size() == 0 ){
-            filter.setCreateBy(createBys);
-        }
-        if (filter.getBiddingMethod().size() == 0 ){
-            filter.setBiddingMethod(biddingMethods);
-        }
-        if (filter.getBiddingType().size() == 0 ){
-            filter.setBiddingType(biddingTypes);
-        }
-
-        Page list = repository.filterAndFind(
-                letter,start,end
-                ,filter.getBiddingIds(), filter.getTypeDocument(), filter.getCreateBy(),
+        Page<BiddingDocument> list = repository.filterAndFind(
+                letter, start, end
+                , filter.getBiddingIds(), filter.getTypeDocument(), filter.getCreateBy(),
                 filter.getState(), filter.getBiddingType(), filter.getBiddingMethod(), pageable
         );
-        return list;
+        List<BiddingDocumentListDto> result = new ArrayList<>();
+        Set<String> ids = new HashSet<>();
+
+        for (int i = 0; i < list.getNumberOfElements(); i++){
+            BiddingDocumentListDto item = MapperUtils.map(list.getContent().get(i), BiddingDocumentListDto.class);
+            result.add(item);
+            ids.add(item.getId());
+        }
+
+        List<AppraisalBiddingDocument> mapping = appraisalBiddingDocumentRepository.findByBiddingDocumentIdInAndStateIn(ids, Set.of("NEW","REJECT","ADJUST"));
+
+        for (int i = 0; i < result.size(); i++){
+            for (int j = 0; j < mapping.size(); j++) {
+                if (mapping.get(j).getBiddingDocumentId().equals(result.get(i).getId())){
+                    result.get(i).setAppraisalBiddingDocumentId(mapping.get(j).getId());
+                }
+            }
+        }
+
+        return new PageImpl(result, pageable, list.getTotalElements());
     }
 
-    public BiddingDocumentDto getOneBiddingDocument(Long cid, String uid, String id){
+    public BiddingDocumentDto getOneBiddingDocument(Long cid, String uid, String id) {
         BiddingDocumentDto result;
         List<BiddingDocumentPartDto> resultPart = new ArrayList<>();
 
         Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
 
-        if (biddingDocumentOptional.isEmpty()){
-            throw new BsrException(400,"bidding_document_is_not_existed");
+        if (biddingDocumentOptional.isEmpty()) {
+            throw new BsrException(400, "bidding_document_is_not_existed");
         }
 
         List<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(id);
 
         result = MapperUtils.map(biddingDocumentOptional.get(), BiddingDocumentDto.class);
-        for (BiddingDocumentPart i : biddingDocumentPartOptional){
+        for (BiddingDocumentPart i : biddingDocumentPartOptional) {
             resultPart.add(MapperUtils.map(i, BiddingDocumentPartDto.class));
         }
 
@@ -230,13 +227,13 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
         List<BiddingDocumentPartDto> resultPart = null;
         Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
-        if (biddingDocumentOptional.isEmpty()){
-            throw new BsrException(400,"bidding_document_is_not_existed");
+        if (biddingDocumentOptional.isEmpty()) {
+            throw new BsrException(400, "bidding_document_is_not_existed");
         }
         List<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(id);
 
         result = MapperUtils.map(biddingDocumentOptional.get(), BiddingDocumentDto.class);
-        for (BiddingDocumentPart i : biddingDocumentPartOptional){
+        for (BiddingDocumentPart i : biddingDocumentPartOptional) {
             resultPart.add(MapperUtils.map(i, BiddingDocumentPartDto.class));
         }
 
@@ -244,11 +241,11 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         return result;
     }
 
-    private String genCode(String type){
+    private String genCode(String type) {
         List<BiddingDocument> check = repository.findByType(type);
 
-        if (check.size() == 0){
-            return type+"_000001";
+        if (check.size() == 0) {
+            return type + "_000001";
         }
         String count[] = check.get(0).getCode().split("_");
         Integer number = Integer.valueOf(count[1]);
@@ -258,13 +255,12 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             number /= 10;
             dem--;    // tăng biến count lên 1
         }
-        String format = "%0"+dem+"d";
+        String format = "%0" + dem + "d";
 
-        if (type.equals("HSMT")){
-            return "HSMT_" + String.format(format, Integer.parseInt(count[1]) +1);
-        }else if (type.equals("HSYC")){
-            return "HSYC_" + String.format(format, Integer.parseInt(count[1]) +1);
-        }
-        else return "";
+        if (type.equals("HSMT")) {
+            return "HSMT_" + String.format(format, Integer.parseInt(count[1]) + 1);
+        } else if (type.equals("HSYC")) {
+            return "HSYC_" + String.format(format, Integer.parseInt(count[1]) + 1);
+        } else return "";
     }
 }

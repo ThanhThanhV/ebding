@@ -1,10 +1,12 @@
 package com.xdp.dto;
 
+import com.xdp.lib.dto.PageResponse;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.data.domain.PageImpl;
 
 import java.util.Date;
 
@@ -25,6 +27,7 @@ public class EvaluationTypeDto {
     private Integer status;
     private String evaluationId;
     private Integer totalScore;
+    private PageResponse<EvaluationCriteriaDto> criteria;
     private String createBy;
     private Date createDate;
     private String updateBy;

@@ -1,5 +1,7 @@
 package com.xdp.utils.constant;
 
+import java.math.BigDecimal;
+
 public class Constants extends com.xdp.lib.utils.Constants{
     public static final String ACTIVE = "active";
     public static final String STOP = "stop";
@@ -31,11 +33,17 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String CANCELED_EPROCURE = "CANCELED_EPROCURE";
     public static final String CANCELED_EOFFICE = "CANCELED_EOFFICE";
     public static final String RETRIEVE = "RETRIEVE";
+    public static final String ADD = "ADD";
+    public static final String ADJUST = "ADJUST";
 
     public static final String POLICY_AND_DEPLOY = "deploy-and-policy";
 
-    public static final String POLICY_DEPLOY_AND_TEAM = "deploy-policy-and-team";
+    public static final String DEPLOYMENT_TEAM = "deployment-team";
+
+    public static final String POLICY_DEPLOY_AND_TEAM = "deployment-team";
     public static final String BIDDING_DOCUMENT = "bidding_document";
+
+    public static final String APPRAISAL_BIDDING_DOCUMENT = "appraisal_bidding_document";
     public static final String NEW_BIDDING_DOCUMENT = "NEW";
     public static final String PENDING_BIDDING_DOCUMENT = "PENDING";
     public static final String APPROVED_BIDDING_DOCUMENT = "APPROVED";
@@ -58,4 +66,6 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String DELETED_OBJECT = "x";
     public static final String DEFAULT_PART = "1";
     public static final String PATTERN_FORMAT_DATE = "yyyy-MM-dd'T'HH:mm:ss";
+    public static final BigDecimal MIN_ESTIMATE_APPRAISAL_AMOUNT = BigDecimal.valueOf(Long.parseLong("5000000000"));
+
 }

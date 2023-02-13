@@ -24,6 +24,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 
 @Service
@@ -64,15 +66,20 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
         List<PolicyDeployAndVendor> listVendor = new ArrayList<>();
 
-        Optional<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndStateIn(command.getBiddingId(),
+        List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndStateIn(command.getBiddingId(),
                 List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE));
-        if (checkEbidding.isPresent()) {
+        if (checkEbidding.size() > 0) {
             throw new BsrException(Constants.BAD_REQUEST, "policy_deploy_is_existed");
         }
 
         StringBuilder decisions = new StringBuilder();
         for (String a : command.getDecisionId()) {
             decisions.append(a).append(",");
+        }
+
+        StringBuilder teams = new StringBuilder();
+        for (String a : command.getTeams()) {
+            teams.append(a).append(",");
         }
 
         result = PolicyAndDeploy.builder()
@@ -83,6 +90,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 .estimateReason(command.getEstimateReason())
                 .base(command.getBase())
                 .state(Constants.NEW)
+                .teams(String.valueOf(teams))
+                .description(command.getDescription())
+                .title(command.getTitle())
+                .type(Constants.NEW)
                 .build();
 
         PolicyAndDeploy response = repository.save(result);
@@ -140,7 +151,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
         List<PolicyDeployAndVendor> listVendor = new ArrayList<>();
 
-        Optional<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndStateIn(id,
+        Optional<PolicyAndDeploy> checkEbidding = repository.findByIdAndStateIn(id,
                 List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT));
 
         if (checkEbidding.isEmpty()) {
@@ -151,14 +162,19 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             decisions.append(a).append(",");
         }
 
-        policyDeployAndVendorRepository.deleteByBiddingIdAndPolicyDeployId(id, checkEbidding.get().getId());
-        deploymentTeamRepository.deleteByBiddingIdAndPolicyDeployId(id, checkEbidding.get().getId());
+        StringBuilder teams = new StringBuilder();
+        for (String a : command.getTeams()) {
+            teams.append(a).append(",");
+        }
+
+        policyDeployAndVendorRepository.deleteByBiddingIdAndPolicyDeployId(checkEbidding.get().getBiddingId(), checkEbidding.get().getId());
+        deploymentTeamRepository.deleteByBiddingIdAndPolicyDeployId(checkEbidding.get().getBiddingId(), checkEbidding.get().getId());
 
         PolicyAndDeploy bidding = checkEbidding.get();
 
         for (VendorPolicyAndDeployDto dto : command.getVendor()) {
             PolicyDeployAndVendor item = new PolicyDeployAndVendor();
-            item.setBiddingId(id);
+            item.setBiddingId(checkEbidding.get().getBiddingId());
             item.setVendorId(dto.getVendorId());
             item.setVendorCode(dto.getVendorCode());
             item.setVendorName(dto.getVendorName());
@@ -175,7 +191,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
             PolicyDeployAndTeam policyDeployAndTeam = new PolicyDeployAndTeam();
-            policyDeployAndTeam.setBiddingId(id);
+            policyDeployAndTeam.setBiddingId(checkEbidding.get().getBiddingId());
             policyDeployAndTeam.setDeploymentTeamId(dto.getDeploymentTeamId());
             policyDeployAndTeam.setEmployeeName(dto.getEmployeeName());
             policyDeployAndTeam.setEmployeePart(dto.getEmployeePart());
@@ -190,10 +206,12 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             listTeam.add(policyDeployAndTeam);
         }
         deploymentTeamRepository.saveAll(listTeam);
-
         bidding.setDecisionId(String.valueOf(decisions));
         bidding.setEstimateReason(command.getEstimateReason());
         bidding.setBase(command.getBase());
+        bidding.setTeams(String.valueOf(teams));
+        bidding.setDescription(command.getDescription());
+        bidding.setTitle(command.getTitle());
 
         repository.save(bidding);
         return command;
@@ -223,17 +241,29 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             listTeams.add(team);
         }
 
+        List<String> listDecisionString = List.of(checkEbidding.get().getDecisionId().split(","));
+        List<String> listDecision = new ArrayList<>();
+        List<String> listTypeDecision = new ArrayList<>();
+        for (String i : listDecisionString){
+            List<String> a = List.of(i.split(";"));
+            listDecision.add(a.get(1));
+            listTypeDecision.add(a.get(0));
+        }
+
         result.setId(checkEbidding.get().getId());
         result.setBiddingId(id);
-        result.setDecisionId(List.of(checkEbidding.get().getDecisionId().split(",")));
+        result.setDecisionId(listDecision);
         result.setEstimateReason(checkEbidding.get().getEstimateReason());
         result.setBase(checkEbidding.get().getBase());
         result.setState(checkEbidding.get().getState());
         result.setVendor(listVendors);
         result.setCancelReason(checkEbidding.get().getCancelReason());
         result.setDeploymentTeam(listTeams);
+        result.setDescription(checkEbidding.get().getDescription());
         result.setCreateDate(checkEbidding.get().getCreateDate());
-
+        result.setType(checkEbidding.get().getType());
+        result.setTypeDecision(listTypeDecision);
+        result.setTitle(checkEbidding.get().getTitle());
         return result;
     }
 
@@ -274,7 +304,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             result.setCancelReason(checkEbidding.get(i).getCancelReason());
             result.setDeploymentTeam(listTeams);
             result.setCreateDate(checkEbidding.get(i).getCreateDate());
-
+            result.setType(checkEbidding.get(i).getType());
+            result.setTitle(checkEbidding.get(i).getTitle());
             response.add(result);
         }
 
@@ -284,7 +315,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
     public PolicyAndDeployDto changeStatePolicyAndDeploy(Long cid, String uid, String id, String state, String cancelReason) {
         PolicyAndDeployDto result;
-        Optional<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndStateIn(id,
+        Optional<PolicyAndDeploy> checkEbidding = repository.findByIdAndStateIn(id,
                 List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE));
 
         if (checkEbidding.isEmpty()) {
@@ -452,14 +483,30 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         ;
     }
 
-    public PolicyAndDeployDto addOrAdjust(Long cid, String biddingId, String action, PolicyAndDeployCreateCommand command) {
-
+    public PolicyAndDeployCreateCommand addOrAdjust(Long cid, String biddingId, String action, PolicyAndDeployCreateCommand command) {
+        PolicyAndDeployDto responseResult = new PolicyAndDeployDto();
         Optional<PolicyAndDeploy> optional = repository.findByBiddingIdAndStateNotInAndRefIsNull
                 (biddingId, List.of("CANCEL_EPROCURE", "CANCEL_EOFFICE"));
-        if (!optional.get().getState().equals("APPROVED")) {
-            throw new BsrException("Cannot add or adjust");
+        if (optional.isEmpty()) {
+            throw new BsrException(400, "not found");
         }
+
+        if (!optional.get().getState().equals("APPROVED")) {
+            throw new BsrException(400, "Cannot add or adjust");
+        }
+
+        // nếu là bổ sung
         if (action.equals("ADD")) {
+            Set<String> teams = new HashSet<>();
+            for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
+                teams.add(dto.getDeploymentTeamId());
+            }
+            Set<String> teamEmpty = getTeamCreated(cid, "system", command.getBiddingId());
+            for (String i : teams) {
+                if (teamEmpty.contains(i)) {
+                    throw new BsrException(400,"team was created");
+                }
+            }
             //tạo 1 chủ trương mới
             PolicyAndDeploy result = PolicyAndDeploy.builder()
                     .biddingId(optional.get().getBiddingId())
@@ -468,6 +515,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .base(optional.get().getBase())
                     .cancelReason(optional.get().getCancelReason())
                     .ref(optional.get().getId())
+                    .state("ADD")
+                    .type("ADD")
+                    .teams(optional.get().getTeams())
+                    .title(optional.get().getTitle())
                     .build();
             PolicyAndDeploy response = repository.save(result);
             //Tạo tổ triển khai mới
@@ -497,9 +548,105 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 listTeam.add(policyDeployAndTeam);
             }
             deploymentTeamRepository.saveAll(listTeam);
+
+            // nếu là chỉnh sửa
         } else if (action.equals("ADJUST")) {
-            
-        } else return new PolicyAndDeployDto();
-        return new PolicyAndDeployDto();
+            Set<String> teams = new HashSet<>();
+            for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
+                teams.add(dto.getDeploymentTeamId());
+            }
+            Set<String> teamEmpty = getTeamEmpty(cid, "system", command.getBiddingId());
+            for (String i : teams) {
+                if (teamEmpty.contains(i)) {
+                    throw new BsrException(400,"team was created");
+                }
+            }
+            //tạo 1 chủ trương mới từ 1 cái cũ
+            PolicyAndDeploy result = PolicyAndDeploy.builder()
+                    .biddingId(optional.get().getBiddingId())
+                    .decisionId(optional.get().getDecisionId())
+                    .estimateReason(optional.get().getEstimateReason())
+                    .base(optional.get().getBase())
+                    .cancelReason(optional.get().getCancelReason())
+                    .ref(optional.get().getId())
+                    .state("ADJUST")
+                    .teams(optional.get().getTeams())
+                    .type("ADJUST")
+                    .title(optional.get().getTitle())
+                    .build();
+            PolicyAndDeploy response = repository.save(result);
+            //Tạo tổ triển khai mới
+            List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
+            for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
+                PolicyDeployAndTeam policyDeployAndTeam = new PolicyDeployAndTeam();
+                policyDeployAndTeam.setBiddingId(command.getBiddingId());
+                policyDeployAndTeam.setDeploymentTeamId(dto.getDeploymentTeamId());
+                policyDeployAndTeam.setEmployeeId(dto.getEmployeeId());
+                policyDeployAndTeam.setEmployeeName(dto.getEmployeeName());
+                policyDeployAndTeam.setEmployeePart(dto.getEmployeePart());
+                policyDeployAndTeam.setRole(dto.getRole());
+                policyDeployAndTeam.setTime(dto.getTime());
+                policyDeployAndTeam.setStatus(1);
+                policyDeployAndTeam.setPolicyDeployId(response.getId());
+                policyDeployAndTeam.setDescription(dto.getDescription());
+                policyDeployAndTeam.setGender(dto.getGender());
+                policyDeployAndTeam.setEmail(dto.getEmail());
+                policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+                policyDeployAndTeam.setNote(dto.getNote());
+                if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
+                    StringBuilder prNumbers = new StringBuilder();
+                    for (String a : dto.getPrNumber()) {
+                        prNumbers.append(a).append(",");
+                    }
+                    policyDeployAndTeam.setPrNumber(String.valueOf(prNumbers));
+                }
+                listTeam.add(policyDeployAndTeam);
+            }
+            deploymentTeamRepository.saveAll(listTeam);
+        } else return new PolicyAndDeployCreateCommand();
+
+        return command;
+    }
+
+    public Set<String> getTeamEmpty(Long cid, String uid, String biddingId) {
+        List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateIn(biddingId, List.of("APPROVED"));
+        List<String> policyIds = new ArrayList<>();
+        Set<String> team = new HashSet<>();
+        List<PolicyDeployAndTeam> listTeam;
+        if (list.size() > 0) {
+            for (PolicyAndDeploy i : list) {
+                policyIds.add(i.getId());
+            }
+            listTeam = deploymentTeamRepository.findByBiddingIdAndPolicyDeployIdIn(biddingId, policyIds);
+
+            for (PolicyDeployAndTeam i : listTeam) {
+                team.add(i.getDeploymentTeamId());
+            }
+        }
+        Set<String> teams = Set.of(list.get(0).getTeams().split(","));
+        Set<String> result = teams.stream().filter(e -> !team.contains(e)).collect(Collectors.toSet());
+
+        return result;
+    }
+
+    public Set<String> getTeamCreated(Long cid, String uid, String biddingId) {
+        List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateIn(biddingId, List.of("APPROVED"));
+        List<String> policyIds = new ArrayList<>();
+        Set<String> team = new HashSet<>();
+        List<PolicyDeployAndTeam> listTeam;
+        if (list.size() > 0) {
+            for (PolicyAndDeploy i : list) {
+                policyIds.add(i.getId());
+            }
+            listTeam = deploymentTeamRepository.findByBiddingIdAndPolicyDeployIdIn(biddingId, policyIds);
+
+            for (PolicyDeployAndTeam i : listTeam) {
+                team.add(i.getDeploymentTeamId());
+            }
+        }
+        Set<String> teams = Set.of(list.get(0).getTeams().split(","));
+        Set<String> result = teams.stream().filter(team::contains).collect(Collectors.toSet());
+
+        return result;
     }
 }

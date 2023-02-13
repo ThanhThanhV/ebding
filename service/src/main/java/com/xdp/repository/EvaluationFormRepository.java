@@ -16,7 +16,7 @@ import java.util.Set;
 
 @Repository
 public interface EvaluationFormRepository extends BaseRepo<EvaluationForm, String> {
-    boolean existsByCompanyIdAndBiddingCodeAndStatus(Long companyId, String biddingCode, int status);
+    boolean existsByCompanyIdAndBiddingCodeAndStatusAndStateNot(Long companyId, String biddingCode, int status, String state);
 
     Optional<EvaluationForm> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
 
@@ -37,4 +37,6 @@ public interface EvaluationFormRepository extends BaseRepo<EvaluationForm, Strin
                 @Param("users") Set<String> users, @Param("state") Set<String> state, Pageable pageable);
 
     Optional<EvaluationForm> findByCompanyIdAndBiddingCodeAndStatus(Long companyId, String biddingCode, int status);
+
+    boolean existsByBiddingCode(String biddingCode);
 }

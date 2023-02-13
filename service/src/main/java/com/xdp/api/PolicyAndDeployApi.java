@@ -28,8 +28,8 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
 
     @GetMapping("/get-by-id/{id}")
     public ResponseEntity getPolicyAndDeployId(@RequestHeader("cid") Long cid,
-                                             @RequestHeader("uid") String uid,
-                                             @PathVariable(value = "id") String id) {
+                                               @RequestHeader("uid") String uid,
+                                               @PathVariable(value = "id") String id) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getPolicyAndDeployId(cid, uid, id));
         } catch (Exception ex) {
@@ -88,7 +88,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
     public ResponseEntity checkCreatePolicyAndDeploy(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
                                                      @RequestParam() String biddingType
-                                                     ) {
+    ) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.checkCreatePolicyAndDeploy(cid, uid, biddingType));
         } catch (Exception ex) {
@@ -98,12 +98,46 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
 
     @GetMapping("/get-employee")
     public ResponseEntity getEmployeeCreatePolicyAndDeploy(@RequestHeader("cid") Long cid,
-                                                     @RequestHeader("uid") String uid,
-                                                     @RequestParam() String teamCode,
-                                                     @RequestParam() String biddingId
+                                                           @RequestHeader("uid") String uid,
+                                                           @RequestParam() String teamCode,
+                                                           @RequestParam() String biddingId
     ) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getEmployeePolicyAndDeploy(cid, uid, biddingId, teamCode));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/add-adjust")
+    public ResponseEntity addOrAdjustPolicyAndDeploy(@RequestHeader("cid") Long cid,
+                                                     @RequestHeader("uid") String uid,
+                                                     @RequestParam() String action,
+                                                     @RequestBody PolicyAndDeployCreateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.addOrAdjust(cid, command.getBiddingId(),action, command));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/{id}/empty-team")
+    public ResponseEntity getTeamOrAdjustPolicyAndDeploy(@RequestHeader("cid") Long cid,
+                                                         @RequestHeader("uid") String uid,
+                                                         @PathVariable(value = "id") String id) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.getTeamEmpty(cid, uid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/{id}/created-team")
+    public ResponseEntity getCreatedTeamOrAdjustPolicyAndDeploy(@RequestHeader("cid") Long cid,
+                                                         @RequestHeader("uid") String uid,
+                                                         @PathVariable(value = "id") String id) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.getTeamCreated(cid, uid, id));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }

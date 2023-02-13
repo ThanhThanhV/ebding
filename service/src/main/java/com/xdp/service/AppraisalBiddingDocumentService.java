@@ -4,6 +4,7 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.AppraisalBiddingDocumentCreateCommand;
 import com.xdp.command.BiddingDocumentCreateCommand;
 import com.xdp.dto.AppraisalBiddingDocumentDto;
+import com.xdp.dto.BiddingDocumentDto;
 import com.xdp.dto.BiddingDocumentPartDto;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -38,57 +39,64 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
 
     @Transactional
     public AppraisalBiddingDocument createAppraisalBiddingDocument(Long cid, String uid, AppraisalBiddingDocumentCreateCommand command) {
-        Optional<AppraisalBiddingDocument> check = repository.getByBiddingCodeAndBiddingDocumentCode(command.getBiddingCode(), command.getBiddingDocumentCode());
+        Optional<AppraisalBiddingDocument> check = repository.findByBiddingCodeAndBiddingDocumentIdAndStateIn(command.getBiddingCode(), command.getBiddingDocumentId(), Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE", "ADJUST"));
 
-        if (check.isPresent()){
-            throw new BsrException(400, "appraisal_bidding_document_is_exist");
+        if (check.isPresent()) {
+            if (check.get().getState().equals("NEW") || check.get().getState().equals("REJECT") || check.get().getState().equals("ADJUST")) {
+                updateAppraisalBiddingDocument(cid, uid, check.get().getId(), command);
+            } else {
+                throw new BsrException(400, "appraisal_bidding_document_can_not_update");
+            }
+        } else {
+            AppraisalBiddingDocument appraisalBiddingDocument;
+
+            StringBuilder decisions = new StringBuilder();
+            for (String a : command.getDecisionId()) {
+                decisions.append(a).append(";");
+            }
+
+            StringBuilder legalGround = new StringBuilder();
+            for (String a : command.getLegalGround()) {
+                legalGround.append(a).append(";");
+            }
+
+            StringBuilder biddingDocumentContent = new StringBuilder();
+            for (String a : command.getBiddingDocumentContent()) {
+                biddingDocumentContent.append(a).append(";");
+            }
+
+            StringBuilder employee = new StringBuilder();
+            for (String a : command.getEmployee()) {
+                employee.append(a).append(";");
+            }
+            appraisalBiddingDocument = AppraisalBiddingDocument.builder()
+                    .biddingCode(command.getBiddingCode())
+                    .biddingName(command.getBiddingName())
+                    .biddingDocumentId(command.getBiddingDocumentId())
+                    .biddingDocumentCode(command.getBiddingDocumentCode())
+                    .decisionId(String.valueOf(decisions))
+                    .legalGround(String.valueOf(legalGround))
+                    .legalGroundOpinion(command.getLegalGroundOpinion())
+                    .biddingDocumentContent(String.valueOf(biddingDocumentContent))
+                    .biddingDocumentContentOpinion(command.getBiddingDocumentContentOpinion())
+                    .opinionOther(command.getOpinionOther())
+                    .opinionOtherContent(command.getOpinionOtherContent())
+                    .biddingDocumentContentComment(command.getBiddingDocumentContentComment())
+                    .accept(command.getAccept())
+                    .employee(String.valueOf(employee))
+                    .state("NEW")
+                    .build();
+
+            return repository.save(appraisalBiddingDocument);
         }
-        AppraisalBiddingDocument appraisalBiddingDocument;
-
-        StringBuilder decisions = new StringBuilder();
-        for (String a : command.getDecisionId()) {
-            decisions.append(a).append(";");
-        }
-
-        StringBuilder legalGround = new StringBuilder();
-        for (String a : command.getLegalGround()) {
-            legalGround.append(a).append(";");
-        }
-
-        StringBuilder biddingDocumentContent = new StringBuilder();
-        for (String a : command.getBiddingDocumentContent()) {
-            biddingDocumentContent.append(a).append(";");
-        }
-
-        StringBuilder employee = new StringBuilder();
-        for (String a : command.getEmployee()) {
-            employee.append(a).append(";");
-        }
-        appraisalBiddingDocument = AppraisalBiddingDocument.builder()
-                .biddingCode(command.getBiddingCode())
-                .biddingName(command.getBiddingName())
-                .biddingDocumentCode(command.getBiddingDocumentCode())
-                .decisionId(String.valueOf(decisions))
-                .legalGround(String.valueOf(legalGround))
-                .legalGroundOpinion(command.getLegalGroundOpinion())
-                .biddingDocumentContent(String.valueOf(biddingDocumentContent))
-                .biddingDocumentContentOpinion(command.getBiddingDocumentContentOpinion())
-                .opinionOther(command.getOpinionOther())
-                .opinionOtherContent(command.getOpinionOtherContent())
-                .biddingDocumentContentComment(command.getBiddingDocumentContentComment())
-                .accept(command.getAccept())
-                .employee(String.valueOf(employee))
-                .build();
-
-        return repository.save(appraisalBiddingDocument);
-
+        return new AppraisalBiddingDocument();
     }
 
     @Transactional
     public AppraisalBiddingDocument updateAppraisalBiddingDocument(Long cid, String uid, String id, AppraisalBiddingDocumentCreateCommand command) {
         Optional<AppraisalBiddingDocument> check = repository.findById(id);
 
-        if (check.isEmpty()){
+        if (check.isEmpty()) {
             throw new BsrException(400, "appraisal_bidding_document_is_not_exist");
         }
         AppraisalBiddingDocument appraisalBiddingDocument = check.get();
@@ -124,21 +132,53 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         appraisalBiddingDocument.setEmployee(String.valueOf(employee));
 
         return repository.save(appraisalBiddingDocument);
-
     }
 
-
-    public AppraisalBiddingDocumentDto getOneBiddingDocument(String id){
+    public AppraisalBiddingDocumentDto getOneAppraisalBiddingDocument(String id) {
         AppraisalBiddingDocumentDto result;
         Optional<AppraisalBiddingDocument> check = repository.findById(id);
-        if (check.isEmpty()){
-            throw new BsrException(400,"not-found");
+        if (check.isEmpty()) {
+            return new AppraisalBiddingDocumentDto();
         }
-        result = MapperUtils.map(check, AppraisalBiddingDocumentDto.class);
+        result = MapperUtils.map(check.get(), AppraisalBiddingDocumentDto.class);
         result.setDecisionId(List.of(check.get().getDecisionId().split(";")));
         result.setLegalGround(List.of(check.get().getLegalGround().split(";")));
         result.setBiddingDocumentContent(List.of(check.get().getBiddingDocumentContent().split(";")));
         result.setEmployee(List.of(check.get().getEmployee().split(";")));
+        return result;
+    }
+
+    public List<AppraisalBiddingDocument> getAllAppraisalBiddingDocument(String biddingDocumentId) {
+        List<AppraisalBiddingDocument> check = repository.findByBiddingDocumentIdOrderByCreateDateDesc(biddingDocumentId);
+        if (check.size() == 0) {
+            return new ArrayList<>();
+        }
+        return check;
+    }
+
+    @Transactional
+    public AppraisalBiddingDocumentDto changeStateAppraisalBiddingDocument(Long cid, String uid, String id, String state) {
+        AppraisalBiddingDocumentDto result;
+        Optional<AppraisalBiddingDocument> check = repository.findByIdAndStateIn(id,
+                Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
+                        Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
+        if (check.isEmpty()) {
+            throw new BsrException("400", "bidding_document_is_not_existed");
+        }
+        AppraisalBiddingDocument bidding = check.get();
+
+        boolean states = stateService.checkNextState(Constants.APPRAISAL_BIDDING_DOCUMENT, Constants.APPRAISAL_BIDDING_DOCUMENT, state);
+        if (states) {
+            bidding.setState(state);
+        } else {
+            throw new BsrException("400", "bidding_document_cannot_change_state");
+        }
+        repository.save(bidding);
+        result = MapperUtils.map(check, AppraisalBiddingDocumentDto.class);
+        result.setDecisionId(List.of(bidding.getDecisionId().split(";")));
+        result.setLegalGround(List.of(bidding.getLegalGround().split(";")));
+        result.setBiddingDocumentContent(List.of(bidding.getBiddingDocumentContent().split(";")));
+        result.setEmployee(List.of(bidding.getEmployee().split(";")));
         return result;
     }
 }

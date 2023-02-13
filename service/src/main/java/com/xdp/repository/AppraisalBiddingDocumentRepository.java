@@ -7,10 +7,17 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 
 @Repository
 public interface AppraisalBiddingDocumentRepository extends JpaRepository<AppraisalBiddingDocument, String>, BaseRepo<AppraisalBiddingDocument, String> {
 
-    Optional<AppraisalBiddingDocument> getByBiddingCodeAndBiddingDocumentCode(String biddingCode, String biddingDocumentCode);
+    Optional<AppraisalBiddingDocument> findByBiddingCodeAndBiddingDocumentIdAndStateIn(String biddingCode, String biddingDocumentCode, Set<String> state);
+
+    List<AppraisalBiddingDocument> findByBiddingDocumentIdOrderByCreateDateDesc(String biddingDocumentId);
+
+    Optional<AppraisalBiddingDocument> findByIdAndStateIn(String id, Set<String> state);
+
+    List<AppraisalBiddingDocument> findByBiddingDocumentIdInAndStateIn(Set<String> id, Set<String> state);
 }
