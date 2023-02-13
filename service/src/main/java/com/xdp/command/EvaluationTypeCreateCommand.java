@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import lombok.extern.log4j.Log4j2;
 
+import javax.persistence.Column;
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.util.List;
@@ -49,5 +50,15 @@ public class EvaluationTypeCreateCommand  implements Serializable {
         private String target; // chỉ tiêu
         private String evaluationId;
         private String document;
+        //    nha thau doc lap
+        private String independentContractor;
+        //    tong cac thanh vien lien danh
+        private String allConsortiumMembers;
+        //    moi thanh vien lien danh
+        private String eachConsortiumMember;
+        //    it nhat mot thanh vien lien danh
+        private String leastConsortiumMember;
+        //    nha thau phu dac biet
+        private String specialSubcontractors;
     }
 }
