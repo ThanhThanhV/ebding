@@ -19,7 +19,7 @@ import javax.persistence.*;
 @Table(
     name = "bidding_package_vendor",
     uniqueConstraints={
-        @UniqueConstraint(columnNames = {"biddingPackageCode", "vendorCode", "email"})
+        @UniqueConstraint(columnNames = {"biddingPackageCode", "code", "email"})
     }
 )
 public class BiddingPackageVendor extends PersistableEntity<String> {
@@ -28,12 +28,12 @@ public class BiddingPackageVendor extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String biddingPackageCode;
-    private String vendorCode;
+    private String code;
     @Column(columnDefinition = "nvarchar(255)", length = 255)
-    private String vendorName;
+    private String formalName;
     private String taxIdentificationNumber;
     @Column(columnDefinition = "nvarchar(255)", length = 255)
-    private String viceGerent; // người đại diện
+    private String representative; // người đại diện
     private String email;
     private String phoneNumber;
     private String state; //CONFIRMED, REJECTED, PENDING, DRAFT - default
