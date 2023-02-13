@@ -62,7 +62,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             " bid.bidCoverValue as bidCoverValue, bid.bidCoverUnit, bid.bidEffectiveCoverTime as bidEffectiveCoverTime, " +
             "bid.bidEffectiveCoverUnit as bidEffectiveCoverUnit, bid.effectiveBiddingDocumentTime as effectiveBiddingDocumentTime, " +
             "bid.effectiveBiddingDocumentUnit as effectiveBiddingDocumentUnit," +
-            "bip.buyerUnit as buyerUnit, bip.state as biddingPackageState, bip.state as biddingDocumentState, " +
+            "bip.buyerUnit as buyerUnit, bip.state as biddingPackageState, bid.state as biddingDocumentState, " +
             "bid.typeDocument as typeDocument " +
             "from BiddingPackage bip join BiddingDocument bid " +
             "on bip.code = bid.biddingCode " +
