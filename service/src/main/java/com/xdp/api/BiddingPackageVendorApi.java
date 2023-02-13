@@ -37,7 +37,7 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
     @PostMapping(value = "/update_or_create")
     public ResponseEntity create(@RequestHeader("uid") String userId,
                                  @RequestHeader("cid") Long companyId,
-                                 @RequestBody @Valid List<BiddingPackageVendorCreateCommand> payloads) {
+                                 @RequestBody List<@Valid BiddingPackageVendorCreateCommand> payloads) {
         try {
             return ResponseUtils.handlerSuccess(
                     biddingPackageVendorService.bulkUpdateOrCreate(payloads, userId, companyId), this.defaultDto);

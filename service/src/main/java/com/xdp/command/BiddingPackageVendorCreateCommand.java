@@ -18,7 +18,9 @@ import java.io.Serializable;
 @Log4j2
 @Valid
 public class BiddingPackageVendorCreateCommand implements Serializable {
+    @NotNull
     private String biddingPackageCode;
+    @NotNull
     private String vendorCode;
     private String vendorName;
     private String taxIdentificationNumber;
