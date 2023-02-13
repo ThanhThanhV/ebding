@@ -68,7 +68,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     }
 
     //API update
-    @PostMapping("/update/{id}")
+    @PutMapping("/update/{id}")
     public ResponseEntity updateTenderNotice(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @PathVariable("id") String id,
@@ -81,7 +81,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
         }
     }
     //API change state
-    @PostMapping("/delete/{id}")
+    @PutMapping("/delete/{id}")
     public ResponseEntity deleteTenderNotice(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @PathVariable("id") String id) {

@@ -129,7 +129,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     public TenderNotice update(Long cid, String uid, String id, TenderNoticeUpdateCommand command) {
         Optional<TenderNotice> check = repository.findByBiddingIdAndStatusIn(command.getBiddingId(), Set.of(Constants.ENTITY_ACTIVE));
 
-        if (check.isPresent()) {
+        if (check.isEmpty()) {
             throw new BsrException(400, "cannot_create_tender_notice");
         }
         Optional<TenderNotice> optional = repository.findById(id);
@@ -161,6 +161,9 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     @Transactional
     public TenderNotice deleteById(Long cid, String uid, String id) {
         Optional<TenderNotice> optional = repository.findById(id);
+        if (optional.isEmpty()){
+            throw new BsrException("not_found");
+        }
         optional.get().setStatus(3);
         repository.save(optional.get());
         return new TenderNotice();
