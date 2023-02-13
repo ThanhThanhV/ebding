@@ -25,4 +25,5 @@ public class PolicyAndDeployUpdateCommand implements Serializable {
     private List<VendorPolicyAndDeployDto> vendor; // nhà thầu đề xuất
     private List<DeploymentTeamDto> deploymentTeam;
     private String description;
+    private String title;
 }

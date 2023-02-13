@@ -92,6 +92,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 .state(Constants.NEW)
                 .teams(String.valueOf(teams))
                 .description(command.getDescription())
+                .title(command.getTitle())
                 .build();
 
         PolicyAndDeploy response = repository.save(result);
@@ -209,6 +210,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         bidding.setBase(command.getBase());
         bidding.setTeams(String.valueOf(teams));
         bidding.setDescription(command.getDescription());
+        bidding.setTitle(command.getTitle());
 
         repository.save(bidding);
         return command;
@@ -238,9 +240,18 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             listTeams.add(team);
         }
 
+        List<String> listDecisionString = List.of(checkEbidding.get().getDecisionId().split(","));
+        List<String> listDecision = new ArrayList<>();
+        List<String> listTypeDecision = new ArrayList<>();
+        for (String i : listDecisionString){
+            List<String> a = List.of(checkEbidding.get().getDecisionId().split(";"));
+            listDecision.add(a.get(1));
+            listTypeDecision.add(a.get(0));
+        }
+
         result.setId(checkEbidding.get().getId());
         result.setBiddingId(id);
-        result.setDecisionId(List.of(checkEbidding.get().getDecisionId().split(",")));
+        result.setDecisionId(listDecision);
         result.setEstimateReason(checkEbidding.get().getEstimateReason());
         result.setBase(checkEbidding.get().getBase());
         result.setState(checkEbidding.get().getState());
@@ -249,7 +260,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         result.setDeploymentTeam(listTeams);
         result.setDescription(checkEbidding.get().getDescription());
         result.setCreateDate(checkEbidding.get().getCreateDate());
-
+        result.setType(checkEbidding.get().getType());
+        result.setTypeDecision(listTypeDecision);
+        result.setTitle(checkEbidding.get().getTitle());
         return result;
     }
 
@@ -291,7 +304,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             result.setDeploymentTeam(listTeams);
             result.setCreateDate(checkEbidding.get(i).getCreateDate());
             result.setType(checkEbidding.get(i).getType());
-
+            result.setTitle(checkEbidding.get(i).getTitle());
             response.add(result);
         }
 
@@ -504,6 +517,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .state("ADD")
                     .type("ADD")
                     .teams(optional.get().getTeams())
+                    .title(optional.get().getTitle())
                     .build();
             PolicyAndDeploy response = repository.save(result);
             //Tạo tổ triển khai mới
@@ -557,6 +571,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .state("ADJUST")
                     .teams(optional.get().getTeams())
                     .type("ADJUST")
+                    .title(optional.get().getTitle())
                     .build();
             PolicyAndDeploy response = repository.save(result);
             //Tạo tổ triển khai mới
