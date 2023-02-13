@@ -1,0 +1,20 @@
+package com.xdp.repository;
+
+import com.xdp.lib.repo.BaseRepo;
+import com.xdp.model.BiddingPackageVendor;
+import com.xdp.model.Document;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+import java.util.Optional;
+
+
+@Repository
+public interface BiddingPackageVendorRepository extends JpaRepository<BiddingPackageVendor, String>, BaseRepo<BiddingPackageVendor, String> {
+    Page<BiddingPackageVendor> findByBiddingPackageCodeAndStatus(String biddingPackageCode, Integer status, Pageable pageable);
+    Optional<BiddingPackageVendor> findByBiddingPackageCodeAndVendorCode(String biddingPackageCode, String vendorCode);
+}
