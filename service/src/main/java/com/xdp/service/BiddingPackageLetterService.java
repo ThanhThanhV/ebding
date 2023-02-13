@@ -28,6 +28,7 @@ import java.util.Optional;
 @Service
 @RequiredArgsConstructor
 public class BiddingPackageLetterService {
+
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
 
     @Transactional(readOnly = true)
@@ -79,22 +80,22 @@ public class BiddingPackageLetterService {
     }
 
     @Transactional(readOnly = true)
-    public BiddingPackageLetterDto findOne(Long companyId, String userId, String id){
+    public BiddingPackageLetterDto findOne(Long companyId, String userId, String id) {
         Optional<BiddingPackageLetter> biddingPackageLetterOptional = biddingPackageLetterRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
-        if(biddingPackageLetterOptional.isEmpty()){
+        if (biddingPackageLetterOptional.isEmpty()) {
             throw new BusinessException("bidding_package_letter_not_found");
         }
         return MapperUtils.map(biddingPackageLetterOptional.get(), BiddingPackageLetterDto.class);
     }
 
     @Transactional
-    public BiddingPackageLetterDto create(Long companyId, String userId, BpLetterCreateCommand command){
+    public BiddingPackageLetterDto create(Long companyId, String userId, BpLetterCreateCommand command) {
         BiddingPackageLetter biddingPackageLetter = build(companyId, userId, command);
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
     }
 
-    private BiddingPackageLetter build(Long companyId, String userId, BpLetterCreateCommand command){
+    private BiddingPackageLetter build(Long companyId, String userId, BpLetterCreateCommand command) {
         BiddingPackageLetter biddingPackageLetter = BiddingPackageLetter.builder()
                 .companyId(companyId)
                 .code(generateCode(command.getType()))
@@ -124,18 +125,18 @@ public class BiddingPackageLetterService {
         return biddingPackageLetterRepository.save(biddingPackageLetter);
     }
 
-    private String generateCode(@NonNull String type){
+    private String generateCode(@NonNull String type) {
         Date now = Date.from(Instant.now());
         String code;
-        switch (type){
+        switch (type) {
             case Constants.TENDER_INVITATION_LETTER:
-                code = Constants.TENDER_INVITATION_LETTER + "_" + now.getTime();
+                code = Constants.CVMT + "_" + now.getTime();
                 break;
             case Constants.EXTENSION_LETTER:
-                code = Constants.EXTENSION_LETTER  + "_" + now.getTime();
+                code = Constants.CVGH + "_" + now.getTime();
                 break;
             case Constants.PRICE_OFFER_LETTER:
-                code = Constants.PRICE_OFFER_LETTER  + "_" +now.getTime();
+                code = Constants.CVCG + "_" + now.getTime();
                 break;
             default:
                 throw new IllegalStateException("Unexpected value: " + type);
