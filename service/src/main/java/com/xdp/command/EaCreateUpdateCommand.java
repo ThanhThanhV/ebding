@@ -19,6 +19,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class EaCreateUpdateCommand implements Serializable {
+    @NotBlank
     private String prNumber;
     private String divisionRefNo;
     private String prName;
