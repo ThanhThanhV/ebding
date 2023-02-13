@@ -40,6 +40,7 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
     //    thoi diem mo thau moi
     private Date newOpenedBiddingDate;
     //    gia tri dam bao du thau + don vi tien te
+    @Column(columnDefinition = "nvarchar(255)")
     private String bidCoverValue;
     //    noi nhan
     @Column(columnDefinition = "nvarchar(255)")
