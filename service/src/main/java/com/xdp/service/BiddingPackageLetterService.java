@@ -9,6 +9,7 @@ import com.xdp.model.BiddingPackageLetter;
 import com.xdp.repository.BiddingPackageLetterRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.BpLetterStateEnum;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
@@ -107,6 +108,7 @@ public class BiddingPackageLetterService {
                 .openedBiddingDate(command.getOpenedBiddingDate())
                 .newOpenedBiddingDate(command.getNewOpenedBiddingDate())
                 .bidCoverValue(command.getBidCoverValue())
+                .bidCoverUnit(command.getBidCoverUnit())
                 .recipient(command.getRecipient())
                 .effectiveBiddingDocumentTime(command.getEffectiveBiddingDocumentTime())
                 .effectiveBiddingDocumentUnit(command.getEffectiveBiddingDocumentUnit())
@@ -121,6 +123,7 @@ public class BiddingPackageLetterService {
                 .remark(command.getRemark())
                 .type(command.getType())
                 .createBy(userId)
+                .state(BpLetterStateEnum.NEW.getValue())
                 .build();
         return biddingPackageLetterRepository.save(biddingPackageLetter);
     }

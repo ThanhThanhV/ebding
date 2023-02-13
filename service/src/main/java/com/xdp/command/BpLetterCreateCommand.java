@@ -8,6 +8,7 @@ import lombok.extern.log4j.Log4j2;
 
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
@@ -26,7 +27,8 @@ public class BpLetterCreateCommand implements Serializable {
     private Date newCloseBiddingDate;
     private Date openedBiddingDate;
     private Date newOpenedBiddingDate;
-    private String bidCoverValue;
+    private BigDecimal bidCoverValue;
+    private String bidCoverUnit;
     private String recipient;
     private Long effectiveBiddingDocumentTime;
     private String effectiveBiddingDocumentUnit;
