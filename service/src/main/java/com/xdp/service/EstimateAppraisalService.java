@@ -11,6 +11,7 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EstimateAppraisal;
 import com.xdp.repository.EstimateAppraisalRepository;
+import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.EstimateAppraisalEnum;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +19,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.ParseException;
 import java.time.Instant;
 import java.util.Date;
 import java.util.List;
@@ -99,29 +101,38 @@ public class EstimateAppraisalService implements Loggable {
         return MapperUtils.map(estimateAppraisal, EstimateAppraisalDto.class);
     }
 
-    private EstimateAppraisal create(Long companyId, String actorId, EaCreateUpdateCommand command){
-//       TODO confirm logic
+    private EstimateAppraisal create(Long companyId, String actorId, EaCreateUpdateCommand command) {
 
 //        if(!(PurchaseRequisitionStateEnum.ESTIMATED.getValue().equals(command.getPrState())
 //                && command.getTotalBaseAmount().compareTo(Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT) > 0)){
 //            throw new BusinessException("condition_create_estimate_appraisal_invalid");
 //        }
+        Date requestDate, approvedDate, validFrom;
+        try{
+            requestDate = DateFormatter.formatDate(command.getRequestDate());
+            approvedDate = DateFormatter.formatDate(command.getApprovedDate());
+            validFrom = DateFormatter.formatDate(command.getValidFrom());
+        }catch (ParseException parseException){
+            throw new BusinessException("date_format_invalid");
+        }
+
         EstimateAppraisal estimateAppraisal = EstimateAppraisal.builder()
                 .companyId(companyId)
                 .prNumber(command.getPrNumber())
                 .divisionRefNo(command.getDivisionRefNo())
-                .prNumber(command.getPrNumber())
-                .requestDate(command.getRequestDate())
+                .prName(command.getPrName())
+                .requestDate(requestDate)
                 .costEstimateRefNo(command.getCostEstimateRefNo())
-                .approvedDate(command.getApprovedDate())
+                .approvedDate(approvedDate)
                 .state(EstimateAppraisalEnum.NEW.getValue())
                 .estimateReleaseUnit(command.getEstimateReleaseUnit())
                 .budgetingAndAppraisalProcess(command.getBudgetingAndAppraisalProcess())
                 .estimator(command.getEstimator())
-                .validFrom(command.getValidFrom())
+                .validFrom(validFrom)
                 .legalBasisAppreciate(command.getLegalBasisAppreciate())
                 .comment(command.getComment())
                 .estimateReleaseAppreciate(command.getEstimateReleaseAppreciate())
+                .evaluationResult(command.getEvaluationResult())
                 .inappropriateContent(command.getInappropriateContent())
                 .estimateContentAppreciate(command.getEstimateContentAppreciate())
                 .unresponsiveContent(command.getUnresponsiveContent())
@@ -136,9 +147,24 @@ public class EstimateAppraisalService implements Loggable {
     }
 
     private EstimateAppraisal update(String actorId, EstimateAppraisal estimateAppraisal,
-                                     EaCreateUpdateCommand command){
+                                     EaCreateUpdateCommand command) {
+        List<String> estimateAppraisalStates = List.of(
+                EstimateAppraisalEnum.NEW.getValue(),
+                EstimateAppraisalEnum.REJECTED.getValue(),
+                EstimateAppraisalEnum.RECALL.getValue(),
+                EstimateAppraisalEnum.REWORK.getValue()
+                );
+        if(!estimateAppraisalStates.contains(estimateAppraisal.getState())){
+            throw new BusinessException("estimate_appraisal_state_invalid");
+        }
+        Date validFrom;
+        try{
+            validFrom = DateFormatter.formatDate(command.getValidFrom());
+        }catch (ParseException parseException){
+            throw new BusinessException("date_format_invalid");
+        }
         estimateAppraisal.setBudgetingAndAppraisalProcess(command.getBudgetingAndAppraisalProcess());
-        estimateAppraisal.setValidFrom(command.getValidFrom());
+        estimateAppraisal.setValidFrom(validFrom);
         estimateAppraisal.setLegalBasisAppreciate(command.getLegalBasisAppreciate());
         estimateAppraisal.setComment(command.getComment());
         estimateAppraisal.setLegalBasisAppreciate(command.getLegalBasisAppreciate());
@@ -154,6 +180,7 @@ public class EstimateAppraisalService implements Loggable {
         estimateAppraisal.setRemark(command.getRemark());
         estimateAppraisal.setUpdateBy(actorId);
         estimateAppraisal.setModifiedDate(Date.from(Instant.now()));
+        estimateAppraisal.setEvaluationResult(command.getEvaluationResult());
         return estimateAppraisalRepository.save(estimateAppraisal);
     }
 }

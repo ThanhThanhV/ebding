@@ -19,19 +19,20 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class EaCreateUpdateCommand implements Serializable {
+    @NotBlank
     private String prNumber;
     private String divisionRefNo;
     private String prName;
-    private Date requestDate;
+    private String requestDate;
     private String costEstimateRefNo;
-    private Date approvedDate;
+    private String approvedDate;
     private String state;
     private String estimateReleaseUnit;
     @NotBlank
     private String budgetingAndAppraisalProcess;
     private String estimator;
     @NotNull
-    private Date validFrom;
+    private String validFrom;
     private String legalBasisAppreciate;
     private String comment;
     private String estimateReleaseAppreciate;
@@ -43,7 +44,6 @@ public class EaCreateUpdateCommand implements Serializable {
     private String estimatedValueAfterAppraisal;
     private String differentialFee;
     private String evaluationResult;
-    @NotNull
     private BigDecimal totalBaseAmount;
     private String costEstimateProcessing;
     private String remark;
@@ -56,8 +56,8 @@ public class EaCreateUpdateCommand implements Serializable {
     @Log4j2
     public static class EaDecisionCreateCommand implements Serializable{
         private String number;
-        private Date effectDate;
-        private Date releaseDate;
+        private String effectDate;
+        private String releaseDate;
         private String description;
         private String releaseOffice;
         private String decisionId;

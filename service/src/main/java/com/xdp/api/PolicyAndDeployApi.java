@@ -115,7 +115,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
                                                      @RequestParam() String action,
                                                      @RequestBody PolicyAndDeployCreateCommand command) {
         try {
-            return ResponseUtils.handlerSuccess(policyAndDeployService.addOrAdjust(cid, action, uid, command));
+            return ResponseUtils.handlerSuccess(policyAndDeployService.addOrAdjust(cid, command.getBiddingId(),action, command));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
@@ -127,6 +127,17 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
                                                          @PathVariable(value = "id") String id) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getTeamEmpty(cid, uid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/{id}/created-team")
+    public ResponseEntity getCreatedTeamOrAdjustPolicyAndDeploy(@RequestHeader("cid") Long cid,
+                                                         @RequestHeader("uid") String uid,
+                                                         @PathVariable(value = "id") String id) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.getTeamCreated(cid, uid, id));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }

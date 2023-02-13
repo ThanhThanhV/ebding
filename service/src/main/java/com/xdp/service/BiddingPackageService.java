@@ -14,13 +14,11 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackage;
-import com.xdp.model.BiddingPackageItem;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
-import com.xdp.utils.enums.VspStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
@@ -200,7 +198,7 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setFundResource(createCommand.getFundResource());
         biddingPackage.setContractType(createCommand.getContractType());
         biddingPackage.setDivisionRefNos(createCommand.getDivisionRefNos());
-        biddingPackage.setDepartment(createCommand.getDepartment());
+//        biddingPackage.setBuyerUnit(createCommand.getBuyerUnit());
         biddingPackage.setUpdateBy(actor);
         biddingPackage.setModifiedDate(Date.from(Instant.now()));
         BiddingPackage modifiedBiddingPackage = biddingPackageRepository.save(biddingPackage);
@@ -217,7 +215,7 @@ public class BiddingPackageService implements Loggable {
         return modifiedBiddingPackage;
     }
 
-    private BiddingPackage build(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand){
+    private BiddingPackage build(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
         return BiddingPackage.builder()
                 .companyId(companyId)
                 .code(generateCode())
@@ -242,7 +240,7 @@ public class BiddingPackageService implements Loggable {
                 .fundResource(createCommand.getFundResource())
                 .contractType(createCommand.getContractType())
                 .divisionRefNos(createCommand.getDivisionRefNos())
-                .department(createCommand.getDepartment())
+//                .buyerUnit(createCommand.getBuyerUnit())
                 .createBy(actor)
                 .updateBy(actor)
                 .build();

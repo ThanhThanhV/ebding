@@ -1,11 +1,13 @@
 package com.xdp.command;
 
+import com.xdp.utils.ValidList;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -43,8 +45,10 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
     private String fundResource;
     private String contractType;
     private String divisionRefNos;
-    private String department;
+//    private String buyerUnit;
     private List<BiddingPackageItemCreateCommand> items;
+    @Valid
+    private ValidList<BiddingPackageVendorCreateCommand> vendors;
 
     @Data
     @Builder
