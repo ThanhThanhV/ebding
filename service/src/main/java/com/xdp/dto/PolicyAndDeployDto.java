@@ -31,5 +31,7 @@ public class PolicyAndDeployDto {
     private Date createDate;
     private List<JsonNode> nextStates;
     private String description;
-    private String type;
+    private String type; // điểu chỉnh, bổ sung
+    private List<String> typeDecision; // loại quyết định
+    private String title;
 }
