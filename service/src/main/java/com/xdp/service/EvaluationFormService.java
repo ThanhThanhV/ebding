@@ -38,7 +38,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
     public EvaluationFormDto create(Long companyId, String actorId, EvaluationFormCreateCommand evaluationFormCreateCommand) {
         boolean isExist = repository.existsByCompanyIdAndBiddingCodeAndStatusAndStateNot
                 (companyId, evaluationFormCreateCommand.getBiddingCode(), Constants.ENTITY_ACTIVE,
-                        EvaluationFormStateEnum.REJECTED.getValue());
+                        EvaluationFormStateEnum.CANCELED.getValue());
         if (isExist) {
             throw new BusinessException("bidding_package_has_evaluation_form");
         }
@@ -73,7 +73,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         if (!evaluationForm.getBiddingCode().equals(command.getBiddingCode())) {
             boolean isExist = repository.existsByCompanyIdAndBiddingCodeAndStatusAndStateNot
                     (companyId, command.getBiddingCode(), Constants.ENTITY_ACTIVE,
-                            EvaluationFormStateEnum.REJECTED.getValue());
+                            EvaluationFormStateEnum.CANCELED.getValue());
             if (isExist) {
                 throw new BusinessException("bidding_package_has_evaluation_form");
             }

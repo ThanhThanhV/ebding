@@ -4,10 +4,7 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BiddingPackageCreateUpdateCommand;
 import com.xdp.command.BiddingPackageExtendCommand;
 import com.xdp.command.BiddingTypeAndMethodUpdateCommand;
-import com.xdp.dto.BiddingPackageItemDto;
-import com.xdp.dto.BpCreateOrUpdateDto;
-import com.xdp.dto.BiddingPackageDto;
-import com.xdp.dto.BpDeleteDto;
+import com.xdp.dto.*;
 import com.xdp.event.BpCreateOrUpdateEvent;
 import com.xdp.event.BpDeleteEvent;
 import com.xdp.lib.exceptions.BusinessException;
@@ -344,5 +341,22 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setModifiedDate(Date.from(Instant.now()));
         BiddingPackage saved = biddingPackageRepository.save(biddingPackage);
         return MapperUtils.map(saved, BiddingPackageDto.class);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BpBdInterface> filterBpForLetter(Long companyId, String userId, String query){
+        if(StringUtils.isEmpty(query)){
+            query = null;
+        }
+        List<BpBdInterface> bpBdInterfaces = biddingPackageRepository.filterBpForTenderInvitationLetter(companyId, query);
+        List<String> bpHadTenderInvitationLetters = biddingPackageRepository.listBpHadTenderInvitationLetter(companyId);
+
+        if(bpHadTenderInvitationLetters.isEmpty()){
+            return bpBdInterfaces;
+        }
+        List<BpBdInterface> result = bpBdInterfaces.stream()
+                .filter(item -> !bpHadTenderInvitationLetters.contains(item.getBiddingPackageCode()))
+                .collect(Collectors.toList());
+        return result;
     }
 }
