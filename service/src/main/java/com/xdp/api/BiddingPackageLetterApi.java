@@ -1,8 +1,7 @@
 package com.xdp.api;
 
-import com.xdp.command.BpLetterCreateCommand;
+import com.xdp.command.BpLetterCreateUpdateCommand;
 import com.xdp.command.BpLetterCriteria;
-import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.BiddingPackageLetterService;
 import lombok.RequiredArgsConstructor;
@@ -40,10 +39,10 @@ public class BiddingPackageLetterApi {
     }
 
     @PostMapping
-    public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                 @RequestBody @Valid BpLetterCreateCommand command) {
+    public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                 @RequestBody @Valid BpLetterCreateUpdateCommand command) {
         try {
-            return ResponseUtils.handlerSuccess(biddingPackageLetterService.create(companyId, userId, command));
+            return ResponseUtils.handlerSuccess(biddingPackageLetterService.createOrUpdate(companyId, userId, command));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
         }
