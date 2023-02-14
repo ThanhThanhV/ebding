@@ -39,10 +39,20 @@ public class BiddingPackageLetterApi {
     }
 
     @PostMapping
-    public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+    public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                  @RequestBody @Valid BpLetterCreateUpdateCommand command) {
         try {
-            return ResponseUtils.handlerSuccess(biddingPackageLetterService.createOrUpdate(companyId, userId, command));
+            return ResponseUtils.handlerSuccess(biddingPackageLetterService.create(companyId, userId, command));
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
+        }
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity update(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                 @RequestBody @Valid BpLetterCreateUpdateCommand command, @PathVariable String id){
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageLetterService.update(companyId, userId, command, id));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
         }
