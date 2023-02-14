@@ -37,8 +37,8 @@ public class TenderNoticeCreateCommand implements Serializable {
     private String email;
     private String phone;
     private String fax;
-    private Long BiddingDocumentFee; // giá bán 1 bộ HSMT/HSYC
-    private String BiddingDocumentFeeUnit;
+    private Long biddingDocumentFee; // giá bán 1 bộ HSMT/HSYC
+    private String biddingDocumentFeeUnit;
     private String releaseBiddingDocumentLocation; // địa điểm phát hành
     private String bidCoverValue; // giá trị bảo đảm
     private String timeCoverValue; // hiệu lực đảm bảo dự thầu

@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Entity
@@ -39,9 +40,10 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
     private Date openedBiddingDate;
     //    thoi diem mo thau moi
     private Date newOpenedBiddingDate;
-    //    gia tri dam bao du thau + don vi tien te
-    @Column(columnDefinition = "nvarchar(255)")
-    private String bidCoverValue;
+    //    gia tri dam bao du thau
+    private BigDecimal bidCoverValue;
+    //ma loai tien te theo ho so moi thau/ ho so yeu cau
+    private String bidCoverUnit;
     //    noi nhan
     @Column(columnDefinition = "nvarchar(255)")
     private String recipient;

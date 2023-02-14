@@ -2,14 +2,10 @@ package com.xdp.api;
 
 import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.AppraisalBiddingDocumentCreateCommand;
-import com.xdp.command.BiddingDocumentCreateCommand;
-import com.xdp.command.BiddingDocumentUpdateCommand;
-import com.xdp.dto.FilterBiddingDocumentDto;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.AppraisalBiddingDocument;
 import com.xdp.service.AppraisalBiddingDocumentService;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -29,8 +25,8 @@ public class AppraisalBiddingDocumentApi extends BaseApi<AppraisalBiddingDocumen
     //API filter get list
     @GetMapping("/get-all/{id}")
     public ResponseEntity getAllAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
-                                                @RequestHeader("uid") String uid,
-                                                @PathVariable("id") String id) {
+                                                         @RequestHeader("uid") String uid,
+                                                         @PathVariable("id") String id) {
 
         try {
             return ResponseUtils.handlerSuccess(appraisalBiddingDocumentService.getAllAppraisalBiddingDocument(id));
@@ -38,11 +34,12 @@ public class AppraisalBiddingDocumentApi extends BaseApi<AppraisalBiddingDocumen
             return BsrResponse.handlerException(ex);
         }
     }
+
     //API get one
     @GetMapping("/get-by-id/{id}")
     public ResponseEntity getOneAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
-                                                @RequestHeader("uid") String uid,
-                                                @PathVariable("id") String id) {
+                                                         @RequestHeader("uid") String uid,
+                                                         @PathVariable("id") String id) {
 
         try {
             return ResponseUtils.handlerSuccess(appraisalBiddingDocumentService.getOneAppraisalBiddingDocument(id));
@@ -54,8 +51,8 @@ public class AppraisalBiddingDocumentApi extends BaseApi<AppraisalBiddingDocumen
     //API create
     @PostMapping("/create")
     public ResponseEntity createAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
-                                                @RequestHeader("uid") String uid,
-                                                @RequestBody @Valid AppraisalBiddingDocumentCreateCommand command) {
+                                                         @RequestHeader("uid") String uid,
+                                                         @RequestBody @Valid AppraisalBiddingDocumentCreateCommand command) {
 
         try {
             return ResponseUtils.handlerSuccess(appraisalBiddingDocumentService.createAppraisalBiddingDocument(cid, uid, command));
