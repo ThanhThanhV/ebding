@@ -91,7 +91,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
         }
     }
 
-    @GetMapping("/have-expertise-estimate-team")
+    @PostMapping("/have-expertise-estimate-team")
     public ResponseEntity checkTeam(@RequestHeader("cid") Long cid,
                                           @RequestHeader("uid") String uid,
                                           @RequestBody(required = false) Set<String> prNumbers) {

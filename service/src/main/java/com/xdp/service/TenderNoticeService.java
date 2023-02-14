@@ -127,6 +127,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 .noticeTitle(command.getNoticeTitle())
                 .noticeContent(command.getNoticeContent())
                 .status(Constants.ENTITY_ACTIVE)
+                .type(command.getType())
                 .build();
         return repository.save(result);
     }
@@ -156,6 +157,17 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         result.setNoticeContent(command.getNoticeContent());
         result.setUpdateBy(uid);
         return repository.save(result);
+    }
+
+    @Transactional
+    public TenderNotice fillForm(Long cid, String uid, String id, TenderNoticeUpdateCommand command) {
+        Optional<TenderNotice> check = repository.findByBiddingIdAndStatusIn(command.getBiddingId(), Set.of(Constants.ENTITY_ACTIVE));
+
+        if (check.isEmpty()) {
+            throw new BsrException(400, "cannot_create_tender_notice");
+        }
+        Optional<TenderNotice> optional = repository.findById(id);
+        return optional.get();
     }
 
     @Transactional
