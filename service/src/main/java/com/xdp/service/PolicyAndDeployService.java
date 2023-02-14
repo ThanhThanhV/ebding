@@ -232,8 +232,6 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             vendorId = checkEbidding.get().getRef();
         }
 
-
-
         List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployId(checkEbidding.get().getBiddingId(), vendorId);
         List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployId(checkEbidding.get().getBiddingId(), checkEbidding.get().getId());
 
@@ -246,6 +244,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         for (PolicyDeployAndTeam j : deploymentTeams) {
             DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
+            if (j.getPolicyDeployForTeamId() != null){
+                team.setInPR(true);
+            }
+            else team.setInPR(false);
             listTeams.add(team);
         }
 
