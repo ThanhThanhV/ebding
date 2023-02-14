@@ -3,7 +3,9 @@ package com.xdp.service;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BiddingDocumentCreateCommand;
 import com.xdp.command.BiddingDocumentUpdateCommand;
+import com.xdp.command.BiddingPackageVendorCommand;
 import com.xdp.command.BiddingPackageVendorCreateCommand;
+import com.xdp.dto.AppraisalBiddingDocumentDto;
 import com.xdp.dto.BiddingDocumentDto;
 import com.xdp.dto.BiddingDocumentPartDto;
 import com.xdp.dto.FilterBiddingDocumentDto;
@@ -36,6 +38,7 @@ import javax.validation.ValidatorFactory;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -90,4 +93,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         }
     }
 
+    public List<BiddingPackageVendor> bulkUpdateOrCreateByBpCode(String biddingPackageCode, List<BiddingPackageVendorCommand> payloads, String userId, Long companyId) {
+        List<BiddingPackageVendorCreateCommand> createPayloads = payloads.stream().map(idata -> {
+            BiddingPackageVendorCreateCommand item = MapperUtils.map(idata, BiddingPackageVendorCreateCommand.class);
+            item.setBiddingPackageCode(biddingPackageCode);
+            return item;
+        }).collect(Collectors.toList());
+
+        return this.bulkUpdateOrCreate(createPayloads, userId, companyId);
+    }
 }

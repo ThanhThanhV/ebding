@@ -28,6 +28,7 @@ public class BiddingPackageVendor extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String biddingPackageCode;
+    private String policyDeployId;
     private String code;
     @Column(columnDefinition = "nvarchar(255)", length = 255)
     private String formalName;

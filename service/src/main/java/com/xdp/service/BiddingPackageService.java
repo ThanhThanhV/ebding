@@ -42,6 +42,7 @@ public class BiddingPackageService implements Loggable {
     private final PolicyAndDeployRepository policyAndDeployRepository;
     private final StateService stateService;
     private final BiddingPackageItemService biddingPackageItemService;
+    private final BiddingPackageVendorService biddingPackageVendorService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
@@ -136,6 +137,13 @@ public class BiddingPackageService implements Loggable {
     private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand){
         BiddingPackage command = build(companyId, actor, createCommand);
         BiddingPackage biddingPackage = biddingPackageRepository.save(command);
+
+        // create vendor short list
+        if (createCommand.getVendors() != null) {
+            biddingPackageVendorService.bulkUpdateOrCreateByBpCode(
+                    biddingPackage.getCode(), createCommand.getVendors(), actor, companyId);
+        }
+
         Set<String> changedPrNumbers = new HashSet<>();
         if(!StringUtils.isEmpty(createCommand.getPrNumbers())){
             changedPrNumbers = Arrays.stream(createCommand.getPrNumbers().split(",")).collect(Collectors.toSet());
@@ -202,6 +210,12 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setUpdateBy(actor);
         biddingPackage.setModifiedDate(Date.from(Instant.now()));
         BiddingPackage modifiedBiddingPackage = biddingPackageRepository.save(biddingPackage);
+
+        // create vendor short list
+        if (createCommand.getVendors() != null) {
+            biddingPackageVendorService.bulkUpdateOrCreateByBpCode(
+                    biddingPackage.getCode(), createCommand.getVendors(), actor, companyId);
+        }
 
 //        update bidding package item
         BpCreateOrUpdateDto createDto = BpCreateOrUpdateDto.builder()
