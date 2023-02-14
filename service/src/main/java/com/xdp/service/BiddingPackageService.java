@@ -335,6 +335,14 @@ public class BiddingPackageService implements Loggable {
             query = null;
         }
         List<BpBdInterface> bpBdInterfaces = biddingPackageRepository.filterBpForTenderInvitationLetter(companyId, query);
-        return bpBdInterfaces;
+        List<String> bpHadTenderInvitationLetters = biddingPackageRepository.listBpHadTenderInvitationLetter(companyId);
+
+        if(bpHadTenderInvitationLetters.isEmpty()){
+            return bpBdInterfaces;
+        }
+        List<BpBdInterface> result = bpBdInterfaces.stream()
+                .filter(item -> !bpHadTenderInvitationLetters.contains(item.getBiddingPackageCode()))
+                .collect(Collectors.toList());
+        return result;
     }
 }

@@ -77,4 +77,13 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "                        'DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER', 'INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER', " +
             "                        'APPOINTING_DOMESTIC_CONTRACTOR')")
     List<BpBdInterface> filterBpForTenderInvitationLetter(@Param("companyId") Long companyId, @Param("query") String query);
+
+    @Query(value = "select distinct bpl.biddingPackageCode " +
+            "from BiddingPackage bip join BiddingPackageLetter bpl " +
+            "on bip.code = bpl.biddingPackageCode " +
+            "where bip.companyId = :companyId " +
+            "and bip.status = 1 " +
+            "and bpl.status = 1 " +
+            "and bpl.state <> 'CANCELED'")
+    List<String> listBpHadTenderInvitationLetter(@Param("companyId") Long companyId);
 }
