@@ -116,7 +116,9 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "bip.modifiedValidityBids as modifiedValidityBids, " +
             "bip.modifiedValidityBidsTimeUnit as modifiedValidityBidsTimeUnit, " +
             "bip.divisionRefNos as divisionRefNos, " +
-            "bip.reason as reason " +
+            "bip.reason as reason, " +
+            "bip.contractType as contractType, " +
+            "bid.processTime as processTime " +
             "from BiddingPackage bip join BiddingDocument bid " +
             "on bip.code = bid.biddingCode " +
             "where bip.companyId = :companyId " +

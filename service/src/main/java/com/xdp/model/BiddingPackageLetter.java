@@ -41,7 +41,7 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
     //    thoi diem mo thau moi
     private Date newOpenedBiddingDate;
     //    gia tri dam bao du thau
-    private BigDecimal bidCoverValue;
+    private String bidCoverValue;
     //ma loai tien te theo ho so moi thau/ ho so yeu cau
     private String bidCoverUnit;
     //    noi nhan
