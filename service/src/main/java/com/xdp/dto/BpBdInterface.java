@@ -15,7 +15,7 @@ public interface BpBdInterface {
 
     Date getOpenedBiddingDate();
 
-    BigDecimal getBidCoverValue();
+    String getBidCoverValue();
 
     String getBidCoverUnit();
 
@@ -92,4 +92,6 @@ public interface BpBdInterface {
     String getDivisionRefNos();
 
     String getReason();
+
+    String getProcessTime();
 }
