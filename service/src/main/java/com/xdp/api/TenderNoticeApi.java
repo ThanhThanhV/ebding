@@ -107,13 +107,13 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
         }
     }
 
-    @PostMapping("/preview")
+    @PostMapping("/preview/{id}")
     public ResponseEntity fillFormTenderNotice(@RequestHeader("cid") Long cid,
                                              @RequestHeader("uid") String uid,
-                                             @RequestBody @Valid TenderNoticeCreateCommand command) {
+                                             @PathVariable("id") String id) {
 
         try {
-            return ResponseUtils.handlerSuccess(tenderNoticeService.create(cid, uid, command));
+            return ResponseUtils.handlerSuccess(tenderNoticeService.fillForm(cid, uid, id));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
