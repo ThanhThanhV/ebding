@@ -4,6 +4,7 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BiddingPackageCreateUpdateCommand;
 import com.xdp.command.BiddingPackageExtendCommand;
 import com.xdp.command.BiddingTypeAndMethodUpdateCommand;
+import com.xdp.command.BpGeneralCriteria;
 import com.xdp.dto.*;
 import com.xdp.event.BpCreateOrUpdateEvent;
 import com.xdp.event.BpDeleteEvent;
@@ -358,5 +359,44 @@ public class BiddingPackageService implements Loggable {
                 .filter(item -> !bpHadTenderInvitationLetters.contains(item.getBiddingPackageCode()))
                 .collect(Collectors.toList());
         return result;
+    }
+
+    @Transactional(readOnly = true)
+    public Page<BpBdInterface> filterGeneralBiddingPackage(Long companyId, BpGeneralCriteria criteria,
+                                                           Pageable pageable) {
+        Page<BpBdInterface> bpBdInterfaces;
+        if (criteria == null) {
+            bpBdInterfaces = biddingPackageRepository.filterByBiddingPackageAndBiddingDocument
+                    (companyId, null, null, null, null,
+                            null, null, null, null, pageable);
+            return new PageImpl<>(bpBdInterfaces.getContent(), pageable, bpBdInterfaces.getTotalElements());
+        }
+        if (StringUtils.isEmpty(criteria.getQuery())) {
+            criteria.setQuery(null);
+        }
+        if (criteria.getBiddingPackageState() == null || criteria.getBiddingPackageState().isEmpty()) {
+            criteria.setBiddingPackageState(null);
+        }
+        if (criteria.getVendorSelectionMethod() == null || criteria.getVendorSelectionMethod().isEmpty()) {
+            criteria.setVendorSelectionMethod(null);
+        }
+        if (criteria.getContractType() == null || criteria.getContractType().isEmpty()) {
+            criteria.setContractType(null);
+        }
+        if (criteria.getBiddingType() == null || criteria.getBiddingType().isEmpty()) {
+            criteria.setBiddingType(null);
+        }
+        if (criteria.getTypeDocument() == null || criteria.getTypeDocument().isEmpty()) {
+            criteria.setTypeDocument(null);
+        }
+        if (criteria.getBiddingPackageType() == null || criteria.getBiddingPackageType().isEmpty()) {
+            criteria.setBiddingPackageType(null);
+        }
+        bpBdInterfaces = biddingPackageRepository.filterByBiddingPackageAndBiddingDocument
+                (companyId, criteria.getQuery(), criteria.getBiddingDocumentState(),
+                        criteria.getBiddingPackageState(), criteria.getVendorSelectionMethod(),
+                        criteria.getContractType(), criteria.getBiddingType(),
+                        criteria.getTypeDocument(), criteria.getBiddingPackageType(), pageable);
+        return new PageImpl<>(bpBdInterfaces.getContent(), pageable, bpBdInterfaces.getTotalElements());
     }
 }

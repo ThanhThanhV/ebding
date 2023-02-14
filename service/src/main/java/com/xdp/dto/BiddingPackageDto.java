@@ -52,7 +52,7 @@ public class BiddingPackageDto {
     private Integer modifiedValidityBids;
     private String modifiedValidityBidsTimeUnit;
     private String divisionRefNos;
-    private String department;
+    private String buyerUnit;
     private String reply;
     private Integer status;
     private String createBy;
