@@ -22,13 +22,13 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "DESC")
     List<TenderNotice> findByTypeValue();
 
-    List<TenderNotice> findByBiddingId(String biddingId);
+    Optional<TenderNotice> findByIdAndStatusIn(String biddingId, Set<Integer> status);
 
     Optional<TenderNotice> findByBiddingIdAndStatusIn(String biddingId, Set<Integer> status);
 
     @Query(value = "SELECT d " +
             "from TenderNotice d " +
-            "where ((lower(d.noticeTitle) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#')) " +
+            "where (lower(d.noticeTitle) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#') " +
             "and (d.createDate BETWEEN :start AND :end) " +
             "and (d.postDate BETWEEN :startPost AND :endPost) " +
             "and (d.biddingId IN :biddingIds OR COALESCE(:biddingIds, '#') = '#') " +
@@ -37,5 +37,16 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "")
     Page filterAndFind(String noticeTitle, Date start, Date end,
                        Date startPost, Date endPost,
+                       Set<String> biddingIds, Set<Integer> status, Pageable pageable);
+
+    @Query(value = "SELECT d " +
+            "from TenderNotice d " +
+            "where (lower(d.noticeTitle) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#') " +
+            "and (d.createDate BETWEEN :start AND :end) " +
+            "and (d.biddingId IN :biddingIds OR COALESCE(:biddingIds, '#') = '#') " +
+            "and (d.status IN :status OR COALESCE(:status, 1) = 1) " +
+            "order by d.createDate desc " +
+            "")
+    Page filterAndFindWithoutPostDate(String noticeTitle, Date start, Date end,
                        Set<String> biddingIds, Set<Integer> status, Pageable pageable);
 }
