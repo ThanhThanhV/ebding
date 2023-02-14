@@ -150,17 +150,31 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         List<DeploymentTeamDto> listTeams = new ArrayList<>();
         for (PolicyDeployAndTeam j : deploymentTeams) {
             DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
+            if (j.getPolicyDeployForTeamId() != null){
+                team.setInPR(true);
+            }
+            else team.setInPR(false);
             listTeams.add(team);
         }
 
+        List<String> listDecisionString = List.of(checkEbidding.get().getDecisionId().split(","));
+        List<String> listDecision = new ArrayList<>();
+        List<String> listTypeDecision = new ArrayList<>();
+        for (String i : listDecisionString){
+            List<String> a = List.of(i.split(";"));
+            listDecision.add(a.get(1));
+            listTypeDecision.add(a.get(0));
+        }
+
         result.setId(checkEbidding.get().getId());
-        result.setDecisionId(List.of(checkEbidding.get().getDecisionId().split(",")));
+        result.setDecisionId(listDecision);
         result.setEstimateReason(checkEbidding.get().getEstimateReason());
         result.setBase(checkEbidding.get().getBase());
         result.setState(checkEbidding.get().getState());
         result.setDeploymentTeam(listTeams);
         result.setPrNumber(checkEbidding.get().getPrNumber());
         result.setCreateDate(checkEbidding.get().getCreateDate());
+        result.setTypeDecision(listTypeDecision);
         return result;
     }
 
@@ -209,6 +223,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             List<DeploymentTeamDto> listTeams = new ArrayList<>();
             for (PolicyDeployAndTeam j : deploymentTeams) {
                 DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
+                team.setInPR(j.getPolicyDeployForTeamId() != null);
                 listTeams.add(team);
             }
 

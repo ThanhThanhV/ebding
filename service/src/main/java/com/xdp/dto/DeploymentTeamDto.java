@@ -30,4 +30,5 @@ public class DeploymentTeamDto {
     private List<String> prNumber;
     private String state;
     private String note;
+    private boolean inPR;
 }
