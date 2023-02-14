@@ -67,6 +67,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "from BiddingPackage bip join BiddingDocument bid " +
             "on bip.code = bid.biddingCode " +
             "where bip.companyId = :companyId " +
+            "  and (((lower(bip.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    or (lower(bip.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "and bip.status = 1 " +
             "and bid.status = 1 " +
             "and bid.state = 'NEW' " +
@@ -74,5 +76,5 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "and bid.biddingType in ('DOMESTIC_LIMITED_BIDDING', 'INTERNATIONAL_LIMITED_BIDDING', " +
             "                        'DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER', 'INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER', " +
             "                        'APPOINTING_DOMESTIC_CONTRACTOR')")
-    List<BpBdInterface> filterBpForTenderInvitationLetter(@Param("companyId") Long companyId);
+    List<BpBdInterface> filterBpForTenderInvitationLetter(@Param("companyId") Long companyId, @Param("query") String query);
 }

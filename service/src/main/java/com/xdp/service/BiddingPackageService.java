@@ -330,8 +330,11 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<BpBdInterface> filterBpForLetter(Long companyId, String userId){
-        List<BpBdInterface> bpBdInterfaces = biddingPackageRepository.filterBpForTenderInvitationLetter(companyId);
+    public List<BpBdInterface> filterBpForLetter(Long companyId, String userId, String query){
+        if(StringUtils.isEmpty(query)){
+            query = null;
+        }
+        List<BpBdInterface> bpBdInterfaces = biddingPackageRepository.filterBpForTenderInvitationLetter(companyId, query);
         return bpBdInterfaces;
     }
 }

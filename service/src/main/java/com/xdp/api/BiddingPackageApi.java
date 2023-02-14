@@ -123,7 +123,8 @@ public class BiddingPackageApi {
     }
 
     @GetMapping("/tender-invitation-letter")
-    public ResponseEntity filterBpForLetter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId){
-        return ResponseUtils.handlerSuccess(biddingPackageService.filterBpForLetter(companyId, userId));
+    public ResponseEntity filterBpForLetter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                            @RequestParam(required = false) String query){
+        return ResponseUtils.handlerSuccess(biddingPackageService.filterBpForLetter(companyId, userId, query));
     }
 }
