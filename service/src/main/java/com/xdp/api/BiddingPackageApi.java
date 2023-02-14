@@ -1,9 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.command.BiddingPackageCreateUpdateCommand;
-import com.xdp.command.BiddingPackageExtendCommand;
-import com.xdp.command.BiddingPackageStateCommand;
-import com.xdp.command.BiddingTypeAndMethodUpdateCommand;
+import com.xdp.command.*;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.BiddingPackageDocumentService;
 import com.xdp.service.BiddingPackageItemService;
@@ -126,5 +123,13 @@ public class BiddingPackageApi {
     public ResponseEntity filterBpForLetter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                             @RequestParam(required = false) String query){
         return ResponseUtils.handlerSuccess(biddingPackageService.filterBpForLetter(companyId, userId, query));
+    }
+
+
+    @GetMapping("/filter-general")
+    public ResponseEntity filterGeneralBiddingPackage(@RequestHeader("cid") Long companyId,
+                                                      BpGeneralCriteria criteria,
+                                                      Pageable pageable){
+        return ResponseUtils.handlerSuccess(biddingPackageService.filterGeneralBiddingPackage(companyId, criteria, pageable));
     }
 }
