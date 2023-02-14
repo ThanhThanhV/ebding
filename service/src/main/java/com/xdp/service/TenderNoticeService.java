@@ -204,6 +204,6 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         }
         String format = "%0" + dem + "d";
 
-        return "TBMT" + String.format(format, Integer.parseInt(count[1]) + 1);
+        return "TBMT_" + String.format(format, Integer.parseInt(count[1]) + 1);
     }
 }
