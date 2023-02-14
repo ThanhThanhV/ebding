@@ -92,8 +92,21 @@ public class BiddingPackageLetterService {
 
     @Transactional
     public BiddingPackageLetterDto create(Long companyId, String userId, BpLetterCreateCommand command) {
-        BiddingPackageLetter biddingPackageLetter = build(companyId, userId, command);
+        BiddingPackageLetter biddingPackageLetter = new BiddingPackageLetter();
+        if(Constants.TENDER_INVITATION_LETTER.equals(command.getType())){
+            biddingPackageLetter = createTenderInvitationLetter(companyId, userId, command);
+        }
+//        TODO 2 other cases need to resolve
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
+    }
+
+    private BiddingPackageLetter createTenderInvitationLetter(Long companyId, String userId, BpLetterCreateCommand command){
+        boolean isExists = biddingPackageLetterRepository.existsByCompanyIdAndBiddingPackageCodeAndStatusAndStateNot
+                (companyId, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE, BpLetterStateEnum.CANCELED.getValue());
+        if(isExists){
+            throw new BusinessException("bp_have_tender_invitation_letter");
+        }
+        return build(companyId, userId, command);
     }
 
     private BiddingPackageLetter build(Long companyId, String userId, BpLetterCreateCommand command) {
