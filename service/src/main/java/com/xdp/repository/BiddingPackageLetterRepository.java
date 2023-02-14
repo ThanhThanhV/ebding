@@ -37,6 +37,9 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
 
     Optional<BiddingPackageLetter> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
 
-    boolean existsByCompanyIdAndBiddingPackageCodeAndStatusAndStateNot
-            (Long companyId, String biddingPackageCode, int status, String state);
+    boolean existsByCompanyIdAndBiddingPackageCodeAndStatusAndStateNotAndType
+            (Long companyId, String biddingPackageCode, int status, String state, String type);
+
+    Optional<BiddingPackageLetter> findByCompanyIdAndBiddingPackageCodeAndStatusAndStateNotAndType
+            (Long companyId, String biddingPackageCode, int status, String state, String type);
 }

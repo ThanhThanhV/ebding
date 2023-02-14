@@ -16,7 +16,7 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 @Log4j2
-public class BpLetterCreateCommand implements Serializable {
+public class BpLetterCreateUpdateCommand implements Serializable {
     @NotBlank
     private String description;
     @NotBlank
