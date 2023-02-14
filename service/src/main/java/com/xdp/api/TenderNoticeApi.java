@@ -80,6 +80,19 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
             return BsrResponse.handlerException(ex);
         }
     }
+
+    //up post
+    @PutMapping("/up-post/{id}")
+    public ResponseEntity upPostTenderNotice(@RequestHeader("cid") Long cid,
+                                             @RequestHeader("uid") String uid,
+                                             @PathVariable("id") String id) {
+
+        try {
+            return ResponseUtils.handlerSuccess(tenderNoticeService.upPost(cid, uid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
     //API change state
     @PutMapping("/delete/{id}")
     public ResponseEntity deleteTenderNotice(@RequestHeader("cid") Long cid,

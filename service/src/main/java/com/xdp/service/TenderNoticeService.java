@@ -76,6 +76,12 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             throw new BusinessException(ex.getMessage());
         }
 
+        if (filter.getStartPost() == null && filter.getEndPost() == null){
+            return repository.filterAndFindWithoutPostDate(
+                    letter, start, end,
+                    filter.getBiddingIds(), filter.getStatus(), pageable);
+        }
+
         return repository.filterAndFind(
                 letter, start, end, startPost, endPost,
                 filter.getBiddingIds(), filter.getStatus(), pageable);
@@ -152,6 +158,19 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         return repository.save(result);
     }
 
+    @Transactional
+    public TenderNotice upPost(Long cid, String uid, String id) {
+        Optional<TenderNotice> check = repository.findByIdAndStatusIn(id, Set.of(Constants.ENTITY_ACTIVE));
+
+        if (check.isEmpty()) {
+            throw new BsrException(400, "cannot_create_tender_notice");
+        }
+        TenderNotice result = check.get();
+        result.setStatus(Constants.STATE_COMPLETED);
+        result.setUpdateBy(uid);
+        return repository.save(result);
+    }
+
     public TenderNotice getById(Long cid, String uid, String id) {
 
         Optional<TenderNotice> optional = repository.findById(id);
@@ -160,7 +179,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     @Transactional
     public TenderNotice deleteById(Long cid, String uid, String id) {
-        Optional<TenderNotice> optional = repository.findById(id);
+        Optional<TenderNotice> optional = repository.findByIdAndStatusIn(id, Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
         if (optional.isEmpty()){
             throw new BsrException("not_found");
         }
