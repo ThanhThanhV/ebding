@@ -24,6 +24,7 @@ public class TenderNotice extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String code;
+    private String type; // loại TBMT/TBYC
     @Column(columnDefinition = "nvarchar(255)")
     private String biddingId;
     @Column(columnDefinition = "nvarchar(255)")
