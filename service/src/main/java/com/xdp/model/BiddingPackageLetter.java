@@ -102,4 +102,6 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
 
 //    thoi diem cung cap mat khau
     private Date passwordSupplyTime;
+
+    private String contractType;
 }
