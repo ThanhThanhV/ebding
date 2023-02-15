@@ -334,7 +334,10 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         if(!Constants.CANCELED_EOFFICE.equals(firstEstimationTeam.getState())){
             return MapperUtils.map(firstEstimationTeam, PolicyAndDeployDto.class);
         }
-        return MapperUtils.map(policyAndDeploys.get(1), PolicyAndDeployDto.class);
+        if(policyAndDeploys.size() >= 2){
+            return MapperUtils.map(policyAndDeploys.get(1), PolicyAndDeployDto.class);
+        }
+        return new PolicyAndDeployDto();
     }
 
     @Transactional
