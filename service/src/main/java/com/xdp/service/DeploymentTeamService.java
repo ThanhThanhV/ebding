@@ -276,6 +276,24 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         return result;
     }
 
+    public String getNewestTeam(Long cid, Set<String> prNumbers) {
+        List<PolicyAndDeploy> list = policyAndDeployRepository.findByPrNumberInAndStateIn(prNumbers,
+                Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE"));
+        if (list.size() == 0) {
+            return "NOT_HAVE_EXPERTISE_ESTIMATES_TEAM";
+        } else {
+            Set<String> prNumberInDB = new HashSet<>();
+            for (PolicyAndDeploy i : list) {
+                prNumberInDB.add(i.getPrNumber());
+            }
+            if (prNumbers.equals(prNumberInDB)) {
+                return "HAVE_FULL_EXPERTISE_ESTIMATES_TEAM";
+            } else {
+                return "HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM";
+            }
+        }
+    }
+
     public String checkTeam(Long cid, Set<String> prNumbers) {
         List<PolicyAndDeploy> list = policyAndDeployRepository.findByPrNumberInAndStateIn(prNumbers,
                 Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE"));

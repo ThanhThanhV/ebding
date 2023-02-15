@@ -529,6 +529,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .type("ADD")
                     .teams(optional.get().getTeams())
                     .title(optional.get().getTitle())
+                    .prNumber(optional.get().getPrNumber())
                     .build();
             PolicyAndDeploy response = repository.save(result);
             //Tạo tổ triển khai mới
@@ -543,11 +544,19 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 policyDeployAndTeam.setRole(dto.getRole());
                 policyDeployAndTeam.setTime(dto.getTime());
                 policyDeployAndTeam.setStatus(1);
-                policyDeployAndTeam.setPolicyDeployId(response.getId());
+
                 policyDeployAndTeam.setDescription(dto.getDescription());
                 policyDeployAndTeam.setGender(dto.getGender());
                 policyDeployAndTeam.setEmail(dto.getEmail());
                 policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+
+                if(optional.get().getPrNumber() != null){
+                    policyDeployAndTeam.setPolicyDeployForTeamId(response.getId());
+                    policyDeployAndTeam.setPrNumber(response.getPrNumber());
+                } else {
+                    policyDeployAndTeam.setPolicyDeployId(response.getId());
+                }
+
                 if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
                     StringBuilder prNumbers = new StringBuilder();
                     for (String a : dto.getPrNumber()) {

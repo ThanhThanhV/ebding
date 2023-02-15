@@ -102,5 +102,16 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
         }
     }
 
+    @PostMapping("/list-newest-team")
+    public ResponseEntity getNewestTeam(@RequestHeader("cid") Long cid,
+                                    @RequestHeader("uid") String uid,
+                                    @RequestBody(required = false) Set<String> prNumbers) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.getNewestTeam(cid, prNumbers));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
 }
 
