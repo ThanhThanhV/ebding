@@ -62,6 +62,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 .base(command.getBase())
                 .prNumber(command.getPrNumber())
                 .state(Constants.NEW)
+                .title(command.getTitle())
                 .build();
         PolicyAndDeploy policyAndDeployForTeam = policyAndDeployRepository.save(result);
         //tạo tổ thẩm định mời thầu
@@ -81,6 +82,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
             policyDeployAndTeam.setPolicyDeployForTeamId(policyAndDeployForTeam.getId());
             policyDeployAndTeam.setPrNumber(command.getPrNumber());
+            policyDeployAndTeam.setNote(dto.getNote());
             listTeam.add(policyDeployAndTeam);
         }
         return result;
@@ -109,6 +111,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         policyAndDeploy.setBase(command.getBase());
         policyAndDeploy.setDecisionId(String.valueOf(decisions));
         policyAndDeploy.setEstimateReason(command.getEstimateReason());
+        policyAndDeploy.setTitle(command.getTitle());
         policyAndDeployRepository.save(policyAndDeploy);
 
         //xóa tổ thẩm định mời thầu
@@ -130,6 +133,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
             policyDeployAndTeam.setPrNumber(prNumber);
             policyDeployAndTeam.setPolicyDeployForTeamId(policyAndDeploy.getId());
+            policyDeployAndTeam.setNote(dto.getNote());
             listTeam.add(policyDeployAndTeam);
         }
 
@@ -177,6 +181,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         result.setPrNumber(checkEbidding.get().getPrNumber());
         result.setCreateDate(checkEbidding.get().getCreateDate());
         result.setTypeDecision(listTypeDecision);
+        result.setTitle(checkEbidding.get().getTitle());
         return result;
     }
 
@@ -237,6 +242,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             result.setDeploymentTeam(listTeams);
             result.setPrNumber(i.getPrNumber());
             result.setCreateDate(i.getCreateDate());
+            result.setTitle(i.getTitle());
             response.add(result);
         }
 
@@ -280,7 +286,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
 
     public String getNewestTeam(Long cid, Set<String> prNumbers) {
         List<PolicyAndDeploy> list = policyAndDeployRepository.findByPrNumberInAndStateIn(prNumbers,
-                Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE"));
+                Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE", "ADJUST"));
         if (list.size() == 0) {
             return "NOT_HAVE_EXPERTISE_ESTIMATES_TEAM";
         } else {
@@ -324,6 +330,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         return MapperUtils.map(policyAndDeploys.get(0), PolicyAndDeployDto.class);
     }
 
+    @Transactional
     public DeploymentTeamAdjustCommand addOrAdjust(Long cid, String prNumber, String action, DeploymentTeamAdjustCommand command) {
         PolicyAndDeployDto responseResult = new PolicyAndDeployDto();
         Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateNotInAndRefIsNull
@@ -371,11 +378,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
                 policyDeployAndTeam.setNote(dto.getNote());
                 if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
-                    StringBuilder prNumbers = new StringBuilder();
-                    for (String a : dto.getPrNumber()) {
-                        prNumbers.append(a).append(",");
-                    }
-                    policyDeployAndTeam.setPrNumber(String.valueOf(prNumbers));
+                    policyDeployAndTeam.setPrNumber(command.getPrNumber());
                 }
                 listTeam.add(policyDeployAndTeam);
             }
