@@ -27,7 +27,7 @@ public class BpLetterCreateUpdateCommand implements Serializable {
     private Date newCloseBiddingDate;
     private Date openedBiddingDate;
     private Date newOpenedBiddingDate;
-    private BigDecimal bidCoverValue;
+    private String bidCoverValue;
     private String bidCoverUnit;
     private String recipient;
     private Long effectiveBiddingDocumentTime;
