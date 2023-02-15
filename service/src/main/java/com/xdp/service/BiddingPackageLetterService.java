@@ -137,79 +137,114 @@ public class BiddingPackageLetterService {
 
     private BiddingPackageLetter process(String userId, BpLetterCreateUpdateCommand command,
                                         BiddingPackageLetter bpLetter){
-        bpLetter.setDescription(command.getDescription());
-        bpLetter.setBiddingPackageCode(command.getBiddingPackageCode());
-        bpLetter.setBiddingPackageName(command.getBiddingPackageName());
-        bpLetter.setClosedBiddingDate(command.getClosedBiddingDate());
-        bpLetter.setNewCloseBiddingDate(command.getNewCloseBiddingDate());
-        bpLetter.setOpenedBiddingDate(command.getOpenedBiddingDate());
-        bpLetter.setNewOpenedBiddingDate(command.getNewOpenedBiddingDate());
-        bpLetter.setBidCoverValue(command.getBidCoverValue());
-        bpLetter.setBidCoverUnit(command.getBidCoverUnit());
-        bpLetter.setRecipient(command.getRecipient());
-        bpLetter.setEffectiveBiddingDocumentTime(command.getEffectiveBiddingDocumentTime());
-        bpLetter.setEffectiveBiddingDocumentUnit(command.getEffectiveBiddingDocumentUnit());
-        bpLetter.setNewEffectiveBiddingDocumentTime(command.getNewEffectiveBiddingDocumentTime());
-        bpLetter.setNewEffectiveBiddingDocumentUnit(command.getNewEffectiveBiddingDocumentUnit());
-        bpLetter.setBidEffectiveCoverTime(command.getBidEffectiveCoverTime());
-        bpLetter.setBidEffectiveCoverUnit(command.getBidEffectiveCoverUnit());
-        bpLetter.setNewBidEffectiveCoverTime(command.getNewBidEffectiveCoverTime());
-        bpLetter.setNewBidEffectiveCoverUnit(command.getNewBidEffectiveCoverUnit());
-        bpLetter.setCurrencyCode(command.getCurrencyCode());
-        bpLetter.setBuyerUnit(command.getBuyerUnit());
-        bpLetter.setBuyerUnit(command.getBuyerUnit());
-        bpLetter.setModifiedDate(Date.from(Instant.now()));
-        bpLetter.setUpdateBy(userId);
-
-//        set value for price offer letter
-        bpLetter.setDeliveryRequirement(command.getDeliveryRequirement());
-        bpLetter.setAddressRequirement(command.getAddressRequirement());
-        bpLetter.setDeadlinePaymentRequirement(command.getDeadlinePaymentRequirement());
-        bpLetter.setRfqRemark(command.getRfqRemark());
-        bpLetter.setDeadlineRfqReply(command.getDeadlineRfqReply());
-        bpLetter.setEffectiveRfqTime(command.getEffectiveRfqTime());
-        bpLetter.setPasswordSupplyTime(command.getPasswordSupplyTime());
+        if(Constants.TENDER_INVITATION_LETTER.equals(bpLetter.getType())){
+            bpLetter.setDescription(command.getDescription());
+            bpLetter.setRemark(command.getRemark());
+            bpLetter.setClosedBiddingDate(command.getClosedBiddingDate());
+            bpLetter.setOpenedBiddingDate(command.getOpenedBiddingDate());
+            bpLetter.setRecipient(command.getRecipient());
+            bpLetter.setModifiedDate(Date.from(Instant.now()));
+            bpLetter.setUpdateBy(userId);
+        }else if(Constants.PRICE_OFFER_LETTER.equals(bpLetter.getType())){
+            bpLetter.setDescription(command.getDescription());
+            bpLetter.setRemark(command.getRemark());
+            bpLetter.setCurrencyCode(command.getCurrencyCode());
+            bpLetter.setModifiedDate(Date.from(Instant.now()));
+            bpLetter.setUpdateBy(userId);
+            bpLetter.setDeliveryRequirement(command.getDeliveryRequirement());
+            bpLetter.setAddressRequirement(command.getAddressRequirement());
+            bpLetter.setDeadlinePaymentRequirement(command.getDeadlinePaymentRequirement());
+            bpLetter.setRfqRemark(command.getRfqRemark());
+            bpLetter.setDeadlineRfqReply(command.getDeadlineRfqReply());
+            bpLetter.setEffectiveRfqTime(command.getEffectiveRfqTime());
+            bpLetter.setPasswordSupplyTime(command.getPasswordSupplyTime());
+        }
+//        TODO update extension bidding package
+//        bpLetter.setDescription(command.getDescription());
+//        bpLetter.setBiddingPackageCode(command.getBiddingPackageCode());
+//        bpLetter.setBiddingPackageName(command.getBiddingPackageName());
+//        bpLetter.setClosedBiddingDate(command.getClosedBiddingDate());
+//        bpLetter.setNewCloseBiddingDate(command.getNewCloseBiddingDate());
+//        bpLetter.setOpenedBiddingDate(command.getOpenedBiddingDate());
+//        bpLetter.setNewOpenedBiddingDate(command.getNewOpenedBiddingDate());
+//        bpLetter.setBidCoverValue(command.getBidCoverValue());
+//        bpLetter.setBidCoverUnit(command.getBidCoverUnit());
+//        bpLetter.setRecipient(command.getRecipient());
+//        bpLetter.setEffectiveBiddingDocumentTime(command.getEffectiveBiddingDocumentTime());
+//        bpLetter.setEffectiveBiddingDocumentUnit(command.getEffectiveBiddingDocumentUnit());
+//        bpLetter.setNewEffectiveBiddingDocumentTime(command.getNewEffectiveBiddingDocumentTime());
+//        bpLetter.setNewEffectiveBiddingDocumentUnit(command.getNewEffectiveBiddingDocumentUnit());
+//        bpLetter.setBidEffectiveCoverTime(command.getBidEffectiveCoverTime());
+//        bpLetter.setBidEffectiveCoverUnit(command.getBidEffectiveCoverUnit());
+//        bpLetter.setNewBidEffectiveCoverTime(command.getNewBidEffectiveCoverTime());
+//        bpLetter.setNewBidEffectiveCoverUnit(command.getNewBidEffectiveCoverUnit());
+//        bpLetter.setCurrencyCode(command.getCurrencyCode());
+//        bpLetter.setBuyerUnit(command.getBuyerUnit());
+//        bpLetter.setBuyerUnit(command.getBuyerUnit());
+//        bpLetter.setModifiedDate(Date.from(Instant.now()));
+//        bpLetter.setUpdateBy(userId);
+//
+////        set value for price offer letter
+//        bpLetter.setDeliveryRequirement(command.getDeliveryRequirement());
+//        bpLetter.setAddressRequirement(command.getAddressRequirement());
+//        bpLetter.setDeadlinePaymentRequirement(command.getDeadlinePaymentRequirement());
+//        bpLetter.setRfqRemark(command.getRfqRemark());
+//        bpLetter.setDeadlineRfqReply(command.getDeadlineRfqReply());
+//        bpLetter.setEffectiveRfqTime(command.getEffectiveRfqTime());
+//        bpLetter.setPasswordSupplyTime(command.getPasswordSupplyTime());
 //        end set value for price offer letter
         return biddingPackageLetterRepository.save(bpLetter);
     }
 
     private BiddingPackageLetter build(Long companyId, String userId, BpLetterCreateUpdateCommand command) {
-        BiddingPackageLetter biddingPackageLetter = BiddingPackageLetter.builder()
-                .companyId(companyId)
-                .code(generateCode(command.getType()))
-                .description(command.getDescription())
-                .biddingPackageCode(command.getBiddingPackageCode())
-                .biddingPackageName(command.getBiddingPackageName())
-                .closedBiddingDate(command.getClosedBiddingDate())
-                .newCloseBiddingDate(command.getNewCloseBiddingDate())
-                .openedBiddingDate(command.getOpenedBiddingDate())
-                .newOpenedBiddingDate(command.getNewOpenedBiddingDate())
-                .bidCoverValue(command.getBidCoverValue())
-                .bidCoverUnit(command.getBidCoverUnit())
-                .recipient(command.getRecipient())
-                .effectiveBiddingDocumentTime(command.getEffectiveBiddingDocumentTime())
-                .effectiveBiddingDocumentUnit(command.getEffectiveBiddingDocumentUnit())
-                .newEffectiveBiddingDocumentTime(command.getNewEffectiveBiddingDocumentTime())
-                .newEffectiveBiddingDocumentUnit(command.getNewEffectiveBiddingDocumentUnit())
-                .bidEffectiveCoverTime(command.getBidEffectiveCoverTime())
-                .bidEffectiveCoverUnit(command.getBidEffectiveCoverUnit())
-                .newEffectiveBiddingDocumentTime(command.getNewEffectiveBiddingDocumentTime())
-                .newEffectiveBiddingDocumentUnit(command.getNewEffectiveBiddingDocumentUnit())
-                .currencyCode(command.getCurrencyCode())
-                .buyerUnit(command.getBuyerUnit())
-                .remark(command.getRemark())
-                .type(command.getType())
-                .deliveryRequirement(command.getDeliveryRequirement())
-                .addressRequirement(command.getAddressRequirement())
-                .deadlinePaymentRequirement(command.getDeadlinePaymentRequirement())
-                .rfqRemark(command.getRfqRemark())
-                .deadlineRfqReply(command.getDeadlineRfqReply())
-                .effectiveRfqTime(command.getEffectiveRfqTime())
-                .passwordSupplyTime(command.getPasswordSupplyTime())
-                .createBy(userId)
-                .state(BpLetterStateEnum.NEW.getValue())
-                .build();
-        return biddingPackageLetterRepository.save(biddingPackageLetter);
+        BiddingPackageLetter builder = new BiddingPackageLetter();
+        if(Constants.TENDER_INVITATION_LETTER.equals(command.getType())){
+            builder = BiddingPackageLetter.builder()
+                    .companyId(companyId)
+                    .code(generateCode(command.getType()))
+                    .description(command.getDescription())
+                    .biddingPackageCode(command.getBiddingPackageCode())
+                    .biddingPackageName(command.getBiddingPackageName())
+                    .closedBiddingDate(command.getClosedBiddingDate())
+                    .openedBiddingDate(command.getOpenedBiddingDate())
+                    .bidCoverValue(command.getBidCoverValue())
+                    .bidCoverUnit(command.getBidCoverUnit())
+                    .recipient(command.getRecipient())
+                    .effectiveBiddingDocumentTime(command.getEffectiveBiddingDocumentTime())
+                    .effectiveBiddingDocumentUnit(command.getEffectiveBiddingDocumentUnit())
+                    .bidEffectiveCoverTime(command.getBidEffectiveCoverTime())
+                    .bidEffectiveCoverUnit(command.getBidEffectiveCoverUnit())
+                    .buyerUnit(command.getBuyerUnit())
+                    .remark(command.getRemark())
+                    .type(command.getType())
+                    .createBy(userId)
+                    .state(BpLetterStateEnum.NEW.getValue())
+                    .build();
+        } else if (Constants.PRICE_OFFER_LETTER.equals(command.getType())) {
+            builder = BiddingPackageLetter.builder()
+                    .companyId(companyId)
+                    .code(generateCode(command.getType()))
+                    .description(command.getDescription())
+                    .biddingPackageCode(command.getBiddingPackageCode())
+                    .biddingPackageName(command.getBiddingPackageName())
+                    .contractType(command.getContractType())
+                    .remark(command.getRemark())
+                    .currencyCode(command.getCurrencyCode())
+                    .buyerUnit(command.getBuyerUnit())
+                    .type(command.getType())
+                    .deliveryRequirement(command.getDeliveryRequirement())
+                    .addressRequirement(command.getAddressRequirement())
+                    .deadlinePaymentRequirement(command.getDeadlinePaymentRequirement())
+                    .rfqRemark(command.getRfqRemark())
+                    .deadlineRfqReply(command.getDeadlineRfqReply())
+                    .effectiveRfqTime(command.getEffectiveRfqTime())
+                    .passwordSupplyTime(command.getPasswordSupplyTime())
+                    .createBy(userId)
+                    .state(BpLetterStateEnum.NEW.getValue())
+                    .build();
+        }
+//        TODO create letter for extension bidding package
+        return biddingPackageLetterRepository.save(builder);
     }
 
     private String generateCode(@NonNull String type) {

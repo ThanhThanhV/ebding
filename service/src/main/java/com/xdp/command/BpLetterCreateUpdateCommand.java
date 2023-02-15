@@ -49,4 +49,5 @@ public class BpLetterCreateUpdateCommand implements Serializable {
     private Date deadlineRfqReply;
     private Integer effectiveRfqTime;
     private Date passwordSupplyTime;
+    private String contractType;
 }

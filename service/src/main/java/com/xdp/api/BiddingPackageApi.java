@@ -118,6 +118,7 @@ public class BiddingPackageApi {
         return ResponseUtils.handlerSuccess(biddingPackageService.confirmItems(companyId, userId, code));
     }
 
+    @Deprecated
     @GetMapping("/tender-invitation-letter")
     public ResponseEntity filterBpForLetter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                             @RequestParam(required = false) String query){
@@ -133,10 +134,10 @@ public class BiddingPackageApi {
     }
 
     @GetMapping("/apply-letter")
-    public ResponseEntity filterForPriceOfficeLetter(@RequestHeader("cid") Long companyId,
-                                                     @RequestHeader("uid") String userId,
-                                                     BpForLetterCriteria criteria,
-                                                     Pageable pageable) {
+    public ResponseEntity filterBpApplyForLetters(@RequestHeader("cid") Long companyId,
+                                                  @RequestHeader("uid") String userId,
+                                                  BpForLetterCriteria criteria,
+                                                  Pageable pageable) {
         return ResponseUtils.handlerSuccess(biddingPackageService.filterBPApplyForLetters(companyId, criteria, pageable));
     }
 }
