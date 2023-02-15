@@ -174,13 +174,13 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             BiddingDocumentListDto item = MapperUtils.map(list.getContent().get(i), BiddingDocumentListDto.class);
             item.setHaveTeam(false);
             result.add(item);
-            if (item.getBiddingCode() == null){
+            if (item.getBiddingCode() != null){
                 biddingCode.add(item.getBiddingCode());
             }
             ids.add(item.getId());
         }
 
-        List<CheckTeamPolicyAndDeployDto> listCheck = policyAndDeployService.getPolicyAndDeployInBiddingIds(biddingCode);
+        Map<String, Boolean> listCheck = policyAndDeployService.getPolicyAndDeployInBiddingIds(biddingCode);
 
         List<AppraisalBiddingDocument> mapping = appraisalBiddingDocumentRepository.findByBiddingDocumentIdInAndStateIn(ids, Set.of("NEW","REJECT","ADJUST"));
 
@@ -190,11 +190,10 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
                     result.get(i).setAppraisalBiddingDocumentId(mapping.get(j).getId());
                 }
             }
+            // check xem có tổ k
 
-            for (int j = 0; j < listCheck.size(); j++) {
-                if (result.get(i).getBiddingId().equals(listCheck.get(j).getBiddingId())){
-                    result.get(i).setHaveTeam(true);
-                }
+            if (listCheck.containsKey(result.get(i).getBiddingCode())){
+                result.get(i).setHaveTeam(listCheck.get(result.get(i).getBiddingCode()));
             }
         }
 

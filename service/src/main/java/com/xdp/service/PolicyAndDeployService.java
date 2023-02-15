@@ -670,18 +670,16 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return result;
     }
 
-    public List<CheckTeamPolicyAndDeployDto> getPolicyAndDeployInBiddingIds(List<String> biddingId) {
-        List<CheckTeamPolicyAndDeployDto> response = new ArrayList<>();
+    public Map<String, Boolean> getPolicyAndDeployInBiddingIds(List<String> biddingId) {
+        Map<String, Boolean> response = new HashMap<>();
         List<String> policyDeployIds = new ArrayList<>();
         List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdInAndStateIn(biddingId, List.of("APPROVED"));
         for (String i : biddingId) {
             CheckTeamPolicyAndDeployDto check = new CheckTeamPolicyAndDeployDto();
-            check.setBiddingId(i);
-            check.setTeam(false);
-            response.add(check);
+            response.put(i, false);
         }
         if (checkEbidding.isEmpty()) {
-            return new ArrayList();
+            return new HashMap<>();
         }
         for (int i = 0; i < checkEbidding.size(); i++) {
             policyDeployIds.add(checkEbidding.get(i).getId());
@@ -689,11 +687,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByPolicyDeployIdInAndDeploymentTeamId(policyDeployIds, "TEAM_TYPE_EXPERTISE_HSMT");
 
         for (PolicyDeployAndTeam i : deploymentTeams) {
-            for (int j = 0; j < response.size(); j++) {
-                response.get(j).setTeam(false);
-                if (i.getBiddingId().equals(response.get(j).getBiddingId())) {
-                    response.get(j).setTeam(true);
-                }
+            if (response.containsKey(i.getBiddingId())) {
+                response.put(i.getBiddingId(), true);
             }
         }
 
