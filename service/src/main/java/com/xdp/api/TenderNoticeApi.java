@@ -29,10 +29,10 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     //API filter get list
     @PostMapping("/filter")
     public ResponseEntity filterTenderNotice(@RequestHeader("cid") Long cid,
-                                                @RequestHeader("uid") String uid,
-                                                @RequestBody FilterTenderNoticeDto filter,
-                                                @RequestParam String noticeTitle,
-                                                Pageable pageable) {
+                                             @RequestHeader("uid") String uid,
+                                             @RequestBody FilterTenderNoticeDto filter,
+                                             @RequestParam String noticeTitle,
+                                             Pageable pageable) {
 
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.filterTenderNotice(cid, uid, filter, noticeTitle, pageable));
@@ -57,8 +57,8 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     //API create
     @PostMapping("/create")
     public ResponseEntity createTenderNotice(@RequestHeader("cid") Long cid,
-                                                @RequestHeader("uid") String uid,
-                                                @RequestBody @Valid TenderNoticeCreateCommand command) {
+                                             @RequestHeader("uid") String uid,
+                                             @RequestBody @Valid TenderNoticeCreateCommand command) {
 
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.create(cid, uid, command));
@@ -70,9 +70,9 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     //API update
     @PutMapping("/update/{id}")
     public ResponseEntity updateTenderNotice(@RequestHeader("cid") Long cid,
-                                                @RequestHeader("uid") String uid,
-                                                @PathVariable("id") String id,
-                                                @RequestBody @Valid TenderNoticeUpdateCommand command) {
+                                             @RequestHeader("uid") String uid,
+                                             @PathVariable("id") String id,
+                                             @RequestBody @Valid TenderNoticeUpdateCommand command) {
 
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.update(cid, uid, id, command));
@@ -93,14 +93,27 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
             return BsrResponse.handlerException(ex);
         }
     }
+
     //API change state
     @PutMapping("/delete/{id}")
     public ResponseEntity deleteTenderNotice(@RequestHeader("cid") Long cid,
-                                                @RequestHeader("uid") String uid,
-                                                @PathVariable("id") String id) {
+                                             @RequestHeader("uid") String uid,
+                                             @PathVariable("id") String id) {
 
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.deleteById(cid, uid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/preview/{id}")
+    public ResponseEntity fillFormTenderNotice(@RequestHeader("cid") Long cid,
+                                             @RequestHeader("uid") String uid,
+                                             @PathVariable("id") String id) {
+
+        try {
+            return ResponseUtils.handlerSuccess(tenderNoticeService.fillForm(cid, uid, id));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }

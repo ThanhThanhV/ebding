@@ -1,13 +1,15 @@
 package com.xdp.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectWriter;
 import com.xdp.bsr.exception.BsrException;
+import com.xdp.bsrlib.services.NotificationService;
 import com.xdp.command.TenderNoticeCreateCommand;
 import com.xdp.command.TenderNoticeUpdateCommand;
 import com.xdp.dto.FilterTenderNoticeDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
-import com.xdp.model.BiddingDocument;
 import com.xdp.model.TenderNotice;
 import com.xdp.repository.TenderNoticeRepository;
 import com.xdp.utils.constant.Constants;
@@ -17,6 +19,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.DataInput;
+import java.lang.reflect.Field;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -27,10 +31,12 @@ import java.util.*;
 public class TenderNoticeService extends BaseService<TenderNotice, String, TenderNoticeRepository> implements Loggable {
 
     private final StateService stateService;
+    private final ObjectMapper mapper;
 
-    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService) {
+    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper) {
         super(repository);
         this.stateService = stateService;
+        this.mapper = mapper;
     }
 
 
@@ -76,7 +82,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             throw new BusinessException(ex.getMessage());
         }
 
-        if (filter.getStartPost() == null && filter.getEndPost() == null){
+        if (filter.getStartPost() == null && filter.getEndPost() == null) {
             return repository.filterAndFindWithoutPostDate(
                     letter, start, end,
                     filter.getBiddingIds(), filter.getStatus(), pageable);
@@ -127,6 +133,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 .noticeTitle(command.getNoticeTitle())
                 .noticeContent(command.getNoticeContent())
                 .status(Constants.ENTITY_ACTIVE)
+                .type(command.getType())
                 .build();
         return repository.save(result);
     }
@@ -159,6 +166,32 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     }
 
     @Transactional
+    public String fillForm(Long cid, String uid, String id) {
+        Optional<TenderNotice> check = repository.findByIdAndStatusIn(id, Set.of(Constants.ENTITY_ACTIVE));
+
+        if (check.isEmpty()) {
+            throw new BsrException(400, "cannot_create_tender_notice");
+        }
+        TenderNotice tenderNotice = check.get();
+
+        String content = tenderNotice.getNoticeContent();
+
+        //map object to json
+
+        Map<String, Object> map = new HashMap<>();
+        for (Field field : tenderNotice.getClass().getDeclaredFields()) {
+            field.setAccessible(true);
+            try {
+                map.put(field.getName(), field.get(tenderNotice));
+            } catch (Exception e) {
+            }
+        }
+        String result = NotificationService.replace(map, content);
+        tenderNotice.setNoticeFillContent(result);
+        return result;
+    }
+
+    @Transactional
     public TenderNotice upPost(Long cid, String uid, String id) {
         Optional<TenderNotice> check = repository.findByIdAndStatusIn(id, Set.of(Constants.ENTITY_ACTIVE));
 
@@ -180,7 +213,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     @Transactional
     public TenderNotice deleteById(Long cid, String uid, String id) {
         Optional<TenderNotice> optional = repository.findByIdAndStatusIn(id, Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
-        if (optional.isEmpty()){
+        if (optional.isEmpty()) {
             throw new BsrException("not_found");
         }
         optional.get().setStatus(3);
@@ -204,6 +237,6 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         }
         String format = "%0" + dem + "d";
 
-        return "TBMT" + String.format(format, Integer.parseInt(count[1]) + 1);
+        return "TBMT_" + String.format(format, Integer.parseInt(count[1]) + 1);
     }
 }

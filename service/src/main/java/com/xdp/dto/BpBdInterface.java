@@ -13,13 +13,11 @@ public interface BpBdInterface {
 
     Date getClosedBiddingDate();
 
-
     Date getOpenedBiddingDate();
 
-    BigDecimal getBidCoverValue();
+    String getBidCoverValue();
 
     String getBidCoverUnit();
-
 
     Long getEffectiveBiddingDocumentTime();
 
@@ -38,4 +36,62 @@ public interface BpBdInterface {
     String getTypeDocument();
 
     String getBiddingDocumentState();
+
+    String getBiddingType();
+
+    String getVendorSelectionMethod();
+
+    String getBiddingPackageType();
+
+    BigDecimal getTotalAmount();
+
+    String getTotalAmountInWord();
+
+    BigDecimal getEstimatedCost();
+
+    String getEstimatedCostInWord();
+
+    Integer getPackageNumber();
+
+    BigDecimal getTaxAmount();
+
+    String getPrNumbers();
+
+    Integer getExecutionTerm();
+
+    String getExecutionTimeUnit();
+
+    Integer getWarrantyTerm();
+
+    String getWarrantyTimeUnit();
+
+    Integer getDeliverTerm();
+
+    String getDeliverTimeUnit();
+
+    String getFundResource();
+
+    String getContractType();
+
+    Date getCloseTime();
+
+    Date getOpenTime();
+
+    Date getNewCloseTime();
+
+    Date getNewOpenTime();
+
+    Integer getValidityBids();
+
+    String getValidityBidsTimeUnit();
+
+    Integer getModifiedValidityBids();
+
+    String getModifiedValidityBidsTimeUnit();
+
+    String getDivisionRefNos();
+
+    String getReason();
+
+    String getProcessTime();
 }

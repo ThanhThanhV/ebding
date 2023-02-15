@@ -9,6 +9,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -77,4 +79,78 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "                        'DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER', 'INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER', " +
             "                        'APPOINTING_DOMESTIC_CONTRACTOR')")
     List<BpBdInterface> filterBpForTenderInvitationLetter(@Param("companyId") Long companyId, @Param("query") String query);
+
+    @Query(value = "select bip.id as biddingPackageId," +
+            " bip.code as biddingPackageCode," +
+            " bip.name as biddingPackageName,  " +
+            " bid.bidCoverValue as bidCoverValue," +
+            " bid.bidCoverUnit as bidCoverUnit, " +
+            " bid.bidEffectiveCoverTime as bidEffectiveCoverTime, " +
+            "bid.bidEffectiveCoverUnit as bidEffectiveCoverUnit," +
+            " bid.effectiveBiddingDocumentTime as effectiveBiddingDocumentTime, " +
+            "bid.effectiveBiddingDocumentUnit as effectiveBiddingDocumentUnit," +
+            "bip.buyerUnit as buyerUnit, bip.state as biddingPackageState," +
+            " bid.state as biddingDocumentState, " +
+            "bid.typeDocument as typeDocument, " +
+            "bip.biddingType as biddingType, " +
+            "bip.vendorSelectionMethod as vendorSelectionMethod, " +
+            "bip.biddingPackageType as biddingPackageType, " +
+            "bip.totalAmount as totalAmount, " +
+            "bip.estimatedCost as estimatedCost, " +
+            "bip.estimatedCostInWord as estimatedCostInWord, " +
+            "bip.packageNumber as packageNumber, " +
+            "bip.prNumbers as prNumbers, " +
+            "bip.executionTerm as executionTerm,  " +
+            "bip.executionTimeUnit as executionTimeUnit, " +
+            "bip.warrantyTerm as warrantyTerm, " +
+            "bip.warrantyTimeUnit as warrantyTimeUnit, " +
+            "bip.deliverTerm as deliverTerm, " +
+            "bip.deliverTimeUnit as deliverTimeUnit, " +
+            "bip.fundResource as fundResource, " +
+            "bip.closeTime as closeTime, " +
+            "bip.openTime as openTime, " +
+            "bip.newCloseTime as newCloseTime, " +
+            "bip.newOpenTime as newOpenTime, " +
+            "bip.validityBids as validityBids, " +
+            "bip.validityBidsTimeUnit as validityBidsTimeUnit, " +
+            "bip.modifiedValidityBids as modifiedValidityBids, " +
+            "bip.modifiedValidityBidsTimeUnit as modifiedValidityBidsTimeUnit, " +
+            "bip.divisionRefNos as divisionRefNos, " +
+            "bip.reason as reason, " +
+            "bip.contractType as contractType, " +
+            "bid.processTime as processTime " +
+            "from BiddingPackage bip join BiddingDocument bid " +
+            "on bip.code = bid.biddingCode " +
+            "where bip.companyId = :companyId " +
+            "  and (((lower(bip.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    or (lower(bip.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+            "and bip.status = 1 " +
+            "and bid.status = 1 " +
+            "and (bid.state in (:biddingDocumentState) or COALESCE(:biddingDocumentState, '#') = '#') " +
+            "and (bip.state in (:biddingPackageState) or COALESCE(:biddingPackageState, '#') = '#')  " +
+            "and (bip.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#')  " +
+            "and (bip.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
+            "and (bid.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
+            "and (bid.typeDocument in (:typeDocument) or COALESCE(:typeDocument, '#') = '#') " +
+            "and (bip.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
+            "order by bip.createDate desc ")
+    Page<BpBdInterface> filterByBiddingPackageAndBiddingDocument(@Param("companyId") Long companyId,
+                                                            @Param("query") String query,
+                                                            @Param("biddingDocumentState") List<String> biddingDocumentState,
+                                                            @Param("biddingPackageState") List<String> biddingPackageState,
+                                                            @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+                                                            @Param("contractType") List<String> contractType,
+                                                            @Param("biddingType") List<String> biddingType,
+                                                            @Param("typeDocument") List<String> typeDocument,
+                                                            @Param("biddingPackageType") List<String> biddingPackageType,
+                                                            Pageable pageable);
+
+    @Query(value = "select distinct bpl.biddingPackageCode " +
+            "from BiddingPackage bip join BiddingPackageLetter bpl " +
+            "on bip.code = bpl.biddingPackageCode " +
+            "where bip.companyId = :companyId " +
+            "and bip.status = 1 " +
+            "and bpl.status = 1 " +
+            "and bpl.state <> 'CANCELED'")
+    List<String> listBpHadTenderInvitationLetter(@Param("companyId") Long companyId);
 }

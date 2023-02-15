@@ -79,7 +79,7 @@ public class DocumentApi extends BaseApi<Document, String> {
     }
 
     @PostMapping(value = "/receive-eoffice")
-    public ResponseEntity sign(@RequestHeader("cid") Long cid,
+    public ResponseEntity receiveEO(@RequestHeader("cid") Long cid,
                                @RequestHeader("uid") String uid,
                                @RequestBody ReceiveEOfficeCommand cmd) {
         try {

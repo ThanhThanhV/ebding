@@ -1,7 +1,9 @@
 package com.xdp.api;
 
 import com.xdp.bsr.response.BsrResponse;
+import com.xdp.command.DeploymentTeamAdjustCommand;
 import com.xdp.command.DeploymentTeamCreateCommand;
+import com.xdp.command.PolicyAndDeployCreateCommand;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.PolicyDeployAndTeam;
@@ -91,12 +93,35 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
         }
     }
 
-    @GetMapping("/have-expertise-estimate-team")
+    @PostMapping("/have-expertise-estimate-team")
     public ResponseEntity checkTeam(@RequestHeader("cid") Long cid,
                                           @RequestHeader("uid") String uid,
                                           @RequestBody(required = false) Set<String> prNumbers) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.checkTeam(cid, prNumbers));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/list-newest-team")
+    public ResponseEntity getNewestTeam(@RequestHeader("cid") Long cid,
+                                    @RequestHeader("uid") String uid,
+                                    @RequestBody(required = false) Set<String> prNumbers) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.getNewestTeam(cid, prNumbers));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/add-adjust")
+    public ResponseEntity addOrAdjustPolicyAndDeploy(@RequestHeader("cid") Long cid,
+                                                     @RequestHeader("uid") String uid,
+                                                     @RequestParam() String action,
+                                                     @RequestBody DeploymentTeamAdjustCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.addOrAdjust(cid, command.getPrNumber(),action, command));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }

@@ -31,4 +31,5 @@ public class BiddingDocumentListDto {
     private String appraisalBiddingDocumentId;
     private Date createDate;
     private String createBy;
+    private String processTime;
 }
