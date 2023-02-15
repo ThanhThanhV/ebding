@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
+import java.util.Date;
 
 @Entity
 @Data
@@ -28,7 +29,6 @@ public class BiddingPackageVendor extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String biddingPackageCode;
-    private String policyDeployId;
     private String code;
     @Column(columnDefinition = "nvarchar(255)", length = 255)
     private String formalName;
@@ -38,4 +38,12 @@ public class BiddingPackageVendor extends PersistableEntity<String> {
     private String email;
     private String phoneNumber;
     private String state; //CONFIRMED, REJECTED, PENDING, DRAFT - default
+
+    // for policy deploy
+    private String policyDeployId;
+//    @Column(columnDefinition = "nvarchar(255)")
+//    private String reportNumber;
+//    private Date reportDate;
+//    @Column(columnDefinition = "nvarchar(255)")
+//    private String reason;
 }
