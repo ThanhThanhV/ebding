@@ -371,7 +371,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 policyDeployAndTeam.setRole(dto.getRole());
                 policyDeployAndTeam.setTime(dto.getTime());
                 policyDeployAndTeam.setStatus(1);
-                policyDeployAndTeam.setPolicyDeployId(response.getId());
+                policyDeployAndTeam.setPolicyDeployForTeamId(response.getId());
                 policyDeployAndTeam.setDescription(dto.getDescription());
                 policyDeployAndTeam.setGender(dto.getGender());
                 policyDeployAndTeam.setEmail(dto.getEmail());
