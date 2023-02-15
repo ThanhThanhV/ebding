@@ -26,4 +26,5 @@ public class DeploymentTeamCreateCommand implements Serializable {
     private String base; // căn cứ ...
     private String deploymentTeamId;
     private List<DeploymentTeamDto> deploymentTeam;
+    private String title;
 }

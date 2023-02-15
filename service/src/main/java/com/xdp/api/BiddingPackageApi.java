@@ -12,7 +12,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
-import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -119,6 +118,7 @@ public class BiddingPackageApi {
         return ResponseUtils.handlerSuccess(biddingPackageService.confirmItems(companyId, userId, code));
     }
 
+    @Deprecated
     @GetMapping("/tender-invitation-letter")
     public ResponseEntity filterBpForLetter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                             @RequestParam(required = false) String query){
@@ -131,5 +131,13 @@ public class BiddingPackageApi {
                                                       BpGeneralCriteria criteria,
                                                       Pageable pageable){
         return ResponseUtils.handlerSuccess(biddingPackageService.filterGeneralBiddingPackage(companyId, criteria, pageable));
+    }
+
+    @GetMapping("/apply-letter")
+    public ResponseEntity filterBpApplyForLetters(@RequestHeader("cid") Long companyId,
+                                                  @RequestHeader("uid") String userId,
+                                                  BpForLetterCriteria criteria,
+                                                  Pageable pageable) {
+        return ResponseUtils.handlerSuccess(biddingPackageService.filterBPApplyForLetters(companyId, criteria, pageable));
     }
 }
