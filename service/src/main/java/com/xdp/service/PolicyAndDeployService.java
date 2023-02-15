@@ -154,7 +154,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         List<PolicyDeployAndVendor> listVendor = new ArrayList<>();
 
         Optional<PolicyAndDeploy> checkEbidding = repository.findByIdAndStateIn(id,
-                List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT));
+                List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT, Constants.ADD, Constants.ADJUST));
 
         if (checkEbidding.isEmpty()) {
             throw new BsrException("400", "policy_deploy_is_not_existed");
@@ -205,6 +205,13 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setGender(dto.getGender());
             policyDeployAndTeam.setEmail(dto.getEmail());
             policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+            if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
+                StringBuilder prNumbers = new StringBuilder();
+                for (String a : dto.getPrNumber()) {
+                    prNumbers.append(a).append(",");
+                }
+                policyDeployAndTeam.setPrNumber(String.valueOf(prNumbers));
+            }
             listTeam.add(policyDeployAndTeam);
         }
         deploymentTeamRepository.saveAll(listTeam);
