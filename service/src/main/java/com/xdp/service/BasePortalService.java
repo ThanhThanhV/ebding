@@ -2,8 +2,11 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
+import com.google.common.collect.Sets;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsrlib.utils.enums.DocumentTypeEnum;
+import com.xdp.cache.service.RedisCache;
+import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.*;
 import com.xdp.dto.DocumentDto;
 import com.xdp.dto.PolicyAndDeployNoticeDto;
@@ -37,19 +40,54 @@ import org.springframework.transaction.annotation.Transactional;
 import java.io.Serializable;
 import java.lang.reflect.ParameterizedType;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
 
 
 public abstract class BasePortalService<E extends PersistableEntity, ID extends Serializable, R extends BaseRepo<E, ID>> extends BaseService {
+    public final static String SYSTEM_CACHE_PREFIX = "system_config";
     private final Long masterCompanyId;
-    public BasePortalService(R repository) {
+    private RedisCacheManager redisCacheManager;
+    public BasePortalService(R repository, RedisCacheManager _redisCacheManager) {
         super(repository);
         this.masterCompanyId = null;
+        this.redisCacheManager = _redisCacheManager;
     }
 
-    public BasePortalService(R repository, Class<E> entityClass) {
+    public BasePortalService(R repository, Class<E> entityClass, RedisCacheManager _redisCacheManager) {
         super(repository, entityClass);
         this.masterCompanyId = null;
+        this.redisCacheManager = _redisCacheManager;
     }
+
+    public <ID> Map<ID, Map<String, Object>> getFromCache(RedisCache<ID, Map<String, Object>> redisCache, Long cid) {
+        Map<ID, Map<String, Object>> results = new ConcurrentHashMap<>();
+        Set<ID> cacheKey = redisCache.getMapCache().keySet();
+//        Set<ID> cached = Sets.intersection(ids, cacheKey);
+//        if (cached != null && !cached.isEmpty()) {
+//            results = redisCache.getMapCache().getAll(cached);
+//        }
+        return results;
+    }
+
+    public Long switchCompany(Long cid) throws Exception {
+        RedisCache<String, Map<String, Object>> systemConfigCache = redisCacheManager.getCache(SYSTEM_CACHE_PREFIX);
+        Map<String, Map<String, Object>> results = getFromCache(systemConfigCache, cid);
+//        Set<String> diff = Sets.difference(users, results.keySet());
+//        if (!diff.isEmpty()) {
+//            results = fetchData(userCache, fetchUserInfo(cid, props, diff), results);
+//        }
+//        return results;
+        return cid;
+    }
+
+    public <ID> Map<ID, Map<String, Object>> fetchData(RedisCache<ID, Map<String, Object>> redisCache, Map<ID, Map<String, Object>> dataFetch, Map<ID, Map<String, Object>> results) {
+        dataFetch.forEach((key, value) -> {
+            redisCache.put(key, value);
+            results.put(key, value);
+        });
+        return results;
+    }
+
 }
 
