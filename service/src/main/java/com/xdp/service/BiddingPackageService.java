@@ -1,10 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
-import com.xdp.command.BiddingPackageCreateUpdateCommand;
-import com.xdp.command.BiddingPackageExtendCommand;
-import com.xdp.command.BiddingTypeAndMethodUpdateCommand;
-import com.xdp.command.BpGeneralCriteria;
+import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.event.BpCreateOrUpdateEvent;
 import com.xdp.event.BpDeleteEvent;
@@ -350,7 +347,8 @@ public class BiddingPackageService implements Loggable {
             query = null;
         }
         List<BpBdInterface> bpBdInterfaces = biddingPackageRepository.filterBpForTenderInvitationLetter(companyId, query);
-        List<String> bpHadTenderInvitationLetters = biddingPackageRepository.listBpHadTenderInvitationLetter(companyId);
+        List<String> bpHadTenderInvitationLetters = biddingPackageRepository.listBpHadOnlyActiveLetter
+                (companyId, Constants.TENDER_INVITATION_LETTER);
 
         if(bpHadTenderInvitationLetters.isEmpty()){
             return bpBdInterfaces;
@@ -398,5 +396,59 @@ public class BiddingPackageService implements Loggable {
                         criteria.getContractType(), criteria.getBiddingType(),
                         criteria.getTypeDocument(), criteria.getBiddingPackageType(), pageable);
         return new PageImpl<>(bpBdInterfaces.getContent(), pageable, bpBdInterfaces.getTotalElements());
+    }
+
+    @Transactional(readOnly = true)
+    public Page filterBPApplyForLetters(Long companyId, BpForLetterCriteria criteria, Pageable pageable) {
+        Page<BpBdInterface> page;
+        if (criteria == null) {
+            return new PageImpl(List.of(), pageable, Long.valueOf(0));
+        }
+
+        if (StringUtils.isEmpty(criteria.getQuery())) {
+            criteria.setQuery(null);
+        }
+        if (criteria.getBiddingPackageState() == null || criteria.getBiddingPackageState().isEmpty()) {
+            criteria.setBiddingPackageState(null);
+        }
+        if (criteria.getBiddingDocumentState() == null || criteria.getBiddingDocumentState().isEmpty()) {
+            criteria.setBiddingDocumentState(null);
+        }
+        if (criteria.getVendorSelectionMethod() == null || criteria.getVendorSelectionMethod().isEmpty()) {
+            criteria.setVendorSelectionMethod(null);
+        }
+        if (criteria.getContractType() == null || criteria.getContractType().isEmpty()) {
+            criteria.setContractType(null);
+        }
+        if (criteria.getBiddingType() == null || criteria.getBiddingType().isEmpty()) {
+            criteria.setBiddingType(null);
+        }
+
+        if (criteria.getBiddingPackageType() == null || criteria.getBiddingPackageType().isEmpty()) {
+            criteria.setBiddingPackageType(null);
+        }
+        if (Constants.TENDER_INVITATION_LETTER.equals(criteria.getTypeLetter())) {
+            page = biddingPackageRepository.filterForTenderInvitationLetter(companyId, criteria.getQuery(),
+                    criteria.getBiddingPackageState(),
+                    criteria.getBiddingDocumentState(),
+                    criteria.getBiddingType(),
+                    criteria.getVendorSelectionMethod(),
+                    criteria.getContractType(),
+                    criteria.getBiddingPackageType(),
+                    criteria.getTypeLetter(), pageable);
+            return new PageImpl(page.getContent(), pageable, page.getTotalElements());
+        } else if (Constants.PRICE_OFFER_LETTER.equals(criteria.getTypeLetter())) {
+            page = biddingPackageRepository.filterForOfferPriceLetter(companyId,
+                    criteria.getQuery(),
+                    criteria.getBiddingPackageState(),
+                    criteria.getBiddingType(),
+                    criteria.getVendorSelectionMethod(),
+                    criteria.getContractType(),
+                    criteria.getBiddingPackageType(),
+                    criteria.getTypeLetter(),
+                    pageable);
+            return new PageImpl(page.getContent(), pageable, page.getTotalElements());
+        }
+        return new PageImpl(List.of(), pageable, Long.valueOf(0));
     }
 }

@@ -78,4 +78,28 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
     //    loai cong van
     private String type;
     private String state;
+//    thoi diem giao hang
+    @Column(columnDefinition = "nvarchar(255)")
+    private String deliveryRequirement;
+
+//    dia diem giao hang
+    @Column(columnDefinition = "nvarchar(255)")
+    private String addressRequirement;
+
+//    yeu cau ve thoi han thanh toan
+    @Column(columnDefinition = "nvarchar(255)")
+    private String deadlinePaymentRequirement;
+
+//    ghi chu cua yeu cau chao gia
+    @Column(columnDefinition = "nvarchar(4000)")
+    private String rfqRemark;
+
+//    thoi diem hen han nop bao gia
+    private Date deadlineRfqReply;
+
+//    hieu luc bao gia
+    private Integer effectiveRfqTime;
+
+//    thoi diem cung cap mat khau
+    private Date passwordSupplyTime;
 }
