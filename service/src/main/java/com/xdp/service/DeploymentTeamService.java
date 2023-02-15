@@ -95,7 +95,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
         }
 
-        Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateIn(prNumber, Set.of("NEW", "REJECT", "RETRIEVE"));
+        Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateIn(prNumber, Set.of("NEW", "REJECT", "RETRIEVE", "ADJUST"));
 
         if (optional.isEmpty()) {
             throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
@@ -156,17 +156,16 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         List<DeploymentTeamDto> listTeams = new ArrayList<>();
         for (PolicyDeployAndTeam j : deploymentTeams) {
             DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
-            if (j.getPolicyDeployForTeamId() != null){
+            if (j.getPolicyDeployForTeamId() != null) {
                 team.setInPR(true);
-            }
-            else team.setInPR(false);
+            } else team.setInPR(false);
             listTeams.add(team);
         }
 
         List<String> listDecisionString = List.of(checkEbidding.get().getDecisionId().split(","));
         List<String> listDecision = new ArrayList<>();
         List<String> listTypeDecision = new ArrayList<>();
-        for (String i : listDecisionString){
+        for (String i : listDecisionString) {
             List<String> a = List.of(i.split(";"));
             listDecision.add(a.get(1));
             listTypeDecision.add(a.get(0));
@@ -284,22 +283,28 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         return result;
     }
 
-    public String getNewestTeam(Long cid, Set<String> prNumbers) {
-        List<PolicyAndDeploy> list = policyAndDeployRepository.findByPrNumberInAndStateIn(prNumbers,
+    public List<PolicyAndDeployDto> getNewestTeam(Long cid, Set<String> prNumbers) {
+        List<PolicyAndDeployDto> listByPR = new ArrayList<>();
+
+        List<PolicyAndDeploy> list = policyAndDeployRepository.findByPrNumberInAndStateInOrderByCreateDateDesc(prNumbers,
                 Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE", "ADJUST"));
-        if (list.size() == 0) {
-            return "NOT_HAVE_EXPERTISE_ESTIMATES_TEAM";
-        } else {
-            Set<String> prNumberInDB = new HashSet<>();
-            for (PolicyAndDeploy i : list) {
-                prNumberInDB.add(i.getPrNumber());
-            }
-            if (prNumbers.equals(prNumberInDB)) {
-                return "HAVE_FULL_EXPERTISE_ESTIMATES_TEAM";
-            } else {
-                return "HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM";
+        Map<String, Date> mapDate = new HashMap<>();
+        Map<String, String> mapIds = new HashMap<>();
+        for (int i = 0; i < list.size(); i++) {
+            if (mapDate.containsKey(list.get(i).getPrNumber())) {
+                if (mapDate.get(list.get(i).getPrNumber()).before(list.get(i).getCreateDate())) {
+                    mapDate.put(list.get(i).getPrNumber(), list.get(i).getCreateDate());
+                    mapIds.put(list.get(i).getPrNumber(), list.get(i).getId());
+                }
+            }else {
+                mapDate.put(list.get(i).getPrNumber(), list.get(i).getCreateDate());
+                mapIds.put(list.get(i).getPrNumber(), list.get(i).getId());
             }
         }
+        for (String i : prNumbers){
+            listByPR.add(getPrDeploymentTeam(cid, mapIds.get(i)));
+        }
+        return listByPR;
     }
 
     public String checkTeam(Long cid, Set<String> prNumbers) {
@@ -333,13 +338,13 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     @Transactional
     public DeploymentTeamAdjustCommand addOrAdjust(Long cid, String prNumber, String action, DeploymentTeamAdjustCommand command) {
         PolicyAndDeployDto responseResult = new PolicyAndDeployDto();
-        Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateNotInAndRefIsNull
+        List<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateNotInOrderByCreateDateDesc
                 (prNumber, List.of("CANCEL_EPROCURE", "CANCEL_EOFFICE"));
-        if (optional.isEmpty()) {
+        if (optional.size() < 1) {
             throw new BsrException(400, "not found");
         }
 
-        if (!optional.get().getState().equals("APPROVED")) {
+        if (!optional.get(0).getState().equals("APPROVED")) {
             throw new BsrException(400, "Cannot add or adjust");
         }
 
@@ -347,17 +352,17 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         if (action.equals("ADJUST")) {
             //tạo 1 chủ trương mới từ 1 cái cũ
             PolicyAndDeploy result = PolicyAndDeploy.builder()
-                    .biddingId(optional.get().getBiddingId())
-                    .decisionId(optional.get().getDecisionId())
-                    .estimateReason(optional.get().getEstimateReason())
-                    .base(optional.get().getBase())
-                    .cancelReason(optional.get().getCancelReason())
-                    .ref(optional.get().getId())
+                    .biddingId(optional.get(0).getBiddingId())
+                    .decisionId(optional.get(0).getDecisionId())
+                    .estimateReason(optional.get(0).getEstimateReason())
+                    .base(optional.get(0).getBase())
+                    .cancelReason(optional.get(0).getCancelReason())
+                    .ref(optional.get(0).getId())
                     .state("ADJUST")
-                    .teams(optional.get().getTeams())
+                    .teams(optional.get(0).getTeams())
                     .type("ADJUST")
-                    .title(optional.get().getTitle())
-                    .prNumber(optional.get().getPrNumber())
+                    .title(optional.get(0).getTitle())
+                    .prNumber(optional.get(0).getPrNumber())
                     .build();
             PolicyAndDeploy response = policyAndDeployRepository.save(result);
             //Tạo tổ triển khai mới
