@@ -12,12 +12,11 @@ import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.model.PolicyDeployAndTeam;
 import com.xdp.model.PolicyDeployAndVendor;
-import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.DeploymentTeamRepository;
+import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.PolicyDeployAndVendorRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
@@ -27,7 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 
 @Service
@@ -562,7 +560,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
                 if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
                     StringBuilder prNumbers = new StringBuilder();
-                    for (String a : dto.getPrNumber()) {
+                    for (String a : command.getPrNumber()) {
                         prNumbers.append(a).append(",");
                     }
                     policyDeployAndTeam.setPrNumber(String.valueOf(prNumbers));
@@ -617,7 +615,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 policyDeployAndTeam.setNote(dto.getNote());
                 if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
                     StringBuilder prNumbers = new StringBuilder();
-                    for (String a : dto.getPrNumber()) {
+                    for (String a : command.getPrNumber()) {
                         prNumbers.append(a).append(",");
                     }
                     policyDeployAndTeam.setPrNumber(String.valueOf(prNumbers));
