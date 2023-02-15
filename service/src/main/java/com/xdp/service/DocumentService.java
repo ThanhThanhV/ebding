@@ -150,7 +150,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 // policyState = null;
             }
             policyAndDeployService.changeStatePolicyAndDeploy(
-                    companyId, null, policyAndDeploys.get().getBiddingId(), policyState, reason);
+                    companyId, null, policyAndDeploys.get().getId(), policyState, reason);
 
             // send notification to team group -> event
             PolicyAndDeployNoticeDto data = PolicyAndDeployNoticeDto.builder()

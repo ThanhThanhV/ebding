@@ -41,7 +41,8 @@ public class TenderNotice extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(255)")
     private String authority; // Cấp thẩm quyền
     private Date releaseDate; // ngày ban hành
-    private Date startSelectVendorDate; // thời gian tổ chức lựa chọn nhà thầu
+    @Column(columnDefinition = "nvarchar(255)")
+    private String startSelectVendorDate; // thời gian tổ chức lựa chọn nhà thầu
     private String selectVendorType; //hình thức lựa chọn nhà thầu
     private String selectVendorMethod; // phương thức lựa chọn nhà thầu
     @Column(columnDefinition = "nvarchar(255)")
@@ -67,6 +68,7 @@ public class TenderNotice extends PersistableEntity<String> {
     private String noticeTitle; // Tiêu đề
     @Column(columnDefinition = "nvarchar(4000)")
     private String noticeContent; // nội dung
+    @Column(columnDefinition = "nvarchar(4000)")
     private String noticeFillContent; // nội dung sau khi fill
     private Date postDate;
 }

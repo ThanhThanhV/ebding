@@ -26,7 +26,7 @@ public class TenderNoticeCreateCommand implements Serializable {
     private String decisionApproved; // Quyết định phê duyệt
     private String authority; // Cấp thẩm quyền
     private Date releaseDate; // ngày ban hành
-    private Date startSelectVendorDate; // thời gian tổ chức lựa chọn nhà thầu
+    private String startSelectVendorDate; // thời gian tổ chức lựa chọn nhà thầu
     private String selectVendorType; //hình thức lựa chọn nhà thầu
     private String selectVendorMethod; // phương thức lựa chọn nhà thầu
     private String sourceFund;// Nguồn vốn

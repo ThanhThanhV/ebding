@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsrlib.services.NotificationService;
+import com.xdp.command.BiddingPackageVendorCreateCommand;
 import com.xdp.command.PolicyAndDeployCreateCommand;
 import com.xdp.command.PolicyAndDeployUpdateCommand;
 import com.xdp.dto.*;
@@ -11,6 +12,7 @@ import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.model.PolicyDeployAndTeam;
 import com.xdp.model.PolicyDeployAndVendor;
@@ -41,6 +43,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     private final UserExternService userExternService;
     private final NotificationService notificationService;
 
+    private final BiddingPackageVendorService biddingPackageVendorService;
+
     public PolicyAndDeployService(PolicyAndDeployRepository repository,
                                   DeploymentTeamRepository deploymentTeamRepository,
                                   PolicyDeployAndVendorRepository policyDeployAndVendorRepository,
@@ -48,6 +52,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                                   NoticeConfigService _noticeConfigService,
                                   UserExternService _userExternService,
                                   NotificationService _notificationService,
+                                  BiddingPackageVendorService _biddingPackageVendorService,
                                   BiddingPackageService biddingPackageService) {
         super(repository);
         this.deploymentTeamRepository = deploymentTeamRepository;
@@ -57,8 +62,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         this.noticeConfigService = _noticeConfigService;
         this.userExternService = _userExternService;
         this.notificationService = _notificationService;
+        this.biddingPackageVendorService = _biddingPackageVendorService;
     }
 
+    @Transactional
     public PolicyAndDeploy createPolicyAndDeploy(Long cid, String uid, PolicyAndDeployCreateCommand command) {
 
         PolicyAndDeploy result;
@@ -111,7 +118,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             item.setReason(dto.getReason());
             item.setStatus(1);
             item.setPolicyDeployId(response.getId());
-            if (!(dto.getVendorCode() == null)){
+            if (!(dto.getVendorCode() == null)) {
                 listVendor.add(item);
             }
         }
@@ -135,7 +142,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
             if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
                 StringBuilder prNumbers = new StringBuilder();
-                for (String a : dto.getPrNumber()) {
+                for (String a : command.getPrNumber()) {
                     prNumbers.append(a).append(",");
                 }
                 policyDeployAndTeam.setPrNumber(String.valueOf(prNumbers));
@@ -154,7 +161,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         List<PolicyDeployAndVendor> listVendor = new ArrayList<>();
 
         Optional<PolicyAndDeploy> checkEbidding = repository.findByIdAndStateIn(id,
-                List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT));
+                List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT, Constants.ADD, Constants.ADJUST));
 
         if (checkEbidding.isEmpty()) {
             throw new BsrException("400", "policy_deploy_is_not_existed");
@@ -205,6 +212,13 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setGender(dto.getGender());
             policyDeployAndTeam.setEmail(dto.getEmail());
             policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+            if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
+                StringBuilder prNumbers = new StringBuilder();
+                for (String a : command.getPrNumber()) {
+                    prNumbers.append(a).append(",");
+                }
+                policyDeployAndTeam.setPrNumber(String.valueOf(prNumbers));
+            }
             listTeam.add(policyDeployAndTeam);
         }
         deploymentTeamRepository.saveAll(listTeam);
@@ -228,7 +242,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             return new PolicyAndDeployDto();
         }
         String vendorId = id;
-        if (checkEbidding.get().getRef() != null){
+        if (checkEbidding.get().getRef() != null) {
             vendorId = checkEbidding.get().getRef();
         }
 
@@ -244,17 +258,16 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         for (PolicyDeployAndTeam j : deploymentTeams) {
             DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
-            if (j.getPolicyDeployForTeamId() != null){
+            if (j.getPolicyDeployForTeamId() != null) {
                 team.setInPR(true);
-            }
-            else team.setInPR(false);
+            } else team.setInPR(false);
             listTeams.add(team);
         }
 
         List<String> listDecisionString = List.of(checkEbidding.get().getDecisionId().split(","));
         List<String> listDecision = new ArrayList<>();
         List<String> listTypeDecision = new ArrayList<>();
-        for (String i : listDecisionString){
+        for (String i : listDecisionString) {
             List<String> a = List.of(i.split(";"));
             listDecision.add(a.get(1));
             listTypeDecision.add(a.get(0));
@@ -348,10 +361,28 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployId(id, bidding.getId());
 
         List<VendorPolicyAndDeployDto> listVendors = new ArrayList<>();
+        List<BiddingPackageVendorCreateCommand> biddingPackageVendors = new ArrayList<>();
+
         List<DeploymentTeamDto> listTeams = new ArrayList<>();
         for (PolicyDeployAndVendor j : vendors) {
             VendorPolicyAndDeployDto vendor = MapperUtils.map(j, VendorPolicyAndDeployDto.class);
             listVendors.add(vendor);
+
+            // add to package vendor
+            if (state.equals(Constants.APPROVED)) {
+                BiddingPackageVendorCreateCommand biddingPackageVendor = BiddingPackageVendorCreateCommand.builder()
+                        .biddingPackageCode(j.getBiddingId())
+                        .code(j.getVendorCode())
+                        .formalName(j.getVendorName())
+                        .email(j.getVendorMail())
+                        .phoneNumber(j.getVendorPhone())
+                        .policyDeployId(j.getPolicyDeployId())
+                        .build();
+                biddingPackageVendors.add(biddingPackageVendor);
+            }
+        }
+        if (!biddingPackageVendors.isEmpty()) {
+            biddingPackageVendorService.bulkUpdateOrCreate(biddingPackageVendors, uid, cid);
         }
 
         for (PolicyDeployAndTeam j : deploymentTeams) {
@@ -404,25 +435,6 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         List<PolicyDeployAndTeam> check = new ArrayList<>();
         check = deploymentTeamRepository.findByBiddingIdAndDeploymentTeamId(biddingId, teamCode);
         return check;
-    }
-
-    private String[] getState(String currentState) {
-        List<String> list = new ArrayList<>();
-        if (currentState.equals(Constants.NEW)) {
-            return new String[]{Constants.PENDING};
-        } else if (currentState.equals(Constants.PENDING)) {
-            return new String[]{Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE, Constants.CANCELED_EOFFICE};
-        } else if (currentState.equals(Constants.APPROVED)) {
-            return new String[]{Constants.CANCELED_EPROCURE};
-        } else if (currentState.equals(Constants.REJECT)) {
-            return new String[]{Constants.PENDING};
-        } else if (currentState.equals(Constants.CANCELED_EPROCURE)) {
-            return new String[]{};
-        } else if (currentState.equals(Constants.CANCELED_EOFFICE)) {
-            return new String[]{};
-        } else if (currentState.equals(Constants.RETRIEVE)) {
-            return new String[]{Constants.PENDING};
-        } else return new String[]{};
     }
 
     public void sendNotification(PolicyAndDeployNoticeDto data) {
@@ -514,7 +526,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             Set<String> teamEmpty = getTeamCreated(cid, "system", command.getBiddingId());
             for (String i : teams) {
                 if (teamEmpty.contains(i)) {
-                    throw new BsrException(400,"team was created");
+                    throw new BsrException(400, "team was created");
                 }
             }
             //tạo 1 chủ trương mới
@@ -568,7 +580,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             Set<String> teamEmpty = getTeamEmpty(cid, "system", command.getBiddingId());
             for (String i : teams) {
                 if (teamEmpty.contains(i)) {
-                    throw new BsrException(400,"team was created");
+                    throw new BsrException(400, "team was created");
                 }
             }
             //tạo 1 chủ trương mới từ 1 cái cũ
@@ -658,5 +670,35 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         Set<String> result = teams.stream().filter(team::contains).collect(Collectors.toSet());
 
         return result;
+    }
+
+    public List<CheckTeamPolicyAndDeployDto> getPolicyAndDeployInBiddingIds(List<String> biddingId) {
+        List<CheckTeamPolicyAndDeployDto> response = new ArrayList<>();
+        List<String> policyDeployIds = new ArrayList<>();
+        List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdInAndStateIn(biddingId, List.of("APPROVED"));
+        for (String i : biddingId) {
+            CheckTeamPolicyAndDeployDto check = new CheckTeamPolicyAndDeployDto();
+            check.setBiddingId(i);
+            check.setTeam(false);
+            response.add(check);
+        }
+        if (checkEbidding.isEmpty()) {
+            return new ArrayList();
+        }
+        for (int i = 0; i < checkEbidding.size(); i++) {
+            policyDeployIds.add(checkEbidding.get(i).getId());
+        }
+        List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByPolicyDeployIdInAndDeploymentTeamId(policyDeployIds, "TEAM_TYPE_EXPERTISE_HSMT");
+
+        for (PolicyDeployAndTeam i : deploymentTeams) {
+            for (int j = 0; j < response.size(); j++) {
+                response.get(j).setTeam(false);
+                if (i.getBiddingId().equals(response.get(j).getBiddingId())) {
+                    response.get(j).setTeam(true);
+                }
+            }
+        }
+
+        return response;
     }
 }
