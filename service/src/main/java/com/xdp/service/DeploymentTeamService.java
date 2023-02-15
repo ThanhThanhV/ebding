@@ -38,7 +38,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         this.policyAndDeployRepository = policyAndDeployRepository;
     }
 
-    public List<PolicyDeployAndTeam> createPrDeploymentTeam(Long cid, DeploymentTeamCreateCommand command) {
+    public PolicyAndDeploy createPrDeploymentTeam(Long cid, DeploymentTeamCreateCommand command) {
         if (!command.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
                 && command.getPrice().compareTo(new BigDecimal(5000000000.0)) < 0) {
             throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
@@ -83,7 +83,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             policyDeployAndTeam.setPrNumber(command.getPrNumber());
             listTeam.add(policyDeployAndTeam);
         }
-        return repository.saveAll(listTeam);
+        return result;
     }
 
     @Transactional

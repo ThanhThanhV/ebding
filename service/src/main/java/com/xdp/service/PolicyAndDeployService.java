@@ -412,26 +412,6 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         check = deploymentTeamRepository.findByBiddingIdAndDeploymentTeamId(biddingId, teamCode);
         return check;
     }
-
-    private String[] getState(String currentState) {
-        List<String> list = new ArrayList<>();
-        if (currentState.equals(Constants.NEW)) {
-            return new String[]{Constants.PENDING};
-        } else if (currentState.equals(Constants.PENDING)) {
-            return new String[]{Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE, Constants.CANCELED_EOFFICE};
-        } else if (currentState.equals(Constants.APPROVED)) {
-            return new String[]{Constants.CANCELED_EPROCURE};
-        } else if (currentState.equals(Constants.REJECT)) {
-            return new String[]{Constants.PENDING};
-        } else if (currentState.equals(Constants.CANCELED_EPROCURE)) {
-            return new String[]{};
-        } else if (currentState.equals(Constants.CANCELED_EOFFICE)) {
-            return new String[]{};
-        } else if (currentState.equals(Constants.RETRIEVE)) {
-            return new String[]{Constants.PENDING};
-        } else return new String[]{};
-    }
-
     public void sendNotification(PolicyAndDeployNoticeDto data) {
         List<PolicyDeployAndTeam> members = deploymentTeamRepository.findByPolicyDeployIdAndStatus(data.getId(), Constants.ENTITY_ACTIVE);
         if (members.isEmpty()) return;
