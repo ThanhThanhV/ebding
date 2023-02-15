@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsrlib.services.NotificationService;
+import com.xdp.command.BiddingPackageVendorCreateCommand;
 import com.xdp.command.PolicyAndDeployCreateCommand;
 import com.xdp.command.PolicyAndDeployUpdateCommand;
 import com.xdp.dto.*;
@@ -11,6 +12,7 @@ import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.model.PolicyDeployAndTeam;
 import com.xdp.model.PolicyDeployAndVendor;
@@ -41,6 +43,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     private final UserExternService userExternService;
     private final NotificationService notificationService;
 
+    private final BiddingPackageVendorService biddingPackageVendorService;
+
     public PolicyAndDeployService(PolicyAndDeployRepository repository,
                                   DeploymentTeamRepository deploymentTeamRepository,
                                   PolicyDeployAndVendorRepository policyDeployAndVendorRepository,
@@ -48,6 +52,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                                   NoticeConfigService _noticeConfigService,
                                   UserExternService _userExternService,
                                   NotificationService _notificationService,
+                                  BiddingPackageVendorService _biddingPackageVendorService,
                                   BiddingPackageService biddingPackageService) {
         super(repository);
         this.deploymentTeamRepository = deploymentTeamRepository;
@@ -57,6 +62,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         this.noticeConfigService = _noticeConfigService;
         this.userExternService = _userExternService;
         this.notificationService = _notificationService;
+        this.biddingPackageVendorService = _biddingPackageVendorService;
     }
 
     public PolicyAndDeploy createPolicyAndDeploy(Long cid, String uid, PolicyAndDeployCreateCommand command) {
@@ -355,10 +361,28 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployId(id, bidding.getId());
 
         List<VendorPolicyAndDeployDto> listVendors = new ArrayList<>();
+        List<BiddingPackageVendorCreateCommand> biddingPackageVendors = new ArrayList<>();
+
         List<DeploymentTeamDto> listTeams = new ArrayList<>();
         for (PolicyDeployAndVendor j : vendors) {
             VendorPolicyAndDeployDto vendor = MapperUtils.map(j, VendorPolicyAndDeployDto.class);
             listVendors.add(vendor);
+
+            // add to package vendor
+            if (state.equals(Constants.APPROVED)) {
+                BiddingPackageVendorCreateCommand biddingPackageVendor = BiddingPackageVendorCreateCommand.builder()
+                        .biddingPackageCode(j.getBiddingId())
+                        .code(j.getVendorCode())
+                        .formalName(j.getVendorName())
+                        .email(j.getVendorMail())
+                        .phoneNumber(j.getVendorPhone())
+                        .policyDeployId(j.getPolicyDeployId())
+                        .build();
+                biddingPackageVendors.add(biddingPackageVendor);
+            }
+        }
+        if (!biddingPackageVendors.isEmpty()) {
+            biddingPackageVendorService.bulkUpdateOrCreate(biddingPackageVendors, uid, cid);
         }
 
         for (PolicyDeployAndTeam j : deploymentTeams) {
