@@ -93,10 +93,15 @@ public class BiddingPackageLetterService {
     @Transactional
     public BiddingPackageLetterDto create(Long companyId, String userId, BpLetterCreateUpdateCommand command) {
         BiddingPackageLetter biddingPackageLetter = new BiddingPackageLetter();
+//        TODO determine value for fields by type of letter
         if(Constants.TENDER_INVITATION_LETTER.equals(command.getType())){
-            biddingPackageLetter = createTenderInvitationLetter(companyId, userId, command);
+            biddingPackageLetter = createOnlyActiveLetter(companyId, userId, command);
+        }else if(Constants.PRICE_OFFER_LETTER.equals(command.getType())){
+            biddingPackageLetter = createOnlyActiveLetter(companyId, userId, command);
+        }else if(Constants.EXTENSION_LETTER.equals(command.getType())){
+
         }
-//        TODO 2 other cases need to resolve
+//        TODO 1 other cases need to resolve
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
     }
 
@@ -118,12 +123,14 @@ public class BiddingPackageLetterService {
         return MapperUtils.map(savedBpLetter, BiddingPackageLetterDto.class);
     }
 
-    private BiddingPackageLetter createTenderInvitationLetter(Long companyId, String userId,
-                                                              BpLetterCreateUpdateCommand command) {
+//    create tender invitation letter, price offer letter
+//    a bidding package can have only one active invitation letter, price offer letter
+    private BiddingPackageLetter createOnlyActiveLetter(Long companyId, String userId,
+                                                        BpLetterCreateUpdateCommand command) {
         boolean isExists = biddingPackageLetterRepository.existsByCompanyIdAndBiddingPackageCodeAndStatusAndStateNotAndType
                 (companyId, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE, BpLetterStateEnum.CANCELED.getValue(), command.getType());
         if (isExists) {
-            throw new BusinessException("bp_have_tender_invitation_letter");
+            throw new BusinessException("bp_have_active_letter");
         }
         return build(companyId, userId, command);
     }
@@ -153,6 +160,16 @@ public class BiddingPackageLetterService {
         bpLetter.setBuyerUnit(command.getBuyerUnit());
         bpLetter.setModifiedDate(Date.from(Instant.now()));
         bpLetter.setUpdateBy(userId);
+
+//        set value for price offer letter
+        bpLetter.setDeliveryRequirement(command.getDeliveryRequirement());
+        bpLetter.setAddressRequirement(command.getAddressRequirement());
+        bpLetter.setDeadlinePaymentRequirement(command.getDeadlinePaymentRequirement());
+        bpLetter.setRfqRemark(command.getRfqRemark());
+        bpLetter.setDeadlineRfqReply(command.getDeadlineRfqReply());
+        bpLetter.setEffectiveRfqTime(command.getEffectiveRfqTime());
+        bpLetter.setPasswordSupplyTime(command.getPasswordSupplyTime());
+//        end set value for price offer letter
         return biddingPackageLetterRepository.save(bpLetter);
     }
 
@@ -182,6 +199,13 @@ public class BiddingPackageLetterService {
                 .buyerUnit(command.getBuyerUnit())
                 .remark(command.getRemark())
                 .type(command.getType())
+                .deliveryRequirement(command.getDeliveryRequirement())
+                .addressRequirement(command.getAddressRequirement())
+                .deadlinePaymentRequirement(command.getDeadlinePaymentRequirement())
+                .rfqRemark(command.getRfqRemark())
+                .deadlineRfqReply(command.getDeadlineRfqReply())
+                .effectiveRfqTime(command.getEffectiveRfqTime())
+                .passwordSupplyTime(command.getPasswordSupplyTime())
                 .createBy(userId)
                 .state(BpLetterStateEnum.NEW.getValue())
                 .build();

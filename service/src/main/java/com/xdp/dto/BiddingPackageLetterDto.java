@@ -39,6 +39,13 @@ public class BiddingPackageLetterDto {
     private String type;
     private String state;
     private Integer status;
+    private String deliveryRequirement;
+    private String addressRequirement;
+    private String deadlinePaymentRequirement;
+    private String rfqRemark;
+    private Date deadlineRfqReply;
+    private Integer effectiveRfqTime;
+    private Date passwordSupplyTime;
     private String createBy;
     private Date createDate;
     private String updateBy;
