@@ -236,7 +236,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 }
                 Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findById(idPolicyDeploy);
                 if (optional.isEmpty()){
-                    throw new BusinessException("Chưa thành lập tổ triển khai");
+                    return new ArrayList<>();
                 }
                 List<DeploymentTeamDto> listTeams = new ArrayList<>();
                 for (PolicyDeployAndTeam j : list) {
