@@ -85,6 +85,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             policyDeployAndTeam.setNote(dto.getNote());
             listTeam.add(policyDeployAndTeam);
         }
+        repository.saveAll(listTeam);
         return result;
     }
 
