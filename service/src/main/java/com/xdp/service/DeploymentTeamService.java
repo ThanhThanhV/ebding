@@ -3,9 +3,9 @@ package com.xdp.service;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.DeploymentTeamAdjustCommand;
 import com.xdp.command.DeploymentTeamCreateCommand;
-import com.xdp.command.PolicyAndDeployCreateCommand;
 import com.xdp.dto.DeploymentTeamDto;
 import com.xdp.dto.PolicyAndDeployDto;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -20,7 +20,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.*;
-import java.util.stream.Collectors;
 
 
 @Service
@@ -38,6 +37,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         this.policyAndDeployRepository = policyAndDeployRepository;
     }
 
+    @Transactional
     public PolicyAndDeploy createPrDeploymentTeam(Long cid, DeploymentTeamCreateCommand command) {
         if (!command.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
                 && command.getPrice().compareTo(new BigDecimal(5000000000.0)) < 0) {
@@ -216,35 +216,71 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
 
     public List<PolicyAndDeployDto> getByPrNumber(Long cid, String prNumber) {
         List<PolicyAndDeployDto> response = new ArrayList<>();
+        List<PolicyDeployAndTeam> list;
+        PolicyAndDeployDto result = new PolicyAndDeployDto();
         List<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByPrNumber(prNumber);
 
         if (checkEbidding.size() == 0) {
-            return new ArrayList<>();
-        }
+            list = repository.findByPrNumberLike(prNumber);
 
-        for (PolicyAndDeploy i : checkEbidding) {
-            PolicyAndDeployDto result = new PolicyAndDeployDto();
-            List<PolicyDeployAndTeam> deploymentTeams = repository.findByPrNumberAndPolicyDeployForTeamId(i.getPrNumber(), i.getId());
+            if (list.size() == 0) {
+                return new ArrayList<>();
+            }
+            for (PolicyDeployAndTeam i : list) {
+                String idPolicyDeploy = null;
+                if (i.getPolicyDeployId() != null){
+                    idPolicyDeploy = i.getPolicyDeployId();
+                } else if (i.getPolicyDeployForTeamId() != null) {
+                    idPolicyDeploy = i.getPolicyDeployForTeamId();
+                }
+                Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findById(idPolicyDeploy);
+                if (optional.isEmpty()){
+                    throw new BusinessException("Chưa thành lập tổ triển khai");
+                }
+                List<DeploymentTeamDto> listTeams = new ArrayList<>();
+                for (PolicyDeployAndTeam j : list) {
+                    DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
+                    team.setInPR(j.getPolicyDeployForTeamId() != null);
+                    listTeams.add(team);
+                }
 
-            List<DeploymentTeamDto> listTeams = new ArrayList<>();
-            for (PolicyDeployAndTeam j : deploymentTeams) {
-                DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
-                team.setInPR(j.getPolicyDeployForTeamId() != null);
-                listTeams.add(team);
+                PolicyAndDeploy policyAndDeploy = optional.get();
+                result.setId(policyAndDeploy.getId());
+                result.setDecisionId(List.of(policyAndDeploy.getDecisionId().split(",")));
+                result.setEstimateReason(policyAndDeploy.getEstimateReason());
+                result.setBase(policyAndDeploy.getBase());
+                result.setState(policyAndDeploy.getState());
+                result.setDeploymentTeam(listTeams);
+                result.setPrNumber(policyAndDeploy.getPrNumber());
+                result.setCreateDate(policyAndDeploy.getCreateDate());
+                result.setTitle(policyAndDeploy.getTitle());
+                response.add(result);
             }
 
-            result.setId(i.getId());
-            result.setDecisionId(List.of(i.getDecisionId().split(",")));
-            result.setEstimateReason(i.getEstimateReason());
-            result.setBase(i.getBase());
-            result.setState(i.getState());
-            result.setDeploymentTeam(listTeams);
-            result.setPrNumber(i.getPrNumber());
-            result.setCreateDate(i.getCreateDate());
-            result.setTitle(i.getTitle());
-            response.add(result);
-        }
+        } else {
+            for (PolicyAndDeploy i : checkEbidding) {
 
+                List<PolicyDeployAndTeam> deploymentTeams = repository.findByPrNumberAndPolicyDeployForTeamId(i.getPrNumber(), i.getId());
+
+                List<DeploymentTeamDto> listTeams = new ArrayList<>();
+                for (PolicyDeployAndTeam j : deploymentTeams) {
+                    DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
+                    team.setInPR(j.getPolicyDeployForTeamId() != null);
+                    listTeams.add(team);
+                }
+
+                result.setId(i.getId());
+                result.setDecisionId(List.of(i.getDecisionId().split(",")));
+                result.setEstimateReason(i.getEstimateReason());
+                result.setBase(i.getBase());
+                result.setState(i.getState());
+                result.setDeploymentTeam(listTeams);
+                result.setPrNumber(i.getPrNumber());
+                result.setCreateDate(i.getCreateDate());
+                result.setTitle(i.getTitle());
+                response.add(result);
+            }
+        }
         return response;
     }
 
@@ -290,18 +326,21 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE", "ADJUST"));
         Map<String, Date> mapDate = new HashMap<>();
         Map<String, String> mapIds = new HashMap<>();
+        if (list.size() == 0) {
+            return new ArrayList<>();
+        }
         for (int i = 0; i < list.size(); i++) {
             if (mapDate.containsKey(list.get(i).getPrNumber())) {
                 if (mapDate.get(list.get(i).getPrNumber()).before(list.get(i).getCreateDate())) {
                     mapDate.put(list.get(i).getPrNumber(), list.get(i).getCreateDate());
                     mapIds.put(list.get(i).getPrNumber(), list.get(i).getId());
                 }
-            }else {
+            } else {
                 mapDate.put(list.get(i).getPrNumber(), list.get(i).getCreateDate());
                 mapIds.put(list.get(i).getPrNumber(), list.get(i).getId());
             }
         }
-        for (String i : prNumbers){
+        for (String i : prNumbers) {
             listByPR.add(getPrDeploymentTeam(cid, mapIds.get(i)));
         }
         return listByPR;
@@ -326,13 +365,20 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     }
 
     @Transactional(readOnly = true)
-    public PolicyAndDeployDto findLatestPolicyAndDeployByPrNumber(Long companyId, String prNumber) {
-        List<PolicyAndDeploy> policyAndDeploys = policyAndDeployRepository.findPolicyAndDeploysPrNumber
+    public PolicyAndDeployDto findLatestEstimationTeamByPrNumber(Long companyId, String prNumber) {
+        List<PolicyAndDeploy> policyAndDeploys = policyAndDeployRepository.findEstimationTeamsPrNumber
                 (companyId, prNumber);
         if (policyAndDeploys.isEmpty()) {
             return new PolicyAndDeployDto();
         }
-        return MapperUtils.map(policyAndDeploys.get(0), PolicyAndDeployDto.class);
+        PolicyAndDeploy firstEstimationTeam = policyAndDeploys.get(0);
+        if (!Constants.CANCELED_EOFFICE.equals(firstEstimationTeam.getState())) {
+            return MapperUtils.map(firstEstimationTeam, PolicyAndDeployDto.class);
+        }
+        if (policyAndDeploys.size() >= 2) {
+            return MapperUtils.map(policyAndDeploys.get(1), PolicyAndDeployDto.class);
+        }
+        return new PolicyAndDeployDto();
     }
 
     @Transactional

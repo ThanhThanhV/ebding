@@ -31,6 +31,7 @@ import java.util.Optional;
 public class BiddingPackageLetterService {
 
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
+    private final BiddingPackageService biddingPackageService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
@@ -98,6 +99,9 @@ public class BiddingPackageLetterService {
             biddingPackageLetter = createOnlyActiveLetter(companyId, userId, command);
         }else if(Constants.PRICE_OFFER_LETTER.equals(command.getType())){
             biddingPackageLetter = createOnlyActiveLetter(companyId, userId, command);
+
+//            update contract type for bidding package
+            biddingPackageService.changeContractType(companyId, command.getBiddingPackageCode(), command.getContractType());
         }else if(Constants.EXTENSION_LETTER.equals(command.getType())){
 
         }
@@ -120,6 +124,11 @@ public class BiddingPackageLetterService {
         }
 
         BiddingPackageLetter savedBpLetter = process(userId, command, bpLetter);
+
+//            update contract type for bidding package
+        if(Constants.PRICE_OFFER_LETTER.equals(bpLetter.getType())){
+            biddingPackageService.changeContractType(companyId, bpLetter.getBiddingPackageCode(), command.getContractType());
+        }
         return MapperUtils.map(savedBpLetter, BiddingPackageLetterDto.class);
     }
 
@@ -158,6 +167,7 @@ public class BiddingPackageLetterService {
             bpLetter.setDeadlineRfqReply(command.getDeadlineRfqReply());
             bpLetter.setEffectiveRfqTime(command.getEffectiveRfqTime());
             bpLetter.setPasswordSupplyTime(command.getPasswordSupplyTime());
+            bpLetter.setContractType(command.getContractType());
         }
 //        TODO update extension bidding package
 //        bpLetter.setDescription(command.getDescription());
@@ -239,6 +249,7 @@ public class BiddingPackageLetterService {
                     .deadlineRfqReply(command.getDeadlineRfqReply())
                     .effectiveRfqTime(command.getEffectiveRfqTime())
                     .passwordSupplyTime(command.getPasswordSupplyTime())
+                    .contractType(command.getContractType())
                     .createBy(userId)
                     .state(BpLetterStateEnum.NEW.getValue())
                     .build();

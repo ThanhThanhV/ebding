@@ -46,6 +46,7 @@ public class BiddingPackageLetterDto {
     private Date deadlineRfqReply;
     private Integer effectiveRfqTime;
     private Date passwordSupplyTime;
+    private String contractType;
     private String createBy;
     private Date createDate;
     private String updateBy;
