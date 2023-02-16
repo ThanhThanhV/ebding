@@ -17,6 +17,7 @@ public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, 
     List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployIdIn(String biddingId, List<String> policyDeployId);
 
     List<PolicyDeployAndTeam> findByPrNumberAndPolicyDeployForTeamId(String prNumber, String policyDeployForTeamId);
+    List<PolicyDeployAndTeam> findByPolicyDeployIdAndDeploymentTeamId(String policyDeployForTeamId, String deploymentTeamId);
 
     List<PolicyDeployAndTeam> findByPolicyDeployIdAndStatus(String policyDeployId, Integer status);
     List<PolicyDeployAndTeam> findByPrNumber(String prNumber);
