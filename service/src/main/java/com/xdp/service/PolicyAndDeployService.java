@@ -141,6 +141,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setGender(dto.getGender());
             policyDeployAndTeam.setEmail(dto.getEmail());
             policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+            policyDeployAndTeam.setGroupTeam(dto.getGroupTeam());
             if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
                 StringBuilder prNumbers = new StringBuilder();
                 for (String a : command.getPrNumber()) {
@@ -213,6 +214,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setGender(dto.getGender());
             policyDeployAndTeam.setEmail(dto.getEmail());
             policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+            policyDeployAndTeam.setGroupTeam(dto.getGroupTeam());
             if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
                 StringBuilder prNumbers = new StringBuilder();
                 for (String a : command.getPrNumber()) {
@@ -561,6 +563,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 policyDeployAndTeam.setGender(dto.getGender());
                 policyDeployAndTeam.setEmail(dto.getEmail());
                 policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
+                policyDeployAndTeam.setGroupTeam(dto.getGroupTeam());
                 if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
                     StringBuilder prNumbers = new StringBuilder();
                     for (String a : command.getPrNumber()) {
@@ -616,6 +619,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 policyDeployAndTeam.setEmail(dto.getEmail());
                 policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
                 policyDeployAndTeam.setNote(dto.getNote());
+                policyDeployAndTeam.setGroupTeam(dto.getGroupTeam());
                 if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
                     StringBuilder prNumbers = new StringBuilder();
                     for (String a : command.getPrNumber()) {
