@@ -158,6 +158,7 @@ public class BiddingPackageLetterService {
             bpLetter.setDeadlineRfqReply(command.getDeadlineRfqReply());
             bpLetter.setEffectiveRfqTime(command.getEffectiveRfqTime());
             bpLetter.setPasswordSupplyTime(command.getPasswordSupplyTime());
+            bpLetter.setContractType(command.getContractType());
         }
 //        TODO update extension bidding package
 //        bpLetter.setDescription(command.getDescription());
@@ -239,6 +240,7 @@ public class BiddingPackageLetterService {
                     .deadlineRfqReply(command.getDeadlineRfqReply())
                     .effectiveRfqTime(command.getEffectiveRfqTime())
                     .passwordSupplyTime(command.getPasswordSupplyTime())
+                    .contractType(command.getContractType())
                     .createBy(userId)
                     .state(BpLetterStateEnum.NEW.getValue())
                     .build();
