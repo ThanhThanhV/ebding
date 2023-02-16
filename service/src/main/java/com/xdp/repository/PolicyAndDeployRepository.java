@@ -14,6 +14,8 @@ import java.util.Set;
 public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, String> {
 
     List<PolicyAndDeploy> findByBiddingIdOrderByCreateDateDesc(String biddingId);
+
+    List<PolicyAndDeploy> findByBiddingIdInAndStateIn(List<String> biddingId, List<String> state);
     List<PolicyAndDeploy> findByBiddingIdAndStateIn(String biddingId, List<String> state);
     Optional<PolicyAndDeploy> findByIdAndStateIn(String id, List<String> state);
     Optional<PolicyAndDeploy> findByPrNumberAndStateIn(String prNumber, Set<String> state);
@@ -25,8 +27,10 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Str
     Optional<PolicyAndDeploy> findByBiddingIdAndStateNotInAndRefIsNull(String biddingId, List<String> state);
 
     Optional<PolicyAndDeploy> findByPrNumberAndStateNotInAndRefIsNull(String biddingId, List<String> state);
+    List<PolicyAndDeploy> findByPrNumberAndStateNotInOrderByCreateDateDesc(String biddingId, List<String> state);
 
     List<PolicyAndDeploy> findByPrNumberInAndStateIn(Set<String> prNumber, Set<String> state);
+    List<PolicyAndDeploy> findByPrNumberInAndStateInOrderByCreateDateDesc(Set<String> prNumber, Set<String> state);
 
     @Query(value = "select pad " +
             "from PolicyAndDeploy pad " +
@@ -34,5 +38,5 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Str
             "and pad.prNumber = :prNumber " +
             "and pad.status = 1 " +
             "order by pad.createDate desc")
-    List<PolicyAndDeploy> findPolicyAndDeploysPrNumber(Long companyId, String prNumber);
+    List<PolicyAndDeploy> findEstimationTeamsPrNumber(Long companyId, String prNumber);
 }

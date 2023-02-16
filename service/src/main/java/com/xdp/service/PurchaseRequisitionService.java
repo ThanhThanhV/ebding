@@ -10,7 +10,6 @@ import com.xdp.event.PrCreateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.EstimateAppraisal;
 import com.xdp.model.PurchaseRequisition;
 import com.xdp.model.PurchaseRequisitionItem;
 import com.xdp.repository.PurchaseRequisitionRepository;
@@ -27,7 +26,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.print.DocFlavor;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.time.Instant;
@@ -534,7 +532,7 @@ public class PurchaseRequisitionService implements Loggable {
     }
 
     private String determineCostEstProcess(Long companyId, String prNumber, PurchaseRequisition pr){
-        PolicyAndDeployDto policyAndDeployDto = deploymentTeamService.findLatestPolicyAndDeployByPrNumber(companyId, prNumber);
+        PolicyAndDeployDto policyAndDeployDto = deploymentTeamService.findLatestEstimationTeamByPrNumber(companyId, prNumber);
         if (StringUtils.isEmpty(policyAndDeployDto.getId())) {
             return PrCostEstimateEnum.PENDING.getValue();
         }

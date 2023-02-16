@@ -33,14 +33,17 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private final AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository;
 
+    private final PolicyAndDeployService policyAndDeployService;
+
     private final StateService stateService;
 
-    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, StateService stateService) {
+    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService) {
         super(repository);
         this.biddingDocumentPartRepository = biddingDocumentPartRepository;
         this.evaluationFormRepository = evaluationFormRepository;
         this.vendorSelectionPlanRepository = vendorSelectionPlanRepository;
         this.appraisalBiddingDocumentRepository = appraisalBiddingDocumentRepository;
+        this.policyAndDeployService = policyAndDeployService;
         this.stateService = stateService;
     }
 
@@ -164,13 +167,20 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
                 filter.getState(), filter.getBiddingType(), filter.getBiddingMethod(), pageable
         );
         List<BiddingDocumentListDto> result = new ArrayList<>();
+        List<String> biddingCode = new ArrayList<>();
         Set<String> ids = new HashSet<>();
 
         for (int i = 0; i < list.getNumberOfElements(); i++){
             BiddingDocumentListDto item = MapperUtils.map(list.getContent().get(i), BiddingDocumentListDto.class);
+            item.setHaveTeam(false);
             result.add(item);
+            if (item.getBiddingCode() != null){
+                biddingCode.add(item.getBiddingCode());
+            }
             ids.add(item.getId());
         }
+
+        Map<String, Boolean> listCheck = policyAndDeployService.getPolicyAndDeployInBiddingIds(biddingCode);
 
         List<AppraisalBiddingDocument> mapping = appraisalBiddingDocumentRepository.findByBiddingDocumentIdInAndStateIn(ids, Set.of("NEW","REJECT","ADJUST"));
 
@@ -179,6 +189,11 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
                 if (mapping.get(j).getBiddingDocumentId().equals(result.get(i).getId())){
                     result.get(i).setAppraisalBiddingDocumentId(mapping.get(j).getId());
                 }
+            }
+            // check xem có tổ k
+
+            if (listCheck.containsKey(result.get(i).getBiddingCode())){
+                result.get(i).setHaveTeam(listCheck.get(result.get(i).getBiddingCode()));
             }
         }
 

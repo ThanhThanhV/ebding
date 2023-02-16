@@ -8,7 +8,6 @@ import lombok.extern.log4j.Log4j2;
 
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
-import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
@@ -43,4 +42,12 @@ public class BpLetterCreateUpdateCommand implements Serializable {
     private String remark;
     @NotBlank
     private String type;
+    private String deliveryRequirement;
+    private String addressRequirement;
+    private String deadlinePaymentRequirement;
+    private String rfqRemark;
+    private Date deadlineRfqReply;
+    private Integer effectiveRfqTime;
+    private Date passwordSupplyTime;
+    private String contractType;
 }

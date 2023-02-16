@@ -3,18 +3,14 @@ package com.xdp.api;
 import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.PolicyAndDeployCreateCommand;
 import com.xdp.command.PolicyAndDeployUpdateCommand;
-import com.xdp.command.TemplateCreateCommand;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
-import com.xdp.model.Document;
 import com.xdp.model.PolicyAndDeploy;
-import com.xdp.service.DocumentService;
 import com.xdp.service.PolicyAndDeployService;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
+import java.util.List;
 
 @RestController
 @RequestMapping("/policy-deploy")
@@ -115,18 +111,19 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
                                                      @RequestParam() String action,
                                                      @RequestBody PolicyAndDeployCreateCommand command) {
         try {
-            return ResponseUtils.handlerSuccess(policyAndDeployService.addOrAdjust(cid, command.getBiddingId(),action, command));
+            return ResponseUtils.handlerSuccess(policyAndDeployService.addOrAdjust(cid, command.getBiddingId(), action, command));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
     }
 
-    @GetMapping("/{id}/empty-team")
+    @PostMapping("/{id}/empty-team")
     public ResponseEntity getTeamOrAdjustPolicyAndDeploy(@RequestHeader("cid") Long cid,
                                                          @RequestHeader("uid") String uid,
-                                                         @PathVariable(value = "id") String id) {
+                                                         @PathVariable(value = "id") String id,
+                                                         @RequestBody List<String> prNumber) {
         try {
-            return ResponseUtils.handlerSuccess(policyAndDeployService.getTeamEmpty(cid, uid, id));
+            return ResponseUtils.handlerSuccess(policyAndDeployService.getTeamEmpty(cid, uid, id, prNumber));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
@@ -134,8 +131,8 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
 
     @GetMapping("/{id}/created-team")
     public ResponseEntity getCreatedTeamOrAdjustPolicyAndDeploy(@RequestHeader("cid") Long cid,
-                                                         @RequestHeader("uid") String uid,
-                                                         @PathVariable(value = "id") String id) {
+                                                                @RequestHeader("uid") String uid,
+                                                                @PathVariable(value = "id") String id) {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getTeamCreated(cid, uid, id));
         } catch (Exception ex) {
