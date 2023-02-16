@@ -235,7 +235,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             if (state == EOStateEnum.APPROVED) {
                 nexState = EvaluationFormStateEnum.CONFIRMED.getValue();
             } else if (state == EOStateEnum.REJECTED) {
-                nexState = EvaluationFormStateEnum.CANCELED.getValue();
+                nexState = EvaluationFormStateEnum.UNCONFIRMED.getValue();
             } else if (state == EOStateEnum.CANCELED) {
                 nexState = EvaluationFormStateEnum.CANCELED.getValue();
             } else if (state == EOStateEnum.SIGNING) {
