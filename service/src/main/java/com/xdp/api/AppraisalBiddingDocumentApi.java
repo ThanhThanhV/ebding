@@ -82,7 +82,7 @@ public class AppraisalBiddingDocumentApi extends BaseApi<AppraisalBiddingDocumen
                                                      @PathVariable(value = "id") String id,
                                                      @RequestParam() String state) {
         try {
-            return ResponseUtils.handlerSuccess(appraisalBiddingDocumentService.changeStateAppraisalBiddingDocument(cid, uid, id, state));
+            return ResponseUtils.handlerSuccess(appraisalBiddingDocumentService.changeState(cid, uid, id, state));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
