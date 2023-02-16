@@ -514,7 +514,23 @@ public class PurchaseRequisitionService implements Loggable {
     }
 
     @Transactional
-    public void updateCostEstimateProcess(Long companyId, String actor, String prNumber) {
+    public void updateCostEstimateProcess(Long companyId, String costEstimateTeamState, String prNumber){
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
+                (companyId, prNumber);
+        if (purchaseRequisitionOptional.isEmpty()) {
+            throw new BusinessException("pr_not_found");
+        }
+        PurchaseRequisition pr = purchaseRequisitionOptional.get();
+        String costEstProcessState = determineProcessByEstimateTeam(companyId, costEstimateTeamState, pr);
+        if(!StringUtils.isEmpty(costEstProcessState)){
+            pr.setCostEstimateProcessing(costEstProcessState);
+            pr.setModifiedDate(Date.from(Instant.now()));
+            purchaseRequisitionRepository.save(pr);
+        }
+    }
+
+    @Transactional
+    public PurchaseRequisition updateProcessByEstimateAppraisal(Long companyId, String estimateAppraisalState, String prNumber){
         Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
                 (companyId, prNumber);
         if (purchaseRequisitionOptional.isEmpty()) {
@@ -522,51 +538,74 @@ public class PurchaseRequisitionService implements Loggable {
         }
         PurchaseRequisition pr = purchaseRequisitionOptional.get();
 
-        String costEstProcessState = determineCostEstProcess(companyId, prNumber, pr);
+        PolicyAndDeployDto latestEstimationTeam = deploymentTeamService.findLatestEstimationTeamByPrNumber
+                (companyId, prNumber);
+        if(StringUtils.isEmpty(latestEstimationTeam.getId())){
+            pr.setCostEstimateProcessing(PrCostEstimateEnum.PENDING.getValue());
+            pr.setModifiedDate(Date.from(Instant.now()));
+            return purchaseRequisitionRepository.save(pr);
+        }
+
+        String costEstProcessState = determineCostEstimateProcess
+                (latestEstimationTeam.getState(), estimateAppraisalState, pr);
         if(!StringUtils.isEmpty(costEstProcessState)){
             pr.setCostEstimateProcessing(costEstProcessState);
             pr.setModifiedDate(Date.from(Instant.now()));
-            pr.setUpdateBy(actor);
-            purchaseRequisitionRepository.save(pr);
+            return purchaseRequisitionRepository.save(pr);
         }
+        return pr;
     }
 
-    private String determineCostEstProcess(Long companyId, String prNumber, PurchaseRequisition pr){
-        PolicyAndDeployDto policyAndDeployDto = deploymentTeamService.findLatestEstimationTeamByPrNumber(companyId, prNumber);
-        if (StringUtils.isEmpty(policyAndDeployDto.getId())) {
-            return PrCostEstimateEnum.PENDING.getValue();
+    private String determineProcessByEstimateTeam(Long companyId, String costEstimateTeamState, PurchaseRequisition pr){
+        if(Constants.CANCELED_EOFFICE.equals(costEstimateTeamState)){
+            return null;
+//            get state of cost estimate team
         }
-
         EstimateAppraisalDto estimateAppraisal = estimateAppraisalService.findActiveEstimateAppraisal
-                (companyId, null, prNumber);
+                (companyId, null, pr.getPrNumber());
+        if(StringUtils.isEmpty(estimateAppraisal.getId())){
+            estimateAppraisal.setState(null);
+        }
+        return determineCostEstimateProcess(costEstimateTeamState, estimateAppraisal.getState(), pr);
+    }
+
+    /*
+     *   costEstimateTeamState cost estimate team state
+     *   estimateAppraisalState estimate appraisal state
+     */
+    private String determineCostEstimateProcess(String costEstimateTeamState,
+                                                String estimateAppraisalState,
+                                                PurchaseRequisition pr){
         List<String> estimateAppraisalTeamStates = List.of("NEW", "PENDING", "RETRIEVE", "REJECT");
-        if (estimateAppraisalTeamStates.contains(policyAndDeployDto.getState())) {
+        if (estimateAppraisalTeamStates.contains(costEstimateTeamState)) {
             return PrCostEstimateEnum.CREATING.getValue();
         }
 
-        if ("APPROVED".equals(policyAndDeployDto.getState())) {
-            if (StringUtils.isEmpty(estimateAppraisal.getId())) {
+        if ("APPROVED".equals(costEstimateTeamState)) {
+//            if estimate appraisal of pr is not exists
+            if (StringUtils.isEmpty(estimateAppraisalState)) {
                 return PrCostEstimateEnum.CREATED.getValue();
             }
 
+//            if estimate appraisal of or is already exists
             List<String> estimateAppraisalStates = List.of(
                     EstimateAppraisalEnum.NEW.getValue(),
                     EstimateAppraisalEnum.REJECTED.getValue(),
                     EstimateAppraisalEnum.RECALL.getValue(),
                     EstimateAppraisalEnum.CANCELED.getValue());
 
-            if (estimateAppraisalStates.contains(estimateAppraisal.getState())) {
+            if (estimateAppraisalStates.contains(estimateAppraisalState)) {
                 return PrCostEstimateEnum.ESTIMATING.getValue();
             }
 
-            if (EstimateAppraisalEnum.REWORK.getValue().equals(estimateAppraisal.getState())
+            if (EstimateAppraisalEnum.REWORK.getValue().equals(estimateAppraisalState)
                     && Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT.compareTo(pr.getTotalBaseAmount()) < 0) {
                 return PrCostEstimateEnum.ESTIMATED_REWORK.getValue();
             } else if (Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT.compareTo(pr.getTotalBaseAmount()) >= 0) {
                 return PrCostEstimateEnum.CANCEL.getValue();
             }
 
-            if (EstimateAppraisalEnum.APPROVED.getValue().equals(estimateAppraisal.getState())) {
+            if (EstimateAppraisalEnum.APPROVED.getValue().equals(estimateAppraisalState)) {
                 return PrCostEstimateEnum.ESTIMATED_VALID.getValue();
             }
         }

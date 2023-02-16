@@ -43,7 +43,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
 
         if (check.isPresent()) {
             if (check.get().getState().equals("NEW") || check.get().getState().equals("REJECT") || check.get().getState().equals("ADJUST")) {
-                updateAppraisalBiddingDocument(cid, uid, check.get().getId(), command);
+                return updateAppraisalBiddingDocument(cid, uid, check.get().getId(), command);
             } else {
                 throw new BsrException(400, "appraisal_bidding_document_can_not_update");
             }
@@ -89,7 +89,6 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
 
             return repository.save(appraisalBiddingDocument);
         }
-        return new AppraisalBiddingDocument();
     }
 
     @Transactional

@@ -639,23 +639,28 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateIn(biddingId, List.of("APPROVED"));
         List<String> policyIds = new ArrayList<>();
         Set<String> team = new HashSet<>();
-        List<PolicyDeployAndTeam> listTeam;
+        List<PolicyDeployAndTeam> listTeamPolicy;
+        List<PolicyDeployAndTeam> listTeamPR;
         if (list.size() > 0) {
             for (PolicyAndDeploy i : list) {
                 policyIds.add(i.getId());
             }
-            listTeam = deploymentTeamRepository.findByBiddingIdAndPolicyDeployIdIn(biddingId, policyIds);
+            listTeamPolicy = deploymentTeamRepository.findByBiddingIdAndPolicyDeployIdIn(biddingId, policyIds);
+            listTeamPR = deploymentTeamRepository.findByPrNumberIn(prNumber);
 
-            for (PolicyDeployAndTeam i : listTeam) {
+            for (PolicyDeployAndTeam i : listTeamPolicy) {
+                team.add(i.getDeploymentTeamId());
+            }
+            for (PolicyDeployAndTeam i : listTeamPR) {
                 team.add(i.getDeploymentTeamId());
             }
         }
         Set<String> targetSet = new HashSet<>(prNumber);
         String checkPR = deploymentTeamService.checkTeam(cid, targetSet);
         String listTeams = list.get(0).getTeams();
-        if (checkPR.equals("HAVE_FULL_EXPERTISE_ESTIMATES_TEAM")){
-            listTeams = list.get(0).getTeams() + "TEAM_TYPE_EXPERTISE_ESTIMATES" + ",";
-        }
+//        if (checkPR.equals("HAVE_FULL_EXPERTISE_ESTIMATES_TEAM")){
+//            listTeams = list.get(0).getTeams() + "TEAM_TYPE_EXPERTISE_ESTIMATES" + ",";
+//        }
 
         Set<String> teams = Set.of(listTeams.split(","));
         Set<String> result = teams.stream().filter(e -> !team.contains(e)).collect(Collectors.toSet());
