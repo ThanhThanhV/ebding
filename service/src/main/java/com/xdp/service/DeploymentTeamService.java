@@ -5,6 +5,7 @@ import com.xdp.command.DeploymentTeamAdjustCommand;
 import com.xdp.command.DeploymentTeamCreateCommand;
 import com.xdp.dto.DeploymentTeamDto;
 import com.xdp.dto.PolicyAndDeployDto;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -226,7 +227,16 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 return new ArrayList<>();
             }
             for (PolicyDeployAndTeam i : list) {
-                Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findById(i.getPolicyDeployId());
+                String idPolicyDeploy = null;
+                if (i.getPolicyDeployId() != null){
+                    idPolicyDeploy = i.getPolicyDeployId();
+                } else if (i.getPolicyDeployForTeamId() != null) {
+                    idPolicyDeploy = i.getPolicyDeployForTeamId();
+                }
+                Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findById(idPolicyDeploy);
+                if (optional.isEmpty()){
+                    throw new BusinessException("Chưa thành lập tổ triển khai");
+                }
                 List<DeploymentTeamDto> listTeams = new ArrayList<>();
                 for (PolicyDeployAndTeam j : list) {
                     DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
