@@ -226,7 +226,13 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 return new ArrayList<>();
             }
             for (PolicyDeployAndTeam i : list) {
-                Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findById(i.getPolicyDeployId());
+                String idPolicyDeploy = null;
+                if (i.getPolicyDeployId() != null){
+                    idPolicyDeploy = i.getPolicyDeployId();
+                } else if (i.getPolicyDeployForTeamId() != null) {
+                    idPolicyDeploy = i.getPolicyDeployForTeamId();
+                }
+                Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findById(idPolicyDeploy);
                 List<DeploymentTeamDto> listTeams = new ArrayList<>();
                 for (PolicyDeployAndTeam j : list) {
                     DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
