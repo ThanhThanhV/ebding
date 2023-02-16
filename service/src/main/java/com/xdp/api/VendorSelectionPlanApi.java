@@ -88,4 +88,10 @@ public class VendorSelectionPlanApi {
                                           @RequestParam(required = false) String part, Pageable pageable){
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByPartsV2(companyId, id, query, part, pageable));
     }
+
+    @GetMapping("/items/bidding-package/{biddingPackageCode}")
+    public ResponseEntity filterItemsByBiddingPackage(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                                      @PathVariable String biddingPackageCode){
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.filterPartItemsByBiddingPackage(companyId, biddingPackageCode));
+    }
 }

@@ -23,7 +23,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.stream.Collectors;
 
 @Service
@@ -75,7 +77,7 @@ public class VspPartService implements Loggable {
     @Transactional(readOnly = true)
     public List<VspPartDto> filterItemsByParts(Long companyId, String vendorSelectionPlanId, String query){
         if(StringUtils.isEmpty(query)){
-            query = "#";
+            query = null;
         }
         List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByCompanyIdAndVendorSelectionPlanId
                 (companyId, vendorSelectionPlanId);
