@@ -142,6 +142,17 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         return command;
     }
 
+    @Transactional
+    public PolicyAndDeploy deleteById(Long cid, String id) {
+        Optional<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByIdAndStateIn(id, List.of("NEW", "CANCELED_EOFFICE", "ADJUST"));
+        if (checkEbidding.isEmpty()) {
+            throw new BsrException(400, "cannot_delete_team");
+        }
+        repository.deleteByPolicyDeployForTeamId(checkEbidding.get().getId());
+        policyAndDeployRepository.deleteById(id);
+        return new PolicyAndDeploy();
+    }
+
     public PolicyAndDeployDto getPrDeploymentTeam(Long cid, String id) {
 
         PolicyAndDeployDto result = new PolicyAndDeployDto();
@@ -152,7 +163,14 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             return new PolicyAndDeployDto();
         }
 
-        List<PolicyDeployAndTeam> deploymentTeams = repository.findByPrNumberAndPolicyDeployForTeamId(checkEbidding.get().getPrNumber(), checkEbidding.get().getId());
+        List<PolicyDeployAndTeam> deploymentTeamsBidding = repository.findByPolicyDeployIdAndDeploymentTeamId(checkEbidding.get().getId(), "TEAM_TYPE_EXPERTISE_ESTIMATES");
+
+        List<PolicyDeployAndTeam> deploymentTeamsPR = repository.findByPrNumberAndPolicyDeployForTeamId(checkEbidding.get().getPrNumber(), checkEbidding.get().getId());
+
+        List<PolicyDeployAndTeam> deploymentTeams = new ArrayList<>();
+
+        deploymentTeams.addAll(deploymentTeamsBidding);
+        deploymentTeams.addAll(deploymentTeamsPR);
 
         List<DeploymentTeamDto> listTeams = new ArrayList<>();
         for (PolicyDeployAndTeam j : deploymentTeams) {
@@ -229,13 +247,13 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             }
             for (PolicyDeployAndTeam i : list) {
                 String idPolicyDeploy = null;
-                if (i.getPolicyDeployId() != null){
+                if (i.getPolicyDeployId() != null) {
                     idPolicyDeploy = i.getPolicyDeployId();
                 } else if (i.getPolicyDeployForTeamId() != null) {
                     idPolicyDeploy = i.getPolicyDeployForTeamId();
                 }
                 Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findById(idPolicyDeploy);
-                if (optional.isEmpty()){
+                if (optional.isEmpty()) {
                     return new ArrayList<>();
                 }
                 List<DeploymentTeamDto> listTeams = new ArrayList<>();
