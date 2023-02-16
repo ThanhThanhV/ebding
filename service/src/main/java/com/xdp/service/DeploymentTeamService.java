@@ -142,6 +142,17 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         return command;
     }
 
+    @Transactional
+    public PolicyAndDeploy deleteById(Long cid, String id){
+        Optional<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByIdAndStateIn(id, List.of("NEW", "CANCELED_EOFFICE", "ADJUST"));
+        if (checkEbidding.isEmpty()){
+            throw new BsrException(400, "cannot_delete_team");
+        }
+        repository.deleteByPolicyDeployForTeamId( checkEbidding.get().getId());
+        policyAndDeployRepository.deleteById(id);
+        return new PolicyAndDeploy();
+    }
+
     public PolicyAndDeployDto getPrDeploymentTeam(Long cid, String id) {
 
         PolicyAndDeployDto result = new PolicyAndDeployDto();
