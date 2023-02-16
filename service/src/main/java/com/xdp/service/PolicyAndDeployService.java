@@ -384,6 +384,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 biddingPackageVendors.add(biddingPackageVendor);
             }
         }
+        // add to package vendor
         if (!biddingPackageVendors.isEmpty()) {
             biddingPackageVendorService.bulkUpdateOrCreate(biddingPackageVendors, uid, cid);
         }

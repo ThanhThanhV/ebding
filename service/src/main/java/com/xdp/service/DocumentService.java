@@ -54,6 +54,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private AppraisalBiddingDocumentService appraisalBiddingDocumentService;
     private EstimateAppraisalRepository estimateAppraisalRepository;
     private EstimateAppraisalService estimateAppraisalService;
+    private PurchaseRequisitionService purchaseRequisitionService;
     private final ApplicationEventPublisher applicationEventPublisher;
     public DocumentService(DocumentRepository repository, PushToSap _push,
                            PolicyAndDeployService _policyAndDeployService,
@@ -64,6 +65,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                            AppraisalBiddingDocumentService _appraisalBiddingDocumentService,
                            EstimateAppraisalRepository _estimateAppraisalRepository,
                            EstimateAppraisalService _estimateAppraisalService,
+                           PurchaseRequisitionService _purchaseRequisitionService,
                            VendorSelectionPlanRepository _vendorSelectionPlanRepository) {
         super(repository);
         this.push = _push;
@@ -76,6 +78,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.appraisalBiddingDocumentService = _appraisalBiddingDocumentService;
         this.estimateAppraisalRepository = _estimateAppraisalRepository;
         this.estimateAppraisalService = _estimateAppraisalService;
+        this.purchaseRequisitionService = _purchaseRequisitionService;
     }
 
     public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
@@ -163,6 +166,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             policyAndDeployService.changeStatePolicyAndDeploy(
                     companyId, null, policyAndDeploys.get().getId(), policyState, reason);
 
+            // check estimate team
+            if (!policyAndDeploys.get().getPrNumber().isEmpty()) {
+                purchaseRequisitionService.updateCostEstimateProcess(companyId, policyState, policyAndDeploys.get().getPrNumber());
+            }
+
             // send notification to team group -> event
             PolicyAndDeployNoticeDto data = PolicyAndDeployNoticeDto.builder()
                     .id(policyAndDeploys.get().getId())
@@ -248,6 +256,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             EaStateCommand eaState = EaStateCommand.builder().nextState(nexState).build();
             estimateAppraisalService.changeState(
                     companyId, null, estimateAppraisal.get().getId(), eaState);
+
+            // check estimate team
+            if (!estimateAppraisal.get().getPrNumber().isEmpty()) {
+                purchaseRequisitionService.updateProcessByEstimateAppraisal(companyId, nexState, estimateAppraisal.get().getPrNumber());
+            }
         }
         else {
             throw new BsrException(500, "refType-not-found");
