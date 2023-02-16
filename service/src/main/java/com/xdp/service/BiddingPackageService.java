@@ -14,6 +14,7 @@ import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
@@ -450,5 +451,18 @@ public class BiddingPackageService implements Loggable {
             return new PageImpl(page.getContent(), pageable, page.getTotalElements());
         }
         return new PageImpl(List.of(), pageable, Long.valueOf(0));
+    }
+
+    @Transactional
+    public void changeContractType(Long companyId, @NonNull String biddingPackageCode, @NonNull String contractType){
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        if(biddingPackageOptional.isEmpty()){
+            throw new BusinessException("bidding_package_not_found");
+        }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        biddingPackage.setContractType(contractType);
+        biddingPackage.setModifiedDate(Date.from(Instant.now()));
+        biddingPackageRepository.save(biddingPackage);
     }
 }

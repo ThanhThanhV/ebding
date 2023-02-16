@@ -46,11 +46,17 @@ public class BiddingPackage extends PersistableEntity<String> {
 //    danh sach don hang
     private String prNumbers;
     private String currencyCode;
+//   thoi gian thuc hien goi thau
     private Integer executionTerm;
+//    don vi thoi gian thuc hien hop dong
     private String executionTimeUnit;
+//    thoi han bao hanh
     private Integer warrantyTerm;
+//    don vi thoi gian cua thoi han bao hanh
     private String warrantyTimeUnit;
+//    thoi han giao hang
     private Integer deliverTerm;
+//    don vi thoi gian của  thoi han giao hang
     private String deliverTimeUnit;
     private String fundResource;
     private String contractType;
