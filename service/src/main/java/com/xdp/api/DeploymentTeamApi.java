@@ -80,6 +80,17 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
         }
     }
 
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity deleteDeploymentTeam(@RequestHeader("cid") Long cid,
+                                               @RequestHeader("uid") String uid,
+                                               @PathVariable(value = "id") String id) {
+        try {
+            return ResponseUtils.handlerSuccess(policyAndDeployService.deleteById(cid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
     @PutMapping("/change-state/{id}")
     public ResponseEntity changeStateDeploymentTeam(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
