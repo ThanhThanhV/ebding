@@ -12,20 +12,15 @@ import com.xdp.event.BpDeleteEvent;
 import com.xdp.event.PolicyAnDeployEvent;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.lib.service.BaseService;
-import com.xdp.model.AppraisalBiddingDocument;
-import com.xdp.model.VendorSelectionPlan;
-import com.xdp.repository.AppraisalBiddingDocumentRepository;
-import com.xdp.repository.PolicyAndDeployRepository;
-import com.xdp.repository.VendorSelectionPlanRepository;
+import com.xdp.model.*;
+import com.xdp.repository.*;
 import com.xdp.utils.constant.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StringGeneratorUtils;
-import com.xdp.model.Document;
-import com.xdp.model.PolicyAndDeploy;
-import com.xdp.repository.DocumentRepository;
 import com.xdp.utils.enums.DocumentStatusEnum;
 import com.xdp.utils.enums.EOStateEnum;
+import com.xdp.utils.enums.EvaluationFormStateEnum;
 import com.xdp.utils.enums.VspStateEnum;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
@@ -57,6 +52,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
     private AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository;
     private AppraisalBiddingDocumentService appraisalBiddingDocumentService;
+    private EstimateAppraisalRepository estimateAppraisalRepository;
+    private EstimateAppraisalService estimateAppraisalService;
     private final ApplicationEventPublisher applicationEventPublisher;
     public DocumentService(DocumentRepository repository, PushToSap _push,
                            PolicyAndDeployService _policyAndDeployService,
@@ -65,6 +62,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                            VendorSelectionPlanService _vendorSelectionPlanService,
                            AppraisalBiddingDocumentRepository _appraisalBiddingDocumentRepository,
                            AppraisalBiddingDocumentService _appraisalBiddingDocumentService,
+                           EstimateAppraisalRepository _estimateAppraisalRepository,
+                           EstimateAppraisalService _estimateAppraisalService,
                            VendorSelectionPlanRepository _vendorSelectionPlanRepository) {
         super(repository);
         this.push = _push;
@@ -75,6 +74,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.applicationEventPublisher = _applicationEventPublisher;
         this.appraisalBiddingDocumentRepository = _appraisalBiddingDocumentRepository;
         this.appraisalBiddingDocumentService = _appraisalBiddingDocumentService;
+        this.estimateAppraisalRepository = _estimateAppraisalRepository;
+        this.estimateAppraisalService = _estimateAppraisalService;
     }
 
     public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
@@ -220,6 +221,33 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             appraisalBiddingDocumentService.changeState(
                     companyId, null, appraisalBiddingDocument.get().getId(), nexState);
+        }
+        // AppraisalBiddingDocument
+        else if (Objects.equals(refType, EstimateAppraisal.class.getSimpleName())) {
+            Optional<EstimateAppraisal> estimateAppraisal = estimateAppraisalRepository.findById(refId);
+
+            if (estimateAppraisal.isEmpty()) {
+                log.error(refType + " not found id = " + refId);
+                throw new BsrException(400, "not-found");
+            }
+
+            String nexState = null;
+            if (state == EOStateEnum.APPROVED) {
+                nexState = EvaluationFormStateEnum.CONFIRMED.getValue();
+            } else if (state == EOStateEnum.REJECTED) {
+                nexState = EvaluationFormStateEnum.CANCELED.getValue();
+            } else if (state == EOStateEnum.CANCELED) {
+                nexState = EvaluationFormStateEnum.CANCELED.getValue();
+            } else if (state == EOStateEnum.SIGNING) {
+                nexState = EvaluationFormStateEnum.PENDING.getValue();
+            } else if (state == EOStateEnum.RETURNED) {
+                nexState = EvaluationFormStateEnum.UNCONFIRMED.getValue();
+            } else {
+                // policyState = null;
+            }
+            EaStateCommand eaState = EaStateCommand.builder().nextState(nexState).build();
+            estimateAppraisalService.changeState(
+                    companyId, null, estimateAppraisal.get().getId(), eaState);
         }
         else {
             throw new BsrException(500, "refType-not-found");
