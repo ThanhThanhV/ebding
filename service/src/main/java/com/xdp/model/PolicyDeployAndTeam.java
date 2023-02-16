@@ -45,4 +45,5 @@ public class PolicyDeployAndTeam extends PersistableEntity<String> {
     private Boolean isSign;
     @Column(columnDefinition = "nvarchar(1000)")
     private String note;
+    private String groupTeam;
 }

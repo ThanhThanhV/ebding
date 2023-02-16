@@ -1,8 +1,10 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
+import com.xdp.model.BiddingDocument;
 import com.xdp.model.PolicyDeployAndTeam;
 import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -18,6 +20,13 @@ public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, 
 
     List<PolicyDeployAndTeam> findByPolicyDeployIdAndStatus(String policyDeployId, Integer status);
     List<PolicyDeployAndTeam> findByPrNumber(String prNumber);
+
+    @Query(value = "SELECT bd " +
+            "from PolicyDeployAndTeam bd " +
+            "where ((lower(bd.prNumber) like concat ('%', lower(:prNumber), '%') or COALESCE(:prNumber, '#') = '#')) " +
+            "order by bd.createDate " +
+            "DESC")
+    List<PolicyDeployAndTeam> findByPrNumberLike(String prNumber);
     @Modifying
     void deleteByBiddingIdAndPolicyDeployId(String id, String policyDeployId);
 
