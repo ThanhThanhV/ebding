@@ -86,7 +86,16 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
                 vendors.add(vendor);
             }
-            return this.repository.saveAll(vendors);
+            List<BiddingPackageVendor> result = this.repository.saveAll(vendors);
+
+            // remove left
+            List<String> newIds = result.stream().map(BiddingPackageVendor::getId).collect(Collectors.toList());
+            List<BiddingPackageVendor> removedItems = this.repository.findByBiddingPackageCodeAndIdNotIn(
+                    payloads.get(0).getBiddingPackageCode(), newIds);
+            if (!removedItems.isEmpty()) {
+                this.repository.deleteAll(removedItems);
+            }
+            return result;
 
         } catch (Exception ex) {
             throw new BsrException(500, ex.getMessage());
