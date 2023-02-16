@@ -12,7 +12,9 @@ import com.xdp.event.BpDeleteEvent;
 import com.xdp.event.PolicyAnDeployEvent;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.lib.service.BaseService;
+import com.xdp.model.AppraisalBiddingDocument;
 import com.xdp.model.VendorSelectionPlan;
+import com.xdp.repository.AppraisalBiddingDocumentRepository;
 import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.constant.Constants;
@@ -52,12 +54,17 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private PolicyAndDeployRepository policyAndDeployRepository;
     private VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private VendorSelectionPlanService vendorSelectionPlanService;
+
+    private AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository;
+    private AppraisalBiddingDocumentService appraisalBiddingDocumentService;
     private final ApplicationEventPublisher applicationEventPublisher;
     public DocumentService(DocumentRepository repository, PushToSap _push,
                            PolicyAndDeployService _policyAndDeployService,
                            ApplicationEventPublisher _applicationEventPublisher,
                            PolicyAndDeployRepository _policyAndDeployRepository,
                            VendorSelectionPlanService _vendorSelectionPlanService,
+                           AppraisalBiddingDocumentRepository _appraisalBiddingDocumentRepository,
+                           AppraisalBiddingDocumentService _appraisalBiddingDocumentService,
                            VendorSelectionPlanRepository _vendorSelectionPlanRepository) {
         super(repository);
         this.push = _push;
@@ -66,6 +73,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.vendorSelectionPlanRepository = _vendorSelectionPlanRepository;
         this.vendorSelectionPlanService = _vendorSelectionPlanService;
         this.applicationEventPublisher = _applicationEventPublisher;
+        this.appraisalBiddingDocumentRepository = _appraisalBiddingDocumentRepository;
+        this.appraisalBiddingDocumentService = _appraisalBiddingDocumentService;
     }
 
     public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
@@ -129,6 +138,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
     private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state, String reason) {
         // chủ trương & tổ triển khai
+        // PolicyAndDeploy
         if (Objects.equals(refType, PolicyAndDeploy.class.getSimpleName())) {
             Optional<PolicyAndDeploy> policyAndDeploys = policyAndDeployRepository.findById(refId);
 
@@ -160,6 +170,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     .build();
             applicationEventPublisher.publishEvent(new PolicyAnDeployEvent(companyId, data));
         }
+        // VendorSelectionPlan
         else if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
             Optional<VendorSelectionPlan> vendorSelectionPlans = vendorSelectionPlanRepository.findById(refId);
 
@@ -182,7 +193,35 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
 
             vendorSelectionPlanService.changeState(companyId, null, refId, policyState, null);
-        } else {
+
+        }
+        // AppraisalBiddingDocument
+        else if (Objects.equals(refType, AppraisalBiddingDocument.class.getSimpleName())) {
+            Optional<AppraisalBiddingDocument> appraisalBiddingDocument = appraisalBiddingDocumentRepository.findById(refId);
+
+            if (appraisalBiddingDocument.isEmpty()) {
+                log.error(refType + " not found id = " + refId);
+                throw new BsrException(400, "not-found");
+            }
+
+            String nexState = null;
+            if (state == EOStateEnum.APPROVED) {
+                nexState = Constants.APPROVED;
+            } else if (state == EOStateEnum.REJECTED) {
+                nexState = Constants.REJECT;
+            } else if (state == EOStateEnum.CANCELED) {
+                nexState = Constants.CANCELED_EOFFICE;
+            } else if (state == EOStateEnum.SIGNING) {
+                nexState = Constants.PENDING;
+            } else if (state == EOStateEnum.RETURNED) {
+                nexState = Constants.RETRIEVE;
+            } else {
+                // policyState = null;
+            }
+            appraisalBiddingDocumentService.changeState(
+                    companyId, null, appraisalBiddingDocument.get().getId(), nexState);
+        }
+        else {
             throw new BsrException(500, "refType-not-found");
         }
     }
