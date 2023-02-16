@@ -104,12 +104,22 @@ public class PurchaseRequisitionApi{
 
 //    demo test
     @PutMapping("/{prNumber}/cost-estimate-process/{cetState}")
-    public ResponseEntity updateCostEstimateProcess(@RequestHeader("cid") Long companyId,
+    public ResponseEntity updateProcessByCET(@RequestHeader("cid") Long companyId,
                                                     @RequestHeader("uid") String userId,
                                                     @PathVariable("cetState") String costEstimateTeamState,
                                                     @PathVariable String prNumber){
         purchaseRequisitionService.updateCostEstimateProcess(companyId, costEstimateTeamState, prNumber);
         return ResponseUtils.handlerSuccess();
+    }
+
+    //    demo test 1
+    @PutMapping("/{prNumber}/process/{eaState}")
+    public ResponseEntity updateProcessByEA(@RequestHeader("cid") Long companyId,
+                                                    @RequestHeader("uid") String userId,
+                                                    @PathVariable("eaState") String eaState,
+                                                    @PathVariable String prNumber){
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.updateProcessByEstimateAppraisal
+                (companyId, eaState, prNumber));
     }
 }
 
