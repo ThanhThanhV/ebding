@@ -4,10 +4,12 @@ import lombok.Getter;
 
 @Getter
 public enum EOStateEnum {
-    SIGNING("SIGNING"),
-    APPROVED("APPROVED"),
-    REJECTED("REJECTED"),
-    CANCELED("CANCELED");
+    DRAFT("Draft"),
+    SIGNING("InProgress"),
+    APPROVED("Completed"),
+    REJECTED("Rejected"),
+    CANCELED("Canceled"),
+    RETURNED("Returned");
 
     private final String value;
     EOStateEnum(String value){

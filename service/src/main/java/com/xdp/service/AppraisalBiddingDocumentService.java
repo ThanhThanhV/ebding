@@ -157,7 +157,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
     }
 
     @Transactional
-    public AppraisalBiddingDocumentDto changeStateAppraisalBiddingDocument(Long cid, String uid, String id, String state) {
+    public AppraisalBiddingDocumentDto changeState(Long cid, String uid, String id, String state) {
         AppraisalBiddingDocumentDto result;
         Optional<AppraisalBiddingDocument> check = repository.findByIdAndStateIn(id,
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
