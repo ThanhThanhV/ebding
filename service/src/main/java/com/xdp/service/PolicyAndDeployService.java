@@ -43,6 +43,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
     private final BiddingPackageVendorService biddingPackageVendorService;
 
+    private final DeploymentTeamService deploymentTeamService;
+
     public PolicyAndDeployService(PolicyAndDeployRepository repository,
                                   DeploymentTeamRepository deploymentTeamRepository,
                                   PolicyDeployAndVendorRepository policyDeployAndVendorRepository,
@@ -51,7 +53,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                                   UserExternService _userExternService,
                                   NotificationService _notificationService,
                                   BiddingPackageVendorService _biddingPackageVendorService,
-                                  BiddingPackageService biddingPackageService) {
+                                  BiddingPackageService biddingPackageService, DeploymentTeamService deploymentTeamService) {
         super(repository);
         this.deploymentTeamRepository = deploymentTeamRepository;
         this.policyDeployAndVendorRepository = policyDeployAndVendorRepository;
@@ -61,6 +63,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         this.userExternService = _userExternService;
         this.notificationService = _notificationService;
         this.biddingPackageVendorService = _biddingPackageVendorService;
+        this.deploymentTeamService = deploymentTeamService;
     }
 
     @Transactional
@@ -506,7 +509,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     public PolicyAndDeployCreateCommand addOrAdjust(Long cid, String biddingId, String action, PolicyAndDeployCreateCommand command) {
         PolicyAndDeployDto responseResult = new PolicyAndDeployDto();
         Optional<PolicyAndDeploy> optional = repository.findByBiddingIdAndStateNotInAndRefIsNull
-                (biddingId, List.of("CANCEL_EPROCURE", "CANCEL_EOFFICE"));
+                (biddingId, List.of("CANCELED_EPROCURE", "CANCELED_EOFFICE"));
         if (optional.isEmpty()) {
             throw new BsrException(400, "not found");
         }
@@ -575,7 +578,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
                 teams.add(dto.getDeploymentTeamId());
             }
-            Set<String> teamEmpty = getTeamEmpty(cid, "system", command.getBiddingId());
+            Set<String> teamEmpty = getTeamEmpty(cid, "system", command.getBiddingId(), command.getPrNumber());
             for (String i : teams) {
                 if (teamEmpty.contains(i)) {
                     throw new BsrException(400, "team was created");
@@ -628,7 +631,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return command;
     }
 
-    public Set<String> getTeamEmpty(Long cid, String uid, String biddingId) {
+    public Set<String> getTeamEmpty(Long cid, String uid, String biddingId, List<String> prNumber) {
         List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateIn(biddingId, List.of("APPROVED"));
         List<String> policyIds = new ArrayList<>();
         Set<String> team = new HashSet<>();
@@ -643,7 +646,14 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 team.add(i.getDeploymentTeamId());
             }
         }
-        Set<String> teams = Set.of(list.get(0).getTeams().split(","));
+        Set<String> targetSet = new HashSet<>(prNumber);
+        String checkPR = deploymentTeamService.checkTeam(cid, targetSet);
+        String listTeams = list.get(0).getTeams();
+        if (checkPR.equals("HAVE_FULL_EXPERTISE_ESTIMATES_TEAM")){
+            listTeams = list.get(0).getTeams() + "TEAM_TYPE_EXPERTISE_ESTIMATES" + ",";
+        }
+
+        Set<String> teams = Set.of(listTeams.split(","));
         Set<String> result = teams.stream().filter(e -> !team.contains(e)).collect(Collectors.toSet());
 
         return result;
@@ -691,7 +701,6 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 response.put(i.getBiddingId(), true);
             }
         }
-
         return response;
     }
 }
