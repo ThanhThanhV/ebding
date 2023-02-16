@@ -3,7 +3,6 @@ package com.xdp.service;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.DeploymentTeamAdjustCommand;
 import com.xdp.command.DeploymentTeamCreateCommand;
-import com.xdp.command.PolicyAndDeployCreateCommand;
 import com.xdp.dto.DeploymentTeamDto;
 import com.xdp.dto.PolicyAndDeployDto;
 import com.xdp.lib.service.BaseService;
@@ -20,7 +19,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.*;
-import java.util.stream.Collectors;
 
 
 @Service
@@ -326,13 +324,20 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     }
 
     @Transactional(readOnly = true)
-    public PolicyAndDeployDto findLatestPolicyAndDeployByPrNumber(Long companyId, String prNumber) {
-        List<PolicyAndDeploy> policyAndDeploys = policyAndDeployRepository.findPolicyAndDeploysPrNumber
+    public PolicyAndDeployDto findLatestEstimationTeamByPrNumber(Long companyId, String prNumber) {
+        List<PolicyAndDeploy> policyAndDeploys = policyAndDeployRepository.findEstimationTeamsPrNumber
                 (companyId, prNumber);
         if (policyAndDeploys.isEmpty()) {
             return new PolicyAndDeployDto();
         }
-        return MapperUtils.map(policyAndDeploys.get(0), PolicyAndDeployDto.class);
+        PolicyAndDeploy firstEstimationTeam = policyAndDeploys.get(0);
+        if(!Constants.CANCELED_EOFFICE.equals(firstEstimationTeam.getState())){
+            return MapperUtils.map(firstEstimationTeam, PolicyAndDeployDto.class);
+        }
+        if(policyAndDeploys.size() >= 2){
+            return MapperUtils.map(policyAndDeploys.get(1), PolicyAndDeployDto.class);
+        }
+        return new PolicyAndDeployDto();
     }
 
     @Transactional
