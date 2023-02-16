@@ -4,6 +4,7 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.VspCreateUpdateCommand;
 import com.xdp.dto.VendorSelectionPlanDetailDto;
 import com.xdp.dto.VendorSelectionPlanDto;
+import com.xdp.dto.VspPartDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
@@ -172,6 +173,17 @@ public class VendorSelectionPlanService implements Loggable {
             vsp.setReply(reason);
         }
         return vendorSelectionPlanRepository.save(vsp);
+    }
+
+    @Transactional(readOnly = true)
+    public List<VspPartDto> filterPartItemsByBiddingPackage(Long companyId, String biddingPackageCode){
+        Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository.findActiveOne
+                (companyId, biddingPackageCode, VspStateEnum.CANCEL.getValue(), Constants.ENTITY_ACTIVE);
+        if(vendorSelectionPlanOptional.isEmpty()){
+            throw new BusinessException("vendor_selection_plan_not_found");
+        }
+        VendorSelectionPlan vsp = vendorSelectionPlanOptional.get();
+        return vspPartService.filterItemsByParts(companyId, vsp.getId(), null);
     }
 
     private VendorSelectionPlan update(Long companyId, String actor, String id, VspCreateUpdateCommand vspCreateUpdateCommand){
