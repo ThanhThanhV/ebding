@@ -135,7 +135,7 @@ public class BiddingPackageService implements Loggable {
         BiddingPackage biddingPackage = biddingPackageRepository.save(command);
 
         // create vendor short list
-        if (createCommand.getVendors() != null) {
+        if (createCommand.getVendors() != null && createCommand.getVendors().size() > 0) {
             biddingPackageVendorService.bulkUpdateOrCreateByBpCode(
                     biddingPackage.getCode(), createCommand.getVendors(), actor, companyId);
         }
