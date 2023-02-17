@@ -41,6 +41,7 @@ public class EstimateAppraisalDto {
     private String evaluationResult;
     private BigDecimal totalBaseAmount;
     private List<EaDecisionDto> decisions;
+    private String comment;
     private Integer status;
     private String createBy;
     private Date createDate;
