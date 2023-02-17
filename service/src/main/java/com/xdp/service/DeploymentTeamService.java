@@ -236,6 +236,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
 
     public List<PolicyAndDeployDto> getByPrNumber(Long cid, String prNumber) {
         List<PolicyAndDeployDto> response = new ArrayList<>();
+        Set<PolicyAndDeployDto> response1 = new HashSet<>();
         List<PolicyDeployAndTeam> list;
         PolicyAndDeployDto result = new PolicyAndDeployDto();
         List<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByPrNumber(prNumber);
@@ -274,8 +275,11 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 result.setPrNumber(policyAndDeploy.getPrNumber());
                 result.setCreateDate(policyAndDeploy.getCreateDate());
                 result.setTitle(policyAndDeploy.getTitle());
-                response.add(result);
+                result.setType(policyAndDeploy.getType());
+                response1.add(result);
             }
+
+            response.addAll(response1);
 
         }
         else {
@@ -370,21 +374,42 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     }
 
     public String checkTeam(Long cid, Set<String> prNumbers) {
+        String result;
         List<PolicyAndDeploy> list = policyAndDeployRepository.findByPrNumberInAndStateIn(prNumbers,
                 Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE"));
+
         if (list.size() == 0) {
-            return "NOT_HAVE_EXPERTISE_ESTIMATES_TEAM";
+            result =  "NOT_HAVE_EXPERTISE_ESTIMATES_TEAM";
         } else {
             Set<String> prNumberInDB = new HashSet<>();
             for (PolicyAndDeploy i : list) {
                 prNumberInDB.add(i.getPrNumber());
             }
             if (prNumbers.equals(prNumberInDB)) {
-                return "HAVE_FULL_EXPERTISE_ESTIMATES_TEAM";
+                result =  "HAVE_FULL_EXPERTISE_ESTIMATES_TEAM";
             } else {
-                return "HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM";
+                result =  "HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM";
             }
         }
+
+        if (result.equals("NOT_HAVE_EXPERTISE_ESTIMATES_TEAM")){
+            Integer count = 0;
+            for (String i : prNumbers){
+                List<PolicyDeployAndTeam> teams =  repository.findByPrNumberLike(i);
+                Set<String> ids = new HashSet<>();
+                for (PolicyDeployAndTeam j : teams){
+                    ids.add(j.getPolicyDeployId());
+                }
+                List<PolicyAndDeploy> check = policyAndDeployRepository.findByIdInAndStateNotIn(ids, Set.of("CANCELED_EOFFICE"));
+                if(check.size() > 0){
+                    count++;
+                }
+            }
+            if (count > 0){
+                result = "HAVE_EXPERTISE_ESTIMATES_TEAM_OTHER_BIDDING";
+            }
+        }
+        return result;
     }
 
     @Transactional(readOnly = true)

@@ -664,7 +664,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             }
         }
         Set<String> targetSet = new HashSet<>(prNumber);
-        String checkPR = deploymentTeamService.checkTeam(cid, targetSet);
+//        String checkPR = deploymentTeamService.checkTeam(cid, targetSet);
         String listTeams = list.get(0).getTeams();
 //        if (checkPR.equals("HAVE_FULL_EXPERTISE_ESTIMATES_TEAM")){
 //            listTeams = list.get(0).getTeams() + "TEAM_TYPE_EXPERTISE_ESTIMATES" + ",";
