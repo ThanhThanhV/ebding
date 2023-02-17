@@ -12,6 +12,8 @@ import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.model.TenderNotice;
 import com.xdp.repository.TenderNoticeRepository;
+import com.xdp.utils.DateToViet;
+import com.xdp.utils.NumToViet;
 import com.xdp.utils.constant.Constants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
@@ -176,7 +178,17 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
         String content = tenderNotice.getNoticeContent();
 
+        String numberToText = NumToViet.num2String(tenderNotice.getBiddingDocumentFee());
         //map object to json
+
+        String releaseBiddingDocumentDate = DateToViet.formatDate(tenderNotice.getReleaseBiddingDocumentDate(), "MINUTE");
+        String openBiddingDate = DateToViet.formatDate(tenderNotice.getOpenBiddingDate(), "MINUTE");
+        String closeBiddingDate = DateToViet.formatDate(tenderNotice.getCloseBiddingDate(), "MINUTE");
+        String postDate = "";
+        if (tenderNotice.getPostDate() != null){
+            postDate = DateToViet.formatDate(tenderNotice.getPostDate(), "DATE");
+        }
+
 
         Map<String, Object> map = new HashMap<>();
         for (Field field : tenderNotice.getClass().getDeclaredFields()) {
@@ -187,6 +199,12 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             }
         }
         String result = NotificationService.replace(map, content);
+        map.put("releaseBiddingDocumentDate", releaseBiddingDocumentDate);
+        map.put("openBiddingDate", openBiddingDate);
+        map.put("closeBiddingDate", closeBiddingDate);
+//        map.put("startSelectVendorDate", startSelectVendorDate);
+        map.put("postDate", postDate);
+        map.put("numberToText", numberToText);
         tenderNotice.setNoticeFillContent(result);
         return result;
     }
@@ -235,4 +253,6 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
         return "TBMT_" + String.format(format, Integer.parseInt(count[1]) + 1);
     }
+
+
 }
