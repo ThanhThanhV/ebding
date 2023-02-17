@@ -38,5 +38,6 @@ public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, 
     @Modifying
     void deleteByPolicyDeployForTeamId(String policyDeployForTeamId);
 
+    List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployIdAndDeploymentTeamId(String biddingId, String policyDeployId, String deploymentTeamId);
     List<PolicyDeployAndTeam> findByBiddingIdAndDeploymentTeamId(String biddingId, String deploymentTeamId);
 }

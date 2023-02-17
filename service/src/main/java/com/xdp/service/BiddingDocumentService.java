@@ -266,11 +266,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         String count[] = check.get(0).getCode().split("_");
         Integer number = Integer.valueOf(count[1]);
 
-        int dem = 7;
-        while (number > 0) {
-            number /= 10;
-            dem--;    // tăng biến count lên 1
-        }
+        int dem = 6;
         String format = "%0" + dem + "d";
 
         if (type.equals("HSMT")) {
