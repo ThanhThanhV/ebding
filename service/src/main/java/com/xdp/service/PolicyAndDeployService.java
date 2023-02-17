@@ -360,8 +360,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         }
         repository.save(bidding);
 
-        List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployId(id, bidding.getId());
-        List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployId(id, bidding.getId());
+        List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployId(bidding.getBiddingId(), bidding.getId());
+        List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployId(bidding.getBiddingId(), bidding.getId());
 
         List<VendorPolicyAndDeployDto> listVendors = new ArrayList<>();
         List<BiddingPackageVendorCreateCommand> biddingPackageVendors = new ArrayList<>();
@@ -380,6 +380,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                         .email(j.getVendorMail())
                         .phoneNumber(j.getVendorPhone())
                         .policyDeployId(j.getPolicyDeployId())
+//                        .state(Constants.STATE_DRAFT)
                         .build();
                 biddingPackageVendors.add(biddingPackageVendor);
             }
