@@ -236,6 +236,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
 
     public List<PolicyAndDeployDto> getByPrNumber(Long cid, String prNumber) {
         List<PolicyAndDeployDto> response = new ArrayList<>();
+        Set<PolicyAndDeployDto> response1 = new HashSet<>();
         List<PolicyDeployAndTeam> list;
         PolicyAndDeployDto result = new PolicyAndDeployDto();
         List<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByPrNumber(prNumber);
@@ -274,8 +275,11 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 result.setPrNumber(policyAndDeploy.getPrNumber());
                 result.setCreateDate(policyAndDeploy.getCreateDate());
                 result.setTitle(policyAndDeploy.getTitle());
-                response.add(result);
+                result.setType(policyAndDeploy.getType());
+                response1.add(result);
             }
+
+            response.addAll(response1);
 
         }
         else {
