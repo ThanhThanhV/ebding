@@ -586,7 +586,6 @@ public class PurchaseRequisitionService implements Loggable {
                 return PrCostEstimateEnum.PENDING.getValue();
             }
             return determineCostEstimateProcess(latestEstimationTeam.getState(), null, pr);
-//            get state of cost estimate team
         }
         EstimateAppraisalDto estimateAppraisal = estimateAppraisalService.findActiveEstimateAppraisal
                 (companyId, null, pr.getPrNumber());
