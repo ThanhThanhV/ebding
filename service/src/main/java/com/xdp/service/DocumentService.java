@@ -175,7 +175,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         companyId, nexState, policyAndDeploys.get().getPrNumber());
             } else {
                 // nếu tạo tổ thỉ kiểm tra danh sách nhân viên
-                List<PolicyDeployAndTeam> members = deploymentTeamRepository.getAllWhereCreateFromPR(policyAndDeploys.get().getId())
+                List<PolicyDeployAndTeam> members = deploymentTeamRepository.getAllWhereCreateFromPR(policyAndDeploys.get().getId());
                 if (members.size() > 0) {
                     StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcess(
                             companyId, nexState, members.get(0).getPrNumber());
