@@ -557,8 +557,15 @@ public class PurchaseRequisitionService implements Loggable {
     }
 
     private String determineProcessByEstimateTeam(Long companyId, String costEstimateTeamState, PurchaseRequisition pr){
+//        if estimate team has state equal CANCELED_EOFFICE then retrieve state of before estimate team
+//        if before one is null then default value state is PENDING
         if(Constants.CANCELED_EOFFICE.equals(costEstimateTeamState)){
-            return null;
+            PolicyAndDeployDto latestEstimationTeam = deploymentTeamService.findLatestEstimationTeamByPrNumber
+                    (companyId, pr.getPrNumber());
+            if(StringUtils.isEmpty(latestEstimationTeam.getId())){
+                return PrCostEstimateEnum.PENDING.getValue();
+            }
+            return determineCostEstimateProcess(latestEstimationTeam.getState(), null, pr);
 //            get state of cost estimate team
         }
         EstimateAppraisalDto estimateAppraisal = estimateAppraisalService.findActiveEstimateAppraisal
