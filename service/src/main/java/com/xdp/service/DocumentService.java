@@ -220,7 +220,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
-                nexState = Constants.APPROVED;
+                if (Objects.equals(appraisalBiddingDocument.get().getAccept(), "true")) {
+                    nexState = Constants.APPROVED;
+                } else {
+                    nexState = Constants.ADJUST;
+                }
+
 
             } else if (state == EOStateEnum.REJECTED) {
                 nexState = Constants.REJECT;
