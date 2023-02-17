@@ -45,6 +45,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
     private final PushToSap push;
     private PolicyAndDeployService policyAndDeployService;
+    private DeploymentTeamRepository deploymentTeamRepository;
     private PolicyAndDeployRepository policyAndDeployRepository;
     private VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private VendorSelectionPlanService vendorSelectionPlanService;
@@ -63,6 +64,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                            AppraisalBiddingDocumentService _appraisalBiddingDocumentService,
                            EstimateAppraisalRepository _estimateAppraisalRepository,
                            EstimateAppraisalService _estimateAppraisalService,
+                           DeploymentTeamRepository _deploymentTeamRepository,
                            VendorSelectionPlanRepository _vendorSelectionPlanRepository) {
         super(repository);
         this.push = _push;
@@ -75,6 +77,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.appraisalBiddingDocumentService = _appraisalBiddingDocumentService;
         this.estimateAppraisalRepository = _estimateAppraisalRepository;
         this.estimateAppraisalService = _estimateAppraisalService;
+        this.deploymentTeamRepository = _deploymentTeamRepository;
     }
 
     public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
@@ -170,6 +173,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             if (policyAndDeploys.get().getPrNumber() != null) {
                 StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcess(
                         companyId, nexState, policyAndDeploys.get().getPrNumber());
+            } else {
+                // nếu tạo tổ thỉ kiểm tra danh sách nhân viên
+                List<PolicyDeployAndTeam> members = deploymentTeamRepository.getAllWhereCreateFromPR(policyAndDeploys.get().getId());
+                if (members.size() > 0) {
+                    StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcess(
+                            companyId, nexState, members.get(0).getPrNumber());
+                }
             }
 
             // send notification to team group -> event
