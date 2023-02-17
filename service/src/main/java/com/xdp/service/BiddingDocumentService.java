@@ -136,6 +136,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         return biddingDocument;
     }
 
+    @Transactional(readOnly = true)
     public Page filterBiddingDocument(Long cid, String uid, FilterBiddingDocumentDto filter, String letter, Pageable pageable) {
 
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
