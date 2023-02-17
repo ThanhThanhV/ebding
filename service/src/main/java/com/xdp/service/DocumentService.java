@@ -150,12 +150,16 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
                 nexState = Constants.APPROVED;
+
             } else if (state == EOStateEnum.REJECTED) {
                 nexState = Constants.REJECT;
+
             } else if (state == EOStateEnum.CANCELED) {
                 nexState = Constants.CANCELED_EOFFICE;
+
             } else if (state == EOStateEnum.SIGNING) {
                 nexState = Constants.PENDING;
+
             } else {
                 // nexState = null;
             }
@@ -188,12 +192,16 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
                 nexState = VspStateEnum.APPROVED.getValue();
+
             } else if (state == EOStateEnum.REJECTED) {
                 nexState = VspStateEnum.REJECTED.getValue();
+
             } else if (state == EOStateEnum.CANCELED) {
                 nexState = VspStateEnum.CANCEL.getValue();
+
             } else if (state == EOStateEnum.SIGNING) {
                 nexState = VspStateEnum.PENDING.getValue();
+
             } else {
                 // policyState = null;
             }
@@ -213,14 +221,19 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
                 nexState = Constants.APPROVED;
+
             } else if (state == EOStateEnum.REJECTED) {
                 nexState = Constants.REJECT;
+
             } else if (state == EOStateEnum.CANCELED) {
                 nexState = Constants.CANCELED_EOFFICE;
+
             } else if (state == EOStateEnum.SIGNING) {
                 nexState = Constants.PENDING;
+
             } else if (state == EOStateEnum.RETURNED) {
                 nexState = Constants.RETRIEVE;
+
             } else {
                 // policyState = null;
             }
@@ -238,15 +251,24 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
-                nexState = EstimateAppraisalEnum.APPROVED.getValue();
+                if (Objects.equals(estimateAppraisal.get().getEvaluationResult(), "validEstimate")) {
+                    nexState = EstimateAppraisalEnum.APPROVED.getValue();
+                } else {
+                    nexState = EstimateAppraisalEnum.REWORK.getValue();
+                }
+
             } else if (state == EOStateEnum.REJECTED) {
                 nexState = EstimateAppraisalEnum.REJECTED.getValue();
+
             } else if (state == EOStateEnum.CANCELED) {
                 nexState = EstimateAppraisalEnum.CANCELED.getValue();
+
             } else if (state == EOStateEnum.SIGNING) {
                 nexState = EstimateAppraisalEnum.PENDING.getValue();
+
             } else if (state == EOStateEnum.RETURNED) {
                 nexState = EstimateAppraisalEnum.RECALL.getValue();
+
             } else {
                 // policyState = null;
             }
