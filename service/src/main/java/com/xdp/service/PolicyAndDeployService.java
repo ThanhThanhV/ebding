@@ -400,7 +400,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         result.setDeploymentTeam(listTeams);
         result.setNextStates(stateService.getNextState(Constants.POLICY_AND_DEPLOY, Constants.POLICY_AND_DEPLOY, state));
 //        update state of bidding package after policy deploy is approved
-        if (Constants.APPROVED.equals(state)) {
+        if (Constants.APPROVED.equals(state) && bidding.getBiddingId() != null) {
             biddingPackageService.changeState(cid, uid, bidding.getBiddingId(),
                     BiddingPackageEnum.TRANSFERRED_ASSIGNMENT.getValue(), null);
         }
