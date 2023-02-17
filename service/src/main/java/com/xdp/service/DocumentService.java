@@ -223,7 +223,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 if (Objects.equals(appraisalBiddingDocument.get().getAccept(), "true")) {
                     nexState = Constants.APPROVED;
                 } else {
-                    nexState = Constants.RETRIEVE;
+                    nexState = Constants.ADJUST;
                 }
 
 
