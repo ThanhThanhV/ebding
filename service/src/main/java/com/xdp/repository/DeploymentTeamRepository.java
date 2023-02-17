@@ -40,4 +40,12 @@ public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, 
 
     List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployIdAndDeploymentTeamId(String biddingId, String policyDeployId, String deploymentTeamId);
     List<PolicyDeployAndTeam> findByBiddingIdAndDeploymentTeamId(String biddingId, String deploymentTeamId);
+
+    @Query(value = "SELECT bd " +
+            "from PolicyDeployAndTeam bd " +
+            "where ((bd.policyDeployId = :policyDeployId or bd.policyDeployForTeamId = :policyDeployId) " +
+            "and bd.prNumber is not null) " +
+            "order by bd.createDate " +
+            "DESC")
+    List<PolicyDeployAndTeam> getAllWhereCreateFromPR(String policyDeployId);
 }
