@@ -10,7 +10,8 @@ public enum PrCostEstimateEnum {
     ESTIMATING("ESTIMATING"),
     ESTIMATED_REWORK("ESTIMATED_REWORK"),
     ESTIMATED_VALID("ESTIMATED_VALID"),
-    CANCEL("CANCEL");
+    CANCEL("CANCEL"),
+    NO_NEED("NO_NEED");
 
     private final String value;
 
