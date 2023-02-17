@@ -10,23 +10,17 @@ import com.xdp.dto.DocumentDto;
 import com.xdp.dto.PolicyAndDeployNoticeDto;
 import com.xdp.event.BpDeleteEvent;
 import com.xdp.event.PolicyAnDeployEvent;
+import com.xdp.kafka.service.EventPublish;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.lib.service.BaseService;
-import com.xdp.model.AppraisalBiddingDocument;
-import com.xdp.model.VendorSelectionPlan;
-import com.xdp.repository.AppraisalBiddingDocumentRepository;
-import com.xdp.repository.PolicyAndDeployRepository;
-import com.xdp.repository.VendorSelectionPlanRepository;
+import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.*;
+import com.xdp.repository.*;
 import com.xdp.utils.constant.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StringGeneratorUtils;
-import com.xdp.model.Document;
-import com.xdp.model.PolicyAndDeploy;
-import com.xdp.repository.DocumentRepository;
-import com.xdp.utils.enums.DocumentStatusEnum;
-import com.xdp.utils.enums.EOStateEnum;
-import com.xdp.utils.enums.VspStateEnum;
+import com.xdp.utils.enums.*;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
@@ -57,6 +51,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
     private AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository;
     private AppraisalBiddingDocumentService appraisalBiddingDocumentService;
+    private EstimateAppraisalRepository estimateAppraisalRepository;
+    private EstimateAppraisalService estimateAppraisalService;
     private final ApplicationEventPublisher applicationEventPublisher;
     public DocumentService(DocumentRepository repository, PushToSap _push,
                            PolicyAndDeployService _policyAndDeployService,
@@ -65,6 +61,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                            VendorSelectionPlanService _vendorSelectionPlanService,
                            AppraisalBiddingDocumentRepository _appraisalBiddingDocumentRepository,
                            AppraisalBiddingDocumentService _appraisalBiddingDocumentService,
+                           EstimateAppraisalRepository _estimateAppraisalRepository,
+                           EstimateAppraisalService _estimateAppraisalService,
                            VendorSelectionPlanRepository _vendorSelectionPlanRepository) {
         super(repository);
         this.push = _push;
@@ -75,6 +73,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.applicationEventPublisher = _applicationEventPublisher;
         this.appraisalBiddingDocumentRepository = _appraisalBiddingDocumentRepository;
         this.appraisalBiddingDocumentService = _appraisalBiddingDocumentService;
+        this.estimateAppraisalRepository = _estimateAppraisalRepository;
+        this.estimateAppraisalService = _estimateAppraisalService;
     }
 
     public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
@@ -147,25 +147,31 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 throw new BsrException(400, "not-found");
             }
 
-            String policyState = null;
+            String nexState = null;
             if (state == EOStateEnum.APPROVED) {
-                policyState = Constants.APPROVED;
+                nexState = Constants.APPROVED;
             } else if (state == EOStateEnum.REJECTED) {
-                policyState = Constants.REJECT;
+                nexState = Constants.REJECT;
             } else if (state == EOStateEnum.CANCELED) {
-                policyState = Constants.CANCELED_EOFFICE;
+                nexState = Constants.CANCELED_EOFFICE;
             } else if (state == EOStateEnum.SIGNING) {
-                policyState = Constants.PENDING;
+                nexState = Constants.PENDING;
             } else {
-                // policyState = null;
+                // nexState = null;
             }
             policyAndDeployService.changeStatePolicyAndDeploy(
-                    companyId, null, policyAndDeploys.get().getId(), policyState, reason);
+                    companyId, null, policyAndDeploys.get().getId(), nexState, reason);
+
+            // check estimate team
+            if (!policyAndDeploys.get().getPrNumber().isEmpty()) {
+                StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcess(
+                        companyId, nexState, policyAndDeploys.get().getPrNumber());
+            }
 
             // send notification to team group -> event
             PolicyAndDeployNoticeDto data = PolicyAndDeployNoticeDto.builder()
                     .id(policyAndDeploys.get().getId())
-                    .state(policyState)
+                    .state(nexState)
                     .companyId(policyAndDeploys.get().getCompanyId())
                     .build();
             applicationEventPublisher.publishEvent(new PolicyAnDeployEvent(companyId, data));
@@ -179,20 +185,20 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 throw new BsrException(400, "not-found");
             }
 
-            String policyState = null;
+            String nexState = null;
             if (state == EOStateEnum.APPROVED) {
-                policyState = VspStateEnum.APPROVED.getValue();
+                nexState = VspStateEnum.APPROVED.getValue();
             } else if (state == EOStateEnum.REJECTED) {
-                policyState = VspStateEnum.REJECTED.getValue();
+                nexState = VspStateEnum.REJECTED.getValue();
             } else if (state == EOStateEnum.CANCELED) {
-                policyState = VspStateEnum.CANCEL.getValue();
+                nexState = VspStateEnum.CANCEL.getValue();
             } else if (state == EOStateEnum.SIGNING) {
-                policyState = VspStateEnum.PENDING.getValue();
+                nexState = VspStateEnum.PENDING.getValue();
             } else {
                 // policyState = null;
             }
 
-            vendorSelectionPlanService.changeState(companyId, null, refId, policyState, null);
+            vendorSelectionPlanService.changeState(companyId, null, refId, nexState, null);
 
         }
         // AppraisalBiddingDocument
@@ -220,6 +226,39 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             appraisalBiddingDocumentService.changeState(
                     companyId, null, appraisalBiddingDocument.get().getId(), nexState);
+        }
+        // EstimateAppraisal
+        else if (Objects.equals(refType, EstimateAppraisal.class.getSimpleName())) {
+            Optional<EstimateAppraisal> estimateAppraisal = estimateAppraisalRepository.findById(refId);
+
+            if (estimateAppraisal.isEmpty()) {
+                log.error(refType + " not found id = " + refId);
+                throw new BsrException(400, "not-found");
+            }
+
+            String nexState = null;
+            if (state == EOStateEnum.APPROVED) {
+                nexState = EstimateAppraisalEnum.APPROVED.getValue();
+            } else if (state == EOStateEnum.REJECTED) {
+                nexState = EstimateAppraisalEnum.REJECTED.getValue();
+            } else if (state == EOStateEnum.CANCELED) {
+                nexState = EstimateAppraisalEnum.CANCELED.getValue();
+            } else if (state == EOStateEnum.SIGNING) {
+                nexState = EstimateAppraisalEnum.PENDING.getValue();
+            } else if (state == EOStateEnum.RETURNED) {
+                nexState = EstimateAppraisalEnum.RECALL.getValue();
+            } else {
+                // policyState = null;
+            }
+            EaStateCommand eaState = EaStateCommand.builder().nextState(nexState).build();
+            estimateAppraisalService.changeState(
+                    companyId, null, estimateAppraisal.get().getId(), eaState);
+
+            // check estimate team
+            if (!estimateAppraisal.get().getPrNumber().isEmpty()) {
+                StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateProcessByEstimateAppraisal(
+                        companyId, nexState, estimateAppraisal.get().getPrNumber());
+            }
         }
         else {
             throw new BsrException(500, "refType-not-found");
