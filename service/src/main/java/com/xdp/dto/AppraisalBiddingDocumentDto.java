@@ -30,5 +30,6 @@ public class AppraisalBiddingDocumentDto {
     private String opinionOtherContent; // nội dung các ý kiến khác biệt
     private String biddingDocumentContentComment; // nhận xét về nội dung HSMT
     private String accept;
+    private String state;
     private List<String> employee;
 }
