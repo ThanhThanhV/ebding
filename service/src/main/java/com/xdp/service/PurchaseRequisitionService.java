@@ -252,6 +252,10 @@ public class PurchaseRequisitionService implements Loggable {
         if(StringUtils.isEmpty(prCommand.getState())){
             prCommand.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());
         }
+        String costEstimateProcessing = determineCostEstimateProcessing(prCommand.getTotalBaseAmount(),
+                pr.getCostEstimateProcessing());
+        pr.setCostEstimateProcessing(costEstimateProcessing);
+
         pr.setDivisionRefNo(prCommand.getDivisionRefNo());
         pr.setName(prCommand.getName());
         pr.setRequestDate(prCommand.getRequestDate());
@@ -346,7 +350,23 @@ public class PurchaseRequisitionService implements Loggable {
         if(Constants.INDIRECT_ACTION.equals(source)){
             pr.setProcessState(PurchaseRequisitionProcessEnum.NEW.getValue());
         }
+        String costEstimateProcessing = determineCostEstimateProcessing(pr.getTotalBaseAmount(), null);
+        pr.setCostEstimateProcessing(costEstimateProcessing);
         return purchaseRequisitionRepository.save(pr);
+    }
+
+    private String determineCostEstimateProcessing(BigDecimal totalBaseAmount, String currentCEProcessing) {
+        if (totalBaseAmount == null) {
+            return PrCostEstimateEnum.NO_NEED.getValue();
+        }
+        if (Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT.compareTo(totalBaseAmount) >= 0) {
+            if(PrCostEstimateEnum.CANCEL.getValue().equals(currentCEProcessing)){
+                return currentCEProcessing;
+            }
+            return PrCostEstimateEnum.NO_NEED.getValue();
+        } else {
+            return PrCostEstimateEnum.PENDING.getValue();
+        }
     }
 
     private String determinePriority(String priority){
