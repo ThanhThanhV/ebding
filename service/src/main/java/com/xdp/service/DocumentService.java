@@ -167,7 +167,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     companyId, null, policyAndDeploys.get().getId(), nexState, reason);
 
             // check estimate team
-            if (!policyAndDeploys.get().getPrNumber().isEmpty()) {
+            if (policyAndDeploys.get().getPrNumber() != null) {
                 StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcess(
                         companyId, nexState, policyAndDeploys.get().getPrNumber());
             }
@@ -176,7 +176,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             PolicyAndDeployNoticeDto data = PolicyAndDeployNoticeDto.builder()
                     .id(policyAndDeploys.get().getId())
                     .state(nexState)
-                    .companyId(policyAndDeploys.get().getCompanyId())
+                    .companyId(companyId)
                     .build();
             applicationEventPublisher.publishEvent(new PolicyAnDeployEvent(companyId, data));
         }
