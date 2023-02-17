@@ -176,7 +176,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         .collect(Collectors.toList());
                 for(String item : prNumbers){
                     StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcess(
-                            companyId, nexState, policyAndDeploys.get().getPrNumber());
+                            companyId, nexState, item);
                 }
             } else {
                 // nếu tạo tổ thỉ kiểm tra danh sách nhân viên
@@ -187,7 +187,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             .collect(Collectors.toList());
                     for(String item : prNumbers){
                         StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcess(
-                                companyId, nexState, members.get(0).getPrNumber());
+                                companyId, nexState, item);
                     }
                 }
             }
