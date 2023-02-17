@@ -63,6 +63,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 .prNumber(command.getPrNumber())
                 .state(Constants.NEW)
                 .title(command.getTitle())
+                .type("NEW")
                 .build();
         PolicyAndDeploy policyAndDeployForTeam = policyAndDeployRepository.save(result);
         //tạo tổ thẩm định mời thầu
@@ -276,7 +277,8 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 response.add(result);
             }
 
-        } else {
+        }
+        else {
             for (PolicyAndDeploy i : checkEbidding) {
 
                 List<PolicyDeployAndTeam> deploymentTeams = repository.findByPrNumberAndPolicyDeployForTeamId(i.getPrNumber(), i.getId());
@@ -288,16 +290,18 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                     listTeams.add(team);
                 }
 
-                result.setId(i.getId());
-                result.setDecisionId(List.of(i.getDecisionId().split(",")));
-                result.setEstimateReason(i.getEstimateReason());
-                result.setBase(i.getBase());
-                result.setState(i.getState());
-                result.setDeploymentTeam(listTeams);
-                result.setPrNumber(i.getPrNumber());
-                result.setCreateDate(i.getCreateDate());
-                result.setTitle(i.getTitle());
-                response.add(result);
+                PolicyAndDeployDto resultCheck = new PolicyAndDeployDto();
+                resultCheck.setId(i.getId());
+                resultCheck.setDecisionId(List.of(i.getDecisionId().split(",")));
+                resultCheck.setEstimateReason(i.getEstimateReason());
+                resultCheck.setBase(i.getBase());
+                resultCheck.setState(i.getState());
+                resultCheck.setDeploymentTeam(listTeams);
+                resultCheck.setPrNumber(i.getPrNumber());
+                resultCheck.setCreateDate(i.getCreateDate());
+                resultCheck.setTitle(i.getTitle());
+                resultCheck.setType(i.getType());
+                response.add(resultCheck);
             }
         }
         return response;
