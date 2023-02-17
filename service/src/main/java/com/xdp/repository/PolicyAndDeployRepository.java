@@ -37,7 +37,7 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Str
     @Query(value = "select pad " +
             "from PolicyAndDeploy pad " +
             "where pad.companyId = :companyId " +
-            "and pad.prNumber = :prNumber " +
+            "and pad.prNumber like (:prNumber) " +
             "and pad.status = 1 " +
             "order by pad.createDate desc")
     List<PolicyAndDeploy> findEstimationTeamsPrNumber(Long companyId, String prNumber);
