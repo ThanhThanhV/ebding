@@ -10,8 +10,10 @@ import com.xdp.dto.DocumentDto;
 import com.xdp.dto.PolicyAndDeployNoticeDto;
 import com.xdp.event.BpDeleteEvent;
 import com.xdp.event.PolicyAnDeployEvent;
+import com.xdp.kafka.service.EventPublish;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.lib.service.BaseService;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.utils.constant.Constants;
@@ -54,7 +56,6 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private AppraisalBiddingDocumentService appraisalBiddingDocumentService;
     private EstimateAppraisalRepository estimateAppraisalRepository;
     private EstimateAppraisalService estimateAppraisalService;
-    private PurchaseRequisitionService purchaseRequisitionService;
     private final ApplicationEventPublisher applicationEventPublisher;
     public DocumentService(DocumentRepository repository, PushToSap _push,
                            PolicyAndDeployService _policyAndDeployService,
@@ -65,7 +66,6 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                            AppraisalBiddingDocumentService _appraisalBiddingDocumentService,
                            EstimateAppraisalRepository _estimateAppraisalRepository,
                            EstimateAppraisalService _estimateAppraisalService,
-                           PurchaseRequisitionService _purchaseRequisitionService,
                            VendorSelectionPlanRepository _vendorSelectionPlanRepository) {
         super(repository);
         this.push = _push;
@@ -78,7 +78,6 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.appraisalBiddingDocumentService = _appraisalBiddingDocumentService;
         this.estimateAppraisalRepository = _estimateAppraisalRepository;
         this.estimateAppraisalService = _estimateAppraisalService;
-        this.purchaseRequisitionService = _purchaseRequisitionService;
     }
 
     public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
@@ -168,7 +167,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             // check estimate team
             if (!policyAndDeploys.get().getPrNumber().isEmpty()) {
-                purchaseRequisitionService.updateCostEstimateProcess(companyId, policyState, policyAndDeploys.get().getPrNumber());
+                StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcess(
+                        companyId, policyState, policyAndDeploys.get().getPrNumber());
             }
 
             // send notification to team group -> event
@@ -259,7 +259,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             // check estimate team
             if (!estimateAppraisal.get().getPrNumber().isEmpty()) {
-                purchaseRequisitionService.updateProcessByEstimateAppraisal(companyId, nexState, estimateAppraisal.get().getPrNumber());
+                StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateProcessByEstimateAppraisal(
+                        companyId, nexState, estimateAppraisal.get().getPrNumber());
             }
         }
         else {
