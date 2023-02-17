@@ -275,6 +275,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 result.setPrNumber(policyAndDeploy.getPrNumber());
                 result.setCreateDate(policyAndDeploy.getCreateDate());
                 result.setTitle(policyAndDeploy.getTitle());
+                result.setType(policyAndDeploy.getType());
                 response1.add(result);
             }
 
