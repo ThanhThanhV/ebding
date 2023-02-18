@@ -4,8 +4,9 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.DeploymentTeamAdjustCommand;
 import com.xdp.command.DeploymentTeamCreateCommand;
 import com.xdp.dto.DeploymentTeamDto;
+import com.xdp.dto.EstimateTeamDto;
 import com.xdp.dto.PolicyAndDeployDto;
-import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.event.EstimateTeamCreateEvent;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -15,6 +16,7 @@ import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.DeploymentTeamRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,21 +29,25 @@ import java.util.stream.Collectors;
 @Log4j2
 public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, String, DeploymentTeamRepository> implements Loggable {
     private final StateService stateService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
 //    private final PolicyAndDeployForTeamRepository policyAndDeployForTeamRepository;
 
     private final PolicyAndDeployRepository policyAndDeployRepository;
 
-    public DeploymentTeamService(DeploymentTeamRepository repository, StateService stateService, PolicyAndDeployRepository policyAndDeployRepository) {
+    public DeploymentTeamService(DeploymentTeamRepository repository, StateService stateService,
+                                 ApplicationEventPublisher applicationEventPublisher,
+                                 PolicyAndDeployRepository policyAndDeployRepository) {
         super(repository);
         this.stateService = stateService;
+        this.applicationEventPublisher = applicationEventPublisher;
         this.policyAndDeployRepository = policyAndDeployRepository;
     }
 
     @Transactional
     public PolicyAndDeploy createPrDeploymentTeam(Long cid, DeploymentTeamCreateCommand command) {
         if (!command.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
-                && command.getPrice().compareTo(new BigDecimal(5000000000.0)) < 0) {
+                && command.getPrice().compareTo(new BigDecimal("5000000000.0")) < 0) {
             throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
         }
 
@@ -88,6 +94,14 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             listTeam.add(policyDeployAndTeam);
         }
         repository.saveAll(listTeam);
+
+//        update cost estimate process in pr
+        EstimateTeamDto data = EstimateTeamDto.builder()
+                .currentState(Constants.NEW)
+                .prNumbers(Set.of(command.getPrNumber()))
+                .build();
+        applicationEventPublisher.publishEvent(new EstimateTeamCreateEvent(cid, data));
+
         return result;
     }
 

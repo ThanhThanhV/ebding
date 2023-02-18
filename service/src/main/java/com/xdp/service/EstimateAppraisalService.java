@@ -2,9 +2,11 @@ package com.xdp.service;
 
 import com.xdp.command.EaCreateUpdateCommand;
 import com.xdp.command.EaStateCommand;
+import com.xdp.dto.EaCreateDto;
 import com.xdp.dto.EaCreateUpdateDto;
 import com.xdp.dto.EaDecisionDto;
 import com.xdp.dto.EstimateAppraisalDto;
+import com.xdp.event.EaCreateEvent;
 import com.xdp.event.EaCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
@@ -143,6 +145,14 @@ public class EstimateAppraisalService implements Loggable {
                 .remark(command.getRemark())
                 .createBy(actorId)
                 .build();
+
+//        publish event to update cost estimate process in pr
+        EaCreateDto dto = EaCreateDto.builder()
+                .currentState(EstimateAppraisalEnum.NEW.getValue())
+                .prNumber(estimateAppraisal.getPrNumber())
+                .build();
+        applicationEventPublisher.publishEvent(new EaCreateEvent(companyId, dto));
+
         return estimateAppraisalRepository.save(estimateAppraisal);
     }
 

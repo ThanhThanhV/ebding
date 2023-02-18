@@ -618,6 +618,7 @@ public class PurchaseRequisitionService implements Loggable {
             List<String> estimateAppraisalStates = List.of(
                     EstimateAppraisalEnum.NEW.getValue(),
                     EstimateAppraisalEnum.REJECTED.getValue(),
+                    EstimateAppraisalEnum.PENDING.getValue(),
                     EstimateAppraisalEnum.RECALL.getValue(),
                     EstimateAppraisalEnum.CANCELED.getValue());
 
