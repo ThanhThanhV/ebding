@@ -18,6 +18,7 @@ public class EaCreateListener implements InternalEventListener<EaCreateEvent>, L
     @Override
     @EventListener
     public void onEvent(EaCreateEvent event) {
+        getLogger().info("Processing event: '{}'", event.toString());
         EaCreateDto data = event.getData();
         purchaseRequisitionService.updateProcessByEstimateAppraisal
                 (event.getCompanyId(), data.getCurrentState(), data.getPrNumber());
