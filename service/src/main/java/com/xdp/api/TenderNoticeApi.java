@@ -28,8 +28,8 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
 
     //API filter get list
     @PostMapping("/filter")
-    public ResponseEntity filterTenderNotice(@RequestHeader("cid") Long cid,
-                                             @RequestHeader("uid") String uid,
+    public ResponseEntity filterTenderNotice(@RequestHeader(value = "cid", required = false) Long cid,
+                                             @RequestHeader(value = "uid", required = false) String uid,
                                              @RequestBody FilterTenderNoticeDto filter,
                                              @RequestParam String noticeTitle,
                                              Pageable pageable) {
@@ -43,8 +43,8 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
 
     //API get one
     @GetMapping("/get-by-id/{id}")
-    public ResponseEntity getOneTenderNotice(@RequestHeader("cid") Long cid,
-                                             @RequestHeader("uid") String uid,
+    public ResponseEntity getOneTenderNotice(@RequestHeader(value = "cid", required = false) Long cid,
+                                             @RequestHeader(value = "uid", required = false) String uid,
                                              @PathVariable("id") String id) {
 
         try {
