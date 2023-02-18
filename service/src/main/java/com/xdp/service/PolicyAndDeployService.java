@@ -6,6 +6,7 @@ import com.xdp.command.BiddingPackageVendorCreateCommand;
 import com.xdp.command.PolicyAndDeployCreateCommand;
 import com.xdp.command.PolicyAndDeployUpdateCommand;
 import com.xdp.dto.*;
+import com.xdp.event.EstimateTeamCreateEvent;
 import com.xdp.extern.NoticeConfigService;
 import com.xdp.extern.UserExternService;
 import com.xdp.kafka.dto.EventRequest;
@@ -21,6 +22,7 @@ import com.xdp.repository.PolicyDeployAndVendorRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -42,8 +44,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     private final NotificationService notificationService;
 
     private final BiddingPackageVendorService biddingPackageVendorService;
-
-    private final DeploymentTeamService deploymentTeamService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     public PolicyAndDeployService(PolicyAndDeployRepository repository,
                                   DeploymentTeamRepository deploymentTeamRepository,
@@ -53,7 +54,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                                   UserExternService _userExternService,
                                   NotificationService _notificationService,
                                   BiddingPackageVendorService _biddingPackageVendorService,
-                                  BiddingPackageService biddingPackageService, DeploymentTeamService deploymentTeamService) {
+                                  BiddingPackageService biddingPackageService,
+                                  ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
         this.deploymentTeamRepository = deploymentTeamRepository;
         this.policyDeployAndVendorRepository = policyDeployAndVendorRepository;
@@ -63,7 +65,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         this.userExternService = _userExternService;
         this.notificationService = _notificationService;
         this.biddingPackageVendorService = _biddingPackageVendorService;
-        this.deploymentTeamService = deploymentTeamService;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     @Transactional
@@ -152,9 +154,13 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             listTeam.add(policyDeployAndTeam);
         }
         deploymentTeamRepository.saveAll(listTeam);
+//        update cost estimate process in pr after creating estimate team
+//        with getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
+        updateCostEstimateProcessInPr(cid, listTeam);
 
         return response;
     }
+
 
     @Transactional
     public PolicyAndDeployUpdateCommand updatePolicyAndDeploy(Long cid, String uid, String id, PolicyAndDeployUpdateCommand command) {
@@ -719,5 +725,35 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             }
         }
         return response;
+    }
+
+    private void updateCostEstimateProcessInPr(Long cid, List<PolicyDeployAndTeam> listTeam) {
+        List<String> prNumbers = new ArrayList<>();
+        for (PolicyDeployAndTeam team : listTeam) {
+            if (Constants.TEAM_TYPE_EXPERTISE_ESTIMATES.equals(team.getDeploymentTeamId())) {
+                List<String> items = Arrays
+                        .stream(team.getPrNumber().split(","))
+                        .collect(Collectors.toList());
+                prNumbers.addAll(items);
+            }
+        }
+        Set<String> distinctPrNumber = new HashSet<>(prNumbers);
+
+        if (listTeam.size() > 0) {
+            Set<String> deploymentTeamTypes = new HashSet<>();
+            for (PolicyDeployAndTeam item : listTeam) {
+                String deploymentTeamId = item.getDeploymentTeamId();
+                deploymentTeamTypes.add(deploymentTeamId);
+            }
+
+//            publish event to update cost estimate process in pr
+            if (deploymentTeamTypes.contains(Constants.TEAM_TYPE_EXPERTISE_ESTIMATES)) {
+                EstimateTeamDto dto = EstimateTeamDto.builder()
+                        .prNumbers(distinctPrNumber)
+                        .currentState(Constants.NEW)
+                        .build();
+                applicationEventPublisher.publishEvent(new EstimateTeamCreateEvent(cid, dto));
+            }
+        }
     }
 }
