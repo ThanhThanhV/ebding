@@ -20,6 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -357,32 +358,34 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE", "ADJUST"));
         Map<String, Date> mapDate = new HashMap<>();
         Map<String, String> mapIds = new HashMap<>();
-        if (list.size() == 0) {
-            for (String i : prNumbers) {
-                List<PolicyAndDeployDto> j = getFromBidding(i);
-                listByPR.addAll(j);
-            }
-        } else {
-            for (int i = 0; i < list.size(); i++) {
-                if (mapDate.containsKey(list.get(i).getPrNumber())) {
-                    if (mapDate.get(list.get(i).getPrNumber()).before(list.get(i).getCreateDate())) {
-                        mapDate.put(list.get(i).getPrNumber(), list.get(i).getCreateDate());
-                        mapIds.put(list.get(i).getPrNumber(), list.get(i).getId());
-                    }
-                } else {
+        //get from bidding
+        for (String i : prNumbers) {
+            List<PolicyAndDeployDto> j = getFromBidding(i);
+            listByPR.addAll(j);
+        }
+
+        //get from prNumber
+        for (int i = 0; i < list.size(); i++) {
+            if (mapDate.containsKey(list.get(i).getPrNumber())) {
+                if (mapDate.get(list.get(i).getPrNumber()).before(list.get(i).getCreateDate())) {
                     mapDate.put(list.get(i).getPrNumber(), list.get(i).getCreateDate());
                     mapIds.put(list.get(i).getPrNumber(), list.get(i).getId());
                 }
-            }
-            for (String i : prNumbers) {
-                listByPR.add(getPrDeploymentTeam(cid, mapIds.get(i)));
+            } else {
+                mapDate.put(list.get(i).getPrNumber(), list.get(i).getCreateDate());
+                mapIds.put(list.get(i).getPrNumber(), list.get(i).getId());
             }
         }
+        for (String i : prNumbers) {
+            listByPR.add(getPrDeploymentTeam(cid, mapIds.get(i)));
+        }
+
         return listByPR;
     }
 
     public String checkTeam(Long cid, Set<String> prNumbers) {
         String result;
+        Set<String> teamNeedCheck = new HashSet<>();
         List<PolicyAndDeploy> list = policyAndDeployRepository.findByPrNumberInAndStateIn(prNumbers,
                 Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE"));
 
@@ -396,12 +399,13 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             if (prNumbers.equals(prNumberInDB)) {
                 result = "HAVE_FULL_EXPERTISE_ESTIMATES_TEAM";
             } else {
+                teamNeedCheck = prNumbers.stream().filter(e -> !prNumberInDB.contains(e)).collect(Collectors.toSet());
                 result = "HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM";
             }
         }
-
+        // check bên gói thầu
         if (result.equals("NOT_HAVE_EXPERTISE_ESTIMATES_TEAM")) {
-            Integer count = 0;
+            Integer checkCount = 0;
             for (String i : prNumbers) {
                 List<PolicyDeployAndTeam> teams = repository.findByPrNumberLike(i);
                 Set<String> ids = new HashSet<>();
@@ -410,11 +414,41 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 }
                 List<PolicyAndDeploy> check = policyAndDeployRepository.findByIdInAndStateNotIn(ids, Set.of("CANCELED_EOFFICE"));
                 if (check.size() > 0) {
-                    count++;
+                    checkCount++;
                 }
             }
-            if (count > 0) {
-                result = "HAVE_EXPERTISE_ESTIMATES_TEAM_OTHER_BIDDING";
+            if (checkCount == prNumbers.size()) {
+                // return khi có đơn hàng đã các tổ đc tạo ở chỗ khác
+                return "HAVE_EXPERTISE_ESTIMATES_TEAM_OTHER_BIDDING";
+            } else if (checkCount == 0) {
+                // return khi trường hợp trả về đơn hàng có tổ chưa đc tạo ở đâu
+                return "NOT_HAVE_EXPERTISE_ESTIMATES_TEAM";
+            } else if (checkCount < prNumbers.size()) {
+                // return khi có đơn hàng chưa tạo tổ
+                return "HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM";
+            }
+        }
+
+        // check bên PR
+        if (result.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
+            Integer checkCount = 0;
+            for (String i : teamNeedCheck) {
+                List<PolicyDeployAndTeam> teams = repository.findByPrNumberLike(i);
+                Set<String> ids = new HashSet<>();
+                for (PolicyDeployAndTeam j : teams) {
+                    ids.add(j.getPolicyDeployId());
+                }
+                List<PolicyAndDeploy> check = policyAndDeployRepository.findByIdInAndStateNotIn(ids, Set.of("CANCELED_EOFFICE"));
+                if (check.size() > 0) {
+                    checkCount++;
+                }
+            }
+            if (checkCount == teamNeedCheck.size()) {
+                // return khi có đơn hàng đã các tổ đc tạo ở chỗ khác
+                return "HAVE_FULL_EXPERTISE_ESTIMATES_TEAM";
+            } else if (checkCount < teamNeedCheck.size()) {
+                // return khi có đơn hàng chưa tạo tổ
+                return "HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM";
             }
         }
         return result;
