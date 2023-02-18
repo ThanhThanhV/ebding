@@ -391,6 +391,9 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             }
         }
         for (String i : prNumbers) {
+            if (mapIds.size() == 0){
+                break;
+            }
             listByPR.add(getPrDeploymentTeam(cid, mapIds.get(i)));
         }
 
