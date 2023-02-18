@@ -56,6 +56,11 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         if (optional.isPresent()) {
             throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
         }
+
+        List<PolicyAndDeployDto> list = getFromBidding(command.getPrNumber());
+        if (list.size() > 0){
+            throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+        }
         //tạo bên chủ trương : quyết định, căn cứ
         StringBuilder decisions = new StringBuilder();
         for (String a : command.getDecisionId()) {
@@ -303,28 +308,29 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             }
             Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findById(idPolicyDeploy);
             if (optional.isEmpty()) {
-                return new ArrayList<>();
-            }
-            List<DeploymentTeamDto> listTeams = new ArrayList<>();
-            for (PolicyDeployAndTeam j : list) {
-                DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
-                team.setInPR(j.getPolicyDeployForTeamId() != null);
-                listTeams.add(team);
-            }
+                break;
+            } else {
+                List<DeploymentTeamDto> listTeams = new ArrayList<>();
+                for (PolicyDeployAndTeam j : list) {
+                    DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
+                    team.setInPR(j.getPolicyDeployForTeamId() != null);
+                    listTeams.add(team);
+                }
 
-            PolicyAndDeploy policyAndDeploy = optional.get();
-            result.setId(policyAndDeploy.getId());
-            result.setDecisionId(List.of(policyAndDeploy.getDecisionId().split(",")));
-            result.setEstimateReason(policyAndDeploy.getEstimateReason());
-            result.setBase(policyAndDeploy.getBase());
-            result.setState(policyAndDeploy.getState());
-            result.setDeploymentTeam(listTeams);
-            result.setPrNumber(policyAndDeploy.getPrNumber());
-            result.setCreateDate(policyAndDeploy.getCreateDate());
-            result.setTitle(policyAndDeploy.getTitle());
-            result.setType(policyAndDeploy.getType());
-            result.setPrNumber(prNumber);
-            response1.add(result);
+                PolicyAndDeploy policyAndDeploy = optional.get();
+                result.setId(policyAndDeploy.getId());
+                result.setDecisionId(List.of(policyAndDeploy.getDecisionId().split(",")));
+                result.setEstimateReason(policyAndDeploy.getEstimateReason());
+                result.setBase(policyAndDeploy.getBase());
+                result.setState(policyAndDeploy.getState());
+                result.setDeploymentTeam(listTeams);
+                result.setPrNumber(policyAndDeploy.getPrNumber());
+                result.setCreateDate(policyAndDeploy.getCreateDate());
+                result.setTitle(policyAndDeploy.getTitle());
+                result.setType(policyAndDeploy.getType());
+                result.setPrNumber(prNumber);
+                response1.add(result);
+            }
         }
 
         response.addAll(response1);
@@ -392,7 +398,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             }
         }
         for (String i : prNumbers) {
-            if (mapIds.size() == 0){
+            if (mapIds.size() == 0) {
                 break;
             }
             listByPR.add(getPrDeploymentTeam(cid, mapIds.get(i)));
