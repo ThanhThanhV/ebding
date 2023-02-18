@@ -84,15 +84,20 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             throw new BusinessException(ex.getMessage());
         }
 
+        if (letter.equals("")){
+            letter = null;
+        }
+
         if (filter.getStartPost() == null && filter.getEndPost() == null) {
             return repository.filterAndFindWithoutPostDate(
                     letter, start, end,
-                    filter.getBiddingIds(), filter.getStatus(), pageable);
+                    filter.getBiddingId(), filter.getStatus(),
+                    pageable);
         }
 
         return repository.filterAndFind(
                 letter, start, end, startPost, endPost,
-                filter.getBiddingIds(), filter.getStatus(), pageable);
+                filter.getBiddingId(), filter.getStatus(), pageable);
     }
 
     public TenderNotice create(Long cid, String uid, TenderNoticeCreateCommand command) {
@@ -219,6 +224,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         TenderNotice result = check.get();
         result.setStatus(Constants.STATE_COMPLETED);
         result.setUpdateBy(uid);
+        result.setPostDate(new Date());
         return repository.save(result);
     }
 
