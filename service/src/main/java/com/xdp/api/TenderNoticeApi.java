@@ -31,11 +31,11 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     public ResponseEntity filterTenderNotice(@RequestHeader(value = "cid", required = false) Long cid,
                                              @RequestHeader(value = "uid", required = false) String uid,
                                              @RequestBody FilterTenderNoticeDto filter,
-                                             @RequestParam String noticeTitle,
+                                             @RequestParam String letter,
                                              Pageable pageable) {
 
         try {
-            return ResponseUtils.handlerSuccess(tenderNoticeService.filterTenderNotice(cid, uid, filter, noticeTitle, pageable));
+            return ResponseUtils.handlerSuccess(tenderNoticeService.filterTenderNotice(cid, uid, filter, letter, pageable));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }

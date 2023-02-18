@@ -15,7 +15,7 @@ import java.util.Set;
 @NoArgsConstructor
 @Log4j2
 public class FilterTenderNoticeDto {
-    private Set<String> biddingIds;
+    private Set<String> biddingId;
     private Set<Integer> status;
     private Date start;
     private Date end;
