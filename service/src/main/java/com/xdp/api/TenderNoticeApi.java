@@ -94,6 +94,19 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
         }
     }
 
+    //get field database
+    @GetMapping("/get-field/{application}")
+    public ResponseEntity getFieldTenderNotice(@RequestHeader(value = "cid", required = false) Long cid,
+                                             @RequestHeader(value = "uid", required = false) String uid,
+                                             @PathVariable("application") String application) {
+
+        try {
+            return ResponseUtils.handlerSuccess(tenderNoticeService.fieldInDatabase(application));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
     //API change state
     @PutMapping("/delete/{id}")
     public ResponseEntity deleteTenderNotice(@RequestHeader("cid") Long cid,
