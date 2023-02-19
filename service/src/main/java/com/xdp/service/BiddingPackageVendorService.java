@@ -111,4 +111,41 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         return this.bulkUpdateOrCreate(createPayloads, userId, companyId);
     }
+
+    public List<BiddingPackageVendor> careBiddingPackage(List<BiddingPackageVendorCreateCommand> payloads, String userId, Long companyId) {
+        try {
+            List<BiddingPackageVendor> vendors = new ArrayList<>();
+
+            for (BiddingPackageVendorCreateCommand item : payloads) {
+                BiddingPackageVendor vendor = this.repository.findByBiddingPackageCodeAndCode(
+                        item.getBiddingPackageCode(), item.getCode()).orElse(MapperUtils.map(item, BiddingPackageVendor.class));
+
+                vendor.setFormalName(item.getFormalName());
+                vendor.setEmail(item.getEmail());
+                vendor.setPhoneNumber(item.getPhoneNumber());
+                vendor.setRepresentative(item.getRepresentative());
+                vendor.setUpdateBy(userId);
+
+                if (vendor.isNew()) {
+                    vendor.setCompanyId(companyId);
+                    vendor.setCreateBy(userId);
+                }
+
+                vendors.add(vendor);
+            }
+            List<BiddingPackageVendor> result = this.repository.saveAll(vendors);
+
+            // remove left
+            List<String> newIds = result.stream().map(BiddingPackageVendor::getId).collect(Collectors.toList());
+            List<BiddingPackageVendor> removedItems = this.repository.findByBiddingPackageCodeAndIdNotIn(
+                    payloads.get(0).getBiddingPackageCode(), newIds);
+            if (!removedItems.isEmpty()) {
+                this.repository.deleteAll(removedItems);
+            }
+            return result;
+
+        } catch (Exception ex) {
+            throw new BsrException(500, ex.getMessage());
+        }
+    }
 }

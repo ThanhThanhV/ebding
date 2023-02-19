@@ -91,17 +91,17 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         if (filter.getStartPost() == null && filter.getEndPost() == null) {
             return repository.filterAndFindWithoutPostDate(
                     letter, start, end,
-                    filter.getBiddingId(), filter.getStatus(),
+                    filter.getBiddingCode(), filter.getStatus(),
                     pageable);
         }
 
         return repository.filterAndFind(
                 letter, start, end, startPost, endPost,
-                filter.getBiddingId(), filter.getStatus(), pageable);
+                filter.getBiddingCode(), filter.getStatus(), pageable);
     }
 
     public TenderNotice create(Long cid, String uid, TenderNoticeCreateCommand command) {
-        Optional<TenderNotice> check = repository.findByBiddingIdAndStatusIn(command.getBiddingId(), Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
+        Optional<TenderNotice> check = repository.findByBiddingCodeAndStatusIn(command.getBiddingCode(), Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
 
         if (check.isPresent()) {
             throw new BsrException(400, "cannot_create_tender_notice");
@@ -110,7 +110,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 .companyId(cid)
                 .createBy(uid)
                 .code(genCode())
-                .biddingId(command.getBiddingId())
+                .biddingCode(command.getBiddingCode())
                 .biddingName(command.getBiddingName())
                 .typeBidding(command.getTypeBidding())
                 .name(command.getName())
@@ -147,14 +147,14 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     @Transactional
     public TenderNotice update(Long cid, String uid, String id, TenderNoticeUpdateCommand command) {
-        Optional<TenderNotice> check = repository.findByBiddingIdAndStatusIn(command.getBiddingId(), Set.of(Constants.ENTITY_ACTIVE));
+        Optional<TenderNotice> check = repository.findByBiddingCodeAndStatusIn(command.getBiddingCode(), Set.of(Constants.ENTITY_ACTIVE));
 
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot_create_tender_notice");
         }
         Optional<TenderNotice> optional = repository.findById(id);
         TenderNotice result = optional.get();
-        result.setBiddingId(command.getBiddingId());
+        result.setBiddingCode(command.getBiddingCode());
         result.setTypeBidding(command.getTypeBidding());
         result.setName(command.getName());
         result.setReleaseBiddingDocumentDate(command.getReleaseBiddingDocumentDate());

@@ -16,7 +16,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class TenderNoticeCreateCommand implements Serializable {
-    private String biddingId;
+    private String biddingCode;
     private String biddingName;
     private String typeBidding;
     private String type; // loại TBMT/TBYC
