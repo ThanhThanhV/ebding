@@ -8,7 +8,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.HashMap;
@@ -20,16 +22,24 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class ReceiveEOfficeCommand implements Serializable {
-    @NotBlank
+    @NotNull
     private String documentNo;
-    @NotBlank
-    private String state; // EOStateEnum
-    private String reason;
-    @NotBlank
+    @NotNull
     private String type; //EP_123, 456
-    private String symbol;
-    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyy HHmmss")
+    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss")
     private Date approvedDate;
-    @NotBlank
+    private String symbol;
+    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss")
+    private Date currentStepDate;
+    private String currentStepId;
+    private String currentStepName;
+    private String nextStepId;
+    private String nextStepName;
+    @NotNull
+    private String stepState;
+    private String reason;
+    @NotNull
+    private String status;
+    @Valid
     private List<ReceiveEOfficeItemCommand> files;
 }
