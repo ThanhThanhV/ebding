@@ -118,6 +118,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setCreateBy(userId);
             entity.setUpdateBy(userId);
             entity.setCompanyId(companyId);
+            entity.setUserId(userId);
             entity.setState(BpVendorStateEnum.REGISTRY.getValue());
             return this.repository.save(entity);
         } catch (Exception ex) {
