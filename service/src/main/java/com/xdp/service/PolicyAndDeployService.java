@@ -601,10 +601,15 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     throw new BsrException(400, "team was created");
                 }
             }
+            StringBuilder decisions = new StringBuilder();
+            for (String a : command.getDecisionId()) {
+                decisions.append(a).append(",");
+            }
+
             //tạo 1 chủ trương mới từ 1 cái cũ
             PolicyAndDeploy result = PolicyAndDeploy.builder()
                     .biddingId(optional.get().getBiddingId())
-                    .decisionId(optional.get().getDecisionId())
+                    .decisionId(String.valueOf(decisions))
                     .estimateReason(optional.get().getEstimateReason())
                     .base(optional.get().getBase())
                     .cancelReason(optional.get().getCancelReason())
@@ -612,9 +617,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .state("ADJUST")
                     .teams(optional.get().getTeams())
                     .type("ADJUST")
-                    .title(optional.get().getTitle())
+                    .title(command.getTitle())
                     .build();
             PolicyAndDeploy response = repository.save(result);
+
             //Tạo tổ triển khai mới
             List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
             for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
