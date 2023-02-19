@@ -1,10 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
-import com.xdp.command.BiddingDocumentCreateCommand;
-import com.xdp.command.BiddingDocumentUpdateCommand;
-import com.xdp.command.BiddingPackageVendorCommand;
-import com.xdp.command.BiddingPackageVendorCreateCommand;
+import com.xdp.command.*;
 import com.xdp.dto.AppraisalBiddingDocumentDto;
 import com.xdp.dto.BiddingDocumentDto;
 import com.xdp.dto.BiddingDocumentPartDto;
@@ -23,6 +20,7 @@ import com.xdp.repository.BiddingDocumentRepository;
 import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.BpVendorStateEnum;
 import com.xdp.utils.enums.VspStateEnum;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
@@ -110,5 +108,18 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         }).collect(Collectors.toList());
 
         return this.bulkUpdateOrCreate(createPayloads, userId, companyId);
+    }
+
+    public BiddingPackageVendor portalCreate(Long companyId, String userId, RegistryBiddingPackageCommand payload ) {
+        try {
+            BiddingPackageVendor entity = MapperUtils.map(payload, BiddingPackageVendor.class);
+            entity.setCreateBy(userId);
+            entity.setUpdateBy(userId);
+            entity.setCompanyId(companyId);
+            entity.setState(BpVendorStateEnum.REGISTRY.getValue());
+            return this.repository.save(entity);
+        } catch (Exception ex) {
+            throw new BsrException(500, ex.getMessage());
+        }
     }
 }

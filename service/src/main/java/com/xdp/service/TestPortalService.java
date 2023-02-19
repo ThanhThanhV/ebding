@@ -11,10 +11,10 @@ import org.springframework.data.domain.Pageable;
 
 @Service
 @Log4j2
-public class TestPortalService extends BasePortalService<Document, String, DocumentRepository> implements Loggable {
+public class TestPortalService extends BasePortalService implements Loggable {
 
-    public TestPortalService(DocumentRepository repository, RedisCacheManager _redisCacheManager) {
-        super(repository, _redisCacheManager);
+    public TestPortalService(RedisCacheManager _redisCacheManager) {
+        super(_redisCacheManager);
     }
 
     @SwitchCompany

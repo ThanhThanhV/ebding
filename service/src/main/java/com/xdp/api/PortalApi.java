@@ -1,0 +1,34 @@
+package com.xdp.api;
+
+import com.xdp.command.RegistryBiddingPackageCommand;
+import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.model.BiddingPackageVendor;
+import com.xdp.service.BiddingPackageVendorService;
+import com.xdp.service.PortalService;
+import com.xdp.service.TestPortalService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
+import java.util.HashMap;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/portal")
+public class PortalApi {
+    private final PortalService portalService;
+
+    @PostMapping(value = "/registry")
+    public ResponseEntity registryBiddingPackage(@RequestHeader("cid") Long cid,
+                                                 @RequestHeader("uid") String uid,
+                                                 @RequestBody @Valid RegistryBiddingPackageCommand cmd) {
+        try {
+            return ResponseUtils.handlerSuccess(portalService.registryBiddingPackage(cid, uid, cmd));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+}
