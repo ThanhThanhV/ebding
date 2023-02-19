@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import camundajar.impl.scala.collection.mutable.HashMap;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.*;
 import com.xdp.dto.AppraisalBiddingDocumentDto;
@@ -159,5 +160,16 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         } catch (Exception ex) {
             throw new BsrException(500, ex.getMessage());
         }
+    }
+
+    public BiddingPackageVendor changeState(Long companyId, String userId, String id, BpVendorChangeStateCommand cmd) {
+        Optional<BiddingPackageVendor> vendorOptional = this.repository.findById(id);
+        if (vendorOptional.isEmpty()) {
+            throw new BsrException(400, "find-not-found");
+        }
+        BiddingPackageVendor vendor = vendorOptional.get();
+        // check BpVendorEnum
+        vendor.setState(cmd.getState());
+        return this.repository.save(vendor);
     }
 }
