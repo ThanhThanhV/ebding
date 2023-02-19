@@ -128,7 +128,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             decisions.append(a).append(",");
         }
 
-        Optional<PolicyAndDeploy> policyAndDeployOptional = policyAndDeployRepository.findByPrNumberAndStateIn(prNumber, Set.of("NEW", "REJECT", "RETRIEVE"));
+        Optional<PolicyAndDeploy> policyAndDeployOptional = policyAndDeployRepository.findByPrNumberAndStateIn(prNumber, Set.of("NEW", "REJECT", "RETRIEVE","ADJUST"));
         PolicyAndDeploy policyAndDeploy = policyAndDeployOptional.get();
         policyAndDeploy.setBase(command.getBase());
         policyAndDeploy.setDecisionId(String.valueOf(decisions));
@@ -508,12 +508,17 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             throw new BsrException(400, "Cannot add or adjust");
         }
 
+        StringBuilder decisions = new StringBuilder();
+        for (String a : command.getDecisionId()) {
+            decisions.append(a).append(",");
+        }
+
         // nếu là bổ sung
         if (action.equals("ADJUST")) {
             //tạo 1 chủ trương mới từ 1 cái cũ
             PolicyAndDeploy result = PolicyAndDeploy.builder()
                     .biddingId(optional.get(0).getBiddingId())
-                    .decisionId(optional.get(0).getDecisionId())
+                    .decisionId(String.valueOf(decisions))
                     .estimateReason(optional.get(0).getEstimateReason())
                     .base(optional.get(0).getBase())
                     .cancelReason(optional.get(0).getCancelReason())
@@ -521,7 +526,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                     .state("ADJUST")
                     .teams(optional.get(0).getTeams())
                     .type("ADJUST")
-                    .title(optional.get(0).getTitle())
+                    .title(command.getTitle())
                     .prNumber(optional.get(0).getPrNumber())
                     .build();
             PolicyAndDeploy response = policyAndDeployRepository.save(result);
