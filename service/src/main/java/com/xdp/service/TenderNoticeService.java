@@ -201,6 +201,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             try {
                 map.put(field.getName(), field.get(tenderNotice));
             } catch (Exception e) {
+                throw new BsrException(e.getMessage());
             }
         }
         String result = NotificationService.replace(map, content);
@@ -211,6 +212,26 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         map.put("postDate", postDate);
         map.put("numberToText", numberToText);
         tenderNotice.setNoticeFillContent(result);
+        return result;
+    }
+
+    public List<String> fieldInDatabase(String application){
+        if (!application.equals("bsr-service")){
+            return new ArrayList<>();
+        }
+        List<String> result = new ArrayList<>();
+
+        TenderNotice tenderNotice = new TenderNotice();
+        for (Field field : tenderNotice.getClass().getDeclaredFields()) {
+            field.setAccessible(true);
+            try {
+                result.add(field.getName());
+
+            } catch (Exception e) {
+                throw new BsrException(e.getMessage());
+            }
+        }
+        result.add("numberToText");
         return result;
     }
 
