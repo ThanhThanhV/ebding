@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.HashMap;
 import java.util.List;
@@ -18,6 +19,10 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class ReceiveEOfficeItemCommand implements Serializable {
+    @NotNull
+    private String id;
+    @NotNull
     private String fileName;
+    @NotNull
     private String fileUrl;
 }

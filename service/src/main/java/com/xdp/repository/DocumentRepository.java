@@ -37,4 +37,5 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
     List<Document> findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
             String refType, String refId, String contentType, String contentId, String type,Integer status);
     List<Document> findByRefTypeAndRefIdAndSessionAndStateAndStatus(String refType, String refId, String session, String state, Integer status);
+    List<Document> findBySessionAndStateAndStatus(String session, String state, Integer status);
 }

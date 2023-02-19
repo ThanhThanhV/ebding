@@ -333,7 +333,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.updateRefState(companyId, refType, refId, state, null);
     }
 
-    private void updateDocumentState(List<Document> docs, String state, ReceiveEOfficeCommand documentAction){
+    private void updateDocumentState(List<Document> docs, EOStateEnum state, ReceiveEOfficeCommand documentAction){
         String playload;
         try {
             ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
@@ -346,10 +346,19 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         String finalPlayload = playload;
 
         docs.forEach(doc -> {
-            doc.setState(state);
+            doc.setState(state.getValue());
             doc.setPayload(finalPlayload);
+
+            // downfile --> không down ở sv này, do chỉ mở kết nối ở event.
         });
         repository.saveAll(docs);
+
+        // update step status in signing
+
+        // down files if approval
+        //        if (state == EOStateEnum.APPROVED) {
+        //
+        //        }
     }
 
     /**
@@ -357,6 +366,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
      * @param documentAction
      * @return
      */
+    @Transactional
     public HashMap<String, String> sign(Long companyId, String uid, DocumentActionCommand documentAction) {
         HashMap<String, String> result = new HashMap<>();
 
@@ -372,8 +382,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             Document doc = null;
             List<Document> docs = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
                     documentAction.getRefType(), documentAction.getRefId(), item.getContentType(), item.getContentId(),
-                    item.getType(), Constants.ENTITY_ACTIVE
-            );
+                    item.getType(), Constants.ENTITY_ACTIVE);
+
             if (docs.isEmpty()) {
                 // create new item
                 doc = Document.builder()
@@ -391,7 +401,6 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             doc.setSession(eoSession);
 
             String isSign = "FALSE";
-
             if (item.getSignRequired()) {
                 doc.setState(DocumentStatusEnum.SIGNING.getValue());
                 isSign = "TRUE";
@@ -404,17 +413,17 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             documents.add(doc);
 
-            files.add(
-                    PushEOfficeItemCommand.builder()
-                        .isSign(isSign)
-                        .fileName(doc.getName())
-                        .fileUrl(item.getFileLink())
-                        .build());
+            files.add(PushEOfficeItemCommand.builder()
+                            .id(doc.getId())
+                            .isSign(isSign)
+                            .fileName(doc.getName())
+                            .fileUrl(item.getFileLink()).build());
 
         });
 
         // Validate
         validateBeforSign(documentAction.getRefType(), documentAction.getRefId(), documents);
+        updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING);
 
         // send to EO
         String transactionId = documentAction.getRefType() + "." + documentAction.getRefId() + "." + eoSession;
@@ -429,11 +438,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 .additions(documentAction.getAdditions())
                 .files(files)
                 .build();
+
         JsonObject payload = JsonObject.mapFrom(eOfficePushCommand);
-        // push.pushData(companyId, com.xdp.utils.constant.Constants.SYSTEM, "vi", payload, "/bsr-sync/eprocure-to-sap/push-eoffice");
-
-        this.updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING);
-
+        try {
+            push.pushData(companyId, uid, "vi", payload, "/eprocure-to-sap/push-eoffice");
+        } catch (Exception ex) {
+            throw new BsrException(400, ex.getMessage());
+        }
+        result.put("result", "push to EO success");
         return result;
     }
 
@@ -450,51 +462,31 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         String[] array = documentAction.getDocumentNo().split("\\.");
         String refType = array[0], refId = array[1], eoSession = array[2];
 
-        List<Document> docs = repository.findByRefTypeAndRefIdAndSessionAndStateAndStatus(
-                refType, refId, eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE
-        );
+        List<Document> docs = repository.findBySessionAndStateAndStatus(
+                eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
 
-        if (Objects.equals(documentAction.getState(), EOStateEnum.APPROVED.getValue()) && !documentAction.getFiles().isEmpty()) {
-            // check file
-            if (docs.size() != documentAction.getFiles().size()) {
-                // @@@FIXME: count of files not enough
-                throw new BsrException(500, "count_of_files_not_enough");
-                // reject
-//                this.updateRefState(companyId, refType, refId, EOStateEnum.REJECTED, documentAction.getReason());
-                // update document state
-//                this.updateDocumentState(docs, EOStateEnum.REJECTED.getValue(), documentAction);
-            }
-            else {
-                this.updateRefState(companyId, refType, refId, EOStateEnum.APPROVED);
-                // update document state
-                this.updateDocumentState(docs, EOStateEnum.APPROVED.getValue(), documentAction);
-                // down file, upload file
-//                try (BufferedInputStream in = new BufferedInputStream(new URL(FILE_URL).openStream());
-//                     FileOutputStream fileOutputStream = new FileOutputStream(FILE_NAME)) {
-//                    byte dataBuffer[] = new byte[1024];
-//                    int bytesRead;
-//                    while ((bytesRead = in.read(dataBuffer, 0, 1024)) != -1) {
-//                        fileOutputStream.write(dataBuffer, 0, bytesRead);
-//                    }
-//                } catch (IOException e) {
-//                    // handle exception
-//                }
-
-            }
-        }
-        else {
-            if (Objects.equals(documentAction.getState(), EOStateEnum.REJECTED.getValue())) {
-                // reject or canceled
-                this.updateRefState(companyId, refType, refId, EOStateEnum.REJECTED, documentAction.getReason());
-                // update document state
-                this.updateDocumentState(docs, EOStateEnum.REJECTED.getValue(), documentAction);
-            }
-            else {
-                // reject or canceled
-                this.updateRefState(companyId, refType, refId, EOStateEnum.CANCELED, documentAction.getReason());
-                // update document state
-                this.updateDocumentState(docs, EOStateEnum.CANCELED.getValue(), documentAction);
-            }
+        EOStateEnum status = EOStateEnum.valueOf(documentAction.getStatus());
+        switch (status) {
+            case APPROVED:
+                if (documentAction.getFiles().isEmpty()) {
+                    throw new BsrException(400, "file is empty");
+                }
+                if (docs.size() != documentAction.getFiles().size()) {
+                    throw new BsrException(400, "count_of_files_not_enough");
+                }
+                this.updateRefState(companyId, refType, refId, status);
+                this.updateDocumentState(docs, status, documentAction);
+                break;
+            case SIGNING:
+            case RETURNED:
+            case REJECTED:
+            case CANCELED:
+            case DRAFT:
+                this.updateRefState(companyId, refType, refId, status, documentAction.getReason());
+                this.updateDocumentState(docs, status, documentAction);
+                break;
+            default:
+                log.info("");
         }
         return result;
     }

@@ -89,6 +89,17 @@ public class DocumentApi extends BaseApi<Document, String> {
         }
     }
 
+    @PostMapping(value = "/test2")
+    public ResponseEntity Test2(@RequestHeader("cid") Long cid,
+                                    @RequestHeader("uid") String uid,
+                                    @RequestBody HashMap<String, Object> cmd) {
+        try {
+            return ResponseUtils.handlerSuccess(true);
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
     @PostMapping(value = "/test")
     public ResponseEntity test(@RequestHeader("uid") String userId,
                                @RequestHeader("cid") Long companyId,
