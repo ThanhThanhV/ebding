@@ -22,9 +22,9 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "DESC")
     List<TenderNotice> findByTypeValue();
 
-    Optional<TenderNotice> findByIdAndStatusIn(String biddingId, Set<Integer> status);
+    Optional<TenderNotice> findByIdAndStatusIn(String id, Set<Integer> status);
 
-    Optional<TenderNotice> findByBiddingIdAndStatusIn(String biddingId, Set<Integer> status);
+    Optional<TenderNotice> findByBiddingCodeAndStatusIn(String biddingCode, Set<Integer> status);
 
     @Query(value = "SELECT d " +
             "from TenderNotice d " +
@@ -34,13 +34,13 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "or (lower(d.biddingName) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#'))" +
             "and (d.createDate BETWEEN :start AND :end) " +
             "and (d.postDate BETWEEN :startPost AND :endPost) " +
-            "and (d.biddingId IN :biddingIds OR COALESCE(:biddingIds, '#') = '#') " +
+            "and (d.biddingCode IN :biddingCode OR COALESCE(:biddingCode, '#') = '#') " +
             "and (d.status IN :status OR COALESCE(:status, 9) = 9) " +
             "order by d.createDate desc " +
             "")
     Page filterAndFind(String noticeTitle, Date start, Date end,
                        Date startPost, Date endPost,
-                       Set<String> biddingIds, Set<Integer> status, Pageable pageable);
+                       Set<String> biddingCode, Set<Integer> status, Pageable pageable);
 
     @Query(value = "SELECT d " +
             "from TenderNotice d " +
@@ -49,11 +49,11 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
                 "or (lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
                 "or (lower(d.biddingName) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "and (d.createDate BETWEEN :start AND :end) " +
-            "and (d.biddingId IN :biddingIds OR COALESCE(:biddingIds, '#') = '#') " +
+            "and (d.biddingCode IN :biddingCode OR COALESCE(:biddingCode, '#') = '#') " +
             "and (d.status IN :status OR COALESCE(:status, 9) = 9) " +
             "order by d.createDate desc " +
             "")
     Page filterAndFindWithoutPostDate(String letter, Date start, Date end,
-                                      Set<String> biddingIds, Set<Integer> status,
+                                      Set<String> biddingCode, Set<Integer> status,
                                       Pageable pageable);
 }
