@@ -1,7 +1,6 @@
 package com.xdp.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectWriter;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsrlib.services.NotificationService;
 import com.xdp.command.TenderNoticeCreateCommand;
@@ -21,7 +20,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.io.DataInput;
 import java.lang.reflect.Field;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -84,7 +82,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             throw new BusinessException(ex.getMessage());
         }
 
-        if (letter.equals("")){
+        if (letter.equals("")) {
             letter = null;
         }
 
@@ -190,7 +188,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         String openBiddingDate = DateToViet.formatDate(tenderNotice.getOpenBiddingDate(), "MINUTE");
         String closeBiddingDate = DateToViet.formatDate(tenderNotice.getCloseBiddingDate(), "MINUTE");
         String postDate = "";
-        if (tenderNotice.getPostDate() != null){
+        if (tenderNotice.getPostDate() != null) {
             postDate = DateToViet.formatDate(tenderNotice.getPostDate(), "DATE");
         }
 
@@ -215,8 +213,8 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         return result;
     }
 
-    public List<String> fieldInDatabase(String application){
-        if (!application.equals("bsr-service")){
+    public List<String> fieldInDatabase(String application) {
+        if (!application.equals("bsr-service")) {
             return new ArrayList<>();
         }
         List<String> result = new ArrayList<>();
