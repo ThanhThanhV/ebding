@@ -28,8 +28,6 @@ public class TenderNotice extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(255)")
     private String biddingCode;
     @Column(columnDefinition = "nvarchar(255)")
-    private String biddingId;
-    @Column(columnDefinition = "nvarchar(255)")
     private String biddingName;
     @Column(columnDefinition = "nvarchar(255)")
     private String typeBidding;
