@@ -128,7 +128,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             decisions.append(a).append(",");
         }
 
-        Optional<PolicyAndDeploy> policyAndDeployOptional = policyAndDeployRepository.findByPrNumberAndStateIn(prNumber, Set.of("NEW", "REJECT", "RETRIEVE"));
+        Optional<PolicyAndDeploy> policyAndDeployOptional = policyAndDeployRepository.findByPrNumberAndStateIn(prNumber, Set.of("NEW", "REJECT", "RETRIEVE","ADJUST"));
         PolicyAndDeploy policyAndDeploy = policyAndDeployOptional.get();
         policyAndDeploy.setBase(command.getBase());
         policyAndDeploy.setDecisionId(String.valueOf(decisions));
