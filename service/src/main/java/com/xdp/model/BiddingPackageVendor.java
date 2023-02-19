@@ -38,6 +38,7 @@ public class BiddingPackageVendor extends PersistableEntity<String> {
     private String email;
     private String phoneNumber;
     private String state; //CONFIRMED, REJECTED, PENDING, DRAFT - default
+    private String userId;
 
     // for policy deploy
     private String policyDeployId;

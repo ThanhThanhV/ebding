@@ -1,10 +1,8 @@
 package com.xdp.service;
 
+import camundajar.impl.scala.collection.mutable.HashMap;
 import com.xdp.bsr.exception.BsrException;
-import com.xdp.command.BiddingDocumentCreateCommand;
-import com.xdp.command.BiddingDocumentUpdateCommand;
-import com.xdp.command.BiddingPackageVendorCommand;
-import com.xdp.command.BiddingPackageVendorCreateCommand;
+import com.xdp.command.*;
 import com.xdp.dto.AppraisalBiddingDocumentDto;
 import com.xdp.dto.BiddingDocumentDto;
 import com.xdp.dto.BiddingDocumentPartDto;
@@ -23,6 +21,7 @@ import com.xdp.repository.BiddingDocumentRepository;
 import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.BpVendorStateEnum;
 import com.xdp.utils.enums.VspStateEnum;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
@@ -110,5 +109,68 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         }).collect(Collectors.toList());
 
         return this.bulkUpdateOrCreate(createPayloads, userId, companyId);
+    }
+
+    public BiddingPackageVendor portalCreate(Long companyId, String userId, RegistryBiddingPackageCommand payload ) {
+        try {
+            //@@@TODO: nếu userId != null, tức user đã đăng nhập, thì tiến hành tạo vendor-user gắn với user.
+            BiddingPackageVendor entity = MapperUtils.map(payload, BiddingPackageVendor.class);
+            entity.setCreateBy(userId);
+            entity.setUpdateBy(userId);
+            entity.setCompanyId(companyId);
+            entity.setUserId(userId);
+            entity.setState(BpVendorStateEnum.REGISTRY.getValue());
+            return this.repository.save(entity);
+        } catch (Exception ex) {
+            throw new BsrException(500, ex.getMessage());
+        }
+    }
+
+    public List<BiddingPackageVendor> careBiddingPackage(List<BiddingPackageVendorCreateCommand> payloads, String userId, Long companyId) {
+        try {
+            List<BiddingPackageVendor> vendors = new ArrayList<>();
+
+            for (BiddingPackageVendorCreateCommand item : payloads) {
+                BiddingPackageVendor vendor = this.repository.findByBiddingPackageCodeAndCode(
+                        item.getBiddingPackageCode(), item.getCode()).orElse(MapperUtils.map(item, BiddingPackageVendor.class));
+
+                vendor.setFormalName(item.getFormalName());
+                vendor.setEmail(item.getEmail());
+                vendor.setPhoneNumber(item.getPhoneNumber());
+                vendor.setRepresentative(item.getRepresentative());
+                vendor.setUpdateBy(userId);
+
+                if (vendor.isNew()) {
+                    vendor.setCompanyId(companyId);
+                    vendor.setCreateBy(userId);
+                }
+
+                vendors.add(vendor);
+            }
+            List<BiddingPackageVendor> result = this.repository.saveAll(vendors);
+
+            // remove left
+            List<String> newIds = result.stream().map(BiddingPackageVendor::getId).collect(Collectors.toList());
+            List<BiddingPackageVendor> removedItems = this.repository.findByBiddingPackageCodeAndIdNotIn(
+                    payloads.get(0).getBiddingPackageCode(), newIds);
+            if (!removedItems.isEmpty()) {
+                this.repository.deleteAll(removedItems);
+            }
+            return result;
+
+        } catch (Exception ex) {
+            throw new BsrException(500, ex.getMessage());
+        }
+    }
+
+    public BiddingPackageVendor changeState(Long companyId, String userId, String id, BpVendorChangeStateCommand cmd) {
+        Optional<BiddingPackageVendor> vendorOptional = this.repository.findById(id);
+        if (vendorOptional.isEmpty()) {
+            throw new BsrException(400, "find-not-found");
+        }
+        BiddingPackageVendor vendor = vendorOptional.get();
+        // check BpVendorEnum
+        vendor.setState(cmd.getState());
+        return this.repository.save(vendor);
     }
 }

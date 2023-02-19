@@ -19,11 +19,11 @@ public class PushToSap {
     @Value("${nspace.service.bsr.headers:{\"key\":\"test\",\"cid\":0,\"uid\":\"system\"}}")
     public String headers;
 
-    @Value("${nspace.service.bsr.url:http://api.gateway.svc.cluster.local:8082/nspace/storage}")
+    @Value("${nspace.service.bsr.url:http://api.gateway.svc.cluster.local:8082/nspace/bsr}")
     public String uri;
 
     public void pushData(Long cid, String uid, String locale, JsonObject payload, String url) {
-        String message;
+        String fullUrl;
         try {
             JsonObject headers = new JsonObject(this.headers);
             headers.put("cid", cid);
@@ -32,11 +32,11 @@ public class PushToSap {
             HttpHeaders httpHeaders = HttpUtils.of(headers);
 
             HttpEntity httpEntity = HttpUtils.createRequestEntity(HttpMethod.POST, httpHeaders, payload);
-            message = this.uri + url;
+            fullUrl = this.uri + url;
 
             RestTemplate restTemplate = new RestTemplate();
             ResponseEntity<String> responseEntity = restTemplate.exchange(
-                    message,
+                    fullUrl,
                     HttpMethod.POST,
                     httpEntity,
                     String.class);
@@ -44,12 +44,12 @@ public class PushToSap {
         } catch (Exception var11) {
             String responseBody = ((HttpClientErrorException) var11).getResponseBodyAsString();
             JsonObject response = new JsonObject(responseBody);
-            message = response.getString("message");
-            if (!StringUtils.isEmpty(message) & message.contains("BusinessException") && message.indexOf(":") > 0) {
-                message = message.substring(message.indexOf(":") + 1).trim();
+            fullUrl = response.getString("message");
+            if (!StringUtils.isEmpty(fullUrl) & fullUrl.contains("BusinessException") && fullUrl.indexOf(":") > 0) {
+                fullUrl = fullUrl.substring(fullUrl.indexOf(":") + 1).trim();
             }
 
-            throw new BusinessException(message);
+            throw new BusinessException(fullUrl);
 
         }
     }

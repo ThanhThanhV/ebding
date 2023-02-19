@@ -15,7 +15,7 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class TenderNoticeUpdateCommand implements Serializable {
-    private String biddingId;
+    private String biddingCode;
     private String biddingName;
     private String typeBidding;
     private String name; //tên dự án/dự toán mua sắm

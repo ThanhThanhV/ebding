@@ -14,6 +14,7 @@ import java.io.Serializable;
 @NoArgsConstructor
 @Log4j2
 public class PushEOfficeItemCommand implements Serializable {
+    private String id;
     private String isSign;
     private String fileName;
     private String fileUrl;
