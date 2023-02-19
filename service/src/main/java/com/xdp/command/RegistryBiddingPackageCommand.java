@@ -28,5 +28,4 @@ public class RegistryBiddingPackageCommand {
     private String email; // Người đại diện
     @NotNull
     private String phoneNumber; // Người đại diện
-
 }

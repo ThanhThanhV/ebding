@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.command.BpVendorChangeStateCommand;
 import com.xdp.command.BiddingPackageVendorCreateCommand;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
@@ -8,11 +9,9 @@ import com.xdp.service.BiddingPackageVendorService;
 import com.xdp.utils.ValidList;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
-import java.util.List;
 
 @RestController
 @RequestMapping("/bidding-package-vendor")
@@ -55,5 +54,13 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
         return ResponseUtils.handlerSuccess(
                 biddingPackageVendorService.findByBiddingPackage(companyId, biddingPackageCode, pageable)
         );
+    }
+
+    @PostMapping("/change-state/{id}")
+    public ResponseEntity changeState(@RequestHeader("cid") Long cid,
+                                      @RequestHeader("uid") String uid,
+                                      @PathVariable("id") String id,
+                                      @RequestBody @Valid BpVendorChangeStateCommand cmd){
+        return ResponseUtils.handlerSuccess(biddingPackageVendorService.changeState(cid, uid, id, cmd));
     }
 }

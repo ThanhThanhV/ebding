@@ -1,5 +1,6 @@
 package com.xdp.repository;
 
+import com.xdp.dto.PortalTenderNoticeDtoInterface;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.TenderNotice;
 import org.springframework.data.domain.Page;
@@ -56,4 +57,13 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
     Page filterAndFindWithoutPostDate(String letter, Date start, Date end,
                                       Set<String> biddingCode, Set<Integer> status,
                                       Pageable pageable);
+
+    @Query(value = "SELECT tn.biddingCode as biddingCode, tn.biddingName as biddingName, tn.id as id, tn.code as code, " +
+            "tn.name as name, tn.typeContract as typeContract, bpv.state as state " +
+            "from TenderNotice tn " +
+            "inner join BiddingPackageVendor bpv " +
+            "on tn.biddingCode = bpv.biddingPackageCode " +
+            "where bpv.userId = :uid " +
+            "order by tn.createDate desc")
+    Page<PortalTenderNoticeDtoInterface> getBiddingPackageByUser(String uid, Pageable pageable);
 }

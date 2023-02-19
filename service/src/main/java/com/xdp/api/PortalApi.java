@@ -22,11 +22,23 @@ public class PortalApi {
     private final PortalService portalService;
 
     @PostMapping(value = "/registry")
-    public ResponseEntity registryBiddingPackage(@RequestHeader("cid") Long cid,
-                                                 @RequestHeader("uid") String uid,
+    public ResponseEntity registryBiddingPackage(@RequestHeader(name = "cid", required = false) Long cid,
+                                                 @RequestHeader(name= "uid", required = false) String uid,
                                                  @RequestBody @Valid RegistryBiddingPackageCommand cmd) {
         try {
             return ResponseUtils.handlerSuccess(portalService.registryBiddingPackage(cid, uid, cmd));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    // danh sách gói thầu tham gia, quan tâm, ..
+    @GetMapping(value = "/bidding-package")
+    public ResponseEntity getBiddingPackage(@RequestHeader("cid") Long cid,
+                                                 @RequestHeader("uid") String uid,
+                                                 Pageable pageable) {
+        try {
+            return ResponseUtils.handlerSuccess(portalService.getBiddingPackage(cid, uid, pageable));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
