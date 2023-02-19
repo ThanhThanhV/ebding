@@ -1,10 +1,14 @@
 package com.xdp.api;
 
 import com.xdp.lib.api.BaseApi;
+import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.VendorUser;
 import com.xdp.service.VendorUserService;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/vendor-user")
@@ -14,5 +18,17 @@ public class VendorUserApi extends BaseApi<VendorUser, String> {
     public VendorUserApi(VendorUserService service) {
         super(service);
         this.vendorUserService = service;
+    }
+
+    @GetMapping(value = "/get-by-vendor/{vendorCode}")
+    public ResponseEntity getByVendor(@RequestHeader("cid") Long cid,
+                                      @RequestHeader("uid") String uid,
+                                      @PathVariable("vendorCode") String vendorCode)
+    {
+        try {
+            return ResponseUtils.handlerSuccess(vendorUserService.getByVendor(cid, uid, vendorCode));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
     }
 }
