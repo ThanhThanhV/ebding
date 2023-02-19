@@ -40,7 +40,7 @@ public class PortalService extends BasePortalService implements Loggable {
     public Page<PortalTenderNoticeDto> getBiddingPackage(Long cid, String uid, Pageable pageable) {
         Long companyId = switchCompany(cid);
 
-        Page<TenderNotice> tenderNotices =  tenderNoticeRepository.getBiddingPackageByUser(companyId, uid, pageable);
+        Page<TenderNotice> tenderNotices =  tenderNoticeRepository.getBiddingPackageByUser(uid, pageable);
         List<PortalTenderNoticeDto> dtos = MapperUtils.map(tenderNotices.getContent(), PortalTenderNoticeDto.class);
         return new PageImpl<>(dtos, pageable, tenderNotices.getTotalElements());
     }

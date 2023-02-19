@@ -57,9 +57,11 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
                                       Set<String> biddingCode, Set<Integer> status,
                                       Pageable pageable);
 
-    @Query(value = "SELECT d " +
-            "from TenderNotice d " +
-            "order by d.createDate desc " +
-            "")
-    Page getBiddingPackageByUser(Long cid, String uid, Pageable pageable);
+    @Query(value = "SELECT tn " +
+            "from TenderNotice tn " +
+            "inner join BiddingPackageVendor bpv " +
+            "on tn.biddingCode = bpv.biddingPackageCode " +
+            "where bpv.userId = :uid " +
+            "order by tn.createDate desc")
+    Page<TenderNotice> getBiddingPackageByUser(String uid, Pageable pageable);
 }

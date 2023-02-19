@@ -17,9 +17,9 @@ import java.util.List;
 @Log4j2
 public class PortalTenderNoticeDto {
     private String id;
-    private String partCode;
-    private String vendorSelectionPlanId;
-    private BigDecimal generalNetPrice;
-    private BigDecimal generalTaxAmount;
-    private BigDecimal generalTotalAmount;
+    private String code;
+    private String biddingCode;
+    private String biddingName;
+    private String name;
+    private String typeContract;
 }
