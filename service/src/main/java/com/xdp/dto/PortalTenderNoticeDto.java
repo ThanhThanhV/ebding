@@ -22,4 +22,5 @@ public class PortalTenderNoticeDto {
     private String biddingName;
     private String name;
     private String typeContract;
+    private String state;
 }

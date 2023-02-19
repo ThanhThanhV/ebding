@@ -5,6 +5,7 @@ import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.RegistryBiddingPackageCommand;
 import com.xdp.dto.HistoryDto;
 import com.xdp.dto.PortalTenderNoticeDto;
+import com.xdp.dto.PortalTenderNoticeDtoInterface;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageVendor;
@@ -40,7 +41,7 @@ public class PortalService extends BasePortalService implements Loggable {
     public Page<PortalTenderNoticeDto> getBiddingPackage(Long cid, String uid, Pageable pageable) {
         Long companyId = switchCompany(cid);
 
-        Page<TenderNotice> tenderNotices =  tenderNoticeRepository.getBiddingPackageByUser(uid, pageable);
+        Page<PortalTenderNoticeDtoInterface> tenderNotices =  tenderNoticeRepository.getBiddingPackageByUser(uid, pageable);
         List<PortalTenderNoticeDto> dtos = MapperUtils.map(tenderNotices.getContent(), PortalTenderNoticeDto.class);
         return new PageImpl<>(dtos, pageable, tenderNotices.getTotalElements());
     }
