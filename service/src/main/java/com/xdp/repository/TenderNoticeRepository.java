@@ -56,4 +56,10 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
     Page filterAndFindWithoutPostDate(String letter, Date start, Date end,
                                       Set<String> biddingIds, Set<Integer> status,
                                       Pageable pageable);
+
+    @Query(value = "SELECT d " +
+            "from TenderNotice d " +
+            "order by d.createDate desc " +
+            "")
+    Page getBiddingPackageByUser(Long cid, String uid, Pageable pageable);
 }

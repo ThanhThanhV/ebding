@@ -112,6 +112,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
     public BiddingPackageVendor portalCreate(Long companyId, String userId, RegistryBiddingPackageCommand payload ) {
         try {
+            //@@@TODO: nếu userId != null, tức user đã đăng nhập, thì tiến hành tạo vendor-user gắn với user.
             BiddingPackageVendor entity = MapperUtils.map(payload, BiddingPackageVendor.class);
             entity.setCreateBy(userId);
             entity.setUpdateBy(userId);

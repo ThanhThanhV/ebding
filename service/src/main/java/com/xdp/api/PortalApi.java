@@ -31,4 +31,16 @@ public class PortalApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    // danh sách gói thầu tham gia, quan tâm, ..
+    @GetMapping(value = "/bidding-package")
+    public ResponseEntity getBiddingPackage(@RequestHeader("cid") Long cid,
+                                                 @RequestHeader("uid") String uid,
+                                                 Pageable pageable) {
+        try {
+            return ResponseUtils.handlerSuccess(portalService.getBiddingPackage(cid, uid, pageable));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }
