@@ -10,6 +10,7 @@ import com.xdp.event.PrCreateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.EstimateAppraisal;
 import com.xdp.model.PurchaseRequisition;
 import com.xdp.model.PurchaseRequisitionItem;
 import com.xdp.repository.PurchaseRequisitionRepository;
@@ -555,6 +556,25 @@ public class PurchaseRequisitionService implements Loggable {
     }
 
     @Transactional
+    public void updateCostEstimateProcessV2(Long companyId, String costEstimateTeamState, Set<String> prNumbers){
+        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndStatusAndPrNumberIn
+                (companyId, Constants.ENTITY_ACTIVE, prNumbers);
+        if(prNumbers.isEmpty()){
+            throw new BusinessException("all_pr_not_found");
+        }
+        Map<String, String> map = determineProcessByEstimateTeamV2(companyId, costEstimateTeamState, purchaseRequisitions);
+        for(PurchaseRequisition pr : purchaseRequisitions){
+            for(Map.Entry<String, String> entry : map.entrySet()){
+                if(pr.getPrNumber().equals(entry.getKey())){
+                    pr.setCostEstimateProcessing(entry.getValue());
+                    pr.setModifiedDate(Date.from(Instant.now()));
+                }
+            }
+        }
+        purchaseRequisitionRepository.saveAll(purchaseRequisitions);
+    }
+
+    @Transactional
     public PurchaseRequisition updateProcessByEstimateAppraisal(Long companyId, String estimateAppraisalState, String prNumber){
         Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
                 (companyId, prNumber);
@@ -599,6 +619,47 @@ public class PurchaseRequisitionService implements Loggable {
             estimateAppraisal.setState(null);
         }
         return determineCostEstimateProcess(costEstimateTeamState, estimateAppraisal.getState(), pr);
+    }
+
+    private Map<String, String> determineProcessByEstimateTeamV2(Long companyId, String costEstimateTeamState,
+                                                    List<PurchaseRequisition> purchaseRequisitions){
+////        if estimate team has state equal CANCELED_EOFFICE then retrieve state of before estimate team
+////        if before one is null then default value state is PENDING
+//        if(Constants.CANCELED_EOFFICE.equals(costEstimateTeamState)){
+//            PolicyAndDeployDto latestEstimationTeam = deploymentTeamService.findLatestEstimationTeamByPrNumber
+//                    (companyId, pr.getPrNumber());
+//            if(StringUtils.isEmpty(latestEstimationTeam.getId())){
+//                return PrCostEstimateEnum.PENDING.getValue();
+//            }
+//            return determineCostEstimateProcess(latestEstimationTeam.getState(), null, pr);
+////            get state of cost estimate team
+//        }
+//        EstimateAppraisalDto estimateAppraisal = estimateAppraisalService.findActiveEstimateAppraisal
+//                (companyId, null, pr.getPrNumber());
+//        if(StringUtils.isEmpty(estimateAppraisal.getId())){
+//            estimateAppraisal.setState(null);
+//        }
+//        return determineCostEstimateProcess(costEstimateTeamState, estimateAppraisal.getState(), pr);
+        Map<String, String> result = new HashMap<>();
+        if(Constants.CANCELED_EOFFICE.equals(costEstimateTeamState)){
+
+        }
+        List<String> prNumbers = purchaseRequisitions.stream().map(PurchaseRequisition::getPrNumber).collect(Collectors.toList());
+        Map<String, EstimateAppraisal> map = estimateAppraisalService.findActiveEstimateAppraisalV2
+                (companyId, null, prNumbers);
+        if(map.isEmpty()){
+
+        }
+        for(PurchaseRequisition item : purchaseRequisitions){
+            for(Map.Entry<String, EstimateAppraisal> entry : map.entrySet()){
+                if(entry.getKey().equals(item.getPrNumber())){
+                    String estimateAppraisalState = entry.getValue().getState();
+                    String costEstimateProcess = determineCostEstimateProcess(costEstimateTeamState, estimateAppraisalState, item);
+                    result.put(item.getPrNumber(), costEstimateProcess);
+                }
+            }
+        }
+        return result;
     }
 
     /*

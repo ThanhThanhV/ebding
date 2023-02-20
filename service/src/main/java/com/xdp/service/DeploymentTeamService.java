@@ -506,6 +506,39 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         return new PolicyAndDeployDto();
     }
 
+    @Transactional(readOnly = true)
+    public Map<String, PolicyAndDeploy> findLatestEstimationTeamByPrNumberV2(Long companyId, List<String> prNumbers) {
+        List<PolicyAndDeploy> policyAndDeploys = policyAndDeployRepository.findEstimationTeamsPrNumbers
+                (companyId, prNumbers);
+        if (policyAndDeploys.isEmpty()) {
+            return new HashMap<>();
+        }
+        Map<String, List<PolicyAndDeploy>> maps = new HashMap<>();
+        for(PolicyAndDeploy item : policyAndDeploys){
+            for(String prNumber : prNumbers){
+                if(item.getPrNumber().equals(prNumber)){
+                    if(!maps.containsKey(prNumber)){
+                        maps.put(prNumber, new ArrayList<>());
+                    }
+                    maps.get(prNumber).add(item);
+                }
+            }
+        }
+        Map<String, PolicyAndDeploy> result = new HashMap<>();
+        for(Map.Entry<String, List<PolicyAndDeploy>> entry : maps.entrySet()){
+            if(!result.containsKey(entry.getKey())){
+                if(!Constants.CANCELED_EOFFICE.equals(entry.getValue().get(0))){
+                    result.put(entry.getKey(), entry.getValue().get(0));
+                }
+                if(entry.getValue().size() >= 2){
+                    result.put(entry.getKey(), entry.getValue().get(1));
+                }
+                result.put(entry.getKey(), new PolicyAndDeploy());
+            }
+        }
+        return result;
+    }
+
     @Transactional
     public DeploymentTeamAdjustCommand addOrAdjust(Long cid, String prNumber, String action, DeploymentTeamAdjustCommand command) {
         PolicyAndDeployDto responseResult = new PolicyAndDeployDto();
