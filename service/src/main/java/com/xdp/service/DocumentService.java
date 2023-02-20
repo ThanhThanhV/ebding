@@ -179,24 +179,18 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             // check estimate team
             if (policyAndDeploys.get().getPrNumber() != null) {
-//              TODO fix code
-                List<String> prNumbers = Arrays.stream(policyAndDeploys.get().getPrNumber().split(","))
-                        .collect(Collectors.toList());
-                for(String item : prNumbers){
-                    StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcess(
-                            companyId, nexState, item);
-                }
+                Set<String> prNumbers = Arrays.stream(policyAndDeploys.get().getPrNumber().split(","))
+                        .collect(Collectors.toSet());
+                StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcessV2(
+                        companyId, nexState, prNumbers);
             } else {
                 // nếu tạo tổ thỉ kiểm tra danh sách nhân viên
                 List<PolicyDeployAndTeam> members = deploymentTeamRepository.getAllWhereCreateFromPR(policyAndDeploys.get().getId());
                 if (members.size() > 0) {
-//                    TODO fix code
-                    List<String> prNumbers = Arrays.stream(members.get(0).getPrNumber().split(","))
-                            .collect(Collectors.toList());
-                    for(String item : prNumbers){
-                        StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcess(
-                                companyId, nexState, item);
-                    }
+                    Set<String> prNumbers = Arrays.stream(members.get(0).getPrNumber().split(","))
+                            .collect(Collectors.toSet());
+                    StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcessV2(
+                            companyId, nexState, prNumbers);
                 }
             }
 
@@ -475,6 +469,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
      */
     @Transactional
     public HashMap<String, String> receiveEOffice(Long companyId, String uid, ReceiveEOfficeCommand documentAction) {
+        log.info("[Debug - begin] eofficeSignOff=" + documentAction.toString());
         HashMap<String, String> result = new HashMap<>();
         String[] array = documentAction.getDocumentNo().split("\\.");
         String refType = array[0], refId = array[1], eoSession = array[2];
@@ -485,6 +480,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         EOStateEnum status = EOStateEnum.of(documentAction.getStatus());
         switch (status) {
             case APPROVED:
+                log.info("[Debug - APPROVED] =" + documentAction.getFiles().toString());
                 if (documentAction.getFiles().isEmpty()) {
                     throw new BsrException(400, "file is empty");
                 }
@@ -499,6 +495,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             case REJECTED:
             case CANCELED:
             case DRAFT:
+                log.info("[Debug - other] =" + status);
                 this.updateRefState(companyId, refType, refId, status, documentAction.getReason());
                 this.updateDocumentState(docs, status, documentAction);
                 break;

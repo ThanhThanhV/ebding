@@ -16,4 +16,7 @@ public interface EstimateAppraisalRepository extends BaseRepo<EstimateAppraisal,
     List<EstimateAppraisal> findByCompanyIdAndPrNumberAndStatus(Long companyId, String prNumber, int status);
 
     Optional<EstimateAppraisal> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
+
+    List<EstimateAppraisal> findAllByCompanyIdAndPrNumberInAndStatusAndStateNot
+            (Long companyId, List<String> prNumbers, int status, String state);
 }

@@ -20,8 +20,6 @@ public class EstimateTeamCreateListener  implements InternalEventListener<Estima
     public void onEvent(EstimateTeamCreateEvent event) {
         getLogger().info("Processing event: '{}'", event.toString());
         EstimateTeamDto data = event.getData();
-        for(String prNumber : data.getPrNumbers()){
-            purchaseRequisitionService.updateCostEstimateProcess(event.getCompanyId(), data.getCurrentState(), prNumber);
-        }
+        purchaseRequisitionService.updateCostEstimateProcessV2(event.getCompanyId(), data.getCurrentState(), data.getPrNumbers());
     }
 }
