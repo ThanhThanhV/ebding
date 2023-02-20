@@ -441,7 +441,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         JsonObject payload = JsonObject.mapFrom(eOfficePushCommand);
         try {
-            push.pushData(companyId, uid, "vi", payload, "/bsr-sync/eprocure-to-sap/push-eoffice");
+            push.pushData(companyId, uid, "vi", payload, "/eprocure-to-sap/push-eoffice");
 //            push.pushData(companyId, uid, "vi", payload, "/eprocure-to-sap/push-eoffice");
         } catch (Exception ex) {
             throw new BsrException(400, ex.getMessage());
@@ -466,7 +466,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         List<Document> docs = repository.findBySessionAndStateAndStatus(
                 eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
 
-        EOStateEnum status = EOStateEnum.valueOf(documentAction.getStatus());
+        EOStateEnum status = EOStateEnum.of(documentAction.getStatus());
         switch (status) {
             case APPROVED:
                 if (documentAction.getFiles().isEmpty()) {

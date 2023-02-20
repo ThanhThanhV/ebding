@@ -7,6 +7,7 @@ import com.xdp.dto.DeploymentTeamDto;
 import com.xdp.dto.EstimateTeamDto;
 import com.xdp.dto.PolicyAndDeployDto;
 import com.xdp.event.EstimateTeamCreateEvent;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -55,6 +56,11 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
 
         if (optional.isPresent()) {
             throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+        }
+
+        String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()));
+        if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")){
+            throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
         }
 
         List<PolicyAndDeployDto> list = getFromBidding(command.getPrNumber());
@@ -115,6 +121,11 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         if (!command.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
                 && command.getPrice().compareTo(new BigDecimal(5000000000.0)) < 0) {
             throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+        }
+
+        String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()));
+        if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")){
+            throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
         }
 
         Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateIn(prNumber, Set.of("NEW", "REJECT", "RETRIEVE", "ADJUST"));
@@ -515,6 +526,10 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
 
         // nếu là bổ sung
         if (action.equals("ADJUST")) {
+            String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()));
+            if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")){
+                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+            }
             //tạo 1 chủ trương mới từ 1 cái cũ
             PolicyAndDeploy result = PolicyAndDeploy.builder()
                     .biddingId(optional.get(0).getBiddingId())
@@ -553,6 +568,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 listTeam.add(policyDeployAndTeam);
             }
             repository.saveAll(listTeam);
+            command.setId(response.getId());
         } else return new DeploymentTeamAdjustCommand();
 
         return command;
