@@ -174,7 +174,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         deploymentTeamRepository.saveAll(listTeam);
 //        update cost estimate process in pr after creating estimate team
 //        with getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
-        updateCostEstimateProcessInPr(cid, listTeam);
+        updateCostEstimateProcessInPr(cid, listTeam, new ArrayList<>());
 
         return response;
     }
@@ -216,14 +216,32 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             teams.append(a).append(",");
         }
 
-        policyDeployAndVendorRepository.deleteByBiddingIdAndPolicyDeployId(checkEbidding.get().getBiddingId(), checkEbidding.get().getId());
-        deploymentTeamRepository.deleteByBiddingIdAndPolicyDeployId(checkEbidding.get().getBiddingId(), checkEbidding.get().getId());
+//        determine pr numbers in cost estimate team of bidding package
+//        if no cost estimate team in bidding package then update cost estimate processing in PR
+        PolicyAndDeploy policyAndDeploy = checkEbidding.get();
+        String policyAndDeployId = policyAndDeploy.getId();
+        String biddingId = policyAndDeploy.getBiddingId();
+        List<PolicyDeployAndTeam> policyDeployAndTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployId
+                (biddingId, policyAndDeployId);
+
+        List<String> previousPrNumbers = new ArrayList<>();
+        for (PolicyDeployAndTeam team : policyDeployAndTeams) {
+            if (Constants.TEAM_TYPE_EXPERTISE_ESTIMATES.equals(team.getDeploymentTeamId())) {
+                List<String> items = Arrays
+                        .stream(team.getPrNumber().split(","))
+                        .collect(Collectors.toList());
+                previousPrNumbers.addAll(items);
+            }
+        }
+
+        policyDeployAndVendorRepository.deleteByBiddingIdAndPolicyDeployId(biddingId, policyAndDeployId);
+        deploymentTeamRepository.deleteByBiddingIdAndPolicyDeployId(biddingId, policyAndDeployId);
 
         PolicyAndDeploy bidding = checkEbidding.get();
 
         for (VendorPolicyAndDeployDto dto : command.getVendor()) {
             PolicyDeployAndVendor item = new PolicyDeployAndVendor();
-            item.setBiddingId(checkEbidding.get().getBiddingId());
+            item.setBiddingId(biddingId);
             item.setVendorId(dto.getVendorId());
             item.setVendorCode(dto.getVendorCode());
             item.setVendorName(dto.getVendorName());
@@ -240,7 +258,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
             PolicyDeployAndTeam policyDeployAndTeam = new PolicyDeployAndTeam();
-            policyDeployAndTeam.setBiddingId(checkEbidding.get().getBiddingId());
+            policyDeployAndTeam.setBiddingId(biddingId);
             policyDeployAndTeam.setDeploymentTeamId(dto.getDeploymentTeamId());
             policyDeployAndTeam.setEmployeeName(dto.getEmployeeName());
             policyDeployAndTeam.setEmployeePart(dto.getEmployeePart());
@@ -271,6 +289,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         bidding.setTitle(command.getTitle());
 
         repository.save(bidding);
+
+//        update cost estimate process in pr after creating estimate team
+//        with getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
+        updateCostEstimateProcessInPr(cid, listTeam, previousPrNumbers);
         return command;
     }
 
@@ -550,7 +572,6 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     entry.getValue().getContent(), toUserIds, entry.getValue().getMapper());
             notificationService.sendNotice(event);
         }
-        ;
     }
 
     public PolicyAndDeployCreateCommand addOrAdjust(Long cid, String biddingId, String action, PolicyAndDeployCreateCommand command) {
@@ -781,7 +802,13 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return response;
     }
 
-    private void updateCostEstimateProcessInPr(Long cid, List<PolicyDeployAndTeam> listTeam) {
+    private void updateCostEstimateProcessInPr(Long cid, List<PolicyDeployAndTeam> listTeam, List<String> previousPrNumbers) {
+//        update logic of cost estimate process in PR
+        if(previousPrNumbers != null && previousPrNumbers.size() > 0){
+            Set<String> distinctPrNumbers = previousPrNumbers.stream().collect(Collectors.toSet());
+            
+        }
+
         List<String> prNumbers = new ArrayList<>();
         for (PolicyDeployAndTeam team : listTeam) {
             if (Constants.TEAM_TYPE_EXPERTISE_ESTIMATES.equals(team.getDeploymentTeamId())) {
