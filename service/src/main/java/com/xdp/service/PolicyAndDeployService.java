@@ -482,7 +482,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 .append("REGULAR_FOREIGN_COMPETITIVE_OFFER").append(",");
 
         StringBuilder notDeployAndPolicy = new StringBuilder();
-        notDeployAndPolicy.append("DIRECT_PURCHASE").append(",")
+        notDeployAndPolicy
                 .append("COMPARE_COMPETITIVE_QUOTE").append(",");
 
         if (String.valueOf(notDeployAndPolicy).contains(biddingType)) {
@@ -493,6 +493,12 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             if (String.valueOf(notPolicy).contains(biddingType)) {
                 check.setHavePolicy(true);
             }
+        }
+
+        if (biddingType.equals("DIRECT_PURCHASE")){
+            CheckDeployAndPolicyDto directPurchase = new CheckDeployAndPolicyDto();
+            directPurchase.setHavePolicy(true);
+            directPurchase.setHaveDeployAndPolicy(true);
         }
         return check;
     }

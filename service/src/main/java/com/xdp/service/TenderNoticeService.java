@@ -189,6 +189,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         result.setOpenBiddingDate(command.getOpenBiddingDate());
         result.setContact(command.getContact());
         result.setFax(command.getFax());
+        result.setPhone(command.getPhone());
         result.setBiddingDocumentFee(command.getBiddingDocumentFee());
         result.setBiddingDocumentFeeUnit(command.getBiddingDocumentFeeUnit());
         result.setReleaseBiddingDocumentLocation(command.getReleaseBiddingDocumentLocation());
