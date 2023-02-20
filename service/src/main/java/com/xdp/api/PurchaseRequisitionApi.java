@@ -29,10 +29,10 @@ public class PurchaseRequisitionApi{
                                  @RequestParam(required = false) List<String> requesterUnit, @RequestParam(required = false) List<String> prType,
                                  @RequestParam(required = false) List<String> requester, @RequestParam(required = false) List<String> state,
                                  @RequestParam(required = false) String from, @RequestParam(required = false) String to,
-                                 Pageable pageable) {
+                                 @RequestParam(required = false) List<String> costEstimateProcessing, Pageable pageable) {
         try{
             return ResponseUtils.handlerSuccess(purchaseRequisitionService.filter(companyId, uid, query, priority,
-                    requesterUnit, prType, requester, state, from, to, pageable));
+                    requesterUnit, prType, requester, state, from, to, costEstimateProcessing, pageable));
         }catch (ParseException ex){
             return ResponseUtils.handlerException(ex);
         }
