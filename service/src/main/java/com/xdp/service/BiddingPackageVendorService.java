@@ -173,4 +173,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         vendor.setState(cmd.getState());
         return this.repository.save(vendor);
     }
+
+    public void updateUser(String id, String userId, String vendorCode) {
+        BiddingPackageVendor vendor = this.getById(id);
+        if (vendorCode != null && !Objects.equals(vendor.getCode(), vendorCode)) {
+            throw new BsrException(400, "vendor code is not match");
+        }
+        vendor.setUserId(userId);
+        this.repository.save(vendor);
+    }
 }

@@ -23,6 +23,11 @@ public class PushToSap {
     public String uri;
 
     public void pushData(Long cid, String uid, String locale, JsonObject payload, String url) {
+        String fullUrl = this.uri + url;
+        this.pushDataRaw(cid, uid, locale, payload, fullUrl);
+    }
+
+    public void pushDataRaw(Long cid, String uid, String locale, JsonObject payload, String url) {
         String fullUrl;
         try {
             JsonObject headers = new JsonObject(this.headers);
@@ -32,11 +37,10 @@ public class PushToSap {
             HttpHeaders httpHeaders = HttpUtils.of(headers);
 
             HttpEntity httpEntity = HttpUtils.createRequestEntity(HttpMethod.POST, httpHeaders, payload);
-            fullUrl = this.uri + url;
 
             RestTemplate restTemplate = new RestTemplate();
             ResponseEntity<String> responseEntity = restTemplate.exchange(
-                    fullUrl,
+                    url,
                     HttpMethod.POST,
                     httpEntity,
                     String.class);
