@@ -89,10 +89,17 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         Set<String> prNumberCmd = new HashSet<>(command.getPrNumber());
 
         String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd);
-        if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
-            throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+        Integer count = 0;
+        for(DeploymentTeamDto i : command.getDeploymentTeam()){
+            if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")){
+                count++;
+            }
         }
-
+        if (count > 0){
+            if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
+                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+            }
+        }
         StringBuilder decisions = new StringBuilder();
         for (String a : command.getDecisionId()) {
             decisions.append(a).append(",");
@@ -181,8 +188,16 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         Set<String> prNumberCmd = new HashSet<>(command.getPrNumber());
 
         String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd);
-        if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
-            throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+        Integer count = 0;
+        for(DeploymentTeamDto i : command.getDeploymentTeam()){
+            if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")){
+                count++;
+            }
+        }
+        if (count > 0){
+            if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
+                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+            }
         }
 
         Optional<PolicyAndDeploy> checkEbidding = repository.findByIdAndStateIn(id,
@@ -556,8 +571,16 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             Set<String> prNumberCmd = new HashSet<>(command.getPrNumber());
 
             String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd);
-            if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")){
-                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+            Integer count = 0;
+            for(DeploymentTeamDto i : command.getDeploymentTeam()){
+                if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")){
+                    count++;
+                }
+            }
+            if (count > 0){
+                if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
+                    throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+                }
             }
 
             Set<String> teams = new HashSet<>();
