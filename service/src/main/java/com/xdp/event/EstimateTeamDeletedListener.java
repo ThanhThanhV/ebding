@@ -22,9 +22,6 @@ public class EstimateTeamDeletedListener implements InternalEventListener<Estima
     public void onEvent(EstimateTeamDeletedEvent event) {
         getLogger().info("Processing event: '{}'", event.toString());
         Set<String> prNumbers = event.getData().getPrNumbers();
-//        TODO refactor code
-        for(String prNumber : prNumbers){
-            purchaseRequisitionService.updateCostEstimateProcess(event.getCompanyId(), Constants.REMOVED_ESTIMATE_TEAM, prNumber);
-        }
+        purchaseRequisitionService.updateCostEstimateProcessV2(event.getCompanyId(), Constants.REMOVED_ESTIMATE_TEAM, prNumbers);
     }
 }
