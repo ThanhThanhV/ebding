@@ -16,6 +16,7 @@ import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -24,6 +25,7 @@ import com.xdp.utils.enums.*;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -42,6 +44,9 @@ import java.util.stream.Collectors;
 @Service
 @Log4j2
 public class DocumentService extends BaseService<Document, String, DocumentRepository> implements Loggable {
+
+    @Value("${nspace.externService.storage.previewUri:https://api.xdp.vn/xdp/storage}")
+    public String storagePreviewPublicUrl;
 
     private final PushToSap push;
     private PolicyAndDeployService policyAndDeployService;
@@ -163,6 +168,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             } else if (state == EOStateEnum.SIGNING) {
                 nexState = Constants.PENDING;
 
+            } else if (state == EOStateEnum.RETURNED) {
+                nexState = Constants.RETRIEVE;
+
             } else {
                 // nexState = null;
             }
@@ -221,6 +229,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             } else if (state == EOStateEnum.SIGNING) {
                 nexState = VspStateEnum.PENDING.getValue();
+
+            } else if (state == EOStateEnum.RETURNED) {
+                nexState = VspStateEnum.RECALL.getValue();
 
             } else {
                 // policyState = null;
@@ -413,11 +424,16 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             documents.add(doc);
 
+            String fileLink = item.getFileLink();
+            if (!StringFormat.isHttpOrHttpsUrl(item.getFileLink())) {
+                fileLink = String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, fileLink, companyId);
+            }
+
             files.add(PushEOfficeItemCommand.builder()
                             .id(doc.getId())
                             .isSign(isSign)
                             .fileName(doc.getName())
-                            .fileUrl(item.getFileLink()).build());
+                            .fileUrl(fileLink).build());
 
         });
 

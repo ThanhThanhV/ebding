@@ -120,6 +120,9 @@ nspace:
     expires: 0
     expireAfter: write
   application: ebidding-bsr-service
+  externService:
+    storage:
+      previewUri: "https://api.xdp.vn/xdp/storage"
   service:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
@@ -134,7 +137,8 @@ nspace:
     bsrSyncData:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/eprocure/bsr-sync
+#      URL: ${ROUTE_CONTEXT}/eprocure/bsr-sync
+      URL: http://localhost:8093
     task:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"0"}'
       key: ${API_KEY}
