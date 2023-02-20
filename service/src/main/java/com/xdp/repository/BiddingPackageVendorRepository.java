@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 
 @Repository
@@ -19,4 +20,6 @@ public interface BiddingPackageVendorRepository extends JpaRepository<BiddingPac
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndCode(String biddingPackageCode, String vendorCode);
 
     List<BiddingPackageVendor> findByBiddingPackageCodeAndIdNotIn(String biddingPackageCode, List<String> ids);
+
+    List<BiddingPackageVendor> findByBiddingPackageCodeIn(Set<String> biddingPackageCode);
 }

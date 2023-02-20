@@ -67,7 +67,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         }
         if (count > 0){
             if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
-                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định dự toán"));
             }
         }
         List<PolicyAndDeployDto> list = getFromBidding(command.getPrNumber());
@@ -139,7 +139,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         }
         if (count > 0){
             if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
-                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định dự toán"));
             }
         }
 
@@ -252,31 +252,12 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
 
     public List<PolicyAndDeployDto> getTeamApprovedByPRNumber(Long cid, String prNumber) {
         List<PolicyAndDeployDto> response = new ArrayList<>();
-        Optional<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByPrNumberAndState(prNumber, "APPROVED");
-
-        if (checkEbidding.isEmpty()) {
-            throw new BsrException(400, "chưa có tổ thẩm định dự toán hoặc chưa được phê duyệt");
+        List<PolicyAndDeployDto> result = getNewestTeam(cid, Set.of(prNumber));
+        for (PolicyAndDeployDto i : result){
+            if(i.getState().equals("APPROVED")){
+                response.add(i);
+            }
         }
-        PolicyAndDeploy i = checkEbidding.get();
-
-        PolicyAndDeployDto result = new PolicyAndDeployDto();
-        List<PolicyDeployAndTeam> deploymentTeams = repository.findByPrNumberAndPolicyDeployForTeamId(i.getPrNumber(), i.getId());
-
-        List<DeploymentTeamDto> listTeams = new ArrayList<>();
-        for (PolicyDeployAndTeam j : deploymentTeams) {
-            DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
-            listTeams.add(team);
-        }
-        result.setId(i.getId());
-        result.setDecisionId(List.of(i.getDecisionId().split(",")));
-        result.setEstimateReason(i.getEstimateReason());
-        result.setBase(i.getBase());
-        result.setState(i.getState());
-        result.setDeploymentTeam(listTeams);
-        result.setPrNumber(i.getPrNumber());
-        result.setCreateDate(i.getCreateDate());
-        response.add(result);
-
         return response;
     }
 
@@ -406,11 +387,12 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         Map<String, Date> mapDate = new HashMap<>();
         Map<String, String> mapIds = new HashMap<>();
         //get from bidding
-        for (String i : prNumbers) {
-            List<PolicyAndDeployDto> j = getFromBidding(i);
-            listByPR.addAll(j);
+        if (list.size() == 0){
+            for (String i : prNumbers) {
+                List<PolicyAndDeployDto> j = getFromBidding(i);
+                listByPR.addAll(j);
+            }
         }
-
         //get from prNumber
         for (int i = 0; i < list.size(); i++) {
             if (mapDate.containsKey(list.get(i).getPrNumber())) {
@@ -550,7 +532,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             }
             if (count > 0){
                 if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
-                    throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+                    throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định dự toán"));
                 }
             }
             //tạo 1 chủ trương mới từ 1 cái cũ

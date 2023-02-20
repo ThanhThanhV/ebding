@@ -168,6 +168,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             } else if (state == EOStateEnum.SIGNING) {
                 nexState = Constants.PENDING;
 
+            } else if (state == EOStateEnum.RETURNED) {
+                nexState = Constants.RETRIEVE;
+
             } else {
                 // nexState = null;
             }
@@ -226,6 +229,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             } else if (state == EOStateEnum.SIGNING) {
                 nexState = VspStateEnum.PENDING.getValue();
+
+            } else if (state == EOStateEnum.RETURNED) {
+                nexState = VspStateEnum.RECALL.getValue();
 
             } else {
                 // policyState = null;

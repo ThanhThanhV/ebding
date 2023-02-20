@@ -29,8 +29,8 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
 
     @Query(value = "SELECT d " +
             "from TenderNotice d " +
-            "where " +
-            "((lower(d.noticeTitle) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#') " +
+            "where companyId = :cid " +
+            "and ((lower(d.noticeTitle) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#') " +
             "or (lower(d.code) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#') " +
             "or (lower(d.biddingName) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#'))" +
             "and (d.createDate BETWEEN :start AND :end) " +
@@ -39,14 +39,14 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "and (d.status IN :status OR COALESCE(:status, 9) = 9) " +
             "order by d.createDate desc " +
             "")
-    Page filterAndFind(String noticeTitle, Date start, Date end,
+    Page filterAndFind(Long cid, String noticeTitle, Date start, Date end,
                        Date startPost, Date endPost,
                        Set<String> biddingCode, Set<Integer> status, Pageable pageable);
 
     @Query(value = "SELECT d " +
             "from TenderNotice d " +
-            "where " +
-            "((lower(d.noticeTitle) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "where companyId = :cid " +
+            "and ((lower(d.noticeTitle) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
                 "or (lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
                 "or (lower(d.biddingName) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "and (d.createDate BETWEEN :start AND :end) " +
@@ -54,7 +54,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "and (d.status IN :status OR COALESCE(:status, 9) = 9) " +
             "order by d.createDate desc " +
             "")
-    Page filterAndFindWithoutPostDate(String letter, Date start, Date end,
+    Page filterAndFindWithoutPostDate(Long cid, String letter, Date start, Date end,
                                       Set<String> biddingCode, Set<Integer> status,
                                       Pageable pageable);
 
