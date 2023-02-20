@@ -59,10 +59,17 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         }
 
         String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()));
-        if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")){
-            throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+        Integer count = 0;
+        for(DeploymentTeamDto i : command.getDeploymentTeam()){
+            if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")){
+                count++;
+            }
         }
-
+        if (count > 0){
+            if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
+                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+            }
+        }
         List<PolicyAndDeployDto> list = getFromBidding(command.getPrNumber());
         if (list.size() > 0){
             throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
@@ -124,8 +131,16 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         }
 
         String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()));
-        if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")){
-            throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+        Integer count = 0;
+        for(DeploymentTeamDto i : command.getDeploymentTeam()){
+            if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")){
+                count++;
+            }
+        }
+        if (count > 0){
+            if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
+                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+            }
         }
 
         Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateIn(prNumber, Set.of("NEW", "REJECT", "RETRIEVE", "ADJUST"));
@@ -527,8 +542,16 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         // nếu là bổ sung
         if (action.equals("ADJUST")) {
             String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()));
-            if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")){
-                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+            Integer count = 0;
+            for(DeploymentTeamDto i : command.getDeploymentTeam()){
+                if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")){
+                    count++;
+                }
+            }
+            if (count > 0){
+                if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
+                    throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+                }
             }
             //tạo 1 chủ trương mới từ 1 cái cũ
             PolicyAndDeploy result = PolicyAndDeploy.builder()
