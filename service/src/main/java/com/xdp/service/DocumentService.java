@@ -490,14 +490,17 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 this.updateRefState(companyId, refType, refId, status);
                 this.updateDocumentState(docs, status, documentAction);
                 break;
-            case SIGNING:
             case RETURNED:
             case REJECTED:
             case CANCELED:
-            case DRAFT:
                 log.info("[Debug - other] =" + status);
                 this.updateRefState(companyId, refType, refId, status, documentAction.getReason());
                 this.updateDocumentState(docs, status, documentAction);
+                break;
+            case SIGNING:
+                // inProcessing
+                break;
+            case DRAFT:
                 break;
             default:
                 log.info("");
