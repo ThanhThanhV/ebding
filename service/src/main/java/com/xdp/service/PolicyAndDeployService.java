@@ -183,6 +183,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     @Transactional
     public PolicyAndDeployUpdateCommand updatePolicyAndDeploy(Long cid, String uid, String id, PolicyAndDeployUpdateCommand command) {
         StringBuilder decisions = new StringBuilder();
+        String type;
         List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
         List<PolicyDeployAndVendor> listVendor = new ArrayList<>();
 
@@ -291,7 +292,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         bidding.setTitle(command.getTitle());
 
         repository.save(bidding);
-
+        type = bidding.getType();
+        command.setType(type);
 //        update cost estimate process in pr after creating estimate team
 //        with getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
         updateCostEstimateProcessInPr(cid, listTeam, previousPrNumbers);
