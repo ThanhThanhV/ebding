@@ -102,15 +102,15 @@ public class PurchaseRequisitionApi{
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterByPrNumbers(companyId, prNumbers));
     }
 
-//    demo test
-    @PutMapping("/{prNumber}/cost-estimate-process/{cetState}")
-    public ResponseEntity updateProcessByCET(@RequestHeader("cid") Long companyId,
-                                                    @RequestHeader("uid") String userId,
-                                                    @PathVariable("cetState") String costEstimateTeamState,
-                                                    @PathVariable String prNumber){
-        purchaseRequisitionService.updateCostEstimateProcess(companyId, costEstimateTeamState, prNumber);
-        return ResponseUtils.handlerSuccess();
-    }
+////    demo test
+//    @PutMapping("/{prNumber}/cost-estimate-process/{cetState}")
+//    public ResponseEntity updateProcessByCET(@RequestHeader("cid") Long companyId,
+//                                                    @RequestHeader("uid") String userId,
+//                                                    @PathVariable("cetState") String costEstimateTeamState,
+//                                                    @PathVariable String prNumber){
+//        purchaseRequisitionService.updateCostEstimateProcess(companyId, costEstimateTeamState, prNumber);
+//        return ResponseUtils.handlerSuccess();
+//    }
 
     //    demo test 1
     @PutMapping("/{prNumber}/process/{eaState}")
@@ -120,6 +120,16 @@ public class PurchaseRequisitionApi{
                                                     @PathVariable String prNumber){
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.updateProcessByEstimateAppraisal
                 (companyId, eaState, prNumber));
+    }
+
+//    demo test v2
+    @PutMapping("/{prNumber}/cost-estimate-process-v2/{cetState}")
+    public ResponseEntity updateProcessByCET(@RequestHeader("cid") Long companyId,
+                                             @RequestHeader("uid") String userId,
+                                             @PathVariable("cetState") String costEstimateTeamState,
+                                             @PathVariable Set<String> prNumber){
+        purchaseRequisitionService.updateCostEstimateProcessV2(companyId, costEstimateTeamState, prNumber);
+        return ResponseUtils.handlerSuccess();
     }
 }
 

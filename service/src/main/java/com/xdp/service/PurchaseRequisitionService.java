@@ -28,6 +28,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.print.DocFlavor;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.time.Instant;
@@ -540,22 +541,22 @@ public class PurchaseRequisitionService implements Loggable {
         purchaseRequisitionRepository.saveAll(purchaseRequisitions);
     }
 
-    @Transactional
-    public void updateCostEstimateProcess(Long companyId, String costEstimateTeamState, String prNumber){
-        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
-                (companyId, prNumber);
-        if (purchaseRequisitionOptional.isEmpty()) {
-            throw new BusinessException("pr_not_found");
-        }
-        PurchaseRequisition pr = purchaseRequisitionOptional.get();
-
-        String costEstProcessState = determineProcessByEstimateTeam(companyId, costEstimateTeamState, pr);
-        if(!StringUtils.isEmpty(costEstProcessState)){
-            pr.setCostEstimateProcessing(costEstProcessState);
-            pr.setModifiedDate(Date.from(Instant.now()));
-            purchaseRequisitionRepository.save(pr);
-        }
-    }
+//    @Transactional
+//    public void updateCostEstimateProcess(Long companyId, String costEstimateTeamState, String prNumber){
+//        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
+//                (companyId, prNumber);
+//        if (purchaseRequisitionOptional.isEmpty()) {
+//            throw new BusinessException("pr_not_found");
+//        }
+//        PurchaseRequisition pr = purchaseRequisitionOptional.get();
+//
+//        String costEstProcessState = determineProcessByEstimateTeam(companyId, costEstimateTeamState, pr);
+//        if(!StringUtils.isEmpty(costEstProcessState)){
+//            pr.setCostEstimateProcessing(costEstProcessState);
+//            pr.setModifiedDate(Date.from(Instant.now()));
+//            purchaseRequisitionRepository.save(pr);
+//        }
+//    }
 
     @Transactional
     public void updateCostEstimateProcessV2(Long companyId, String costEstimateTeamState, Set<String> prNumbers){
@@ -603,35 +604,42 @@ public class PurchaseRequisitionService implements Loggable {
         return pr;
     }
 
-    private String determineProcessByEstimateTeam(Long companyId, String costEstimateTeamState, PurchaseRequisition pr){
-        if(Constants.REMOVED_ESTIMATE_TEAM.equals(costEstimateTeamState)){
-            return PrCostEstimateEnum.PENDING.getValue();
-        }
-
-//        if estimate team has state equal CANCELED_EOFFICE then retrieve state of before estimate team
-//        if before one is null then default value state is PENDING
-        if(Constants.CANCELED_EOFFICE.equals(costEstimateTeamState)){
-            PolicyAndDeployDto latestEstimationTeam = deploymentTeamService.findLatestEstimationTeamByPrNumber
-                    (companyId, pr.getPrNumber());
-            if(StringUtils.isEmpty(latestEstimationTeam.getId())){
-                return PrCostEstimateEnum.PENDING.getValue();
-            }
-            return determineCostEstimateProcess(latestEstimationTeam.getState(), null, pr);
-//            get state of cost estimate team
-        }
-        EstimateAppraisalDto estimateAppraisal = estimateAppraisalService.findActiveEstimateAppraisal
-                (companyId, null, pr.getPrNumber());
-        if(StringUtils.isEmpty(estimateAppraisal.getId())){
-            estimateAppraisal.setState(null);
-        }
-        return determineCostEstimateProcess(costEstimateTeamState, estimateAppraisal.getState(), pr);
-    }
+//    private String determineProcessByEstimateTeam(Long companyId, String costEstimateTeamState, PurchaseRequisition pr){
+//        if(Constants.REMOVED_ESTIMATE_TEAM.equals(costEstimateTeamState)){
+//            return PrCostEstimateEnum.PENDING.getValue();
+//        }
+//
+////        if estimate team has state equal CANCELED_EOFFICE then retrieve state of before estimate team
+////        if before one is null then default value state is PENDING
+//        if(Constants.CANCELED_EOFFICE.equals(costEstimateTeamState)){
+//            PolicyAndDeployDto latestEstimationTeam = deploymentTeamService.findLatestEstimationTeamByPrNumber
+//                    (companyId, pr.getPrNumber());
+//            if(StringUtils.isEmpty(latestEstimationTeam.getId())){
+//                return PrCostEstimateEnum.PENDING.getValue();
+//            }
+//            return determineCostEstimateProcess(latestEstimationTeam.getState(), null, pr);
+////            get state of cost estimate team
+//        }
+//        EstimateAppraisalDto estimateAppraisal = estimateAppraisalService.findActiveEstimateAppraisal
+//                (companyId, null, pr.getPrNumber());
+//        if(StringUtils.isEmpty(estimateAppraisal.getId())){
+//            estimateAppraisal.setState(null);
+//        }
+//        return determineCostEstimateProcess(costEstimateTeamState, estimateAppraisal.getState(), pr);
+//    }
 
     private Map<String, String> determineProcessByEstimateTeamV2(Long companyId, String costEstimateTeamState,
                                                     List<PurchaseRequisition> purchaseRequisitions){
+        Map<String, String> result = new HashMap<>();
+        if(Constants.REMOVED_ESTIMATE_TEAM.equals(costEstimateTeamState)){
+            for(PurchaseRequisition pr : purchaseRequisitions){
+                result.put(pr.getPrNumber(), PrCostEstimateEnum.PENDING.getValue());
+            }
+            return result;
+        }
+
 //        if estimate team has state equal CANCELED_EOFFICE then retrieve state of before estimate team
 //        if before one is null then default value state is PENDING
-        Map<String, String> result = new HashMap<>();
         List<String> prNumbers = purchaseRequisitions.stream()
                 .map(PurchaseRequisition::getPrNumber)
                 .collect(Collectors.toList());
@@ -647,9 +655,13 @@ public class PurchaseRequisitionService implements Loggable {
             for(Map.Entry<String, PolicyAndDeploy> entry : map.entrySet()){
                 for(PurchaseRequisition pr : purchaseRequisitions){
                     if(entry.getKey().equals(pr.getPrNumber())){
-                        String costEstimateProcess = determineCostEstimateProcess
-                                (entry.getValue().getState(), null, pr);
-                        result.put(pr.getPrNumber(), costEstimateProcess);
+                        if(StringUtils.isEmpty(entry.getValue().getId())){
+                            result.put(pr.getPrNumber(), PrCostEstimateEnum.PENDING.getValue());
+                        }else{
+                            String costEstimateProcess = determineCostEstimateProcess
+                                    (entry.getValue().getState(), null, pr);
+                            result.put(pr.getPrNumber(), costEstimateProcess);
+                        }
                     }
                 }
             }
@@ -662,7 +674,6 @@ public class PurchaseRequisitionService implements Loggable {
             for(PurchaseRequisition pr : purchaseRequisitions){
                 result.put(pr.getPrNumber(), null);
             }
-            return result;
         }
 
         for(PurchaseRequisition item : purchaseRequisitions){

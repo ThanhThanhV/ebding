@@ -505,7 +505,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
 
     @Transactional(readOnly = true)
     public Map<String, PolicyAndDeploy> findLatestEstimationTeamByPrNumberV2(Long companyId, List<String> prNumbers) {
-        List<PolicyAndDeploy> policyAndDeploys = policyAndDeployRepository.findEstimationTeamsPrNumbers
+        List<PolicyAndDeploy> policyAndDeploys = policyAndDeployRepository.findEstimationTeamsPrNumbersV2
                 (companyId, prNumbers);
         if (policyAndDeploys.isEmpty()) {
             return new HashMap<>();
