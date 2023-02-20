@@ -10,6 +10,7 @@ import com.xdp.event.EstimateTeamCreateEvent;
 import com.xdp.extern.NoticeConfigService;
 import com.xdp.extern.UserExternService;
 import com.xdp.kafka.dto.EventRequest;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -46,6 +47,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final ApplicationEventPublisher applicationEventPublisher;
 
+    private final DeploymentTeamService deploymentTeamService;
+
     public PolicyAndDeployService(PolicyAndDeployRepository repository,
                                   DeploymentTeamRepository deploymentTeamRepository,
                                   PolicyDeployAndVendorRepository policyDeployAndVendorRepository,
@@ -55,7 +58,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                                   NotificationService _notificationService,
                                   BiddingPackageVendorService _biddingPackageVendorService,
                                   BiddingPackageService biddingPackageService,
-                                  ApplicationEventPublisher applicationEventPublisher) {
+                                  ApplicationEventPublisher applicationEventPublisher, DeploymentTeamService deploymentTeamService) {
         super(repository);
         this.deploymentTeamRepository = deploymentTeamRepository;
         this.policyDeployAndVendorRepository = policyDeployAndVendorRepository;
@@ -66,6 +69,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         this.notificationService = _notificationService;
         this.biddingPackageVendorService = _biddingPackageVendorService;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.deploymentTeamService = deploymentTeamService;
     }
 
     @Transactional
@@ -80,6 +84,13 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE));
         if (checkEbidding.size() > 0) {
             throw new BsrException(Constants.BAD_REQUEST, "policy_deploy_is_existed");
+        }
+
+        Set<String> prNumberCmd = new HashSet<>(command.getPrNumber());
+
+        String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd);
+        if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
+            throw new BusinessException("Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
         }
 
         StringBuilder decisions = new StringBuilder();
@@ -161,12 +172,18 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return response;
     }
 
-
     @Transactional
     public PolicyAndDeployUpdateCommand updatePolicyAndDeploy(Long cid, String uid, String id, PolicyAndDeployUpdateCommand command) {
         StringBuilder decisions = new StringBuilder();
         List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
         List<PolicyDeployAndVendor> listVendor = new ArrayList<>();
+
+        Set<String> prNumberCmd = new HashSet<>(command.getPrNumber());
+
+        String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd);
+        if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
+            throw new BusinessException("Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+        }
 
         Optional<PolicyAndDeploy> checkEbidding = repository.findByIdAndStateIn(id,
                 List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT, Constants.ADD, Constants.ADJUST));
@@ -413,7 +430,6 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return result;
     }
 
-
     public CheckDeployAndPolicyDto checkCreatePolicyAndDeploy(Long cid, String uid, String biddingType) {
         CheckDeployAndPolicyDto check = new CheckDeployAndPolicyDto();
 
@@ -442,11 +458,11 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return check;
     }
 
-    public List<PolicyDeployAndTeam>  getEmployeePolicyAndDeploy(Long cid, String uid, String biddingId, String teamCode) {
+    public List<PolicyDeployAndTeam> getEmployeePolicyAndDeploy(Long cid, String uid, String biddingId, String teamCode) {
         List<PolicyDeployAndTeam> check = new ArrayList<>();
         List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateInOrderByCreateDateDesc(biddingId, List.of("APPROVED"));
-        
-        if (list.size() == 0){
+
+        if (list.size() == 0) {
             return check;
         }
 
@@ -536,6 +552,14 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         // nếu là bổ sung
         if (action.equals("ADD")) {
+
+            Set<String> prNumberCmd = new HashSet<>(command.getPrNumber());
+
+            String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd);
+            if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")){
+                throw new BusinessException("Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+            }
+
             Set<String> teams = new HashSet<>();
             for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
                 teams.add(dto.getDeploymentTeamId());
@@ -590,7 +614,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             deploymentTeamRepository.saveAll(listTeam);
 
             // nếu là chỉnh sửa
-        } else if (action.equals("ADJUST")) {
+        }
+        else if (action.equals("ADJUST")) {
             Set<String> teams = new HashSet<>();
             for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
                 teams.add(dto.getDeploymentTeamId());
