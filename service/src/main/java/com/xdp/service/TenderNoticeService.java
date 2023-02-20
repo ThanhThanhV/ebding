@@ -73,7 +73,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 endPost = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
             } else {
                 Calendar c = Calendar.getInstance();
-                c.setTime(filter.getEnd());
+                c.setTime(filter.getEndPost());
                 c.add(Calendar.DATE, 1);
                 filter.setEnd(c.getTime());
                 endPost = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getEndPost()));
