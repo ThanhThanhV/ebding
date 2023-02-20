@@ -106,7 +106,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                     filter.getBiddingCode(), filter.getStatus(), pageable);
         }
 
-        for (int i = 0; i < data.getNumberOfElements(); i++){
+        for (int i = 0; i < data.getNumberOfElements(); i++) {
             TenderNoticeListDto item = MapperUtils.map(data.getContent().get(i), TenderNoticeListDto.class);
             item.setCare(false);
             result.add(item);
@@ -115,10 +115,10 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
         List<BiddingPackageVendor> mapping = biddingPackageVendorRepository.findByBiddingPackageCodeIn(ids);
 
-        for (int i = 0; i < result.size(); i++){
+        for (int i = 0; i < result.size(); i++) {
             for (int j = 0; j < mapping.size(); j++) {
-                if (mapping.get(j).getBiddingPackageCode().equals(result.get(i).getBiddingCode())){
-                    if (mapping.get(j).getUserId() != null && mapping.get(j).getUserId().equals(uid)){
+                if (mapping.get(j).getBiddingPackageCode().equals(result.get(i).getBiddingCode())) {
+                    if (mapping.get(j).getUserId() != null && mapping.get(j).getUserId().equals(uid)) {
                         result.get(i).setCare(true);
                     }
                 }
@@ -276,10 +276,26 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         return repository.save(result);
     }
 
-    public TenderNotice getById(Long cid, String uid, String id) {
-
+    public TenderNoticeListDto getById(Long cid, String uid, String id) {
+        TenderNoticeListDto response = new TenderNoticeListDto();
         Optional<TenderNotice> optional = repository.findById(id);
-        return optional.get();
+
+        if (optional.isEmpty()){
+            throw new BsrException(400,"not found");
+        }
+        TenderNotice tenderNotice = optional.get();
+        response = MapperUtils.map(tenderNotice, TenderNoticeListDto.class);
+        response.setCare(false);
+        List<BiddingPackageVendor> mapping = biddingPackageVendorRepository.findByBiddingPackageCodeIn(Set.of(optional.get().getBiddingCode()));
+        for (int j = 0; j < mapping.size(); j++) {
+            if (mapping.get(j).getBiddingPackageCode().equals(tenderNotice.getBiddingCode())) {
+                if (mapping.get(j).getUserId() != null && mapping.get(j).getUserId().equals(uid)) {
+                    response.setCare(true);
+                }
+            }
+        }
+
+        return response;
     }
 
     @Transactional
