@@ -6,16 +6,22 @@ import com.xdp.bsrlib.services.NotificationService;
 import com.xdp.command.TenderNoticeCreateCommand;
 import com.xdp.command.TenderNoticeUpdateCommand;
 import com.xdp.dto.FilterTenderNoticeDto;
+import com.xdp.dto.TenderNoticeListDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.AppraisalBiddingDocument;
+import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.TenderNotice;
+import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.TenderNoticeRepository;
 import com.xdp.utils.DateToViet;
 import com.xdp.utils.NumToViet;
 import com.xdp.utils.constant.Constants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,15 +39,18 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     private final StateService stateService;
     private final ObjectMapper mapper;
 
-    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper) {
+    private final BiddingPackageVendorRepository biddingPackageVendorRepository;
+
+    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, BiddingPackageVendorRepository biddingPackageVendorRepository) {
         super(repository);
         this.stateService = stateService;
         this.mapper = mapper;
+        this.biddingPackageVendorRepository = biddingPackageVendorRepository;
     }
 
 
     public Page filterTenderNotice(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
-
+        Page data;
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
         Date start;
         Date end;
@@ -86,16 +95,36 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             letter = null;
         }
 
+        List<TenderNoticeListDto> result = new ArrayList<>();
+        Set<String> ids = new HashSet<>();
         if (filter.getStartPost() == null && filter.getEndPost() == null) {
-            return repository.filterAndFindWithoutPostDate(
-                    letter, start, end,
+            data = repository.filterAndFindWithoutPostDate(letter, start, end,
                     filter.getBiddingCode(), filter.getStatus(),
                     pageable);
+        } else {
+            data = repository.filterAndFind(letter, start, end, startPost, endPost,
+                    filter.getBiddingCode(), filter.getStatus(), pageable);
         }
 
-        return repository.filterAndFind(
-                letter, start, end, startPost, endPost,
-                filter.getBiddingCode(), filter.getStatus(), pageable);
+        for (int i = 0; i < data.getNumberOfElements(); i++) {
+            TenderNoticeListDto item = MapperUtils.map(data.getContent().get(i), TenderNoticeListDto.class);
+            item.setCare(false);
+            result.add(item);
+            ids.add(item.getBiddingCode());
+        }
+
+        List<BiddingPackageVendor> mapping = biddingPackageVendorRepository.findByBiddingPackageCodeIn(ids);
+
+        for (int i = 0; i < result.size(); i++) {
+            for (int j = 0; j < mapping.size(); j++) {
+                if (mapping.get(j).getBiddingPackageCode().equals(result.get(i).getBiddingCode())) {
+                    if (mapping.get(j).getUserId() != null && mapping.get(j).getUserId().equals(uid)) {
+                        result.get(i).setCare(true);
+                    }
+                }
+            }
+        }
+        return new PageImpl(result, pageable, data.getTotalElements());
     }
 
     public TenderNotice create(Long cid, String uid, TenderNoticeCreateCommand command) {
@@ -247,10 +276,26 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         return repository.save(result);
     }
 
-    public TenderNotice getById(Long cid, String uid, String id) {
-
+    public TenderNoticeListDto getById(Long cid, String uid, String id) {
+        TenderNoticeListDto response = new TenderNoticeListDto();
         Optional<TenderNotice> optional = repository.findById(id);
-        return optional.get();
+
+        if (optional.isEmpty()){
+            throw new BsrException(400,"not found");
+        }
+        TenderNotice tenderNotice = optional.get();
+        response = MapperUtils.map(tenderNotice, TenderNoticeListDto.class);
+        response.setCare(false);
+        List<BiddingPackageVendor> mapping = biddingPackageVendorRepository.findByBiddingPackageCodeIn(Set.of(optional.get().getBiddingCode()));
+        for (int j = 0; j < mapping.size(); j++) {
+            if (mapping.get(j).getBiddingPackageCode().equals(tenderNotice.getBiddingCode())) {
+                if (mapping.get(j).getUserId() != null && mapping.get(j).getUserId().equals(uid)) {
+                    response.setCare(true);
+                }
+            }
+        }
+
+        return response;
     }
 
     @Transactional

@@ -29,8 +29,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
 
     @Query(value = "SELECT d " +
             "from TenderNotice d " +
-            "where " +
-            "((lower(d.noticeTitle) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#') " +
+            "where ((lower(d.noticeTitle) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#') " +
             "or (lower(d.code) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#') " +
             "or (lower(d.biddingName) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#'))" +
             "and (d.createDate BETWEEN :start AND :end) " +
@@ -45,8 +44,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
 
     @Query(value = "SELECT d " +
             "from TenderNotice d " +
-            "where " +
-            "((lower(d.noticeTitle) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "where ((lower(d.noticeTitle) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
                 "or (lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
                 "or (lower(d.biddingName) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "and (d.createDate BETWEEN :start AND :end) " +

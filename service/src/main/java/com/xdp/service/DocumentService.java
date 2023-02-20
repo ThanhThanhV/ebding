@@ -179,24 +179,18 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             // check estimate team
             if (policyAndDeploys.get().getPrNumber() != null) {
-//              TODO fix code
-                List<String> prNumbers = Arrays.stream(policyAndDeploys.get().getPrNumber().split(","))
-                        .collect(Collectors.toList());
-                for(String item : prNumbers){
-                    StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcess(
-                            companyId, nexState, item);
-                }
+                Set<String> prNumbers = Arrays.stream(policyAndDeploys.get().getPrNumber().split(","))
+                        .collect(Collectors.toSet());
+                StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcessV2(
+                        companyId, nexState, prNumbers);
             } else {
                 // nếu tạo tổ thỉ kiểm tra danh sách nhân viên
                 List<PolicyDeployAndTeam> members = deploymentTeamRepository.getAllWhereCreateFromPR(policyAndDeploys.get().getId());
                 if (members.size() > 0) {
-//                    TODO fix code
-                    List<String> prNumbers = Arrays.stream(members.get(0).getPrNumber().split(","))
-                            .collect(Collectors.toList());
-                    for(String item : prNumbers){
-                        StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcess(
-                                companyId, nexState, item);
-                    }
+                    Set<String> prNumbers = Arrays.stream(members.get(0).getPrNumber().split(","))
+                            .collect(Collectors.toSet());
+                    StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcessV2(
+                            companyId, nexState, prNumbers);
                 }
             }
 
