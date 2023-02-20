@@ -441,7 +441,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         JsonObject payload = JsonObject.mapFrom(eOfficePushCommand);
         try {
-            push.pushData(companyId, uid, "vi", payload, "/bsr-sync/eprocure-to-sap/push-eoffice");
+            push.pushData(companyId, uid, "vi", payload, "/eprocure-to-sap/push-eoffice");
 //            push.pushData(companyId, uid, "vi", payload, "/eprocure-to-sap/push-eoffice");
         } catch (Exception ex) {
             throw new BsrException(400, ex.getMessage());

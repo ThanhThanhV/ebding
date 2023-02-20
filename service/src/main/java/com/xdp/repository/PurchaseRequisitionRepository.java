@@ -27,6 +27,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "  and (pr.requester in (:requester) or COALESCE(:requester, '#') = '#') " +
             "  and (pr.requesterUnit in (:requesterUnit) or COALESCE(:requesterUnit, '#') = '#') " +
             "  and (pr.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "  and (pr.costEstimateProcessing in (:costEstimateProcessing) or COALESCE(:costEstimateProcessing, '#') = '#') " +
             "  and (pr.requestDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (pr.requestDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "order by pr.createDate desc")
@@ -34,6 +35,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
                                      @Param("priority") List<String> priority, @Param("prType") List<String> prType,
                                      @Param("requester") List<String> requester, @Param("requesterUnit") List<String> requesterUnit,
                                      @Param("state") List<String> state, @Param("from") Date from, @Param("to") Date to,
+                                     @Param("costEstimateProcessing") List<String> costEstimateProcessing,
                                      Pageable pageable);
 
     @Query(value = "select distinct pr " +

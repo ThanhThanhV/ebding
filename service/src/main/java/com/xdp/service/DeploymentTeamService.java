@@ -60,7 +60,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
 
         String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()));
         if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")){
-            throw new BusinessException("Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+            throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
         }
 
         List<PolicyAndDeployDto> list = getFromBidding(command.getPrNumber());
@@ -125,7 +125,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
 
         String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()));
         if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")){
-            throw new BusinessException("Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+            throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
         }
 
         Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateIn(prNumber, Set.of("NEW", "REJECT", "RETRIEVE", "ADJUST"));
@@ -528,7 +528,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         if (action.equals("ADJUST")) {
             String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()));
             if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")){
-                throw new BusinessException("Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
             }
             //tạo 1 chủ trương mới từ 1 cái cũ
             PolicyAndDeploy result = PolicyAndDeploy.builder()
@@ -568,6 +568,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 listTeam.add(policyDeployAndTeam);
             }
             repository.saveAll(listTeam);
+            command.setId(response.getId());
         } else return new DeploymentTeamAdjustCommand();
 
         return command;

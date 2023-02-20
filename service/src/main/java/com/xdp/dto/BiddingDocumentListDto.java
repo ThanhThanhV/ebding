@@ -27,6 +27,7 @@ public class BiddingDocumentListDto {
     private String biddingType;
     private String biddingMethod;
     private String state;
+    private String stateAppraisalBiddingDocument;
     private String vendorSelectionId;
     private String appraisalBiddingDocumentId;
     private Date createDate;
