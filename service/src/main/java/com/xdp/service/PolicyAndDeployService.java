@@ -555,6 +555,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
     public PolicyAndDeployCreateCommand addOrAdjust(Long cid, String biddingId, String action, PolicyAndDeployCreateCommand command) {
         PolicyAndDeployDto responseResult = new PolicyAndDeployDto();
+        String id;
         Optional<PolicyAndDeploy> optional = repository.findByBiddingIdAndStateNotInAndRefIsNull
                 (biddingId, List.of("CANCELED_EPROCURE", "CANCELED_EOFFICE"));
         if (optional.isEmpty()) {
@@ -607,6 +608,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .title(optional.get().getTitle())
                     .build();
             PolicyAndDeploy response = repository.save(result);
+            id = response.getId();
             //Tạo tổ triển khai mới
             List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
             for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
@@ -668,7 +670,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .title(command.getTitle())
                     .build();
             PolicyAndDeploy response = repository.save(result);
-
+            id = response.getId();
             //Tạo tổ triển khai mới
             List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
             for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
@@ -699,7 +701,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             }
             deploymentTeamRepository.saveAll(listTeam);
         } else return new PolicyAndDeployCreateCommand();
-
+        command.setId(id);
         return command;
     }
 
