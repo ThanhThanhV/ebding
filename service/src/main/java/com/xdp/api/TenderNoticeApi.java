@@ -31,7 +31,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     public ResponseEntity filterTenderNotice(@RequestHeader(value = "cid", required = false) Long cid,
                                              @RequestHeader(value = "uid", required = false) String uid,
                                              @RequestBody FilterTenderNoticeDto filter,
-                                             @RequestParam String letter,
+                                             @RequestParam(required = false) String letter,
                                              Pageable pageable) {
 
         try {

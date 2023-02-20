@@ -67,7 +67,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         }
         if (count > 0){
             if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
-                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định dự toán"));
             }
         }
         List<PolicyAndDeployDto> list = getFromBidding(command.getPrNumber());
@@ -139,7 +139,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         }
         if (count > 0){
             if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
-                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định dự toán"));
             }
         }
 
@@ -406,11 +406,12 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         Map<String, Date> mapDate = new HashMap<>();
         Map<String, String> mapIds = new HashMap<>();
         //get from bidding
-        for (String i : prNumbers) {
-            List<PolicyAndDeployDto> j = getFromBidding(i);
-            listByPR.addAll(j);
+        if (list.size() == 0){
+            for (String i : prNumbers) {
+                List<PolicyAndDeployDto> j = getFromBidding(i);
+                listByPR.addAll(j);
+            }
         }
-
         //get from prNumber
         for (int i = 0; i < list.size(); i++) {
             if (mapDate.containsKey(list.get(i).getPrNumber())) {
@@ -550,7 +551,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             }
             if (count > 0){
                 if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
-                    throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+                    throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định dự toán"));
                 }
             }
             //tạo 1 chủ trương mới từ 1 cái cũ
