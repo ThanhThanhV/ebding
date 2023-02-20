@@ -546,6 +546,7 @@ public class PurchaseRequisitionService implements Loggable {
             throw new BusinessException("pr_not_found");
         }
         PurchaseRequisition pr = purchaseRequisitionOptional.get();
+
         String costEstProcessState = determineProcessByEstimateTeam(companyId, costEstimateTeamState, pr);
         if(!StringUtils.isEmpty(costEstProcessState)){
             pr.setCostEstimateProcessing(costEstProcessState);
@@ -582,6 +583,10 @@ public class PurchaseRequisitionService implements Loggable {
     }
 
     private String determineProcessByEstimateTeam(Long companyId, String costEstimateTeamState, PurchaseRequisition pr){
+        if(Constants.REMOVED_ESTIMATE_TEAM.equals(costEstimateTeamState)){
+            return PrCostEstimateEnum.PENDING.getValue();
+        }
+
 //        if estimate team has state equal CANCELED_EOFFICE then retrieve state of before estimate team
 //        if before one is null then default value state is PENDING
         if(Constants.CANCELED_EOFFICE.equals(costEstimateTeamState)){
