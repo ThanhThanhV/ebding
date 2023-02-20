@@ -313,7 +313,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             } else if (i.getPolicyDeployForTeamId() != null) {
                 idPolicyDeploy = i.getPolicyDeployForTeamId();
             }
-            Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findById(idPolicyDeploy);
+            Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByIdOrderByCreateDateDesc(idPolicyDeploy);
             if (optional.isEmpty()) {
                 break;
             } else {
