@@ -49,5 +49,8 @@ public class TenderNoticeListDto {
     private String noticeContent; // nội dung
     private String noticeFillContent; // nội dung sau khi fill
     private Date postDate;
+    private String createBy;
+    private Date createDate;
     private Boolean care;
+    private Integer status;
 }

@@ -98,13 +98,11 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         List<TenderNoticeListDto> result = new ArrayList<>();
         Set<String> ids = new HashSet<>();
         if (filter.getStartPost() == null && filter.getEndPost() == null) {
-            data = repository.filterAndFindWithoutPostDate(
-                    cid, letter, start, end,
+            data = repository.filterAndFindWithoutPostDate(letter, start, end,
                     filter.getBiddingCode(), filter.getStatus(),
                     pageable);
         } else {
-            data = repository.filterAndFind(
-                    cid, letter, start, end, startPost, endPost,
+            data = repository.filterAndFind(letter, start, end, startPost, endPost,
                     filter.getBiddingCode(), filter.getStatus(), pageable);
         }
 
