@@ -97,7 +97,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         }
         if (count > 0){
             if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
-                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định dự toán"));
             }
         }
         StringBuilder decisions = new StringBuilder();
@@ -196,7 +196,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         }
         if (count > 0){
             if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
-                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định dự toán"));
             }
         }
 
@@ -579,7 +579,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             }
             if (count > 0){
                 if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
-                    throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
+                    throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định dự toán"));
                 }
             }
 
