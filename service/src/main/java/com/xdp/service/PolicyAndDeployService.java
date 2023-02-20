@@ -183,6 +183,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     @Transactional
     public PolicyAndDeployUpdateCommand updatePolicyAndDeploy(Long cid, String uid, String id, PolicyAndDeployUpdateCommand command) {
         StringBuilder decisions = new StringBuilder();
+        String type;
         List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
         List<PolicyDeployAndVendor> listVendor = new ArrayList<>();
 
@@ -291,7 +292,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         bidding.setTitle(command.getTitle());
 
         repository.save(bidding);
-
+        type = bidding.getType();
+        command.setType(type);
 //        update cost estimate process in pr after creating estimate team
 //        with getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
         updateCostEstimateProcessInPr(cid, listTeam, previousPrNumbers);
@@ -482,7 +484,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 .append("REGULAR_FOREIGN_COMPETITIVE_OFFER").append(",");
 
         StringBuilder notDeployAndPolicy = new StringBuilder();
-        notDeployAndPolicy.append("DIRECT_PURCHASE").append(",")
+        notDeployAndPolicy
                 .append("COMPARE_COMPETITIVE_QUOTE").append(",");
 
         if (String.valueOf(notDeployAndPolicy).contains(biddingType)) {
@@ -493,6 +495,12 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             if (String.valueOf(notPolicy).contains(biddingType)) {
                 check.setHavePolicy(true);
             }
+        }
+
+        if (biddingType.equals("DIRECT_PURCHASE")){
+            CheckDeployAndPolicyDto directPurchase = new CheckDeployAndPolicyDto();
+            directPurchase.setHavePolicy(true);
+            directPurchase.setHaveDeployAndPolicy(true);
         }
         return check;
     }
@@ -576,9 +584,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         }
     }
 
-    public PolicyAndDeployCreateCommand addOrAdjust(Long cid, String biddingId, String action, PolicyAndDeployCreateCommand command) {
+    public PolicyAndDeployAddAdjustDto addOrAdjust(Long cid, String biddingId, String action, PolicyAndDeployCreateCommand command) {
         PolicyAndDeployDto responseResult = new PolicyAndDeployDto();
         String id;
+        String type;
         Optional<PolicyAndDeploy> optional = repository.findByBiddingIdAndStateNotInAndRefIsNull
                 (biddingId, List.of("CANCELED_EPROCURE", "CANCELED_EOFFICE"));
         if (optional.isEmpty()) {
@@ -632,6 +641,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .build();
             PolicyAndDeploy response = repository.save(result);
             id = response.getId();
+            type = response.getType();
             //Tạo tổ triển khai mới
             List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
             for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
@@ -694,6 +704,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .build();
             PolicyAndDeploy response = repository.save(result);
             id = response.getId();
+            type = response.getType();
             //Tạo tổ triển khai mới
             List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
             for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
@@ -723,9 +734,11 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 listTeam.add(policyDeployAndTeam);
             }
             deploymentTeamRepository.saveAll(listTeam);
-        } else return new PolicyAndDeployCreateCommand();
+        } else return new PolicyAndDeployAddAdjustDto();
         command.setId(id);
-        return command;
+        PolicyAndDeployAddAdjustDto response = MapperUtils.map(command, PolicyAndDeployAddAdjustDto.class);
+        response.setType(type);
+        return response;
     }
 
     public Set<String> getTeamEmpty(Long cid, String uid, String biddingId, List<String> prNumber) {
