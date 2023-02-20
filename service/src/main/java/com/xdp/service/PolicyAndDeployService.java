@@ -90,7 +90,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd);
         if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
-            throw new BusinessException("Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+            throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
         }
 
         StringBuilder decisions = new StringBuilder();
@@ -182,7 +182,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd);
         if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
-            throw new BusinessException("Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+            throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
         }
 
         Optional<PolicyAndDeploy> checkEbidding = repository.findByIdAndStateIn(id,
@@ -557,7 +557,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
             String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd);
             if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")){
-                throw new BusinessException("Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+                throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định DT"));
             }
 
             Set<String> teams = new HashSet<>();
