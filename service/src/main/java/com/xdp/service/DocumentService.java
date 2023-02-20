@@ -466,7 +466,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         List<Document> docs = repository.findBySessionAndStateAndStatus(
                 eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
 
-        EOStateEnum status = EOStateEnum.valueOf(documentAction.getStatus());
+        EOStateEnum status = EOStateEnum.of(documentAction.getStatus());
         switch (status) {
             case APPROVED:
                 if (documentAction.getFiles().isEmpty()) {
