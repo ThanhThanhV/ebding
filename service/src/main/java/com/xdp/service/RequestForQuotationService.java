@@ -289,7 +289,7 @@ public class RequestForQuotationService implements Loggable {
         for (RFQPushCommand rfqPushCommand : request) {
             JsonObject payload = JsonObject.mapFrom(rfqPushCommand);
 
-            push.pushData(companyId, Constants.SYSTEM, "vi", payload, "/bsr-sync/eprocure-to-sap/push-rfq");
+            push.pushData(companyId, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-rfq");
         }
 //        update state of rfq after integrating with SAP successful
         Date now = Date.from(Instant.now());

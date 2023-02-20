@@ -16,10 +16,10 @@ import org.springframework.web.client.RestTemplate;
 @Service
 public class PushToSap {
 
-    @Value("${nspace.service.bsr.headers:{\"key\":\"test\",\"cid\":0,\"uid\":\"system\"}}")
+    @Value("${nspace.service.bsrSyncData.headers:{\"key\":\"test\",\"cid\":0,\"uid\":\"system\"}}")
     public String headers;
 
-    @Value("${nspace.service.bsr.url:http://api.gateway.svc.cluster.local:8082/nspace/bsr}")
+    @Value("${nspace.service.bsrSyncData.URL:http://api.gateway.svc.cluster.local:8082/nspace/bsr}")
     public String uri;
 
     public void pushData(Long cid, String uid, String locale, JsonObject payload, String url) {
