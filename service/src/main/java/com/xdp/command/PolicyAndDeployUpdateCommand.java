@@ -26,5 +26,6 @@ public class PolicyAndDeployUpdateCommand implements Serializable {
     private List<DeploymentTeamDto> deploymentTeam;
     private String description;
     private String title;
+    private String type;
     private List<String> prNumber;
 }
