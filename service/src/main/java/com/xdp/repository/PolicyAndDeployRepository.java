@@ -24,6 +24,8 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Str
 
     List<PolicyAndDeploy> findByPrNumber(String prNumber);
 
+    Optional<PolicyAndDeploy> findByIdOrderByCreateDateDesc(String id);
+
     Optional<PolicyAndDeploy> findByPrNumberAndState(String prNumber, String state);
 
     Optional<PolicyAndDeploy> findByBiddingIdAndStateNotInAndRefIsNull(String biddingId, List<String> state);
@@ -41,4 +43,12 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Str
             "and pad.status = 1 " +
             "order by pad.createDate desc")
     List<PolicyAndDeploy> findEstimationTeamsPrNumber(Long companyId, String prNumber);
+
+    @Query(value = "select pad " +
+            "from PolicyAndDeploy pad " +
+            "where pad.companyId = :companyId " +
+            "and pad.prNumber like (:prNumber) " +
+            "and pad.status = 1 " +
+            "order by pad.createDate desc")
+    List<PolicyAndDeploy> findEstimationTeamsPrNumbersV2(Long companyId, List<String> prNumber);
 }

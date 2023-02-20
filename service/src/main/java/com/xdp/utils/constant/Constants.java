@@ -76,4 +76,5 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String CVCG = "CVCG";
 
     public static final String  TEAM_TYPE_EXPERTISE_ESTIMATES = "TEAM_TYPE_EXPERTISE_ESTIMATES";
+    public static final String REMOVED_ESTIMATE_TEAM = "REMOVED";
 }
