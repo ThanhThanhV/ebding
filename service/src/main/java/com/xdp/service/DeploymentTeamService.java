@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.DeploymentTeamAdjustCommand;
 import com.xdp.command.DeploymentTeamCreateCommand;
+import com.xdp.dto.DeploymentTeamAdjustDto;
 import com.xdp.dto.DeploymentTeamDto;
 import com.xdp.dto.EstimateTeamDto;
 import com.xdp.dto.PolicyAndDeployDto;
@@ -537,8 +538,9 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     }
 
     @Transactional
-    public DeploymentTeamAdjustCommand addOrAdjust(Long cid, String prNumber, String action, DeploymentTeamAdjustCommand command) {
+    public DeploymentTeamAdjustDto addOrAdjust(Long cid, String prNumber, String action, DeploymentTeamAdjustCommand command) {
         PolicyAndDeployDto responseResult = new PolicyAndDeployDto();
+        String type;
         List<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateNotInOrderByCreateDateDesc
                 (prNumber, List.of("CANCEL_EPROCURE", "CANCEL_EOFFICE"));
         if (optional.size() < 1) {
@@ -583,6 +585,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                     .prNumber(optional.get(0).getPrNumber())
                     .build();
             PolicyAndDeploy response = policyAndDeployRepository.save(result);
+            type = response.getType();
             //Tạo tổ triển khai mới
             List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
             for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
@@ -607,8 +610,9 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             }
             repository.saveAll(listTeam);
             command.setId(response.getId());
-        } else return new DeploymentTeamAdjustCommand();
-
-        return command;
+        } else return new DeploymentTeamAdjustDto();
+        DeploymentTeamAdjustDto result = MapperUtils.map(command, DeploymentTeamAdjustDto.class);
+        result.setType(type);
+        return result;
     }
 }
