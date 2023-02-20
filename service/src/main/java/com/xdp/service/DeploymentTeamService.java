@@ -568,6 +568,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 listTeam.add(policyDeployAndTeam);
             }
             repository.saveAll(listTeam);
+            command.setId(response.getId());
         } else return new DeploymentTeamAdjustCommand();
 
         return command;
