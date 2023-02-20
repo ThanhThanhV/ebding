@@ -46,6 +46,7 @@ public class PurchaseRequisitionService implements Loggable {
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
                                                List<String> prType, List<String> requester, List<String> state, String from, String to,
+                                               List<String> costEstimateProcessing,
                                                Pageable pageable) throws ParseException {
 //        from date of creating pr
         Date fromDate = null;
@@ -78,8 +79,12 @@ public class PurchaseRequisitionService implements Loggable {
         if (to != null) {
             toDate = DateFormatter.formatDate(to);
         }
+        if(costEstimateProcessing == null || costEstimateProcessing.isEmpty()){
+            costEstimateProcessing = null;
+        }
         Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filter
-                (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate, pageable);
+                (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate,
+                        costEstimateProcessing, pageable);
 
         List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
