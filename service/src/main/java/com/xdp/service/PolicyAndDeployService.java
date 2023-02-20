@@ -7,6 +7,7 @@ import com.xdp.command.PolicyAndDeployCreateCommand;
 import com.xdp.command.PolicyAndDeployUpdateCommand;
 import com.xdp.dto.*;
 import com.xdp.event.EstimateTeamCreateEvent;
+import com.xdp.event.EstimateTeamDeletedEvent;
 import com.xdp.extern.NoticeConfigService;
 import com.xdp.extern.UserExternService;
 import com.xdp.kafka.dto.EventRequest;
@@ -174,7 +175,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         deploymentTeamRepository.saveAll(listTeam);
 //        update cost estimate process in pr after creating estimate team
 //        with getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
-        updateCostEstimateProcessInPr(cid, listTeam);
+        updateCostEstimateProcessInPr(cid, listTeam, new ArrayList<>());
 
         return response;
     }
@@ -216,14 +217,33 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             teams.append(a).append(",");
         }
 
-        policyDeployAndVendorRepository.deleteByBiddingIdAndPolicyDeployId(checkEbidding.get().getBiddingId(), checkEbidding.get().getId());
-        deploymentTeamRepository.deleteByBiddingIdAndPolicyDeployId(checkEbidding.get().getBiddingId(), checkEbidding.get().getId());
+//        determine pr numbers in cost estimate team of bidding package
+//        if no cost estimate team in bidding package then update cost estimate processing in PR
+        PolicyAndDeploy policyAndDeploy = checkEbidding.get();
+        String policyAndDeployId = policyAndDeploy.getId();
+        String biddingId = policyAndDeploy.getBiddingId();
+        List<PolicyDeployAndTeam> policyDeployAndTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployId
+                (biddingId, policyAndDeployId);
+
+        List<String> previousPrNumbers = new ArrayList<>();
+        for (PolicyDeployAndTeam team : policyDeployAndTeams) {
+            if (Constants.TEAM_TYPE_EXPERTISE_ESTIMATES.equals(team.getDeploymentTeamId())) {
+                List<String> items = Arrays
+                        .stream(team.getPrNumber().split(","))
+                        .collect(Collectors.toList());
+                previousPrNumbers.addAll(items);
+            }
+        }
+
+//        remove all deployment team and vendor in policy and deploy
+        policyDeployAndVendorRepository.deleteByBiddingIdAndPolicyDeployId(biddingId, policyAndDeployId);
+        deploymentTeamRepository.deleteByBiddingIdAndPolicyDeployId(biddingId, policyAndDeployId);
 
         PolicyAndDeploy bidding = checkEbidding.get();
 
         for (VendorPolicyAndDeployDto dto : command.getVendor()) {
             PolicyDeployAndVendor item = new PolicyDeployAndVendor();
-            item.setBiddingId(checkEbidding.get().getBiddingId());
+            item.setBiddingId(biddingId);
             item.setVendorId(dto.getVendorId());
             item.setVendorCode(dto.getVendorCode());
             item.setVendorName(dto.getVendorName());
@@ -240,14 +260,14 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
             PolicyDeployAndTeam policyDeployAndTeam = new PolicyDeployAndTeam();
-            policyDeployAndTeam.setBiddingId(checkEbidding.get().getBiddingId());
+            policyDeployAndTeam.setBiddingId(biddingId);
             policyDeployAndTeam.setDeploymentTeamId(dto.getDeploymentTeamId());
             policyDeployAndTeam.setEmployeeName(dto.getEmployeeName());
             policyDeployAndTeam.setEmployeePart(dto.getEmployeePart());
             policyDeployAndTeam.setEmployeeId(dto.getEmployeeId());
             policyDeployAndTeam.setRole(dto.getRole());
             policyDeployAndTeam.setTime(dto.getTime());
-            policyDeployAndTeam.setPolicyDeployId(checkEbidding.get().getId());
+            policyDeployAndTeam.setPolicyDeployId(policyAndDeployId);
             policyDeployAndTeam.setDescription(dto.getDescription());
             policyDeployAndTeam.setGender(dto.getGender());
             policyDeployAndTeam.setEmail(dto.getEmail());
@@ -271,6 +291,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         bidding.setTitle(command.getTitle());
 
         repository.save(bidding);
+
+//        update cost estimate process in pr after creating estimate team
+//        with getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
+        updateCostEstimateProcessInPr(cid, listTeam, previousPrNumbers);
         return command;
     }
 
@@ -550,7 +574,6 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     entry.getValue().getContent(), toUserIds, entry.getValue().getMapper());
             notificationService.sendNotice(event);
         }
-        ;
     }
 
     public PolicyAndDeployCreateCommand addOrAdjust(Long cid, String biddingId, String action, PolicyAndDeployCreateCommand command) {
@@ -783,7 +806,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return response;
     }
 
-    private void updateCostEstimateProcessInPr(Long cid, List<PolicyDeployAndTeam> listTeam) {
+    private void updateCostEstimateProcessInPr(Long cid, List<PolicyDeployAndTeam> listTeam, List<String> previousPrNumbers) {
         List<String> prNumbers = new ArrayList<>();
         for (PolicyDeployAndTeam team : listTeam) {
             if (Constants.TEAM_TYPE_EXPERTISE_ESTIMATES.equals(team.getDeploymentTeamId())) {
@@ -795,21 +818,25 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         }
         Set<String> distinctPrNumber = new HashSet<>(prNumbers);
 
-        if (listTeam.size() > 0) {
-            Set<String> deploymentTeamTypes = new HashSet<>();
-            for (PolicyDeployAndTeam item : listTeam) {
-                String deploymentTeamId = item.getDeploymentTeamId();
-                deploymentTeamTypes.add(deploymentTeamId);
-            }
+        /* remove cost estimate team by bidding package in policy and deploy */
+        if (previousPrNumbers != null && previousPrNumbers.size() > 0 && distinctPrNumber.isEmpty()) {
+            Set<String> distinctPrNumbers = previousPrNumbers.stream().collect(Collectors.toSet());
+            EstimateTeamDto data = EstimateTeamDto.builder()
+                    .prNumbers(distinctPrNumbers)
+                    .currentState(Constants.REMOVED_ESTIMATE_TEAM)
+                    .build();
+            applicationEventPublisher.publishEvent(new EstimateTeamDeletedEvent(cid, data));
+        }
 
-//            publish event to update cost estimate process in pr
-            if (deploymentTeamTypes.contains(Constants.TEAM_TYPE_EXPERTISE_ESTIMATES)) {
-                EstimateTeamDto dto = EstimateTeamDto.builder()
-                        .prNumbers(distinctPrNumber)
-                        .currentState(Constants.NEW)
-                        .build();
-                applicationEventPublisher.publishEvent(new EstimateTeamCreateEvent(cid, dto));
-            }
+        /*
+            add cost estimate team
+         */
+        if (distinctPrNumber.size() > 0) {
+            EstimateTeamDto dto = EstimateTeamDto.builder()
+                    .prNumbers(distinctPrNumber)
+                    .currentState(Constants.NEW)
+                    .build();
+            applicationEventPublisher.publishEvent(new EstimateTeamCreateEvent(cid, dto));
         }
     }
 }

@@ -23,9 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
 import java.time.Instant;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -65,6 +63,24 @@ public class EstimateAppraisalService implements Loggable {
         List<EaDecisionDto> decisionDtos = estimateAppraisalDecisionService.filterByEstimateAppraisal(companyId, dto.getId());
         dto.setDecisions(decisionDtos);
         return dto;
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, EstimateAppraisal> findActiveEstimateAppraisalV2(Long companyId, String actorId, List<String> prNumbers){
+        Map<String, EstimateAppraisal> map = new HashMap<>();
+        List<EstimateAppraisal> estimateAppraisals = estimateAppraisalRepository.findAllByCompanyIdAndPrNumberInAndStatusAndStateNot
+                (companyId, prNumbers, Constants.ENTITY_ACTIVE, EstimateAppraisalEnum.CANCELED.getValue());
+        if(estimateAppraisals.isEmpty()){
+            return map;
+        }
+        for(EstimateAppraisal item : estimateAppraisals){
+            for(String prNumber: prNumbers){
+                if(item.getPrNumber().equals(prNumber)){
+                    map.put(item.getPrNumber(), item);
+                }
+            }
+        }
+        return map;
     }
 
     @Transactional
