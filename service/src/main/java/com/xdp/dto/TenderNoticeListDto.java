@@ -50,4 +50,5 @@ public class TenderNoticeListDto {
     private String noticeFillContent; // nội dung sau khi fill
     private Date postDate;
     private Boolean care;
+    private Integer status;
 }
