@@ -174,33 +174,35 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             } else {
                 // nexState = null;
             }
-            policyAndDeployService.changeStatePolicyAndDeploy(
-                    companyId, null, policyAndDeploys.get().getId(), nexState, reason);
+            if (nexState != null) {
+                policyAndDeployService.changeStatePolicyAndDeploy(
+                        companyId, null, policyAndDeploys.get().getId(), nexState, reason);
 
-            // check estimate team
-            if (policyAndDeploys.get().getPrNumber() != null) {
-                Set<String> prNumbers = Arrays.stream(policyAndDeploys.get().getPrNumber().split(","))
-                        .collect(Collectors.toSet());
-                StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcessV2(
-                        companyId, nexState, prNumbers);
-            } else {
-                // nếu tạo tổ thỉ kiểm tra danh sách nhân viên
-                List<PolicyDeployAndTeam> members = deploymentTeamRepository.getAllWhereCreateFromPR(policyAndDeploys.get().getId());
-                if (members.size() > 0) {
-                    Set<String> prNumbers = Arrays.stream(members.get(0).getPrNumber().split(","))
+                // check estimate team
+                if (policyAndDeploys.get().getPrNumber() != null) {
+                    Set<String> prNumbers = Arrays.stream(policyAndDeploys.get().getPrNumber().split(","))
                             .collect(Collectors.toSet());
                     StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcessV2(
                             companyId, nexState, prNumbers);
+                } else {
+                    // nếu tạo tổ thỉ kiểm tra danh sách nhân viên
+                    List<PolicyDeployAndTeam> members = deploymentTeamRepository.getAllWhereCreateFromPR(policyAndDeploys.get().getId());
+                    if (members.size() > 0) {
+                        Set<String> prNumbers = Arrays.stream(members.get(0).getPrNumber().split(","))
+                                .collect(Collectors.toSet());
+                        StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcessV2(
+                                companyId, nexState, prNumbers);
+                    }
                 }
-            }
 
-            // send notification to team group -> event
-            PolicyAndDeployNoticeDto data = PolicyAndDeployNoticeDto.builder()
-                    .id(policyAndDeploys.get().getId())
-                    .state(nexState)
-                    .companyId(companyId)
-                    .build();
-            applicationEventPublisher.publishEvent(new PolicyAnDeployEvent(companyId, data));
+                // send notification to team group -> event
+                PolicyAndDeployNoticeDto data = PolicyAndDeployNoticeDto.builder()
+                        .id(policyAndDeploys.get().getId())
+                        .state(nexState)
+                        .companyId(companyId)
+                        .build();
+                applicationEventPublisher.publishEvent(new PolicyAnDeployEvent(companyId, data));
+            }
         }
         // VendorSelectionPlan
         else if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
@@ -230,8 +232,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             } else {
                 // policyState = null;
             }
-
-            vendorSelectionPlanService.changeState(companyId, null, refId, nexState, null);
+            if (nexState != null) {
+                vendorSelectionPlanService.changeState(companyId, null, refId, nexState, null);
+            }
 
         }
         // AppraisalBiddingDocument
@@ -267,8 +270,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             } else {
                 // policyState = null;
             }
-            appraisalBiddingDocumentService.changeState(
-                    companyId, null, appraisalBiddingDocument.get().getId(), nexState);
+            if (nexState != null) {
+                appraisalBiddingDocumentService.changeState(
+                        companyId, null, appraisalBiddingDocument.get().getId(), nexState);
+            }
         }
         // EstimateAppraisal
         else if (Objects.equals(refType, EstimateAppraisal.class.getSimpleName())) {
@@ -288,7 +293,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
 
             } else if (state == EOStateEnum.REJECTED) {
-                nexState = EstimateAppraisalEnum.REJECTED.getValue();
+                nexState = EstimateAppraisalEnum.CANCELED.getValue();
 
             } else if (state == EOStateEnum.CANCELED) {
                 nexState = EstimateAppraisalEnum.CANCELED.getValue();
@@ -297,19 +302,24 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 nexState = EstimateAppraisalEnum.PENDING.getValue();
 
             } else if (state == EOStateEnum.RETURNED) {
+                nexState = EstimateAppraisalEnum.REJECTED.getValue();
+
+            } else if (state == EOStateEnum.DRAFT) {
                 nexState = EstimateAppraisalEnum.RECALL.getValue();
 
             } else {
                 // policyState = null;
             }
-            EaStateCommand eaState = EaStateCommand.builder().nextState(nexState).build();
-            estimateAppraisalService.changeState(
-                    companyId, null, estimateAppraisal.get().getId(), eaState);
+            if (nexState != null) {
+                EaStateCommand eaState = EaStateCommand.builder().nextState(nexState).build();
+                estimateAppraisalService.changeState(
+                        companyId, null, estimateAppraisal.get().getId(), eaState);
 
-            // check estimate team
-            if (!estimateAppraisal.get().getPrNumber().isEmpty()) {
-                StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateProcessByEstimateAppraisal(
-                        companyId, nexState, estimateAppraisal.get().getPrNumber());
+                // check estimate team
+                if (!estimateAppraisal.get().getPrNumber().isEmpty()) {
+                    StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateProcessByEstimateAppraisal(
+                            companyId, nexState, estimateAppraisal.get().getPrNumber());
+                }
             }
         }
         else {
@@ -355,6 +365,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             doc.setPayload(finalPlayload);
 
             // downfile --> không down ở sv này, do chỉ mở kết nối ở event.
+
         });
         repository.saveAll(docs);
 
@@ -477,8 +488,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         List<Document> docs = repository.findBySessionAndStateAndStatus(
                 eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
 
-        EOStateEnum status = EOStateEnum.of(documentAction.getStatus());
-        switch (status) {
+        EOStateEnum state = EOStateEnum.of(documentAction.getStatus());
+        switch (state) {
             case APPROVED:
                 log.info("[Debug - APPROVED] =" + documentAction.getFiles().toString());
                 if (documentAction.getFiles().isEmpty()) {
@@ -487,17 +498,19 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 if (docs.size() != documentAction.getFiles().size()) {
                     throw new BsrException(400, "count_of_files_not_enough");
                 }
-                this.updateRefState(companyId, refType, refId, status);
-                this.updateDocumentState(docs, status, documentAction);
+                this.updateRefState(companyId, refType, refId, state);
+                this.updateDocumentState(docs, state, documentAction);
                 break;
-            case SIGNING:
             case RETURNED:
             case REJECTED:
             case CANCELED:
             case DRAFT:
-                log.info("[Debug - other] =" + status);
-                this.updateRefState(companyId, refType, refId, status, documentAction.getReason());
-                this.updateDocumentState(docs, status, documentAction);
+                log.info("[Debug - other] =" + state);
+                this.updateRefState(companyId, refType, refId, state, documentAction.getReason());
+                this.updateDocumentState(docs, state, documentAction);
+                break;
+            case SIGNING:
+                // inProcessing
                 break;
             default:
                 log.info("");
