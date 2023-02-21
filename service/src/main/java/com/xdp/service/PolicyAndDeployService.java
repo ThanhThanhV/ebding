@@ -501,6 +501,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             CheckDeployAndPolicyDto directPurchase = new CheckDeployAndPolicyDto();
             directPurchase.setHavePolicy(true);
             directPurchase.setHaveDeployAndPolicy(true);
+            return directPurchase;
         }
         return check;
     }
