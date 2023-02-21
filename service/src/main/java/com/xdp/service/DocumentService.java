@@ -355,6 +355,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             doc.setPayload(finalPlayload);
 
             // downfile --> không down ở sv này, do chỉ mở kết nối ở event.
+
         });
         repository.saveAll(docs);
 
@@ -477,8 +478,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         List<Document> docs = repository.findBySessionAndStateAndStatus(
                 eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
 
-        EOStateEnum status = EOStateEnum.of(documentAction.getStatus());
-        switch (status) {
+        EOStateEnum state = EOStateEnum.of(documentAction.getStatus());
+        switch (state) {
             case APPROVED:
                 log.info("[Debug - APPROVED] =" + documentAction.getFiles().toString());
                 if (documentAction.getFiles().isEmpty()) {
@@ -487,15 +488,15 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 if (docs.size() != documentAction.getFiles().size()) {
                     throw new BsrException(400, "count_of_files_not_enough");
                 }
-                this.updateRefState(companyId, refType, refId, status);
-                this.updateDocumentState(docs, status, documentAction);
+                this.updateRefState(companyId, refType, refId, state);
+                this.updateDocumentState(docs, state, documentAction);
                 break;
             case RETURNED:
             case REJECTED:
             case CANCELED:
-                log.info("[Debug - other] =" + status);
-                this.updateRefState(companyId, refType, refId, status, documentAction.getReason());
-                this.updateDocumentState(docs, status, documentAction);
+                log.info("[Debug - other] =" + state);
+                this.updateRefState(companyId, refType, refId, state, documentAction.getReason());
+                this.updateDocumentState(docs, state, documentAction);
                 break;
             case SIGNING:
                 // inProcessing
