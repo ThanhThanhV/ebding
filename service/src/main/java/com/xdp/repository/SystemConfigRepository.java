@@ -18,8 +18,9 @@ import java.util.Set;
 public interface SystemConfigRepository extends BaseRepo<SystemConfig, String> {
     @Query(value = "select sc from SystemConfig sc " +
             "where sc.status=:status " +
+            "and sc.type = :type " +
             "and sc.companyId=:cid")
-    List<SystemConfig> findByStatusAndCompanyId(Integer status, Long cid);
+    List<SystemConfig> findByStatusAndCompanyId(Integer status, Long cid, String type);
 
     Optional<SystemConfig> findByStatusAndCompanyIdAndApplicationAndTypeAndLanguage(Integer status, Long cid, String application, String code, String language);
 
