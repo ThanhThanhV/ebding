@@ -367,7 +367,7 @@ public class PurchaseRequisitionService implements Loggable {
         if (totalBaseAmount == null) {
             return PrCostEstimateEnum.NO_NEED.getValue();
         }
-        if (Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT.compareTo(totalBaseAmount) >= 0) {
+        if (Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT.compareTo(totalBaseAmount) > 0) {
             if(PrCostEstimateEnum.CANCEL.getValue().equals(currentCEProcessing)){
                 return currentCEProcessing;
             }
@@ -586,16 +586,14 @@ public class PurchaseRequisitionService implements Loggable {
         }
         PurchaseRequisition pr = purchaseRequisitionOptional.get();
 
-        PolicyAndDeployDto latestEstimationTeam = deploymentTeamService.findLatestEstimationTeamByPrNumber
-                (companyId, prNumber);
-        if(StringUtils.isEmpty(latestEstimationTeam.getId())){
+        List<PolicyAndDeployDto> policyAndDeployDtos = deploymentTeamService.getNewestTeam(companyId, Set.of(prNumber));
+        if(policyAndDeployDtos.isEmpty()){
             pr.setCostEstimateProcessing(PrCostEstimateEnum.PENDING.getValue());
             pr.setModifiedDate(Date.from(Instant.now()));
             return purchaseRequisitionRepository.save(pr);
         }
-
-        String costEstProcessState = determineCostEstimateProcess
-                (latestEstimationTeam.getState(), estimateAppraisalState, pr);
+        PolicyAndDeployDto firstPolicyAndDeploy = policyAndDeployDtos.get(0);
+        String costEstProcessState = determineCostEstimateProcess(firstPolicyAndDeploy.getState(), estimateAppraisalState, pr);
         if(!StringUtils.isEmpty(costEstProcessState)){
             pr.setCostEstimateProcessing(costEstProcessState);
             pr.setModifiedDate(Date.from(Instant.now()));
@@ -629,10 +627,10 @@ public class PurchaseRequisitionService implements Loggable {
 //    }
 
     private Map<String, String> determineProcessByEstimateTeamV2(Long companyId, String costEstimateTeamState,
-                                                    List<PurchaseRequisition> purchaseRequisitions){
+                                                                 List<PurchaseRequisition> purchaseRequisitions) {
         Map<String, String> result = new HashMap<>();
-        if(Constants.REMOVED_ESTIMATE_TEAM.equals(costEstimateTeamState)){
-            for(PurchaseRequisition pr : purchaseRequisitions){
+        if (Constants.REMOVED_ESTIMATE_TEAM.equals(costEstimateTeamState)) {
+            for (PurchaseRequisition pr : purchaseRequisitions) {
                 result.put(pr.getPrNumber(), PrCostEstimateEnum.PENDING.getValue());
             }
             return result;
@@ -643,25 +641,21 @@ public class PurchaseRequisitionService implements Loggable {
         List<String> prNumbers = purchaseRequisitions.stream()
                 .map(PurchaseRequisition::getPrNumber)
                 .collect(Collectors.toList());
-        if(Constants.CANCELED_EOFFICE.equals(costEstimateTeamState)){
-            Map<String, PolicyAndDeploy> map = deploymentTeamService.findLatestEstimationTeamByPrNumberV2
-                    (companyId, prNumbers);
-            if(map.isEmpty()){
-                for(PurchaseRequisition pr : purchaseRequisitions){
+        if (Constants.CANCELED_EOFFICE.equals(costEstimateTeamState)) {
+            List<PolicyAndDeployDto> policyAndDeployDtos = deploymentTeamService.getNewestTeam
+                    (companyId, new HashSet<>(prNumbers));
+            if (policyAndDeployDtos.isEmpty()) {
+                for (PurchaseRequisition pr : purchaseRequisitions) {
                     result.put(pr.getPrNumber(), PrCostEstimateEnum.PENDING.getValue());
                 }
                 return result;
             }
-            for(Map.Entry<String, PolicyAndDeploy> entry : map.entrySet()){
-                for(PurchaseRequisition pr : purchaseRequisitions){
-                    if(entry.getKey().equals(pr.getPrNumber())){
-                        if(StringUtils.isEmpty(entry.getValue().getId())){
-                            result.put(pr.getPrNumber(), PrCostEstimateEnum.PENDING.getValue());
-                        }else{
-                            String costEstimateProcess = determineCostEstimateProcess
-                                    (entry.getValue().getState(), null, pr);
-                            result.put(pr.getPrNumber(), costEstimateProcess);
-                        }
+
+            for (PolicyAndDeployDto item : policyAndDeployDtos) {
+                for (PurchaseRequisition pr : purchaseRequisitions) {
+                    if (pr.getPrNumber().equals(item.getPrNumber())) {
+                        String costEstimateProcess = determineCostEstimateProcess(item.getState(), null, pr);
+                        result.put(pr.getPrNumber(), costEstimateProcess);
                     }
                 }
             }
@@ -670,15 +664,15 @@ public class PurchaseRequisitionService implements Loggable {
 
         Map<String, EstimateAppraisal> map = estimateAppraisalService.findActiveEstimateAppraisalV2
                 (companyId, null, prNumbers);
-        if(map.isEmpty()){
-            for(PurchaseRequisition pr : purchaseRequisitions){
+        if (map.isEmpty()) {
+            for (PurchaseRequisition pr : purchaseRequisitions) {
                 map.put(pr.getPrNumber(), null);
             }
         }
 
-        for(PurchaseRequisition item : purchaseRequisitions){
-            for(Map.Entry<String, EstimateAppraisal> entry : map.entrySet()){
-                if(entry.getKey().equals(item.getPrNumber())){
+        for (PurchaseRequisition item : purchaseRequisitions) {
+            for (Map.Entry<String, EstimateAppraisal> entry : map.entrySet()) {
+                if (entry.getKey().equals(item.getPrNumber())) {
                     String estimateAppraisalState = entry.getValue() != null ? entry.getValue().getState() : null;
                     String costEstimateProcess = determineCostEstimateProcess(costEstimateTeamState, estimateAppraisalState, item);
                     result.put(item.getPrNumber(), costEstimateProcess);
@@ -719,9 +713,9 @@ public class PurchaseRequisitionService implements Loggable {
             }
 
             if (EstimateAppraisalEnum.REWORK.getValue().equals(estimateAppraisalState)
-                    && Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT.compareTo(pr.getTotalBaseAmount()) < 0) {
+                    && Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT.compareTo(pr.getTotalBaseAmount()) <= 0) {
                 return PrCostEstimateEnum.ESTIMATED_REWORK.getValue();
-            } else if (Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT.compareTo(pr.getTotalBaseAmount()) >= 0) {
+            } else if (Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT.compareTo(pr.getTotalBaseAmount()) > 0) {
                 return PrCostEstimateEnum.CANCEL.getValue();
             }
 

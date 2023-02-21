@@ -76,6 +76,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
                 .email(user.getEmail())
                 .phoneNumber(null)
                 .uid(user.getId())
+                .name(user.getFullName())
                 .build();
         return repository.save(vendorUser);
     }
