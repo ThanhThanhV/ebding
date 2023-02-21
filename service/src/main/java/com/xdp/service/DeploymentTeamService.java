@@ -388,7 +388,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         Map<String, Date> mapDate = new HashMap<>();
         Map<String, String> mapIds = new HashMap<>();
         //get from bidding
-        if (list.size() == 0) {
+        if (list.size() < prNumbers.size()) {
             for (String i : prNumbers) {
                 List<PolicyAndDeployDto> j = getFromBidding(i);
                 listByPR.addAll(j);
