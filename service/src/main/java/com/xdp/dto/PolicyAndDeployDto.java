@@ -16,7 +16,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Log4j2
-public class PolicyAndDeployDto {
+public class PolicyAndDeployDto implements Comparable<PolicyAndDeployDto>{
     private String id;
     private String version;
     private String biddingId; // mã gói thầu
@@ -34,4 +34,9 @@ public class PolicyAndDeployDto {
     private String type; // điểu chỉnh, bổ sung
     private List<String> typeDecision; // loại quyết định
     private String title;
+
+    @Override
+    public int compareTo(PolicyAndDeployDto o) {
+        return o.getCreateDate().compareTo(getCreateDate());
+    }
 }

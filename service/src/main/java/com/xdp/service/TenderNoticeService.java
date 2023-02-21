@@ -109,6 +109,10 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         for (int i = 0; i < data.getNumberOfElements(); i++) {
             TenderNoticeListDto item = MapperUtils.map(data.getContent().get(i), TenderNoticeListDto.class);
             item.setCare(false);
+            if (item.getCloseBiddingDate().before(new Date())){
+                item.setStatusBidding("complete");
+            }
+            else  item.setStatusBidding("open");
             result.add(item);
             ids.add(item.getBiddingCode());
         }
