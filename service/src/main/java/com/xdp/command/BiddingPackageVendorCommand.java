@@ -25,4 +25,5 @@ public class BiddingPackageVendorCommand implements Serializable {
     private String email;
     private String phoneNumber;
     private String state;
+    private String uid;
 }
