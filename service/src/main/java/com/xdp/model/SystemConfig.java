@@ -22,9 +22,10 @@ public class SystemConfig extends PersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
-    private String application;
     private String type;
+    private String application;
     private String language;
+    private String title;
     @Column(columnDefinition = "nvarchar(MAX)")
     private String content;
 }
