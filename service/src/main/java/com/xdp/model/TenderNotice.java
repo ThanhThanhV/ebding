@@ -60,6 +60,7 @@ public class TenderNotice extends PersistableEntity<String> {
     private String biddingDocumentFeeUnit;
     @Column(columnDefinition = "nvarchar(1000)")
     private String releaseBiddingDocumentLocation; // địa điểm phát hành
+    @Column(columnDefinition = "nvarchar(255)")
     private String bidCoverValue; // giá trị bảo đảm
     private String timeCoverValue; // hiệu lực đảm bảo dự thầu
     @Column(columnDefinition = "nvarchar(1000)")
