@@ -367,7 +367,7 @@ public class PurchaseRequisitionService implements Loggable {
         if (totalBaseAmount == null) {
             return PrCostEstimateEnum.NO_NEED.getValue();
         }
-        if (Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT.compareTo(totalBaseAmount) >= 0) {
+        if (Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT.compareTo(totalBaseAmount) > 0) {
             if(PrCostEstimateEnum.CANCEL.getValue().equals(currentCEProcessing)){
                 return currentCEProcessing;
             }
@@ -713,9 +713,9 @@ public class PurchaseRequisitionService implements Loggable {
             }
 
             if (EstimateAppraisalEnum.REWORK.getValue().equals(estimateAppraisalState)
-                    && Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT.compareTo(pr.getTotalBaseAmount()) < 0) {
+                    && Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT.compareTo(pr.getTotalBaseAmount()) <= 0) {
                 return PrCostEstimateEnum.ESTIMATED_REWORK.getValue();
-            } else if (Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT.compareTo(pr.getTotalBaseAmount()) >= 0) {
+            } else if (Constants.MIN_ESTIMATE_APPRAISAL_AMOUNT.compareTo(pr.getTotalBaseAmount()) > 0) {
                 return PrCostEstimateEnum.CANCEL.getValue();
             }
 
