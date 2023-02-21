@@ -24,20 +24,20 @@ public class DateToViet {
         SimpleDateFormat formatter = new SimpleDateFormat("dd-MM-yyyy");
 
         List<String> cutDate = List.of(String.valueOf(formatter.format(date)).split("-"));
-        return "Ngày " + cutDate.get(0) + " tháng " + cutDate.get(1) + " năm " + cutDate.get(2) ;
+        return " " + cutDate.get(0) + " / " + cutDate.get(1) + " / " + cutDate.get(2) ;
     }
 
     public static String monthToString(Date date) {
         SimpleDateFormat formatter = new SimpleDateFormat("dd-MM-yyyy");
 
         List<String> cutDate = List.of(String.valueOf(formatter.format(date)).split("-"));
-        return  "Tháng " + cutDate.get(1) + "/" + cutDate.get(2) ;
+        return  " " + cutDate.get(1) + "/" + cutDate.get(2) ;
     }
 
     public static String minuteToString(Date date) {
         SimpleDateFormat formatter = new SimpleDateFormat("hh-mm-dd-MM-yyyy");
 
         List<String> cutDate = List.of(String.valueOf(formatter.format(date)).split("-"));
-        return cutDate.get(0)+ " giờ " + cutDate.get(1) + " phút, " + " ngày " + cutDate.get(2) + " tháng " + cutDate.get(3) + " năm " + cutDate.get(4) ;
+        return cutDate.get(0)+ "  " + cutDate.get(1) + " " + cutDate.get(2) + " " + cutDate.get(3) + cutDate.get(4) ;
     }
 }
