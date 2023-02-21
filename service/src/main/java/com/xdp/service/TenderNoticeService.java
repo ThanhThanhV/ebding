@@ -267,7 +267,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     @Transactional
     public TenderNotice upPost(Long cid, String uid, String id) {
-        Optional<TenderNotice> check = repository.findByIdAndStatusIn(id, Set.of(Constants.ENTITY_ACTIVE));
+        Optional<TenderNotice> check = repository.findByIdAndStatusIn(id, Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
 
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot_create_tender_notice");
