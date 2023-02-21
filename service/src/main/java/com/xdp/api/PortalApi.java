@@ -43,4 +43,15 @@ public class PortalApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @GetMapping(value = "/vendor/get-by-user/{userId}")
+    public ResponseEntity getVendorByUser(@RequestHeader("cid") Long cid,
+                                          @RequestHeader("uid") String uid,
+                                          @PathVariable("userId") String portalUserId) {
+        try {
+            return ResponseUtils.handlerSuccess(portalService.getVendorByUser(cid, uid, portalUserId));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }

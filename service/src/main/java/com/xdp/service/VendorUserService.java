@@ -6,6 +6,7 @@ import com.xdp.command.PortalCreateUserCommand;
 import com.xdp.dto.PortalUserCreateDto;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.service.BaseService;
+import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageVendor;
@@ -24,6 +25,7 @@ import org.springframework.web.client.RestTemplate;
 
 import java.net.URI;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @Log4j2
@@ -92,5 +94,14 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
             biddingPackageVendorService.updateUser(cmd.getBpVendorId(), user.getId(), vendorUser.getVendorCode());
         }
         return vendorUser;
+    }
+
+    @Transactional(readOnly = true)
+    public VendorUser getByUser(Long cid, String uid, String portalUserId) {
+        Optional<VendorUser> vendorUsers = repository.findByUidAndStatus(portalUserId, Constants.ENTITY_ACTIVE);
+        if (vendorUsers.isEmpty()) {
+            return null;
+        }
+        return vendorUsers.get();
     }
 }
