@@ -18,7 +18,6 @@ import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.DeploymentTeamRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -503,40 +502,6 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             return MapperUtils.map(policyAndDeploys.get(1), PolicyAndDeployDto.class);
         }
         return new PolicyAndDeployDto();
-    }
-
-    @Transactional(readOnly = true)
-    public Map<String, PolicyAndDeploy> findLatestEstimationTeamByPrNumberV2(Long companyId, List<String> prNumbers) {
-//        String concatPrNumber = StringUtils.join(prNumbers, ",");
-        List<PolicyAndDeploy> policyAndDeploys = policyAndDeployRepository.findEstimationTeamsPrNumbersV2
-                (companyId, prNumbers);
-        if (policyAndDeploys.isEmpty()) {
-            return new HashMap<>();
-        }
-        Map<String, List<PolicyAndDeploy>> maps = new HashMap<>();
-        for(PolicyAndDeploy item : policyAndDeploys){
-            for(String prNumber : prNumbers){
-                if(item.getPrNumber().equals(prNumber)){
-                    if(!maps.containsKey(prNumber)){
-                        maps.put(prNumber, new ArrayList<>());
-                    }
-                    maps.get(prNumber).add(item);
-                }
-            }
-        }
-        Map<String, PolicyAndDeploy> result = new HashMap<>();
-        for(Map.Entry<String, List<PolicyAndDeploy>> entry : maps.entrySet()){
-            if(!result.containsKey(entry.getKey())){
-                if(!Constants.CANCELED_EOFFICE.equals(entry.getValue().get(0))){
-                    result.put(entry.getKey(), entry.getValue().get(0));
-                }
-                if(entry.getValue().size() >= 2){
-                    result.put(entry.getKey(), entry.getValue().get(1));
-                }
-                result.put(entry.getKey(), new PolicyAndDeploy());
-            }
-        }
-        return result;
     }
 
     @Transactional
