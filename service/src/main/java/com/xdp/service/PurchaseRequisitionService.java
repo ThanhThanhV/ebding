@@ -672,14 +672,14 @@ public class PurchaseRequisitionService implements Loggable {
                 (companyId, null, prNumbers);
         if(map.isEmpty()){
             for(PurchaseRequisition pr : purchaseRequisitions){
-                result.put(pr.getPrNumber(), null);
+                map.put(pr.getPrNumber(), null);
             }
         }
 
         for(PurchaseRequisition item : purchaseRequisitions){
             for(Map.Entry<String, EstimateAppraisal> entry : map.entrySet()){
                 if(entry.getKey().equals(item.getPrNumber())){
-                    String estimateAppraisalState = entry.getValue().getState();
+                    String estimateAppraisalState = entry.getValue() != null ? entry.getValue().getState() : null;
                     String costEstimateProcess = determineCostEstimateProcess(costEstimateTeamState, estimateAppraisalState, item);
                     result.put(item.getPrNumber(), costEstimateProcess);
                 }

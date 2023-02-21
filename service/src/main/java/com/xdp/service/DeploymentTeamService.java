@@ -18,6 +18,7 @@ import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.DeploymentTeamRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -506,6 +507,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
 
     @Transactional(readOnly = true)
     public Map<String, PolicyAndDeploy> findLatestEstimationTeamByPrNumberV2(Long companyId, List<String> prNumbers) {
+//        String concatPrNumber = StringUtils.join(prNumbers, ",");
         List<PolicyAndDeploy> policyAndDeploys = policyAndDeployRepository.findEstimationTeamsPrNumbersV2
                 (companyId, prNumbers);
         if (policyAndDeploys.isEmpty()) {
