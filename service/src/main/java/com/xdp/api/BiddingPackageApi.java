@@ -8,6 +8,7 @@ import com.xdp.service.BiddingPackageService;
 import com.xdp.service.VendorShortlistService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.repository.query.Param;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -139,5 +140,13 @@ public class BiddingPackageApi {
                                                   BpForLetterCriteria criteria,
                                                   Pageable pageable) {
         return ResponseUtils.handlerSuccess(biddingPackageService.filterBPApplyForLetters(companyId, criteria, pageable));
+    }
+
+    @GetMapping("/{code}/interested-by-vendor/{vendorCode}")
+    public ResponseEntity filterInterestedBiddingPackage(@RequestHeader(value = "cid", required = false) Long companyId,
+                                                         @RequestHeader(value = "uid", required = false) String userId,
+                                                         @PathVariable("code") String biddingPackageCode,
+                                                         @PathVariable String vendorCode){
+        return ResponseUtils.handlerSuccess(biddingPackageService.filterInterestedBiddingPackage(companyId, biddingPackageCode, vendorCode));
     }
 }

@@ -1,6 +1,7 @@
 package com.xdp.repository;
 
 import com.xdp.dto.BpBdInterface;
+import com.xdp.dto.PortalBiddingPackageInterface;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingPackage;
 import org.springframework.data.domain.Page;
@@ -266,4 +267,29 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                                         @Param("biddingPackageType") List<String> biddingPackageType,
                                                         @Param("typeLetter") String typeLetter,
                                                         Pageable pageable);
+
+    @Query(value = "select ten.releaseBiddingDocumentDate as releaseBiddingDocumentDate, " +
+            "       ten.closeBiddingDate as closeBiddingDate, " +
+            "       bp.code as biddingPackageCode, " +
+            "       bp.name as biddingPackageName, " +
+            "       bpv.code as biddingPackageVendorCode, " +
+            "       bpv.formalName as formalName, " +
+            "       bpv.taxIdentificationNumber as taxIdentificationNumber, " +
+            "       bpv.representative as representative, " +
+            "       bpv.email as email, " +
+            "       bpv.phoneNumber as phoneNumber, " +
+            "       bpv.state as biddingPackageVendorState, " +
+            "       bpv.userId as userId, " +
+            "       ten.id as tenderNoticeId " +
+            "from BiddingPackage bp " +
+            "         join TenderNotice ten " +
+            "              on bp.code = ten.biddingCode " +
+            "join BiddingPackageVendor bpv " +
+            "on bp.code = bpv.biddingPackageCode " +
+            "where bp.status = 1 " +
+            "  and bpv.status = 1 " +
+            "  and bp.code = :biddingPackageCode " +
+            "  and bpv.code = :vendorCode ")
+    PortalBiddingPackageInterface filterPortalBiddingPackage
+            (@Param("biddingPackageCode") String biddingPackageCode, @Param("vendorCode") String vendorCode);
 }
