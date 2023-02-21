@@ -638,7 +638,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .state("ADD")
                     .type("ADD")
                     .teams(optional.get().getTeams())
-                    .title(optional.get().getTitle())
+                    .title(command.getTitle())
                     .build();
             PolicyAndDeploy response = repository.save(result);
             id = response.getId();

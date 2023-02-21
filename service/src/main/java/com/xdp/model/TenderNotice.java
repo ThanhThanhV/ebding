@@ -60,15 +60,16 @@ public class TenderNotice extends PersistableEntity<String> {
     private String biddingDocumentFeeUnit;
     @Column(columnDefinition = "nvarchar(1000)")
     private String releaseBiddingDocumentLocation; // địa điểm phát hành
+    @Column(columnDefinition = "nvarchar(255)")
     private String bidCoverValue; // giá trị bảo đảm
     private String timeCoverValue; // hiệu lực đảm bảo dự thầu
     @Column(columnDefinition = "nvarchar(1000)")
     private String noticeForm; // Mẫu thông báo
     @Column(columnDefinition = "nvarchar(1000)")
     private String noticeTitle; // Tiêu đề
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "nvarchar(MAX)")
     private String noticeContent; // nội dung
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "nvarchar(MAX)")
     private String noticeFillContent; // nội dung sau khi fill
     private Date postDate;
 }

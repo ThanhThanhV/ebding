@@ -1,7 +1,9 @@
 package com.xdp.service;
 
+import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsrlib.services.NotificationService;
 import com.xdp.command.EventTestCommand;
+import com.xdp.command.SystemConfigCommand;
 import com.xdp.dto.BiddingDocumentDto;
 import com.xdp.dto.SystemConfigDto;
 import com.xdp.kafka.dto.EventRequest;
@@ -17,6 +19,8 @@ import com.xdp.repository.TemplateRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -35,5 +39,70 @@ public class SystemConfigService extends BaseService<SystemConfig, String, Syste
             return MapperUtils.map(configs.get(0), SystemConfigDto.class);
         }
         return null;
+    }
+
+    public Page filterTemplateNotice(Long companyId, String uid, String letter, Pageable pageable) {
+        return repository.filterAndFind(companyId, Constants.ENTITY_ACTIVE, letter, pageable);
+    }
+
+    public SystemConfig getTemplateNotice(Long companyId, String uid, String id) {
+        Optional<SystemConfig> configs = repository.findById(id);
+        if (configs.isEmpty()){
+            throw new BsrException(400, "not_found_template_notice");
+        }
+        return configs.get();
+    }
+
+    public SystemConfig createTemplateNotice(Long companyId, String uid, SystemConfigCommand command) {
+        Optional<SystemConfig> configs = repository.findByStatusAndCompanyIdAndApplicationAndTypeAndLanguage(Constants.ENTITY_ACTIVE, companyId, command.getApplication(), command.getType(), command.getLanguage());
+        if (configs.isPresent()) {
+            throw new BsrException(400, "cannot_create_template");
+        }
+
+        SystemConfig result = SystemConfig.builder()
+                .type(command.getType())
+                .companyId(companyId)
+                .createBy(uid)
+                .application(command.getApplication())
+                .language(command.getLanguage())
+                .title(command.getTitle())
+                .content(command.getContent())
+                .build();
+        return repository.save(result);
+    }
+
+    public SystemConfig updateTemplateNotice(Long companyId, String uid, String id, SystemConfigCommand command) {
+        Optional<SystemConfig> check = repository.findById(id);
+
+        if (check.isEmpty()) {
+            throw new BsrException(400, "not_found_template_notice");
+        }
+
+        Optional<SystemConfig> configs = repository.findByStatusAndCompanyIdAndApplicationAndTypeAndLanguage(Constants.ENTITY_ACTIVE, companyId, command.getApplication(), command.getType(), command.getLanguage());
+        if (configs.isPresent()) {
+            if (!configs.get().getId().equals(id)) {
+                throw new BsrException(400, "cannot_update_template_notice");
+            }
+        }
+
+        SystemConfig result = check.get();
+        result.setType(command.getType());
+        result.setApplication(command.getApplication());
+        result.setLanguage(command.getLanguage());
+        result.setTitle(command.getTitle());
+        result.setContent(command.getContent());
+        return repository.save(result);
+    }
+
+    public SystemConfig deleteTemplateNotice(Long companyId, String uid, String id) {
+        Optional<SystemConfig> check = repository.findById(id);
+
+        if (check.isEmpty()) {
+            throw new BsrException(400, "not_found_template_notice");
+        }
+
+        check.get().setStatus(0);
+        repository.save(check.get());
+        return new SystemConfig();
     }
 }

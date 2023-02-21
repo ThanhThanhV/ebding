@@ -53,4 +53,5 @@ public class TenderNoticeListDto {
     private Date createDate;
     private Boolean care;
     private Integer status;
+    private String statusBidding;
 }

@@ -465,4 +465,10 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setModifiedDate(Date.from(Instant.now()));
         biddingPackageRepository.save(biddingPackage);
     }
+
+    @Transactional(readOnly = true)
+    public PortalBiddingPackageInterface filterInterestedBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode){
+        PortalBiddingPackageInterface dto = biddingPackageRepository.filterPortalBiddingPackage(biddingPackageCode, vendorCode);
+        return dto;
+    }
 }
