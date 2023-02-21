@@ -15,4 +15,5 @@ public interface SystemConfigRepository extends BaseRepo<SystemConfig, String> {
             "where sc.status=:status " +
             "and sc.companyId=:cid")
     List<SystemConfig> findByStatusAndCompanyId(Integer status, Long cid);
+//    List<SystemConfig> findByStatusAndCompanyIdAndApplicationAndType(Integer status, Long cid);
 }
