@@ -511,6 +511,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     public DeploymentTeamAdjustDto addOrAdjust(Long cid, String prNumber, String action, DeploymentTeamAdjustCommand command) {
         PolicyAndDeployDto responseResult = new PolicyAndDeployDto();
         String type;
+        String state;
         List<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateNotInOrderByCreateDateDesc
                 (prNumber, List.of("CANCEL_EPROCURE", "CANCEL_EOFFICE"));
         if (optional.size() < 1) {
@@ -556,6 +557,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                     .build();
             PolicyAndDeploy response = policyAndDeployRepository.save(result);
             type = response.getType();
+            state = response.getState();
             //Tạo tổ triển khai mới
             List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
             for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
@@ -583,6 +585,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         } else return new DeploymentTeamAdjustDto();
         DeploymentTeamAdjustDto result = MapperUtils.map(command, DeploymentTeamAdjustDto.class);
         result.setType(type);
+        result.setState(state);
         return result;
     }
 }
