@@ -30,4 +30,5 @@ public class VendorUser extends PersistableEntity<String> {
     @NotNull
     private String vendorCode;
     private String uid;
+    private String name;
 }

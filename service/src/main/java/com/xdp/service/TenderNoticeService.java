@@ -174,13 +174,19 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     @Transactional
     public TenderNotice update(Long cid, String uid, String id, TenderNoticeUpdateCommand command) {
-        Optional<TenderNotice> check = repository.findByBiddingCodeAndStatusIn(command.getBiddingCode(), Set.of(Constants.ENTITY_ACTIVE));
+        Optional<TenderNotice> check = repository.findByBiddingCodeAndStatusIn(command.getBiddingCode(), Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
 
         if (check.isEmpty()) {
-            throw new BsrException(400, "cannot_create_tender_notice");
+            throw new BsrException(400, "cannot_update_tender_notice");
         }
         Optional<TenderNotice> optional = repository.findById(id);
         TenderNotice result = optional.get();
+
+        if (check.get().getStatus() == Constants.STATE_COMPLETED){
+            result.setNoticeFillContent(command.getNoticeFillContent());
+            return repository.save(result);
+        }
+
         result.setBiddingCode(command.getBiddingCode());
         result.setTypeBidding(command.getTypeBidding());
         result.setName(command.getName());
@@ -282,7 +288,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         Optional<TenderNotice> optional = repository.findById(id);
 
         if (optional.isEmpty()){
-            throw new BsrException(400,"not found");
+            throw new BsrException(400,"not_found_tender_notice");
         }
         TenderNotice tenderNotice = optional.get();
         response = MapperUtils.map(tenderNotice, TenderNoticeListDto.class);
@@ -303,7 +309,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     public TenderNotice deleteById(Long cid, String uid, String id) {
         Optional<TenderNotice> optional = repository.findByIdAndStatusIn(id, Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
         if (optional.isEmpty()) {
-            throw new BsrException("not_found");
+            throw new BsrException("not_found_tender_notice");
         }
         optional.get().setStatus(3);
         repository.save(optional.get());

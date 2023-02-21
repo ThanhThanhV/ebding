@@ -17,7 +17,7 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class PayloadSignResponseDto {
-    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyy HHmmss")
+    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss")
     private Date approvedDate;
     private String symbol;
     private String documentNo;
