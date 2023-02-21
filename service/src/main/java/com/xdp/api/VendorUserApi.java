@@ -45,4 +45,16 @@ public class VendorUserApi extends BaseApi<VendorUser, String> {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @GetMapping(value = "/get-by-user/{portalUserId}")
+    public ResponseEntity getByUser(@RequestHeader("cid") Long cid,
+                                      @RequestHeader("uid") String uid,
+                                      @PathVariable("portalUserId") String portalUserId)
+    {
+        try {
+            return ResponseUtils.handlerSuccess(vendorUserService.getByUser(cid, uid, portalUserId));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }
