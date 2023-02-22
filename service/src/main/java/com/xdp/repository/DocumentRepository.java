@@ -40,13 +40,13 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
     List<Document> findBySessionAndStateAndStatus(String session, String state, Integer status);
 
     @Query(value = "select doc from Document doc " +
-            "where doc.biddingPackageCode like concat ('%;', :biddingPackageCode, ';%') " +
+            "where doc.biddingPackageCode = :biddingPackageCode " +
             "and doc.status = :status " +
             "and doc.ref is null " +
             "order by doc.createDate asc ")
     Page<Document> findByBiddingPackageCodeAndStatus(String biddingPackageCode, Integer status, Pageable pageable);
     @Query(value = "select doc from Document doc " +
-            "where doc.biddingPackageCode  like concat ('%;', :biddingPackageCode, ';%') " +
+            "where doc.biddingPackageCode = :biddingPackageCode " +
             "and doc.status = :status " +
             "and doc.ref is not null " +
             "order by doc.createDate asc ")
