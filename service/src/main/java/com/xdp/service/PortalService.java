@@ -3,14 +3,12 @@ package com.xdp.service;
 
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.RegistryBiddingPackageCommand;
-import com.xdp.dto.HistoryDto;
 import com.xdp.dto.PortalTenderNoticeDto;
 import com.xdp.dto.PortalTenderNoticeDtoInterface;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageVendor;
-import com.xdp.model.History;
-import com.xdp.model.TenderNotice;
+import com.xdp.model.VendorUser;
 import com.xdp.repository.TenderNoticeRepository;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -23,13 +21,15 @@ import java.util.List;
 public class PortalService extends BasePortalService implements Loggable {
 
     private final BiddingPackageVendorService biddingPackageVendorService;
+    private final VendorUserService vendorUserService;
     private final TenderNoticeRepository tenderNoticeRepository;
 
     public PortalService(RedisCacheManager _redisCacheManager,
                          BiddingPackageVendorService _biddingPackageVendorService,
-                         TenderNoticeRepository _tenderNoticeRepository) {
+                         VendorUserService _vendorUserService, TenderNoticeRepository _tenderNoticeRepository) {
         super(_redisCacheManager);
         this.biddingPackageVendorService = _biddingPackageVendorService;
+        this.vendorUserService = _vendorUserService;
         this.tenderNoticeRepository = _tenderNoticeRepository;
     }
 
@@ -44,5 +44,11 @@ public class PortalService extends BasePortalService implements Loggable {
         Page<PortalTenderNoticeDtoInterface> tenderNotices =  tenderNoticeRepository.getBiddingPackageByUser(uid, pageable);
         List<PortalTenderNoticeDto> dtos = MapperUtils.map(tenderNotices.getContent(), PortalTenderNoticeDto.class);
         return new PageImpl<>(dtos, pageable, tenderNotices.getTotalElements());
+    }
+
+    public VendorUser getVendorByUser(Long cid, String uid, String portalUserId) {
+        Long companyId = switchCompany(cid);
+
+        return vendorUserService.getByUser(companyId, uid, portalUserId);
     }
 }

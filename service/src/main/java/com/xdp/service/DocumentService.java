@@ -107,13 +107,23 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     }
 
     public Page<DocumentDto> filterByRef(String refType, String refId, Pageable pageable) {
-        Page<Document> docs =  repository.findByRefTypeAndRefIdAndStatus(refType, refId, Constants.ENTITY_ACTIVE, pageable);
+        Page<Document> docs;
+        if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
+            docs = repository.findByBiddingPackageCodeAndStatus(refId, Constants.ENTITY_ACTIVE, pageable);
+        } else {
+            docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId, Constants.ENTITY_ACTIVE, pageable);
+        }
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
     }
 
     public Page<DocumentDto> filterSignedByRef(String refType, String refId, Pageable pageable) {
-        Page<Document> docs =  repository.findSignedByRefTypeAndRefIdAndStatus(refType, refId, Constants.ENTITY_ACTIVE, pageable);
+        Page<Document> docs;
+        if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
+            docs = repository.findSignedByBiddingPackageCodeAndStatus(refId, Constants.ENTITY_ACTIVE, pageable);
+        } else {
+            docs = repository.findSignedByRefTypeAndRefIdAndStatus(refType, refId, Constants.ENTITY_ACTIVE, pageable);
+        }
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
     }

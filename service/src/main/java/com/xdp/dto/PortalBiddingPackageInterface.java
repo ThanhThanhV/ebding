@@ -3,7 +3,7 @@ package com.xdp.dto;
 import java.util.Date;
 
 public interface PortalBiddingPackageInterface {
-    String getReleasePrepareBiddingDocumentDate(); // thời gian phát hành và chuẩn bị
+    String getReleaseBiddingDocumentDate();
     Date getCloseBiddingDate(); // thời gian phát hành
     String getBiddingPackageCode();
     String getBiddingPackageName();
@@ -15,4 +15,6 @@ public interface PortalBiddingPackageInterface {
     String getBiddingPackageVendorState();
     String getUserId();
     String getTenderNoticeId();
+    String getBiddingPackageId();
+    String getEmail();
 }

@@ -34,7 +34,7 @@ public class SystemConfigService extends BaseService<SystemConfig, String, Syste
     }
 
     public SystemConfigDto getData(Long companyId, String uid) {
-        List<SystemConfig> configs = repository.findByStatusAndCompanyId(Constants.ENTITY_ACTIVE, companyId);
+        List<SystemConfig> configs = repository.findByStatusAndCompanyId(Constants.ENTITY_ACTIVE, companyId, Constants.SYSTEM_CONFIG_TYPE);
         if (configs.size() > 0) {
             return MapperUtils.map(configs.get(0), SystemConfigDto.class);
         }

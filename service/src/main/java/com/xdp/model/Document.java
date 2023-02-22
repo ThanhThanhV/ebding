@@ -24,6 +24,7 @@ public class Document extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String application;
+    private String biddingPackageCode; // mã gói thầu
     private String refType;
     private String refId;
     // ref to constant
