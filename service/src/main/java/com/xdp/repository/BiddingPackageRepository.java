@@ -291,6 +291,6 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and bpv.status = 1 " +
             "  and bp.code = :biddingPackageCode " +
             "  and bpv.code = :vendorCode ")
-    PortalBiddingPackageInterface filterPortalBiddingPackage
+    Optional<PortalBiddingPackageInterface> filterPortalBiddingPackage
             (@Param("biddingPackageCode") String biddingPackageCode, @Param("vendorCode") String vendorCode);
 }
