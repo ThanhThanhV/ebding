@@ -104,4 +104,10 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
     private Date passwordSupplyTime;
 
     private String contractType;
+
+    @Column(columnDefinition = "nvarchar(MAX)")
+    private String receiveLocation;
+
+    @Column(columnDefinition = "nvarchar(MAX)")
+    private String contact;
 }
