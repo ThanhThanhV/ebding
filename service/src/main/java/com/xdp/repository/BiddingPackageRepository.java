@@ -188,9 +188,12 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "pa.divisionRefNos as divisionRefNos, " +
             "pa.reason as reason, " +
             "pa.contractType as contractType  " +
-            "from BiddingPackage pa " +
+            "from BiddingPackage pa join VendorSelectionPlan vsp " +
+            "on pa.code = vsp.biddingPackageCode " +
             "where pa.companyId = :companyId " +
             "  and pa.status = 1 " +
+            "  and vsp.status = 1 " +
+            "  and vsp.state <> 'CANCELED' "+
             "  and (((lower(pa.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    or (lower(pa.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "  and (pa.state in (:biddingPackageState) or COALESCE(:biddingPackageState, '#') = '#') " +
