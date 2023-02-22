@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.util.HashMap;
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -35,10 +36,12 @@ public class PortalApi {
     // danh sách gói thầu tham gia, quan tâm, ..
     @GetMapping(value = "/bidding-package")
     public ResponseEntity getBiddingPackage(@RequestHeader("cid") Long cid,
-                                                 @RequestHeader("uid") String uid,
+                                            @RequestHeader("uid") String uid,
+                                            @RequestParam(required = false) List<String> state,
+                                            @RequestParam(required = false) String query,
                                                  Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(portalService.getBiddingPackage(cid, uid, pageable));
+            return ResponseUtils.handlerSuccess(portalService.getBiddingPackage(cid, uid, query, state, pageable));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
