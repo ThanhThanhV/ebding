@@ -91,7 +91,7 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
     private String deadlinePaymentRequirement;
 
 //    ghi chu cua yeu cau chao gia
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "nvarchar(MAX)")
     private String rfqRemark;
 
 //    thoi diem hen han nop bao gia
