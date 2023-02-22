@@ -228,7 +228,6 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             postDate = DateToViet.formatDate(tenderNotice.getPostDate(), "DATE");
         }
 
-
         Map<String, Object> map = new HashMap<>();
         for (Field field : tenderNotice.getClass().getDeclaredFields()) {
             field.setAccessible(true);

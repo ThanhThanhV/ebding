@@ -38,6 +38,6 @@ public class DateToViet {
         SimpleDateFormat formatter = new SimpleDateFormat("hh-mm-dd-MM-yyyy");
 
         List<String> cutDate = List.of(String.valueOf(formatter.format(date)).split("-"));
-        return cutDate.get(0)+ "  " + cutDate.get(1) + " " + cutDate.get(2) + " " + cutDate.get(3) + cutDate.get(4) ;
+        return cutDate.get(0)+ ":" + cutDate.get(1) + " " + cutDate.get(2) + "/" + cutDate.get(3) + "/" + cutDate.get(4) ;
     }
 }
