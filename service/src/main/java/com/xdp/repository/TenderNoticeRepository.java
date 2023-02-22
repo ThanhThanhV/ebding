@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Date;
@@ -65,6 +66,10 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "inner join BiddingPackageVendor bpv " +
             "on tn.biddingCode = bpv.biddingPackageCode " +
             "where bpv.userId = :uid " +
+            "and ((lower(tn.biddingName) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "   or (lower(tn.biddingCode) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))" +
+            "and (bpv.state in (:state) or COALESCE(:state, '#') = '#') " +
             "order by tn.createDate desc")
-    Page<PortalTenderNoticeDtoInterface> getBiddingPackageByUser(String uid, Pageable pageable);
+    Page<PortalTenderNoticeDtoInterface> getBiddingPackageByUser(String uid, @Param("query") String query,
+                                                                 @Param("state") List<String> state, Pageable pageable);
 }
