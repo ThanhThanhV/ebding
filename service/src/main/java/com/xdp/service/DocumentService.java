@@ -87,19 +87,32 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
     public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
         try {
+//            Set<String> biddingPackageCode = new HashSet<>();
             JsonObject data = Buffer.buffer(payload).toJsonObject();
-            Document newEntity = data.mapTo(Document.class);
+            Document entity = data.mapTo(Document.class);
 
             List<Document> exists = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
-                    newEntity.getRefType(), newEntity.getRefId(), newEntity.getContentType(), newEntity.getContentId(),
-                    newEntity.getType(), Constants.ENTITY_ACTIVE
+                    entity.getRefType(), entity.getRefId(), entity.getContentType(), entity.getContentId(),
+                    entity.getType(), Constants.ENTITY_ACTIVE
             );
 
+//            if (entity.getBiddingPackageCode() != null) {
+//                biddingPackageCode.add(String.format(";%s;", entity.getBiddingPackageCode()));
+//            }
+
             if (exists.size() > 0) {
-                return this.update(exists.get(0).getId(), payload, userId, companyId);
+                entity = this.update(exists.get(0).getId(), payload, userId, companyId);
+
+            } else {
+                entity = this.create(payload, userId, companyId);
             }
 
-            return this.create(payload, userId, companyId);
+            // update again package code
+//            if (biddingPackageCode.size() > 0 && entity.getBiddingPackageCode() != null) {
+//                biddingPackageCode.add()
+//            }
+
+            return entity;
 
         } catch (Exception ex) {
             throw new BsrException(500, ex.getMessage());
@@ -110,6 +123,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         Page<Document> docs;
         if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
             docs = repository.findByBiddingPackageCodeAndStatus(refId, Constants.ENTITY_ACTIVE, pageable);
+            // lấy thêm file từ thẩm định dự toán
         } else {
             docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId, Constants.ENTITY_ACTIVE, pageable);
         }

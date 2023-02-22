@@ -46,4 +46,5 @@ public class TenderNoticeCreateCommand implements Serializable {
     private String noticeForm; // Mẫu thông báo
     private String noticeTitle; // Tiêu đề
     private String noticeContent; // nội dung
+    private String language;
 }

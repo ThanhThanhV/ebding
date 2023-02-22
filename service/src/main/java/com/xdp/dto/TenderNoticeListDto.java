@@ -47,6 +47,7 @@ public class TenderNoticeListDto {
     private String noticeForm; // Mẫu thông báo
     private String noticeTitle; // Tiêu đề
     private String noticeContent; // nội dung
+    private String language;
     private String noticeFillContent; // nội dung sau khi fill
     private Date postDate;
     private String createBy;

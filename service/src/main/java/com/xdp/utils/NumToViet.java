@@ -127,11 +127,11 @@ public class NumToViet {
     public static String num2String(long num) {
 
         if (num == 0L) {
-            return "không";
+            return "Không";
         }
 
         if (num < 0L) {
-            return "âm " + num2String(-num);
+            return "Âm " + num2String(-num);
         }
 
         String str = Long.valueOf(num).toString();

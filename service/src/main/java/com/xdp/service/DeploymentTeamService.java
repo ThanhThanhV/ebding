@@ -308,15 +308,13 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             return new ArrayList<>();
         }
         Set<String> ids = new HashSet<>();
-        for (PolicyDeployAndTeam i : list){
+        for (PolicyDeployAndTeam i : list) {
             ids.add(i.getPolicyDeployId());
         }
         for (String i : ids) {
             PolicyAndDeployDto result = new PolicyAndDeployDto();
             Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByIdOrderByCreateDateDesc(i);
-            if (optional.isEmpty()) {
-                break;
-            } else {
+            if (optional.isPresent()) {
                 List<DeploymentTeamDto> listTeams = new ArrayList<>();
                 for (PolicyDeployAndTeam j : list) {
                     DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
@@ -340,8 +338,9 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 response1.add(result);
             }
         }
-
-        response.addAll(response1);
+        List<PolicyAndDeployDto> result = new ArrayList<>(response1);
+        Collections.sort(result);
+        response.addAll(result);
         return response;
     }
 
@@ -410,7 +409,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             if (mapIds.size() == 0) {
                 break;
             }
-            if ( mapIds.get(i) == null){
+            if (mapIds.get(i) == null) {
                 continue;
             }
             listByPR.add(getPrDeploymentTeam(cid, mapIds.get(i)));
