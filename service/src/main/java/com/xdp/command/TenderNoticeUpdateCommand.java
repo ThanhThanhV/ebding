@@ -33,4 +33,5 @@ public class TenderNoticeUpdateCommand implements Serializable {
     private String noticeTitle;
     private String noticeContent;
     private String noticeFillContent;
+    private String language;
 }

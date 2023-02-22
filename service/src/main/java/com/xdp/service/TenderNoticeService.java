@@ -220,14 +220,13 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         String numberToText = NumToViet.num2String(tenderNotice.getBiddingDocumentFee());
         //map object to json
 
-        String releaseBiddingDocumentDate = DateToViet.formatDate(tenderNotice.getReleaseBiddingDocumentDate(), "MINUTE");
-        String openBiddingDate = DateToViet.formatDate(tenderNotice.getOpenBiddingDate(), "MINUTE");
-        String closeBiddingDate = DateToViet.formatDate(tenderNotice.getCloseBiddingDate(), "MINUTE");
+        String releaseBiddingDocumentDate = DateToViet.formatDate(tenderNotice.getReleaseBiddingDocumentDate(), "MINUTE", tenderNotice.getLanguage());
+        String openBiddingDate = DateToViet.formatDate(tenderNotice.getOpenBiddingDate(), "MINUTE", tenderNotice.getLanguage());
+        String closeBiddingDate = DateToViet.formatDate(tenderNotice.getCloseBiddingDate(), "MINUTE", tenderNotice.getLanguage());
         String postDate = "";
         if (tenderNotice.getPostDate() != null) {
-            postDate = DateToViet.formatDate(tenderNotice.getPostDate(), "DATE");
+            postDate = DateToViet.formatDate(tenderNotice.getPostDate(), "DATE", tenderNotice.getLanguage());
         }
-
 
         Map<String, Object> map = new HashMap<>();
         for (Field field : tenderNotice.getClass().getDeclaredFields()) {
@@ -238,14 +237,16 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 throw new BsrException(e.getMessage());
             }
         }
-        String result = NotificationService.replace(map, content);
+
         map.put("releaseBiddingDocumentDate", releaseBiddingDocumentDate);
         map.put("openBiddingDate", openBiddingDate);
         map.put("closeBiddingDate", closeBiddingDate);
 //        map.put("startSelectVendorDate", startSelectVendorDate);
         map.put("postDate", postDate);
         map.put("numberToText", numberToText);
+        String result = NotificationService.replace(map, content);
         tenderNotice.setNoticeFillContent(result);
+        repository.save(tenderNotice);
         return result;
     }
 

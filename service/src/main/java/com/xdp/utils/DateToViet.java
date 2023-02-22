@@ -1,43 +1,100 @@
 package com.xdp.utils;
 
-import com.xdp.lib.exceptions.BusinessException;
-
-import java.text.ParseException;
 import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 public class DateToViet {
 
-    public static String formatDate(Date date, String type){
-        if (type.equals("DATE")){
-            return dateToString(date);
+    public static String formatDate(Date date, String type, String language) {
+        if (type.equals("DATE")) {
+            return dateToString(date, language);
         } else if (type.equals("MONTH")) {
-            return monthToString(date);
+            return monthToString(date, language);
         } else if (type.equals("MINUTE")) {
-            return minuteToString(date);
+            return minuteToString(date, language);
+        } else return "";
+    }
+
+    public static String dateToString(Date date, String language) {
+        SimpleDateFormat formatter = new SimpleDateFormat("dd-MM-yyyy");
+        List<String> cutDate = List.of(formatter.format(date).split("-"));
+        if (language.equals("vi")) {
+            return " ngày " + cutDate.get(0) + " tháng " + cutDate.get(1) + " năm " + cutDate.get(2);
+        } else if (language.equals("en")) {
+            SimpleDateFormat sdf = new SimpleDateFormat("dd MMM yyyy");
+            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()));
+        } else {
+            SimpleDateFormat sdf = new SimpleDateFormat("dd MMM yyyy");
+            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()));
         }
-        else return "";
+
     }
 
-    public static String dateToString(Date date) {
+    public static String monthToString(Date date, String language) {
         SimpleDateFormat formatter = new SimpleDateFormat("dd-MM-yyyy");
+        List<String> cutDate = List.of(formatter.format(date).split("-"));
+        if (language.equals("vi")) {
+            return " tháng " + cutDate.get(1) + " năm " + cutDate.get(2);
+        } else if (language.equals("en")) {
+            SimpleDateFormat sdf = new SimpleDateFormat("MMM yyyy");
+            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()));
+        } else {
+            SimpleDateFormat sdf = new SimpleDateFormat("MMM yyyy");
+            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()));
+        }
 
-        List<String> cutDate = List.of(String.valueOf(formatter.format(date)).split("-"));
-        return " " + cutDate.get(0) + " / " + cutDate.get(1) + " / " + cutDate.get(2) ;
     }
 
-    public static String monthToString(Date date) {
-        SimpleDateFormat formatter = new SimpleDateFormat("dd-MM-yyyy");
-
-        List<String> cutDate = List.of(String.valueOf(formatter.format(date)).split("-"));
-        return  " " + cutDate.get(1) + "/" + cutDate.get(2) ;
-    }
-
-    public static String minuteToString(Date date) {
+    public static String minuteToString(Date date, String language) {
         SimpleDateFormat formatter = new SimpleDateFormat("hh-mm-dd-MM-yyyy");
-
-        List<String> cutDate = List.of(String.valueOf(formatter.format(date)).split("-"));
-        return cutDate.get(0)+ "  " + cutDate.get(1) + " " + cutDate.get(2) + " " + cutDate.get(3) + cutDate.get(4) ;
+        List<String> cutDate = List.of(formatter.format(date).split("-"));
+        if (language.equals("vi")) {
+            return cutDate.get(0) + ", ngày " + cutDate.get(1) + " tháng " + cutDate.get(2) + " năm " + cutDate.get(3);
+        } else if (language.equals("en")) {
+            SimpleDateFormat sdf = new SimpleDateFormat("hh:mm dd MMM yyyy");
+            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()));
+        } else {
+            SimpleDateFormat sdf = new SimpleDateFormat("hh:mm dd MMM yyyy");
+            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()));
+        }
     }
+
+    public static Calendar dateToCalendar(Date date) {
+
+        Calendar calendar = Calendar.getInstance();
+        calendar.setTime(date);
+        return calendar;
+
+    }
+
+    public static String convertFullMonth(String result) {
+        String i;
+        if (result.contains("Jan")) {
+            i = result.replace("Jan", "January");
+        } else if (result.contains("Feb")) {
+            i = result.replace("Feb", "February");
+        } else if (result.contains("Mar")) {
+            i = result.replace("Mar", "March");
+        } else if (result.contains("Apr")) {
+            i = result.replace("Apr", "April");
+        } else if (result.contains("May")) {
+            i = result.replace("May", "May");
+        } else if (result.contains("Jun")) {
+            i = result.replace("Jun", "June");
+        } else if (result.contains("Jul")) {
+            i = result.replace("Jul", "July");
+        } else if (result.contains("Aug")) {
+            i = result.replace("Aug", "August");
+        } else if (result.contains("Sep")) {
+            i = result.replace("Sep", "September");
+        } else if (result.contains("Oct")) {
+            i = result.replace("Oct", "October");
+        } else if (result.contains("Nov")) {
+            i = result.replace("Nov", "November");
+        } else {
+            i = result.replace("Dec", "December");
+        }
+        return i;
+    }
+
 }
