@@ -175,6 +175,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 .noticeContent(command.getNoticeContent())
                 .status(Constants.ENTITY_ACTIVE)
                 .type(command.getType())
+                .language(command.getLanguage())
                 .build();
         return repository.save(result);
     }
@@ -205,6 +206,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         result.setNoticeTitle(command.getNoticeTitle());
         result.setNoticeContent(command.getNoticeContent());
         result.setNoticeFillContent(command.getNoticeFillContent());
+        result.setLanguage(command.getLanguage());
         result.setUpdateBy(uid);
         return repository.save(result);
     }
@@ -255,10 +257,11 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         map.put("selectVendorMethod", selectVendorMethod);
         map.put("selectVendorType", selectVendorType);
         map.put("typeContract", typeContract);
-
         map.put("numberToText", numberToText);
         map.put("biddingDocumentFee", String.format("%,d", tenderNotice.getBiddingDocumentFee()).replace(",", "."));
+        map.put("postDate", postDate);
         String result = NotificationService.replace(map, content);
+
         tenderNotice.setNoticeFillContent(result);
         repository.save(tenderNotice);
         return result;
