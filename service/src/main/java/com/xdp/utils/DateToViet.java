@@ -19,7 +19,7 @@ public class DateToViet {
         SimpleDateFormat formatter = new SimpleDateFormat("dd-MM-yyyy");
         List<String> cutDate = List.of(formatter.format(date).split("-"));
         if (language.equals("vi")) {
-            return " ngày " + cutDate.get(0) + " tháng " + cutDate.get(1) + " năm " + cutDate.get(2);
+            return "ngày " + cutDate.get(0) + " tháng " + cutDate.get(1) + " năm " + cutDate.get(2);
         } else if (language.equals("en")) {
             SimpleDateFormat sdf = new SimpleDateFormat("dd MMM yyyy");
             return convertFullMonth(sdf.format(dateToCalendar(date).getTime()));
