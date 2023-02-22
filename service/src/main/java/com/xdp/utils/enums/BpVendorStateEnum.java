@@ -5,14 +5,13 @@ import lombok.Getter;
 @Getter
 public enum BpVendorStateEnum {
     DRAFT("DRAFT"),
-    REGISTRY("REGISTRY"), // đăng ký quan tâm
-    PENDING("PENDING"), // đã chấp nhận, nhưng chưa có tài khoản
-    CONFIRMED("CONFIRMED"), // đã chấp nhận và có tài khoản, đang nộp hồ sơ
+    NO_CONTRACTOR("NO_CONTRACTOR"), // chưa có nhà thầu, trong TH nhà thầu đăng ký quan tâm nhập mã số thuế sai, hoặc ko đc tạo trước trong hệ thống
+    NO_ACCOUNT("NO_ACCOUNT"), // nhà thầu đã có, chưa có tài khoản
+    PENDING("PENDING"), // đã có tài khoản, chờ xác nhận
+    IN_PROGRESS("RETURNED"), // đang nộp hồ sơ, đã xác nhận tham gia gói thầu
     CANCELED("CANCELED"), // hủy
-    RETURNED("RETURNED"), // trả lại, bổ sung
     REJECTED("REJECTED"), // từ chối
-    SUBMIT_BRIEF("SUBMIT_BRIEF"), // đã nộp hồ sơ
-    COMPLETED("COMPLETED"); // hoàn thành
+    APPROVED("APPROVED"); // Xác nhận, đã nộp xong hồ sơ
 
     private final String value;
     BpVendorStateEnum(String value){

@@ -17,12 +17,7 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-@Table(
-    name = "bidding_package_vendor",
-    uniqueConstraints={
-        @UniqueConstraint(columnNames = {"biddingPackageCode", "code", "email"})
-    }
-)
+@Table(name = "bidding_package_vendor")
 public class BiddingPackageVendor extends PersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
