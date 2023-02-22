@@ -100,9 +100,9 @@ public class SystemConfigService extends BaseService<SystemConfig, String, Syste
         if (check.isEmpty()) {
             throw new BsrException(400, "not_found_template_notice");
         }
-
-        check.get().setStatus(0);
-        repository.save(check.get());
+        SystemConfig result = check.get();
+        result.setStatus(0);
+        repository.save(result);
         return new SystemConfig();
     }
 }
