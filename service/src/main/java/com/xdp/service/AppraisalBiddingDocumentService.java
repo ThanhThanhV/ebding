@@ -139,6 +139,9 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         if (check.isEmpty()) {
             return new AppraisalBiddingDocumentDto();
         }
+        if (check.get().getState().equals("CANCELED_EOFFICE")){
+            return new AppraisalBiddingDocumentDto();
+        }
         result = MapperUtils.map(check.get(), AppraisalBiddingDocumentDto.class);
         result.setDecisionId(List.of(check.get().getDecisionId().split(";")));
         result.setLegalGround(List.of(check.get().getLegalGround().split(";")));

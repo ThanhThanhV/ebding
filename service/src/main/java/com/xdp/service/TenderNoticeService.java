@@ -3,6 +3,9 @@ package com.xdp.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsrlib.services.NotificationService;
+import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
+import com.xdp.bsrlib.utils.enums.ContractTypeEnum;
+import com.xdp.bsrlib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.command.TenderNoticeCreateCommand;
 import com.xdp.command.TenderNoticeUpdateCommand;
 import com.xdp.dto.FilterTenderNoticeDto;
@@ -11,7 +14,7 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.AppraisalBiddingDocument;
+import com.xdp.lib.utils.MessageContext;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.TenderNotice;
 import com.xdp.repository.BiddingPackageVendorRepository;
@@ -20,6 +23,7 @@ import com.xdp.utils.DateToViet;
 import com.xdp.utils.NumToViet;
 import com.xdp.utils.constant.Constants;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang.LocaleUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -109,10 +113,9 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         for (int i = 0; i < data.getNumberOfElements(); i++) {
             TenderNoticeListDto item = MapperUtils.map(data.getContent().get(i), TenderNoticeListDto.class);
             item.setCare(false);
-            if (item.getCloseBiddingDate().before(new Date())){
+            if (item.getCloseBiddingDate().before(new Date())) {
                 item.setStatusBidding("complete");
-            }
-            else  item.setStatusBidding("open");
+            } else item.setStatusBidding("open");
             result.add(item);
             ids.add(item.getBiddingCode());
         }
@@ -172,6 +175,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 .noticeContent(command.getNoticeContent())
                 .status(Constants.ENTITY_ACTIVE)
                 .type(command.getType())
+                .language(command.getLanguage())
                 .build();
         return repository.save(result);
     }
@@ -202,6 +206,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         result.setNoticeTitle(command.getNoticeTitle());
         result.setNoticeContent(command.getNoticeContent());
         result.setNoticeFillContent(command.getNoticeFillContent());
+        result.setLanguage(command.getLanguage());
         result.setUpdateBy(uid);
         return repository.save(result);
     }
@@ -237,14 +242,26 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 throw new BsrException(e.getMessage());
             }
         }
+        String valueSelectVendorMethod = String.valueOf(VendorSelectionMethodEnum.valueOf(tenderNotice.getSelectVendorMethod()).getValue());
+        String selectVendorMethod = MessageContext.getMessage(valueSelectVendorMethod, LocaleUtils.toLocale(tenderNotice.getLanguage()));
+
+        String valueSelectVendorType = String.valueOf(BiddingTypeEnum.valueOf(tenderNotice.getSelectVendorType()).getValue());
+        String selectVendorType = MessageContext.getMessage(valueSelectVendorType, LocaleUtils.toLocale(tenderNotice.getLanguage()));
+
+        String valueTypeContract = String.valueOf(ContractTypeEnum.valueOf(tenderNotice.getTypeContract()).getValue());
+        String typeContract = MessageContext.getMessage(valueTypeContract, LocaleUtils.toLocale(tenderNotice.getLanguage()));
 
         map.put("releaseBiddingDocumentDate", releaseBiddingDocumentDate);
         map.put("openBiddingDate", openBiddingDate);
         map.put("closeBiddingDate", closeBiddingDate);
-//        map.put("startSelectVendorDate", startSelectVendorDate);
-        map.put("postDate", postDate);
+        map.put("selectVendorMethod", selectVendorMethod);
+        map.put("selectVendorType", selectVendorType);
+        map.put("typeContract", typeContract);
         map.put("numberToText", numberToText);
+        map.put("biddingDocumentFee", String.format("%,d", tenderNotice.getBiddingDocumentFee()).replace(",", "."));
+        map.put("postDate", postDate);
         String result = NotificationService.replace(map, content);
+
         tenderNotice.setNoticeFillContent(result);
         repository.save(tenderNotice);
         return result;
@@ -285,11 +302,11 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     }
 
     public TenderNoticeListDto getById(Long cid, String uid, String id) {
-        TenderNoticeListDto response = new TenderNoticeListDto();
+        TenderNoticeListDto response;
         Optional<TenderNotice> optional = repository.findById(id);
 
-        if (optional.isEmpty()){
-            throw new BsrException(400,"not_found_tender_notice");
+        if (optional.isEmpty()) {
+            throw new BsrException(400, "not_found_tender_notice");
         }
         TenderNotice tenderNotice = optional.get();
         response = MapperUtils.map(tenderNotice, TenderNoticeListDto.class);
