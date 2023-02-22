@@ -7,6 +7,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Date;
@@ -57,11 +58,18 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
                                       Pageable pageable);
 
     @Query(value = "SELECT tn.biddingCode as biddingCode, tn.biddingName as biddingName, tn.id as id, tn.code as code, " +
-            "tn.name as name, tn.typeContract as typeContract, bpv.state as state " +
+            "tn.name as name, tn.typeContract as typeContract, bpv.state as state, " +
+            "tn.releasePrepareBiddingDocumentDate as releasePrepareBiddingDocumentDate, " +
+            "tn.releaseBiddingDocumentDate as releaseBiddingDocumentDate, tn.closeBiddingDate as closeBiddingDate, " +
+            "tn.openBiddingDate as openBiddingDate " +
             "from TenderNotice tn " +
             "inner join BiddingPackageVendor bpv " +
             "on tn.biddingCode = bpv.biddingPackageCode " +
             "where bpv.userId = :uid " +
+            "and ((lower(tn.biddingName) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "   or (lower(tn.biddingCode) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))" +
+            "and (bpv.state in (:state) or COALESCE(:state, '#') = '#') " +
             "order by tn.createDate desc")
-    Page<PortalTenderNoticeDtoInterface> getBiddingPackageByUser(String uid, Pageable pageable);
+    Page<PortalTenderNoticeDtoInterface> getBiddingPackageByUser(String uid, @Param("query") String query,
+                                                                 @Param("state") List<String> state, Pageable pageable);
 }

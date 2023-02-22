@@ -283,7 +283,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "       bpv.phoneNumber as phoneNumber, " +
             "       bpv.state as biddingPackageVendorState, " +
             "       bpv.userId as userId, " +
-            "       ten.id as tenderNoticeId " +
+            "       ten.id as tenderNoticeId, " +
+            "       bp.id as biddingPackageId " +
             "from BiddingPackage bp " +
             "         join TenderNotice ten " +
             "              on bp.code = ten.biddingCode " +
@@ -293,6 +294,6 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and bpv.status = 1 " +
             "  and bp.code = :biddingPackageCode " +
             "  and bpv.code = :vendorCode ")
-    PortalBiddingPackageInterface filterPortalBiddingPackage
+    Optional<PortalBiddingPackageInterface> filterPortalBiddingPackage
             (@Param("biddingPackageCode") String biddingPackageCode, @Param("vendorCode") String vendorCode);
 }

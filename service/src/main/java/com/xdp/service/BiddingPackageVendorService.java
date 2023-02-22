@@ -1,41 +1,22 @@
 package com.xdp.service;
 
-import camundajar.impl.scala.collection.mutable.HashMap;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.*;
-import com.xdp.dto.AppraisalBiddingDocumentDto;
-import com.xdp.dto.BiddingDocumentDto;
-import com.xdp.dto.BiddingDocumentPartDto;
-import com.xdp.dto.FilterBiddingDocumentDto;
-import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.models.PersistableEntity;
+import com.xdp.event.PrCreateEvent;
+import com.xdp.event.VerifyVendorEvent;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.BiddingDocument;
-import com.xdp.model.BiddingDocumentPart;
 import com.xdp.model.BiddingPackageVendor;
-import com.xdp.model.Document;
-import com.xdp.repository.BiddingDocumentPartRepository;
-import com.xdp.repository.BiddingDocumentRepository;
 import com.xdp.repository.BiddingPackageVendorRepository;
-import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BpVendorStateEnum;
-import com.xdp.utils.enums.VspStateEnum;
-import io.vertx.core.buffer.Buffer;
-import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
-import java.text.ParseException;
-import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -43,9 +24,11 @@ import java.util.stream.Collectors;
 @Service
 @Log4j2
 public class BiddingPackageVendorService extends BaseService<BiddingPackageVendor, String, BiddingPackageVendorRepository> implements Loggable {
+    private final ApplicationEventPublisher applicationEventPublisher;
 
-    public BiddingPackageVendorService(BiddingPackageVendorRepository repository) {
+    public BiddingPackageVendorService(BiddingPackageVendorRepository repository, ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     public Page<BiddingPackageVendor> findByBiddingPackage(Long cid, String biddingPackageCode, Pageable pageable){
@@ -111,7 +94,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return this.bulkUpdateOrCreate(createPayloads, userId, companyId);
     }
 
-    public BiddingPackageVendor portalCreate(Long companyId, String userId, RegistryBiddingPackageCommand payload ) {
+    public BiddingPackageVendor registryBiddingPackage(Long companyId, String userId, RegistryBiddingPackageCommand payload ) {
         try {
             //@@@TODO: nếu userId != null, tức user đã đăng nhập, thì tiến hành tạo vendor-user gắn với user.
             BiddingPackageVendor entity = MapperUtils.map(payload, BiddingPackageVendor.class);
@@ -119,8 +102,18 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setUpdateBy(userId);
             entity.setCompanyId(companyId);
             entity.setUserId(userId);
-            entity.setState(BpVendorStateEnum.REGISTRY.getValue());
-            return this.repository.save(entity);
+            if (userId != null) {
+                entity.setState(BpVendorStateEnum.PENDING.getValue());
+            } else {
+                entity.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
+            }
+            entity = this.repository.save(entity);
+
+            // event to check vendor exist
+//            applicationEventPublisher.publishEvent(new VerifyVendorEvent(entity, companyId, entity));
+
+            return entity;
+
         } catch (Exception ex) {
             throw new BsrException(500, ex.getMessage());
         }
