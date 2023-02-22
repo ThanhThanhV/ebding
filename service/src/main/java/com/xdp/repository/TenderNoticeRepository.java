@@ -57,7 +57,10 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
                                       Pageable pageable);
 
     @Query(value = "SELECT tn.biddingCode as biddingCode, tn.biddingName as biddingName, tn.id as id, tn.code as code, " +
-            "tn.name as name, tn.typeContract as typeContract, bpv.state as state " +
+            "tn.name as name, tn.typeContract as typeContract, bpv.state as state, " +
+            "tn.releasePrepareBiddingDocumentDate as releasePrepareBiddingDocumentDate, " +
+            "tn.releaseBiddingDocumentDate as releaseBiddingDocumentDate, tn.closeBiddingDate as closeBiddingDate, " +
+            "tn.openBiddingDate as openBiddingDate " +
             "from TenderNotice tn " +
             "inner join BiddingPackageVendor bpv " +
             "on tn.biddingCode = bpv.biddingPackageCode " +
