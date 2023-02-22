@@ -35,7 +35,7 @@ public class PortalService extends BasePortalService implements Loggable {
 
     public BiddingPackageVendor registryBiddingPackage(Long cid, String uid, RegistryBiddingPackageCommand cmd) {
         Long companyId = switchCompany(cid);
-        return biddingPackageVendorService.portalCreate(companyId, uid, cmd);
+        return biddingPackageVendorService.registryBiddingPackage(companyId, uid, cmd);
     }
 
     public Page<PortalTenderNoticeDto> getBiddingPackage(Long cid, String uid, String query, List<String> state, Pageable pageable) {
