@@ -1,6 +1,5 @@
 package com.xdp.service;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.xdp.bsr.exception.BsrException;
@@ -8,10 +7,7 @@ import com.xdp.bsrlib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.DocumentDto;
 import com.xdp.dto.PolicyAndDeployNoticeDto;
-import com.xdp.event.BpDeleteEvent;
 import com.xdp.event.PolicyAnDeployEvent;
-import com.xdp.kafka.service.EventPublish;
-import com.xdp.lib.models.PersistableEntity;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
@@ -33,10 +29,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.print.Doc;
-import java.io.BufferedInputStream;
-import java.io.FileOutputStream;
-import java.net.URL;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -60,6 +52,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private EstimateAppraisalRepository estimateAppraisalRepository;
     private EstimateAppraisalService estimateAppraisalService;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final BiddingPackageRepository biddingPackageRepository;
     public DocumentService(DocumentRepository repository, PushToSap _push,
                            PolicyAndDeployService _policyAndDeployService,
                            ApplicationEventPublisher _applicationEventPublisher,
@@ -70,7 +63,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                            EstimateAppraisalRepository _estimateAppraisalRepository,
                            EstimateAppraisalService _estimateAppraisalService,
                            DeploymentTeamRepository _deploymentTeamRepository,
-                           VendorSelectionPlanRepository _vendorSelectionPlanRepository) {
+                           VendorSelectionPlanRepository _vendorSelectionPlanRepository,
+                           BiddingPackageRepository biddingPackageRepository) {
         super(repository);
         this.push = _push;
         this.policyAndDeployService = _policyAndDeployService;
@@ -83,6 +77,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.estimateAppraisalRepository = _estimateAppraisalRepository;
         this.estimateAppraisalService = _estimateAppraisalService;
         this.deploymentTeamRepository = _deploymentTeamRepository;
+        this.biddingPackageRepository = biddingPackageRepository;
     }
 
     public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
@@ -119,11 +114,26 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
     }
 
+    private List<String> estimateAppraisalIdsByBiddingPackageCode(String biddingPackageCode) {
+        Optional<BiddingPackage> biddingPackage = biddingPackageRepository.findByCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
+        if (biddingPackage.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<String> prNumbers = List.of(biddingPackage.get().getPrNumbers().split(","));
+        return estimateAppraisalRepository.findAllByPrNumberInAndStatusAndStateNot(prNumbers, Constants.ENTITY_ACTIVE);
+
+    }
+
     public Page<DocumentDto> filterByRef(String refType, String refId, Pageable pageable) {
         Page<Document> docs;
         if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
-            docs = repository.findByBiddingPackageCodeAndStatus(refId, Constants.ENTITY_ACTIVE, pageable);
-            // lấy thêm file từ thẩm định dự toán
+            List<String> ids = estimateAppraisalIdsByBiddingPackageCode(refId);
+            if (ids.isEmpty()) {
+                docs = repository.findByBiddingPackageCodeAndStatus(refId, Constants.ENTITY_ACTIVE, pageable);
+            } else {
+                // lấy thêm file từ thẩm định dự toán
+                docs = repository.findByBiddingPackageCodeAndEstimatedAndStatus(refId, ids, Constants.ENTITY_ACTIVE, pageable);
+            }
         } else {
             docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId, Constants.ENTITY_ACTIVE, pageable);
         }
@@ -134,7 +144,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     public Page<DocumentDto> filterSignedByRef(String refType, String refId, Pageable pageable) {
         Page<Document> docs;
         if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
-            docs = repository.findSignedByBiddingPackageCodeAndStatus(refId, Constants.ENTITY_ACTIVE, pageable);
+            List<String> ids = estimateAppraisalIdsByBiddingPackageCode(refId);
+            if (ids.isEmpty()) {
+                docs = repository.findSignedByBiddingPackageCodeAndStatus(refId, Constants.ENTITY_ACTIVE, pageable);
+            } else {
+                // lấy thêm file từ thẩm định dự toán
+                docs = repository.findSignedByBiddingPackageCodeAndEstimatedAndStatus(refId, ids, Constants.ENTITY_ACTIVE, pageable);
+            }
         } else {
             docs = repository.findSignedByRefTypeAndRefIdAndStatus(refType, refId, Constants.ENTITY_ACTIVE, pageable);
         }
