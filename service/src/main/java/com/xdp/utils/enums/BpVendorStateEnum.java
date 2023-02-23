@@ -2,6 +2,8 @@ package com.xdp.utils.enums;
 
 import lombok.Getter;
 
+import java.util.Objects;
+
 @Getter
 public enum BpVendorStateEnum {
     DRAFT("DRAFT"),
@@ -16,5 +18,14 @@ public enum BpVendorStateEnum {
     private final String value;
     BpVendorStateEnum(String value){
         this.value = value;
+    }
+
+    public static BpVendorStateEnum of(String value) {
+        for(BpVendorStateEnum s : values()){
+            if (Objects.equals(s.getValue(), value)) {
+                return s;
+            }
+        }
+        return null;
     }
 }

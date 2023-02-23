@@ -157,6 +157,20 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         }
     }
 
+    private String nextState(String currentState) {
+        String newState = null;
+        BpVendorStateEnum state = BpVendorStateEnum.of(currentState);
+        switch (Objects.requireNonNull(state)) {
+            case APPROVED:
+                break;
+            case PENDING:
+                break;
+            default:
+                break;
+        }
+        return newState;
+    }
+
     public BiddingPackageVendor changeState(Long companyId, String userId, String id, BpVendorChangeStateCommand cmd) {
         Optional<BiddingPackageVendor> vendorOptional = this.repository.findById(id);
         if (vendorOptional.isEmpty()) {
@@ -190,6 +204,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         if (vendorCode != null && !Objects.equals(vendor.getCode(), vendorCode)) {
             throw new BsrException(400, "vendor code is not match");
         }
+        vendor.setState(BpVendorStateEnum.PENDING.getValue());
         vendor.setUserId(userId);
         return this.repository.save(vendor);
     }
