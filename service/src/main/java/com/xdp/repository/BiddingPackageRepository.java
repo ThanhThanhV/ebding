@@ -212,6 +212,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "      and bpl.status = 1 " +
             "      and bpl.state <> 'CANCELED' " +
             "      and bpl.type = :typeLetter " +
+            "      and (bip.code <> :includeBiddingPackage or COALESCE(:includeBiddingPackage, '#') = '#') " +
             ") " +
             "order by pa.createDate desc")
     Page<BpBdInterface> filterForOfferPriceLetter(@Param("companyId") Long companyId,
@@ -222,6 +223,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                                   @Param("contractType") List<String> contractType,
                                                   @Param("biddingPackageType") List<String> biddingPackageType,
                                                   @Param("typeLetter") String typeLetter,
+                                                  @Param("includeBiddingPackage") String includeBiddingPackage,
                                                   Pageable pageable);
 
     @Query(value = "select bip.id                              as biddingPackageId, " +
