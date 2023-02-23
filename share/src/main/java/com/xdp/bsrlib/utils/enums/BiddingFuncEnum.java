@@ -12,7 +12,8 @@ public enum BiddingFuncEnum {
     FUNCT_PACKAGE("bid_function_package"),
     FUNCT_SELECTED_VENDOR("bid_function_select_vendor"),
     FUNCT_CREATE_POLICY("bid_function_create_policy"),
-    FUNCT_CREATE_HSMT_HSDT("bid_function_create_hsmt_hsdt");
+    FUNCT_CREATE_HSMT_HSDT("bid_function_create_hsmt_hsdt"),
+    FUNCT_CREATE_BIDDING_DOCUMENT("bid_function_create_bidding_document");
 
     private final String value;
 
