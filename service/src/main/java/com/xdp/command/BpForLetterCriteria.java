@@ -22,4 +22,5 @@ public class BpForLetterCriteria {
     private List<String> contractType;
     private List<String> biddingPackageType;
     private String typeLetter;
+    private String includeBiddingPackage;
 }
