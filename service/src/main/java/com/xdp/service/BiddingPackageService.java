@@ -428,6 +428,9 @@ public class BiddingPackageService implements Loggable {
         if (criteria.getBiddingPackageType() == null || criteria.getBiddingPackageType().isEmpty()) {
             criteria.setBiddingPackageType(null);
         }
+        if(StringUtils.isEmpty(criteria.getIncludeBiddingPackage())){
+            criteria.setIncludeBiddingPackage(null);
+        }
         if (Constants.TENDER_INVITATION_LETTER.equals(criteria.getTypeLetter())) {
             page = biddingPackageRepository.filterForTenderInvitationLetter(companyId, criteria.getQuery(),
                     criteria.getBiddingPackageState(),
@@ -447,6 +450,7 @@ public class BiddingPackageService implements Loggable {
                     criteria.getContractType(),
                     criteria.getBiddingPackageType(),
                     criteria.getTypeLetter(),
+                    criteria.getIncludeBiddingPackage(),
                     pageable);
             return new PageImpl(page.getContent(), pageable, page.getTotalElements());
         }
