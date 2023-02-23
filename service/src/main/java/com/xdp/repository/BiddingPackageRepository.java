@@ -35,6 +35,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                 @Param("biddingPackageType") List<String> biddingPackageType, Pageable pageable);
 
     Optional<BiddingPackage> findByCompanyIdAndCodeAndStatus(Long companyId, String code, int status);
+    Optional<BiddingPackage> findByCodeAndStatus(String code, int status);
     Optional<BiddingPackage> findByCodeAndStatusAndStateIn(String code, int status, List<String> states);
 
 

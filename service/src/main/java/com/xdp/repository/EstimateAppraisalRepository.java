@@ -2,6 +2,7 @@ package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.EstimateAppraisal;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -19,4 +20,7 @@ public interface EstimateAppraisalRepository extends BaseRepo<EstimateAppraisal,
 
     List<EstimateAppraisal> findAllByCompanyIdAndPrNumberInAndStatusAndStateNot
             (Long companyId, List<String> prNumbers, int status, String state);
+
+    @Query(value = "SELECT ea.id as id from EstimateAppraisal ea where ea.prNumber in :prNumbers and ea.status = :status")
+    List<String> findAllByPrNumberInAndStatusAndStateNot(List<String> prNumbers, int status);
 }
