@@ -183,7 +183,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
         Map<String, Boolean> listCheck = policyAndDeployService.getPolicyAndDeployInBiddingIds(biddingCode);
 
-        List<AppraisalBiddingDocument> mapping = appraisalBiddingDocumentRepository.findByBiddingDocumentIdInAndStateIn(ids, Set.of("NEW","REJECT","PENDING","APPROVED","ADJUST","RETRIEVE","CANCELED_EOFFICE"));
+        List<AppraisalBiddingDocument> mapping = appraisalBiddingDocumentRepository.findByBiddingDocumentIdInAndStateIn(ids, Set.of("NEW","REJECT","PENDING","APPROVED","ADJUST","RETRIEVE"));
 
         for (int i = 0; i < result.size(); i++){
             for (int j = 0; j < mapping.size(); j++) {

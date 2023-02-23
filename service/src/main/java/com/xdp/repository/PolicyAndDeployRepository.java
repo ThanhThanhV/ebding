@@ -2,6 +2,7 @@ package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.PolicyAndDeploy;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -17,6 +18,7 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Str
 
     List<PolicyAndDeploy> findByBiddingIdInAndStateIn(List<String> biddingId, List<String> state);
     List<PolicyAndDeploy> findByBiddingIdAndStateIn(String biddingId, List<String> state);
+    List<PolicyAndDeploy> findByBiddingIdAndStateAndType(String biddingId, String state, String type);
     List<PolicyAndDeploy> findByBiddingIdAndStateInOrderByCreateDateDesc(String biddingId, List<String> state);
     Optional<PolicyAndDeploy> findByIdAndStateIn(String id, List<String> state);
     List<PolicyAndDeploy> findByIdInAndStateNotIn(Set<String> id, Set<String> state);
@@ -51,4 +53,7 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Str
             "and pad.status = 1 " +
             "order by pad.createDate desc")
     List<PolicyAndDeploy> findEstimationTeamsPrNumbersV2(Long companyId, List<String> prNumber);
+
+    @Modifying
+    void deleteByBiddingId(String biddingId);
 }

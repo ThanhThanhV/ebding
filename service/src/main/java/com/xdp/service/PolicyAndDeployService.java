@@ -91,12 +91,12 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd);
         Integer count = 0;
-        for(DeploymentTeamDto i : command.getDeploymentTeam()){
-            if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")){
+        for (DeploymentTeamDto i : command.getDeploymentTeam()) {
+            if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
                 count++;
             }
         }
-        if (count > 0){
+        if (count > 0) {
             if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
                 throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định dự toán"));
             }
@@ -191,12 +191,12 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd);
         Integer count = 0;
-        for(DeploymentTeamDto i : command.getDeploymentTeam()){
-            if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")){
+        for (DeploymentTeamDto i : command.getDeploymentTeam()) {
+            if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
                 count++;
             }
         }
-        if (count > 0){
+        if (count > 0) {
             if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
                 throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định dự toán"));
             }
@@ -403,6 +403,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return response;
     }
 
+    @Transactional
     public PolicyAndDeployDto changeStatePolicyAndDeploy(Long cid, String uid, String id, String state, String cancelReason) {
         PolicyAndDeployDto result;
         Optional<PolicyAndDeploy> checkEbidding = repository.findByIdAndStateIn(id,
@@ -497,7 +498,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             }
         }
 
-        if (biddingType.equals("DIRECT_PURCHASE")){
+        if (biddingType.equals("DIRECT_PURCHASE")) {
             CheckDeployAndPolicyDto directPurchase = new CheckDeployAndPolicyDto();
             directPurchase.setHavePolicy(true);
             directPurchase.setHaveDeployAndPolicy(true);
@@ -585,6 +586,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         }
     }
 
+    @Transactional
     public PolicyAndDeployAddAdjustDto addOrAdjust(Long cid, String biddingId, String action, PolicyAndDeployCreateCommand command) {
         PolicyAndDeployDto responseResult = new PolicyAndDeployDto();
         String id;
@@ -606,12 +608,12 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
             String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd);
             Integer count = 0;
-            for(DeploymentTeamDto i : command.getDeploymentTeam()){
-                if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")){
+            for (DeploymentTeamDto i : command.getDeploymentTeam()) {
+                if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
                     count++;
                 }
             }
-            if (count > 0){
+            if (count > 0) {
                 if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
                     throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định dự toán"));
                 }
@@ -673,8 +675,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             deploymentTeamRepository.saveAll(listTeam);
 
             // nếu là chỉnh sửa
-        }
-        else if (action.equals("ADJUST")) {
+        } else if (action.equals("ADJUST")) {
             Set<String> teams = new HashSet<>();
             for (DeploymentTeamDto dto : command.getDeploymentTeam()) {
                 teams.add(dto.getDeploymentTeamId());
@@ -818,6 +819,21 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             }
         }
         return response;
+    }
+
+    @Transactional
+    public void deleteIfBiddingDelete(String biddingCode) {
+        List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateAndType(biddingCode,
+                "CANCELED_EOFFICE", "NEW");
+        if (list.size() > 0) {
+           for (PolicyAndDeploy i : list){
+               policyDeployAndVendorRepository.deleteByBiddingIdAndPolicyDeployId(i.getBiddingId(), i.getId());
+               deploymentTeamRepository.deleteByBiddingIdAndPolicyDeployId(i.getBiddingId(), i.getId());
+               repository.deleteById(i.getId());
+           }
+        } else {
+            throw new BsrException(400, "cannot delete");
+        }
     }
 
     private void updateCostEstimateProcessInPr(Long cid, List<PolicyDeployAndTeam> listTeam, List<String> previousPrNumbers) {
