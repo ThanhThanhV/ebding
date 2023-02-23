@@ -4,7 +4,9 @@ import com.xdp.cache.service.RedisCache;
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.dto.SystemConfigContentDto;
 import com.xdp.dto.SystemConfigDto;
+import com.xdp.kafka.service.EventPublish;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.repository.SystemConfigRepository;
 
 import java.util.*;
@@ -14,15 +16,13 @@ public abstract class BasePortalService {
     public final static String SYSTEM_CACHE_PREFIX = "system_config";
     private final Long masterCompanyId;
     private RedisCacheManager redisCacheManager;
-    private final SystemConfigService systemConfigService;
-    public BasePortalService(RedisCacheManager _redisCacheManager, SystemConfigService _systemConfigService) {
-        this.systemConfigService = _systemConfigService;
+    public BasePortalService(RedisCacheManager _redisCacheManager) {
         this.masterCompanyId = null;
         this.redisCacheManager = _redisCacheManager;
     }
 
     private Object getConfig(Long cid) {
-        SystemConfigDto config = systemConfigService.getData(cid, "system");
+        SystemConfigDto config = StaticContextAccessor.getBean(SystemConfigService.class).getData(cid, "system");
         return config.getContent();
     }
 

@@ -12,7 +12,7 @@ import org.springframework.data.domain.Pageable;
 public class TestPortalService extends BasePortalService implements Loggable {
 
     public TestPortalService(RedisCacheManager _redisCacheManager) {
-        super(_redisCacheManager, systemConfigRepository);
+        super(_redisCacheManager);
     }
 
     @SwitchCompany

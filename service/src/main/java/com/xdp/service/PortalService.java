@@ -27,7 +27,7 @@ public class PortalService extends BasePortalService implements Loggable {
     public PortalService(RedisCacheManager _redisCacheManager,
                          BiddingPackageVendorService _biddingPackageVendorService,
                          VendorUserService _vendorUserService, TenderNoticeRepository _tenderNoticeRepository) {
-        super(_redisCacheManager, systemConfigRepository);
+        super(_redisCacheManager);
         this.biddingPackageVendorService = _biddingPackageVendorService;
         this.vendorUserService = _vendorUserService;
         this.tenderNoticeRepository = _tenderNoticeRepository;
