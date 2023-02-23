@@ -7,12 +7,12 @@ import java.util.Objects;
 
 @Getter
 public enum EOStateEnum {
-    DRAFT("Draft"),
-    SIGNING("InProgress"),
-    APPROVED("Completed"),
-    REJECTED("Rejected"),
-    CANCELED("Canceled"),
-    RETURNED("Returned");
+    DRAFT("Draft"), // thu hồi, trình lại
+    SIGNING("InProgress"), // đang xử lý
+    APPROVED("Completed"), // ký hoàn thành
+    REJECTED("Rejected"), // trả , từ chối
+    CANCELED("Canceled"), // thu hồi
+    RETURNED("Returned"); // trả lại để chỉnh sửa
 
     private final String value;
     EOStateEnum(String value){

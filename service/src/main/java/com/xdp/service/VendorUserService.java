@@ -1,11 +1,11 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.CreateUserCommand;
 import com.xdp.command.PortalCreateUserCommand;
 import com.xdp.dto.PortalUserCreateDto;
+import com.xdp.dto.SystemConfigContentDto;
+import com.xdp.dto.SystemConfigDto;
 import com.xdp.extern.HttpRequestService;
-import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
@@ -14,17 +14,11 @@ import com.xdp.model.VendorUser;
 import com.xdp.repository.VendorUserRepository;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.client.RestTemplate;
 
-import java.net.URI;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 @Service
@@ -36,20 +30,33 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
     public String userKey;
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final HttpRequestService httpRequestService;
+    private final SystemConfigService systemConfigService;
     public VendorUserService(VendorUserRepository repository, BiddingPackageVendorService _biddingPackageVendorService,
-                             HttpRequestService _httpRequestService) {
+                             HttpRequestService _httpRequestService, SystemConfigService _systemConfigService) {
         super(repository);
         this.biddingPackageVendorService = _biddingPackageVendorService;
         this.httpRequestService = _httpRequestService;
+        this.systemConfigService = _systemConfigService;
     }
 
     public List<VendorUser> getByVendor(Long cid, String uid, String vendorCode) {
         return repository.findByVendorCode(vendorCode);
     }
 
+    private Long getSystemConfig(Long companyId) {
+        SystemConfigDto dataConfig = systemConfigService.getData(companyId, "system");
+        SystemConfigContentDto config = MapperUtils.map(dataConfig.getContent(), SystemConfigContentDto.class);
+        if (Objects.equals(config.getSource(), companyId)) {
+            return config.getDestination();
+        } else {
+            return config.getSource();
+        }
+    }
+
     protected PortalUserCreateDto createUserLogin(Long companyId, String userId, CreateUserCommand payload) {
+        Long portalCompanyId = getSystemConfig(companyId);
         String uri = userUrl + "/user";
-        Object data = httpRequestService.postRequest(userKey, companyId, userId, uri, payload);
+        Object data = httpRequestService.postRequest(userKey, portalCompanyId, userId, uri, payload);
         return MapperUtils.map(data, PortalUserCreateDto.class);
     }
 
