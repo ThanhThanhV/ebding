@@ -222,15 +222,21 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
         String content = tenderNotice.getNoticeContent();
 
+        String lanuage;
+
+        if (tenderNotice.getLanguage().equals("LANG_VIETNAME")){
+            lanuage = "vi";
+        } else lanuage = "en";
+
         String numberToText = NumToViet.num2String(tenderNotice.getBiddingDocumentFee());
         //map object to json
 
-        String releaseBiddingDocumentDate = DateToViet.formatDate(tenderNotice.getReleaseBiddingDocumentDate(), "MINUTE", tenderNotice.getLanguage());
-        String openBiddingDate = DateToViet.formatDate(tenderNotice.getOpenBiddingDate(), "MINUTE", tenderNotice.getLanguage());
-        String closeBiddingDate = DateToViet.formatDate(tenderNotice.getCloseBiddingDate(), "MINUTE", tenderNotice.getLanguage());
+        String releaseBiddingDocumentDate = DateToViet.formatDate(tenderNotice.getReleaseBiddingDocumentDate(), "MINUTE", lanuage);
+        String openBiddingDate = DateToViet.formatDate(tenderNotice.getOpenBiddingDate(), "MINUTE", lanuage);
+        String closeBiddingDate = DateToViet.formatDate(tenderNotice.getCloseBiddingDate(), "MINUTE", lanuage);
         String postDate = "";
         if (tenderNotice.getPostDate() != null) {
-            postDate = DateToViet.formatDate(tenderNotice.getPostDate(), "DATE", tenderNotice.getLanguage());
+            postDate = DateToViet.formatDate(tenderNotice.getPostDate(), "DATE", lanuage);
         }
 
         Map<String, Object> map = new HashMap<>();
@@ -243,13 +249,13 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             }
         }
         String valueSelectVendorMethod = String.valueOf(VendorSelectionMethodEnum.valueOf(tenderNotice.getSelectVendorMethod()).getValue());
-        String selectVendorMethod = MessageContext.getMessage(valueSelectVendorMethod, LocaleUtils.toLocale(tenderNotice.getLanguage()));
+        String selectVendorMethod = MessageContext.getMessage(valueSelectVendorMethod, LocaleUtils.toLocale(lanuage));
 
         String valueSelectVendorType = String.valueOf(BiddingTypeEnum.valueOf(tenderNotice.getSelectVendorType()).getValue());
-        String selectVendorType = MessageContext.getMessage(valueSelectVendorType, LocaleUtils.toLocale(tenderNotice.getLanguage()));
+        String selectVendorType = MessageContext.getMessage(valueSelectVendorType, LocaleUtils.toLocale(lanuage));
 
         String valueTypeContract = String.valueOf(ContractTypeEnum.valueOf(tenderNotice.getTypeContract()).getValue());
-        String typeContract = MessageContext.getMessage(valueTypeContract, LocaleUtils.toLocale(tenderNotice.getLanguage()));
+        String typeContract = MessageContext.getMessage(valueTypeContract, LocaleUtils.toLocale(lanuage));
 
         map.put("releaseBiddingDocumentDate", releaseBiddingDocumentDate);
         map.put("openBiddingDate", openBiddingDate);
