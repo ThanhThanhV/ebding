@@ -832,7 +832,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                repository.deleteById(i.getId());
            }
         } else {
-            throw new BsrException(400, "cannot delete");
+            throw new BsrException(400, "policy and deploy cannot delete");
         }
     }
 
