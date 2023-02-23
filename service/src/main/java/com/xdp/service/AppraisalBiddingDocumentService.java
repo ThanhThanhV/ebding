@@ -151,7 +151,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
     }
 
     public List<AppraisalBiddingDocument> getAllAppraisalBiddingDocument(String biddingDocumentId) {
-        List<AppraisalBiddingDocument> check = repository.findByBiddingDocumentIdOrderByCreateDateDesc(biddingDocumentId);
+        List<AppraisalBiddingDocument> check = repository.findByBiddingDocumentIdAndStateNotOrderByCreateDateDesc(biddingDocumentId, "CANCELED_EOFFICE");
         if (check.size() == 0) {
             return new ArrayList<>();
         }
