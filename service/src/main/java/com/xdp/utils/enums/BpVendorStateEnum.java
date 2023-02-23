@@ -8,7 +8,7 @@ public enum BpVendorStateEnum {
     NO_CONTRACTOR("NO_CONTRACTOR"), // chưa có nhà thầu, trong TH nhà thầu đăng ký quan tâm nhập mã số thuế sai, hoặc ko đc tạo trước trong hệ thống
     NO_ACCOUNT("NO_ACCOUNT"), // nhà thầu đã có, chưa có tài khoản
     PENDING("PENDING"), // đã có tài khoản, chờ xác nhận
-    IN_PROGRESS("RETURNED"), // đang nộp hồ sơ, đã xác nhận tham gia gói thầu
+    IN_PROGRESS("IN_PROGRESS"), // đang nộp hồ sơ, đã xác nhận tham gia gói thầu
     CANCELED("CANCELED"), // hủy
     REJECTED("REJECTED"), // từ chối
     APPROVED("APPROVED"); // Xác nhận, đã nộp xong hồ sơ

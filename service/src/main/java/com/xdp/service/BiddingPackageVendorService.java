@@ -163,7 +163,24 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         }
         BiddingPackageVendor vendor = vendorOptional.get();
         // check BpVendorEnum
-        vendor.setState(cmd.getState());
+        if (Objects.equals(cmd.getState(), "Confirmed")) {
+            if (Objects.equals(vendor.getState(), BpVendorStateEnum.PENDING.getValue())) {
+                vendor.setState(BpVendorStateEnum.IN_PROGRESS.getValue());
+
+            } else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
+                vendor.setState(BpVendorStateEnum.APPROVED.getValue());
+
+            } else {
+                throw new BsrException(400, String.format("state: %s invalid to change", vendor.getState()));
+            }
+
+        } else if (Objects.equals(cmd.getState(), "Rejected")) {
+            vendor.setState(BpVendorStateEnum.REJECTED.getValue());
+
+        } else {
+           // nothing ?
+            throw new BsrException(400, String.format("state: %s invalid to change", vendor.getState()));
+        }
         return this.repository.save(vendor);
     }
 
