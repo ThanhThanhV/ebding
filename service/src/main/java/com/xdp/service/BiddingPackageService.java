@@ -307,6 +307,7 @@ public class BiddingPackageService implements Loggable {
 
         BpDeleteDto data = BpDeleteDto.builder()
                 .prNumbers(biddingPackage.getPrNumbers())
+                .biddingPackageCode(code)
                 .build();
 
 //        update state of purchase requisition

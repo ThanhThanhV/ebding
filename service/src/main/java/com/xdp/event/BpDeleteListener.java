@@ -3,6 +3,7 @@ package com.xdp.event;
 import com.xdp.dto.BpDeleteDto;
 import com.xdp.event.common.InternalEventListener;
 import com.xdp.lib.utils.Loggable;
+import com.xdp.service.PolicyAndDeployService;
 import com.xdp.service.PurchaseRequisitionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Lazy;
@@ -18,6 +19,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class BpDeleteListener implements InternalEventListener<BpDeleteEvent>, Loggable {
     private final PurchaseRequisitionService purchaseRequisitionService;
+    private final PolicyAndDeployService policyAndDeployService;
 
     @Override
     @EventListener
@@ -25,5 +27,6 @@ public class BpDeleteListener implements InternalEventListener<BpDeleteEvent>, L
         BpDeleteDto data = event.getData();
         Set<String> prNumbers = Arrays.stream(data.getPrNumbers().split(",")).collect(Collectors.toSet());
         purchaseRequisitionService.updateStateAfterCreateUpdateBp(event.getCompanyId(), prNumbers);
+        policyAndDeployService.deleteIfBiddingDelete(data.getBiddingPackageCode());
     }
 }
