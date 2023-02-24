@@ -227,19 +227,18 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
         Optional<BiddingDocument> biddingDocument = repository.findByBiddingCodeAndStateNotIn(biddingCode, Set.of("CANCELED_EOFFICE"));
         Optional<BiddingDocument> result;
-        if (biddingDocument.isEmpty()){
+        if (biddingDocument.isEmpty()) {
             return new BiddingDocument();
         }
 
-        List<String> listTenderNotice = List.of("DOMESTIC_OPEN_BIDDING","INTERNATIONAL_OPEN_BIDDING","DOMESTIC_NORMAL_COMPETITIVE_OFFER","REGULAR_FOREIGN_COMPETITIVE_OFFER");
-        List<String> listTenderInvitation = List.of("DOMESTIC_LIMITED_BIDDING","APPOINTING_DOMESTIC_CONTRACTOR","INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER","DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER","INTERNATIONAL_LIMITED_BIDDING");
-        if (listTenderNotice.contains(biddingDocument.get().getBiddingType()) && Objects.equals(type, Constants.TENDER_NOTICE)){
-            result = repository.updateOpenCloseBiddingDate(biddingCode, closedBiddingDate, openedBiddingDate);
+        List<String> listTenderNotice = List.of("DOMESTIC_OPEN_BIDDING", "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER", "REGULAR_FOREIGN_COMPETITIVE_OFFER");
+        List<String> listTenderInvitation = List.of("DOMESTIC_LIMITED_BIDDING", "APPOINTING_DOMESTIC_CONTRACTOR", "INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER", "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER", "INTERNATIONAL_LIMITED_BIDDING");
+        if (listTenderNotice.contains(biddingDocument.get().getBiddingType()) && Objects.equals(type, Constants.TENDER_NOTICE)) {
+            repository.updateOpenCloseBiddingDate(biddingCode, closedBiddingDate, openedBiddingDate);
         } else if (listTenderInvitation.contains(biddingDocument.get().getBiddingType()) && Objects.equals(type, Constants.TENDER_INVITATION_LETTER)) {
-            result = repository.updateOpenCloseBiddingDate(biddingCode, closedBiddingDate, openedBiddingDate);
-        } else return new BiddingDocument();
-
-        return result.get();
+            repository.updateOpenCloseBiddingDate(biddingCode, closedBiddingDate, openedBiddingDate);
+        } else new BiddingDocument();
+        return biddingDocument.get();
     }
 
     @Transactional
