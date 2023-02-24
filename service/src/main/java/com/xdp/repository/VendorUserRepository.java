@@ -15,4 +15,6 @@ public interface VendorUserRepository extends JpaRepository<VendorUser, String>,
     List<VendorUser> findByVendorCode(String vendorCode);
 
     Optional<VendorUser> findByUidAndStatus(String portalUserId, int status);
+    Optional<VendorUser> findByVendorCodeAndUid(String vendorCode, String uid);
+
 }

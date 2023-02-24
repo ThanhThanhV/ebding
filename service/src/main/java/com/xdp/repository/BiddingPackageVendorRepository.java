@@ -18,6 +18,7 @@ import java.util.Set;
 public interface BiddingPackageVendorRepository extends JpaRepository<BiddingPackageVendor, String>, BaseRepo<BiddingPackageVendor, String> {
     Page<BiddingPackageVendor> findByBiddingPackageCodeAndStatus(String biddingPackageCode, Integer status, Pageable pageable);
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndCode(String biddingPackageCode, String vendorCode);
+    Optional<BiddingPackageVendor> findByBiddingPackageCodeAndCodeAndState(String biddingPackageCode, String vendorCode, String state);
 
     List<BiddingPackageVendor> findByBiddingPackageCodeAndIdNotIn(String biddingPackageCode, List<String> ids);
 

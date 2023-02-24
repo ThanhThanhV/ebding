@@ -16,6 +16,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -52,8 +53,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             List<BiddingPackageVendor> vendors = new ArrayList<>();
 
             for (BiddingPackageVendorCreateCommand item : payloads) {
-                BiddingPackageVendor vendor = this.repository.findByBiddingPackageCodeAndCode(
-                        item.getBiddingPackageCode(), item.getCode()).orElse(MapperUtils.map(item, BiddingPackageVendor.class));
+                BiddingPackageVendor vendor = this.repository.findByBiddingPackageCodeAndCodeAndState(
+                        item.getBiddingPackageCode(), item.getCode(), item.getState()
+                ).orElse(MapperUtils.map(item, BiddingPackageVendor.class));
 
                 vendor.setFormalName(item.getFormalName());
                 vendor.setEmail(item.getEmail());
@@ -65,6 +67,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     vendor.setCompanyId(companyId);
                     vendor.setCreateBy(userId);
                 }
+                if (vendor.getState() == null) vendor.setState(BpVendorStateEnum.DRAFT.getValue());
 
                 vendors.add(vendor);
             }
@@ -80,7 +83,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             return result;
 
         } catch (Exception ex) {
-            throw new BsrException(500, ex.getMessage());
+            throw new BsrException(400, "vendor_code_duplicated");
         }
     }
 
@@ -119,41 +122,18 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         }
     }
 
-    public List<BiddingPackageVendor> careBiddingPackage(List<BiddingPackageVendorCreateCommand> payloads, String userId, Long companyId) {
-        try {
-            List<BiddingPackageVendor> vendors = new ArrayList<>();
-
-            for (BiddingPackageVendorCreateCommand item : payloads) {
-                BiddingPackageVendor vendor = this.repository.findByBiddingPackageCodeAndCode(
-                        item.getBiddingPackageCode(), item.getCode()).orElse(MapperUtils.map(item, BiddingPackageVendor.class));
-
-                vendor.setFormalName(item.getFormalName());
-                vendor.setEmail(item.getEmail());
-                vendor.setPhoneNumber(item.getPhoneNumber());
-                vendor.setRepresentative(item.getRepresentative());
-                vendor.setUpdateBy(userId);
-
-                if (vendor.isNew()) {
-                    vendor.setCompanyId(companyId);
-                    vendor.setCreateBy(userId);
-                }
-
-                vendors.add(vendor);
-            }
-            List<BiddingPackageVendor> result = this.repository.saveAll(vendors);
-
-            // remove left
-            List<String> newIds = result.stream().map(BiddingPackageVendor::getId).collect(Collectors.toList());
-            List<BiddingPackageVendor> removedItems = this.repository.findByBiddingPackageCodeAndIdNotIn(
-                    payloads.get(0).getBiddingPackageCode(), newIds);
-            if (!removedItems.isEmpty()) {
-                this.repository.deleteAll(removedItems);
-            }
-            return result;
-
-        } catch (Exception ex) {
-            throw new BsrException(500, ex.getMessage());
+    private String nextState(String currentState) {
+        String newState = null;
+        BpVendorStateEnum state = BpVendorStateEnum.of(currentState);
+        switch (Objects.requireNonNull(state)) {
+            case APPROVED:
+                break;
+            case PENDING:
+                break;
+            default:
+                break;
         }
+        return newState;
     }
 
     public BiddingPackageVendor changeState(Long companyId, String userId, String id, BpVendorChangeStateCommand cmd) {
@@ -184,12 +164,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return this.repository.save(vendor);
     }
 
-    public void updateUser(String id, String userId, String vendorCode) {
+    public BiddingPackageVendor updateUser(String id, String userId, String vendorCode) {
         BiddingPackageVendor vendor = this.getById(id);
         if (vendorCode != null && !Objects.equals(vendor.getCode(), vendorCode)) {
             throw new BsrException(400, "vendor code is not match");
         }
+        vendor.setState(BpVendorStateEnum.PENDING.getValue());
         vendor.setUserId(userId);
-        this.repository.save(vendor);
+        return this.repository.save(vendor);
     }
 }

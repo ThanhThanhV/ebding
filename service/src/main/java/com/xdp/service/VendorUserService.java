@@ -61,25 +61,27 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
     }
 
     public VendorUser getOrCreate(String vendorCode, PortalUserCreateDto user) {
-        VendorUser vendorUser = VendorUser.builder()
+        VendorUser vendorUser = repository.findByVendorCodeAndUid(vendorCode, user.getId()).orElse(
+                VendorUser.builder()
                 .vendorCode(vendorCode)
                 .email(user.getEmail())
                 .phoneNumber(null)
                 .uid(user.getId())
                 .name(user.getFullName())
-                .build();
+                .build()
+        );
         return repository.save(vendorUser);
     }
 
-    @Transactional
-    public VendorUser createUser(Long cid, String uid, PortalCreateUserCommand cmd) {
+//    @Transactional
+    public Object createUser(Long cid, String uid, PortalCreateUserCommand cmd) {
         CreateUserCommand userCommand = MapperUtils.copy(cmd, new CreateUserCommand());
         PortalUserCreateDto user = createUserLogin(cid, uid, userCommand);
         // create
         VendorUser vendorUser = getOrCreate(cmd.getVendorCode(), user);
         // if has packageCode --> update
         if (cmd.getBpVendorId() != null) {
-            biddingPackageVendorService.updateUser(cmd.getBpVendorId(), user.getId(), vendorUser.getVendorCode());
+            return biddingPackageVendorService.updateUser(cmd.getBpVendorId(), user.getId(), vendorUser.getVendorCode());
         }
         return vendorUser;
     }
