@@ -19,6 +19,7 @@ import java.util.Set;
 @Repository
 public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument, String>, BaseRepo<BiddingDocument, String> {
     Optional<BiddingDocument> findByBiddingIdAndStateIn(String biddingId, Set<String> state);
+    Optional<BiddingDocument> findByBiddingCodeAndStateNotIn(String biddingId, Set<String> state);
 
     @Query(value = "SELECT bd " +
             "from BiddingDocument bd " +
@@ -44,4 +45,9 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
                                         Set<String> biddingType, Set<String> biddingMethod, Pageable pageable);
 
     Optional<BiddingDocument> findByIdAndStateIn(String id, Set<String> state);
+
+    @Query(value = "UPDATE BiddingDocument " +
+            "SET closedBiddingDate = :closedBiddingDate, openedBiddingDate = :openedBiddingDate " +
+            "where biddingCode = :biddingCode and state <> 'CANCELED_EOFFICE' ")
+    Optional<BiddingDocument> updateOpenCloseBiddingDate(String biddingCode, Date closedBiddingDate, Date openedBiddingDate);
 }
