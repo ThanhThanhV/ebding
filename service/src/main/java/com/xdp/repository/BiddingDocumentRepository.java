@@ -6,6 +6,7 @@ import com.xdp.model.Document;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
@@ -46,8 +47,9 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
 
     Optional<BiddingDocument> findByIdAndStateIn(String id, Set<String> state);
 
-    @Query(value = "UPDATE BiddingDocument " +
-            "SET closedBiddingDate = :closedBiddingDate, openedBiddingDate = :openedBiddingDate " +
-            "where biddingCode = :biddingCode and state <> 'CANCELED_EOFFICE' ")
-    Optional<BiddingDocument> updateOpenCloseBiddingDate(String biddingCode, Date closedBiddingDate, Date openedBiddingDate);
+    @Modifying
+    @Query(value = "UPDATE BiddingDocument d " +
+            "SET d.closedBiddingDate = :closedBiddingDate, d.openedBiddingDate = :openedBiddingDate " +
+            "where d.biddingCode = :biddingCode and d.state <> 'CANCELED_EOFFICE' ")
+    void updateOpenCloseBiddingDate(String biddingCode, Date closedBiddingDate, Date openedBiddingDate);
 }
