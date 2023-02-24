@@ -257,11 +257,11 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         String selectVendorType = MessageContext.getMessage(valueSelectVendorType, LocaleUtils.toLocale(lanuage));
 
         String valueTypeContract;
-        String typeContract = "";
-        if(tenderNotice.getTypeContract() != null){
+        String typeContract = null;
+        if(tenderNotice.getTypeContract() != null && !tenderNotice.getTypeContract().equals("")){
             valueTypeContract = String.valueOf(ContractTypeEnum.valueOf(tenderNotice.getTypeContract()).getValue());
             typeContract = MessageContext.getMessage(valueTypeContract, LocaleUtils.toLocale(lanuage));
-        } else tenderNotice.setTypeContract("");
+        } else typeContract = "";
 
 
         map.put("releaseBiddingDocumentDate", releaseBiddingDocumentDate);
