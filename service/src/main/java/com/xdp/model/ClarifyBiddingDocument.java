@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
+import java.util.Date;
 
 @Entity
 @Data
@@ -25,5 +26,6 @@ public class ClarifyBiddingDocument extends PersistableEntity<String> {
     private String biddingCode;
     @Column(columnDefinition = "nvarchar(255)")
     private String biddingName;
+    private Date bidSubmissionDate;
 
 }
