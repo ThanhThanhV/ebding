@@ -6,6 +6,7 @@ import com.xdp.dto.PortalUserCreateDto;
 import com.xdp.dto.SystemConfigContentDto;
 import com.xdp.dto.SystemConfigDto;
 import com.xdp.extern.HttpRequestService;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
@@ -45,6 +46,9 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
 
     private Long getSystemConfig(Long companyId) {
         SystemConfigDto dataConfig = systemConfigService.getData(companyId, "system");
+        if(dataConfig == null){
+            throw new BusinessException("System config is empty");
+        }
         SystemConfigContentDto config = MapperUtils.map(dataConfig.getContent(), SystemConfigContentDto.class);
         if (Objects.equals(config.getSource(), companyId)) {
             return config.getDestination();
