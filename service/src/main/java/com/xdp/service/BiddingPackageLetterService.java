@@ -123,11 +123,11 @@ public class BiddingPackageLetterService {
             throw new BusinessException("bp_letter_has_invalid_state");
         }
 
-        BiddingPackageLetter savedBpLetter = process(userId, command, bpLetter);
+        BiddingPackageLetter savedBpLetter = process(companyId, userId, command, bpLetter);
 
 //            update contract type for bidding package
         if(Constants.PRICE_OFFER_LETTER.equals(bpLetter.getType())){
-            biddingPackageService.changeContractType(companyId, bpLetter.getBiddingPackageCode(), command.getContractType());
+            biddingPackageService.changeContractType(companyId, command.getBiddingPackageCode(), command.getContractType());
         }
         return MapperUtils.map(savedBpLetter, BiddingPackageLetterDto.class);
     }
@@ -144,7 +144,7 @@ public class BiddingPackageLetterService {
         return build(companyId, userId, command);
     }
 
-    private BiddingPackageLetter process(String userId, BpLetterCreateUpdateCommand command,
+    private BiddingPackageLetter process(Long companyId, String userId, BpLetterCreateUpdateCommand command,
                                         BiddingPackageLetter bpLetter){
         if(Constants.TENDER_INVITATION_LETTER.equals(bpLetter.getType())){
             bpLetter.setDescription(command.getDescription());
@@ -155,6 +155,19 @@ public class BiddingPackageLetterService {
             bpLetter.setModifiedDate(Date.from(Instant.now()));
             bpLetter.setUpdateBy(userId);
         }else if(Constants.PRICE_OFFER_LETTER.equals(bpLetter.getType())){
+//            update price offer letter
+            if(!bpLetter.getBiddingPackageCode().equals(command.getBiddingPackageCode())){
+                boolean isExists = biddingPackageLetterRepository.existsByCompanyIdAndBiddingPackageCodeAndStatusAndStateNotAndType
+                        (companyId, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE,
+                                BpLetterStateEnum.CANCELED.getValue(), command.getType());
+                if (isExists) {
+                    throw new BusinessException("bp_have_active_letter");
+                }
+            }
+            bpLetter.setBiddingPackageCode(command.getBiddingPackageCode());
+            bpLetter.setBiddingPackageName(command.getBiddingPackageName());
+            bpLetter.setContact(command.getContact());
+            bpLetter.setBuyerUnit(command.getBuyerUnit());
             bpLetter.setDescription(command.getDescription());
             bpLetter.setRemark(command.getRemark());
             bpLetter.setCurrencyCode(command.getCurrencyCode());
