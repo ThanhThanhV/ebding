@@ -60,7 +60,7 @@ public class VendorUserApi extends BaseApi<VendorUser, String> {
     @PutMapping("/update-password")
     public ResponseEntity updatePassword(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId,
-                                         @RequestBody VendorUserUpdatePassword command){
+                                         @RequestBody @Valid VendorUserUpdatePassword command){
         try{
             return ResponseUtils.handlerSuccess(vendorUserService.updatePassword(companyId, actorId, command));
         }catch (Exception ex){

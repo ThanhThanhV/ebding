@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 
 @Data
@@ -14,7 +15,10 @@ import java.io.Serializable;
 @NoArgsConstructor
 @Log4j2
 public class VendorUserUpdatePassword implements Serializable {
+    @NotNull
     private String uid;
+    @NotNull
     private String oldPassword;
+    @NotNull
     private String password;
 }
