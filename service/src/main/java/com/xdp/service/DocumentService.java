@@ -406,9 +406,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 // policyState = null;
             }
             if (nexState != null) {
-//                BpLetterStateEnum eaState = BpLetterStateEnum.builder().nextState(nexState).build();
-//                biddingPackageLetterService.changeState(
-//                        companyId, null, biddingPackageLetter.get().getId(), eaState);
+                BpLetterStateCommand eaState = BpLetterStateCommand.builder().nextState(nexState).build();
+                biddingPackageLetterService.changeState(
+                        companyId, null, biddingPackageLetter.get().getId(), eaState);
 
             }
         }
