@@ -7,9 +7,8 @@ import lombok.EqualsAndHashCode;
 import lombok.ToString;
 import org.springframework.context.ApplicationEvent;
 
-public class VerifyVendorEvent extends ApplicationEvent {
-    public VerifyVendorEvent(BiddingPackageVendor source, Long companyId, Object data) {
-        super(source);
-//        super(companyId, data);
+public class VerifyVendorEvent extends GenericInternalEvent<Object> {
+    public VerifyVendorEvent(Long companyId, Object data) {
+        super(companyId, data);
     }
 }

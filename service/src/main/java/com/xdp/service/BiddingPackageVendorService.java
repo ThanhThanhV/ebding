@@ -2,8 +2,10 @@ package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.*;
-import com.xdp.event.PrCreateEvent;
+import com.xdp.dto.PortalUserCreateDto;
+import com.xdp.dto.VendorDto;
 import com.xdp.event.VerifyVendorEvent;
+import com.xdp.extern.HttpRequestService;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -12,11 +14,11 @@ import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BpVendorStateEnum;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -26,10 +28,17 @@ import java.util.stream.Collectors;
 @Log4j2
 public class BiddingPackageVendorService extends BaseService<BiddingPackageVendor, String, BiddingPackageVendorRepository> implements Loggable {
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final HttpRequestService httpRequestService;
 
-    public BiddingPackageVendorService(BiddingPackageVendorRepository repository, ApplicationEventPublisher applicationEventPublisher) {
+    @Value("${nspace.service.bsrMasterData.URL:nothing}")
+    public String vendorUrl;
+    @Value("${nspace.service.bsrMasterData.key:nothing}")
+    public String vendorKey;
+
+    public BiddingPackageVendorService(BiddingPackageVendorRepository repository, ApplicationEventPublisher applicationEventPublisher, HttpRequestService httpRequestService) {
         super(repository);
         this.applicationEventPublisher = applicationEventPublisher;
+        this.httpRequestService = httpRequestService;
     }
 
     public Page<BiddingPackageVendor> findByBiddingPackage(Long cid, String biddingPackageCode, Pageable pageable){
@@ -114,6 +123,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
             // event to check vendor exist
 //            applicationEventPublisher.publishEvent(new VerifyVendorEvent(entity, companyId, entity));
+            applicationEventPublisher.publishEvent(new VerifyVendorEvent(companyId, entity));
 
             return entity;
 
@@ -172,5 +182,16 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         vendor.setState(BpVendorStateEnum.PENDING.getValue());
         vendor.setUserId(userId);
         return this.repository.save(vendor);
+    }
+
+    public void mappingVendor(Long companyId, BiddingPackageVendor biddingPackageVendor) {
+        if (biddingPackageVendor.getTaxIdentificationNumber() == null) {
+            throw new BsrException("tax identification number is empty");
+        }
+
+        String uri = String.format("%s/vendor/by-tax/%s", vendorUrl, biddingPackageVendor.getTaxIdentificationNumber());
+        Object data = httpRequestService.getRequest(vendorKey, companyId, "system", uri);
+        VendorDto vendorDto = MapperUtils.map(data, VendorDto.class);
+//        biddingPackageVendor.save()
     }
 }
