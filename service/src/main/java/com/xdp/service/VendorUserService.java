@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.command.CreateUserCommand;
 import com.xdp.command.PortalCreateUserCommand;
+import com.xdp.command.VendorUserUpdatePassword;
 import com.xdp.dto.PortalUserCreateDto;
 import com.xdp.dto.SystemConfigContentDto;
 import com.xdp.dto.SystemConfigDto;
@@ -97,5 +98,13 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
             return null;
         }
         return vendorUsers.get();
+    }
+
+    @Transactional
+    public Object updatePassword(Long companyId, String userId, VendorUserUpdatePassword command){
+        Long portalCompanyId = getSystemConfig(companyId);
+        String uri = userUrl + "/user/updatePassword";
+        Object data = httpRequestService.putRequest(userKey, portalCompanyId, userId, uri, command);
+        return MapperUtils.map(data, PortalUserCreateDto.class);
     }
 }

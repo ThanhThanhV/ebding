@@ -296,7 +296,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "where bp.status = 1 " +
             "  and bpv.status = 1 " +
             "  and bp.code = :biddingPackageCode " +
-            "  and bpv.code = :vendorCode ")
-    Optional<PortalBiddingPackageInterface> filterPortalBiddingPackage
+            "  and bpv.code = :vendorCode " +
+            "order by bp.createDate desc ")
+    List<PortalBiddingPackageInterface> filterPortalBiddingPackage
             (@Param("biddingPackageCode") String biddingPackageCode, @Param("vendorCode") String vendorCode);
 }
