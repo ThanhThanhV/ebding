@@ -1,16 +1,15 @@
 package com.xdp.api;
 
 import com.xdp.command.PortalCreateUserCommand;
+import com.xdp.command.VendorUserUpdatePassword;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.VendorUser;
 import com.xdp.service.VendorUserService;
-import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
-import java.util.List;
 
 @RestController
 @RequestMapping("/vendor-user")
@@ -54,6 +53,17 @@ public class VendorUserApi extends BaseApi<VendorUser, String> {
         try {
             return ResponseUtils.handlerSuccess(vendorUserService.getByUser(cid, uid, portalUserId));
         } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PutMapping("/update-password")
+    public ResponseEntity updatePassword(@RequestHeader("cid") Long companyId,
+                                         @RequestHeader("uid") String actorId,
+                                         @RequestBody VendorUserUpdatePassword command){
+        try{
+            return ResponseUtils.handlerSuccess(vendorUserService.updatePassword(companyId, actorId, command));
+        }catch (Exception ex){
             return ResponseUtils.handlerException(ex);
         }
     }
