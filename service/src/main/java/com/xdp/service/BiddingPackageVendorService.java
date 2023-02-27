@@ -197,6 +197,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             VendorDto vendorDto = MapperUtils.map(data, VendorDto.class);
             biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
             biddingPackageVendor.setCode(vendorDto.getCode());
+//            biddingPackageVendor.setFormalName(vendorDto.getFormalName());
         } else {
             biddingPackageVendor.setState(BpVendorStateEnum.NO_CONTRACTOR.getValue());
         }
