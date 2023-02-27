@@ -1,0 +1,30 @@
+package com.xdp.command;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import javax.persistence.Column;
+import java.io.Serializable;
+import java.util.Date;
+import java.util.List;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class ClarifyBiddingDocumentCreateCommand implements Serializable {
+    private String type; //2 loại làm rõ HSMT/HSDT
+    private String biddingCode;
+    private String biddingName;
+    private Date bidSubmissionDate; // thời gian nộp thầu
+    private String requiredLocationDocument; // vị trí yêu cầu trong hồ sơ
+    private String question; // nội dung cần làm rõ
+    private String answer; // phản hồi từ chủ đầu tư
+    private String note; // ghi chú
+    private List<String> sameQuestion; // trùng lặp
+    private List<String> tag; // ghi chú
+}

@@ -1,0 +1,112 @@
+package com.xdp.service;
+
+import com.xdp.bsr.exception.BsrException;
+import com.xdp.command.AppraisalBiddingDocumentCreateCommand;
+import com.xdp.command.ClarifyBiddingDocumentCreateCommand;
+import com.xdp.dto.AppraisalBiddingDocumentDto;
+import com.xdp.lib.service.BaseService;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.AppraisalBiddingDocument;
+import com.xdp.model.ClarifyBiddingDocument;
+import com.xdp.repository.ClarifyBiddingDocumentRepository;
+import com.xdp.utils.constant.Constants;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
+
+
+@Service
+@Log4j2
+public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDocument, String, ClarifyBiddingDocumentRepository> implements Loggable {
+
+    private final StateService stateService;
+
+    public ClarifyBiddingDocumentService(ClarifyBiddingDocumentRepository repository, StateService stateService) {
+        super(repository);
+        this.stateService = stateService;
+    }
+
+    @Transactional
+    public ClarifyBiddingDocument createClarify(Long cid, String uid, ClarifyBiddingDocumentCreateCommand command){
+
+        ClarifyBiddingDocument clarifyBiddingDocument = ClarifyBiddingDocument.builder()
+                .type(command.getType())
+                .biddingCode(command.getBiddingCode())
+                .biddingName(command.getBiddingName())
+                .bidSubmissionDate(command.getBidSubmissionDate())
+                .requiredLocationDocument(command.getRequiredLocationDocument())
+                .question(command.getQuestion())
+                .answer(command.getAnswer())
+                .note(command.getNote())
+                .build();
+        return repository.save(clarifyBiddingDocument);
+    }
+
+    @Transactional
+    public ClarifyBiddingDocument updateClarifyVendor(Long cid, String uid, String id, ClarifyBiddingDocumentCreateCommand command){
+
+        Optional<ClarifyBiddingDocument> check =  repository.findByIdAndStateIn(id, null);
+
+        if (check.isEmpty()){
+            throw new BsrException("clarify_vendor_is_not_exist");
+        }
+
+        ClarifyBiddingDocument clarifyBiddingDocument = check.get();
+        clarifyBiddingDocument.setQuestion(command.getQuestion());
+        clarifyBiddingDocument.setVendorId(uid);
+        clarifyBiddingDocument.setCreateBy(uid);
+        clarifyBiddingDocument.setRequiredLocationDocument(command.getRequiredLocationDocument());
+
+        return repository.save(clarifyBiddingDocument);
+    }
+
+    @Transactional
+    public ClarifyBiddingDocument updateClarifyBuyer(Long cid, String uid, String id, ClarifyBiddingDocumentCreateCommand command){
+
+        Optional<ClarifyBiddingDocument> check =  repository.findByIdAndStateIn(id, Set.of("NEW"));
+        if (check.isEmpty()){
+            throw new BsrException("clarify_vendor_is_not_exist");
+        }
+
+        ClarifyBiddingDocument clarifyBiddingDocument = check.get();
+        clarifyBiddingDocument.setAnswer(command.getAnswer());
+        clarifyBiddingDocument.setNote(command.getNote());
+        if (command.equals("HSMT") || command.equals("HSYC")){
+
+        }
+
+        return repository.save(clarifyBiddingDocument);
+    }
+
+//    @Transactional
+//    public AppraisalBiddingDocumentDto changeState(Long cid, String uid, String id, String state) {
+//        AppraisalBiddingDocumentDto result;
+//        Optional<AppraisalBiddingDocument> check = repository.findByIdAndStateIn(id,
+//                Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
+//                        Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
+//        if (check.isEmpty()) {
+//            throw new BsrException("400", "bidding_document_is_not_existed");
+//        }
+//        AppraisalBiddingDocument bidding = check.get();
+//
+//        boolean states = stateService.checkNextState(Constants.APPRAISAL_BIDDING_DOCUMENT, Constants.APPRAISAL_BIDDING_DOCUMENT, state);
+//        if (states) {
+//            bidding.setState(state);
+//        } else {
+//            throw new BsrException("400", "bidding_document_cannot_change_state");
+//        }
+//        repository.save(bidding);
+//        result = MapperUtils.map(check, AppraisalBiddingDocumentDto.class);
+//        result.setDecisionId(List.of(bidding.getDecisionId().split(";")));
+//        result.setLegalGround(List.of(bidding.getLegalGround().split(";")));
+//        result.setBiddingDocumentContent(List.of(bidding.getBiddingDocumentContent().split(";")));
+//        result.setEmployee(List.of(bidding.getEmployee().split(";")));
+//        return result;
+//    }
+}
