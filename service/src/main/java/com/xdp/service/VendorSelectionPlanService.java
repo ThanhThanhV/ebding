@@ -152,6 +152,7 @@ public class VendorSelectionPlanService implements Loggable {
     public VendorSelectionPlan changeState(Long companyId, String userId, String id, String nextState, String reason){
         Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByIdAndStatusAndStateIn(id, Constants.ENTITY_ACTIVE,
                 List.of(VspStateEnum.NEW.getValue(),
+                        VspStateEnum.CONFIRMED.getValue(),
                         VspStateEnum.PENDING.getValue(),
                         VspStateEnum.CANCEL.getValue(),
                         VspStateEnum.RECALL.getValue(),
