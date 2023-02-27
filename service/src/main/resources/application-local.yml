@@ -133,7 +133,7 @@ nspace:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/eprocure/ebidding-md-bsr
-    #      url: http://localhost:8093
+#      URL: http://localhost:8095
     bsrSyncData:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
