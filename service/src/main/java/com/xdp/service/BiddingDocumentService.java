@@ -53,12 +53,12 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatus
                 (cid, command.getBiddingCode(), VspStateEnum.CANCEL.getValue(), com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
         if (!isExistsVendor) {
-            throw new BsrException(400,"bidding_package_not_have_bidding_method");
+            throw new BsrException(400, "bidding_package_not_have_bidding_method");
         }
 
         boolean isExistsEvaluation = evaluationFormRepository.existsByBiddingCode(command.getBiddingCode());
         if (!isExistsEvaluation) {
-            throw new BsrException(400,"bidding_package_not_have_evaluation_method");
+            throw new BsrException(400, "bidding_package_not_have_evaluation_method");
         }
 
         Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingIdAndStateIn(command.getBiddingId(),
@@ -171,11 +171,11 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         List<String> biddingCode = new ArrayList<>();
         Set<String> ids = new HashSet<>();
 
-        for (int i = 0; i < list.getNumberOfElements(); i++){
+        for (int i = 0; i < list.getNumberOfElements(); i++) {
             BiddingDocumentListDto item = MapperUtils.map(list.getContent().get(i), BiddingDocumentListDto.class);
             item.setHaveTeam(false);
             result.add(item);
-            if (item.getBiddingCode() != null){
+            if (item.getBiddingCode() != null) {
                 biddingCode.add(item.getBiddingCode());
             }
             ids.add(item.getId());
@@ -183,18 +183,18 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
         Map<String, Boolean> listCheck = policyAndDeployService.getPolicyAndDeployInBiddingIds(biddingCode);
 
-        List<AppraisalBiddingDocument> mapping = appraisalBiddingDocumentRepository.findByBiddingDocumentIdInAndStateIn(ids, Set.of("NEW","REJECT","PENDING","APPROVED","ADJUST","RETRIEVE"));
+        List<AppraisalBiddingDocument> mapping = appraisalBiddingDocumentRepository.findByBiddingDocumentIdInAndStateIn(ids, Set.of("NEW", "REJECT", "PENDING", "APPROVED", "ADJUST", "RETRIEVE"));
 
-        for (int i = 0; i < result.size(); i++){
+        for (int i = 0; i < result.size(); i++) {
             for (int j = 0; j < mapping.size(); j++) {
-                if (mapping.get(j).getBiddingDocumentId().equals(result.get(i).getId())){
+                if (mapping.get(j).getBiddingDocumentId().equals(result.get(i).getId())) {
                     result.get(i).setAppraisalBiddingDocumentId(mapping.get(j).getId());
                     result.get(i).setStateAppraisalBiddingDocument(mapping.get(j).getState());
                 }
             }
             // check xem có tổ k
 
-            if (listCheck.containsKey(result.get(i).getBiddingCode())){
+            if (listCheck.containsKey(result.get(i).getBiddingCode())) {
                 result.get(i).setHaveTeam(listCheck.get(result.get(i).getBiddingCode()));
             }
         }
@@ -221,6 +221,24 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
         result.setBiddingDocumentPartDto(resultPart);
         return result;
+    }
+
+    public BiddingDocument updateOpenCloseBiddingDate(String biddingCode, String type, Date closedBiddingDate, Date openedBiddingDate) {
+
+        Optional<BiddingDocument> biddingDocument = repository.findByBiddingCodeAndStateNotIn(biddingCode, Set.of("CANCELED_EOFFICE"));
+        Optional<BiddingDocument> result;
+        if (biddingDocument.isEmpty()) {
+            return new BiddingDocument();
+        }
+
+        List<String> listTenderNotice = List.of("DOMESTIC_OPEN_BIDDING", "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER", "REGULAR_FOREIGN_COMPETITIVE_OFFER");
+        List<String> listTenderInvitation = List.of("DOMESTIC_LIMITED_BIDDING", "APPOINTING_DOMESTIC_CONTRACTOR", "INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER", "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER", "INTERNATIONAL_LIMITED_BIDDING");
+        if (listTenderNotice.contains(biddingDocument.get().getBiddingType()) && Objects.equals(type, Constants.TENDER_NOTICE)) {
+            repository.updateOpenCloseBiddingDate(biddingCode, closedBiddingDate, openedBiddingDate);
+        } else if (listTenderInvitation.contains(biddingDocument.get().getBiddingType()) && Objects.equals(type, Constants.TENDER_INVITATION_LETTER)) {
+            repository.updateOpenCloseBiddingDate(biddingCode, closedBiddingDate, openedBiddingDate);
+        } else new BiddingDocument();
+        return biddingDocument.get();
     }
 
     @Transactional

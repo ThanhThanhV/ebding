@@ -823,16 +823,20 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
     @Transactional
     public void deleteIfBiddingDelete(String biddingCode) {
-        List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateAndType(biddingCode,
+        List<PolicyAndDeploy> checkExist = repository.findByBiddingIdAndStateNotAndType(biddingCode,
                 "CANCELED_EOFFICE", "NEW");
-        if (list.size() > 0) {
-           for (PolicyAndDeploy i : list){
-               policyDeployAndVendorRepository.deleteByBiddingIdAndPolicyDeployId(i.getBiddingId(), i.getId());
-               deploymentTeamRepository.deleteByBiddingIdAndPolicyDeployId(i.getBiddingId(), i.getId());
-               repository.deleteById(i.getId());
-           }
-        } else {
-            throw new BsrException(400, "cannot delete");
+        if (checkExist.size() == 0){
+            List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateAndType(biddingCode,
+                    "CANCELED_EOFFICE", "NEW");
+            if (list.size() > 0) {
+                for (PolicyAndDeploy i : list){
+                    policyDeployAndVendorRepository.deleteByBiddingIdAndPolicyDeployId(i.getBiddingId(), i.getId());
+                    deploymentTeamRepository.deleteByBiddingIdAndPolicyDeployId(i.getBiddingId(), i.getId());
+                    repository.deleteById(i.getId());
+                }
+            }
+        }else{
+            throw new BusinessException("policy_and_deploy_cannot_delete");
         }
     }
 

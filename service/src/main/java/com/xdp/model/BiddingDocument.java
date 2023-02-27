@@ -31,7 +31,7 @@ public class BiddingDocument extends PersistableEntity<String> {
     private String numberDecision;
     @Column(columnDefinition = "nvarchar(255)")
     private String biddingDocumentName;
-    private String biddingType;
+    private String biddingType; //Hình thức lựa chọn nhà thầu
     private String biddingMethod;
     @Column(columnDefinition = "nvarchar(255)")
     private String sourceFund;

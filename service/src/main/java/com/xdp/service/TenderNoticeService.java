@@ -42,13 +42,15 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     private final StateService stateService;
     private final ObjectMapper mapper;
+    private final BiddingDocumentService biddingDocumentService;
 
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
 
-    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, BiddingPackageVendorRepository biddingPackageVendorRepository) {
+    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, BiddingDocumentService biddingDocumentService, BiddingPackageVendorRepository biddingPackageVendorRepository) {
         super(repository);
         this.stateService = stateService;
         this.mapper = mapper;
+        this.biddingDocumentService = biddingDocumentService;
         this.biddingPackageVendorRepository = biddingPackageVendorRepository;
     }
 
@@ -88,7 +90,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 Calendar c = Calendar.getInstance();
                 c.setTime(filter.getEndPost());
                 c.add(Calendar.DATE, 1);
-                filter.setEnd(c.getTime());
+                filter.setEndPost(c.getTime());
                 endPost = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getEndPost()));
             }
         } catch (ParseException ex) {
@@ -254,8 +256,13 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         String valueSelectVendorType = String.valueOf(BiddingTypeEnum.valueOf(tenderNotice.getSelectVendorType()).getValue());
         String selectVendorType = MessageContext.getMessage(valueSelectVendorType, LocaleUtils.toLocale(lanuage));
 
-        String valueTypeContract = String.valueOf(ContractTypeEnum.valueOf(tenderNotice.getTypeContract()).getValue());
-        String typeContract = MessageContext.getMessage(valueTypeContract, LocaleUtils.toLocale(lanuage));
+        String valueTypeContract;
+        String typeContract = null;
+        if(tenderNotice.getTypeContract() != null && !tenderNotice.getTypeContract().equals("")){
+            valueTypeContract = String.valueOf(ContractTypeEnum.valueOf(tenderNotice.getTypeContract()).getValue());
+            typeContract = MessageContext.getMessage(valueTypeContract, LocaleUtils.toLocale(lanuage));
+        } else typeContract = "";
+
 
         map.put("releaseBiddingDocumentDate", releaseBiddingDocumentDate);
         map.put("openBiddingDate", openBiddingDate);
@@ -304,6 +311,8 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         result.setStatus(Constants.STATE_COMPLETED);
         result.setUpdateBy(uid);
         result.setPostDate(new Date());
+        biddingDocumentService.updateOpenCloseBiddingDate(result.getBiddingCode(),
+                Constants.TENDER_NOTICE, result.getCloseBiddingDate(), result.getOpenBiddingDate());
         return repository.save(result);
     }
 
@@ -331,7 +340,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     @Transactional
     public TenderNotice deleteById(Long cid, String uid, String id) {
-        Optional<TenderNotice> optional = repository.findByIdAndStatusIn(id, Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
+        Optional<TenderNotice> optional = repository.findByIdAndStatusIn(id, Set.of(Constants.ENTITY_ACTIVE));
         if (optional.isEmpty()) {
             throw new BsrException("not_found_tender_notice");
         }
