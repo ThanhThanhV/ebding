@@ -191,7 +191,14 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         String uri = String.format("%s/vendor/by-tax/%s", vendorUrl, biddingPackageVendor.getTaxIdentificationNumber());
         Object data = httpRequestService.getRequest(vendorKey, companyId, "system", uri);
-        VendorDto vendorDto = MapperUtils.map(data, VendorDto.class);
-//        biddingPackageVendor.save()
+        // nếu không tồn tại mã số thuế, vendor không tồn tại
+        if (data != null) {
+            // nếu có mã số thuế, truyển sang trạng thái chưa có tài khoản
+//            VendorDto vendorDto = MapperUtils.map(data, VendorDto.class);
+            biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
+        } else {
+            biddingPackageVendor.setState(BpVendorStateEnum.NO_CONTRACTOR.getValue());
+        }
+        this.repository.save(biddingPackageVendor);
     }
 }
