@@ -48,4 +48,23 @@ public class HttpRequestService implements Loggable {
             throw new BsrException(500, e.getMessage());
         }
     }
+
+    public Object getRequest(String apiKey, Long companyId, String userId, String uri) {
+        RestTemplate restTemplate = new RestTemplate();
+        HttpHeaders headers = getHeader(apiKey, userId, companyId);
+        HttpEntity request = new HttpEntity<>(headers);
+        ParameterizedTypeReference<BaseResponse<Object>> responseType = new ParameterizedTypeReference<BaseResponse<Object>>(){};
+        try {
+            ResponseEntity res = restTemplate.exchange(new URI(uri), HttpMethod.GET, request, responseType);
+            BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
+            if (!response.getCode().equals("0")) {
+                throw new BsrException(response.getCode(), "request error");
+            }
+            return response.getData();
+        } catch (Exception e) {
+            log.error(e.getMessage());
+//            throw new BsrException(500, e.getMessage());
+            return null;
+        }
+    }
 }

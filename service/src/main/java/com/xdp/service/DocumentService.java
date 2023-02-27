@@ -200,7 +200,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 nexState = Constants.APPROVED;
 
             } else if (state == EOStateEnum.REJECTED) {
-                nexState = Constants.REJECT;
+                nexState = Constants.CANCELED_EOFFICE;
 
             } else if (state == EOStateEnum.CANCELED) {
                 nexState = Constants.CANCELED_EOFFICE;
@@ -209,6 +209,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 nexState = Constants.PENDING;
 
             } else if (state == EOStateEnum.RETURNED) {
+                nexState = Constants.REJECT;
+
+            } else if (state == EOStateEnum.DRAFT) {
                 nexState = Constants.RETRIEVE;
 
             } else {

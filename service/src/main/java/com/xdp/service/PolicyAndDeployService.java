@@ -834,9 +834,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     deploymentTeamRepository.deleteByBiddingIdAndPolicyDeployId(i.getBiddingId(), i.getId());
                     repository.deleteById(i.getId());
                 }
-            } else {
-                throw new BsrException(400, "cannot delete");
             }
+        }else{
+            throw new BusinessException("policy_and_deploy_cannot_delete");
         }
     }
 
