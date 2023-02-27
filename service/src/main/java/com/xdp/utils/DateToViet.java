@@ -22,10 +22,10 @@ public class DateToViet {
             return "ngày " + cutDate.get(0) + " tháng " + cutDate.get(1) + " năm " + cutDate.get(2);
         } else if (language.equals("en")) {
             SimpleDateFormat sdf = new SimpleDateFormat("dd MMM yyyy");
-            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()));
+            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()) + " (Vietnam time)");
         } else {
             SimpleDateFormat sdf = new SimpleDateFormat("dd MMM yyyy");
-            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()));
+            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()) + " (Vietnam time)");
         }
 
     }
@@ -37,25 +37,25 @@ public class DateToViet {
             return " tháng " + cutDate.get(1) + " năm " + cutDate.get(2);
         } else if (language.equals("en")) {
             SimpleDateFormat sdf = new SimpleDateFormat("MMM yyyy");
-            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()));
+            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()) + " (Vietnam time)");
         } else {
             SimpleDateFormat sdf = new SimpleDateFormat("MMM yyyy");
-            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()));
+            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()) + " (Vietnam time)");
         }
 
     }
 
     public static String minuteToString(Date date, String language) {
-        SimpleDateFormat formatter = new SimpleDateFormat("hh:mm-dd-MM-yyyy");
+        SimpleDateFormat formatter = new SimpleDateFormat("hh-mm-dd-MM-yyyy");
         List<String> cutDate = List.of(formatter.format(date).split("-"));
         if (language.equals("vi")) {
-            return cutDate.get(0) + ", ngày " + cutDate.get(1) + " tháng " + cutDate.get(2) + " năm " + cutDate.get(3);
+            return cutDate.get(0) + " giờ " + cutDate.get(1) + " phút," +  " ngày " + cutDate.get(2) + " tháng " + cutDate.get(3) + " năm " + cutDate.get(4);
         } else if (language.equals("en")) {
-            SimpleDateFormat sdf = new SimpleDateFormat("hh:mm dd MMM yyyy");
-            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()));
+            SimpleDateFormat sdf = new SimpleDateFormat("hh:mm a dd MMM yyyy");
+            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()) + " (Vietnam time)");
         } else {
-            SimpleDateFormat sdf = new SimpleDateFormat("hh:mm dd MMM yyyy");
-            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()));
+            SimpleDateFormat sdf = new SimpleDateFormat("hh:mm a dd MMM yyyy");
+            return convertFullMonth(sdf.format(dateToCalendar(date).getTime()) + " (Vietnam time)");
         }
     }
 
