@@ -6,6 +6,7 @@ import lombok.Getter;
 public enum VspStateEnum {
     NEW("NEW"),
     PENDING("PENDING"),
+    CONFIRMED("CONFIRMED"),
     APPROVED("APPROVED"),
     REJECTED("REJECTED"),
     CANCEL("CANCEL"),
