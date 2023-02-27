@@ -23,9 +23,24 @@ public class ClarifyBiddingDocument extends PersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
+    private String type; //2 loại làm rõ HSMT/HSDT
     private String biddingCode;
     @Column(columnDefinition = "nvarchar(255)")
     private String biddingName;
-    private Date bidSubmissionDate;
-
+    private String vendorId; // id của nhà thầu
+    private Date bidSubmissionDate; // thời gian nộp thầu
+    @Column(columnDefinition = "nvarchar(4000)")
+    private String requiredLocationDocument; // vị trí yêu cầu trong hồ sơ
+    @Column(columnDefinition = "nvarchar(4000)")
+    private String question; // nội dung cần làm rõ
+    @Column(columnDefinition = "nvarchar(4000)")
+    private String answer; // phản hồi từ chủ đầu tư
+    @Column(columnDefinition = "nvarchar(4000)")
+    private String note; // ghi chú
+    @Column(columnDefinition = "nvarchar(500)")
+    private String sameQuestion; // trùng lặp
+    @Column(columnDefinition = "nvarchar(500)")
+    private String tag; // thẻ
+    private String state; // nội dung cần làm rõ
+//    private String state; // nội dung cần làm rõ
 }
