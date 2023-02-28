@@ -40,6 +40,9 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
     boolean existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatus
             (Long companyId, String biddingPackageCode, String state, int status);
 
+    boolean existsByCompanyIdAndBiddingPackageCodeAndStateAndStatus
+            (Long companyId, String biddingPackageCode, String state, int status);
+
     @Query(value = "select vsp " +
             "from VendorSelectionPlan vsp " +
             "where vsp.companyId = :companyId " +
