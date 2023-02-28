@@ -34,6 +34,7 @@ public class BiddingPackageLetterService {
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
     private final BiddingPackageService biddingPackageService;
     private final StateService stateService;
+    private final BiddingDocumentService biddingDocumentService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
@@ -152,6 +153,15 @@ public class BiddingPackageLetterService {
         biddingPackageLetter.setUpdateBy(actorId);
 
         biddingPackageLetterRepository.save(biddingPackageLetter);
+
+//        update bidding open time, bidding close time to bidding document
+        if(BpLetterStateEnum.APPROVED.getValue().equals(command.getNextState())
+                && Constants.TENDER_INVITATION_LETTER.equals(biddingPackageLetter.getType())){
+            biddingDocumentService.updateOpenCloseBiddingDate
+                    (biddingPackageLetter.getBiddingPackageCode(), Constants.TENDER_INVITATION_LETTER,
+                            biddingPackageLetter.getClosedBiddingDate(), biddingPackageLetter.getOpenedBiddingDate());
+        }
+
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
     }
 
