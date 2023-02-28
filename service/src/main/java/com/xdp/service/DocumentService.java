@@ -130,7 +130,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
     }
 
-    public Page<DocumentDto> filterByRef(String refType, String refId, Pageable pageable) {
+    public Page<DocumentDto> filterByRef(String refType, String refId, String createBy, Pageable pageable) {
         Page<Document> docs;
         if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
             List<String> ids = estimateAppraisalIdsByBiddingPackageCode(refId);
@@ -141,7 +141,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 docs = repository.findByBiddingPackageCodeAndEstimatedAndStatus(refId, ids, Constants.ENTITY_ACTIVE, pageable);
             }
         } else {
-            docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId, Constants.ENTITY_ACTIVE, pageable);
+            docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId, createBy, Constants.ENTITY_ACTIVE, pageable);
         }
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
