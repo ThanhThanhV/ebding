@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import lombok.extern.log4j.Log4j2;
 
+import java.util.Set;
+
 @Data
 @SuperBuilder
 @AllArgsConstructor
@@ -14,5 +16,5 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 public class EmailSendCommand extends SendEmailCommand {
     private String rfqNumber;
-    private String attachmentId;
+    private Set<String> attachmentId;
 }

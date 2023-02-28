@@ -28,12 +28,16 @@ public class EmailApi {
     public ResponseEntity send(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String actor,
                                @RequestBody EmailSendCommand cmd) {
-        if(cmd.getRfqNumber() != null){
+        if (cmd.getRfqNumber() != null) {
             requestForQuotationService.updateStateAfterSendRFQ(companyId, actor, cmd.getRfqNumber());
         }
 
         // return url download/preview file
-        String fileLink = String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, cmd.getAttachmentId(), companyId);
+        String fileLink = "";
+        for (String i : cmd.getAttachmentId()) {
+            fileLink = fileLink + String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, i, companyId) + "\n";
+        }
+
 
         //        TODO resolve send mail in separate thread
         SendEmailCommand command = SendEmailCommand.builder()
