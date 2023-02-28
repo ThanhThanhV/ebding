@@ -20,6 +20,7 @@ public class ClarifyBiddingDocumentCreateCommand implements Serializable {
     private String type; //2 loại làm rõ HSMT/HSDT
     private String biddingCode;
     private String biddingName;
+    private String vendorId;
     private Date bidSubmissionDate; // thời gian nộp thầu
     private String requiredLocationDocument; // vị trí yêu cầu trong hồ sơ
     private String question; // nội dung cần làm rõ

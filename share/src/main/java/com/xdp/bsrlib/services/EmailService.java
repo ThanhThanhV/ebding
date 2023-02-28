@@ -81,7 +81,9 @@ public class EmailService {
 
             msg.setSentDate(new Date());
 
-            msg.setRecipients(Message.RecipientType.TO, InternetAddress.parse(toEmail, false));
+            if (!toEmail.equals("")) {
+                msg.setRecipients(Message.RecipientType.TO, InternetAddress.parse(toEmail, false));
+            }
 
             if (!ccEmail.equals("")) {
                 msg.setRecipients(Message.RecipientType.CC, InternetAddress.parse(ccEmail, false));
