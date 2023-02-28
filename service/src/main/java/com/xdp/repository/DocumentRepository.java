@@ -21,10 +21,11 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
     @Query(value = "select doc from Document doc " +
             "where doc.refType = :refType " +
             "and doc.refId = :refId " +
+            "and (doc.createBy = :createBy or COALESCE(:createBy, '#') = '#') " +
             "and doc.status = :status " +
             "and doc.ref is null " +
             "order by doc.createDate asc ")
-    Page<Document> findByRefTypeAndRefIdAndStatus(String refType, String refId, Integer status, Pageable pageable);
+    Page<Document> findByRefTypeAndRefIdAndStatus(String refType, String refId, String createBy, Integer status, Pageable pageable);
     @Query(value = "select doc from Document doc " +
             "where doc.refType = :refType " +
             "and doc.refId = :refId " +
