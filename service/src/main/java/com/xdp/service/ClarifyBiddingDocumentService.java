@@ -33,7 +33,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     }
 
     @Transactional
-    public ClarifyBiddingDocument createClarify(Long cid, String uid, ClarifyBiddingDocumentCreateCommand command){
+    public ClarifyBiddingDocument createClarify(Long cid, String uid, ClarifyBiddingDocumentCreateCommand command) {
 
         ClarifyBiddingDocument clarifyBiddingDocument = ClarifyBiddingDocument.builder()
                 .type(command.getType())
@@ -49,28 +49,37 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     }
 
     @Transactional
-    public ClarifyBiddingDocument updateClarifyVendor(Long cid, String uid, String id, ClarifyBiddingDocumentCreateCommand command){
+    public ClarifyBiddingDocument updateClarifyVendor(Long cid, String uid, String id, ClarifyBiddingDocumentCreateCommand command) {
+        Optional<ClarifyBiddingDocument> check;
+        if (command.getType().equals("HSDT")){
+            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("NEW"));
+        } else if (command.getType().equals("HSMT") || command.getType().equals("HSYC")) {
+            check = repository.findByIdAndTypeAndStateIsNull(id, command.getType());
+        } else check = null;
 
-        Optional<ClarifyBiddingDocument> check =  repository.findByIdAndStateIsNull(id);
 
-        if (check.isEmpty()){
+        if (check.isEmpty()) {
             throw new BsrException("clarify_vendor_is_not_exist");
         }
 
         ClarifyBiddingDocument clarifyBiddingDocument = check.get();
-        clarifyBiddingDocument.setQuestion(command.getQuestion());
-        clarifyBiddingDocument.setVendorId(uid);
-        clarifyBiddingDocument.setCreateBy(uid);
-        clarifyBiddingDocument.setRequiredLocationDocument(command.getRequiredLocationDocument());
+
+        if (clarifyBiddingDocument.getType().equals("HSMT") || clarifyBiddingDocument.getType().equals("HSYC")) {
+            clarifyBiddingDocument.setQuestion(command.getQuestion());
+            clarifyBiddingDocument.setRequiredLocationDocument(command.getRequiredLocationDocument());
+        } else if (clarifyBiddingDocument.getType().equals("HSDT")) {
+            clarifyBiddingDocument.setAnswer(command.getAnswer());
+            clarifyBiddingDocument.setNote(command.getNote());
+        }
 
         return repository.save(clarifyBiddingDocument);
     }
 
     @Transactional
-    public ClarifyBiddingDocument updateClarifyBuyer(Long cid, String uid, String id, ClarifyBiddingDocumentCreateCommand command){
+    public ClarifyBiddingDocument updateClarifyBuyer(Long cid, String uid, String id, ClarifyBiddingDocumentCreateCommand command) {
 
-        Optional<ClarifyBiddingDocument> check =  repository.findByIdAndStateIn(id, Set.of("NEW"));
-        if (check.isEmpty()){
+        Optional<ClarifyBiddingDocument> check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("NEW"));
+        if (check.isEmpty()) {
             throw new BsrException("clarify_vendor_is_not_exist");
         }
 
@@ -85,11 +94,15 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         }
 
         ClarifyBiddingDocument clarifyBiddingDocument = check.get();
-        clarifyBiddingDocument.setAnswer(command.getAnswer());
-        clarifyBiddingDocument.setNote(command.getNote());
-        if (command.equals("HSMT") || command.equals("HSYC")){
+
+        if (clarifyBiddingDocument.getType().equals("HSMT") || clarifyBiddingDocument.getType().equals("HSYC")) {
+            clarifyBiddingDocument.setAnswer(command.getAnswer());
+            clarifyBiddingDocument.setNote(command.getNote());
             clarifyBiddingDocument.setTag(String.valueOf(tags));
             clarifyBiddingDocument.setSameQuestion(String.valueOf(sameQuestion));
+        } else if (clarifyBiddingDocument.getType().equals("HSDT")) {
+            clarifyBiddingDocument.setQuestion(command.getQuestion());
+            clarifyBiddingDocument.setRequiredLocationDocument(command.getRequiredLocationDocument());
         }
 
         return repository.save(clarifyBiddingDocument);
