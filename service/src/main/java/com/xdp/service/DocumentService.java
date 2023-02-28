@@ -55,6 +55,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final BiddingPackageRepository biddingPackageRepository;
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
     private final BiddingPackageLetterService biddingPackageLetterService;
+    private final RequestForQuotationRepository requestForQuotationRepository;
     public DocumentService(DocumentRepository repository, PushToSap _push,
                            PolicyAndDeployService _policyAndDeployService,
                            ApplicationEventPublisher _applicationEventPublisher,
@@ -68,7 +69,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                            VendorSelectionPlanRepository _vendorSelectionPlanRepository,
                            BiddingPackageRepository biddingPackageRepository,
                            BiddingPackageLetterRepository _biddingPackageLetterRepository,
-                           BiddingPackageLetterService biddingPackageLetterService) {
+                           BiddingPackageLetterService biddingPackageLetterService, RequestForQuotationRepository requestForQuotationRepository) {
         super(repository);
         this.push = _push;
         this.policyAndDeployService = _policyAndDeployService;
@@ -84,6 +85,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.biddingPackageRepository = biddingPackageRepository;
         this.biddingPackageLetterRepository = _biddingPackageLetterRepository;
         this.biddingPackageLetterService = biddingPackageLetterService;
+        this.requestForQuotationRepository = requestForQuotationRepository;
     }
 
     public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
@@ -409,6 +411,46 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 BpLetterStateCommand eaState = BpLetterStateCommand.builder().nextState(nexState).build();
                 biddingPackageLetterService.changeState(
                         companyId, null, biddingPackageLetter.get().getId(), eaState);
+
+            }
+        }
+        // RequestForQuotation
+        else if (Objects.equals(refType, RequestForQuotation.class.getSimpleName())) {
+            Optional<RequestForQuotation> requestForQuotation = requestForQuotationRepository.findById(refId);
+
+            if (requestForQuotation.isEmpty()) {
+                log.error(refType + " not found id = " + refId);
+                throw new BsrException(400, "not-found");
+            }
+
+            String nexState = null;
+            if (state == EOStateEnum.APPROVED) {
+                // check if isValid = yes (in history)
+                nexState = RequestForQuotationEnum.SENT_QUOTE_VALID.getValue();
+//                nexState = RequestForQuotationEnum.SENT_QUOTE_INVALID.getValue();
+
+            } else if (state == EOStateEnum.REJECTED) {
+                nexState = RequestForQuotationEnum.RECALL.getValue();
+
+            } else if (state == EOStateEnum.CANCELED) {
+                nexState = RequestForQuotationEnum.CANCELED.getValue();
+
+            } else if (state == EOStateEnum.SIGNING) {
+//                nexState = RequestForQuotationEnum.PENDING.getValue();
+
+            } else if (state == EOStateEnum.RETURNED) {
+//                nexState = RequestForQuotationEnum.REJECTED.getValue();
+
+            } else if (state == EOStateEnum.DRAFT) {
+                nexState = RequestForQuotationEnum.RECALL.getValue();
+
+            } else {
+                // policyState = null;
+            }
+            if (nexState != null) {
+//                BpLetterStateCommand eaState = BpLetterStateCommand.builder().nextState(nexState).build();
+//                biddingPackageLetterService.changeState(
+//                        companyId, null, biddingPackageLetter.get().getId(), eaState);
 
             }
         }

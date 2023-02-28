@@ -30,6 +30,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.servlet.ServletRequest;
 import java.lang.reflect.Field;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -42,14 +43,17 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     private final StateService stateService;
     private final ObjectMapper mapper;
+
+    private final ServletRequest servletRequest;
     private final BiddingDocumentService biddingDocumentService;
 
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
 
-    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, BiddingDocumentService biddingDocumentService, BiddingPackageVendorRepository biddingPackageVendorRepository) {
+    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, ServletRequest servletRequest, BiddingDocumentService biddingDocumentService, BiddingPackageVendorRepository biddingPackageVendorRepository) {
         super(repository);
         this.stateService = stateService;
         this.mapper = mapper;
+        this.servletRequest = servletRequest;
         this.biddingDocumentService = biddingDocumentService;
         this.biddingPackageVendorRepository = biddingPackageVendorRepository;
     }
@@ -110,6 +114,107 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         } else {
             data = repository.filterAndFind(letter, start, end, startPost, endPost,
                     filter.getBiddingCode(), filter.getStatus(), pageable);
+        }
+
+        for (int i = 0; i < data.getNumberOfElements(); i++) {
+            TenderNoticeListDto item = MapperUtils.map(data.getContent().get(i), TenderNoticeListDto.class);
+            item.setCare(false);
+            if (item.getCloseBiddingDate().before(new Date())) {
+                item.setStatusBidding("complete");
+            } else item.setStatusBidding("open");
+            result.add(item);
+            ids.add(item.getBiddingCode());
+        }
+
+        List<BiddingPackageVendor> mapping = biddingPackageVendorRepository.findByBiddingPackageCodeIn(ids);
+
+        for (int i = 0; i < result.size(); i++) {
+            for (int j = 0; j < mapping.size(); j++) {
+                if (mapping.get(j).getBiddingPackageCode().equals(result.get(i).getBiddingCode())) {
+                    if (mapping.get(j).getUserId() != null && mapping.get(j).getUserId().equals(uid)) {
+                        result.get(i).setCare(true);
+                    }
+                }
+            }
+        }
+        return new PageImpl(result, pageable, data.getTotalElements());
+    }
+
+    public Page filterTenderNoticePortal(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
+        Page data;
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+        Date start;
+        Date end;
+        Date startPost;
+        Date endPost;
+
+        try {
+            if (filter.getStart() == null) {
+                start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
+            } else {
+                start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getStart()));
+            }
+            if (filter.getEnd() == null) {
+                end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
+            } else {
+                Calendar c = Calendar.getInstance();
+                c.setTime(filter.getEnd());
+                c.add(Calendar.DATE, 1);
+                filter.setEnd(c.getTime());
+                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getEnd()));
+            }
+
+            if (filter.getStartPost() == null) {
+                startPost = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
+            } else {
+                startPost = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getStartPost()));
+            }
+            if (filter.getEndPost() == null) {
+                endPost = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
+            } else {
+                Calendar c = Calendar.getInstance();
+                c.setTime(filter.getEndPost());
+                c.add(Calendar.DATE, 1);
+                filter.setEndPost(c.getTime());
+                endPost = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(filter.getEndPost()));
+            }
+        } catch (ParseException ex) {
+            throw new BusinessException(ex.getMessage());
+        }
+
+        if (letter.equals("")) {
+            letter = null;
+        }
+
+        List<TenderNoticeListDto> result = new ArrayList<>();
+        Set<String> ids = new HashSet<>();
+
+        Locale currentLocale = servletRequest.getLocale();
+        String language = currentLocale.getLanguage();
+
+        if (filter.getStartPost() == null && filter.getEndPost() == null) {
+            if (language.equals("vi")){
+                data = repository.filterAndFindWithoutPostDateLanguage(letter, start, end,
+                        Set.of("DOMESTIC_OPEN_BIDDING","DOMESTIC_NORMAL_COMPETITIVE_OFFER"),
+                        filter.getBiddingCode(), filter.getStatus(),
+                        pageable);
+            }else {
+                data = repository.filterAndFindWithoutPostDateLanguage(letter, start, end,
+                        Set.of("INTERNATIONAL_OPEN_BIDDING","REGULAR_FOREIGN_COMPETITIVE_OFFER"),
+                        filter.getBiddingCode(), filter.getStatus(),
+                        pageable);
+            }
+
+        } else {
+            if (language.equals("vi")){
+                data = repository.filterAndFindLanguage(letter, start, end, startPost, endPost,
+                        Set.of("DOMESTIC_OPEN_BIDDING","DOMESTIC_NORMAL_COMPETITIVE_OFFER"),
+                        filter.getBiddingCode(), filter.getStatus(), pageable);
+            }else {
+                data = repository.filterAndFindLanguage(letter, start, end, startPost, endPost,
+                        Set.of("INTERNATIONAL_OPEN_BIDDING","REGULAR_FOREIGN_COMPETITIVE_OFFER"),
+                        filter.getBiddingCode(), filter.getStatus(), pageable);
+            }
         }
 
         for (int i = 0; i < data.getNumberOfElements(); i++) {

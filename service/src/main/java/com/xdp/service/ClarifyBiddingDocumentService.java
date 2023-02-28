@@ -37,13 +37,14 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
         ClarifyBiddingDocument clarifyBiddingDocument = ClarifyBiddingDocument.builder()
                 .type(command.getType())
+                .companyId(cid)
+                .createBy(uid)
                 .biddingCode(command.getBiddingCode())
                 .biddingName(command.getBiddingName())
                 .bidSubmissionDate(command.getBidSubmissionDate())
                 .requiredLocationDocument(command.getRequiredLocationDocument())
                 .question(command.getQuestion())
-                .answer(command.getAnswer())
-                .note(command.getNote())
+                .vendorId(command.getVendorId())
                 .build();
         return repository.save(clarifyBiddingDocument);
     }
@@ -51,23 +52,24 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     @Transactional
     public ClarifyBiddingDocument updateClarifyVendor(Long cid, String uid, String id, ClarifyBiddingDocumentCreateCommand command) {
         Optional<ClarifyBiddingDocument> check;
-        if (command.getType().equals("HSDT")){
+        if (command.getType().equals("HSDT")) {
             check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("NEW"));
         } else if (command.getType().equals("HSMT") || command.getType().equals("HSYC")) {
             check = repository.findByIdAndTypeAndStateIsNull(id, command.getType());
         } else check = null;
 
-
         if (check.isEmpty()) {
             throw new BsrException("clarify_vendor_is_not_exist");
         }
 
-        ClarifyBiddingDocument clarifyBiddingDocument = check.get();
 
+        ClarifyBiddingDocument clarifyBiddingDocument = check.get();
+        //nếu là HSMT thì thực hiện sửa câu hỏi
         if (clarifyBiddingDocument.getType().equals("HSMT") || clarifyBiddingDocument.getType().equals("HSYC")) {
             clarifyBiddingDocument.setQuestion(command.getQuestion());
             clarifyBiddingDocument.setRequiredLocationDocument(command.getRequiredLocationDocument());
-        } else if (clarifyBiddingDocument.getType().equals("HSDT")) {
+        }//nếu là HSDT thì thực hiện sửa câu trả lời
+        else if (clarifyBiddingDocument.getType().equals("HSDT")) {
             clarifyBiddingDocument.setAnswer(command.getAnswer());
             clarifyBiddingDocument.setNote(command.getNote());
         }
@@ -78,34 +80,52 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     @Transactional
     public ClarifyBiddingDocument updateClarifyBuyer(Long cid, String uid, String id, ClarifyBiddingDocumentCreateCommand command) {
 
-        Optional<ClarifyBiddingDocument> check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("NEW"));
+        Optional<ClarifyBiddingDocument> check;
+        if (command.getType().equals("HSDT")) {
+            check = repository.findByIdAndTypeAndStateIsNull(id, command.getType());
+        } else if (command.getType().equals("HSMT") || command.getType().equals("HSYC")) {
+            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("NEW"));
+        } else check = null;
+
         if (check.isEmpty()) {
             throw new BsrException("clarify_vendor_is_not_exist");
         }
 
-        StringBuilder sameQuestion = new StringBuilder();
-        for (String a : command.getSameQuestion()) {
-            sameQuestion.append(a).append(";");
-        }
 
-        StringBuilder tags = new StringBuilder();
-        for (String a : command.getTag()) {
-            tags.append(a).append(";");
-        }
 
         ClarifyBiddingDocument clarifyBiddingDocument = check.get();
-
+        //nếu là HSMT thì thực hiện sửa câu trả lời
         if (clarifyBiddingDocument.getType().equals("HSMT") || clarifyBiddingDocument.getType().equals("HSYC")) {
+
+            StringBuilder sameQuestion = new StringBuilder();
+            for (String a : command.getSameQuestion()) {
+                sameQuestion.append(a).append(";");
+            }
+
+            StringBuilder tags = new StringBuilder();
+            for (String a : command.getTag()) {
+                tags.append(a).append(";");
+            }
+
             clarifyBiddingDocument.setAnswer(command.getAnswer());
             clarifyBiddingDocument.setNote(command.getNote());
             clarifyBiddingDocument.setTag(String.valueOf(tags));
             clarifyBiddingDocument.setSameQuestion(String.valueOf(sameQuestion));
+        //nếu là HSDT thì thực hiện sửa câu hỏi
         } else if (clarifyBiddingDocument.getType().equals("HSDT")) {
             clarifyBiddingDocument.setQuestion(command.getQuestion());
             clarifyBiddingDocument.setRequiredLocationDocument(command.getRequiredLocationDocument());
         }
 
         return repository.save(clarifyBiddingDocument);
+    }
+
+    public void deleteById(Long cid, String uid, String id){
+        Optional<ClarifyBiddingDocument> check = repository.findByIdAndTypeInAndStateIsNull(id, Set.of("HSMT","HSDT","HSYC"));
+        if (check.isEmpty()){
+            throw new BsrException(400, "cannot_delete_clarify_bidding_document");
+        }
+        repository.deleteById(id);
     }
 
 //    @Transactional
