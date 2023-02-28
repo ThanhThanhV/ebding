@@ -55,6 +55,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final BiddingPackageRepository biddingPackageRepository;
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
     private final BiddingPackageLetterService biddingPackageLetterService;
+    private final RequestForQuotationRepository requestForQuotationRepository;
     public DocumentService(DocumentRepository repository, PushToSap _push,
                            PolicyAndDeployService _policyAndDeployService,
                            ApplicationEventPublisher _applicationEventPublisher,
@@ -68,7 +69,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                            VendorSelectionPlanRepository _vendorSelectionPlanRepository,
                            BiddingPackageRepository biddingPackageRepository,
                            BiddingPackageLetterRepository _biddingPackageLetterRepository,
-                           BiddingPackageLetterService biddingPackageLetterService) {
+                           BiddingPackageLetterService biddingPackageLetterService, RequestForQuotationRepository requestForQuotationRepository) {
         super(repository);
         this.push = _push;
         this.policyAndDeployService = _policyAndDeployService;
@@ -84,6 +85,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.biddingPackageRepository = biddingPackageRepository;
         this.biddingPackageLetterRepository = _biddingPackageLetterRepository;
         this.biddingPackageLetterService = biddingPackageLetterService;
+        this.requestForQuotationRepository = requestForQuotationRepository;
     }
 
     public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
@@ -410,6 +412,15 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 biddingPackageLetterService.changeState(
                         companyId, null, biddingPackageLetter.get().getId(), eaState);
 
+            }
+        }
+        // RequestForQuotation
+        else if (Objects.equals(refType, RequestForQuotation.class.getSimpleName())) {
+            Optional<RequestForQuotation> requestForQuotation = requestForQuotationRepository.findById(refId);
+
+            if (requestForQuotation.isEmpty()) {
+                log.error(refType + " not found id = " + refId);
+                throw new BsrException(400, "not-found");
             }
         }
         else {

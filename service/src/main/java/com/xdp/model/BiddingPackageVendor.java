@@ -42,4 +42,6 @@ public class BiddingPackageVendor extends PersistableEntity<String> {
 //    private Date reportDate;
 //    @Column(columnDefinition = "nvarchar(255)")
 //    private String reason;
+    private Date submitDate;
+    private String submitMethod; // Trực tuyến / Chuyển phát
 }
