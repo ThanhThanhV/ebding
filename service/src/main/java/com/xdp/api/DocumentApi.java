@@ -46,9 +46,10 @@ public class DocumentApi extends BaseApi<Document, String> {
                                      @RequestHeader("uid") String uid,
                                      @PathVariable("refType") String refType,
                                      @PathVariable("refId") String refId,
+                                     @RequestParam(required = false) String createBy,
                                      Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(documentService.filterByRef(refType, refId, pageable));
+            return ResponseUtils.handlerSuccess(documentService.filterByRef(refType, refId, createBy, pageable));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
