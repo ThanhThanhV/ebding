@@ -422,6 +422,37 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 log.error(refType + " not found id = " + refId);
                 throw new BsrException(400, "not-found");
             }
+
+            String nexState = null;
+            if (state == EOStateEnum.APPROVED) {
+                // check if isValid = yes (in history)
+                nexState = RequestForQuotationEnum.SENT_QUOTE_VALID.getValue();
+//                nexState = RequestForQuotationEnum.SENT_QUOTE_INVALID.getValue();
+
+            } else if (state == EOStateEnum.REJECTED) {
+                nexState = RequestForQuotationEnum.RECALL.getValue();
+
+            } else if (state == EOStateEnum.CANCELED) {
+                nexState = RequestForQuotationEnum.CANCELED.getValue();
+
+            } else if (state == EOStateEnum.SIGNING) {
+//                nexState = RequestForQuotationEnum.PENDING.getValue();
+
+            } else if (state == EOStateEnum.RETURNED) {
+//                nexState = RequestForQuotationEnum.REJECTED.getValue();
+
+            } else if (state == EOStateEnum.DRAFT) {
+                nexState = RequestForQuotationEnum.RECALL.getValue();
+
+            } else {
+                // policyState = null;
+            }
+            if (nexState != null) {
+//                BpLetterStateCommand eaState = BpLetterStateCommand.builder().nextState(nexState).build();
+//                biddingPackageLetterService.changeState(
+//                        companyId, null, biddingPackageLetter.get().getId(), eaState);
+
+            }
         }
         else {
             throw new BsrException(500, "refType-not-found");
