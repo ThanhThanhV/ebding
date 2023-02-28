@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.command.BpLetterCreateUpdateCommand;
 import com.xdp.command.BpLetterCriteria;
+import com.xdp.command.BpLetterStateCommand;
 import com.xdp.dto.BiddingPackageLetterDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
@@ -32,6 +33,7 @@ public class BiddingPackageLetterService {
 
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
     private final BiddingPackageService biddingPackageService;
+    private final StateService stateService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
@@ -130,6 +132,27 @@ public class BiddingPackageLetterService {
             biddingPackageService.changeContractType(companyId, command.getBiddingPackageCode(), command.getContractType());
         }
         return MapperUtils.map(savedBpLetter, BiddingPackageLetterDto.class);
+    }
+
+    @Transactional
+    public BiddingPackageLetterDto changeState(Long companyId, String actorId, String id, BpLetterStateCommand command){
+        Optional<BiddingPackageLetter> biddingPackageLetterOptional =
+                biddingPackageLetterRepository.findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
+        if(biddingPackageLetterOptional.isEmpty()){
+            throw new BusinessException("bp_letter_not_found");
+        }
+        boolean isExistNextState = stateService.checkNextState
+                (Constants.BIDDING_PACKAGE_LETTER, Constants.BIDDING_PACKAGE_LETTER, command.getNextState());
+        if(!isExistNextState){
+            throw new BusinessException("bidding_package_letter_state_invalid");
+        }
+        BiddingPackageLetter biddingPackageLetter = biddingPackageLetterOptional.get();
+        biddingPackageLetter.setState(command.getNextState());
+        biddingPackageLetter.setModifiedDate(Date.from(Instant.now()));
+        biddingPackageLetter.setUpdateBy(actorId);
+
+        biddingPackageLetterRepository.save(biddingPackageLetter);
+        return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
     }
 
 //    create tender invitation letter, price offer letter

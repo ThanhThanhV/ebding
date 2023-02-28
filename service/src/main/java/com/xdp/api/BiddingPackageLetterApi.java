@@ -2,6 +2,7 @@ package com.xdp.api;
 
 import com.xdp.command.BpLetterCreateUpdateCommand;
 import com.xdp.command.BpLetterCriteria;
+import com.xdp.command.BpLetterStateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.BiddingPackageLetterService;
 import lombok.RequiredArgsConstructor;
@@ -55,6 +56,16 @@ public class BiddingPackageLetterApi {
             return ResponseUtils.handlerSuccess(biddingPackageLetterService.update(companyId, userId, command, id));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
+        }
+    }
+
+    @PutMapping("/{id}/change-state")
+    public ResponseEntity changeState(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                      @PathVariable String id, @RequestBody BpLetterStateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageLetterService.changeState(companyId, userId, id, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
         }
     }
 }

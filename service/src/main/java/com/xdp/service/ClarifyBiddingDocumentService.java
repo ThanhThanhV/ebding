@@ -51,7 +51,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     @Transactional
     public ClarifyBiddingDocument updateClarifyVendor(Long cid, String uid, String id, ClarifyBiddingDocumentCreateCommand command){
 
-        Optional<ClarifyBiddingDocument> check =  repository.findByIdAndStateIn(id, null);
+        Optional<ClarifyBiddingDocument> check =  repository.findByIdAndStateIsNull(id);
 
         if (check.isEmpty()){
             throw new BsrException("clarify_vendor_is_not_exist");
@@ -74,11 +74,22 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             throw new BsrException("clarify_vendor_is_not_exist");
         }
 
+        StringBuilder sameQuestion = new StringBuilder();
+        for (String a : command.getSameQuestion()) {
+            sameQuestion.append(a).append(";");
+        }
+
+        StringBuilder tags = new StringBuilder();
+        for (String a : command.getTag()) {
+            tags.append(a).append(";");
+        }
+
         ClarifyBiddingDocument clarifyBiddingDocument = check.get();
         clarifyBiddingDocument.setAnswer(command.getAnswer());
         clarifyBiddingDocument.setNote(command.getNote());
         if (command.equals("HSMT") || command.equals("HSYC")){
-
+            clarifyBiddingDocument.setTag(String.valueOf(tags));
+            clarifyBiddingDocument.setSameQuestion(String.valueOf(sameQuestion));
         }
 
         return repository.save(clarifyBiddingDocument);

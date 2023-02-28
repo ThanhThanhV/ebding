@@ -6,8 +6,10 @@ import com.xdp.bsrlib.services.EmailService;
 import com.xdp.command.EmailSendCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.RequestForQuotationService;
+import com.xdp.utils.StringFormat;
 import com.xdp.utils.enums.RequestForQuotationEnum;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,18 +21,27 @@ public class EmailApi {
     private final RequestForQuotationService requestForQuotationService;
     private final EmailService _emailService;
 
+    @Value("${nspace.externService.storage.previewUri:https://api.xdp.vn/xdp/storage}")
+    public String storagePreviewPublicUrl;
+
     @PostMapping("/send")
     public ResponseEntity send(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String actor,
                                @RequestBody EmailSendCommand cmd) {
-        requestForQuotationService.updateStateAfterSendRFQ(companyId, actor, cmd.getRfqNumber());
+        if(cmd.getRfqNumber() != null){
+            requestForQuotationService.updateStateAfterSendRFQ(companyId, actor, cmd.getRfqNumber());
+        }
+
+        // return url download/preview file
+        String fileLink = String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, cmd.getAttachmentId(), companyId);
+
         //        TODO resolve send mail in separate thread
         SendEmailCommand command = SendEmailCommand.builder()
                 .attachments(cmd.getAttachments())
                 .bcc(cmd.getBcc())
                 .cc(cmd.getCc())
                 .to(cmd.getTo())
-                .content(cmd.getContent())
+                .content(cmd.getContent() + "\n" + fileLink)
                 .from(cmd.getFrom())
                 .fromName(cmd.getFromName())
                 .subject(cmd.getSubject())
