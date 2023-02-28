@@ -80,4 +80,5 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String REMOVED_ESTIMATE_TEAM = "REMOVED";
 
     public static final String SYSTEM_CONFIG_TYPE = "SYSTEM_CONFIG";
+    public static final String BIDDING_PACKAGE_LETTER = "bidding_package_letter";
 }
