@@ -60,7 +60,10 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
 
     protected PortalUserCreateDto createUserLogin(Long companyId, String userId, CreateUserCommand payload) {
         Long portalCompanyId = getSystemConfig(companyId);
+
         String uri = userUrl + "/user";
+        payload.setCompanyId(portalCompanyId);
+
         Object data = httpRequestService.postRequest(userKey, portalCompanyId, userId, uri, payload);
         return MapperUtils.map(data, PortalUserCreateDto.class);
     }
