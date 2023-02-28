@@ -20,5 +20,6 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
     Optional<ClarifyBiddingDocument> findByIdAndTypeAndStateIn(String id, String type, Set<String> state);
 
     Optional<ClarifyBiddingDocument> findByIdAndTypeAndStateIsNull(String id, String type);
+    Optional<ClarifyBiddingDocument> findByIdAndTypeInAndStateIsNull(String id, Set<String> type);
 
 }

@@ -41,6 +41,20 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
         }
     }
 
+    @PostMapping("/filter/portal")
+    public ResponseEntity filterTenderNoticePortal(@RequestHeader(value = "cid", required = false) Long cid,
+                                             @RequestHeader(value = "uid", required = false) String uid,
+                                             @RequestBody FilterTenderNoticeDto filter,
+                                             @RequestParam(required = false) String letter,
+                                             Pageable pageable) {
+
+        try {
+            return ResponseUtils.handlerSuccess(tenderNoticeService.filterTenderNoticePortal(cid, uid, filter, letter, pageable));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
     //API get one
     @GetMapping("/get-by-id/{id}")
     public ResponseEntity getOneTenderNotice(@RequestHeader(value = "cid", required = false) Long cid,
