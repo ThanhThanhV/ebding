@@ -87,7 +87,7 @@ public class EmailService {
                 msg.setRecipients(Message.RecipientType.CC, InternetAddress.parse(ccEmail, false));
             }
 
-            if (!ccEmail.equals("")) {
+            if (!bccEmail.equals("")) {
                 msg.setRecipients(Message.RecipientType.BCC, InternetAddress.parse(bccEmail, false));
             }
 
