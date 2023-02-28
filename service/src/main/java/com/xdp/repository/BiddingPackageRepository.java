@@ -194,7 +194,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "where pa.companyId = :companyId " +
             "  and pa.status = 1 " +
             "  and vsp.status = 1 " +
-            "  and vsp.state <> 'CANCELED' "+
+            "  and vsp.state = 'CONFIRMED' "+
             "  and (((lower(pa.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    or (lower(pa.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "  and (pa.state in (:biddingPackageState) or COALESCE(:biddingPackageState, '#') = '#') " +

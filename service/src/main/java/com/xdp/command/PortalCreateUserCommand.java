@@ -28,9 +28,10 @@ public class PortalCreateUserCommand implements Serializable {
     @NotNull
     private Integer status;
 
-    private String firstName;
-    private String lastName;
-    private String middleName;
+//    private String firstName;
+//    private String lastName;
+//    private String middleName;
+    private String fullName;
     private Date birthDate;
 
 }

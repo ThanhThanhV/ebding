@@ -12,6 +12,7 @@ import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.VendorUser;
 import com.xdp.repository.VendorUserRepository;
 import lombok.extern.log4j.Log4j2;
@@ -81,16 +82,44 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
 
         return repository.save(vendorUser);
     }
+//    public String SplittingFullName(String fullName) {
+//        String firstName = null;
+//        String lastName = null;
+//        String middleName = null;
+//        //String fullName = "John Erich Daws Black";
+//        int idx = fullName.lastIndexOf(' ');
+//        if (idx == -1)
+//            lastName = fullName;
+//        else {
+//            firstName = fullName.substring(0, idx);
+//            lastName  = fullName.substring(idx + 1);
+//        }
+//    }
 
 //    @Transactional
     public Object createUser(Long cid, String uid, PortalCreateUserCommand cmd) {
         CreateUserCommand userCommand = MapperUtils.copy(cmd, new CreateUserCommand());
+        // map fullName to firstName, lastName, middleName
+        String fullName = cmd.getFullName();
+        int idx = fullName.lastIndexOf(' ');
+        if (idx == -1)
+            userCommand.setLastName(fullName);
+        else {
+            userCommand.setFirstName(fullName.substring(0, idx));
+            userCommand.setLastName(fullName.substring(idx + 1));
+        }
+
         PortalUserCreateDto user = createUserLogin(cid, uid, userCommand);
         // create
         VendorUser vendorUser = updateOrCreate(cmd.getVendorCode(), user);
         // if has packageCode --> update
         if (cmd.getBpVendorId() != null) {
-            return biddingPackageVendorService.updateUser(cmd.getBpVendorId(), user.getId(), vendorUser.getVendorCode());
+            BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.updateUser(
+                    cmd.getBpVendorId(), user.getId(), vendorUser.getVendorCode());
+            if (vendorUser.getName() == null) {
+                vendorUser.setName(biddingPackageVendor.getRepresentative());
+                repository.save(vendorUser);
+            }
         }
         return vendorUser;
     }
