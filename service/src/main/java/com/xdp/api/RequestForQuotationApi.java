@@ -79,7 +79,7 @@ public class RequestForQuotationApi {
         requestForQuotationService.integrateQuotation(companyId, actor, command);
         return ResponseUtils.handlerSuccess();
     }
-    @PatchMapping("/{rfqNumber}/evaluate")
+    @PutMapping("/{rfqNumber}/evaluate")
     public ResponseEntity updateEvaluationResult(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
                                                  @PathVariable("rfqNumber") String rfqNumber, @RequestBody HashMap<String, String> eval) {
         return ResponseUtils.handlerSuccess(requestForQuotationService.updateEvaluationResult(companyId, actor, rfqNumber, eval));
