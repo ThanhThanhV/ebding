@@ -2,6 +2,8 @@ package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.AppraisalBiddingDocumentCreateCommand;
+import com.xdp.command.AppraisalBuyerCommand;
+import com.xdp.command.AppraisalVendorCommand;
 import com.xdp.command.ClarifyBiddingDocumentCreateCommand;
 import com.xdp.dto.AppraisalBiddingDocumentDto;
 import com.xdp.lib.service.BaseService;
@@ -159,13 +161,13 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             return "fail";
     }
 
-    public List getClarifyVendor(Long cid, String uid, String type, String biddingCode) {
+    public List getClarifyVendor(Long cid, String uid, String type, String biddingCode, AppraisalVendorCommand command) {
         List<ClarifyBiddingDocument> check;
-        check = repository.findByBiddingCodeAndTypeAndVendorId(biddingCode, type, uid);
+        check = repository.findByBiddingCodeAndTypeAndVendorId(biddingCode, type, command.getVendorId());
         return check;
     }
 
-    public List getClarifyBuyer(Long cid, String uid, String type, String biddingCode) {
+    public List getClarifyBuyer(Long cid, String uid, String type, String biddingCode, AppraisalBuyerCommand command) {
         List<ClarifyBiddingDocument> check;
         check = repository.findByBiddingCodeAndType(biddingCode, type);
         return check;
