@@ -1,0 +1,162 @@
+package com.xdp.api;
+
+import com.xdp.bsr.response.BsrResponse;
+import com.xdp.command.AppraisalBuyerCommand;
+import com.xdp.command.AppraisalVendorCommand;
+import com.xdp.command.ClarifyBiddingDocumentCreateCommand;
+import com.xdp.lib.api.BaseApi;
+import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.model.ClarifyBiddingDocument;
+import com.xdp.service.ClarifyBiddingDocumentService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
+import java.util.Set;
+
+@RestController
+@RequestMapping("/clarify-document")
+public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, String> {
+
+    private final ClarifyBiddingDocumentService clarifyBiddingDocumentService;
+
+    public ClarifyBiddingDocumentApi(ClarifyBiddingDocumentService service) {
+        super(service);
+        this.clarifyBiddingDocumentService = service;
+    }
+
+    //API filter get list
+    @PostMapping("/filter/{biddingCode}")
+    public ResponseEntity getAllBuyer(@RequestHeader("cid") Long cid,
+                                      @RequestHeader("uid") String uid,
+                                      @PathVariable("biddingCode") String biddingCode,
+                                      @RequestParam(value = "type", required = false) String type,
+                                      @RequestBody(required = false) AppraisalBuyerCommand command) {
+
+        try {
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyBuyer(cid, uid, type, biddingCode));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    //API filter get list
+    @PostMapping("/filter/portal/{biddingCode}")
+    public ResponseEntity getAllVendor(@RequestHeader("cid") Long cid,
+                                       @RequestHeader("uid") String uid,
+                                       @PathVariable("biddingCode") String biddingCode,
+                                       @RequestParam(value = "type", required = false) String type,
+                                       @RequestBody(required = false) AppraisalVendorCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyVendor(cid, uid, type, biddingCode));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    //API get one
+    @GetMapping("/get-by-id/{id}")
+    public ResponseEntity getOne(@RequestHeader("cid") Long cid,
+                                 @RequestHeader("uid") String uid,
+                                 @PathVariable("id") String id) {
+
+        try {
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getById(id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    //API create
+    @PostMapping("/create")
+    public ResponseEntity createAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
+                                                         @RequestHeader("uid") String uid,
+                                                         @RequestBody @Valid ClarifyBiddingDocumentCreateCommand command) {
+
+        try {
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.createClarify(cid, uid, command));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    //API update
+    @PutMapping("/update/{id}")
+    public ResponseEntity updateBuyer(@RequestHeader("cid") Long cid,
+                                      @RequestHeader("uid") String uid,
+                                      @PathVariable("id") String id,
+                                      @RequestBody @Valid ClarifyBiddingDocumentCreateCommand command) {
+
+        try {
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.updateClarifyBuyer(cid, uid, id, command));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    //API update
+    @PutMapping("/update/portal/{id}")
+    public ResponseEntity updateVendor(@RequestHeader("cid") Long cid,
+                                       @RequestHeader("uid") String uid,
+                                       @PathVariable("id") String id,
+                                       @RequestBody @Valid ClarifyBiddingDocumentCreateCommand command) {
+
+        try {
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.updateClarifyVendor(cid, uid, id, command));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/send")
+    public ResponseEntity sendQuestionOrAnswerBuyer(@RequestHeader("cid") Long cid,
+                                                     @RequestHeader("uid") String uid,
+                                                     @RequestParam("type") String type,
+                                                     @RequestBody Set<String> ids) {
+
+        try {
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.sendFromBuyer(cid, uid, ids, type));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/send/portal")
+    public ResponseEntity sendQuestionOrAnswerVendor(@RequestHeader("cid") Long cid,
+                                       @RequestHeader("uid") String uid,
+                                       @RequestParam("type") String type,
+                                       @RequestBody Set<String> ids) {
+
+        try {
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.sendFromVendor(cid, uid, ids, type));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+
+    @DeleteMapping("/delete/{id}")
+    public ResponseEntity deleteById(@RequestHeader("cid") Long cid,
+                                     @RequestHeader("uid") String uid,
+                                     @PathVariable("id") String id) {
+
+        try {
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.deleteById(cid, uid, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    //API change state
+//    @PutMapping("/change-state/{id}")
+//    public ResponseEntity changeStateBiddingDocument(@RequestHeader("cid") Long cid,
+//                                                     @RequestHeader("uid") String uid,
+//                                                     @PathVariable(value = "id") String id,
+//                                                     @RequestParam() String state) {
+//        try {
+//            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.changeState(cid, uid, id, state));
+//        } catch (Exception ex) {
+//            return BsrResponse.handlerException(ex);
+//        }
+//    }
+}
