@@ -13,6 +13,7 @@ import com.xdp.model.BiddingPackageVendor;
 import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BpVendorStateEnum;
+import com.xdp.utils.enums.BpVendorSubmitStateEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
@@ -51,6 +52,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setCreateBy(userId);
             entity.setUpdateBy(userId);
             entity.setCompanyId(companyId);
+            entity.setSubmitMethod(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue());
             return this.repository.save(entity);
         } catch (Exception ex) {
             throw new BsrException(500, ex.getMessage());
@@ -71,12 +73,16 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 vendor.setPhoneNumber(item.getPhoneNumber());
                 vendor.setRepresentative(item.getRepresentative());
                 vendor.setUpdateBy(userId);
+                vendor.setSubmitMethod(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue());
 
                 if (vendor.isNew()) {
                     vendor.setCompanyId(companyId);
                     vendor.setCreateBy(userId);
                 }
-                if (vendor.getState() == null) vendor.setState(BpVendorStateEnum.DRAFT.getValue());
+                if (vendor.getState() == null) {
+                    if (vendor.getUserId() == null) vendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
+                    else vendor.setState(BpVendorStateEnum.PENDING.getValue());
+                }
 
                 vendors.add(vendor);
             }
@@ -113,6 +119,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setCreateBy(userId);
             entity.setUpdateBy(userId);
             entity.setCompanyId(companyId);
+            entity.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
 //            entity.setUserId(userId);
             if (userId != null) {
                 entity.setState(BpVendorStateEnum.PENDING.getValue());

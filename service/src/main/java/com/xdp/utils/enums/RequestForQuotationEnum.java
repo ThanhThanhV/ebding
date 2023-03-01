@@ -11,7 +11,9 @@ public enum RequestForQuotationEnum {
     REJECT("REJECT"),
     SENT_QUOTE_VALID("SENT_QUOTE_VALID"),
     SENT_QUOTE_INVALID("SENT_QUOTE_INVALID"),
-    SENT_QUOTE_TO_SAP("SENT_QUOTE_TO_SAP");
+    SENT_QUOTE_TO_SAP("SENT_QUOTE_TO_SAP"),
+    RECALL("RECALL"), // trả lại cập nhật
+    CANCELED("CANCELED"); // từ chối không trình lại
     private final String value;
 
     RequestForQuotationEnum(String value) {

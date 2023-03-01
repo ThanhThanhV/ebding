@@ -41,49 +41,37 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     public String storagePreviewPublicUrl;
 
     private final PushToSap push;
-    private PolicyAndDeployService policyAndDeployService;
     private DeploymentTeamRepository deploymentTeamRepository;
     private PolicyAndDeployRepository policyAndDeployRepository;
     private VendorSelectionPlanRepository vendorSelectionPlanRepository;
-    private VendorSelectionPlanService vendorSelectionPlanService;
 
     private AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository;
-    private AppraisalBiddingDocumentService appraisalBiddingDocumentService;
     private EstimateAppraisalRepository estimateAppraisalRepository;
-    private EstimateAppraisalService estimateAppraisalService;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final BiddingPackageRepository biddingPackageRepository;
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
-    private final BiddingPackageLetterService biddingPackageLetterService;
+    private final RequestForQuotationRepository requestForQuotationRepository;
     public DocumentService(DocumentRepository repository, PushToSap _push,
-                           PolicyAndDeployService _policyAndDeployService,
                            ApplicationEventPublisher _applicationEventPublisher,
                            PolicyAndDeployRepository _policyAndDeployRepository,
-                           VendorSelectionPlanService _vendorSelectionPlanService,
                            AppraisalBiddingDocumentRepository _appraisalBiddingDocumentRepository,
-                           AppraisalBiddingDocumentService _appraisalBiddingDocumentService,
                            EstimateAppraisalRepository _estimateAppraisalRepository,
-                           EstimateAppraisalService _estimateAppraisalService,
                            DeploymentTeamRepository _deploymentTeamRepository,
                            VendorSelectionPlanRepository _vendorSelectionPlanRepository,
                            BiddingPackageRepository biddingPackageRepository,
                            BiddingPackageLetterRepository _biddingPackageLetterRepository,
-                           BiddingPackageLetterService biddingPackageLetterService) {
+                           RequestForQuotationRepository requestForQuotationRepository) {
         super(repository);
         this.push = _push;
-        this.policyAndDeployService = _policyAndDeployService;
         this.policyAndDeployRepository = _policyAndDeployRepository;
         this.vendorSelectionPlanRepository = _vendorSelectionPlanRepository;
-        this.vendorSelectionPlanService = _vendorSelectionPlanService;
         this.applicationEventPublisher = _applicationEventPublisher;
         this.appraisalBiddingDocumentRepository = _appraisalBiddingDocumentRepository;
-        this.appraisalBiddingDocumentService = _appraisalBiddingDocumentService;
         this.estimateAppraisalRepository = _estimateAppraisalRepository;
-        this.estimateAppraisalService = _estimateAppraisalService;
         this.deploymentTeamRepository = _deploymentTeamRepository;
         this.biddingPackageRepository = biddingPackageRepository;
         this.biddingPackageLetterRepository = _biddingPackageLetterRepository;
-        this.biddingPackageLetterService = biddingPackageLetterService;
+        this.requestForQuotationRepository = requestForQuotationRepository;
     }
 
     public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
@@ -224,7 +212,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 // nexState = null;
             }
             if (nexState != null) {
-                policyAndDeployService.changeStatePolicyAndDeploy(
+                StaticContextAccessor.getBean(PolicyAndDeployService.class).changeStatePolicyAndDeploy(
                         companyId, null, policyAndDeploys.get().getId(), nexState, reason);
 
                 // check estimate team
@@ -282,7 +270,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 // policyState = null;
             }
             if (nexState != null) {
-                vendorSelectionPlanService.changeState(companyId, null, refId, nexState, null);
+                StaticContextAccessor.getBean(VendorSelectionPlanService.class).changeState(companyId, null, refId, nexState, null);
             }
 
         }
@@ -323,7 +311,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 // policyState = null;
             }
             if (nexState != null) {
-                appraisalBiddingDocumentService.changeState(
+                StaticContextAccessor.getBean(AppraisalBiddingDocumentService.class).changeState(
                         companyId, null, appraisalBiddingDocument.get().getId(), nexState);
             }
         }
@@ -364,7 +352,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             if (nexState != null) {
                 EaStateCommand eaState = EaStateCommand.builder().nextState(nexState).build();
-                estimateAppraisalService.changeState(
+                StaticContextAccessor.getBean(EstimateAppraisalService.class).changeState(
                         companyId, null, estimateAppraisal.get().getId(), eaState);
 
                 // check estimate team
@@ -407,10 +395,55 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             if (nexState != null) {
                 BpLetterStateCommand eaState = BpLetterStateCommand.builder().nextState(nexState).build();
-                biddingPackageLetterService.changeState(
+                StaticContextAccessor.getBean(BiddingPackageLetterService.class).changeState(
                         companyId, null, biddingPackageLetter.get().getId(), eaState);
 
             }
+        }
+        // RequestForQuotation
+        else if (Objects.equals(refType, RequestForQuotation.class.getSimpleName())) {
+            Optional<RequestForQuotation> requestForQuotation = requestForQuotationRepository.findById(refId);
+
+            if (requestForQuotation.isEmpty()) {
+                log.error(refType + " not found id = " + refId);
+                throw new BsrException(400, "not-found");
+            }
+
+            String nexState = null;
+            if (state == EOStateEnum.APPROVED) {
+                // check if isValid = yes (in history)
+                if (Objects.equals(requestForQuotation.get().getEvaluationResult(), CommonStateEnum.YES.getValue()))
+                    nexState = RequestForQuotationEnum.SENT_QUOTE_VALID.getValue();
+                else
+                    nexState = RequestForQuotationEnum.SENT_QUOTE_INVALID.getValue();
+
+            } else if (state == EOStateEnum.REJECTED) {
+                nexState = RequestForQuotationEnum.REJECT.getValue();
+
+            } else if (state == EOStateEnum.CANCELED) {
+                nexState = RequestForQuotationEnum.CANCELED.getValue();
+
+            } else if (state == EOStateEnum.SIGNING) {
+//                nexState = RequestForQuotationEnum.PENDING.getValue();
+
+            } else if (state == EOStateEnum.RETURNED) {
+                nexState = RequestForQuotationEnum.RECALL.getValue();
+
+            } else if (state == EOStateEnum.DRAFT) {
+                nexState = RequestForQuotationEnum.RECALL.getValue();
+
+            } else {
+                // policyState = null;
+            }
+            if (nexState != null) {
+                StaticContextAccessor.getBean(RequestForQuotationService.class).changeState(
+                        companyId, null, requestForQuotation.get().getId(), nexState);
+
+            }
+        }
+        // BiddingPackage
+        else if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
+
         }
         else {
             throw new BsrException(500, "refType-not-found");

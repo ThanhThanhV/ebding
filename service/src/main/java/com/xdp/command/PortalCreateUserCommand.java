@@ -33,5 +33,6 @@ public class PortalCreateUserCommand implements Serializable {
 //    private String middleName;
     private String fullName;
     private Date birthDate;
+    private String phoneNumber;
 
 }
