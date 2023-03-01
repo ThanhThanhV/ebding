@@ -19,4 +19,6 @@ public interface PortalTenderNoticeDtoInterface {
     String getReleaseBiddingDocumentDate();
     String getCloseBiddingDate();
     String getOpenBiddingDate();
+    String getUserId();
+    String getTenderStatus();
 }

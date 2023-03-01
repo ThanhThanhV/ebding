@@ -93,11 +93,13 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "tn.name as name, tn.typeContract as typeContract, bpv.state as state, " +
             "tn.releasePrepareBiddingDocumentDate as releasePrepareBiddingDocumentDate, " +
             "tn.releaseBiddingDocumentDate as releaseBiddingDocumentDate, tn.closeBiddingDate as closeBiddingDate, " +
-            "tn.openBiddingDate as openBiddingDate " +
+            "tn.openBiddingDate as openBiddingDate, bpv.userId as userId, tn.status as tenderStatus " +
             "from TenderNotice tn " +
             "inner join BiddingPackageVendor bpv " +
             "on tn.biddingCode = bpv.biddingPackageCode " +
             "where bpv.userId = :uid " +
+            "and tn.status <> 0 " +
+            "and bpv.status <> 0 " +
             "and ((lower(tn.biddingName) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "   or (lower(tn.biddingCode) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))" +
             "and (bpv.state in (:state) or COALESCE(:state, '#') = '#') " +
