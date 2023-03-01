@@ -52,4 +52,7 @@ public class BpLetterCreateUpdateCommand implements Serializable {
     private String contractType;
     private String receiveLocation;
     private String contact;
+    private Date portalOnPublishDate;
+    private String extensionReason;
+    private String report;
 }
