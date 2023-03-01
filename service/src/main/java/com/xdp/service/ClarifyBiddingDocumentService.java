@@ -53,15 +53,14 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     public ClarifyBiddingDocument updateClarifyVendor(Long cid, String uid, String id, ClarifyBiddingDocumentCreateCommand command) {
         Optional<ClarifyBiddingDocument> check;
         if (command.getType().equals("HSDT")) {
-            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("NEW"));
+            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("NEW","PENDING"));
         } else if (command.getType().equals("HSMT") || command.getType().equals("HSYC")) {
             check = repository.findByIdAndTypeAndStateIsNull(id, command.getType());
         } else check = null;
 
         if (check.isEmpty()) {
-            throw new BsrException("clarify_vendor_is_not_exist");
+            throw new BsrException(400, "clarify_vendor_is_not_exist");
         }
-
 
         ClarifyBiddingDocument clarifyBiddingDocument = check.get();
         //nếu là HSMT thì thực hiện sửa câu hỏi
@@ -72,6 +71,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         else if (clarifyBiddingDocument.getType().equals("HSDT")) {
             clarifyBiddingDocument.setAnswer(command.getAnswer());
             clarifyBiddingDocument.setNote(command.getNote());
+            clarifyBiddingDocument.setState("PENDING");
         }
 
         return repository.save(clarifyBiddingDocument);
@@ -84,14 +84,12 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         if (command.getType().equals("HSDT")) {
             check = repository.findByIdAndTypeAndStateIsNull(id, command.getType());
         } else if (command.getType().equals("HSMT") || command.getType().equals("HSYC")) {
-            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("NEW"));
+            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("NEW","PENDING"));
         } else check = null;
 
         if (check.isEmpty()) {
-            throw new BsrException("clarify_vendor_is_not_exist");
+            throw new BsrException(400, "clarify_vendor_is_not_exist");
         }
-
-
 
         ClarifyBiddingDocument clarifyBiddingDocument = check.get();
         //nếu là HSMT thì thực hiện sửa câu trả lời
@@ -111,7 +109,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             clarifyBiddingDocument.setNote(command.getNote());
             clarifyBiddingDocument.setTag(String.valueOf(tags));
             clarifyBiddingDocument.setSameQuestion(String.valueOf(sameQuestion));
-        //nếu là HSDT thì thực hiện sửa câu hỏi
+            //nếu là HSDT thì thực hiện sửa câu hỏi
         } else if (clarifyBiddingDocument.getType().equals("HSDT")) {
             clarifyBiddingDocument.setQuestion(command.getQuestion());
             clarifyBiddingDocument.setRequiredLocationDocument(command.getRequiredLocationDocument());
@@ -120,13 +118,67 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         return repository.save(clarifyBiddingDocument);
     }
 
-    public void deleteById(Long cid, String uid, String id){
-        Optional<ClarifyBiddingDocument> check = repository.findByIdAndTypeInAndStateIsNull(id, Set.of("HSMT","HSDT","HSYC"));
-        if (check.isEmpty()){
+    @Transactional
+    public ClarifyBiddingDocument deleteById(Long cid, String uid, String id) {
+        Optional<ClarifyBiddingDocument> check = repository.findByIdAndTypeInAndStateIsNull(id, Set.of("HSMT", "HSDT", "HSYC"));
+        if (check.isEmpty()) {
             throw new BsrException(400, "cannot_delete_clarify_bidding_document");
         }
         repository.deleteById(id);
+        return new ClarifyBiddingDocument();
     }
+
+    @Transactional
+    public String sendFromBuyer(Long cid, String uid, Set<String> ids, String type) {
+        //gửi câu hỏi cho vendor
+        if (type.equals("HSDT")) {
+            repository.sendQuestion("NEW", ids);
+            return "success";
+
+            //gửi câu trả lời cho vendor
+        } else if (type.equals("HSMT") || type.equals("HSYC")) {
+            repository.sendAnswer("COMPLETE", ids, Set.of("APPROVED"));
+            return "success";
+
+        } else
+            return "fail";
+    }
+
+    @Transactional
+    public String sendFromVendor(Long cid, String uid, Set<String> ids, String type) {
+        //gửi câu trả lời cho buyer
+        if (type.equals("HSDT")) {
+            repository.sendAnswer("COMPLETE", ids, Set.of("PENDING"));
+            return "success";
+
+            //gửi câu hỏi cho buyer
+        } else if (type.equals("HSMT") || type.equals("HSYC")) {
+            repository.sendQuestion("NEW", ids);
+            return "success";
+        } else
+            return "fail";
+    }
+
+    public List getClarifyVendor(Long cid, String uid, String type, String biddingCode) {
+        List<ClarifyBiddingDocument> check;
+        check = repository.findByBiddingCodeAndTypeAndVendorId(biddingCode, type, uid);
+        return check;
+    }
+
+    public List getClarifyBuyer(Long cid, String uid, String type, String biddingCode) {
+        List<ClarifyBiddingDocument> check;
+        check = repository.findByBiddingCodeAndType(biddingCode, type);
+        return check;
+    }
+
+    public ClarifyBiddingDocument getById(Long cid, String uid, String id) {
+        Optional<ClarifyBiddingDocument> check = repository.findById(id);
+        if (check.isEmpty()) {
+            return new ClarifyBiddingDocument();
+        }
+        return check.get();
+    }
+
 
 //    @Transactional
 //    public AppraisalBiddingDocumentDto changeState(Long cid, String uid, String id, String state) {

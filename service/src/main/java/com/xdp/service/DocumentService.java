@@ -441,6 +441,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             }
         }
+        // BiddingPackage
+        else if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
+
+        }
         else {
             throw new BsrException(500, "refType-not-found");
         }

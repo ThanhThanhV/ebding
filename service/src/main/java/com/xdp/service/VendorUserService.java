@@ -74,7 +74,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
                 VendorUser.builder()
                 .vendorCode(vendorCode)
                 .email(user.getEmail())
-                .phoneNumber(null)
+                .phoneNumber(user.getPhone())
                 .build()
         );
         vendorUser.setName(user.getFullName());
@@ -99,6 +99,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
 //    @Transactional
     public Object createUser(Long cid, String uid, PortalCreateUserCommand cmd) {
         CreateUserCommand userCommand = MapperUtils.copy(cmd, new CreateUserCommand());
+        userCommand.setPhone(cmd.getPhoneNumber());
         // map fullName to firstName, lastName, middleName
         String fullName = cmd.getFullName();
         int idx = fullName.lastIndexOf(' ');
