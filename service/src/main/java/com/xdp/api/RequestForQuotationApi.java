@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.HashMap;
 import java.util.List;
 
 @RestController
@@ -77,5 +78,10 @@ public class RequestForQuotationApi {
                                         @RequestBody RfqIntegrateCommand command){
         requestForQuotationService.integrateQuotation(companyId, actor, command);
         return ResponseUtils.handlerSuccess();
+    }
+    @PutMapping("/{rfqNumber}/evaluate")
+    public ResponseEntity updateEvaluationResult(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
+                                                 @PathVariable("rfqNumber") String rfqNumber, @RequestBody HashMap<String, String> eval) {
+        return ResponseUtils.handlerSuccess(requestForQuotationService.updateEvaluationResult(companyId, actor, rfqNumber, eval));
     }
 }
