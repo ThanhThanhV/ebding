@@ -73,12 +73,16 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 vendor.setPhoneNumber(item.getPhoneNumber());
                 vendor.setRepresentative(item.getRepresentative());
                 vendor.setUpdateBy(userId);
+                vendor.setSubmitMethod(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue());
 
                 if (vendor.isNew()) {
                     vendor.setCompanyId(companyId);
                     vendor.setCreateBy(userId);
                 }
-                if (vendor.getState() == null) vendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
+                if (vendor.getState() == null) {
+                    if (vendor.getUserId() == null) vendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
+                    else vendor.setState(BpVendorStateEnum.PENDING.getValue());
+                }
 
                 vendors.add(vendor);
             }
