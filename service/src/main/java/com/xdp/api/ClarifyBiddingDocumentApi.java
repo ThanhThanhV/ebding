@@ -34,7 +34,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
                                       @RequestBody(required = false) AppraisalBuyerCommand command) {
 
         try {
-            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyBuyer(cid, uid, type, biddingCode));
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyBuyer(cid, uid, type, biddingCode, command));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
@@ -48,7 +48,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
                                        @RequestParam(value = "type", required = false) String type,
                                        @RequestBody(required = false) AppraisalVendorCommand command) {
         try {
-            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyVendor(cid, uid, type, biddingCode));
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyVendor(cid, uid, type, biddingCode, command));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
