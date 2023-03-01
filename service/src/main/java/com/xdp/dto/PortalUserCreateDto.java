@@ -36,4 +36,5 @@ public class PortalUserCreateDto {
     private String state;
     private String locale;
     private String fullName;
+    private String phone;
 }

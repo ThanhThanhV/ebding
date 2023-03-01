@@ -29,5 +29,6 @@ public class CreateUserCommand implements Serializable {
     private String lastName;
     private String middleName;
     private Date birthDate;
+    private String phone;
 
 }
