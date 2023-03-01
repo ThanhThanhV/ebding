@@ -479,4 +479,17 @@ public class BiddingPackageService implements Loggable {
         }
         return dto.get(0);
     }
+
+    @Transactional
+    public void updateOpenAndCloseTime(Long companyId, String biddingPackageCode, Date closeBiddingDate, Date openBiddingDate){
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        if(biddingPackageOptional.isEmpty()){
+            throw new BusinessException("bidding_package_not_found");
+        }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        biddingPackage.setOpenTime(openBiddingDate);
+        biddingPackage.setCloseTime(closeBiddingDate);
+        biddingPackageRepository.save(biddingPackage);
+    }
 }
