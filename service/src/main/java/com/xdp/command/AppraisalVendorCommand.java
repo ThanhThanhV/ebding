@@ -15,4 +15,5 @@ import java.io.Serializable;
 @Log4j2
 public class AppraisalVendorCommand implements Serializable {
     private String state;
+    private String vendorId;
 }
