@@ -10,6 +10,7 @@ import javax.persistence.Column;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import java.io.Serializable;
+import java.util.Date;
 
 @Data
 @Builder
@@ -30,4 +31,6 @@ public class BiddingPackageVendorCreateCommand implements Serializable {
     private String state;
     private String policyDeployId;
     private String uid;
+    private Date submitDate;
+    private String submitMethod;
 }
