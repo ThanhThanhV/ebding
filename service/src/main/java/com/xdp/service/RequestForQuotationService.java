@@ -4,12 +4,14 @@ import com.google.gson.Gson;
 import com.xdp.bsrlib.services.dto.ObjectChangeDto;
 import com.xdp.bsrlib.utils.enums.ObjectDiff;
 import com.xdp.command.*;
+import com.xdp.dto.EvaluationFormDto;
 import com.xdp.dto.RequestForQuotationDto;
 import com.xdp.dto.RequestForQuotationCreateDto;
 import com.xdp.dto.VendorRfqUpdateDto;
 import com.xdp.event.RfqCreateEvent;
 import com.xdp.event.VendorRfqUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.model.EvaluationForm;
 import com.xdp.utils.constant.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -327,6 +329,19 @@ public class RequestForQuotationService implements Loggable {
         RequestForQuotation rfq = rfqOptional.get();
         rfq.setEvaluationResult(Objects.requireNonNull(CommonStateEnum.of(eval.get("isValid"))).getValue());
 
+        return MapperUtils.map(requestForQuotationRepository.save(rfq), RequestForQuotationDto.class);
+    }
+
+    @Transactional
+    public RequestForQuotationDto changeState(Long companyId, String actorId, String id, String nextState){
+        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findById(id);
+        if (rfqOptional.isEmpty()) {
+            throw new BusinessException("rfq_not_found");
+        }
+        RequestForQuotation rfq = rfqOptional.get();
+        rfq.setState(nextState);
+        rfq.setUpdateBy(actorId);
+        rfq.setModifiedDate(Date.from(Instant.now()));
         return MapperUtils.map(requestForQuotationRepository.save(rfq), RequestForQuotationDto.class);
     }
 }
