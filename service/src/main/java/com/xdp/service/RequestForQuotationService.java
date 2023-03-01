@@ -19,6 +19,7 @@ import com.xdp.model.RequestForQuotationItem;
 import com.xdp.repository.HistoryRepository;
 import com.xdp.repository.RequestForQuotationItemRepository;
 import com.xdp.repository.RequestForQuotationRepository;
+import com.xdp.utils.enums.CommonStateEnum;
 import com.xdp.utils.enums.RequestForQuotationEnum;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
@@ -315,5 +316,17 @@ public class RequestForQuotationService implements Loggable {
 
 //        update process state of pr after sending rfq by cost estimator
         purchaseRequisitionService.updateAfterSendRFQ(companyId, requestForQuotation.getPrNumber());
+    }
+
+    @Transactional
+    public RequestForQuotationDto updateEvaluationResult(Long companyId, String actor, String rfqNumber, HashMap<String, String> eval) {
+        Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByCompanyIdAndRfqNumber(companyId, rfqNumber);
+        if (rfqOptional.isEmpty()) {
+            throw new BusinessException("rfq_not_found");
+        }
+        RequestForQuotation rfq = rfqOptional.get();
+        rfq.setEvaluationResult(Objects.requireNonNull(CommonStateEnum.of(eval.get("isValid"))).getValue());
+
+        return MapperUtils.map(requestForQuotationRepository.save(rfq), RequestForQuotationDto.class);
     }
 }
