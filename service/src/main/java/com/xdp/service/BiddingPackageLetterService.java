@@ -165,7 +165,12 @@ public class BiddingPackageLetterService {
 
     private BiddingPackageLetter createExtensionLetter(Long companyId, String userId,
                                                           BpLetterCreateUpdateCommand command){
-// TODO check condition to create extension letter
+        List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository.filterExtensionLetter
+                (companyId, command.getBiddingPackageCode(), Constants.EXTENSION_LETTER,
+                        List.of(BpLetterStateEnum.CANCELED.getValue(), BpLetterStateEnum.APPROVED.getValue()));
+        if(biddingPackageLetters.size() > 0){
+            throw new BusinessException("extension_letter_exists");
+        }
         return build(companyId, userId, command);
     }
 
