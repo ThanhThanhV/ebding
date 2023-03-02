@@ -4,11 +4,11 @@ import lombok.Getter;
 
 @Getter
 public enum DocumentStatusEnum {
-    NORMAL("NORMAL"),
-    SIGNING("SIGNING"),
-    SIGNED("SIGNED"),
-    REJECTED("REJECTED"),
-    CANCELED("CANCELED"),
+    NORMAL("Draft"),
+    SIGNING("In_Progress"),
+    SIGNED("Completed"),
+    REJECTED("Rejected"),
+    CANCELED("Canceled"),
     REFERENCE("REFERENCE");
 
     private final String value;

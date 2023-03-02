@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.io.Serializable;
+import java.util.List;
 
 @Data
 @Builder
@@ -14,5 +15,6 @@ import java.io.Serializable;
 @NoArgsConstructor
 @Log4j2
 public class AppraisalVendorCommand implements Serializable {
-    private String state;
+    private List<String> state;
+    private String vendorId;
 }

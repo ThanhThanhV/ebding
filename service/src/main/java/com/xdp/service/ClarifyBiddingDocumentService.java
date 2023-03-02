@@ -1,24 +1,22 @@
 package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
-import com.xdp.command.AppraisalBiddingDocumentCreateCommand;
+import com.xdp.command.AppraisalBuyerCommand;
+import com.xdp.command.AppraisalVendorCommand;
 import com.xdp.command.ClarifyBiddingDocumentCreateCommand;
-import com.xdp.dto.AppraisalBiddingDocumentDto;
+import com.xdp.dto.ClarifyBiddingDocumentDto;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.AppraisalBiddingDocument;
 import com.xdp.model.ClarifyBiddingDocument;
 import com.xdp.repository.ClarifyBiddingDocumentRepository;
-import com.xdp.utils.constant.Constants;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 
 @Service
@@ -45,6 +43,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                 .requiredLocationDocument(command.getRequiredLocationDocument())
                 .question(command.getQuestion())
                 .vendorId(command.getVendorId())
+                .state("NEW")
                 .build();
         return repository.save(clarifyBiddingDocument);
     }
@@ -53,7 +52,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     public ClarifyBiddingDocument updateClarifyVendor(Long cid, String uid, String id, ClarifyBiddingDocumentCreateCommand command) {
         Optional<ClarifyBiddingDocument> check;
         if (command.getType().equals("HSDT")) {
-            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("NEW","PENDING"));
+            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("PENDING"));
         } else if (command.getType().equals("HSMT") || command.getType().equals("HSYC")) {
             check = repository.findByIdAndTypeAndStateIsNull(id, command.getType());
         } else check = null;
@@ -71,7 +70,6 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         else if (clarifyBiddingDocument.getType().equals("HSDT")) {
             clarifyBiddingDocument.setAnswer(command.getAnswer());
             clarifyBiddingDocument.setNote(command.getNote());
-            clarifyBiddingDocument.setState("PENDING");
         }
 
         return repository.save(clarifyBiddingDocument);
@@ -82,9 +80,9 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
         Optional<ClarifyBiddingDocument> check;
         if (command.getType().equals("HSDT")) {
-            check = repository.findByIdAndTypeAndStateIsNull(id, command.getType());
+            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("NEW"));
         } else if (command.getType().equals("HSMT") || command.getType().equals("HSYC")) {
-            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("NEW","PENDING"));
+            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("PENDING"));
         } else check = null;
 
         if (check.isEmpty()) {
@@ -101,6 +99,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             }
 
             StringBuilder tags = new StringBuilder();
+            Collections.sort(command.getTag());
             for (String a : command.getTag()) {
                 tags.append(a).append(";");
             }
@@ -132,7 +131,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     public String sendFromBuyer(Long cid, String uid, Set<String> ids, String type) {
         //gửi câu hỏi cho vendor
         if (type.equals("HSDT")) {
-            repository.sendQuestion("NEW", ids);
+            repository.sendQuestion("PENDING", ids);
             return "success";
 
             //gửi câu trả lời cho vendor
@@ -153,43 +152,54 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
             //gửi câu hỏi cho buyer
         } else if (type.equals("HSMT") || type.equals("HSYC")) {
-            repository.sendQuestion("NEW", ids);
+            repository.sendQuestion("PENDING", ids);
             return "success";
         } else
             return "fail";
     }
 
-    public List getClarifyVendor(Long cid, String uid, String type, String biddingCode) {
-        List<ClarifyBiddingDocument> check;
-        check = repository.findByBiddingCodeAndTypeAndVendorId(biddingCode, type, uid);
+    public Page getClarifyVendor(Long cid, String uid, String type, String biddingCode, AppraisalVendorCommand command, String letter, Pageable pageable) {
+        Page check;
+        check = repository.findByBiddingCodeAndTypeAndVendorId(letter, command.getState(),
+                biddingCode, type, command.getVendorId(), pageable);
         return check;
     }
 
-    public List getClarifyBuyer(Long cid, String uid, String type, String biddingCode) {
-        List<ClarifyBiddingDocument> check;
-        check = repository.findByBiddingCodeAndType(biddingCode, type);
+    public Page getClarifyBuyer(Long cid, String uid, String type, String biddingCode, AppraisalBuyerCommand command, String letter, Pageable pageable) {
+        Page check;
+        List<String> tags = new ArrayList<>(command.getTag());
+        Collections.sort(tags);
+        check = repository.findByBiddingCodeAndTypeAndStateCheckNull(letter, biddingCode, type,
+                command.getState(), command.getVendorId(), tags, command.getSameQuestion(), pageable);
         return check;
     }
 
-    public ClarifyBiddingDocument getById(Long cid, String uid, String id) {
+    public ClarifyBiddingDocumentDto getClarifyBiddingDocumentById(Long cid, String uid, String id) {
+        ClarifyBiddingDocumentDto result;
         Optional<ClarifyBiddingDocument> check = repository.findById(id);
         if (check.isEmpty()) {
-            return new ClarifyBiddingDocument();
+            return new ClarifyBiddingDocumentDto();
         }
-        return check.get();
+        result = MapperUtils.map(check.get(), ClarifyBiddingDocumentDto.class);
+        if (check.get().getTag() != null){
+            result.setTag(List.of(check.get().getTag().split(";")));
+        }
+        if (check.get().getSameQuestion() != null){
+            result.setSameQuestion(List.of(check.get().getSameQuestion().split(";")));
+        }
+        return result;
     }
 
 
 //    @Transactional
-//    public AppraisalBiddingDocumentDto changeState(Long cid, String uid, String id, String state) {
-//        AppraisalBiddingDocumentDto result;
-//        Optional<AppraisalBiddingDocument> check = repository.findByIdAndStateIn(id,
-//                Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
-//                        Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
+//    public ClarifyBiddingDocumentDto changeState(Long cid, String uid, Set<String> id, String state) {
+//        ClarifyBiddingDocumentDto result;
+//        Optional<ClarifyBiddingDocument> check = repository.findByIdInAndTypeAndStateIn(id, "HSMT",
+//                Set.of("PENDING","SIGNING", "APPROVED"));
 //        if (check.isEmpty()) {
 //            throw new BsrException("400", "bidding_document_is_not_existed");
 //        }
-//        AppraisalBiddingDocument bidding = check.get();
+//        ClarifyBiddingDocument bidding = check.get();
 //
 //        boolean states = stateService.checkNextState(Constants.APPRAISAL_BIDDING_DOCUMENT, Constants.APPRAISAL_BIDDING_DOCUMENT, state);
 //        if (states) {
@@ -198,11 +208,6 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 //            throw new BsrException("400", "bidding_document_cannot_change_state");
 //        }
 //        repository.save(bidding);
-//        result = MapperUtils.map(check, AppraisalBiddingDocumentDto.class);
-//        result.setDecisionId(List.of(bidding.getDecisionId().split(";")));
-//        result.setLegalGround(List.of(bidding.getLegalGround().split(";")));
-//        result.setBiddingDocumentContent(List.of(bidding.getBiddingDocumentContent().split(";")));
-//        result.setEmployee(List.of(bidding.getEmployee().split(";")));
 //        return result;
 //    }
 }

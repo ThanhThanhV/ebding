@@ -8,6 +8,7 @@ import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.ClarifyBiddingDocument;
 import com.xdp.service.ClarifyBiddingDocumentService;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -31,10 +32,12 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
                                       @RequestHeader("uid") String uid,
                                       @PathVariable("biddingCode") String biddingCode,
                                       @RequestParam(value = "type", required = false) String type,
-                                      @RequestBody(required = false) AppraisalBuyerCommand command) {
+                                      @RequestParam(value = "letter", required = false) String letter,
+                                      @RequestBody(required = false) AppraisalBuyerCommand command,
+                                      Pageable pageable) {
 
         try {
-            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyBuyer(cid, uid, type, biddingCode));
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyBuyer(cid, uid, type, biddingCode, command, letter, pageable));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
@@ -46,9 +49,11 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
                                        @RequestHeader("uid") String uid,
                                        @PathVariable("biddingCode") String biddingCode,
                                        @RequestParam(value = "type", required = false) String type,
-                                       @RequestBody(required = false) AppraisalVendorCommand command) {
+                                       @RequestParam(value = "letter", required = false) String letter,
+                                       @RequestBody(required = false) AppraisalVendorCommand command,
+                                       Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyVendor(cid, uid, type, biddingCode));
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyVendor(cid, uid, type, biddingCode, command, letter, pageable));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
@@ -61,7 +66,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
                                  @PathVariable("id") String id) {
 
         try {
-            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getById(id));
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyBiddingDocumentById(cid, uid,id));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
@@ -148,10 +153,10 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
     }
 
     //API change state
-//    @PutMapping("/change-state/{id}")
+//    @PutMapping("/change-state")
 //    public ResponseEntity changeStateBiddingDocument(@RequestHeader("cid") Long cid,
 //                                                     @RequestHeader("uid") String uid,
-//                                                     @PathVariable(value = "id") String id,
+//                                                     @RequestBody() Set<String> id,
 //                                                     @RequestParam() String state) {
 //        try {
 //            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.changeState(cid, uid, id, state));
