@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.xdp.bsr.exception.BsrException;
+import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
 import com.xdp.bsrlib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.DocumentDto;
@@ -83,9 +84,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             Document document = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
                     entity.getRefType(), entity.getRefId(), entity.getContentType(), entity.getContentId(),
                     entity.getType(), Constants.ENTITY_ACTIVE)
-                    .orElse(this.create(payload, userId, companyId));
+                    .orElse(entity);
 
-            if (!document.isNew()) {
+            if (document.isNew()) {
+                this.create(payload, userId, companyId);
+            } else {
                 entity = this.update(document.getId(), payload, userId, companyId);
             }
 
@@ -447,11 +450,32 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     DocumentTypeEnum.DOC_TYPE_DECIDE.name()));
 
             documents.forEach(doc -> {
-                if (!Objects.equals(doc.getState(), DocumentStatusEnum.REFERENCE.getValue())) {
+                if (Objects.equals(doc.getState(), DocumentStatusEnum.SIGNING.getValue())) {
                     conditions.remove(doc.getType());
                 }
             });
             if (conditions.size() > 0) throw new BsrException(500, "not_enough_document_type");
+
+        } else if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
+            /*
+                1. Điều kiện trình ký với hình thức đấu thầu rộng rãi - Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Đấu thầu rộng rãi trong nước", "Đấu thầu rộng rãi quốc tế". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSMT, báo cáo thẩm định HSMT (đã ký, nếu có), Báo cáo thẩm định dự toán (đã ký, nếu có).
+                2. Điều kiện trình ký với hình thức đấu thầu hạn chế - Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Đấu thầu hạn chế trong nước", "Đấu thầu hạn chế quốc tế". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSMT, báo cáo thẩm định HSMT (đã ký, nếu có), Báo cáo thẩm định dự toán (đã ký, nếu có).
+                3. Điều kiện trình ký với hình thức Chào hàng cạnh tranh thông thường - Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Chào hàng cạnh tranh trong nước", "Chào hàng cạnh tranh quốc tế". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC
+                4. Điều kiện trình ký với hình thức Chào hàng cạnh tranh rút gọn - Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Chào hàng cạnh tranh rút gọn trong nước", "Chào hàng cạnh tranh rút gọn quốc tế". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC.
+                5. Điều kiện trìnhg ký với hình thức Mua sắm trực tiếp, Đàm phán trực tiếp, Ký HĐ theo TTK - Trạng thái gói thầu: Kế hoạch LCNT.- Gói thầu có hình thức LCNT "Đàm phán trực tiếp", "Mua sắm trực tiếp", "Ký hợp đồng theo thỏa thuận khung". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT.
+                6. Điều kiện trình ký với hình thức chỉ định NCC- Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Chỉ định nhà thầu trong nước", "Chỉ định nhà thầu quốc tế". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC, Báo cáo thẩm định dự toán (đã ký, nếu có) *Nếu gói thầu có chứa đơn hàng thượng khẩn thì không cần làm HSYC
+                7. Điều kiện trình ký với hình thức gia hạn HĐ - Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Gia hạn bổ sung hợp đồng". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, Báo cáo thẩm định dự toán (đã ký, nếu có).
+             */
+            BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(refId, Constants.ENTITY_ACTIVE).orElseThrow(() -> new BsrException(400, "not-found"));
+            if (Arrays.asList(
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.getValue(),
+                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.getValue(),
+                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.getValue(),
+                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.getValue()
+                    ).contains(biddingPackage.getBiddingType())) {
+                    // KH LCNT, HSMT, báo cáo thẩm định HSMT (đã ký, nếu có), Báo cáo thẩm định dự toán (đã ký, nếu có).
+
+            }
         }
     }
 
