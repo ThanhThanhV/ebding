@@ -23,6 +23,7 @@ import com.xdp.utils.enums.*;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -590,6 +591,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             // downfile --> không down ở sv này, do chỉ mở kết nối ở event.
 
         });
+
+        // save to document result
+        //        BeanUtils.copyProperties(update, entity, new String[]{"companyId", "createBy", "createDate", "modifiedDate", "version", "id"});
+
         repository.saveAll(docs);
     }
 
