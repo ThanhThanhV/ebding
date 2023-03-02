@@ -357,7 +357,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
             }
         }
-        // EstimateAppraisal
+        // BiddingPackageLetter
         else if (Objects.equals(refType, BiddingPackageLetter.class.getSimpleName())) {
             Optional<BiddingPackageLetter> biddingPackageLetter = biddingPackageLetterRepository.findById(refId);
 
@@ -433,6 +433,44 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             if (nexState != null) {
                 StaticContextAccessor.getBean(RequestForQuotationService.class).changeState(
                         companyId, null, requestForQuotation.get().getId(), nexState);
+
+            }
+        }
+        // BiddingDocument
+        else if (Objects.equals(refType, BiddingDocument.class.getSimpleName())) {
+            // nothing
+            Optional<BiddingDocument>  biddingDocument = StaticContextAccessor.getBean(BiddingDocumentRepository.class).findById(refId);
+
+            if (biddingDocument.isEmpty()) {
+                log.error(refType + " not found id = " + refId);
+                throw new BsrException(400, "not-found");
+            }
+
+            String nexState = null;
+            if (state == EOStateEnum.APPROVED) {
+                nexState = Constants.APPROVED;
+
+            } else if (state == EOStateEnum.REJECTED) {
+                nexState = Constants.CANCELED_EOFFICE;
+
+            } else if (state == EOStateEnum.CANCELED) {
+                nexState = Constants.CANCELED_EOFFICE;
+
+            } else if (state == EOStateEnum.SIGNING) {
+                nexState = Constants.PENDING;
+
+            } else if (state == EOStateEnum.RETURNED) {
+                nexState = Constants.REJECT;
+
+            } else if (state == EOStateEnum.DRAFT) {
+                nexState = Constants.RETRIEVE;
+
+            } else {
+                // nexState = null;
+            }
+            if (nexState != null) {
+                StaticContextAccessor.getBean(BiddingDocumentService.class).changeStateBiddingDocument(
+                        companyId, null, biddingDocument.get().getId(), nexState);
 
             }
         }
