@@ -87,12 +87,16 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     .orElse(entity);
 
             if (document.isNew()) {
-                this.create(payload, userId, companyId);
+                document = this.create(payload, userId, companyId);
+
+                if (document.getState() == null) document.setState(DocumentStatusEnum.DRAFT.getValue());
+                document = repository.save(document);
+
             } else {
-                entity = this.update(document.getId(), payload, userId, companyId);
+                document = this.update(document.getId(), payload, userId, companyId);
             }
 
-            return entity;
+            return document;
 
         } catch (Exception ex) {
             throw new BsrException(500, ex.getMessage());
