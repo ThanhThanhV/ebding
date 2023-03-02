@@ -1,0 +1,33 @@
+package com.xdp.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import java.util.Date;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class BidsOpenReportDto {
+    private String id;
+    private String biddingPackageCode;
+    private String biddingPackageName;
+    private String biddingType;
+    private String openAddress;
+    private String openMethod;
+    private Date closeTime;
+    private Date openTime;
+    private Date receiveTime;
+    private Date openCompleteTime;
+    private String type;
+    private String state;
+    private String currencyCode;
+    private String decisionRefNo;
+    private Date approvedDate;
+    private String authorizationLevel;
+}
