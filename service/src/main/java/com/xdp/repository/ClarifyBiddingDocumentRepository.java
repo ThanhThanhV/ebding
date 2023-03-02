@@ -51,7 +51,7 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
                                                    Pageable pageable);
 
     Optional<ClarifyBiddingDocument> findByIdAndTypeAndStateIn(String id, String type, Set<String> state);
-    Optional<ClarifyBiddingDocument> findByIdInAndTypeAndStateIn(Set<String> id, String type, Set<String> state);
+    List<ClarifyBiddingDocument> findByIdInAndTypeAndStateIn(Set<String> id, String type, Set<String> state);
 
     Optional<ClarifyBiddingDocument> findByIdAndTypeAndStateIsNull(String id, String type);
 
