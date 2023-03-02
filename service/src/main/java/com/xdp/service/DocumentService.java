@@ -8,6 +8,7 @@ import com.xdp.command.*;
 import com.xdp.dto.DocumentDto;
 import com.xdp.dto.PolicyAndDeployNoticeDto;
 import com.xdp.event.PolicyAnDeployEvent;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
@@ -76,30 +77,17 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
     public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
         try {
-//            Set<String> biddingPackageCode = new HashSet<>();
             JsonObject data = Buffer.buffer(payload).toJsonObject();
             Document entity = data.mapTo(Document.class);
 
-            List<Document> exists = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
+            Document document = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
                     entity.getRefType(), entity.getRefId(), entity.getContentType(), entity.getContentId(),
-                    entity.getType(), Constants.ENTITY_ACTIVE
-            );
+                    entity.getType(), Constants.ENTITY_ACTIVE)
+                    .orElse(this.create(payload, userId, companyId));
 
-//            if (entity.getBiddingPackageCode() != null) {
-//                biddingPackageCode.add(String.format(";%s;", entity.getBiddingPackageCode()));
-//            }
-
-            if (exists.size() > 0) {
-                entity = this.update(exists.get(0).getId(), payload, userId, companyId);
-
-            } else {
-                entity = this.create(payload, userId, companyId);
+            if (!document.isNew()) {
+                entity = this.update(document.getId(), payload, userId, companyId);
             }
-
-            // update again package code
-//            if (biddingPackageCode.size() > 0 && entity.getBiddingPackageCode() != null) {
-//                biddingPackageCode.add()
-//            }
 
             return entity;
 
@@ -512,31 +500,31 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         if (documentAction.getDocuments().size() == 0) {
             throw new BsrException(400, "document-not-found");
         }
+
         String eoSession = StringGeneratorUtils.getUUID();
 
         List<PushEOfficeItemCommand> files = new ArrayList<>();
         List<Document> documents = new ArrayList<>();
 
         documentAction.getDocuments().forEach(item -> {
-            Document doc = null;
-            List<Document> docs = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
-                    documentAction.getRefType(), documentAction.getRefId(), item.getContentType(), item.getContentId(),
-                    item.getType(), Constants.ENTITY_ACTIVE);
-
-            if (docs.isEmpty()) {
-                // create new item
-                doc = Document.builder()
-                        .companyId(companyId)
-                        .name(item.getName())
-                        .refType(documentAction.getRefType())
-                        .refId(documentAction.getRefId())
-                        .contentType(item.getContentType())
-                        .contentId(item.getContentId())
-                        .type(item.getType())
-                        .build();
+            Document doc;
+            if (item.getId() != null) {
+                doc = repository.findById(item.getId()).orElseThrow(() -> new BsrException(400, "document-not-found"));
             } else {
-                doc = docs.get(0);
+                doc = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
+                        documentAction.getRefType(), documentAction.getRefId(), item.getContentType(), item.getContentId(),
+                        item.getType(), Constants.ENTITY_ACTIVE).orElse(
+                            Document.builder()
+                                    .companyId(companyId)
+                                    .name(item.getName())
+                                    .refType(documentAction.getRefType())
+                                    .refId(documentAction.getRefId())
+                                    .contentType(item.getContentType())
+                                    .contentId(item.getContentId())
+                                    .type(item.getType())
+                                    .build());
             }
+
             doc.setSession(eoSession);
 
             String isSign = "FALSE";
@@ -544,12 +532,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 doc.setState(DocumentStatusEnum.SIGNING.getValue());
                 isSign = "TRUE";
             }
-            else {
-                doc.setState(DocumentStatusEnum.REFERENCE.getValue());
-            }
-
             doc = repository.save(doc);
-
             documents.add(doc);
 
             String fileLink = item.getFileLink();
@@ -567,14 +550,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         // Validate
         validateBeforSign(documentAction.getRefType(), documentAction.getRefId(), documents);
-        updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING);
-
-        // send to EO
-        String transactionId = documentAction.getRefType() + "." + documentAction.getRefId() + "." + eoSession;
 
         PushEOfficeCommand eOfficePushCommand = PushEOfficeCommand.builder()
-                .transactionId(transactionId)
-                .serial(transactionId)
+                .transactionId(eoSession)
+                .serial(eoSession)
                 .requester(documentAction.getRequester())
                 .type(documentAction.getType())
                 .title(documentAction.getTitle())
@@ -584,13 +563,29 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 .build();
 
         JsonObject payload = JsonObject.mapFrom(eOfficePushCommand);
+
+        // save to history
+        RequestHistory requestHistory = RequestHistory.builder()
+                .id(eoSession)
+                .companyId(companyId)
+                .requester(eOfficePushCommand.getRequester())
+                .refId(documentAction.getRefId())
+                .refType(documentAction.getRefType())
+                .type(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())
+                .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
+                .requestContent(payload.toString()).build();
+        StaticContextAccessor.getBean(RequestHistoryRepository.class).save(requestHistory);
+
         try {
             push.pushData(companyId, uid, "vi", payload, "/eprocure-to-sap/push-eoffice");
-//            push.pushData(companyId, uid, "vi", payload, "/eprocure-to-sap/push-eoffice");
+            updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING);
+
         } catch (Exception ex) {
             throw new BsrException(400, ex.getMessage());
         }
+
         result.put("result", "push to EO success");
+
         return result;
     }
 
@@ -604,32 +599,39 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     @Transactional
     public HashMap<String, String> receiveEOffice(Long companyId, String uid, ReceiveEOfficeCommand documentAction) {
         log.info("[Debug - begin] eofficeSignOff=" + documentAction.toString());
+
         HashMap<String, String> result = new HashMap<>();
-        String[] array = documentAction.getDocumentNo().split("\\.");
-        String refType = array[0], refId = array[1], eoSession = array[2];
+        String eoSession = documentAction.getDocumentNo();
+
+        RequestHistory requestHistory = StaticContextAccessor.getBean(RequestHistoryRepository.class).findById(eoSession)
+                .orElseThrow(() -> new BsrException(400, "session-eoffice-not-match"));
 
         List<Document> docs = repository.findBySessionAndStateAndStatus(
                 eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
 
         EOStateEnum state = EOStateEnum.of(documentAction.getStatus());
-        switch (state) {
+        switch (Objects.requireNonNull(state)) {
             case APPROVED:
                 log.info("[Debug - APPROVED] =" + documentAction.getFiles().toString());
-                if (documentAction.getFiles().isEmpty()) {
-                    throw new BsrException(400, "file is empty");
+                try {
+                    if (documentAction.getFiles().isEmpty()) {
+                        throw new BsrException(400, "file is empty");
+                    }
+                    if (docs.size() != documentAction.getFiles().size()) {
+                        throw new BsrException(400, "count_of_files_not_enough");
+                    }
+                    this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state);
+                    this.updateDocumentState(docs, state, documentAction);
+                } catch (Exception ex) {
+                    log.error(ex.getMessage());
                 }
-                if (docs.size() != documentAction.getFiles().size()) {
-                    throw new BsrException(400, "count_of_files_not_enough");
-                }
-                this.updateRefState(companyId, refType, refId, state);
-                this.updateDocumentState(docs, state, documentAction);
                 break;
             case RETURNED:
             case REJECTED:
             case CANCELED:
             case DRAFT:
                 log.info("[Debug - other] =" + state);
-                this.updateRefState(companyId, refType, refId, state, documentAction.getReason());
+                this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, documentAction.getReason());
                 this.updateDocumentState(docs, state, documentAction);
                 break;
             case SIGNING:
@@ -638,6 +640,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             default:
                 log.info("");
         }
+
+        requestHistory.setState(state.getValue());
+        requestHistory.setResponder(uid);
+        requestHistory.setResponseContent(JsonObject.mapFrom(documentAction).toString());
+        StaticContextAccessor.getBean(RequestHistoryRepository.class).save(requestHistory);
+
         return result;
     }
 }
