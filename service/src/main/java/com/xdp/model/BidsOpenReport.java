@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -26,22 +23,51 @@ public class BidsOpenReport extends PersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
-//    ma goi thau
+    //    ma goi thau
     private String biddingPackageCode;
-//    ten goi thau
+
+    //    ten goi thau
+    @Column(columnDefinition = "nvarchar(500)")
     private String biddingPackageName;
-//    dia diem mo thau
+
+    //    hinh thuc lua chon nha thau
+    @Column(columnDefinition = "nvarchar(255)")
+    private String biddingType;
+
+    //    dia diem mo thau
+    @Column(columnDefinition = "nvarchar(255)")
     private String openAddress;
-//    hinh thu mo thau: truc tuyen, truc tiep
+
+    //    hinh thu mo thau: truc tuyen, truc tiep
+    @Column(columnDefinition = "nvarchar(255)")
     private String openMethod;
-//    thoi diem dong thau
+
+    //    thoi diem dong thau
     private Date closeTime;
-//    thoi diem mo thau
+
+    //    thoi diem mo thau
     private Date openTime;
-//    thoi gian tiep nhan HSDT/HSDX
+
+    //    thoi gian tiep nhan HSDT/HSDX
     private Date receiveTime;
-//    thoi gian ket thuc mo thau
-    private Date deadlineOpenTime;
-//    3 loai: ho so du thau, ho so de xuat ky thuat, ho so de xuat tai chinh
+
+    //    thoi gian ket thuc mo thau
+    private Date openCompleteTime;
+
+    //    3 loai: ho so du thau, ho so de xuat ky thuat, ho so de xuat tai chinh
     private String type;
+
+    private String state;
+
+    private String currencyCode;
+
+    //    Số quyết định phê duyệt danh sách nhà thầu đạt HSĐXKT
+    @Column(columnDefinition = "nvarchar(255)")
+    private String decisionRefNo;
+
+    //  Ngày ban hành quyết định
+    private Date aprrovedDate;
+
+    //    Cấp thẩm quyền phê duyệt
+    private String authorizationLevel;
 }

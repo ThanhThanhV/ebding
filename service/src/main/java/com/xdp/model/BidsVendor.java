@@ -16,20 +16,32 @@ import javax.persistence.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "bids_vendor_delegate")
-public class BidsVendorDelegate extends PersistableEntity<String> {
+@Table(name = "bids_vendor")
+public class BidsVendor extends PersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
-    private String biddingPackageCode;
-    private String code;
+    private String bidsOpenReportId;
+
+    private String vendorCode;
+
+    @Column(columnDefinition = "nvarchar(255)")
+    private String vendorName;
+
+    @Column(columnDefinition = "nvarchar(255)")
     private String formalName;
+
     private String taxIdentificationNumber;
+
     // người đại diện
     @Column(columnDefinition = "nvarchar(255)")
     private String representative;
-//    vị trí
+
+    //    vị trí
     @Column(columnDefinition = "nvarchar(255)")
     private String position;
+
+    //    ket qua bao cao cua bien ban tiep nhan va mo HSDXKT/HSDXKT
+    private String result;
 }
