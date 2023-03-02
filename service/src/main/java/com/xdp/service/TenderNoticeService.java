@@ -449,7 +449,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         if (optional.isEmpty()) {
             throw new BsrException("not_found_tender_notice");
         }
-        optional.get().setStatus(3);
+        optional.get().setStatus(0);
         repository.save(optional.get());
         return new TenderNotice();
     }

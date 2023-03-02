@@ -44,6 +44,10 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String BIDDING_DOCUMENT = "bidding_document";
 
     public static final String APPRAISAL_BIDDING_DOCUMENT = "appraisal_bidding_document";
+    public static final String CLARIFY_DOCUMENT = "clarify_document";
+    public static final String HSMT = "HSMT";
+    public static final String HSYC = "HSYC";
+    public static final String HSDT = "HSDT";
     public static final String NEW_BIDDING_DOCUMENT = "NEW";
     public static final String PENDING_BIDDING_DOCUMENT = "PENDING";
     public static final String APPROVED_BIDDING_DOCUMENT = "APPROVED";

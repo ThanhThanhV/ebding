@@ -3,11 +3,13 @@ package com.xdp.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.xdp.bsr.exception.BsrException;
+import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
 import com.xdp.bsrlib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.DocumentDto;
 import com.xdp.dto.PolicyAndDeployNoticeDto;
 import com.xdp.event.PolicyAnDeployEvent;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
@@ -21,6 +23,7 @@ import com.xdp.utils.enums.*;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -76,32 +79,25 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
     public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
         try {
-//            Set<String> biddingPackageCode = new HashSet<>();
             JsonObject data = Buffer.buffer(payload).toJsonObject();
             Document entity = data.mapTo(Document.class);
 
-            List<Document> exists = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
+            Document document = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
                     entity.getRefType(), entity.getRefId(), entity.getContentType(), entity.getContentId(),
-                    entity.getType(), Constants.ENTITY_ACTIVE
-            );
+                    entity.getType(), Constants.ENTITY_ACTIVE)
+                    .orElse(entity);
 
-//            if (entity.getBiddingPackageCode() != null) {
-//                biddingPackageCode.add(String.format(";%s;", entity.getBiddingPackageCode()));
-//            }
+            if (document.isNew()) {
+                document = this.create(payload, userId, companyId);
 
-            if (exists.size() > 0) {
-                entity = this.update(exists.get(0).getId(), payload, userId, companyId);
+                if (document.getState() == null) document.setState(DocumentStatusEnum.DRAFT.getValue());
+                document = repository.save(document);
 
             } else {
-                entity = this.create(payload, userId, companyId);
+                document = this.update(document.getId(), payload, userId, companyId);
             }
 
-            // update again package code
-//            if (biddingPackageCode.size() > 0 && entity.getBiddingPackageCode() != null) {
-//                biddingPackageCode.add()
-//            }
-
-            return entity;
+            return document;
 
         } catch (Exception ex) {
             throw new BsrException(500, ex.getMessage());
@@ -178,16 +174,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
     }
 
-    private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state, String reason) {
+    private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state, String reason, List<Document> docs) {
         // chủ trương & tổ triển khai
         // PolicyAndDeploy
         if (Objects.equals(refType, PolicyAndDeploy.class.getSimpleName())) {
-            Optional<PolicyAndDeploy> policyAndDeploys = policyAndDeployRepository.findById(refId);
-
-            if (policyAndDeploys.isEmpty()) {
-                log.error(refType + " not found id = " + refId);
-                throw new BsrException(400, "not-found");
-            }
+            PolicyAndDeploy policyAndDeploys = policyAndDeployRepository.findById(refId)
+                    .orElseThrow(() -> new BsrException(400, "not-found"));
 
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
@@ -213,17 +205,17 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             if (nexState != null) {
                 StaticContextAccessor.getBean(PolicyAndDeployService.class).changeStatePolicyAndDeploy(
-                        companyId, null, policyAndDeploys.get().getId(), nexState, reason);
+                        companyId, null, policyAndDeploys.getId(), nexState, reason);
 
                 // check estimate team
-                if (policyAndDeploys.get().getPrNumber() != null) {
-                    Set<String> prNumbers = Arrays.stream(policyAndDeploys.get().getPrNumber().split(","))
+                if (policyAndDeploys.getPrNumber() != null) {
+                    Set<String> prNumbers = Arrays.stream(policyAndDeploys.getPrNumber().split(","))
                             .collect(Collectors.toSet());
                     StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcessV2(
                             companyId, nexState, prNumbers);
                 } else {
                     // nếu tạo tổ thỉ kiểm tra danh sách nhân viên
-                    List<PolicyDeployAndTeam> members = deploymentTeamRepository.getAllWhereCreateFromPR(policyAndDeploys.get().getId());
+                    List<PolicyDeployAndTeam> members = deploymentTeamRepository.getAllWhereCreateFromPR(policyAndDeploys.getId());
                     if (members.size() > 0) {
                         Set<String> prNumbers = Arrays.stream(members.get(0).getPrNumber().split(","))
                                 .collect(Collectors.toSet());
@@ -234,7 +226,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
                 // send notification to team group -> event
                 PolicyAndDeployNoticeDto data = PolicyAndDeployNoticeDto.builder()
-                        .id(policyAndDeploys.get().getId())
+                        .id(policyAndDeploys.getId())
                         .state(nexState)
                         .companyId(companyId)
                         .build();
@@ -243,12 +235,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
         // VendorSelectionPlan
         else if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
-            Optional<VendorSelectionPlan> vendorSelectionPlans = vendorSelectionPlanRepository.findById(refId);
-
-            if (vendorSelectionPlans.isEmpty()) {
-                log.error(refType + " not found id = " + refId);
-                throw new BsrException(400, "not-found");
-            }
+            VendorSelectionPlan vendorSelectionPlans = vendorSelectionPlanRepository.findById(refId)
+                    .orElseThrow(() -> new BsrException(400, "not-found"));
 
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
@@ -276,16 +264,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
         // AppraisalBiddingDocument
         else if (Objects.equals(refType, AppraisalBiddingDocument.class.getSimpleName())) {
-            Optional<AppraisalBiddingDocument> appraisalBiddingDocument = appraisalBiddingDocumentRepository.findById(refId);
-
-            if (appraisalBiddingDocument.isEmpty()) {
-                log.error(refType + " not found id = " + refId);
-                throw new BsrException(400, "not-found");
-            }
+            AppraisalBiddingDocument appraisalBiddingDocument = appraisalBiddingDocumentRepository.findById(refId)
+                    .orElseThrow(() -> new BsrException(400, "not-found"));
 
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
-                if (Objects.equals(appraisalBiddingDocument.get().getAccept(), "true")) {
+                if (Objects.equals(appraisalBiddingDocument.getAccept(), "true")) {
                     nexState = Constants.APPROVED;
                 } else {
                     nexState = Constants.ADJUST;
@@ -312,21 +296,17 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             if (nexState != null) {
                 StaticContextAccessor.getBean(AppraisalBiddingDocumentService.class).changeState(
-                        companyId, null, appraisalBiddingDocument.get().getId(), nexState);
+                        companyId, null, appraisalBiddingDocument.getId(), nexState);
             }
         }
         // EstimateAppraisal
         else if (Objects.equals(refType, EstimateAppraisal.class.getSimpleName())) {
-            Optional<EstimateAppraisal> estimateAppraisal = estimateAppraisalRepository.findById(refId);
-
-            if (estimateAppraisal.isEmpty()) {
-                log.error(refType + " not found id = " + refId);
-                throw new BsrException(400, "not-found");
-            }
+            EstimateAppraisal estimateAppraisal = estimateAppraisalRepository.findById(refId)
+                    .orElseThrow(() -> new BsrException(400, "not-found"));
 
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
-                if (Objects.equals(estimateAppraisal.get().getEvaluationResult(), "validEstimate")) {
+                if (Objects.equals(estimateAppraisal.getEvaluationResult(), "validEstimate")) {
                     nexState = EstimateAppraisalEnum.APPROVED.getValue();
                 } else {
                     nexState = EstimateAppraisalEnum.REWORK.getValue();
@@ -353,23 +333,19 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             if (nexState != null) {
                 EaStateCommand eaState = EaStateCommand.builder().nextState(nexState).build();
                 StaticContextAccessor.getBean(EstimateAppraisalService.class).changeState(
-                        companyId, null, estimateAppraisal.get().getId(), eaState);
+                        companyId, null, estimateAppraisal.getId(), eaState);
 
                 // check estimate team
-                if (!estimateAppraisal.get().getPrNumber().isEmpty()) {
+                if (!estimateAppraisal.getPrNumber().isEmpty()) {
                     StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateProcessByEstimateAppraisal(
-                            companyId, nexState, estimateAppraisal.get().getPrNumber());
+                            companyId, nexState, estimateAppraisal.getPrNumber());
                 }
             }
         }
-        // EstimateAppraisal
+        // BiddingPackageLetter
         else if (Objects.equals(refType, BiddingPackageLetter.class.getSimpleName())) {
-            Optional<BiddingPackageLetter> biddingPackageLetter = biddingPackageLetterRepository.findById(refId);
-
-            if (biddingPackageLetter.isEmpty()) {
-                log.error(refType + " not found id = " + refId);
-                throw new BsrException(400, "not-found");
-            }
+            BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findById(refId)
+                    .orElseThrow(() -> new BsrException(400, "not-found"));
 
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
@@ -396,23 +372,19 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             if (nexState != null) {
                 BpLetterStateCommand eaState = BpLetterStateCommand.builder().nextState(nexState).build();
                 StaticContextAccessor.getBean(BiddingPackageLetterService.class).changeState(
-                        companyId, null, biddingPackageLetter.get().getId(), eaState);
+                        companyId, null, biddingPackageLetter.getId(), eaState);
 
             }
         }
         // RequestForQuotation
         else if (Objects.equals(refType, RequestForQuotation.class.getSimpleName())) {
-            Optional<RequestForQuotation> requestForQuotation = requestForQuotationRepository.findById(refId);
-
-            if (requestForQuotation.isEmpty()) {
-                log.error(refType + " not found id = " + refId);
-                throw new BsrException(400, "not-found");
-            }
+            RequestForQuotation requestForQuotation = requestForQuotationRepository.findById(refId)
+                    .orElseThrow(() -> new BsrException(400, "not-found"));
 
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
                 // check if isValid = yes (in history)
-                if (Objects.equals(requestForQuotation.get().getEvaluationResult(), CommonStateEnum.YES.getValue()))
+                if (Objects.equals(requestForQuotation.getEvaluationResult(), CommonStateEnum.YES.getValue()))
                     nexState = RequestForQuotationEnum.SENT_QUOTE_VALID.getValue();
                 else
                     nexState = RequestForQuotationEnum.SENT_QUOTE_INVALID.getValue();
@@ -437,17 +409,79 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             if (nexState != null) {
                 StaticContextAccessor.getBean(RequestForQuotationService.class).changeState(
-                        companyId, null, requestForQuotation.get().getId(), nexState);
+                        companyId, null, requestForQuotation.getId(), nexState);
+
+            }
+        }
+        // BiddingDocument
+        else if (Objects.equals(refType, BiddingDocument.class.getSimpleName())) {
+            // nothing
+            BiddingDocument biddingDocument = StaticContextAccessor.getBean(BiddingDocumentRepository.class)
+                    .findById(refId).orElseThrow(() -> new BsrException(400, "not-found"));
+
+            String nexState = null;
+            if (state == EOStateEnum.APPROVED) {
+                nexState = Constants.APPROVED;
+
+            } else if (state == EOStateEnum.REJECTED) {
+                nexState = Constants.CANCELED_EOFFICE;
+
+            } else if (state == EOStateEnum.CANCELED) {
+                nexState = Constants.CANCELED_EOFFICE;
+
+            } else if (state == EOStateEnum.SIGNING) {
+                nexState = Constants.PENDING;
+
+            } else if (state == EOStateEnum.RETURNED) {
+                nexState = Constants.REJECT;
+
+            } else if (state == EOStateEnum.DRAFT) {
+                nexState = Constants.RETRIEVE;
+
+            } else {
+                // nexState = null;
+            }
+            if (nexState != null) {
+                StaticContextAccessor.getBean(BiddingDocumentService.class).changeStateBiddingDocument(
+                        companyId, null, biddingDocument.getId(), nexState);
 
             }
         }
         // BiddingPackage
         else if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
 
+            HashMap<String, String> refObjects = new HashMap<>();
+            docs.forEach(item -> {
+                if (!Objects.equals(item.getState(), EOStateEnum.APPROVED.getValue())) {
+                    refObjects.put(item.getRefType(), item.getRefId());
+                }
+            });
+
+            // vòng loop
+            for (String _refType : refObjects.keySet()) {
+                updateRefState(companyId, _refType, refObjects.get(_refType), state, docs);
+            }
         }
         else {
             throw new BsrException(500, "refType-not-found");
         }
+    }
+
+    private Boolean checkExistDocument(String refType, List<Document> documents) {
+        for (Document doc: documents) {
+            if (Objects.equals(doc.getRefType(), refType)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    private Boolean checkExistDocument(String refType, String type, List<Document> documents) {
+        for (Document doc: documents) {
+            if (Objects.equals(doc.getRefType(), refType) && Objects.equals(doc.getType(), type)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void validateBeforSign(String refType, String refId, List<Document> documents) {
@@ -459,16 +493,83 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     DocumentTypeEnum.DOC_TYPE_DECIDE.name()));
 
             documents.forEach(doc -> {
-                if (!Objects.equals(doc.getState(), DocumentStatusEnum.REFERENCE.getValue())) {
+                if (Objects.equals(doc.getState(), DocumentStatusEnum.SIGNING.getValue())) {
                     conditions.remove(doc.getType());
                 }
             });
             if (conditions.size() > 0) throw new BsrException(500, "not_enough_document_type");
+
+        } else if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
+            /*
+                1. Điều kiện trình ký với hình thức đấu thầu rộng rãi - Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Đấu thầu rộng rãi trong nước", "Đấu thầu rộng rãi quốc tế". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSMT, báo cáo thẩm định HSMT (đã ký, nếu có), Báo cáo thẩm định dự toán (đã ký, nếu có).
+                2. Điều kiện trình ký với hình thức đấu thầu hạn chế - Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Đấu thầu hạn chế trong nước", "Đấu thầu hạn chế quốc tế". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSMT, báo cáo thẩm định HSMT (đã ký, nếu có), Báo cáo thẩm định dự toán (đã ký, nếu có).
+                3. Điều kiện trình ký với hình thức Chào hàng cạnh tranh thông thường - Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Chào hàng cạnh tranh trong nước", "Chào hàng cạnh tranh quốc tế". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC
+                4. Điều kiện trình ký với hình thức Chào hàng cạnh tranh rút gọn - Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Chào hàng cạnh tranh rút gọn trong nước", "Chào hàng cạnh tranh rút gọn quốc tế". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC.
+                5. Điều kiện trìnhg ký với hình thức Mua sắm trực tiếp, Đàm phán trực tiếp, Ký HĐ theo TTK - Trạng thái gói thầu: Kế hoạch LCNT.- Gói thầu có hình thức LCNT "Đàm phán trực tiếp", "Mua sắm trực tiếp", "Ký hợp đồng theo thỏa thuận khung". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT.
+                6. Điều kiện trình ký với hình thức chỉ định NCC- Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Chỉ định nhà thầu trong nước", "Chỉ định nhà thầu quốc tế". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC, Báo cáo thẩm định dự toán (đã ký, nếu có) *Nếu gói thầu có chứa đơn hàng thượng khẩn thì không cần làm HSYC
+                7. Điều kiện trình ký với hình thức gia hạn HĐ - Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Gia hạn bổ sung hợp đồng". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, Báo cáo thẩm định dự toán (đã ký, nếu có).
+             */
+            BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(refId, Constants.ENTITY_ACTIVE).orElseThrow(() -> new BsrException(400, "not-found"));
+            if (Arrays.asList(
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name()
+                    ).contains(biddingPackage.getBiddingType())) {
+                // KH LCNT, HSMT, báo cáo thẩm định HSMT (đã ký, nếu có), Báo cáo thẩm định dự toán (đã ký, nếu có).
+                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
+                        !checkExistDocument(BiddingDocument.class.getSimpleName(), documents)) {
+                    throw new BsrException(500, "not_enough_document_type");
+                }
+
+            } else if (Arrays.asList(
+                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name()
+            ).contains(biddingPackage.getBiddingType())) {
+                // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC
+                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
+                        !checkExistDocument(BiddingDocument.class.getSimpleName(), documents)) {
+                    throw new BsrException(500, "not_enough_document_type");
+                }
+
+            } else if (Arrays.asList(
+                    BiddingTypeEnum.DIRECT_PURCHASE.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
+                    BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name()
+            ).contains(biddingPackage.getBiddingType())) {
+                // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT.
+                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents)) {
+                    throw new BsrException(500, "not_enough_document_type");
+                }
+
+            } else if (Arrays.asList(
+                    BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
+                    BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name()
+            ).contains(biddingPackage.getBiddingType())) {
+                // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC, Báo cáo thẩm định dự toán (đã ký, nếu có)
+                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
+                        !checkExistDocument(BiddingDocument.class.getSimpleName(), documents)) {
+                    throw new BsrException(500, "not_enough_document_type");
+                }
+                // @@@TODO: fix sau do ko rõ 1 PR thượng khẩn thì Package có thượng khẩn ko ???
+                // *Nếu gói thầu có chứa đơn hàng thượng khẩn thì không cần làm HSYC
+
+            } else if (Objects.equals(BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(), biddingPackage.getBiddingType())) {
+                // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, Báo cáo thẩm định dự toán (đã ký, nếu có).
+                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents)) {
+                    throw new BsrException(500, "not_enough_document_type");
+                }
+
+            } else {
+                //throw new BsrException(500, "bidding_package_not_available");
+            }
         }
     }
 
-    private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state) {
-        this.updateRefState(companyId, refType, refId, state, null);
+    private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state, List<Document> docs) {
+        this.updateRefState(companyId, refType, refId, state, null, docs);
     }
 
     private void updateDocumentState(List<Document> docs, EOStateEnum state, ReceiveEOfficeCommand documentAction){
@@ -490,14 +591,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             // downfile --> không down ở sv này, do chỉ mở kết nối ở event.
 
         });
+
+        // save to document result
+        //        BeanUtils.copyProperties(update, entity, new String[]{"companyId", "createBy", "createDate", "modifiedDate", "version", "id"});
+
         repository.saveAll(docs);
-
-        // update step status in signing
-
-        // down files if approval
-        //        if (state == EOStateEnum.APPROVED) {
-        //
-        //        }
     }
 
     /**
@@ -512,44 +610,39 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         if (documentAction.getDocuments().size() == 0) {
             throw new BsrException(400, "document-not-found");
         }
+
         String eoSession = StringGeneratorUtils.getUUID();
 
         List<PushEOfficeItemCommand> files = new ArrayList<>();
         List<Document> documents = new ArrayList<>();
 
         documentAction.getDocuments().forEach(item -> {
-            Document doc = null;
-            List<Document> docs = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
-                    documentAction.getRefType(), documentAction.getRefId(), item.getContentType(), item.getContentId(),
-                    item.getType(), Constants.ENTITY_ACTIVE);
-
-            if (docs.isEmpty()) {
-                // create new item
-                doc = Document.builder()
-                        .companyId(companyId)
-                        .name(item.getName())
-                        .refType(documentAction.getRefType())
-                        .refId(documentAction.getRefId())
-                        .contentType(item.getContentType())
-                        .contentId(item.getContentId())
-                        .type(item.getType())
-                        .build();
+            Document doc;
+            if (item.getId() != null) {
+                doc = repository.findById(item.getId()).orElseThrow(() -> new BsrException(400, "document-not-found"));
             } else {
-                doc = docs.get(0);
+                doc = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
+                        documentAction.getRefType(), documentAction.getRefId(), item.getContentType(), item.getContentId(),
+                        item.getType(), Constants.ENTITY_ACTIVE).orElse(
+                            Document.builder()
+                                    .companyId(companyId)
+                                    .name(item.getName())
+                                    .refType(documentAction.getRefType())
+                                    .refId(documentAction.getRefId())
+                                    .contentType(item.getContentType())
+                                    .contentId(item.getContentId())
+                                    .type(item.getType())
+                                    .build());
             }
+
             doc.setSession(eoSession);
 
             String isSign = "FALSE";
-            if (item.getSignRequired()) {
+            if (item.getSignRequired() && !Objects.equals(doc.getState(), EOStateEnum.APPROVED.getValue())) {
                 doc.setState(DocumentStatusEnum.SIGNING.getValue());
                 isSign = "TRUE";
             }
-            else {
-                doc.setState(DocumentStatusEnum.REFERENCE.getValue());
-            }
-
             doc = repository.save(doc);
-
             documents.add(doc);
 
             String fileLink = item.getFileLink();
@@ -567,14 +660,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         // Validate
         validateBeforSign(documentAction.getRefType(), documentAction.getRefId(), documents);
-        updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING);
-
-        // send to EO
-        String transactionId = documentAction.getRefType() + "." + documentAction.getRefId() + "." + eoSession;
 
         PushEOfficeCommand eOfficePushCommand = PushEOfficeCommand.builder()
-                .transactionId(transactionId)
-                .serial(transactionId)
+                .transactionId(eoSession)
+                .serial(eoSession)
                 .requester(documentAction.getRequester())
                 .type(documentAction.getType())
                 .title(documentAction.getTitle())
@@ -584,13 +673,29 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 .build();
 
         JsonObject payload = JsonObject.mapFrom(eOfficePushCommand);
+
+        // save to history
+        RequestHistory requestHistory = RequestHistory.builder()
+                .id(eoSession)
+                .companyId(companyId)
+                .requester(eOfficePushCommand.getRequester())
+                .refId(documentAction.getRefId())
+                .refType(documentAction.getRefType())
+                .type(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())
+                .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
+                .requestContent(payload.toString()).build();
+        StaticContextAccessor.getBean(RequestHistoryRepository.class).save(requestHistory);
+
         try {
             push.pushData(companyId, uid, "vi", payload, "/eprocure-to-sap/push-eoffice");
-//            push.pushData(companyId, uid, "vi", payload, "/eprocure-to-sap/push-eoffice");
+            updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING, documents);
+
         } catch (Exception ex) {
             throw new BsrException(400, ex.getMessage());
         }
+
         result.put("result", "push to EO success");
+
         return result;
     }
 
@@ -604,32 +709,39 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     @Transactional
     public HashMap<String, String> receiveEOffice(Long companyId, String uid, ReceiveEOfficeCommand documentAction) {
         log.info("[Debug - begin] eofficeSignOff=" + documentAction.toString());
+
         HashMap<String, String> result = new HashMap<>();
-        String[] array = documentAction.getDocumentNo().split("\\.");
-        String refType = array[0], refId = array[1], eoSession = array[2];
+        String eoSession = documentAction.getDocumentNo();
+
+        RequestHistory requestHistory = StaticContextAccessor.getBean(RequestHistoryRepository.class).findById(eoSession)
+                .orElseThrow(() -> new BsrException(400, "session-eoffice-not-match"));
 
         List<Document> docs = repository.findBySessionAndStateAndStatus(
                 eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
 
         EOStateEnum state = EOStateEnum.of(documentAction.getStatus());
-        switch (state) {
+        switch (Objects.requireNonNull(state)) {
             case APPROVED:
                 log.info("[Debug - APPROVED] =" + documentAction.getFiles().toString());
-                if (documentAction.getFiles().isEmpty()) {
-                    throw new BsrException(400, "file is empty");
+                try {
+                    if (documentAction.getFiles().isEmpty()) {
+                        throw new BsrException(400, "file is empty");
+                    }
+                    if (docs.size() != documentAction.getFiles().size()) {
+                        throw new BsrException(400, "count_of_files_not_enough");
+                    }
+                    this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs);
+                    this.updateDocumentState(docs, state, documentAction);
+                } catch (Exception ex) {
+                    log.error(ex.getMessage());
                 }
-                if (docs.size() != documentAction.getFiles().size()) {
-                    throw new BsrException(400, "count_of_files_not_enough");
-                }
-                this.updateRefState(companyId, refType, refId, state);
-                this.updateDocumentState(docs, state, documentAction);
                 break;
             case RETURNED:
             case REJECTED:
             case CANCELED:
             case DRAFT:
                 log.info("[Debug - other] =" + state);
-                this.updateRefState(companyId, refType, refId, state, documentAction.getReason());
+                this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, documentAction.getReason(), docs);
                 this.updateDocumentState(docs, state, documentAction);
                 break;
             case SIGNING:
@@ -638,6 +750,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             default:
                 log.info("");
         }
+
+        requestHistory.setState(state.getValue());
+        requestHistory.setResponder(uid);
+        requestHistory.setResponseContent(JsonObject.mapFrom(documentAction).toString());
+        StaticContextAccessor.getBean(RequestHistoryRepository.class).save(requestHistory);
+
         return result;
     }
 }

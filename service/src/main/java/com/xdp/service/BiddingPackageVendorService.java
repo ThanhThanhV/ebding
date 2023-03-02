@@ -202,8 +202,10 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         if (data != null) {
             // nếu có mã số thuế, truyển sang trạng thái chưa có tài khoản
             VendorDto vendorDto = MapperUtils.map(data, VendorDto.class);
-            biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
+            if (Objects.equals(biddingPackageVendor.getState(), BpVendorStateEnum.NO_CONTRACTOR.getValue()))
+                biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
             biddingPackageVendor.setCode(vendorDto.getCode());
+            biddingPackageVendor.setFormalName(vendorDto.getFormalName());
 //            biddingPackageVendor.setFormalName(vendorDto.getFormalName());
         } else {
             biddingPackageVendor.setState(BpVendorStateEnum.NO_CONTRACTOR.getValue());
