@@ -177,12 +177,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         // chủ trương & tổ triển khai
         // PolicyAndDeploy
         if (Objects.equals(refType, PolicyAndDeploy.class.getSimpleName())) {
-            Optional<PolicyAndDeploy> policyAndDeploys = policyAndDeployRepository.findById(refId);
-
-            if (policyAndDeploys.isEmpty()) {
-                log.error(refType + " not found id = " + refId);
-                throw new BsrException(400, "not-found");
-            }
+            PolicyAndDeploy policyAndDeploys = policyAndDeployRepository.findById(refId)
+                    .orElseThrow(() -> new BsrException(400, "not-found"));
 
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
@@ -208,17 +204,17 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             if (nexState != null) {
                 StaticContextAccessor.getBean(PolicyAndDeployService.class).changeStatePolicyAndDeploy(
-                        companyId, null, policyAndDeploys.get().getId(), nexState, reason);
+                        companyId, null, policyAndDeploys.getId(), nexState, reason);
 
                 // check estimate team
-                if (policyAndDeploys.get().getPrNumber() != null) {
-                    Set<String> prNumbers = Arrays.stream(policyAndDeploys.get().getPrNumber().split(","))
+                if (policyAndDeploys.getPrNumber() != null) {
+                    Set<String> prNumbers = Arrays.stream(policyAndDeploys.getPrNumber().split(","))
                             .collect(Collectors.toSet());
                     StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcessV2(
                             companyId, nexState, prNumbers);
                 } else {
                     // nếu tạo tổ thỉ kiểm tra danh sách nhân viên
-                    List<PolicyDeployAndTeam> members = deploymentTeamRepository.getAllWhereCreateFromPR(policyAndDeploys.get().getId());
+                    List<PolicyDeployAndTeam> members = deploymentTeamRepository.getAllWhereCreateFromPR(policyAndDeploys.getId());
                     if (members.size() > 0) {
                         Set<String> prNumbers = Arrays.stream(members.get(0).getPrNumber().split(","))
                                 .collect(Collectors.toSet());
@@ -229,7 +225,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
                 // send notification to team group -> event
                 PolicyAndDeployNoticeDto data = PolicyAndDeployNoticeDto.builder()
-                        .id(policyAndDeploys.get().getId())
+                        .id(policyAndDeploys.getId())
                         .state(nexState)
                         .companyId(companyId)
                         .build();
@@ -238,12 +234,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
         // VendorSelectionPlan
         else if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
-            Optional<VendorSelectionPlan> vendorSelectionPlans = vendorSelectionPlanRepository.findById(refId);
-
-            if (vendorSelectionPlans.isEmpty()) {
-                log.error(refType + " not found id = " + refId);
-                throw new BsrException(400, "not-found");
-            }
+            VendorSelectionPlan vendorSelectionPlans = vendorSelectionPlanRepository.findById(refId)
+                    .orElseThrow(() -> new BsrException(400, "not-found"));
 
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
@@ -271,16 +263,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
         // AppraisalBiddingDocument
         else if (Objects.equals(refType, AppraisalBiddingDocument.class.getSimpleName())) {
-            Optional<AppraisalBiddingDocument> appraisalBiddingDocument = appraisalBiddingDocumentRepository.findById(refId);
-
-            if (appraisalBiddingDocument.isEmpty()) {
-                log.error(refType + " not found id = " + refId);
-                throw new BsrException(400, "not-found");
-            }
+            AppraisalBiddingDocument appraisalBiddingDocument = appraisalBiddingDocumentRepository.findById(refId)
+                    .orElseThrow(() -> new BsrException(400, "not-found"));
 
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
-                if (Objects.equals(appraisalBiddingDocument.get().getAccept(), "true")) {
+                if (Objects.equals(appraisalBiddingDocument.getAccept(), "true")) {
                     nexState = Constants.APPROVED;
                 } else {
                     nexState = Constants.ADJUST;
@@ -307,21 +295,17 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             if (nexState != null) {
                 StaticContextAccessor.getBean(AppraisalBiddingDocumentService.class).changeState(
-                        companyId, null, appraisalBiddingDocument.get().getId(), nexState);
+                        companyId, null, appraisalBiddingDocument.getId(), nexState);
             }
         }
         // EstimateAppraisal
         else if (Objects.equals(refType, EstimateAppraisal.class.getSimpleName())) {
-            Optional<EstimateAppraisal> estimateAppraisal = estimateAppraisalRepository.findById(refId);
-
-            if (estimateAppraisal.isEmpty()) {
-                log.error(refType + " not found id = " + refId);
-                throw new BsrException(400, "not-found");
-            }
+            EstimateAppraisal estimateAppraisal = estimateAppraisalRepository.findById(refId)
+                    .orElseThrow(() -> new BsrException(400, "not-found"));
 
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
-                if (Objects.equals(estimateAppraisal.get().getEvaluationResult(), "validEstimate")) {
+                if (Objects.equals(estimateAppraisal.getEvaluationResult(), "validEstimate")) {
                     nexState = EstimateAppraisalEnum.APPROVED.getValue();
                 } else {
                     nexState = EstimateAppraisalEnum.REWORK.getValue();
@@ -348,23 +332,19 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             if (nexState != null) {
                 EaStateCommand eaState = EaStateCommand.builder().nextState(nexState).build();
                 StaticContextAccessor.getBean(EstimateAppraisalService.class).changeState(
-                        companyId, null, estimateAppraisal.get().getId(), eaState);
+                        companyId, null, estimateAppraisal.getId(), eaState);
 
                 // check estimate team
-                if (!estimateAppraisal.get().getPrNumber().isEmpty()) {
+                if (!estimateAppraisal.getPrNumber().isEmpty()) {
                     StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateProcessByEstimateAppraisal(
-                            companyId, nexState, estimateAppraisal.get().getPrNumber());
+                            companyId, nexState, estimateAppraisal.getPrNumber());
                 }
             }
         }
         // BiddingPackageLetter
         else if (Objects.equals(refType, BiddingPackageLetter.class.getSimpleName())) {
-            Optional<BiddingPackageLetter> biddingPackageLetter = biddingPackageLetterRepository.findById(refId);
-
-            if (biddingPackageLetter.isEmpty()) {
-                log.error(refType + " not found id = " + refId);
-                throw new BsrException(400, "not-found");
-            }
+            BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findById(refId)
+                    .orElseThrow(() -> new BsrException(400, "not-found"));
 
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
@@ -391,23 +371,19 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             if (nexState != null) {
                 BpLetterStateCommand eaState = BpLetterStateCommand.builder().nextState(nexState).build();
                 StaticContextAccessor.getBean(BiddingPackageLetterService.class).changeState(
-                        companyId, null, biddingPackageLetter.get().getId(), eaState);
+                        companyId, null, biddingPackageLetter.getId(), eaState);
 
             }
         }
         // RequestForQuotation
         else if (Objects.equals(refType, RequestForQuotation.class.getSimpleName())) {
-            Optional<RequestForQuotation> requestForQuotation = requestForQuotationRepository.findById(refId);
-
-            if (requestForQuotation.isEmpty()) {
-                log.error(refType + " not found id = " + refId);
-                throw new BsrException(400, "not-found");
-            }
+            RequestForQuotation requestForQuotation = requestForQuotationRepository.findById(refId)
+                    .orElseThrow(() -> new BsrException(400, "not-found"));
 
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
                 // check if isValid = yes (in history)
-                if (Objects.equals(requestForQuotation.get().getEvaluationResult(), CommonStateEnum.YES.getValue()))
+                if (Objects.equals(requestForQuotation.getEvaluationResult(), CommonStateEnum.YES.getValue()))
                     nexState = RequestForQuotationEnum.SENT_QUOTE_VALID.getValue();
                 else
                     nexState = RequestForQuotationEnum.SENT_QUOTE_INVALID.getValue();
@@ -432,19 +408,15 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             if (nexState != null) {
                 StaticContextAccessor.getBean(RequestForQuotationService.class).changeState(
-                        companyId, null, requestForQuotation.get().getId(), nexState);
+                        companyId, null, requestForQuotation.getId(), nexState);
 
             }
         }
         // BiddingDocument
         else if (Objects.equals(refType, BiddingDocument.class.getSimpleName())) {
             // nothing
-            Optional<BiddingDocument>  biddingDocument = StaticContextAccessor.getBean(BiddingDocumentRepository.class).findById(refId);
-
-            if (biddingDocument.isEmpty()) {
-                log.error(refType + " not found id = " + refId);
-                throw new BsrException(400, "not-found");
-            }
+            BiddingDocument biddingDocument = StaticContextAccessor.getBean(BiddingDocumentRepository.class)
+                    .findById(refId).orElseThrow(() -> new BsrException(400, "not-found"));
 
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
@@ -470,7 +442,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             if (nexState != null) {
                 StaticContextAccessor.getBean(BiddingDocumentService.class).changeStateBiddingDocument(
-                        companyId, null, biddingDocument.get().getId(), nexState);
+                        companyId, null, biddingDocument.getId(), nexState);
 
             }
         }
