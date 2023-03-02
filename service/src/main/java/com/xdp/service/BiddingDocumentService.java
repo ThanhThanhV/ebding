@@ -265,7 +265,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         }
         repository.save(bidding);
 
-        List<BiddingDocumentPartDto> resultPart = null;
+        List<BiddingDocumentPartDto> resultPart = new ArrayList<>();
         Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
         if (biddingDocumentOptional.isEmpty()) {
             throw new BsrException(400, "bidding_document_is_not_existed");
