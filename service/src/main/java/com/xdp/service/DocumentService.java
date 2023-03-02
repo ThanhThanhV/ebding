@@ -437,7 +437,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             HashMap<String, String> refObjects = new HashMap<>();
             docs.forEach(item -> {
-                if (Objects.equals(item.getState(), DocumentStatusEnum.SIGNING.getValue())) {
+                if (!Objects.equals(item.getState(), EOStateEnum.APPROVED.getValue())) {
                     refObjects.put(item.getRefType(), item.getRefId());
                 }
             });
