@@ -181,8 +181,12 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             return new ClarifyBiddingDocumentDto();
         }
         result = MapperUtils.map(check.get(), ClarifyBiddingDocumentDto.class);
-        result.setTag(List.of(check.get().getTag().split(";")));
-        result.setSameQuestion(List.of(check.get().getSameQuestion().split(";")));
+        if (check.get().getTag() != null){
+            result.setTag(List.of(check.get().getTag().split(";")));
+        }
+        if (check.get().getSameQuestion() != null){
+            result.setSameQuestion(List.of(check.get().getSameQuestion().split(";")));
+        }
         return result;
     }
 
