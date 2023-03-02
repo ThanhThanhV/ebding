@@ -633,7 +633,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             doc.setSession(eoSession);
 
             String isSign = "FALSE";
-            if (item.getSignRequired()) {
+            if (item.getSignRequired() && !Objects.equals(doc.getState(), EOStateEnum.APPROVED.getValue())) {
                 doc.setState(DocumentStatusEnum.SIGNING.getValue());
                 isSign = "TRUE";
             }
