@@ -10,6 +10,8 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.ClarifyBiddingDocument;
 import com.xdp.repository.ClarifyBiddingDocumentRepository;
+import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.ClarifyDocumentEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -43,7 +45,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                 .requiredLocationDocument(command.getRequiredLocationDocument())
                 .question(command.getQuestion())
                 .vendorId(command.getVendorId())
-                .state("NEW")
+                .state(ClarifyDocumentEnum.NEW.getValue())
                 .build();
         return repository.save(clarifyBiddingDocument);
     }
@@ -51,9 +53,9 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     @Transactional
     public ClarifyBiddingDocument updateClarifyVendor(Long cid, String uid, String id, ClarifyBiddingDocumentCreateCommand command) {
         Optional<ClarifyBiddingDocument> check;
-        if (command.getType().equals("HSDT")) {
-            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("PENDING"));
-        } else if (command.getType().equals("HSMT") || command.getType().equals("HSYC")) {
+        if (command.getType().equals(Constants.HSDT)) {
+            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of(ClarifyDocumentEnum.PENDING.getValue(), ClarifyDocumentEnum.RECIEVE.getValue()));
+        } else if (command.getType().equals(Constants.HSMT) || command.getType().equals(Constants.HSYC)) {
             check = repository.findByIdAndTypeAndStateIsNull(id, command.getType());
         } else check = null;
 
@@ -63,13 +65,14 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
         ClarifyBiddingDocument clarifyBiddingDocument = check.get();
         //nếu là HSMT thì thực hiện sửa câu hỏi
-        if (clarifyBiddingDocument.getType().equals("HSMT") || clarifyBiddingDocument.getType().equals("HSYC")) {
+        if (clarifyBiddingDocument.getType().equals(Constants.HSMT) || clarifyBiddingDocument.getType().equals(Constants.HSYC)) {
             clarifyBiddingDocument.setQuestion(command.getQuestion());
             clarifyBiddingDocument.setRequiredLocationDocument(command.getRequiredLocationDocument());
         }//nếu là HSDT thì thực hiện sửa câu trả lời
-        else if (clarifyBiddingDocument.getType().equals("HSDT")) {
+        else if (clarifyBiddingDocument.getType().equals(Constants.HSDT)) {
             clarifyBiddingDocument.setAnswer(command.getAnswer());
             clarifyBiddingDocument.setNote(command.getNote());
+            clarifyBiddingDocument.setState(ClarifyDocumentEnum.PENDING.getValue());
         }
 
         return repository.save(clarifyBiddingDocument);
@@ -79,10 +82,12 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     public ClarifyBiddingDocument updateClarifyBuyer(Long cid, String uid, String id, ClarifyBiddingDocumentCreateCommand command) {
 
         Optional<ClarifyBiddingDocument> check;
-        if (command.getType().equals("HSDT")) {
-            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("NEW"));
-        } else if (command.getType().equals("HSMT") || command.getType().equals("HSYC")) {
-            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("PENDING"));
+        if (command.getType().equals(Constants.HSDT)) {
+            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of(ClarifyDocumentEnum.NEW.getValue()));
+        } else if (command.getType().equals(Constants.HSMT) || command.getType().equals(Constants.HSYC)) {
+            check = repository.findByIdAndTypeAndStateIn(id, command.getType(),
+                    Set.of(ClarifyDocumentEnum.RECIEVE.getValue(), ClarifyDocumentEnum.PENDING.getValue(),
+                            ClarifyDocumentEnum.REJECT.getValue()));
         } else check = null;
 
         if (check.isEmpty()) {
@@ -91,7 +96,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
         ClarifyBiddingDocument clarifyBiddingDocument = check.get();
         //nếu là HSMT thì thực hiện sửa câu trả lời
-        if (clarifyBiddingDocument.getType().equals("HSMT") || clarifyBiddingDocument.getType().equals("HSYC")) {
+        if (clarifyBiddingDocument.getType().equals(Constants.HSMT) || clarifyBiddingDocument.getType().equals(Constants.HSYC)) {
 
             StringBuilder sameQuestion = new StringBuilder();
             for (String a : command.getSameQuestion()) {
@@ -109,7 +114,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             clarifyBiddingDocument.setTag(String.valueOf(tags));
             clarifyBiddingDocument.setSameQuestion(String.valueOf(sameQuestion));
             //nếu là HSDT thì thực hiện sửa câu hỏi
-        } else if (clarifyBiddingDocument.getType().equals("HSDT")) {
+        } else if (clarifyBiddingDocument.getType().equals(Constants.HSDT)) {
             clarifyBiddingDocument.setQuestion(command.getQuestion());
             clarifyBiddingDocument.setRequiredLocationDocument(command.getRequiredLocationDocument());
         }
@@ -119,7 +124,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
     @Transactional
     public ClarifyBiddingDocument deleteById(Long cid, String uid, String id) {
-        Optional<ClarifyBiddingDocument> check = repository.findByIdAndTypeInAndStateIsNull(id, Set.of("HSMT", "HSDT", "HSYC"));
+        Optional<ClarifyBiddingDocument> check = repository.findByIdAndTypeInAndStateIsNull(id, Set.of(Constants.HSMT, Constants.HSDT, Constants.HSYC));
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot_delete_clarify_bidding_document");
         }
@@ -130,13 +135,13 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     @Transactional
     public String sendFromBuyer(Long cid, String uid, Set<String> ids, String type) {
         //gửi câu hỏi cho vendor
-        if (type.equals("HSDT")) {
-            repository.sendQuestion("PENDING", ids);
+        if (type.equals(Constants.HSDT)) {
+            repository.sendQuestion(ClarifyDocumentEnum.PENDING.getValue(), ids);
             return "success";
 
             //gửi câu trả lời cho vendor
-        } else if (type.equals("HSMT") || type.equals("HSYC")) {
-            repository.sendAnswer("COMPLETE", ids, Set.of("APPROVED"));
+        } else if (type.equals(Constants.HSMT) || type.equals(Constants.HSYC)) {
+            repository.sendAnswer(ClarifyDocumentEnum.COMPLETE.getValue(), ids, Set.of(ClarifyDocumentEnum.APPROVED.getValue()));
             return "success";
 
         } else
@@ -146,13 +151,13 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     @Transactional
     public String sendFromVendor(Long cid, String uid, Set<String> ids, String type) {
         //gửi câu trả lời cho buyer
-        if (type.equals("HSDT")) {
-            repository.sendAnswer("COMPLETE", ids, Set.of("PENDING"));
+        if (type.equals(Constants.HSDT)) {
+            repository.sendAnswer(ClarifyDocumentEnum.COMPLETE.getValue(), ids, Set.of(ClarifyDocumentEnum.PENDING.getValue()));
             return "success";
 
             //gửi câu hỏi cho buyer
-        } else if (type.equals("HSMT") || type.equals("HSYC")) {
-            repository.sendQuestion("PENDING", ids);
+        } else if (type.equals(Constants.HSMT) || type.equals(Constants.HSYC)) {
+            repository.sendQuestion(ClarifyDocumentEnum.PENDING.getValue(), ids);
             return "success";
         } else
             return "fail";
@@ -181,33 +186,33 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             return new ClarifyBiddingDocumentDto();
         }
         result = MapperUtils.map(check.get(), ClarifyBiddingDocumentDto.class);
-        if (check.get().getTag() != null){
+        if (check.get().getTag() != null) {
             result.setTag(List.of(check.get().getTag().split(";")));
         }
-        if (check.get().getSameQuestion() != null){
+        if (check.get().getSameQuestion() != null) {
             result.setSameQuestion(List.of(check.get().getSameQuestion().split(";")));
         }
         return result;
     }
 
+    @Transactional
+    public List<ClarifyBiddingDocument> changeState(Long cid, String uid, Set<String> ids, String state) {
+        List<ClarifyBiddingDocument> check = repository.findByIdInAndTypeAndStateIn(ids, Constants.HSMT,
+                Set.of(ClarifyDocumentEnum.PENDING.getValue(), ClarifyDocumentEnum.REJECT.getValue(),
+                        ClarifyDocumentEnum.SIGNING.getValue(), ClarifyDocumentEnum.RECIEVE.getValue()));
+        if (check.isEmpty()) {
+            throw new BsrException("400", "bidding_document_is_not_existed");
+        }
 
-//    @Transactional
-//    public ClarifyBiddingDocumentDto changeState(Long cid, String uid, Set<String> id, String state) {
-//        ClarifyBiddingDocumentDto result;
-//        Optional<ClarifyBiddingDocument> check = repository.findByIdInAndTypeAndStateIn(id, "HSMT",
-//                Set.of("PENDING","SIGNING", "APPROVED"));
-//        if (check.isEmpty()) {
-//            throw new BsrException("400", "bidding_document_is_not_existed");
-//        }
-//        ClarifyBiddingDocument bidding = check.get();
-//
-//        boolean states = stateService.checkNextState(Constants.APPRAISAL_BIDDING_DOCUMENT, Constants.APPRAISAL_BIDDING_DOCUMENT, state);
-//        if (states) {
-//            bidding.setState(state);
-//        } else {
-//            throw new BsrException("400", "bidding_document_cannot_change_state");
-//        }
-//        repository.save(bidding);
-//        return result;
-//    }
+        boolean states = stateService.checkNextState(Constants.CLARIFY_DOCUMENT, Constants.CLARIFY_DOCUMENT, state);
+        if (states) {
+            for (ClarifyBiddingDocument i : check) {
+                i.setState(state);
+            }
+
+        } else {
+            throw new BsrException("400", "bidding_document_cannot_change_state");
+        }
+        return repository.saveAll(check);
+    }
 }

@@ -153,15 +153,15 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
     }
 
     //API change state
-//    @PutMapping("/change-state")
-//    public ResponseEntity changeStateBiddingDocument(@RequestHeader("cid") Long cid,
-//                                                     @RequestHeader("uid") String uid,
-//                                                     @RequestBody() Set<String> id,
-//                                                     @RequestParam() String state) {
-//        try {
-//            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.changeState(cid, uid, id, state));
-//        } catch (Exception ex) {
-//            return BsrResponse.handlerException(ex);
-//        }
-//    }
+    @PutMapping("/change-state")
+    public ResponseEntity changeStateBiddingDocument(@RequestHeader("cid") Long cid,
+                                                     @RequestHeader("uid") String uid,
+                                                     @RequestBody() Set<String> ids,
+                                                     @RequestParam() String state) {
+        try {
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.changeState(cid, uid, ids, state));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
 }
