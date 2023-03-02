@@ -97,7 +97,6 @@ public class BiddingPackageLetterService {
     @Transactional
     public BiddingPackageLetterDto create(Long companyId, String userId, BpLetterCreateUpdateCommand command) {
         BiddingPackageLetter biddingPackageLetter = new BiddingPackageLetter();
-//        TODO determine value for fields by type of letter
         if(Constants.TENDER_INVITATION_LETTER.equals(command.getType())){
             biddingPackageLetter = createOnlyActiveLetter(companyId, userId, command);
         }else if(Constants.PRICE_OFFER_LETTER.equals(command.getType())){
@@ -106,9 +105,8 @@ public class BiddingPackageLetterService {
 //            update contract type for bidding package
             biddingPackageService.changeContractType(companyId, command.getBiddingPackageCode(), command.getContractType());
         }else if(Constants.EXTENSION_LETTER.equals(command.getType())){
-
+            biddingPackageLetter = createExtensionLetter(companyId, userId, command);
         }
-//        TODO 1 other cases need to resolve
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
     }
 
@@ -165,6 +163,17 @@ public class BiddingPackageLetterService {
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
     }
 
+    private BiddingPackageLetter createExtensionLetter(Long companyId, String userId,
+                                                          BpLetterCreateUpdateCommand command){
+        List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository.filterExtensionLetter
+                (companyId, command.getBiddingPackageCode(), Constants.EXTENSION_LETTER,
+                        List.of(BpLetterStateEnum.CANCELED.getValue(), BpLetterStateEnum.APPROVED.getValue()));
+        if(biddingPackageLetters.size() > 0){
+            throw new BusinessException("extension_letter_exists");
+        }
+        return build(companyId, userId, command);
+    }
+
 //    create tender invitation letter, price offer letter
 //    a bidding package can have only one active invitation letter, price offer letter
     private BiddingPackageLetter createOnlyActiveLetter(Long companyId, String userId,
@@ -216,8 +225,19 @@ public class BiddingPackageLetterService {
             bpLetter.setContractType(command.getContractType());
             bpLetter.setReceiveLocation(command.getReceiveLocation());
             bpLetter.setContact(command.getContact());
+        }else if (Constants.EXTENSION_LETTER.equals(bpLetter.getType())){
+            bpLetter.setNewCloseBiddingDate(command.getNewCloseBiddingDate());
+            bpLetter.setNewOpenedBiddingDate(command.getNewOpenedBiddingDate());
+            bpLetter.setNewEffectiveBiddingDocumentTime(command.getNewEffectiveBiddingDocumentTime());
+            bpLetter.setNewEffectiveBiddingDocumentUnit(command.getNewEffectiveBiddingDocumentUnit());
+            bpLetter.setNewBidEffectiveCoverTime(command.getNewBidEffectiveCoverTime());
+            bpLetter.setNewBidEffectiveCoverUnit(command.getNewBidEffectiveCoverUnit());
+            bpLetter.setReport(command.getReport());
+            bpLetter.setExtensionReason(command.getExtensionReason());
+            bpLetter.setDescription(command.getDescription());
+            bpLetter.setRecipient(command.getRecipient());
         }
-//        TODO update extension bidding package
+
         return biddingPackageLetterRepository.save(bpLetter);
     }
 
@@ -270,8 +290,36 @@ public class BiddingPackageLetterService {
                     .receiveLocation(command.getReceiveLocation())
                     .contact(command.getContact())
                     .build();
+        }else if(Constants.EXTENSION_LETTER.equals(command.getType())){
+            builder = BiddingPackageLetter.builder()
+                    .companyId(companyId)
+                    .code(generateCode(command.getType()))
+                    .description(command.getDescription())
+                    .biddingPackageCode(command.getBiddingPackageCode())
+                    .biddingPackageName(command.getBiddingPackageName())
+                    .closedBiddingDate(command.getClosedBiddingDate())
+                    .newCloseBiddingDate(command.getNewCloseBiddingDate())
+                    .openedBiddingDate(command.getOpenedBiddingDate())
+                    .newOpenedBiddingDate(command.getNewOpenedBiddingDate())
+                    .portalOnPublishDate(command.getPortalOnPublishDate())
+                    .newEffectiveBiddingDocumentTime(command.getEffectiveBiddingDocumentTime())
+                    .newEffectiveBiddingDocumentUnit(command.getNewEffectiveBiddingDocumentUnit())
+                    .newBidEffectiveCoverTime(command.getBidEffectiveCoverTime())
+                    .newBidEffectiveCoverUnit(command.getNewBidEffectiveCoverUnit())
+                    .recipient(command.getRecipient())
+                    .effectiveBiddingDocumentTime(command.getEffectiveBiddingDocumentTime())
+                    .effectiveBiddingDocumentUnit(command.getEffectiveBiddingDocumentUnit())
+                    .bidEffectiveCoverTime(command.getBidEffectiveCoverTime())
+                    .bidEffectiveCoverUnit(command.getBidEffectiveCoverUnit())
+                    .extensionReason(command.getExtensionReason())
+                    .report(command.getReport())
+                    .buyerUnit(command.getBuyerUnit())
+                    .remark(command.getRemark())
+                    .type(command.getType())
+                    .createBy(userId)
+                    .state(BpLetterStateEnum.NEW.getValue())
+                    .build();
         }
-//        TODO create letter for extension bidding package
         return biddingPackageLetterRepository.save(builder);
     }
 

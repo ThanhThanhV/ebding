@@ -42,4 +42,16 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
 
     Optional<BiddingPackageLetter> findByCompanyIdAndBiddingPackageCodeAndStatusAndStateNotAndType
             (Long companyId, String biddingPackageCode, int status, String state, String type);
+
+    @Query(value = "select bpl " +
+            "from BiddingPackageLetter bpl " +
+            "where bpl.companyId = :companyId " +
+            "and bpl.type = :type " +
+            "and bpl.biddingPackageCode = :biddingPackageCode " +
+            "and bpl.status =  1 " +
+            "and bpl.state not in (:exceptState) ")
+    List<BiddingPackageLetter> filterExtensionLetter(@Param("companyId") Long companyId,
+                                                     @Param("biddingPackageCode") String biddingPackageCode,
+                                                     @Param("type") String type,
+                                                     @Param("exceptState") List<String> exceptState);
 }

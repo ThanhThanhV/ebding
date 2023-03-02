@@ -105,9 +105,23 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
 
     private String contractType;
 
+//    dia diem nhan
     @Column(columnDefinition = "nvarchar(MAX)")
     private String receiveLocation;
 
+//    lien he
     @Column(columnDefinition = "nvarchar(MAX)")
     private String contact;
+
+//    thoi diem dang tin len Portal
+    private Date portalOnPublishDate;
+
+    @Column(columnDefinition = "nvarchar(500)")
+    private String extensionReason;
+
+    private Long extensionNumber;
+
+//    noi dung bao cao
+    @Column(columnDefinition = "nvarchar(255)")
+    private String report;
 }

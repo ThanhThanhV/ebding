@@ -36,8 +36,9 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
     private final PolicyAndDeployService policyAndDeployService;
 
     private final StateService stateService;
+    private final BiddingPackageService biddingPackageService;
 
-    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService) {
+    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService, BiddingPackageService biddingPackageService) {
         super(repository);
         this.biddingDocumentPartRepository = biddingDocumentPartRepository;
         this.evaluationFormRepository = evaluationFormRepository;
@@ -45,6 +46,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         this.appraisalBiddingDocumentRepository = appraisalBiddingDocumentRepository;
         this.policyAndDeployService = policyAndDeployService;
         this.stateService = stateService;
+        this.biddingPackageService = biddingPackageService;
     }
 
     @Transactional
@@ -225,20 +227,23 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
     public BiddingDocument updateOpenCloseBiddingDate(String biddingCode, String type, Date closedBiddingDate, Date openedBiddingDate) {
 
-        Optional<BiddingDocument> biddingDocument = repository.findByBiddingCodeAndStateNotIn(biddingCode, Set.of("CANCELED_EOFFICE"));
-        Optional<BiddingDocument> result;
-        if (biddingDocument.isEmpty()) {
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingCodeAndStateNotIn(biddingCode, Set.of("CANCELED_EOFFICE"));
+        if (biddingDocumentOptional.isEmpty()) {
             return new BiddingDocument();
         }
-
+        BiddingDocument biddingDocument = biddingDocumentOptional.get();
         List<String> listTenderNotice = List.of("DOMESTIC_OPEN_BIDDING", "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER", "REGULAR_FOREIGN_COMPETITIVE_OFFER");
         List<String> listTenderInvitation = List.of("DOMESTIC_LIMITED_BIDDING", "APPOINTING_DOMESTIC_CONTRACTOR", "INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER", "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER", "INTERNATIONAL_LIMITED_BIDDING");
-        if (listTenderNotice.contains(biddingDocument.get().getBiddingType()) && Objects.equals(type, Constants.TENDER_NOTICE)) {
+        if (listTenderNotice.contains(biddingDocument.getBiddingType()) && Objects.equals(type, Constants.TENDER_NOTICE)) {
             repository.updateOpenCloseBiddingDate(biddingCode, closedBiddingDate, openedBiddingDate);
-        } else if (listTenderInvitation.contains(biddingDocument.get().getBiddingType()) && Objects.equals(type, Constants.TENDER_INVITATION_LETTER)) {
+            biddingPackageService.updateOpenAndCloseTime
+                    (biddingDocument.getCompanyId(), biddingCode, closedBiddingDate, openedBiddingDate);
+        } else if (listTenderInvitation.contains(biddingDocument.getBiddingType()) && Objects.equals(type, Constants.TENDER_INVITATION_LETTER)) {
             repository.updateOpenCloseBiddingDate(biddingCode, closedBiddingDate, openedBiddingDate);
+            biddingPackageService.updateOpenAndCloseTime
+                    (biddingDocument.getCompanyId(), biddingCode, closedBiddingDate, openedBiddingDate);
         } else new BiddingDocument();
-        return biddingDocument.get();
+        return biddingDocument;
     }
 
     @Transactional
