@@ -49,6 +49,14 @@ public class BiddingPackageLetterDto {
     private String contractType;
     private String receiveLocation;
     private String contact;
+    //    thoi diem dang tin len Portal
+    private Date portalOnPublishDate;
+    private String extensionReason;
+    private Long extensionNumber;
+    //    noi dung bao cao
+    private String report;
+    //    hinh thuc lua chon nha thau
+    private String biddingType;
     private String createBy;
     private Date createDate;
     private String updateBy;

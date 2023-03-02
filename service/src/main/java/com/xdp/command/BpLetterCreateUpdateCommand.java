@@ -55,4 +55,5 @@ public class BpLetterCreateUpdateCommand implements Serializable {
     private Date portalOnPublishDate;
     private String extensionReason;
     private String report;
+    private String biddingType;
 }
