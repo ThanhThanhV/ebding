@@ -169,7 +169,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
     }
 
-    private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state, String reason) {
+    private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state, String reason, List<Document> docs) {
         // chủ trương & tổ triển khai
         // PolicyAndDeploy
         if (Objects.equals(refType, PolicyAndDeploy.class.getSimpleName())) {
@@ -435,10 +435,38 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         // BiddingPackage
         else if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
 
+            HashMap<String, String> refObjects = new HashMap<>();
+            docs.forEach(item -> {
+                if (Objects.equals(item.getState(), DocumentStatusEnum.SIGNING.getValue())) {
+                    refObjects.put(item.getRefType(), item.getRefId());
+                }
+            });
+
+            // vòng loop
+            for (String _refType : refObjects.keySet()) {
+                updateRefState(companyId, _refType, refObjects.get(_refType), state, docs);
+            }
         }
         else {
             throw new BsrException(500, "refType-not-found");
         }
+    }
+
+    private Boolean checkExistDocument(String refType, List<Document> documents) {
+        for (Document doc: documents) {
+            if (Objects.equals(doc.getRefType(), refType)) {
+                return true;
+            }
+        }
+        return false;
+    }
+    private Boolean checkExistDocument(String refType, String type, List<Document> documents) {
+        for (Document doc: documents) {
+            if (Objects.equals(doc.getRefType(), refType) && Objects.equals(doc.getType(), type)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private void validateBeforSign(String refType, String refId, List<Document> documents) {
@@ -468,19 +496,65 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
              */
             BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(refId, Constants.ENTITY_ACTIVE).orElseThrow(() -> new BsrException(400, "not-found"));
             if (Arrays.asList(
-                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.getValue(),
-                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.getValue(),
-                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.getValue(),
-                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.getValue()
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name()
                     ).contains(biddingPackage.getBiddingType())) {
-                    // KH LCNT, HSMT, báo cáo thẩm định HSMT (đã ký, nếu có), Báo cáo thẩm định dự toán (đã ký, nếu có).
+                // KH LCNT, HSMT, báo cáo thẩm định HSMT (đã ký, nếu có), Báo cáo thẩm định dự toán (đã ký, nếu có).
+                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
+                        !checkExistDocument(BiddingDocument.class.getSimpleName(), documents)) {
+                    throw new BsrException(500, "not_enough_document_type");
+                }
 
+            } else if (Arrays.asList(
+                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name()
+            ).contains(biddingPackage.getBiddingType())) {
+                // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC
+                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
+                        !checkExistDocument(BiddingDocument.class.getSimpleName(), documents)) {
+                    throw new BsrException(500, "not_enough_document_type");
+                }
+
+            } else if (Arrays.asList(
+                    BiddingTypeEnum.DIRECT_PURCHASE.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
+                    BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name()
+            ).contains(biddingPackage.getBiddingType())) {
+                // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT.
+                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents)) {
+                    throw new BsrException(500, "not_enough_document_type");
+                }
+
+            } else if (Arrays.asList(
+                    BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
+                    BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name()
+            ).contains(biddingPackage.getBiddingType())) {
+                // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC, Báo cáo thẩm định dự toán (đã ký, nếu có)
+                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
+                        !checkExistDocument(BiddingDocument.class.getSimpleName(), documents)) {
+                    throw new BsrException(500, "not_enough_document_type");
+                }
+                // @@@TODO: fix sau do ko rõ 1 PR thượng khẩn thì Package có thượng khẩn ko ???
+                // *Nếu gói thầu có chứa đơn hàng thượng khẩn thì không cần làm HSYC
+
+            } else if (Objects.equals(BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(), biddingPackage.getBiddingType())) {
+                // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, Báo cáo thẩm định dự toán (đã ký, nếu có).
+                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents)) {
+                    throw new BsrException(500, "not_enough_document_type");
+                }
+
+            } else {
+                //throw new BsrException(500, "bidding_package_not_available");
             }
         }
     }
 
-    private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state) {
-        this.updateRefState(companyId, refType, refId, state, null);
+    private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state, List<Document> docs) {
+        this.updateRefState(companyId, refType, refId, state, null, docs);
     }
 
     private void updateDocumentState(List<Document> docs, EOStateEnum state, ReceiveEOfficeCommand documentAction){
@@ -503,13 +577,6 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         });
         repository.saveAll(docs);
-
-        // update step status in signing
-
-        // down files if approval
-        //        if (state == EOStateEnum.APPROVED) {
-        //
-        //        }
     }
 
     /**
@@ -602,7 +669,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         try {
             push.pushData(companyId, uid, "vi", payload, "/eprocure-to-sap/push-eoffice");
-            updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING);
+            updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING, documents);
 
         } catch (Exception ex) {
             throw new BsrException(400, ex.getMessage());
@@ -644,7 +711,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     if (docs.size() != documentAction.getFiles().size()) {
                         throw new BsrException(400, "count_of_files_not_enough");
                     }
-                    this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state);
+                    this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs);
                     this.updateDocumentState(docs, state, documentAction);
                 } catch (Exception ex) {
                     log.error(ex.getMessage());
@@ -655,7 +722,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             case CANCELED:
             case DRAFT:
                 log.info("[Debug - other] =" + state);
-                this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, documentAction.getReason());
+                this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, documentAction.getReason(), docs);
                 this.updateDocumentState(docs, state, documentAction);
                 break;
             case SIGNING:
