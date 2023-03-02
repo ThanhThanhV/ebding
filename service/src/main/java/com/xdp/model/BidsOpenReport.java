@@ -38,7 +38,7 @@ public class BidsOpenReport extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(255)")
     private String openAddress;
 
-    //    hinh thu mo thau: truc tuyen, truc tiep
+    //    hinh thu mo thau: truc tuyen ONLINE, truc tiep LIVE
     @Column(columnDefinition = "nvarchar(255)")
     private String openMethod;
 
@@ -66,7 +66,7 @@ public class BidsOpenReport extends PersistableEntity<String> {
     private String decisionRefNo;
 
     //  Ngày ban hành quyết định
-    private Date aprrovedDate;
+    private Date approvedDate;
 
     //    Cấp thẩm quyền phê duyệt
     private String authorizationLevel;
