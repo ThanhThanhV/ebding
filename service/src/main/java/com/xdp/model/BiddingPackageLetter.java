@@ -124,4 +124,7 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
 //    noi dung bao cao
     @Column(columnDefinition = "nvarchar(255)")
     private String report;
+
+//    hinh thuc lua chon nha thau
+    private String biddingType;
 }
