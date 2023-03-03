@@ -1,0 +1,124 @@
+package com.xdp.service;
+
+import com.xdp.command.BidsOpenReportCreateUpdateCommand;
+import com.xdp.command.BidsOpenReportStateCommand;
+import com.xdp.dto.BidsBaseInfoDto;
+import com.xdp.dto.BidsOpenReportCreateUpdateDto;
+import com.xdp.dto.BidsOpenReportDto;
+import com.xdp.dto.BidsVendorDto;
+import com.xdp.event.BidsOpenReportCreateUpdateEvent;
+import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.Constants;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BidsOpenReport;
+import com.xdp.repository.BidsOpenReportRepository;
+import com.xdp.utils.enums.BidsOpenReportStateEnum;
+import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+public class BidsOpenReportService implements Loggable {
+    private final BidsOpenReportRepository bidsOpenReportRepository;
+    private final BidsVendorService bidsVendorService;
+    private final BidsBaseInfoService bidsBaseInfoService;
+    private final ApplicationEventPublisher applicationEventPublisher;
+
+    @Transactional(readOnly = true)
+    public BidsOpenReportDto findOne(Long companyId, String actorId, String id) {
+        Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndIdAndStatus
+                (companyId, id, Constants.ENTITY_ACTIVE);
+        if (bidsOpenReportOptional.isEmpty()) {
+            throw new BusinessException("bids_open_report_not_found");
+        }
+        BidsOpenReportDto dto = MapperUtils.map(bidsOpenReportOptional.get(), BidsOpenReportDto.class);
+        List<BidsVendorDto> bidsVendorDtos = bidsVendorService.filterByBidsOpenReport(companyId, id);
+        List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, id);
+        dto.setBidsVendors(bidsVendorDtos);
+        dto.setBidsBaseInfos(bidsBaseInfoDtos);
+        return dto;
+    }
+
+    @Transactional
+    public BidsOpenReportDto create(Long companyId, String actorId, BidsOpenReportCreateUpdateCommand command) {
+//        TODO set value of field by type
+        boolean isExist = bidsOpenReportRepository.existsByCompanyIdAndBiddingPackageCodeAndTypeAndStatus
+                (companyId, command.getBiddingPackageCode(), command.getType(), Constants.ENTITY_ACTIVE);
+        if(isExist){
+            throw new BusinessException("bids_open_report_of_bidding_package_exist");
+        }
+        BidsOpenReport bidsOpenReport = BidsOpenReport.builder()
+                .companyId(companyId)
+                .biddingPackageCode(command.getBiddingPackageCode())
+                .biddingPackageName(command.getBiddingPackageName())
+                .biddingType(command.getBiddingType())
+                .openAddress(command.getOpenAddress())
+                .openMethod(command.getOpenMethod())
+                .closeTime(command.getCloseTime())
+                .openTime(command.getOpenTime())
+                .receiveTime(command.getReceiveTime())
+                .openCompleteTime(command.getOpenCompleteTime())
+                .type(command.getType())
+                .state(BidsOpenReportStateEnum.NEW.getValue())
+                .currencyCode(command.getCurrencyCode())
+                .decisionRefNo(command.getDecisionRefNo())
+                .approvedDate(command.getApprovedDate())
+                .authorizationLevel(command.getAuthorizationLevel())
+                .createBy(actorId)
+                .build();
+        BidsOpenReport savedBidsOpenReport = bidsOpenReportRepository.save(bidsOpenReport);
+
+//        create bids vendor, bids base info
+        BidsOpenReportCreateUpdateDto data = BidsOpenReportCreateUpdateDto.builder()
+                .bidsOpenReportId(savedBidsOpenReport.getId())
+                .actorId(actorId)
+                .action(Constants.CMD_CREATE)
+                .bidsVendorCreateCommands(command.getBidsVendors())
+                .bidsBaseInfoCreateUpdateCommands(command.getBidsBaseInfos())
+                .build();
+        applicationEventPublisher.publishEvent(new BidsOpenReportCreateUpdateEvent(companyId, data));
+        return MapperUtils.map(savedBidsOpenReport, BidsOpenReportDto.class);
+    }
+
+    @Transactional
+    public BidsOpenReportDto update(Long companyId, String actorId, String id, BidsOpenReportCreateUpdateCommand command) {
+        //        TODO set value of field by type
+        Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndIdAndStatus
+                (companyId, id, Constants.ENTITY_ACTIVE);
+        if (bidsOpenReportOptional.isEmpty()) {
+            throw new BusinessException("bids_open_report_not_found");
+        }
+        BidsOpenReport bidsOpenReport = bidsOpenReportOptional.get();
+        bidsOpenReport.setOpenAddress(command.getOpenAddress());
+        bidsOpenReport.setOpenMethod(command.getOpenMethod());
+        bidsOpenReport.setReceiveTime(command.getReceiveTime());
+        bidsOpenReport.setOpenCompleteTime(command.getOpenCompleteTime());
+        bidsOpenReport.setCurrencyCode(command.getCurrencyCode());
+        bidsOpenReport.setDecisionRefNo(command.getDecisionRefNo());
+        bidsOpenReport.setApprovedDate(command.getApprovedDate());
+        bidsOpenReport.setAuthorizationLevel(command.getAuthorizationLevel());
+        bidsOpenReportRepository.save(bidsOpenReport);
+
+//        update bids vendor, bids base info
+        BidsOpenReportCreateUpdateDto data = BidsOpenReportCreateUpdateDto.builder()
+                .bidsOpenReportId(bidsOpenReport.getId())
+                .actorId(actorId)
+                .action(Constants.CMD_UPDATE)
+                .bidsVendorCreateCommands(command.getBidsVendors())
+                .bidsBaseInfoCreateUpdateCommands(command.getBidsBaseInfos())
+                .build();
+        applicationEventPublisher.publishEvent(new BidsOpenReportCreateUpdateEvent(companyId, data));
+        return MapperUtils.map(bidsOpenReport, BidsOpenReportDto.class);
+    }
+
+    @Transactional
+    public BidsOpenReportDto changeState(Long companyId, String actorId, String id, BidsOpenReportStateCommand command) {
+        return null;
+    }
+}

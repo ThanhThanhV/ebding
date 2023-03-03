@@ -15,6 +15,7 @@ import java.io.Serializable;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 
 @Data
 @Builder
@@ -42,4 +43,12 @@ public class ReceiveEOfficeCommand implements Serializable {
     private String status;
     @Valid
     private List<ReceiveEOfficeItemCommand> files;
+
+    public ReceiveEOfficeItemCommand findFileById(String id) {
+        if (this.files == null) return null;
+        for(ReceiveEOfficeItemCommand file: this.files) {
+            if (Objects.equals(file.getId(), id)) return file;
+        }
+        return null;
+    }
 }

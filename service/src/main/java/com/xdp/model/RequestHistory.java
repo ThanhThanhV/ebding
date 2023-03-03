@@ -1,14 +1,29 @@
 package com.xdp.model;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.Gson;
+import com.xdp.command.ReceiveEOfficeCommand;
+import com.xdp.dto.EOStepDto;
+import com.xdp.dto.PayloadSignResponseDto;
 import com.xdp.lib.models.PersistableEntity;
+import io.vertx.core.json.JsonObject;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
+import org.springframework.beans.BeanUtils;
 
 import javax.persistence.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+
+import static io.vertx.core.http.impl.HttpClientConnection.log;
 
 @Entity
 @Data
@@ -27,8 +42,80 @@ public class RequestHistory extends PersistableEntity<String> {
     private String refId;
     private String state;
     private String type; // SEND_EOFFICE
-    @Column(columnDefinition = "nvarchar(4000)", length = 4000)
+    @Column(columnDefinition = "nvarchar(4000)", length = 1000)
     private String requestContent;
     @Column(columnDefinition = "nvarchar(4000)", length = 4000)
     private String responseContent;
+    @Column(columnDefinition = "nvarchar(1000)", length = 1000)
+    private String notes;
+
+    public void mapResponseContent(String content) {
+        if (this.responseContent == null) {
+            this.responseContent = content;
+        } else {
+            this.responseContent += "\n" + content;
+        }
+    }
+
+    public void adjustEOfficeStep(ReceiveEOfficeCommand res) {
+        if (res == null) return;
+        List<EOStepDto> stepProgres = new ArrayList<>();
+        if (this.notes != null) {
+            try {
+                stepProgres = Arrays.asList(new ObjectMapper().readValue(this.notes, EOStepDto[].class));
+            } catch (Exception ex) {
+                log.error(ex.getMessage());
+            }
+        }
+        HashMap<String, EOStepDto> mapSteps = new HashMap<>();
+
+        EOStepDto currentStep = EOStepDto.builder()
+                .step(res.getCurrentStepId())
+                .date(res.getCurrentStepDate())
+                .name(res.getCurrentStepName())
+                .state(res.getStepState())
+                .duration(0L)
+                .allState(res.getStatus())
+                .reason(res.getReason())
+                .build();
+//        currentStep.setHistory(Arrays.toString(new EOStepDto[]{currentStep}));
+        mapSteps.put(res.getCurrentStepId(), currentStep);
+
+        if (res.getNextStepId() != null) {
+            EOStepDto nextStep = EOStepDto.builder()
+                    .step(res.getNextStepId())
+                    .date(res.getCurrentStepDate())
+                    .name(res.getNextStepName())
+//                    .state(/)
+                    .duration(0L)
+                    .build();
+//            nextStep.setHistory(Arrays.toString(new EOStepDto[]{nextStep}));
+            mapSteps.put(res.getNextStepId(), nextStep);
+        }
+
+        for(EOStepDto item: stepProgres) {
+            if (mapSteps.containsKey(item.getStep())) {
+                Long seconds = (mapSteps.get(item.getStep()).getDate().getTime() - item.getDate().getTime())/1000;
+
+                BeanUtils.copyProperties(mapSteps.get(item.getStep()), item, "history", "duration");
+
+//                ArrayList<Object> historyList = new ArrayList<Object>(Arrays.asList(item.getHistory()));
+//                historyList.add(mapSteps.get(item.getStep()));
+//                item.setHistory(historyList.toArray());
+
+                item.setDuration(item.getDuration() + seconds); // seconds from start state to end state
+
+                mapSteps.remove(item.getStep());
+            }
+        }
+
+        if (!mapSteps.isEmpty()) {
+            for(String key: mapSteps.keySet()) {
+                stepProgres.add(mapSteps.get(key));
+            }
+        }
+
+//        this.notes = JsonObject.mapFrom(stepProgres).toString();
+        this.notes = new Gson().toJson(stepProgres);
+    }
 }

@@ -262,6 +262,8 @@ public class BiddingPackageLetterService {
                     .buyerUnit(command.getBuyerUnit())
                     .remark(command.getRemark())
                     .type(command.getType())
+                    .divisionRefNos(command.getDivisionRefNos())
+                    .prNumbers(command.getPrNumbers())
                     .createBy(userId)
                     .state(BpLetterStateEnum.NEW.getValue())
                     .build();
@@ -289,6 +291,8 @@ public class BiddingPackageLetterService {
                     .state(BpLetterStateEnum.NEW.getValue())
                     .receiveLocation(command.getReceiveLocation())
                     .contact(command.getContact())
+                    .divisionRefNos(command.getDivisionRefNos())
+                    .prNumbers(command.getPrNumbers())
                     .build();
         }else if(Constants.EXTENSION_LETTER.equals(command.getType())){
             builder = BiddingPackageLetter.builder()
@@ -319,6 +323,8 @@ public class BiddingPackageLetterService {
                     .biddingType(command.getBiddingType())
                     .createBy(userId)
                     .state(BpLetterStateEnum.NEW.getValue())
+                    .divisionRefNos(command.getDivisionRefNos())
+                    .prNumbers(command.getPrNumbers())
                     .build();
         }
         return biddingPackageLetterRepository.save(builder);

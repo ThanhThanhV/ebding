@@ -1,0 +1,73 @@
+package com.xdp.model;
+
+import com.xdp.lib.models.PersistableEntity;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.GenericGenerator;
+
+import javax.persistence.*;
+import java.util.Date;
+
+@Entity
+@Data
+@SuperBuilder
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = false)
+@Table(name = "bids_open_report")
+public class BidsOpenReport extends PersistableEntity<String> {
+    @Id
+    @GeneratedValue(generator = "uuid")
+    @GenericGenerator(name = "uuid", strategy = "uuid")
+    private String id;
+    //    ma goi thau
+    private String biddingPackageCode;
+
+    //    ten goi thau
+    @Column(columnDefinition = "nvarchar(500)")
+    private String biddingPackageName;
+
+    //    hinh thuc lua chon nha thau
+    @Column(columnDefinition = "nvarchar(255)")
+    private String biddingType;
+
+    //    dia diem mo thau
+    @Column(columnDefinition = "nvarchar(255)")
+    private String openAddress;
+
+    //    hinh thu mo thau: truc tuyen ONLINE, truc tiep LIVE
+    @Column(columnDefinition = "nvarchar(255)")
+    private String openMethod;
+
+    //    thoi diem dong thau
+    private Date closeTime;
+
+    //    thoi diem mo thau
+    private Date openTime;
+
+    //    thoi gian tiep nhan HSDT/HSDX
+    private Date receiveTime;
+
+    //    thoi gian ket thuc mo thau
+    private Date openCompleteTime;
+
+    //    3 loai: ho so du thau, ho so de xuat ky thuat, ho so de xuat tai chinh
+    private String type;
+
+    private String state;
+
+    private String currencyCode;
+
+    //    Số quyết định phê duyệt danh sách nhà thầu đạt HSĐXKT
+    @Column(columnDefinition = "nvarchar(255)")
+    private String decisionRefNo;
+
+    //  Ngày ban hành quyết định
+    private Date approvedDate;
+
+    //    Cấp thẩm quyền phê duyệt
+    private String authorizationLevel;
+}
