@@ -27,9 +27,6 @@ public class BidsVendor extends PersistableEntity<String> {
     private String vendorCode;
 
     @Column(columnDefinition = "nvarchar(255)")
-    private String vendorShortName;
-
-    @Column(columnDefinition = "nvarchar(255)")
     private String formalName;
 
     private String taxIdentificationNumber;

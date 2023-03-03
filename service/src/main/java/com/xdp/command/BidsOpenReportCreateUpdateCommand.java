@@ -44,7 +44,6 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
     @Log4j2
     public static class BidsVendorCreateCommand implements Serializable {
         private String vendorCode;
-        private String vendorShortName;
         private String formalName;
         private String taxIdentificationNumber;
         private String representative;
@@ -58,7 +57,6 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
     @Log4j2
     public static class BidsBaseInfoCreateUpdateCommand implements Serializable {
         private String vendorCode;
-        private String vendorShortName;
         private String formalName;
         private String bidsOriginCopyNumber;
         private String effectiveBids;

@@ -42,7 +42,6 @@ public class BidsVendorService implements Loggable {
                     .companyId(companyId)
                     .bidsOpenReportId(bidsOpenReportId)
                     .vendorCode(item.getVendorCode())
-                    .vendorShortName(item.getVendorShortName())
                     .formalName(item.getFormalName())
                     .taxIdentificationNumber(item.getTaxIdentificationNumber())
                     .representative(item.getRepresentative())
