@@ -132,7 +132,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
     @Transactional
     public ClarifyBiddingDocument deleteById(Long cid, String uid, String id) {
-        Optional<ClarifyBiddingDocument> check = repository.findByIdAndTypeInAndStateIsNull(id, Set.of(Constants.HSMT, Constants.HSDT, Constants.HSYC));
+        Optional<ClarifyBiddingDocument> check = repository.findByIdAndTypeInAndStateIn(id, Set.of(Constants.HSMT, Constants.HSDT, Constants.HSYC), Set.of("NEW"));
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot_delete_clarify_bidding_document");
         }
