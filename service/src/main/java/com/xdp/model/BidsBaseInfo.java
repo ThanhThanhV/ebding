@@ -24,10 +24,11 @@ public class BidsBaseInfo extends PersistableEntity<String> {
     private String id;
     private String bidsOpenReportId;
     //    ma nha thau
+    @Column(columnDefinition = "nvarchar(255)")
     private String vendorCode;
 
     @Column(columnDefinition = "nvarchar(255)")
-    private String vendorName;
+    private String formalName;
 
     //    so luong ban goc, ban chup ho so du thau
     @Column(columnDefinition = "nvarchar(255)")

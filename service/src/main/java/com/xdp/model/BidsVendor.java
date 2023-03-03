@@ -23,11 +23,8 @@ public class BidsVendor extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String bidsOpenReportId;
-
-    private String vendorCode;
-
     @Column(columnDefinition = "nvarchar(255)")
-    private String vendorName;
+    private String vendorCode;
 
     @Column(columnDefinition = "nvarchar(255)")
     private String formalName;
