@@ -587,13 +587,18 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         docs.forEach(doc -> {
             doc.setState(state.getValue());
             doc.setPayload(finalPlayload);
+            doc.setCode(documentAction.getSymbol());
 
             // downfile --> không down ở sv này, do chỉ mở kết nối ở event.
-
+            ReceiveEOfficeItemCommand file = documentAction.findFileById(doc.getId());
+            if (file != null) {
+                doc.setRef(file.getFileUrl());
+                doc.setName(file.getFileName());
+            }
         });
 
         // save to document result
-        //        BeanUtils.copyProperties(update, entity, new String[]{"companyId", "createBy", "createDate", "modifiedDate", "version", "id"});
+        // BeanUtils.copyProperties(update, entity, new String[]{"companyId", "createBy", "createDate", "modifiedDate", "version", "id"});
 
         repository.saveAll(docs);
     }
@@ -753,7 +758,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         requestHistory.setState(state.getValue());
         requestHistory.setResponder(uid);
-        requestHistory.setResponseContent(JsonObject.mapFrom(documentAction).toString());
+        requestHistory.mapResponseContent(JsonObject.mapFrom(documentAction).toString());
+        requestHistory.adjustEOfficeStep(documentAction);
         StaticContextAccessor.getBean(RequestHistoryRepository.class).save(requestHistory);
 
         return result;

@@ -30,13 +30,15 @@ public class Document extends PersistableEntity<String> {
     // ref to constant
     private String contentType;
     private String contentId;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "nvarchar(255)", length = 255)
     private String name;
     private String state; // null, normal, signing, signed, reject, reference
+    @Column(columnDefinition = "nvarchar(1000)", length = 1000)
     private String ref; // tham chiếu tới id của văn bản gốc
     private String session; // session ký eoffice
     private String type; // loại văn bản tờ trình, quyết định, báo cáo, ...
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "nvarchar(4000)", length = 4000)
     private String payload; // ngày ký, số văn thư
     private String notes;
+    private String code; // mã văn thư tương dương symbol
 }
