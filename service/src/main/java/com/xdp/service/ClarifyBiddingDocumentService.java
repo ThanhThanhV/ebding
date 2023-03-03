@@ -283,7 +283,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                     i.setSameQuestion(List.of(rs.getString("same_question").split(";")));
                 }
                 if (rs.getString("tag") != null){
-                    i.setSameQuestion(List.of(rs.getString("tag").split(";")));
+                    i.setTag(List.of(rs.getString("tag").split(";")));
                 }
                 dtos.add(i);
             }
