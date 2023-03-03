@@ -17,25 +17,41 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class PayloadSignResponseDto {
-    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss")
-    private Date approvedDate;
-    private String symbol;
-    private String documentNo;
+//    private String documentNo;
     private String type;
-    private String state;
+//    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss")
+    private String approvedDate;
+    private String symbol;
+//    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss")
+//    private String currentStepDate;
+//    private String currentStepId;
+//    private String currentStepName;
+//    private String nextStepId;
+//    private String nextStepName;
+//    private String stepState;
     private String reason;
-    private Object[] files;
+    private String status;
+//    private Object[] files;
 
-    public String getApprovedDate() {
+    private String getFromat(String strDate) {
         try {
-            if (this.approvedDate == null) {
+            if (strDate == null) {
                 return null;
             }
-            SimpleDateFormat sdf = new SimpleDateFormat("dd/MM/yyyy HH:mm:ss");
-            return sdf.format(this.approvedDate);
+            SimpleDateFormat sdf = new SimpleDateFormat("ddMMyyyyHHmmss");
+            Date d = sdf.parse(strDate);
+            sdf.applyPattern("dd/MM/yyyy HH:mm:ss");
+            return sdf.format(d);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
         }
     }
+    public String getApprovedDate() {
+        return this.getFromat(this.approvedDate);
+    }
+
+//    public String getCurrentStepDate() {
+//        return this.getFromat(this.currentStepDate);
+//    }
 }
