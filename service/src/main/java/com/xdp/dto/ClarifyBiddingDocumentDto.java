@@ -29,4 +29,5 @@ public class ClarifyBiddingDocumentDto implements Serializable {
     private String number;
     private List<String> sameQuestion; // trùng lặp
     private List<String> tag; // ghi chú
+    private String state;
 }
