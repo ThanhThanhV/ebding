@@ -63,7 +63,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         if (command.getType().equals(Constants.HSDT)) {
             check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of(ClarifyDocumentEnum.PENDING.getValue(), ClarifyDocumentEnum.RECIEVE.getValue()));
         } else if (command.getType().equals(Constants.HSMT) || command.getType().equals(Constants.HSYC)) {
-            check = repository.findByIdAndTypeAndStateIsNull(id, command.getType());
+            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("NEW"));
         } else check = null;
 
         if (check.isEmpty()) {
