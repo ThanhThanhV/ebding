@@ -56,4 +56,6 @@ public class BpLetterCreateUpdateCommand implements Serializable {
     private String extensionReason;
     private String report;
     private String biddingType;
+    private String divisionRefNos;
+    private String prNumbers;
 }
