@@ -172,10 +172,23 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     }
 
     public Page getClarifyVendor(Long cid, String uid, String type, String biddingCode, AppraisalVendorCommand command, String letter, Pageable pageable) {
-        Page check;
-        check = repository.findByBiddingCodeAndTypeAndVendorId(letter, command.getState(),
+        Page list;
+        list = repository.findByBiddingCodeAndTypeAndVendorId(letter, command.getState(),
                 biddingCode, type, command.getVendorId(), pageable);
-        return check;
+        List<ClarifyBiddingDocumentDto> result = new ArrayList<>();
+        if (type.equals("HSMT")) {
+            for (int i = 0; i < list.getNumberOfElements(); i++) {
+                ClarifyBiddingDocumentDto item = MapperUtils.map(list.getContent().get(i), ClarifyBiddingDocumentDto.class);
+                if (!item.getState().equals("COMPLETE")) {
+                    item.setAnswer(null);
+                    item.setTag(null);
+                    item.setNote(null);
+                    item.setSameQuestion(null);
+                }
+                result.add(item);
+            }
+        }
+        return new PageImpl(result, pageable, list.getTotalElements());
     }
 
     public Page getClarifyBuyer(Long cid, String uid, String type, String biddingCode, AppraisalBuyerCommand command, String letter, Pageable pageable) {
@@ -279,10 +292,10 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                         .number(rs.getString("number"))
                         .state(rs.getString("state"))
                         .build();
-                if (rs.getString("same_question") != null){
+                if (rs.getString("same_question") != null) {
                     i.setSameQuestion(List.of(rs.getString("same_question").split(";")));
                 }
-                if (rs.getString("tag") != null){
+                if (rs.getString("tag") != null) {
                     i.setTag(List.of(rs.getString("tag").split(";")));
                 }
                 dtos.add(i);
@@ -312,6 +325,26 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         if (check.get().getSameQuestion() != null) {
             result.setSameQuestion(List.of(check.get().getSameQuestion().split(";")));
         }
+        return result;
+    }
+
+    public List<ClarifyBiddingDocumentDto> getClarifyBiddingDocumentByIds(Long cid, String uid, Set<String> ids) {
+        List<ClarifyBiddingDocumentDto> result = new ArrayList<>();
+        List<ClarifyBiddingDocument> check = repository.findByIdIn(ids);
+        if (check.isEmpty()) {
+            return new ArrayList<>();
+        }
+        for (ClarifyBiddingDocument i : check) {
+            ClarifyBiddingDocumentDto item = MapperUtils.map(i, ClarifyBiddingDocumentDto.class);
+            if (i.getTag() != null) {
+                item.setTag(List.of(i.getTag().split(";")));
+            }
+            if (i.getSameQuestion() != null) {
+                item.setSameQuestion(List.of(i.getSameQuestion().split(";")));
+            }
+            result.add(item);
+        }
+
         return result;
     }
 

@@ -1,7 +1,6 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
-import com.xdp.model.BiddingDocument;
 import com.xdp.model.ClarifyBiddingDocument;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -9,7 +8,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
-
 
 import java.util.List;
 import java.util.Optional;
@@ -52,9 +50,12 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
                                                    Pageable pageable);
 
     Optional<ClarifyBiddingDocument> findByIdAndTypeAndStateIn(String id, String type, Set<String> state);
+
     List<ClarifyBiddingDocument> findByIdInAndTypeAndStateIn(Set<String> id, String type, Set<String> state);
 
     Optional<ClarifyBiddingDocument> findByIdAndTypeAndStateIsNull(String id, String type);
+
+    List<ClarifyBiddingDocument> findByIdIn(Set<String> id);
 
     Optional<ClarifyBiddingDocument> findByIdAndTypeInAndStateIsNull(String id, Set<String> type);
 
@@ -62,7 +63,7 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
     @Query(value = "UPDATE ClarifyBiddingDocument d " +
             "SET d.state = :state " +
             "where d.id IN :ids " +
-            "and d.state IS NULL")
+            "and d.state = 'NEW' ")
     void sendQuestion(String state, Set<String> ids);
 
     @Modifying
