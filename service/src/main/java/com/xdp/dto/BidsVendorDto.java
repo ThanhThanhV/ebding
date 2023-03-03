@@ -15,7 +15,6 @@ public class BidsVendorDto {
     private String id;
     private String bidsOpenReportId;
     private String vendorCode;
-    private String vendorName;
     private String formalName;
     private String taxIdentificationNumber;
     private String representative;

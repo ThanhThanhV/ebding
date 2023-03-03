@@ -15,7 +15,7 @@ public class BidsBaseInfoDto {
     private String id;
     private String bidsOpenReportId;
     private String vendorCode;
-    private String vendorName;
+    private String formalName;
     private String bidsOriginCopyNumber;
     private String effectiveBids;
     private String bidGuarantee;
