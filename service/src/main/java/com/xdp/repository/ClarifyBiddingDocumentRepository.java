@@ -1,6 +1,7 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
+import com.xdp.model.BiddingDocument;
 import com.xdp.model.ClarifyBiddingDocument;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -70,5 +71,11 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
             "where d.id IN :ids " +
             "and d.state = :beforeState ")
     void sendAnswer(String state, Set<String> ids, Set<String> beforeState);
+
+    @Query(value = "SELECT bd " +
+            "from ClarifyBiddingDocument bd " +
+            "order by bd.createDate " +
+            "DESC")
+    List<ClarifyBiddingDocument> findByType();
 
 }
