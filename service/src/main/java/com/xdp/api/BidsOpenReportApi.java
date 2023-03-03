@@ -4,7 +4,6 @@ import com.xdp.command.BidsOpenReportCreateUpdateCommand;
 import com.xdp.command.BidsOpenReportStateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.BidsOpenReportService;
-import com.xdp.service.BidsVendorService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,21 +15,12 @@ import javax.validation.Valid;
 @RequestMapping("/bids-open-report")
 public class BidsOpenReportApi {
     private final BidsOpenReportService bidsOpenReportService;
-    private final BidsVendorService bidsVendorService;
 
     @GetMapping("/{id}")
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
                                   @RequestHeader("uid") String uid,
                                   @PathVariable("id") String id) {
         return ResponseUtils.handlerSuccess(bidsOpenReportService.findOne(companyId, uid, id));
-    }
-
-    @GetMapping("/{id}/vendor-info")
-    public ResponseEntity findVendorInfos(@RequestHeader("cid") Long companyId,
-                                          @RequestHeader("uid") String userId,
-                                          @PathVariable("id") String bidsOpenReportId){
-        return ResponseUtils.handlerSuccess(bidsVendorService.filterInfoRelatedVendors
-                (companyId, userId, bidsOpenReportId));
     }
 
     @PostMapping

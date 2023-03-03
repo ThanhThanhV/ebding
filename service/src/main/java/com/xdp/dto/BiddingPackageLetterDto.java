@@ -57,6 +57,9 @@ public class BiddingPackageLetterDto {
     private String report;
     //    hinh thuc lua chon nha thau
     private String biddingType;
+    private String divisionRefNos;
+    //    danh sach don hang
+    private String prNumbers;
     private String createBy;
     private Date createDate;
     private String updateBy;

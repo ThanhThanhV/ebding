@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.util.Date;
+import java.util.List;
 
 @Data
 @Builder
@@ -30,4 +31,6 @@ public class BidsOpenReportDto {
     private String decisionRefNo;
     private Date approvedDate;
     private String authorizationLevel;
+    private List<BidsVendorDto> bidsVendors;
+    private List<BidsBaseInfoDto> bidsBaseInfos;
 }
