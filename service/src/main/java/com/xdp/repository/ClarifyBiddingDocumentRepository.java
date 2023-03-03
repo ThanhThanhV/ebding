@@ -9,7 +9,6 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -51,9 +50,12 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
                                                    Pageable pageable);
 
     Optional<ClarifyBiddingDocument> findByIdAndTypeAndStateIn(String id, String type, Set<String> state);
+
     List<ClarifyBiddingDocument> findByIdInAndTypeAndStateIn(Set<String> id, String type, Set<String> state);
 
     Optional<ClarifyBiddingDocument> findByIdAndTypeAndStateIsNull(String id, String type);
+
+    List<ClarifyBiddingDocument> findByIdIn(Set<String> id);
 
     Optional<ClarifyBiddingDocument> findByIdAndTypeInAndStateIsNull(String id, Set<String> type);
 
@@ -61,7 +63,7 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
     @Query(value = "UPDATE ClarifyBiddingDocument d " +
             "SET d.state = :state " +
             "where d.id IN :ids " +
-            "and d.state IS NULL")
+            "and d.state = 'NEW' ")
     void sendQuestion(String state, Set<String> ids);
 
     @Modifying
@@ -70,5 +72,11 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
             "where d.id IN :ids " +
             "and d.state = :beforeState ")
     void sendAnswer(String state, Set<String> ids, Set<String> beforeState);
+
+    @Query(value = "SELECT bd " +
+            "from ClarifyBiddingDocument bd " +
+            "order by bd.createDate " +
+            "DESC")
+    List<ClarifyBiddingDocument> findByType();
 
 }

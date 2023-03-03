@@ -34,17 +34,16 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
     private String decisionRefNo;
     private Date approvedDate;
     private String authorizationLevel;
-    private List<BidsVendor> bidsVendors;
-    private List<BidsVendorInfo> bidsBaseInfos;
+    private List<BidsVendorCreateCommand> bidsVendors;
+    private List<BidsBaseInfoCreateUpdateCommand> bidsBaseInfos;
 
     @Data
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
     @Log4j2
-    public static class BidsVendor implements Serializable {
+    public static class BidsVendorCreateCommand implements Serializable {
         private String vendorCode;
-        private String vendorName;
         private String formalName;
         private String taxIdentificationNumber;
         private String representative;
@@ -56,9 +55,9 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
     @AllArgsConstructor
     @NoArgsConstructor
     @Log4j2
-    public static class BidsVendorInfo implements Serializable {
+    public static class BidsBaseInfoCreateUpdateCommand implements Serializable {
         private String vendorCode;
-        private String vendorName;
+        private String formalName;
         private String bidsOriginCopyNumber;
         private String effectiveBids;
         private String bidGuarantee;
