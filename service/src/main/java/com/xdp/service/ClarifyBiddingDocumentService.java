@@ -13,11 +13,17 @@ import com.xdp.repository.ClarifyBiddingDocumentRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.ClarifyDocumentEnum;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.Statement;
 import java.util.*;
 
 
@@ -37,6 +43,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
         ClarifyBiddingDocument clarifyBiddingDocument = ClarifyBiddingDocument.builder()
                 .type(command.getType())
+                .number(genCode())
                 .companyId(cid)
                 .createBy(uid)
                 .biddingCode(command.getBiddingCode())
@@ -113,6 +120,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             clarifyBiddingDocument.setNote(command.getNote());
             clarifyBiddingDocument.setTag(String.valueOf(tags));
             clarifyBiddingDocument.setSameQuestion(String.valueOf(sameQuestion));
+            clarifyBiddingDocument.setState("PENDING");
             //nếu là HSDT thì thực hiện sửa câu hỏi
         } else if (clarifyBiddingDocument.getType().equals(Constants.HSDT)) {
             clarifyBiddingDocument.setQuestion(command.getQuestion());
@@ -171,12 +179,123 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     }
 
     public Page getClarifyBuyer(Long cid, String uid, String type, String biddingCode, AppraisalBuyerCommand command, String letter, Pageable pageable) {
-        Page check;
-        List<String> tags = new ArrayList<>(command.getTag());
-        Collections.sort(tags);
-        check = repository.findByBiddingCodeAndTypeAndStateCheckNull(letter, biddingCode, type,
-                command.getState(), command.getVendorId(), tags, command.getSameQuestion(), pageable);
-        return check;
+        List<String> ids = new ArrayList<>();
+        List<ClarifyBiddingDocumentDto> dtos = new ArrayList<>();
+
+        Integer count = 0;
+        try {
+            Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+            Connection con = DriverManager.getConnection("jdbc:sqlserver://172.16.101.45;databaseName=ebidding_service", "sa", "6th@E13ment");
+            Statement stmt = con.createStatement();
+            if (letter == null) {
+                letter = "";
+            }
+
+
+            String sql0 = "SELECT d.* ";
+            String sqlCount = "SELECT count(*) as total ";
+            String sql1 = "from ebidding_bsr_service.clarify_bidding_document d " +
+                    "where ((lower(d.required_location_document) like concat ('%', lower('" + letter + "'), '%') or COALESCE('" + letter + "', '#') = '#') " +
+                    "   OR (lower(d.question) like concat ('%', lower('" + letter + "'), '%') or COALESCE('" + letter + "', '#') = '#') " +
+                    "   OR (lower(d.answer) like concat ('%', lower('" + letter + "'), '%') or COALESCE('" + letter + "', '#') = '#') " +
+                    "   OR (lower(d.note) like concat ('%', lower('" + letter + "'), '%') or COALESCE('" + letter + "', '#') = '#')) " +
+                    "and d.bidding_code = '" + biddingCode + "' " +
+                    "and d.type = '" + type + "' ";
+            // kiểm tra xem state có rỗng không để format
+            String states = "";
+            if (command.getState().size() == 0) {
+                states = null;
+            } else {
+                for (String i : command.getState()) {
+                    states = states + "'" + i + "',";
+                }
+                states = StringUtils.substring(states, 0, states.length() - 1);
+            }
+            // kiểm tra xem vendorId có rỗng không để format
+            String vendorIds = "";
+            if (command.getVendorId().size() == 0) {
+                vendorIds = null;
+            } else {
+                for (String i : command.getVendorId()) {
+                    vendorIds = vendorIds + "'" + i + "',";
+                }
+                vendorIds = StringUtils.substring(vendorIds, 0, vendorIds.length() - 1);
+            }
+
+            String sql2 = "and (d.state IN (" + states + ") OR COALESCE(" + states + ", '#') = '#') and state <> 'NEW' " +
+                    "and (d.vendor_id IN (" + vendorIds + ") OR COALESCE(" + vendorIds + ", '#') = '#') ";
+            // kiểm tra xem tag có rỗng không để format
+            String tags = "";
+            if (command.getTag().size() == 0) {
+                tags = "";
+            } else {
+                List<String> tag = new ArrayList<>(command.getTag());
+                for (int i = 0; i < tag.size(); i++) {
+                    if (i == 0) {
+                        tags = tags + " and ";
+                    }
+                    if (i > 0) {
+                        tags = tags + " OR ";
+                    }
+                    tags = tags + "(lower(d.tag) like concat ('%', lower('" + tag.get(i) + "'), '%') or COALESCE('" + tag.get(i) + "', '#') = '#') ";
+                }
+            }
+            // kiểm tra xem same question có không để format
+            String sameQuestions = "";
+            if (command.getVendorId().size() == 0) {
+                sameQuestions = "";
+            } else {
+                List<String> question = new ArrayList<>(command.getSameQuestion());
+                for (int i = 0; i < question.size(); i++) {
+                    if (i == 0) {
+                        sameQuestions = sameQuestions + " and ";
+                    }
+                    if (i > 0) {
+                        sameQuestions = sameQuestions + " OR ";
+                    }
+                    sameQuestions = sameQuestions + "(lower(d.same_question) like concat ('%', lower('" + question.get(i) + "'), '%') or COALESCE('" + question.get(i) + "', '#') = '#') ";
+                }
+            }
+            String sqlGroupBy = " GROUP BY d.id ";
+            String sqlFinal = " order by d.create_date desc " +
+                    "OFFSET " + pageable.getPageSize() * pageable.getPageNumber() + " ROWS FETCH NEXT " + pageable.getPageSize() + " ROWS ONLY" +
+                    "";
+
+            String sql = sql0 + sql1 + sql2 + tags + sameQuestions + sqlFinal;
+            ResultSet rs = stmt.executeQuery(sql);
+            while (rs.next()) {
+                rs.getStatement();
+                ClarifyBiddingDocumentDto i = ClarifyBiddingDocumentDto.builder()
+                        .id(rs.getString("id"))
+                        .type(rs.getString("type"))
+                        .biddingCode(rs.getString("bidding_code"))
+                        .biddingName(rs.getString("bidding_name"))
+                        .vendorId(rs.getString("vendor_id"))
+                        .bidSubmissionDate(rs.getDate("bid_submission_date"))
+                        .requiredLocationDocument(rs.getString("required_location_document"))
+                        .question(rs.getString("question"))
+                        .answer(rs.getString("answer"))
+                        .note(rs.getString("note"))
+                        .number(rs.getString("number"))
+                        .build();
+                if (rs.getString("same_question") != null){
+                    i.setSameQuestion(List.of(rs.getString("same_question").split(";")));
+                }
+                if (rs.getString("tag") != null){
+                    i.setSameQuestion(List.of(rs.getString("tag").split(";")));
+                }
+                dtos.add(i);
+            }
+            String sqlCountTotal = sqlCount + sql1 + sql2 + tags + sameQuestions;
+            ResultSet rsCount = stmt.executeQuery(sqlCountTotal);
+            while (rsCount.next()) {
+                count = rsCount.getInt("total");
+            }
+            con.close();
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+        return new PageImpl(dtos, pageable, count);
     }
 
     public ClarifyBiddingDocumentDto getClarifyBiddingDocumentById(Long cid, String uid, String id) {
@@ -214,5 +333,20 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             throw new BsrException("400", "bidding_document_cannot_change_state");
         }
         return repository.saveAll(check);
+    }
+
+    private String genCode() {
+        List<ClarifyBiddingDocument> check = repository.findByType();
+
+        if (check.size() == 0) {
+            return "Question_000001";
+        }
+        String count[] = check.get(0).getNumber().split("_");
+        Integer number = Integer.valueOf(count[1]);
+
+        int dem = 6;
+        String format = "%0" + dem + "d";
+
+        return "Question_" + String.format(format, Integer.parseInt(count[1]) + 1);
     }
 }

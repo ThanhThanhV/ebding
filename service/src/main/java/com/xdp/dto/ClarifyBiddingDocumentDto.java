@@ -16,6 +16,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class ClarifyBiddingDocumentDto implements Serializable {
+    private String id;
     private String type; //2 loại làm rõ HSMT/HSDT
     private String biddingCode;
     private String biddingName;
@@ -25,6 +26,7 @@ public class ClarifyBiddingDocumentDto implements Serializable {
     private String question; // nội dung cần làm rõ
     private String answer; // phản hồi từ chủ đầu tư
     private String note; // ghi chú
+    private String number;
     private List<String> sameQuestion; // trùng lặp
     private List<String> tag; // ghi chú
 }
