@@ -683,7 +683,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         RequestHistory requestHistory = RequestHistory.builder()
                 .id(eoSession)
                 .companyId(companyId)
-                .requester(eOfficePushCommand.getRequester())
+                .requester(uid)
                 .refId(documentAction.getRefId())
                 .refType(documentAction.getRefType())
                 .type(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())
