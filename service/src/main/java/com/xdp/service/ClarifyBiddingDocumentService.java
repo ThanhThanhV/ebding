@@ -63,7 +63,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         if (command.getType().equals(Constants.HSDT)) {
             check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of(ClarifyDocumentEnum.PENDING.getValue(), ClarifyDocumentEnum.RECIEVE.getValue()));
         } else if (command.getType().equals(Constants.HSMT) || command.getType().equals(Constants.HSYC)) {
-            check = repository.findByIdAndTypeAndStateIsNull(id, command.getType());
+            check = repository.findByIdAndTypeAndStateIn(id, command.getType(), Set.of("NEW"));
         } else check = null;
 
         if (check.isEmpty()) {
@@ -132,7 +132,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
     @Transactional
     public ClarifyBiddingDocument deleteById(Long cid, String uid, String id) {
-        Optional<ClarifyBiddingDocument> check = repository.findByIdAndTypeInAndStateIsNull(id, Set.of(Constants.HSMT, Constants.HSDT, Constants.HSYC));
+        Optional<ClarifyBiddingDocument> check = repository.findByIdAndTypeInAndStateIn(id, Set.of(Constants.HSMT, Constants.HSDT, Constants.HSYC), Set.of("NEW"));
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot_delete_clarify_bidding_document");
         }
