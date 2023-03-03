@@ -277,6 +277,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                         .answer(rs.getString("answer"))
                         .note(rs.getString("note"))
                         .number(rs.getString("number"))
+                        .state(rs.getString("state"))
                         .build();
                 if (rs.getString("same_question") != null){
                     i.setSameQuestion(List.of(rs.getString("same_question").split(";")));
