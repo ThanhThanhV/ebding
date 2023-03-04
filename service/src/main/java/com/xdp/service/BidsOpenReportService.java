@@ -19,6 +19,8 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,6 +31,7 @@ public class BidsOpenReportService implements Loggable {
     private final BidsVendorService bidsVendorService;
     private final BidsBaseInfoService bidsBaseInfoService;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final StateService stateService;
 
     @Transactional(readOnly = true)
     public BidsOpenReportDto findOne(Long companyId, String actorId, String id) {
@@ -118,7 +121,22 @@ public class BidsOpenReportService implements Loggable {
     }
 
     @Transactional
-    public BidsOpenReportDto changeState(Long companyId, String actorId, String id, BidsOpenReportStateCommand command) {
-        return null;
+    public BidsOpenReport changeState(Long companyId, String actorId, String id, BidsOpenReportStateCommand command) {
+        Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndIdAndStatus
+                (companyId, id, Constants.ENTITY_ACTIVE);
+        if (bidsOpenReportOptional.isEmpty()) {
+            throw new BusinessException("bids_open_report_not_found");
+        }
+        boolean isExistNextState = stateService.checkNextState
+                (com.xdp.utils.constant.Constants.BIDS_OPEN_LETTER,
+                        com.xdp.utils.constant.Constants.BIDS_OPEN_LETTER, command.getNextState());
+        if(!isExistNextState){
+            throw new BusinessException("bidding_package_letter_state_invalid");
+        }
+        BidsOpenReport bidsOpenReport = bidsOpenReportOptional.get();
+        bidsOpenReport.setState(command.getNextState());
+        bidsOpenReport.setUpdateBy(actorId);
+        bidsOpenReport.setModifiedDate(Date.from(Instant.now()));
+        return bidsOpenReportRepository.save(bidsOpenReport);
     }
 }

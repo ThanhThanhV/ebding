@@ -11,4 +11,6 @@ public interface BidsOpenReportRepository extends BaseRepo<BidsOpenReport, Strin
     Optional<BidsOpenReport> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
     boolean existsByCompanyIdAndBiddingPackageCodeAndTypeAndStatus
             (Long companyId, String biddingPackageCode, String type, int status);
+    Optional<BidsOpenReport> findByCompanyIdAndBiddingPackageCodeAndTypeAndStatus
+            (Long companyId, String biddingPackageCode, String type, int status);
 }
