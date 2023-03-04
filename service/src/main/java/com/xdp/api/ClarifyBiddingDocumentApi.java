@@ -72,6 +72,19 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
         }
     }
 
+    //API get list
+    @PostMapping("/get-by-ids")
+    public ResponseEntity getIds(@RequestHeader("cid") Long cid,
+                                 @RequestHeader("uid") String uid,
+                                 @RequestBody Set<String> id) {
+
+        try {
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyBiddingDocumentByIds(cid, uid,id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
     //API create
     @PostMapping("/create")
     public ResponseEntity createAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
