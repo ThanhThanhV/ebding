@@ -6,6 +6,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.util.Date;
+
 @Data
 @Builder
 @AllArgsConstructor
@@ -35,4 +37,10 @@ public class BidsBaseInfoDto {
     private String qualifiedTechnicalScore;
     private String bidFormUnderFp;
     private String extensionLetter;
+    private Integer status;
+    private String createBy;
+    private Date createDate;
+    private String updateBy;
+    private Date modifiedDate;
+    private Long version;
 }
