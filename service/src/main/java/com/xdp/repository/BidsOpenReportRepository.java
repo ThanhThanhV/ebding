@@ -4,6 +4,7 @@ import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BidsOpenReport;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -13,4 +14,7 @@ public interface BidsOpenReportRepository extends BaseRepo<BidsOpenReport, Strin
             (Long companyId, String biddingPackageCode, String type, int status);
     Optional<BidsOpenReport> findByCompanyIdAndBiddingPackageCodeAndTypeAndStatus
             (Long companyId, String biddingPackageCode, String type, int status);
+    List<BidsOpenReport> findAllByCompanyIdAndBiddingPackageCodeAndStatus
+            (Long companyId, String biddingPackageCode, int status);
+
 }

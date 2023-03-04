@@ -139,4 +139,11 @@ public class BidsOpenReportService implements Loggable {
         bidsOpenReport.setModifiedDate(Date.from(Instant.now()));
         return bidsOpenReportRepository.save(bidsOpenReport);
     }
+
+    @Transactional(readOnly = true)
+    public List<BidsOpenReportDto> filterByBiddingPackage(Long companyId, String actorId, String biddingPackageCode){
+        List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.findAllByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        return MapperUtils.map(bidsOpenReports, BidsOpenReportDto.class);
+    }
 }
