@@ -24,7 +24,7 @@ public class ClarifyBiddingDocument extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String type; //2 loại làm rõ HSMT/HSDT
-    private String number; //2 loại làm rõ HSMT/HSDT
+    private Long number; //2 loại làm rõ HSMT/HSDT
     private String biddingCode;
     @Column(columnDefinition = "nvarchar(255)")
     private String biddingName;
