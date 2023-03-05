@@ -165,7 +165,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
             //gửi câu hỏi cho buyer
         } else if (type.equals(Constants.HSMT) || type.equals(Constants.HSYC)) {
-            repository.sendQuestion(ClarifyDocumentEnum.PENDING.getValue(), ids);
+            repository.sendQuestion(ClarifyDocumentEnum.RECIEVE.getValue(), ids);
             return "success";
         } else
             return "fail";
@@ -369,18 +369,12 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         return repository.saveAll(check);
     }
 
-    private String genCode() {
-        List<ClarifyBiddingDocument> check = repository.findByType();
+    private Long genCode() {
+        Long check = repository.findByType();
 
-        if (check.size() == 0) {
-            return "Question_000001";
+        if (check == null || check == 0) {
+            return 1L;
         }
-        String count[] = check.get(0).getNumber().split("_");
-        Integer number = Integer.valueOf(count[1]);
-
-        int dem = 6;
-        String format = "%0" + dem + "d";
-
-        return "Question_" + String.format(format, Integer.parseInt(count[1]) + 1);
+        else return check + 1L;
     }
 }
