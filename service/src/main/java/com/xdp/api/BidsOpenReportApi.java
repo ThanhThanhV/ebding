@@ -57,4 +57,12 @@ public class BidsOpenReportApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @GetMapping("/bidding-package/{biddingPackageCode}")
+    public ResponseEntity filterByBiddingPackage(@RequestHeader("cid") Long companyId,
+                                                 @RequestHeader("uid") String userId,
+                                                 @PathVariable String biddingPackageCode){
+        return ResponseUtils.handlerSuccess(bidsOpenReportService.filterByBiddingPackage
+                (companyId, userId, biddingPackageCode));
+    }
 }

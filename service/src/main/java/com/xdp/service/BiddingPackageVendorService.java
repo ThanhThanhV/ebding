@@ -42,8 +42,11 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         this.httpRequestService = httpRequestService;
     }
 
-    public Page<BiddingPackageVendor> findByBiddingPackage(Long cid, String biddingPackageCode, Pageable pageable){
-        return repository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE, pageable);
+    public Page<BiddingPackageVendor> findByBiddingPackage(Long cid, String biddingPackageCode, List<String> state, Pageable pageable){
+        if(state == null || state.isEmpty()){
+            state = null;
+        }
+        return repository.filterByBiddingPackage(biddingPackageCode, Constants.ENTITY_ACTIVE, state, pageable);
     }
 
     public BiddingPackageVendor create2(BiddingPackageVendorCreateCommand payload, String userId, Long companyId) {

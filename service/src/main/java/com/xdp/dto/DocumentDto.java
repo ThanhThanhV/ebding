@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xdp.lib.utils.MapperUtils;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -34,13 +35,15 @@ public class DocumentDto {
     private String ref;
     private String state;
     private String notes;
+    private String code;
 
     public Object getPayload() {
         try {
             if (this.payload == null) {
                 return null;
             }
-            return new ObjectMapper().readValue(this.payload, PayloadSignResponseDto.class);
+            Object jsonData = new ObjectMapper().readValue(this.payload, Object.class);
+            return MapperUtils.map(jsonData, PayloadSignResponseDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
