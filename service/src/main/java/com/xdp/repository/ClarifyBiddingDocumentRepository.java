@@ -51,7 +51,7 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
 
     Optional<ClarifyBiddingDocument> findByIdAndTypeAndStateIn(String id, String type, Set<String> state);
 
-    List<ClarifyBiddingDocument> findByIdInAndTypeAndStateIn(Set<String> id, String type, Set<String> state);
+    List<ClarifyBiddingDocument> findByIdInAndTypeInAndStateIn(Set<String> id, Set<String> type, Set<String> state);
 
 //    Optional<ClarifyBiddingDocument> findByIdAndTypeAndStateIn(String id, String type, Set<String> state);
 
@@ -64,8 +64,8 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
     @Query(value = "UPDATE ClarifyBiddingDocument d " +
             "SET d.state = :state " +
             "where d.id IN :ids " +
-            "and d.state = 'NEW' ")
-    void sendQuestion(String state, Set<String> ids);
+            "and d.state = :oldState ")
+    void sendQuestion(String state, Set<String> ids, String oldState);
 
     @Modifying
     @Query(value = "UPDATE ClarifyBiddingDocument d " +
