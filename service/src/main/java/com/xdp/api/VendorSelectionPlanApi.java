@@ -69,6 +69,12 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByParts(companyId, id, query));
     }
 
+    @GetMapping("bidding/{id}/part-items")
+    public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                          @PathVariable String id, @RequestParam(required = false) String query) {
+        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, id, query));
+    }
+
     @DeleteMapping("/{id}")
     public ResponseEntity delete(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                  @PathVariable String id) {
