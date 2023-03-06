@@ -16,7 +16,7 @@ import java.util.Set;
 
 
 @Repository
-public interface BiddingPackageVendorRepository extends JpaRepository<BiddingPackageVendor, String>, BaseRepo<BiddingPackageVendor, String> {
+public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageVendor, String> {
     Page<BiddingPackageVendor> findByBiddingPackageCodeAndStatus(String biddingPackageCode, Integer status, Pageable pageable);
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndCode(String biddingPackageCode, String vendorCode);
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndCodeAndState(String biddingPackageCode, String vendorCode, String state);
@@ -35,4 +35,13 @@ public interface BiddingPackageVendorRepository extends JpaRepository<BiddingPac
                                                       @Param("state") List<String> state,
                                                       Pageable pageable);
 
+    @Query(value = "select bpv " +
+            "from BiddingPackageVendor bpv join BiddingPackageLetterVendor bplv " +
+            "on bpv.id = bplv.biddingPackageVendorId " +
+            "where bpv.companyId = :companyId " +
+            "and bplv.biddingPackageLetterId = :biddingPackageLetterId " +
+            "and bpv.status = 1 " +
+            "and bplv.status = 1 ")
+    List<BiddingPackageVendor> filterByBiddingPackageLetter(@Param("companyId") Long companyId,
+                                                            @Param("biddingPackageLetterId") String biddingPackageLetterId);
 }

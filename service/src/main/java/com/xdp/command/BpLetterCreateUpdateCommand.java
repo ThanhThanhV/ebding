@@ -9,6 +9,7 @@ import lombok.extern.log4j.Log4j2;
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @Builder
@@ -58,4 +59,6 @@ public class BpLetterCreateUpdateCommand implements Serializable {
     private String biddingType;
     private String divisionRefNos;
     private String prNumbers;
+//    id cua bidding package vendor
+    private List<String> biddingPackageVendorIds;
 }

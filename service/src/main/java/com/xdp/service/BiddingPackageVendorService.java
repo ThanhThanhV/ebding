@@ -2,7 +2,6 @@ package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.*;
-import com.xdp.dto.PortalUserCreateDto;
 import com.xdp.dto.VendorDto;
 import com.xdp.event.VerifyVendorEvent;
 import com.xdp.extern.HttpRequestService;
@@ -214,5 +213,10 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             biddingPackageVendor.setState(BpVendorStateEnum.NO_CONTRACTOR.getValue());
         }
         this.repository.save(biddingPackageVendor);
+    }
+
+    public List<BiddingPackageVendor> filterByBiddingPackageLetter(Long companyId, String biddingPackageLetterId){
+        List<BiddingPackageVendor> biddingPackageVendors = repository.filterByBiddingPackageLetter(companyId, biddingPackageLetterId);
+        return biddingPackageVendors;
     }
 }
