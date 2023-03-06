@@ -179,10 +179,11 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
     public Page getClarifyVendor(Long cid, String uid, String type, String biddingCode, AppraisalVendorCommand command, String letter, Pageable pageable) {
         Page list;
-        list = repository.findByBiddingCodeAndTypeAndVendorId(letter, command.getState(),
-                biddingCode, type, command.getVendorId(), pageable);
+
         List<ClarifyBiddingDocumentDto> result = new ArrayList<>();
         if (type.equals("HSMT")) {
+            list = repository.findByBiddingCodeAndTypeAndVendorIdHSMT(letter, command.getState(),
+                    biddingCode, type, command.getVendorId(), pageable);
             for (int i = 0; i < list.getNumberOfElements(); i++) {
                 ClarifyBiddingDocumentDto item = MapperUtils.map(list.getContent().get(i), ClarifyBiddingDocumentDto.class);
                 if (!item.getState().equals("COMPLETE")) {
@@ -191,6 +192,16 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                     item.setNote(null);
                     item.setSameQuestion(null);
                 }
+                result.add(item);
+            }
+        }else {
+            list = repository.findByBiddingCodeAndTypeAndVendorIdHSDT(letter, command.getState(),
+                    List.of(ClarifyDocumentEnum.RECIEVE_PORTAL.getValue(),
+                            ClarifyDocumentEnum.PENDING_PORTAL.getValue(),
+                            ClarifyDocumentEnum.COMPLETE.getValue()),
+                    biddingCode, type, command.getVendorId(), pageable);
+            for (int i = 0; i < list.getNumberOfElements(); i++) {
+                ClarifyBiddingDocumentDto item = MapperUtils.map(list.getContent().get(i), ClarifyBiddingDocumentDto.class);
                 result.add(item);
             }
         }
