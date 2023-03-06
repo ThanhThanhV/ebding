@@ -43,7 +43,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
         ClarifyBiddingDocument clarifyBiddingDocument = ClarifyBiddingDocument.builder()
                 .type(command.getType())
-                .number(genCode())
+                .number(genCode(command.getType()))
                 .companyId(cid)
                 .createBy(uid)
                 .biddingCode(command.getBiddingCode())
@@ -235,8 +235,12 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                 vendorIds = StringUtils.substring(vendorIds, 0, vendorIds.length() - 1);
             }
 
-            String sql2 = "and (d.state IN (" + states + ") OR COALESCE(" + states + ", '#') = '#') and state <> 'NEW' " +
-                    "and (d.vendor_id IN (" + vendorIds + ") OR COALESCE(" + vendorIds + ", '#') = '#') ";
+            String sql2 = "and (d.state IN (" + states + ") OR COALESCE(" + states + ", '#') = '#') ";
+                    if(type.equals("HSMT")){
+                        sql2 = sql2 + "and state <> 'NEW' ";
+                    }
+
+            sql2 = sql2 + "and (d.vendor_id IN (" + vendorIds + ") OR COALESCE(" + vendorIds + ", '#') = '#') ";
             // kiểm tra xem tag có rỗng không để format
             String tags = "";
             if (command.getTag().size() == 0) {
@@ -369,8 +373,8 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         return repository.saveAll(check);
     }
 
-    private Long genCode() {
-        Long check = repository.findByType();
+    private Long genCode(String type) {
+        Long check = repository.findByType(type);
 
         if (check == null || check == 0) {
             return 1L;
