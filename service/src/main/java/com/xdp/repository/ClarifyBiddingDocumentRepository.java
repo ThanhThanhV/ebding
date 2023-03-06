@@ -28,7 +28,23 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
             "and d.vendorId = :vendorId " +
             "order by d.createDate desc " +
             "")
-    Page findByBiddingCodeAndTypeAndVendorId(String letter, List<String> state, String biddingCode,
+    Page findByBiddingCodeAndTypeAndVendorIdHSMT(String letter, List<String> state, String biddingCode,
+                                             String type, String vendorId, Pageable pageable);
+
+    @Query(value = "SELECT d " +
+            "from ClarifyBiddingDocument d " +
+            "where ((lower(d.requiredLocationDocument) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "   OR (lower(d.question) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "   OR (lower(d.answer) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "   OR (lower(d.note) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
+            "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
+            "and d.state IN :stateIn " +
+            "and d.biddingCode = :biddingCode " +
+            "and d.type = :type " +
+            "and d.vendorId = :vendorId " +
+            "order by d.createDate desc " +
+            "")
+    Page findByBiddingCodeAndTypeAndVendorIdHSDT(String letter, List<String> state, List<String> stateIn, String biddingCode,
                                              String type, String vendorId, Pageable pageable);
 
     @Query(value = "SELECT d " +
