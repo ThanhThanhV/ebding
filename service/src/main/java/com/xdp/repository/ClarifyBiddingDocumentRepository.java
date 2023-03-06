@@ -74,7 +74,7 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
             "and d.state = :beforeState ")
     void sendAnswer(String state, Set<String> ids, Set<String> beforeState);
 
-    @Query(value = "SELECT MAX(d.number) FROM ClarifyBiddingDocument d")
-    Long findByType();
+    @Query(value = "SELECT MAX(d.number) FROM ClarifyBiddingDocument d where type = :type")
+    Long findByType(String type);
 
 }

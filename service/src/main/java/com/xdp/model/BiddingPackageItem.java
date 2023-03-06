@@ -45,8 +45,8 @@ public class BiddingPackageItem extends PersistableEntity<String> {
     private String biddingPackageCode;
     private String itemNumber;
     private String divisionRefNo;
-    private String partCode;
-    private String vendorSelectionPlanId;
+    private String partCode; //phần
+    private String vendorSelectionPlanId; // id kế hoạch lựa chọn nhà thầu
     private String prItemId;
     private BigDecimal pricePerUnit;
 }
