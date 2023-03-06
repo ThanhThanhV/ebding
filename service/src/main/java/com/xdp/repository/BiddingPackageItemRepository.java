@@ -27,6 +27,16 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
     List<BiddingPackageItem> findByCompanyIdAndVendorSelectionPlanId(@Param("companyId") Long companyId,
                                                                      @Param("vendorSelectionPlanId") String vendorSelectionPlanId,
                                                                      @Param("query") String query);
+
+    @Query(value = "select bpi " +
+            "from BiddingPackageItem bpi " +
+            "where bpi.vendorSelectionPlanId = :vendorSelectionPlanId " +
+            "and (((lower(bpi.materialCode)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "or (lower(bpi.materialName) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))")
+    List<BiddingPackageItem> findVendorSelectionPlanId(
+            @Param("vendorSelectionPlanId") String vendorSelectionPlanId,
+            @Param("query") String query);
+
     @Query(value = "select bpi " +
             "from BiddingPackageItem bpi " +
             "where bpi.companyId = :companyId " +
@@ -35,10 +45,10 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
             "and (((lower(bpi.materialCode)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "or (lower(bpi.materialName) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))")
     Page<BiddingPackageItem> findByItemsByPart(@Param("companyId") Long companyId,
-                                                                     @Param("vendorSelectionPlanId") String vendorSelectionPlanId,
-                                                                     @Param("query") String query,
-                                                                     @Param("partCode") String partCode,
-                                                                     Pageable pageable);
+                                               @Param("vendorSelectionPlanId") String vendorSelectionPlanId,
+                                               @Param("query") String query,
+                                               @Param("partCode") String partCode,
+                                               Pageable pageable);
 
     @Query(value = "" +
             "   SELECT id, CAST((quantity - used_quantity) as INTEGER) as remain_quantity from ( " +

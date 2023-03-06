@@ -10,8 +10,10 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageItem;
+import com.xdp.model.VendorSelectionPlan;
 import com.xdp.model.VendorSelectionPlanPart;
 import com.xdp.repository.BiddingPackageItemRepository;
+import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.repository.VspPartRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
@@ -31,13 +33,14 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class VspPartService implements Loggable {
+    private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private final VspPartRepository vspPartRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final BiddingPackageItemRepository biddingPackageItemRepository;
 
     @Transactional
     public void create(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode,
-                       List<VspPartCreateCommand> commands){
+                       List<VspPartCreateCommand> commands){ // create or update
         getLogger().info("Create vendor selection plan part with id '{}'", vendorSelectionPlanId);
 //        remove part of vendor selection plan
         removeByVendorSelectionPlan(companyId, vendorSelectionPlanId);
@@ -124,5 +127,35 @@ public class VspPartService implements Loggable {
         List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByCompanyIdAndVendorSelectionPlanId
                 (companyId, vendorSelectionPlanId);
         vspPartRepository.deleteAll(vspParts);
+    }
+
+    @Transactional(readOnly = true)
+    public List<VspPartDto> filterItemsByBiddingCode(Long companyId, String biddingId, String query){
+        Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingId, Constants.ENTITY_ACTIVE);
+
+        if (check.isEmpty()){
+            throw new BusinessException("vsp_part_not_found");
+        }
+
+        String vendorSelectionPlanId = check.get().getId();
+
+        if(StringUtils.isEmpty(query)){
+            query = null;
+        }
+        List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
+                (vendorSelectionPlanId);
+        List<VspPartDto> vspPartDtos = MapperUtils.map(vspParts, VspPartDto.class);
+
+        List<BiddingPackageItem> bpItems = biddingPackageItemRepository.findVendorSelectionPlanId
+                (vendorSelectionPlanId, query);
+
+        for(VspPartDto part : vspPartDtos){
+            part.setItems(new ArrayList<>());
+            List<BiddingPackageItem> items = bpItems.stream()
+                    .filter(item -> part.getPartCode().equals(item.getPartCode()))
+                    .collect(Collectors.toList());
+            part.getItems().addAll(items);
+        }
+        return vspPartDtos;
     }
 }

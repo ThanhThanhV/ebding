@@ -159,6 +159,7 @@ public class BiddingPackageItemService implements Loggable {
                     bpItem.setPartCode(partCode);
                     bpItem.setUpdateBy(actor);
                     bpItem.setModifiedDate(now);
+                    bpItem.setPriceQuotation(item.getPriceQuotation());
                     updatedItems.add(bpItem);
                 }
             }
