@@ -2,6 +2,7 @@ package com.xdp.api;
 
 import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.VspCreateUpdateCommand;
+import com.xdp.command.VspPartCreateCommand;
 import com.xdp.command.VspStateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.VendorSelectionPlanService;
@@ -29,15 +30,15 @@ public class VendorSelectionPlanApi {
                                  @RequestParam(required = false) List<String> vendorSelectionMethod,
                                  @RequestParam(required = false) List<String> contractType,
                                  @RequestParam(required = false) String from, @RequestParam(required = false) String to,
-                                 Pageable pageable){
+                                 Pageable pageable) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.filter
                 (companyId, userId, query, state, biddingType, vendorSelectionMethod, contractType, from, to, pageable));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity getDetail(@RequestHeader("cid") Long cid,
-                                                @RequestHeader("uid") String uid,
-                                                @PathVariable(value = "id") String id) {
+                                    @RequestHeader("uid") String uid,
+                                    @PathVariable(value = "id") String id) {
         try {
             return ResponseUtils.handlerSuccess(vendorSelectionPlanService.detail(cid, id));
         } catch (Exception ex) {
@@ -47,8 +48,8 @@ public class VendorSelectionPlanApi {
 
     @GetMapping("/get-by-bidding/{biddingCode}")
     public ResponseEntity getDetailFromBidding(@RequestHeader("cid") Long cid,
-                                    @RequestHeader("uid") String uid,
-                                    @PathVariable(value = "biddingCode") String biddingCode) {
+                                               @RequestHeader("uid") String uid,
+                                               @PathVariable(value = "biddingCode") String biddingCode) {
         try {
             return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getDetailFromBidding(cid, biddingCode));
         } catch (Exception ex) {
@@ -58,13 +59,13 @@ public class VendorSelectionPlanApi {
 
     @PostMapping
     public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                         @RequestBody @Valid VspCreateUpdateCommand command){
+                                         @RequestBody @Valid VspCreateUpdateCommand command) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.createOrUpdate(companyId, actorId, command));
     }
 
     @GetMapping("/{id}/part-items")
     public ResponseEntity getItemsByParts(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                          @PathVariable String id, @RequestParam(required = false) String query){
+                                          @PathVariable String id, @RequestParam(required = false) String query) {
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByParts(companyId, id, query));
     }
 
@@ -77,21 +78,28 @@ public class VendorSelectionPlanApi {
 
     @PutMapping("/{id}/change-state")
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                      @PathVariable String id, @RequestBody VspStateCommand command){
+                                      @PathVariable String id, @RequestBody VspStateCommand command) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.changeState(companyId, actorId, id,
                 command.getNextState(), command.getReason()));
     }
 
     @GetMapping("/{id}/items")
     public ResponseEntity getItemsByPartsV2(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                          @PathVariable String id, @RequestParam(required = false) String query,
-                                          @RequestParam(required = false) String part, Pageable pageable){
+                                            @PathVariable String id, @RequestParam(required = false) String query,
+                                            @RequestParam(required = false) String part, Pageable pageable) {
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByPartsV2(companyId, id, query, part, pageable));
     }
 
     @GetMapping("/items/bidding-package/{biddingPackageCode}")
     public ResponseEntity filterItemsByBiddingPackage(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                                      @PathVariable String biddingPackageCode){
+                                                      @PathVariable String biddingPackageCode) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.filterPartItemsByBiddingPackage(companyId, biddingPackageCode));
+    }
+
+    @PostMapping("/{id}/items/update")
+    public ResponseEntity UpdatePart(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                     @PathVariable String id,
+                                     @RequestBody @Valid List<VspPartCreateCommand> command) {
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.updatePart(companyId, actorId, command, id));
     }
 }

@@ -37,7 +37,7 @@ public class VspPartService implements Loggable {
 
     @Transactional
     public void create(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode,
-                       List<VspPartCreateCommand> commands){
+                       List<VspPartCreateCommand> commands){ // create or update
         getLogger().info("Create vendor selection plan part with id '{}'", vendorSelectionPlanId);
 //        remove part of vendor selection plan
         removeByVendorSelectionPlan(companyId, vendorSelectionPlanId);
