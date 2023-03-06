@@ -93,9 +93,11 @@ public class BiddingPackageLetterService {
             throw new BusinessException("bidding_package_letter_not_found");
         }
         BiddingPackageLetterDto dto = MapperUtils.map(biddingPackageLetterOptional.get(), BiddingPackageLetterDto.class);
-        List<BiddingPackageVendor> biddingPackageVendors = biddingPackageVendorService.filterByBiddingPackageLetter
-                (companyId, id);
-        dto.setBiddingPackageVendors(biddingPackageVendors);
+        if(Constants.EXTENSION_LETTER.equals(dto.getType())){
+            List<BiddingPackageVendor> biddingPackageVendors = biddingPackageVendorService.filterByBiddingPackageLetter
+                    (companyId, id);
+            dto.setBiddingPackageVendors(biddingPackageVendors);
+        }
         return dto;
     }
 
