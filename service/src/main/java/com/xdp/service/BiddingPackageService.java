@@ -484,7 +484,8 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional
-    public void updateOpenAndCloseTime(Long companyId, String biddingPackageCode, Date closeBiddingDate, Date openBiddingDate){
+    public void updateOpenAndCloseTime(Long companyId, String biddingPackageCode, Date closeBiddingDate,
+                                       Date openBiddingDate, String nextState){
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
         if(biddingPackageOptional.isEmpty()){
@@ -493,7 +494,9 @@ public class BiddingPackageService implements Loggable {
         BiddingPackage biddingPackage = biddingPackageOptional.get();
         biddingPackage.setOpenTime(openBiddingDate);
         biddingPackage.setCloseTime(closeBiddingDate);
-        biddingPackage.setState(BiddingPackageEnum.INVITATION_BIDDING.getValue());
+        if(!StringUtils.isEmpty(nextState)){
+            biddingPackage.setState(nextState);
+        }
         biddingPackageRepository.save(biddingPackage);
     }
 }
