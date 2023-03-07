@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -92,5 +93,20 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
 
     @Query(value = "SELECT MAX(d.number) FROM ClarifyBiddingDocument d where type = :type")
     Long findByType(String type);
+
+    @Query(value = "SELECT d FROM ClarifyBiddingDocument d " +
+            "where d.type = :type and d.biddingCode = :biddingCode " +
+            "and createDate = " +
+            "   (SELECT MAX(d.createDate) FROM ClarifyBiddingDocument d where d.type = :type and d.biddingCode = :biddingCode)")
+    ClarifyBiddingDocument getLastResponseDate(String type, String biddingCode);
+
+    @Modifying
+    @Query(value = "UPDATE ClarifyBiddingDocument d " +
+            "SET d.responseDate = :responseDate " +
+            "where d.state IN :states " +
+            "and d.biddingCode = :biddingCode " +
+            "and d.type = :type " +
+            "")
+    void updateResponseDateHSDT(Date responseDate, String biddingCode, String type, Set<String> states);
 
 }
