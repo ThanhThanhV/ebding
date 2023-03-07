@@ -120,6 +120,7 @@ nspace:
     expires: 0
     expireAfter: write
   application: ebidding-bsr-service
+  schema: ebidding_service #cần thực hiện gắn schema tương úng mỗi khi up profile mới
   externService:
     storage:
       previewUri: "https://api.xdp.vn/xdp/storage"
