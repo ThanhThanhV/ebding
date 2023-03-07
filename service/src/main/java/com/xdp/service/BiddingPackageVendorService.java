@@ -69,6 +69,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     }
 
     public List<BiddingPackageVendor> bulkUpdateOrCreate(List<BiddingPackageVendorCreateCommand> payloads, String userId, Long companyId) {
+        if (payloads.isEmpty()) {
+            throw new BsrException(400, "vendor_is_empty");
+        }
         try {
             List<BiddingPackageVendor> vendors = new ArrayList<>();
 
