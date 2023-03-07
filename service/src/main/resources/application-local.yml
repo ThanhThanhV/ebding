@@ -123,6 +123,8 @@ nspace:
   externService:
     storage:
       previewUri: "https://api.xdp.vn/xdp/storage"
+  encrypt:
+    key: 1234567890123456
   service:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'

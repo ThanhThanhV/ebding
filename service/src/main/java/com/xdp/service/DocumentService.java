@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.xdp.bsr.exception.BsrException;
+import com.xdp.bsrlib.utils.AESUtil;
 import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
 import com.xdp.bsrlib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.*;
@@ -32,6 +33,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.crypto.BadPaddingException;
+import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.NoSuchPaddingException;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.IvParameterSpec;
+import java.security.InvalidAlgorithmParameterException;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -42,6 +51,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
     @Value("${nspace.externService.storage.previewUri:https://api.xdp.vn/xdp/storage}")
     public String storagePreviewPublicUrl;
+    @Value("${nspace.encrypt.key:1234567890123456}")
+    public String cryptKey; //16bytes
+    private final String cryptSalt = "12345678";
+    private final String cryptIV = "1234567890123456"; //16bytes
 
     private final PushToSap push;
     private DeploymentTeamRepository deploymentTeamRepository;
@@ -77,6 +90,20 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.requestForQuotationRepository = requestForQuotationRepository;
     }
 
+    private String encodeSecret(String plainText) throws Exception {
+//        IvParameterSpec ivParameterSpec = AESUtil.generateIv();
+        IvParameterSpec ivParameterSpec = new IvParameterSpec(cryptIV.getBytes("UTF-8"));
+        SecretKey key = AESUtil.getKeyFromPassword(cryptKey, cryptSalt);
+        return AESUtil.encryptPasswordBased(plainText, key, ivParameterSpec);
+    }
+
+    private String decodeSecret(String cipherText) throws Exception {
+//        IvParameterSpec ivParameterSpec = AESUtil.generateIv();
+        IvParameterSpec ivParameterSpec = new IvParameterSpec(cryptIV.getBytes("UTF-8"));
+        SecretKey key = AESUtil.getKeyFromPassword(cryptKey, cryptSalt);
+        return AESUtil.decryptPasswordBased(cipherText, key, ivParameterSpec);
+    }
+
     public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
         try {
             JsonObject data = Buffer.buffer(payload).toJsonObject();
@@ -91,11 +118,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 document = this.create(payload, userId, companyId);
 
                 if (document.getState() == null) document.setState(DocumentStatusEnum.DRAFT.getValue());
-                document = repository.save(document);
 
             } else {
                 document = this.update(document.getId(), payload, userId, companyId);
             }
+            // encrypt password to aes
+            if (entity.getSecret() != null) document.setSecret(encodeSecret(entity.getSecret()));
+            document = repository.save(document);
 
             return document;
 
