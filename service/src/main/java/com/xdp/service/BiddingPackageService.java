@@ -274,6 +274,14 @@ public class BiddingPackageService implements Loggable {
             throw new BusinessException("bidding_package_state_invalid");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
+//        after tender invitation letter, price offer letter are approved, send email to shortlist vendors
+//        update state of bidding package is invitation bidding
+//        if state is already invitation bidding, no need to update
+        if(BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackage.getState())
+                && BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(nextState)){
+            return biddingPackage;
+        }
+
         biddingPackage.setState(nextState);
         if(BiddingPackageEnum.CANCEL.getValue().equals(nextState)){
             biddingPackage.setReason(reason);
@@ -485,6 +493,7 @@ public class BiddingPackageService implements Loggable {
         BiddingPackage biddingPackage = biddingPackageOptional.get();
         biddingPackage.setOpenTime(openBiddingDate);
         biddingPackage.setCloseTime(closeBiddingDate);
+        biddingPackage.setState(BiddingPackageEnum.INVITATION_BIDDING.getValue());
         biddingPackageRepository.save(biddingPackage);
     }
 }
