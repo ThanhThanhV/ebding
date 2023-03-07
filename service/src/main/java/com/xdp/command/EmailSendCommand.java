@@ -16,5 +16,6 @@ import java.util.Set;
 @Log4j2
 public class EmailSendCommand extends SendEmailCommand {
     private String rfqNumber;
+    private String biddingPackageCode;
     private Set<String> attachmentId;
 }

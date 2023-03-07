@@ -7,6 +7,8 @@ import com.xdp.dto.BiddingPackageLetterDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageLetter;
+import com.xdp.model.BiddingPackageLetterVendor;
+import com.xdp.model.BiddingPackageVendor;
 import com.xdp.repository.BiddingPackageLetterRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
@@ -22,10 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
 import java.time.Instant;
-import java.util.Calendar;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -35,6 +34,8 @@ public class BiddingPackageLetterService {
     private final BiddingPackageService biddingPackageService;
     private final StateService stateService;
     private final BiddingDocumentService biddingDocumentService;
+    private final BiddingPackageVendorService biddingPackageVendorService;
+    private final BpLetterVendorService bpLetterVendorService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
@@ -91,7 +92,13 @@ public class BiddingPackageLetterService {
         if (biddingPackageLetterOptional.isEmpty()) {
             throw new BusinessException("bidding_package_letter_not_found");
         }
-        return MapperUtils.map(biddingPackageLetterOptional.get(), BiddingPackageLetterDto.class);
+        BiddingPackageLetterDto dto = MapperUtils.map(biddingPackageLetterOptional.get(), BiddingPackageLetterDto.class);
+        if(Constants.EXTENSION_LETTER.equals(dto.getType())){
+            List<BiddingPackageVendor> biddingPackageVendors = biddingPackageVendorService.filterByBiddingPackageLetter
+                    (companyId, id);
+            dto.setBiddingPackageVendors(biddingPackageVendors);
+        }
+        return dto;
     }
 
     @Transactional
@@ -171,7 +178,9 @@ public class BiddingPackageLetterService {
         if(biddingPackageLetters.size() > 0){
             throw new BusinessException("extension_letter_exists");
         }
-        return build(companyId, userId, command);
+        BiddingPackageLetter biddingPackageLetter = build(companyId, userId, command);
+        bpLetterVendorService.create(companyId, biddingPackageLetter.getId(), command.getBiddingPackageVendorIds());
+        return biddingPackageLetter;
     }
 
 //    create tender invitation letter, price offer letter

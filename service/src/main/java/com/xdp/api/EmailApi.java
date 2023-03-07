@@ -5,10 +5,13 @@ import com.xdp.bsrlib.command.SendEmailCommand;
 import com.xdp.bsrlib.services.EmailService;
 import com.xdp.command.EmailSendCommand;
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.service.BiddingPackageService;
 import com.xdp.service.RequestForQuotationService;
 import com.xdp.utils.StringFormat;
+import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.RequestForQuotationEnum;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/email")
 public class EmailApi {
     private final RequestForQuotationService requestForQuotationService;
+    private final BiddingPackageService biddingPackageService;
     private final EmailService _emailService;
 
     @Value("${nspace.externService.storage.previewUri:https://api.xdp.vn/xdp/storage}")
@@ -30,6 +34,12 @@ public class EmailApi {
                                @RequestBody EmailSendCommand cmd) {
         if (cmd.getRfqNumber() != null) {
             requestForQuotationService.updateStateAfterSendRFQ(companyId, actor, cmd.getRfqNumber());
+        }
+
+//        update state of bidding package is invitation bidding
+        if(!StringUtils.isEmpty(cmd.getBiddingPackageCode())){
+            biddingPackageService.changeState(companyId, null, cmd.getBiddingPackageCode(),
+                    BiddingPackageEnum.INVITATION_BIDDING.getValue(), null);
         }
 
         // return url download/preview file
