@@ -476,6 +476,41 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             }
         }
+        // BiddingDocument
+        else if (Objects.equals(refType, BidsOpenReport.class.getSimpleName())) {
+            // nothing
+            BidsOpenReport bidsOpenReport = StaticContextAccessor.getBean(BidsOpenReportRepository.class)
+                    .findById(refId).orElseThrow(() -> new BsrException(400, "not-found"));
+
+            String nexState = null;
+            if (state == EOStateEnum.APPROVED) {
+                nexState = Constants.APPROVED;
+
+            } else if (state == EOStateEnum.REJECTED) {
+                nexState = Constants.CANCELED_EOFFICE;
+
+            } else if (state == EOStateEnum.CANCELED) {
+                nexState = Constants.CANCELED_EOFFICE;
+
+            } else if (state == EOStateEnum.SIGNING) {
+                nexState = Constants.PENDING;
+
+            } else if (state == EOStateEnum.RETURNED) {
+                nexState = Constants.REJECT;
+
+            } else if (state == EOStateEnum.DRAFT) {
+                nexState = Constants.RETRIEVE;
+
+            } else {
+                // nexState = null;
+            }
+            if (nexState != null) {
+                BidsOpenReportStateCommand eaState = BidsOpenReportStateCommand.builder().nextState(nexState).build();
+                StaticContextAccessor.getBean(BidsOpenReportService.class).changeState(
+                        companyId, null, bidsOpenReport.getId(), eaState);
+
+            }
+        }
         // BiddingPackage
         else if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
 
