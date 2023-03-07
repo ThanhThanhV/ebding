@@ -160,11 +160,16 @@ public class BiddingPackageLetterService {
         biddingPackageLetterRepository.save(biddingPackageLetter);
 
 //        update bidding open time, bidding close time to bidding document
-        if(BpLetterStateEnum.APPROVED.getValue().equals(command.getNextState())
-                && Constants.TENDER_INVITATION_LETTER.equals(biddingPackageLetter.getType())){
-            biddingDocumentService.updateOpenCloseBiddingDate
-                    (biddingPackageLetter.getBiddingPackageCode(), Constants.TENDER_INVITATION_LETTER,
-                            biddingPackageLetter.getClosedBiddingDate(), biddingPackageLetter.getOpenedBiddingDate());
+        if(BpLetterStateEnum.APPROVED.getValue().equals(command.getNextState())){
+            if(Constants.TENDER_INVITATION_LETTER.equals(biddingPackageLetter.getType())){
+                biddingDocumentService.updateOpenCloseBiddingDate
+                        (biddingPackageLetter.getBiddingPackageCode(), Constants.TENDER_INVITATION_LETTER,
+                                biddingPackageLetter.getClosedBiddingDate(), biddingPackageLetter.getOpenedBiddingDate());
+            }
+            if(Constants.PRICE_OFFER_LETTER.equals(biddingPackageLetter.getType())){
+                biddingPackageService.updateOpenAndCloseTime(companyId, biddingPackageLetter.getBiddingPackageCode(),
+                        biddingPackageLetter.getClosedBiddingDate(), biddingPackageLetter.getOpenedBiddingDate(), null);
+            }
         }
 
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
