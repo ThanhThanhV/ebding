@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.command.BpVendorChangePushLetterStateCommand;
 import com.xdp.command.BpVendorChangeStateCommand;
 import com.xdp.command.BiddingPackageVendorCreateCommand;
 import com.xdp.lib.api.BaseApi;
@@ -64,5 +65,12 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
                                       @PathVariable("id") String id,
                                       @RequestBody @Valid BpVendorChangeStateCommand cmd){
         return ResponseUtils.handlerSuccess(biddingPackageVendorService.changeState(cid, uid, id, cmd));
+    }
+    @PostMapping("/change-push-state/{id}")
+    public ResponseEntity changePushLetterState(@RequestHeader("cid") Long cid,
+                                      @RequestHeader("uid") String uid,
+                                      @PathVariable("id") String id,
+                                      @RequestBody @Valid BpVendorChangePushLetterStateCommand cmd){
+        return ResponseUtils.handlerSuccess(biddingPackageVendorService.changePushLetterState(cid, uid, id, cmd));
     }
 }
