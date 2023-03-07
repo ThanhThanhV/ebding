@@ -4,6 +4,7 @@ import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.AppraisalBuyerCommand;
 import com.xdp.command.AppraisalVendorCommand;
 import com.xdp.command.ClarifyBiddingDocumentCreateCommand;
+import com.xdp.dto.ResponseDateClarifyDto;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.ClarifyBiddingDocument;
@@ -183,10 +184,10 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
     public ResponseEntity updateResponseDate(@RequestHeader("cid") Long cid,
                                              @RequestHeader("uid") String uid,
                                              @PathVariable("id") String id,
-                                             @RequestBody() Date responseDate) {
+                                             @RequestBody() ResponseDateClarifyDto responseDate) {
 
         try {
-            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.updateResponseDate(id, responseDate));
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.updateResponseDate(id, responseDate.getResponseDate()));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
