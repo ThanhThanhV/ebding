@@ -14,6 +14,7 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.ClarifyDocumentEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -32,6 +33,9 @@ import java.util.*;
 public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDocument, String, ClarifyBiddingDocumentRepository> implements Loggable {
 
     private final StateService stateService;
+
+    @Value("${nspace.schema:ebidding_service}")
+    public String schema;
 
     public ClarifyBiddingDocumentService(ClarifyBiddingDocumentRepository repository, StateService stateService) {
         super(repository);
@@ -231,7 +235,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
             String sql0 = "SELECT d.* ";
             String sqlCount = "SELECT count(*) as total ";
-            String sql1 = "from ebidding_bsr_service.clarify_bidding_document d " +
+            String sql1 = "from " + schema + ".ebidding_bsr_service.clarify_bidding_document d " +
                     "where ((lower(d.required_location_document) like concat ('%', lower('" + letter + "'), '%') or COALESCE('" + letter + "', '#') = '#') " +
                     "   OR (lower(d.question) like concat ('%', lower('" + letter + "'), '%') or COALESCE('" + letter + "', '#') = '#') " +
                     "   OR (lower(d.answer) like concat ('%', lower('" + letter + "'), '%') or COALESCE('" + letter + "', '#') = '#') " +
@@ -305,7 +309,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             String sql = sql0 + sql1 + sql2 + tags + sameQuestions + sqlFinal;
             ResultSet rs = stmt.executeQuery(sql);
             while (rs.next()) {
-                rs.getStatement();
+//                rs.getStatement();
                 ClarifyBiddingDocumentDto i = ClarifyBiddingDocumentDto.builder()
                         .id(rs.getString("id"))
                         .type(rs.getString("type"))
@@ -333,7 +337,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             while (rsCount.next()) {
                 count = rsCount.getInt("total");
             }
-            con.close();
+                con.close();
         } catch (Exception e) {
             System.out.println(e);
         }
