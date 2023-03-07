@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.xdp.bsr.exception.BsrException;
+import com.xdp.bsrlib.utils.AESUtil;
 import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
 import com.xdp.bsrlib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.*;
@@ -32,6 +33,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.crypto.BadPaddingException;
+import javax.crypto.IllegalBlockSizeException;
+import javax.crypto.NoSuchPaddingException;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.IvParameterSpec;
+import java.security.InvalidAlgorithmParameterException;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -42,6 +51,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
     @Value("${nspace.externService.storage.previewUri:https://api.xdp.vn/xdp/storage}")
     public String storagePreviewPublicUrl;
+    @Value("${nspace.encrypt.key:1234567890123456}")
+    public String cryptKey; //16bytes
+    private final String cryptSalt = "12345678";
+    private final String cryptIV = "1234567890123456"; //16bytes
 
     private final PushToSap push;
     private DeploymentTeamRepository deploymentTeamRepository;
@@ -77,6 +90,20 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.requestForQuotationRepository = requestForQuotationRepository;
     }
 
+    private String encodeSecret(String plainText) throws Exception {
+//        IvParameterSpec ivParameterSpec = AESUtil.generateIv();
+        IvParameterSpec ivParameterSpec = new IvParameterSpec(cryptIV.getBytes("UTF-8"));
+        SecretKey key = AESUtil.getKeyFromPassword(cryptKey, cryptSalt);
+        return AESUtil.encryptPasswordBased(plainText, key, ivParameterSpec);
+    }
+
+    private String decodeSecret(String cipherText) throws Exception {
+//        IvParameterSpec ivParameterSpec = AESUtil.generateIv();
+        IvParameterSpec ivParameterSpec = new IvParameterSpec(cryptIV.getBytes("UTF-8"));
+        SecretKey key = AESUtil.getKeyFromPassword(cryptKey, cryptSalt);
+        return AESUtil.decryptPasswordBased(cipherText, key, ivParameterSpec);
+    }
+
     public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
         try {
             JsonObject data = Buffer.buffer(payload).toJsonObject();
@@ -91,11 +118,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 document = this.create(payload, userId, companyId);
 
                 if (document.getState() == null) document.setState(DocumentStatusEnum.DRAFT.getValue());
-                document = repository.save(document);
 
             } else {
                 document = this.update(document.getId(), payload, userId, companyId);
             }
+            // encrypt password to aes
+            if (entity.getSecret() != null) document.setSecret(encodeSecret(entity.getSecret()));
+            document = repository.save(document);
 
             return document;
 
@@ -258,7 +287,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 // policyState = null;
             }
             if (nexState != null) {
-                StaticContextAccessor.getBean(VendorSelectionPlanService.class).changeState(companyId, null, refId, nexState, null);
+                StaticContextAccessor.getBean(VendorSelectionPlanService.class).changeState(companyId, null, vendorSelectionPlans.getId(), nexState, null);
             }
 
         }
@@ -444,6 +473,41 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             if (nexState != null) {
                 StaticContextAccessor.getBean(BiddingDocumentService.class).changeStateBiddingDocument(
                         companyId, null, biddingDocument.getId(), nexState);
+
+            }
+        }
+        // BidsOpenReport
+        else if (Objects.equals(refType, BidsOpenReport.class.getSimpleName())) {
+            // nothing
+            BidsOpenReport bidsOpenReport = StaticContextAccessor.getBean(BidsOpenReportRepository.class)
+                    .findById(refId).orElseThrow(() -> new BsrException(400, "not-found"));
+
+            String nexState = null;
+            if (state == EOStateEnum.APPROVED) {
+                nexState = Constants.APPROVED;
+
+            } else if (state == EOStateEnum.REJECTED) {
+                nexState = Constants.CANCELED_EOFFICE;
+
+            } else if (state == EOStateEnum.CANCELED) {
+                nexState = Constants.CANCELED_EOFFICE;
+
+            } else if (state == EOStateEnum.SIGNING) {
+                nexState = Constants.PENDING;
+
+            } else if (state == EOStateEnum.RETURNED) {
+                nexState = Constants.REJECT;
+
+            } else if (state == EOStateEnum.DRAFT) {
+                nexState = Constants.RETRIEVE;
+
+            } else {
+                // nexState = null;
+            }
+            if (nexState != null) {
+                BidsOpenReportStateCommand eaState = BidsOpenReportStateCommand.builder().nextState(nexState).build();
+                StaticContextAccessor.getBean(BidsOpenReportService.class).changeState(
+                        companyId, null, bidsOpenReport.getId(), eaState);
 
             }
         }
@@ -763,6 +827,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         StaticContextAccessor.getBean(RequestHistoryRepository.class).save(requestHistory);
 
         return result;
+    }
+
+    public List<DocumentDto> getForPortal(Long cid, String refType, String refId) {
+        List<String> refTypes = Arrays.asList("BiddingPackageLetter", "BiddingDocument");
+        List<Document> docs = repository.findByBiddingPackageCodeAndStatusForPortal(refId, refTypes, Constants.ENTITY_ACTIVE);
+        return MapperUtils.map(docs, DocumentDto.class);
     }
 }
 

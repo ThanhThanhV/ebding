@@ -58,16 +58,15 @@ public class PortalApi {
         }
     }
 
-//    @GetMapping(value = "/documents/{refType}/{refId}")
-//    public ResponseEntity getDocuments(@RequestHeader("cid") Long cid,
-//                                       @RequestHeader("uid") String uid,
-//                                       @PathVariable("refType") String refType,
-//                                       @PathVariable("refId") String refId,
-//                                       Pageable pageable) {
-//        try {
-//            return ResponseUtils.handlerSuccess(portalService.getDocuments(cid, uid, refType, refId, pageable));
-//        } catch (Exception ex) {
-//            return ResponseUtils.handlerException(ex);
-//        }
-//    }
+    @GetMapping(value = "/documents/{refType}/{refId}")
+    public ResponseEntity getDocuments(@RequestHeader("cid") Long cid,
+                                       @RequestHeader("uid") String uid,
+                                       @PathVariable("refType") String refType,
+                                       @PathVariable("refId") String refId) {
+        try {
+            return ResponseUtils.handlerSuccess(portalService.getDocuments(cid, uid, refType, refId));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }
