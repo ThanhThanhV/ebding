@@ -11,6 +11,7 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.VspStateEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
@@ -237,11 +238,13 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         if (listTenderNotice.contains(biddingDocument.getBiddingType()) && Objects.equals(type, Constants.TENDER_NOTICE)) {
             repository.updateOpenCloseBiddingDate(biddingCode, closedBiddingDate, openedBiddingDate);
             biddingPackageService.updateOpenAndCloseTime
-                    (biddingDocument.getCompanyId(), biddingCode, closedBiddingDate, openedBiddingDate);
+                    (biddingDocument.getCompanyId(), biddingCode, closedBiddingDate, openedBiddingDate,
+                            BiddingPackageEnum.INVITATION_BIDDING.getValue());
         } else if (listTenderInvitation.contains(biddingDocument.getBiddingType()) && Objects.equals(type, Constants.TENDER_INVITATION_LETTER)) {
             repository.updateOpenCloseBiddingDate(biddingCode, closedBiddingDate, openedBiddingDate);
             biddingPackageService.updateOpenAndCloseTime
-                    (biddingDocument.getCompanyId(), biddingCode, closedBiddingDate, openedBiddingDate);
+                    (biddingDocument.getCompanyId(), biddingCode, closedBiddingDate, openedBiddingDate,
+                            BiddingPackageEnum.INVITATION_BIDDING.getValue());
         } else new BiddingDocument();
         return biddingDocument;
     }
