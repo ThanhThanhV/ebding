@@ -34,14 +34,9 @@ public class BiddingPackageVendor extends PersistableEntity<String> {
     private String phoneNumber;
     private String state; //CONFIRMED, REJECTED, PENDING, DRAFT - default
     private String userId;
-
     // for policy deploy
     private String policyDeployId;
-//    @Column(columnDefinition = "nvarchar(255)")
-//    private String reportNumber;
-//    private Date reportDate;
-//    @Column(columnDefinition = "nvarchar(255)")
-//    private String reason;
     private Date submitDate;
     private String submitMethod; // Trực tuyến / Chuyển phát
+    private String pushLetterState; // PUBLISHED - đã gửi công văn, WAITING - chưa gửi công văn
 }

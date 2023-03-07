@@ -2,16 +2,20 @@ package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.*;
-import com.xdp.dto.PortalUserCreateDto;
 import com.xdp.dto.VendorDto;
 import com.xdp.event.VerifyVendorEvent;
 import com.xdp.extern.HttpRequestService;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BiddingPackageVendor;
+import com.xdp.repository.BiddingPackageLetterRepository;
 import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.BpLetterStateEnum;
+import com.xdp.utils.enums.BpVendorPushStateEnum;
 import com.xdp.utils.enums.BpVendorStateEnum;
 import com.xdp.utils.enums.BpVendorSubmitStateEnum;
 import lombok.extern.log4j.Log4j2;
@@ -20,6 +24,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -42,8 +47,11 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         this.httpRequestService = httpRequestService;
     }
 
-    public Page<BiddingPackageVendor> findByBiddingPackage(Long cid, String biddingPackageCode, Pageable pageable){
-        return repository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE, pageable);
+    public Page<BiddingPackageVendor> findByBiddingPackage(Long cid, String biddingPackageCode, List<String> state, Pageable pageable){
+        if(state == null || state.isEmpty()){
+            state = null;
+        }
+        return repository.filterByBiddingPackage(biddingPackageCode, Constants.ENTITY_ACTIVE, state, pageable);
     }
 
     public BiddingPackageVendor create2(BiddingPackageVendorCreateCommand payload, String userId, Long companyId) {
@@ -53,6 +61,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setUpdateBy(userId);
             entity.setCompanyId(companyId);
             entity.setSubmitMethod(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue());
+            entity.setPushLetterState(BpVendorPushStateEnum.WAITING.getValue());
             return this.repository.save(entity);
         } catch (Exception ex) {
             throw new BsrException(500, ex.getMessage());
@@ -78,6 +87,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 if (vendor.isNew()) {
                     vendor.setCompanyId(companyId);
                     vendor.setCreateBy(userId);
+                    vendor.setPushLetterState(BpVendorPushStateEnum.WAITING.getValue());
                 }
                 if (vendor.getState() == null) {
                     if (vendor.getUserId() == null) vendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
@@ -181,6 +191,24 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return this.repository.save(vendor);
     }
 
+    @Transactional
+    public BiddingPackageVendor changePushLetterState(Long companyId, String userId, String id, BpVendorChangePushLetterStateCommand cmd) {
+        BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        // check BpVendorEnum
+        if (Objects.equals(cmd.getState(), BpVendorPushStateEnum.WAITING.getValue())) {
+            vendor.setPushLetterState(BpVendorPushStateEnum.PUBLISHED.getValue());
+            vendor = this.repository.save(vendor);
+        }
+        if (cmd.getBiddingPackageLetterId() != null) {
+            BpLetterStateCommand bpLetterStateCommand = BpLetterStateCommand.builder()
+                    .nextState(BpLetterStateEnum.SENT.getValue()).build();
+
+            StaticContextAccessor.getBean(BiddingPackageLetterService.class).changeState(
+                    companyId, userId, cmd.getBiddingPackageLetterId(), bpLetterStateCommand);
+        }
+        return vendor;
+    }
+
     public BiddingPackageVendor updateUser(String id, String userId, String vendorCode) {
         BiddingPackageVendor vendor = this.getById(id);
         if (vendorCode != null && !Objects.equals(vendor.getCode(), vendorCode)) {
@@ -211,5 +239,10 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             biddingPackageVendor.setState(BpVendorStateEnum.NO_CONTRACTOR.getValue());
         }
         this.repository.save(biddingPackageVendor);
+    }
+
+    public List<BiddingPackageVendor> filterByBiddingPackageLetter(Long companyId, String biddingPackageLetterId){
+        List<BiddingPackageVendor> biddingPackageVendors = repository.filterByBiddingPackageLetter(companyId, biddingPackageLetterId);
+        return biddingPackageVendors;
     }
 }

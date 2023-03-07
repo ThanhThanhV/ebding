@@ -519,6 +519,63 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return check;
     }
 
+    public PolicyAndDeployDto getAllByTeamCode(Long cid, String uid, String biddingId, String teamCode) {
+        PolicyAndDeployDto check = new PolicyAndDeployDto();
+        List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateInOrderByCreateDateDesc(biddingId, List.of("APPROVED"));
+
+        if (list.size() == 0) {
+            return check;
+        }
+
+        check = MapperUtils.map(list.get(0), PolicyAndDeployDto.class);
+
+        String vendorId = list.get(0).getId();
+        if (list.get(0).getRef() != null) {
+            vendorId = list.get(0).getRef();
+        }
+
+        List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployId(list.get(0).getBiddingId(), vendorId);
+        List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployIdAndDeploymentTeamId(biddingId, list.get(0).getId(), teamCode);
+        List<VendorPolicyAndDeployDto> listVendors = new ArrayList<>();
+        List<DeploymentTeamDto> listTeams = new ArrayList<>();
+        for (PolicyDeployAndVendor j : vendors) {
+            VendorPolicyAndDeployDto vendor = MapperUtils.map(j, VendorPolicyAndDeployDto.class);
+            listVendors.add(vendor);
+        }
+
+        for (PolicyDeployAndTeam j : deploymentTeams) {
+            DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
+            if (j.getPolicyDeployForTeamId() != null) {
+                team.setInPR(true);
+            } else team.setInPR(false);
+            listTeams.add(team);
+        }
+
+        List<String> listDecisionString = List.of(list.get(0).getDecisionId().split(","));
+        List<String> listDecision = new ArrayList<>();
+        List<String> listTypeDecision = new ArrayList<>();
+        for (String i : listDecisionString) {
+            List<String> a = List.of(i.split(";"));
+            listDecision.add(a.get(1));
+            listTypeDecision.add(a.get(0));
+        }
+        check.setId(list.get(0).getId());
+        check.setBiddingId(biddingId);
+        check.setDecisionId(listDecision);
+        check.setEstimateReason(list.get(0).getEstimateReason());
+        check.setBase(list.get(0).getBase());
+        check.setState(list.get(0).getState());
+        check.setVendor(listVendors);
+        check.setCancelReason(list.get(0).getCancelReason());
+        check.setDeploymentTeam(listTeams);
+        check.setDescription(list.get(0).getDescription());
+        check.setCreateDate(list.get(0).getCreateDate());
+        check.setType(list.get(0).getType());
+        check.setTypeDecision(listTypeDecision);
+        check.setTitle(list.get(0).getTitle());
+        return check;
+    }
+
     public void sendNotification(PolicyAndDeployNoticeDto data) {
         List<PolicyDeployAndTeam> members = deploymentTeamRepository.findByPolicyDeployIdAndStatus(data.getId(), Constants.ENTITY_ACTIVE);
         if (members.isEmpty()) return;

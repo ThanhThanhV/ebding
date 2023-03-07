@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.command.BpVendorChangePushLetterStateCommand;
 import com.xdp.command.BpVendorChangeStateCommand;
 import com.xdp.command.BiddingPackageVendorCreateCommand;
 import com.xdp.lib.api.BaseApi;
@@ -12,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.List;
 
 @RestController
 @RequestMapping("/bidding-package-vendor")
@@ -50,9 +52,10 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
     @GetMapping("/{bpCode}/list")
     public ResponseEntity filterVendorByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                        @PathVariable("bpCode") String biddingPackageCode,
+                                                       @RequestParam(required = false) List<String> state,
                                                        Pageable pageable){
         return ResponseUtils.handlerSuccess(
-                biddingPackageVendorService.findByBiddingPackage(companyId, biddingPackageCode, pageable)
+                biddingPackageVendorService.findByBiddingPackage(companyId, biddingPackageCode, state, pageable)
         );
     }
 
@@ -62,5 +65,12 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
                                       @PathVariable("id") String id,
                                       @RequestBody @Valid BpVendorChangeStateCommand cmd){
         return ResponseUtils.handlerSuccess(biddingPackageVendorService.changeState(cid, uid, id, cmd));
+    }
+    @PostMapping("/change-push-state/{id}")
+    public ResponseEntity changePushLetterState(@RequestHeader("cid") Long cid,
+                                      @RequestHeader("uid") String uid,
+                                      @PathVariable("id") String id,
+                                      @RequestBody @Valid BpVendorChangePushLetterStateCommand cmd){
+        return ResponseUtils.handlerSuccess(biddingPackageVendorService.changePushLetterState(cid, uid, id, cmd));
     }
 }

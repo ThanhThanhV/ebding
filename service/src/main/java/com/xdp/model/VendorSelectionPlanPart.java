@@ -26,7 +26,7 @@ public class VendorSelectionPlanPart extends PersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
-    private String partCode;
+    private String partCode; // phần
     private String vendorSelectionPlanId;
     private BigDecimal generalNetPrice;
     private BigDecimal generalTaxAmount;

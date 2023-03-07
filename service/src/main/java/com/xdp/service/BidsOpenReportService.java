@@ -2,10 +2,7 @@ package com.xdp.service;
 
 import com.xdp.command.BidsOpenReportCreateUpdateCommand;
 import com.xdp.command.BidsOpenReportStateCommand;
-import com.xdp.dto.BidsBaseInfoDto;
-import com.xdp.dto.BidsOpenReportCreateUpdateDto;
-import com.xdp.dto.BidsOpenReportDto;
-import com.xdp.dto.BidsVendorDto;
+import com.xdp.dto.*;
 import com.xdp.event.BidsOpenReportCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
@@ -13,12 +10,16 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BidsOpenReport;
 import com.xdp.repository.BidsOpenReportRepository;
+import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BidsOpenReportStateEnum;
+import com.xdp.utils.enums.BidsOpenReportTypeEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -29,6 +30,8 @@ public class BidsOpenReportService implements Loggable {
     private final BidsVendorService bidsVendorService;
     private final BidsBaseInfoService bidsBaseInfoService;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final StateService stateService;
+    private final BiddingPackageService biddingPackageService;
 
     @Transactional(readOnly = true)
     public BidsOpenReportDto findOne(Long companyId, String actorId, String id) {
@@ -52,6 +55,23 @@ public class BidsOpenReportService implements Loggable {
                 (companyId, command.getBiddingPackageCode(), command.getType(), Constants.ENTITY_ACTIVE);
         if(isExist){
             throw new BusinessException("bids_open_report_of_bidding_package_exist");
+        }
+        BiddingPackageDto biddingPackage = biddingPackageService.findOne(companyId, command.getBiddingPackageCode());
+        String biddingPackageState = biddingPackage.getState();
+
+//        validate condition to create bids open report, technical proposal report, financial proposal report
+        if(BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue().equals(command.getType())){
+            if(!BiddingPackageEnum.OPEN_BIDDING.getValue().equals(biddingPackageState)){
+                throw new BusinessException("bidding_package_state_not_invalid");
+            }
+        }else if(BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue().equals(command.getType())){
+            if(!BiddingPackageEnum.OPEN_TECHNICAL_PROPOSAL.getValue().equals(biddingPackageState)){
+                throw new BusinessException("bidding_package_state_not_invalid");
+            }
+        }else if(BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue().equals(command.getType())){
+            if(!BiddingPackageEnum.OPEN_FINANCIAL_PROPOSAL.getValue().equals(biddingPackageState)){
+                throw new BusinessException("bidding_package_state_not_invalid");
+            }
         }
         BidsOpenReport bidsOpenReport = BidsOpenReport.builder()
                 .companyId(companyId)
@@ -118,7 +138,29 @@ public class BidsOpenReportService implements Loggable {
     }
 
     @Transactional
-    public BidsOpenReportDto changeState(Long companyId, String actorId, String id, BidsOpenReportStateCommand command) {
-        return null;
+    public BidsOpenReport changeState(Long companyId, String actorId, String id, BidsOpenReportStateCommand command) {
+        Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndIdAndStatus
+                (companyId, id, Constants.ENTITY_ACTIVE);
+        if (bidsOpenReportOptional.isEmpty()) {
+            throw new BusinessException("bids_open_report_not_found");
+        }
+        boolean isExistNextState = stateService.checkNextState
+                (com.xdp.utils.constant.Constants.BIDS_OPEN_LETTER,
+                        com.xdp.utils.constant.Constants.BIDS_OPEN_LETTER, command.getNextState());
+        if(!isExistNextState){
+            throw new BusinessException("bidding_package_letter_state_invalid");
+        }
+        BidsOpenReport bidsOpenReport = bidsOpenReportOptional.get();
+        bidsOpenReport.setState(command.getNextState());
+        bidsOpenReport.setUpdateBy(actorId);
+        bidsOpenReport.setModifiedDate(Date.from(Instant.now()));
+        return bidsOpenReportRepository.save(bidsOpenReport);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BidsOpenReportDto> filterByBiddingPackage(Long companyId, String actorId, String biddingPackageCode){
+        List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.findAllByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        return MapperUtils.map(bidsOpenReports, BidsOpenReportDto.class);
     }
 }

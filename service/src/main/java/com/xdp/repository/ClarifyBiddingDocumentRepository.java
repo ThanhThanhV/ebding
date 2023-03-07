@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -28,7 +29,23 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
             "and d.vendorId = :vendorId " +
             "order by d.createDate desc " +
             "")
-    Page findByBiddingCodeAndTypeAndVendorId(String letter, List<String> state, String biddingCode,
+    Page findByBiddingCodeAndTypeAndVendorIdHSMT(String letter, List<String> state, String biddingCode,
+                                             String type, String vendorId, Pageable pageable);
+
+    @Query(value = "SELECT d " +
+            "from ClarifyBiddingDocument d " +
+            "where ((lower(d.requiredLocationDocument) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "   OR (lower(d.question) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "   OR (lower(d.answer) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "   OR (lower(d.note) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
+            "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
+            "and d.state IN :stateIn " +
+            "and d.biddingCode = :biddingCode " +
+            "and d.type = :type " +
+            "and d.vendorId = :vendorId " +
+            "order by d.createDate desc " +
+            "")
+    Page findByBiddingCodeAndTypeAndVendorIdHSDT(String letter, List<String> state, List<String> stateIn, String biddingCode,
                                              String type, String vendorId, Pageable pageable);
 
     @Query(value = "SELECT d " +
@@ -51,7 +68,7 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
 
     Optional<ClarifyBiddingDocument> findByIdAndTypeAndStateIn(String id, String type, Set<String> state);
 
-    List<ClarifyBiddingDocument> findByIdInAndTypeAndStateIn(Set<String> id, String type, Set<String> state);
+    List<ClarifyBiddingDocument> findByIdInAndTypeInAndStateIn(Set<String> id, Set<String> type, Set<String> state);
 
 //    Optional<ClarifyBiddingDocument> findByIdAndTypeAndStateIn(String id, String type, Set<String> state);
 
@@ -64,8 +81,8 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
     @Query(value = "UPDATE ClarifyBiddingDocument d " +
             "SET d.state = :state " +
             "where d.id IN :ids " +
-            "and d.state = 'NEW' ")
-    void sendQuestion(String state, Set<String> ids);
+            "and d.state = :oldState ")
+    void sendQuestion(String state, Set<String> ids, String oldState);
 
     @Modifying
     @Query(value = "UPDATE ClarifyBiddingDocument d " +
@@ -74,10 +91,22 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
             "and d.state = :beforeState ")
     void sendAnswer(String state, Set<String> ids, Set<String> beforeState);
 
-    @Query(value = "SELECT bd " +
-            "from ClarifyBiddingDocument bd " +
-            "order by bd.createDate " +
-            "DESC")
-    List<ClarifyBiddingDocument> findByType();
+    @Query(value = "SELECT MAX(d.number) FROM ClarifyBiddingDocument d where type = :type")
+    Long findByType(String type);
+
+    @Query(value = "SELECT d FROM ClarifyBiddingDocument d " +
+            "where d.type = :type and d.biddingCode = :biddingCode " +
+            "and createDate = " +
+            "   (SELECT MAX(d.createDate) FROM ClarifyBiddingDocument d where d.type = :type and d.biddingCode = :biddingCode)")
+    ClarifyBiddingDocument getLastResponseDate(String type, String biddingCode);
+
+    @Modifying
+    @Query(value = "UPDATE ClarifyBiddingDocument d " +
+            "SET d.responseDate = :responseDate " +
+            "where d.state IN :states " +
+            "and d.biddingCode = :biddingCode " +
+            "and d.type = :type " +
+            "")
+    void updateResponseDateHSDT(Date responseDate, String biddingCode, String type, Set<String> states);
 
 }

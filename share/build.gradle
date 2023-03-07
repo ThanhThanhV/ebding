@@ -16,6 +16,7 @@ dependencies {
     implementation 'javax.mail:mail:1.4.7'
     runtimeOnly "com.microsoft.sqlserver:mssql-jdbc"
     implementation 'org.javers:javers-core:6.8.0'
+    implementation "commons-codec:commons-codec:1.15"
 }
 
 publishing {

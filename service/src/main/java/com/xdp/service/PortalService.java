@@ -3,13 +3,12 @@ package com.xdp.service;
 
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.RegistryBiddingPackageCommand;
-import com.xdp.dto.DocumentDto;
+import com.xdp.dto.DocumentPortalDto;
 import com.xdp.dto.PortalTenderNoticeDto;
 import com.xdp.dto.PortalTenderNoticeDtoInterface;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageVendor;
-import com.xdp.model.Document;
 import com.xdp.model.VendorUser;
 import com.xdp.repository.TenderNoticeRepository;
 import org.springframework.data.domain.Page;
@@ -25,14 +24,16 @@ public class PortalService extends BasePortalService implements Loggable {
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final VendorUserService vendorUserService;
     private final TenderNoticeRepository tenderNoticeRepository;
+    private final DocumentService documentService;
 
     public PortalService(RedisCacheManager _redisCacheManager,
                          BiddingPackageVendorService _biddingPackageVendorService,
-                         VendorUserService _vendorUserService, TenderNoticeRepository _tenderNoticeRepository) {
+                         VendorUserService _vendorUserService, TenderNoticeRepository _tenderNoticeRepository, DocumentService documentService) {
         super(_redisCacheManager);
         this.biddingPackageVendorService = _biddingPackageVendorService;
         this.vendorUserService = _vendorUserService;
         this.tenderNoticeRepository = _tenderNoticeRepository;
+        this.documentService = documentService;
     }
 
     public BiddingPackageVendor registryBiddingPackage(Long cid, String uid, RegistryBiddingPackageCommand cmd) {
@@ -59,10 +60,9 @@ public class PortalService extends BasePortalService implements Loggable {
         return vendorUserService.getByUser(companyId, uid, portalUserId);
     }
 
-//    public Page<DocumentDto> getDocuments(Long cid, String uid, String refType, String refId, Pageable pageable) {
-//        Page<Document> docs;
-//
-//        List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
-//        return new PageImpl<>(dtos, pageable, docs.getTotalElements());
-//    }
+    public List<DocumentPortalDto> getDocuments(Long cid, String uid, String refType, String refId) {
+        Long companyId = switchCompany(cid);
+
+        return MapperUtils.map(documentService.getForPortal(companyId, refType, refId), DocumentPortalDto.class);
+    }
 }
