@@ -53,9 +53,11 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                 .question(command.getQuestion())
                 .vendorId(command.getVendorId())
                 .state(ClarifyDocumentEnum.NEW.getValue())
+                .contentFileId(command.getContentFileId())
                 .build();
         if (command.getType().equals("HSDT")) {
             clarifyBiddingDocument.setState(ClarifyDocumentEnum.RECIEVE.getValue());
+            clarifyBiddingDocument.setResponseDate(command.getResponseDate());
         }
         return repository.save(clarifyBiddingDocument);
     }
@@ -78,11 +80,13 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         if (clarifyBiddingDocument.getType().equals(Constants.HSMT) || clarifyBiddingDocument.getType().equals(Constants.HSYC)) {
             clarifyBiddingDocument.setQuestion(command.getQuestion());
             clarifyBiddingDocument.setRequiredLocationDocument(command.getRequiredLocationDocument());
+            clarifyBiddingDocument.setContentFileId(command.getContentFileId());
         }//nếu là HSDT thì thực hiện sửa câu trả lời
         else if (clarifyBiddingDocument.getType().equals(Constants.HSDT)) {
             clarifyBiddingDocument.setAnswer(command.getAnswer());
             clarifyBiddingDocument.setNote(command.getNote());
             clarifyBiddingDocument.setState(ClarifyDocumentEnum.PENDING_PORTAL.getValue());
+            clarifyBiddingDocument.setContentFileId(command.getContentFileId());
         }
 
         return repository.save(clarifyBiddingDocument);
@@ -125,8 +129,11 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             clarifyBiddingDocument.setTag(String.valueOf(tags));
             clarifyBiddingDocument.setSameQuestion(String.valueOf(sameQuestion));
             clarifyBiddingDocument.setState(ClarifyDocumentEnum.PENDING.getValue());
+            clarifyBiddingDocument.setContentFileId(command.getContentFileId());
             //nếu là HSDT thì thực hiện sửa câu hỏi
         } else if (clarifyBiddingDocument.getType().equals(Constants.HSDT)) {
+            clarifyBiddingDocument.setResponseDate(command.getResponseDate());
+            clarifyBiddingDocument.setContentFileId(command.getContentFileId());
             clarifyBiddingDocument.setQuestion(command.getQuestion());
             clarifyBiddingDocument.setVendorId(command.getVendorId());
             clarifyBiddingDocument.setRequiredLocationDocument(command.getRequiredLocationDocument());
@@ -397,4 +404,12 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             return 1L;
         } else return check + 1L;
     }
+
+//    public ClarifyBiddingDocument updateResponseDate(String type) {
+//        Long check = repository.findByType(type);
+//
+//        if (check == null || check == 0) {
+//            return 1L;
+//        } else return check + 1L;
+//    }
 }
