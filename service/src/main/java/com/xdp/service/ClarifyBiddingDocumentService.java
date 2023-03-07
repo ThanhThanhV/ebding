@@ -405,6 +405,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         } else return check + 1L;
     }
 
+    @Transactional
     public Date updateResponseDate(String biddingCode, Date responseDate) {
         //update ngày phản hồi
         repository.updateResponseDateHSDT(responseDate, biddingCode, Constants.HSDT, Set.of(ClarifyDocumentEnum.RECIEVE.getValue()));

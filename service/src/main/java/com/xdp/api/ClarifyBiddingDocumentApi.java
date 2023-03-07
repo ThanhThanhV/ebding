@@ -183,7 +183,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
     public ResponseEntity updateResponseDate(@RequestHeader("cid") Long cid,
                                              @RequestHeader("uid") String uid,
                                              @PathVariable("id") String id,
-                                             @RequestParam() Date responseDate) {
+                                             @RequestBody() Date responseDate) {
 
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.updateResponseDate(id, responseDate));
