@@ -287,7 +287,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 // policyState = null;
             }
             if (nexState != null) {
-                StaticContextAccessor.getBean(VendorSelectionPlanService.class).changeState(companyId, null, refId, nexState, null);
+                StaticContextAccessor.getBean(VendorSelectionPlanService.class).changeState(companyId, null, vendorSelectionPlans.getId(), nexState, null);
             }
 
         }
@@ -476,7 +476,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             }
         }
-        // BiddingDocument
+        // BidsOpenReport
         else if (Objects.equals(refType, BidsOpenReport.class.getSimpleName())) {
             // nothing
             BidsOpenReport bidsOpenReport = StaticContextAccessor.getBean(BidsOpenReportRepository.class)
@@ -827,6 +827,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         StaticContextAccessor.getBean(RequestHistoryRepository.class).save(requestHistory);
 
         return result;
+    }
+
+    public List<DocumentDto> getForPortal(Long cid, String refType, String refId) {
+        List<String> refTypes = Arrays.asList("BiddingPackageLetter", "BiddingDocument");
+        List<Document> docs = repository.findByBiddingPackageCodeAndStatusForPortal(refId, refTypes, Constants.ENTITY_ACTIVE);
+        return MapperUtils.map(docs, DocumentDto.class);
     }
 }
 
