@@ -28,4 +28,6 @@ public class ClarifyBiddingDocumentCreateCommand implements Serializable {
     private String note; // ghi chú
     private List<String> sameQuestion; // trùng lặp
     private List<String> tag; // ghi chú
+    private Date responseDate; // thời gian nộp thầu
+    private String contentFileId; // thời gian nộp thầu
 }

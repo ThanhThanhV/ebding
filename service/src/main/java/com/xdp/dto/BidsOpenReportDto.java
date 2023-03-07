@@ -33,4 +33,10 @@ public class BidsOpenReportDto {
     private String authorizationLevel;
     private List<BidsVendorDto> bidsVendors;
     private List<BidsBaseInfoDto> bidsBaseInfos;
+    private Integer status;
+    private String createBy;
+    private Date createDate;
+    private String updateBy;
+    private Date modifiedDate;
+    private Long version;
 }

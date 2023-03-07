@@ -10,6 +10,7 @@ import java.util.Optional;
 @Repository
 public interface VspPartRepository extends BaseRepo<VendorSelectionPlanPart, String> {
     List<VendorSelectionPlanPart> findByCompanyIdAndVendorSelectionPlanId(Long companyId, String vendorSelectionPlanId);
+    List<VendorSelectionPlanPart> findByVendorSelectionPlanId(String vendorSelectionPlanId);
     Optional<VendorSelectionPlanPart> findByCompanyIdAndVendorSelectionPlanIdAndPartCode
             (Long companyId, String vendorSelectionPlanId, String partCode);
 }

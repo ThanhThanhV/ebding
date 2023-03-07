@@ -2,7 +2,6 @@ package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.*;
-import com.xdp.dto.PortalUserCreateDto;
 import com.xdp.dto.VendorDto;
 import com.xdp.event.VerifyVendorEvent;
 import com.xdp.extern.HttpRequestService;
@@ -42,8 +41,11 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         this.httpRequestService = httpRequestService;
     }
 
-    public Page<BiddingPackageVendor> findByBiddingPackage(Long cid, String biddingPackageCode, Pageable pageable){
-        return repository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE, pageable);
+    public Page<BiddingPackageVendor> findByBiddingPackage(Long cid, String biddingPackageCode, List<String> state, Pageable pageable){
+        if(state == null || state.isEmpty()){
+            state = null;
+        }
+        return repository.filterByBiddingPackage(biddingPackageCode, Constants.ENTITY_ACTIVE, state, pageable);
     }
 
     public BiddingPackageVendor create2(BiddingPackageVendorCreateCommand payload, String userId, Long companyId) {
@@ -211,5 +213,10 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             biddingPackageVendor.setState(BpVendorStateEnum.NO_CONTRACTOR.getValue());
         }
         this.repository.save(biddingPackageVendor);
+    }
+
+    public List<BiddingPackageVendor> filterByBiddingPackageLetter(Long companyId, String biddingPackageLetterId){
+        List<BiddingPackageVendor> biddingPackageVendors = repository.filterByBiddingPackageLetter(companyId, biddingPackageLetterId);
+        return biddingPackageVendors;
     }
 }

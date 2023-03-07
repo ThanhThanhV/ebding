@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.List;
 
 @RestController
 @RequestMapping("/bidding-package-vendor")
@@ -50,9 +51,10 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
     @GetMapping("/{bpCode}/list")
     public ResponseEntity filterVendorByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                        @PathVariable("bpCode") String biddingPackageCode,
+                                                       @RequestParam(required = false) List<String> state,
                                                        Pageable pageable){
         return ResponseUtils.handlerSuccess(
-                biddingPackageVendorService.findByBiddingPackage(companyId, biddingPackageCode, pageable)
+                biddingPackageVendorService.findByBiddingPackage(companyId, biddingPackageCode, state, pageable)
         );
     }
 
