@@ -132,14 +132,14 @@ public class VendorSelectionPlanService implements Loggable {
     }
 
     @Transactional
-    public VendorSelectionPlanDto updatePart(Long companyId, String actor, List<VspPartCreateCommand> vspCreateUpdateCommand, String id) {
+    public VendorSelectionPlanDto updatePart(Long companyId, String actor, List<VspPartCreateCommand> vspCreateUpdateCommand, String biddingId) {
         getLogger().info("Create or update vendor selection plan");
         Optional<VendorSelectionPlan> vendorSelectionPlan;
-        if (StringUtils.isEmpty(id)) {
+        if (StringUtils.isEmpty(biddingId)) {
             throw new BsrException(400, "cannot_update_because_vendor_selection_not_existed");
         } else {
 //            update vendor selection plan
-            vendorSelectionPlan = vendorSelectionPlanRepository.findById(id);
+            vendorSelectionPlan = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingId, Constants.ENTITY_ACTIVE);
         }
         if (vendorSelectionPlan.isEmpty()) {
             throw new BsrException(400, "vendor_selection_plan_part_not_empty");
@@ -149,7 +149,7 @@ public class VendorSelectionPlanService implements Loggable {
         }
 //        create part of vendor selection plan
 
-        vspPartService.create(companyId, actor, id, vendorSelectionPlan.get().getBiddingPackageCode(), vspCreateUpdateCommand);
+        vspPartService.create(companyId, actor, vendorSelectionPlan.get().getId(), vendorSelectionPlan.get().getBiddingPackageCode(), vspCreateUpdateCommand);
 
         return MapperUtils.map(vendorSelectionPlan, VendorSelectionPlanDto.class);
     }
