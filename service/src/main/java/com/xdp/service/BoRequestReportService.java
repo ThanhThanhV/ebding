@@ -26,6 +26,7 @@ public class BoRequestReportService implements Loggable {
     private final BoRequestReportRepository boRequestReportRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final BiddingPackageService biddingPackageService;
+    private final StateService stateService;
 
     @Transactional(readOnly = true)
     public BidOpenRequestReport findOne(Long companyId,  String id){
@@ -132,6 +133,12 @@ public class BoRequestReportService implements Loggable {
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if(bidOpenRequestReportOptional.isEmpty()){
             throw new BusinessException("bo_request_report_not_found");
+        }
+        boolean isExistNextState = stateService.checkNextState
+                (com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT,
+                        com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT, nextState);
+        if(!isExistNextState){
+            throw new BusinessException("bo_request_report_state_invalid");
         }
         BidOpenRequestReport bidOpenRequestReport = bidOpenRequestReportOptional.get();
         bidOpenRequestReport.setState(nextState);
