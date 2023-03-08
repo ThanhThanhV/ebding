@@ -1,0 +1,34 @@
+package com.xdp.model;
+
+import com.xdp.lib.models.PersistableEntity;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.GenericGenerator;
+
+import javax.persistence.Entity;
+import javax.persistence.GeneratedValue;
+import javax.persistence.Id;
+import javax.persistence.Table;
+
+@Entity
+@Data
+@SuperBuilder
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = false)
+@Table(name = "bo_request_report")
+public class BoRequestReportVendor  extends PersistableEntity<String> {
+    @Id
+    @GeneratedValue(generator = "uuid")
+    @GenericGenerator(name = "uuid", strategy = "uuid")
+    private String id;
+    private String bidOpenRequestReportId;
+    private String biddingPackageVendorId;
+//    2 loai: nha thau nop ho so de xuat, nha thau mua HSMT/HSYC
+    private String type;
+//    danh sach nha thau nop HSMT/HSYC theo lan gia han thu bao nhieu
+    private Long extensionTime;
+}
