@@ -10,6 +10,7 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.model.BidOpenRequestReport;
 import com.xdp.repository.BoRequestReportRepository;
 import com.xdp.utils.enums.BiddingPackageEnum;
+import com.xdp.utils.enums.BoRequestReportStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -31,22 +32,32 @@ public class BoRequestReportService implements Loggable {
         Optional<BidOpenRequestReport> bidOpenRequestReportOptional = boRequestReportRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if(bidOpenRequestReportOptional.isEmpty()){
-            throw new BusinessException("bo_request_open_not_found");
+            throw new BusinessException("bo_request_report_not_found");
         }
         return bidOpenRequestReportOptional.get();
     }
 
     @Transactional
     public BidOpenRequestReport create(Long companyId, String actorId, BoRequestReportCreateUpdateCommand command){
+
+        if(command.getVendors() == null || command.getVendors().isEmpty()){
+            throw new BusinessException("bo_vendor_empty");
+        }
+
+        if(command.getDecisions() == null || command.getDecisions().isEmpty()){
+            throw new BusinessException("bo_decision_empty");
+        }
+
         BiddingPackageDto biddingPackage = biddingPackageService.findOne(companyId, command.getBiddingPackageCode());
         if(!BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(biddingPackage.getState())){
             throw new BusinessException("bidding_package_invalid_create_bo");
         }
 
         boolean isExist = boRequestReportRepository.existsByCompanyIdAndBiddingPackageCodeAndStatusAndStateNot
-                (companyId, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE, "CANCELED");
+                (companyId, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE,
+                        BoRequestReportStateEnum.CANCELED.getValue());
         if(isExist){
-            throw new BusinessException("bo_request_open_exist");
+            throw new BusinessException("bo_request_report_exist");
         }
         BidOpenRequestReport bidOpenRequestReport = BidOpenRequestReport.builder()
                 .companyId(companyId)
@@ -59,7 +70,7 @@ public class BoRequestReportService implements Loggable {
                 .biddingType(command.getBiddingType())
                 .extensionNumber(command.getExtensionNumber())
                 .divisionRefNos(command.getDivisionRefNos())
-                .state("NEW")
+                .state(BoRequestReportStateEnum.NEW.getValue())
                 .prNumbers(command.getPrNumbers())
                 .portalOnPublishDate(command.getPortalOnPublishDate())
                 .biddingDocumentPublish(command.getBiddingDocumentPublish())
@@ -87,10 +98,13 @@ public class BoRequestReportService implements Loggable {
 
     @Transactional
     public BidOpenRequestReport update(Long companyId, String actorId, String id, BoRequestReportCreateUpdateCommand command){
+        if(command.getDecisions() == null || command.getDecisions().isEmpty()){
+            throw new BusinessException("bo_decision_empty");
+        }
         Optional<BidOpenRequestReport> bidOpenRequestReportOptional = boRequestReportRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if(bidOpenRequestReportOptional.isEmpty()){
-            throw new BusinessException("bo_request_open_not_found");
+            throw new BusinessException("bo_request_report_not_found");
         }
         BidOpenRequestReport bidOpenRequestReport = bidOpenRequestReportOptional.get();
         bidOpenRequestReport.setDescription(command.getDescription());
@@ -117,7 +131,7 @@ public class BoRequestReportService implements Loggable {
         Optional<BidOpenRequestReport> bidOpenRequestReportOptional = boRequestReportRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if(bidOpenRequestReportOptional.isEmpty()){
-            throw new BusinessException("bo_request_open_not_found");
+            throw new BusinessException("bo_request_report_not_found");
         }
         BidOpenRequestReport bidOpenRequestReport = bidOpenRequestReportOptional.get();
         bidOpenRequestReport.setState(nextState);
