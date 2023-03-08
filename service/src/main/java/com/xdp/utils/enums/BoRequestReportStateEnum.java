@@ -9,8 +9,8 @@ public enum BoRequestReportStateEnum {
     APPROVED("APPROVED"),
     REJECTED("REJECTED"),
     CANCELED("CANCELED"),
-    RECALL("RECALL"),
-    SENT("SENT");
+    RECALL("RECALL");
+
 
     private final String value;
 

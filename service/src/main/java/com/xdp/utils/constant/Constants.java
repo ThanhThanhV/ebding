@@ -87,4 +87,6 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String BIDDING_PACKAGE_LETTER = "bidding_package_letter";
 
     public static final String BIDS_OPEN_LETTER = "bids_open_report";
+
+    public static final String BID_OPEN_REQUEST_REPORT = "bid_open_request_report";
 }
