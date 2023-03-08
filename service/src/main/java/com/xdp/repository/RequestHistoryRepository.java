@@ -15,5 +15,10 @@ import java.util.Optional;
 
 @Repository
 public interface RequestHistoryRepository extends JpaRepository<RequestHistory, String>, BaseRepo<RequestHistory, String> {
-
+    @Query(value = "select doc from RequestHistory doc " +
+            "where doc.refType = :refType " +
+            "and doc.refId = :refId " +
+            "and doc.status = :status " +
+            "order by doc.createDate asc ")
+    Page<RequestHistory> findByRefTypeAndRefIdAndStatus(String refType, String refId, Integer status, Pageable pageable);
 }
