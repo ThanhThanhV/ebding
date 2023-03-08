@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 
 @Entity
 @Data
@@ -25,11 +22,17 @@ public class BoRequestReportDecision extends PersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
+    @Column(columnDefinition = "nvarchar(255)")
     private String number;
     private String effectDate;
     private String releaseDate;
+    @Column(columnDefinition = "nvarchar(255)")
     private String description;
+    @Column(columnDefinition = "nvarchar(255)")
     private String releaseOffice;
     private String biddingOpenRequestId;
-    private String decision;
+    private String decisionId;
+    @Column(columnDefinition = "nvarchar(255)")
+    private String decisionRefNo;
+    private String type;
 }

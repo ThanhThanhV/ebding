@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
@@ -16,7 +17,9 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class BoRequestReportCreateUpdateCommand implements Serializable {
+    @NotBlank
     private String biddingPackageCode;
+    @NotBlank
     private String biddingPackageName;
     private Date closeTime;
     private Date openTime;
@@ -25,22 +28,25 @@ public class BoRequestReportCreateUpdateCommand implements Serializable {
     private String biddingType;
     private Long extensionNumber;
     private String divisionRefNos;
-    private String state;
     private String prNumbers;
     private Date portalOnPublishDate;
     private Date biddingDocumentPublish;
     private String description;
     private String reason;
-    private List<BoRequestReportVendorCommand> boRequestReportVendors;
-    private List<BoRequestReportDecisionCommand> boRequestReportDecisions;
+    private String expertTeamId;
+    private String expertTeamApprovedRefNo;
+    private List<BoRequestReportVendorCommand> vendors;
+    private List<BoRequestReportDecisionCommand> decisions;
 
     @Data
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
     @Log4j2
-    public static class BoRequestReportDecisionCommand implements Serializable{
-
+    public static class BoRequestReportDecisionCommand implements Serializable {
+        private String type;
+        private String decisionId;
+        private String decisionRefNo;
     }
 
     @Data
@@ -48,7 +54,7 @@ public class BoRequestReportCreateUpdateCommand implements Serializable {
     @AllArgsConstructor
     @NoArgsConstructor
     @Log4j2
-    public static class BoRequestReportVendorCommand implements Serializable{
+    public static class BoRequestReportVendorCommand implements Serializable {
         private String biddingPackageVendorId;
         //    2 loai: nha thau nop ho so de xuat, nha thau mua HSMT/HSYC
         private String type;
