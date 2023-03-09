@@ -43,11 +43,14 @@ public class EmailApi {
         }
 
         // return url download/preview file
-        String fileLink = "";
-        for (String i : cmd.getAttachmentId()) {
-            fileLink = fileLink + String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, i, companyId) + "\n";
+        String content = cmd.getContent();
+        if (cmd.getAttachmentId() != null) {
+            String fileLink = "";
+            for (String i : cmd.getAttachmentId()) {
+                fileLink = fileLink + String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, i, companyId) + "\n";
+            }
+            content += "\n" + fileLink;
         }
-
 
         //        TODO resolve send mail in separate thread
         SendEmailCommand command = SendEmailCommand.builder()
@@ -55,7 +58,7 @@ public class EmailApi {
                 .bcc(cmd.getBcc())
                 .cc(cmd.getCc())
                 .to(cmd.getTo())
-                .content(cmd.getContent() + "\n" + fileLink)
+                .content(content)
                 .from(cmd.getFrom())
                 .fromName(cmd.getFromName())
                 .subject(cmd.getSubject())
