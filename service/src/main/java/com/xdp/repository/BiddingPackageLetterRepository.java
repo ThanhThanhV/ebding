@@ -54,4 +54,7 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
                                                      @Param("biddingPackageCode") String biddingPackageCode,
                                                      @Param("type") String type,
                                                      @Param("exceptState") List<String> exceptState);
+
+    List<BiddingPackageLetter> findAllByCompanyIdAndBiddingPackageCodeAndStatusAndType
+            (Long companyId, String biddingPackageCode, int status, String type);
 }
