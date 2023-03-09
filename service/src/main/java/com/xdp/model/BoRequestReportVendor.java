@@ -19,15 +19,18 @@ import javax.persistence.Table;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "bo_request_report")
-public class BoRequestReportVendor  extends PersistableEntity<String> {
+@Table(name = "bo_request_report_vendor")
+public class BoRequestReportVendor extends PersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String bidOpenRequestReportId;
     private String biddingPackageVendorIds;
-    private String biddingPackageVendorState;
-//    danh sach nha thau nop HSMT/HSYC theo lan gia han thu bao nhieu
+    //    trang thai cua nha thau: APPROVED,  IN_PROGRESS
+//    APPROVED: nha thau da nop ho so
+//    APPROVED,  IN_PROGRESS: nha thau da mua ho so
+    private String state;
+    //    danh sach nha thau nop HSMT/HSYC theo lan gia han thu bao nhieu
     private Long extensionTime;
 }
