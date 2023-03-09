@@ -14,6 +14,7 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class BpUnusualSituationDto {
+    private String id;
     private String description;
     private String type;
     private String state;
