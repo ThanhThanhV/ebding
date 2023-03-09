@@ -5,7 +5,7 @@ import lombok.Getter;
 @Getter
 public enum DocumentStatusEnum {
     DRAFT("Draft"),
-    SIGNING("In_Progress"),
+    SIGNING("InProgress"),
     SIGNED("Completed"),
     REJECTED("Rejected"),
     CANCELED("Canceled"),

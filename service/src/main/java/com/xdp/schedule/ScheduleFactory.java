@@ -1,0 +1,43 @@
+package com.xdp.schedule;
+
+import com.lmax.disruptor.EventHandler;
+import com.xdp.crm.sale.notice.ContractNoticeService;
+import com.xdp.kafka.KafkaDisruptor;
+import com.xdp.lib.tenant.TenantManager;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.PostConstruct;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Lớp cấu hình để lắng nghe sự kiện trả về
+ */
+
+@Service
+@RequiredArgsConstructor
+public class ScheduleFactory {
+
+    @Value("${spring.kafka.bootstrap-servers}")
+    private String bootstrapServers;
+    @Value("${spring.kafka.group:eventbus}")
+    private String group; // khai báo nhóm nhận
+    @Value("${nspace.contractScheduleTopic:request-schedule}")
+    public String scheduleTopic; // khai báo kênh nhận
+
+    private final ContractNoticeService contractNoticeService;
+
+    @Autowired
+    protected TenantManager tenantManager;
+
+    // nhận tất cả các sự kiện trả về
+    @PostConstruct
+    public void load() {
+        List<EventHandler> handlers = new ArrayList<>();
+        handlers.add(new HandlerFactory( contractNoticeService , tenantManager));
+        KafkaDisruptor.build(scheduleTopic, bootstrapServers, group, handlers.toArray(EventHandler[]::new));
+    }
+}
