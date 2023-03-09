@@ -381,24 +381,37 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     }
 
     @Transactional
-    public List<ClarifyBiddingDocument> changeState(Long cid, String uid, Set<String> ids, String state) {
-        List<ClarifyBiddingDocument> check = repository.findByIdInAndTypeInAndStateIn(ids, Set.of(Constants.HSMT, Constants.HSDT),
-                Set.of(ClarifyDocumentEnum.PENDING.getValue(), ClarifyDocumentEnum.REJECT.getValue(),
-                        ClarifyDocumentEnum.SIGNING.getValue(), ClarifyDocumentEnum.RECIEVE.getValue()));
-        if (check.isEmpty()) {
+    public List<ClarifyBiddingDocument> changeStateByObjects(Long cid, String uid, List<ClarifyBiddingDocument> clarifyBiddingDocuments, String state) {
+        if (clarifyBiddingDocuments.isEmpty()) {
             throw new BsrException("400", "bidding_document_is_not_existed");
         }
-
         boolean states = stateService.checkNextState(Constants.CLARIFY_DOCUMENT, Constants.CLARIFY_DOCUMENT, state);
         if (states) {
-            for (ClarifyBiddingDocument i : check) {
+            for (ClarifyBiddingDocument i : clarifyBiddingDocuments) {
                 i.setState(state);
             }
 
         } else {
             throw new BsrException("400", "bidding_document_cannot_change_state");
         }
-        return repository.saveAll(check);
+        return repository.saveAll(clarifyBiddingDocuments);
+    }
+    public List<ClarifyBiddingDocument> changeStateByContentFile(Long cid, String uid, Set<String> contentFileIds, String state) {
+        List<ClarifyBiddingDocument> clarifyBiddingDocuments = repository.findByContentFileIdInAndTypeInAndStateIn(
+                contentFileIds, Set.of(Constants.HSMT, Constants.HSDT), Set.of(ClarifyDocumentEnum.PENDING.getValue(),
+                        ClarifyDocumentEnum.REJECT.getValue(), ClarifyDocumentEnum.SIGNING.getValue(),
+                        ClarifyDocumentEnum.RECIEVE.getValue()));
+
+        return changeStateByObjects(cid, uid, clarifyBiddingDocuments, state);
+    }
+
+    public List<ClarifyBiddingDocument> changeState(Long cid, String uid, Set<String> ids, String state) {
+        List<ClarifyBiddingDocument> clarifyBiddingDocuments = repository.findByIdInAndTypeInAndStateIn(
+                ids, Set.of(Constants.HSMT, Constants.HSDT), Set.of(ClarifyDocumentEnum.PENDING.getValue(),
+                        ClarifyDocumentEnum.REJECT.getValue(), ClarifyDocumentEnum.SIGNING.getValue(),
+                        ClarifyDocumentEnum.RECIEVE.getValue()));
+
+        return changeStateByObjects(cid, uid, clarifyBiddingDocuments, state);
     }
 
     private Long genCode(String type, String biddingCode) {
