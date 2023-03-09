@@ -77,7 +77,7 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
     @GetMapping("/filter")
     public ResponseEntity filterByIds(@RequestHeader("cid") Long cid,
                                       @RequestHeader("uid") String uid,
-                                      @RequestParam Set<String> ids){
+                                      @RequestParam(required = false) Set<String> ids){
         return ResponseUtils.handlerSuccess(biddingPackageVendorService.filterByIds(cid, uid, ids));
     }
 }
