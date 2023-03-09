@@ -19,4 +19,5 @@ public interface PortalBiddingPackageInterface {
     String getEmail();
     Long getBiddingDocumentFee();
     String getVendorSelectionMethod();
+    String getBiddingDocumentFeeUnit();
 }
