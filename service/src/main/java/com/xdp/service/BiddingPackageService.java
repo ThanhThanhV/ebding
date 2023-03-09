@@ -8,6 +8,7 @@ import com.xdp.event.BpDeleteEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.repository.BiddingPackageRepository;
@@ -39,6 +40,7 @@ public class BiddingPackageService implements Loggable {
     private final StateService stateService;
     private final BiddingPackageItemService biddingPackageItemService;
     private final BiddingPackageVendorService biddingPackageVendorService;
+//    private final TenderNoticeService tenderNoticeService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
@@ -501,5 +503,28 @@ public class BiddingPackageService implements Loggable {
             biddingPackage.setState(nextState);
         }
         biddingPackageRepository.save(biddingPackage);
+    }
+
+    @Transactional
+    public void updateInfoRelateExtensionLetter(Long companyId, String biddingPackageCode, Date newCloseDate,
+                                                Date newOpenDate, Long latestExtensionNumber){
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        if(biddingPackageOptional.isEmpty()){
+            throw new BusinessException("bidding_package_not_found");
+        }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        biddingPackage.setNewCloseTime(newCloseDate);
+        biddingPackage.setNewOpenTime(newOpenDate);
+        biddingPackage.setExtensionNumber(latestExtensionNumber);
+        biddingPackageRepository.save(biddingPackage);
+
+        // update info of tender notice
+        List<String> biddingTypes = List.of("DOMESTIC_NORMAL_COMPETITIVE_OFFER", "REGULAR_FOREIGN_COMPETITIVE_OFFER",
+                "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_OPEN_BIDDING");
+        if(biddingTypes.contains(biddingPackage.getBiddingType())){
+            StaticContextAccessor.getBean(TenderNoticeService.class).updateNewOpenClosed(companyId, null,
+                    biddingPackageCode, newOpenDate, newCloseDate);
+        }
     }
 }
