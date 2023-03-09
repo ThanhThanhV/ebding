@@ -207,7 +207,6 @@ public class BiddingPackageLetterService {
         return build(companyId, userId, command);
     }
 
-    @Transactional
     private BiddingPackageLetter process(Long companyId, String userId, BpLetterCreateUpdateCommand command,
                                          BiddingPackageLetter bpLetter) {
         if (Constants.TENDER_INVITATION_LETTER.equals(bpLetter.getType())) {
@@ -286,7 +285,6 @@ public class BiddingPackageLetterService {
         return biddingPackageLetterRepository.save(bpLetter);
     }
 
-    @Transactional
     private BiddingPackageLetter build(Long companyId, String userId, BpLetterCreateUpdateCommand command) {
         BiddingPackageLetter builder = new BiddingPackageLetter();
         if (Constants.TENDER_INVITATION_LETTER.equals(command.getType())) {
