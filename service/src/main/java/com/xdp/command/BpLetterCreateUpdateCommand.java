@@ -61,4 +61,5 @@ public class BpLetterCreateUpdateCommand implements Serializable {
     private String prNumbers;
 //    id cua bidding package vendor
     private List<String> biddingPackageVendorIds;
+    private List<BiddingPackageLetterDecisionCommand> decisions;
 }

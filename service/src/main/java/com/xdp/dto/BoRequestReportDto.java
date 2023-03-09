@@ -38,7 +38,7 @@ public class BoRequestReportDto {
     private String reason;
     private String expertTeamId;
     private String expertTeamApprovedRefNo;
-    private List<BoRequestReportVendor> vendors;
+    private List<BoRequestReportVendorDto> vendors;
     private List<BoRequestReportDecision> decisions;
     private Integer status;
     private String createBy;

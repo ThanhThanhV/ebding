@@ -1,11 +1,13 @@
 package com.xdp.service;
 
 import com.xdp.command.BoRequestReportCreateUpdateCommand;
+import com.xdp.dto.BoRequestReportVendorDto;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.model.BoRequestReportVendor;
 import com.xdp.repository.BoRequestReportVendorRepository;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,10 +22,10 @@ public class BoRequestReportVendorService implements Loggable {
     private final BoRequestReportVendorRepository boRequestReportVendorRepository;
 
     @Transactional(readOnly = true)
-    public List<BoRequestReportVendor> filterByBoRequestReport(Long companyId, String bidOpenRequestReportId){
+    public List<BoRequestReportVendorDto> filterByBoRequestReport(Long companyId, String bidOpenRequestReportId){
         List<BoRequestReportVendor> boRequestReportVendors = boRequestReportVendorRepository.findAllByCompanyIdAndBidOpenRequestReportIdAndStatus
                 (companyId, bidOpenRequestReportId, Constants.ENTITY_ACTIVE);
-        return boRequestReportVendors;
+        return BoRequestReportVendorDto.convert(boRequestReportVendors);
     }
 
     @Transactional
@@ -32,13 +34,15 @@ public class BoRequestReportVendorService implements Loggable {
 //        TODO filter duplicate vendor by code, extension time
         Date now = Date.from(Instant.now());
         List<BoRequestReportVendor> boRequestReportVendors = new ArrayList<>();
+
         for(BoRequestReportCreateUpdateCommand.BoRequestReportVendorCommand item : commands){
+            String vendorId = StringUtils.join(item.getBiddingPackageVendorIds(), ",");
             BoRequestReportVendor boRequestReportVendor = BoRequestReportVendor.builder()
                     .companyId(companyId)
                     .bidOpenRequestReportId(bidOpenRequestReportId)
-                    .biddingPackageVendorId(item.getBiddingPackageVendorId())
-                    .type(item.getType())
+                    .biddingPackageVendorIds(vendorId)
                     .extensionTime(item.getExtensionTime())
+                    .state(item.getState())
                     .createBy(actorId)
                     .createDate(now)
                     .build();
