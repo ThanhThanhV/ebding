@@ -17,20 +17,25 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "bids_open_report_decisions")
-public class BidsOpenReportDecision extends PersistableEntity<String> {
+@Table(name = "bidding_package_letter_decision")
+public class BiddingPackageLetterDecision extends PersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String biddingPackageCode;
-    private String bidsOpenReportId;
+    private String biddingPackageLetterId;
     @Column(columnDefinition = "nvarchar(255)")
     private String decisionRefNo;
     private String decisionId;
     private Date approvedDate;
+    @Column(columnDefinition = "nvarchar(255)")
     private String authorizationLevel;
+    @Column(columnDefinition = "nvarchar(255)")
     private String type;
+    @Column(columnDefinition = "nvarchar(255)")
+    private String teamType;
+    @Column(columnDefinition = "nvarchar(1000)")
     private String description;
 
 }
