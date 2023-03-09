@@ -11,6 +11,7 @@ import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BidOpenRequestReport;
+import com.xdp.model.BoRequestReportDecision;
 import com.xdp.repository.BoRequestReportRepository;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BoRequestReportStateEnum;
@@ -32,6 +33,7 @@ public class BoRequestReportService implements Loggable {
     private final BiddingPackageService biddingPackageService;
     private final StateService stateService;
     private final BoRequestReportVendorService boRequestReportVendorService;
+    private final BoRequestReportDecisionService boRequestReportDecisionService;
 
     @Transactional(readOnly = true)
     public BoRequestReportDto findOne(Long companyId,  String id){
@@ -42,6 +44,8 @@ public class BoRequestReportService implements Loggable {
         }
         BoRequestReportDto dto = MapperUtils.map(bidOpenRequestReportOptional.get(), BoRequestReportDto.class);
         List<BoRequestReportVendorDto> vendorDtos = boRequestReportVendorService.filterByBoRequestReport(companyId, id);
+        List<BoRequestReportDecision> decisions = boRequestReportDecisionService.filterByBidOpenRequestReport(companyId, id);
+        dto.setDecisions(decisions);
         dto.setVendors(vendorDtos);
         return dto;
     }
