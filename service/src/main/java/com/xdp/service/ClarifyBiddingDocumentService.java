@@ -47,7 +47,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
         ClarifyBiddingDocument clarifyBiddingDocument = ClarifyBiddingDocument.builder()
                 .type(command.getType())
-                .number(genCode(command.getType()))
+                .number(genCode(command.getType(), command.getBiddingCode()))
                 .companyId(cid)
                 .createBy(uid)
                 .biddingCode(command.getBiddingCode())
@@ -401,8 +401,8 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         return repository.saveAll(check);
     }
 
-    private Long genCode(String type) {
-        Long check = repository.findByType(type);
+    private Long genCode(String type, String biddingCode) {
+        Long check = repository.findByType(type, biddingCode);
 
         if (check == null || check == 0) {
             return 1L;
