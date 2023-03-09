@@ -63,6 +63,7 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
             "where bpl.companyId = :companyId " +
             "and bpl.biddingPackageCode = :biddingPackageCode " +
             "and bpl.status = 1 " +
+            "and bpl.type = 'EXTENSION_LETTER' " +
             "and bpl.state = 'APPROVED' " +
             "order by bpl.createDate desc ")
     List<BiddingPackageLetter> filterApprovedExtensionLetter(@Param("companyId") Long companyId,
