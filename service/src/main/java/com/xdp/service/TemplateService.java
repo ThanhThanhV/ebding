@@ -198,12 +198,13 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
                         command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString()))) {
             throw new BsrException("Bidding Type is Empty");
         } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
-            command.setBiddingType(Set.of(""));
+            command.setBiddingType(null);
         }
-
         StringBuilder biddingType = new StringBuilder();
-        for (String a : command.getBiddingType()) {
-            biddingType.append(a).append(";");
+        if (!(command.getBiddingType() == null || command.getBiddingType().size() == 0)){
+            for (String a : command.getBiddingType()) {
+                biddingType.append(a).append(";");
+            }
         }
 
         Optional<Template> checkDate = repository.checkDateOfTemplate(command.getType(), command.getForm(),

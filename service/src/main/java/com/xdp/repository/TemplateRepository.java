@@ -52,19 +52,19 @@ public interface TemplateRepository extends BaseRepo<Template, String> {
 
     @Query(value = "Select t from Template t where " +
             "t.type = :type " +
-            "and t.form = :form " +
+            "and (t.form = :form OR COALESCE(:form, '#') = '#')" +
             "and t.method = :method " +
-            "and t.role = :role " +
+            "and (t.role = :role OR COALESCE(:role, '#') = '#')" +
             "and t.language = :language " +
             "and t.templateGroupId = :templateGroupId " +
             "and t.startDate = :time " +
-            "and t.biddingType = :biddingType " +
-            "and t.evaluateTechMethod = :evaluateTechMethod " +
-            "and t.evaluateFinanceMethod = :evaluateFinanceMethod " +
+            "and (t.biddingType = :biddingType OR COALESCE(:evaluateTechMethod, '#') = '#')" +
+            "and (t.evaluateTechMethod = :evaluateTechMethod OR COALESCE(:evaluateTechMethod, '#') = '#')" +
+            "and (t.evaluateFinanceMethod = :evaluateFinanceMethod OR COALESCE(:evaluateTechMethod, '#') = '#')" +
             "and (t.id <> :id or COALESCE(:id, '#') = '#') ")
     Optional<Template> checkDateOfTemplate(String type, String form, String method,
-                                           String biddingType, String evaluateTechMethod, String evaluateFinanceMethod,
-                                           String role, String language, String templateGroupId, Date time, String id );
+                                           String role, String biddingType, String evaluateTechMethod, String evaluateFinanceMethod,
+                                           String language, String templateGroupId, Date time, String id );
 
     @Query(value = "Select distinct t, g.code as groupCode, g.functionGroup as groupFunc, g.type as groupType " +
             "from Template t join TemplateGroup g on g.id = t.templateGroupId where " +
