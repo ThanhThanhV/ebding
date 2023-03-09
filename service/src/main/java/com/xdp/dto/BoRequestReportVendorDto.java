@@ -56,7 +56,7 @@ public class BoRequestReportVendorDto {
 
     public static List<BoRequestReportVendorDto> convert(List<BoRequestReportVendor> boRequestReportVendors) {
         if (boRequestReportVendors == null || boRequestReportVendors.isEmpty()) {
-            return null;
+            return new ArrayList<>();
         }
         List<BoRequestReportVendorDto> result = new ArrayList<>();
         for(BoRequestReportVendor item : boRequestReportVendors){
