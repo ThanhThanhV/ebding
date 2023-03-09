@@ -40,6 +40,7 @@ public class BiddingPackageLetterService {
     private final BiddingDocumentService biddingDocumentService;
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final BpLetterVendorService bpLetterVendorService;
+    private final TenderNoticeService tenderNoticeService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
@@ -177,6 +178,10 @@ public class BiddingPackageLetterService {
                 biddingPackageService.updateOpenAndCloseTime(companyId, biddingPackageLetter.getBiddingPackageCode(),
                         biddingPackageLetter.getClosedBiddingDate(), biddingPackageLetter.getOpenedBiddingDate(), null);
             }
+            if(Constants.EXTENSION_LETTER.equals(biddingPackageLetter.getType())){
+                tenderNoticeService.updateNewOpenClosed(companyId, actorId, biddingPackageLetter.getBiddingPackageCode(),
+                        biddingPackageLetter.getNewOpenedBiddingDate(), biddingPackageLetter.getNewCloseBiddingDate());
+            }
         }
 
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
@@ -207,7 +212,6 @@ public class BiddingPackageLetterService {
         return build(companyId, userId, command);
     }
 
-    @Transactional
     private BiddingPackageLetter process(Long companyId, String userId, BpLetterCreateUpdateCommand command,
                                          BiddingPackageLetter bpLetter) {
         if (Constants.TENDER_INVITATION_LETTER.equals(bpLetter.getType())) {
@@ -264,29 +268,31 @@ public class BiddingPackageLetterService {
         //remove and create new decisions
 
         if (Constants.EXTENSION_LETTER.equals(command.getType())) {
-            biddingPackageLetterDecisionRepository.deleteByBiddingPackageLetterId(bpLetter.getId());
-            List<BiddingPackageLetterDecision> decisions = new ArrayList<>();
-            for (BiddingPackageLetterDecisionCommand i : command.getDecisions()) {
-                BiddingPackageLetterDecision decision = BiddingPackageLetterDecision.builder()
-                        .biddingPackageCode(command.getBiddingPackageCode())
-                        .biddingPackageLetterId(bpLetter.getId())
-                        .decisionId(i.getDecisionId())
-                        .decisionRefNo(i.getDecisionRefNo())
-                        .authorizationLevel(i.getAuthorizationLevel())
-                        .approvedDate(i.getApprovedDate())
-                        .description(i.getDescription())
-                        .teamType(i.getTeamType()) // tổ chuyên gia hoặc căn cứ chung
-                        .type(i.getType()) // Công Văn, Quyết Định
-                        .build();
-                decisions.add(decision);
+//            TODO temp comment code
+            if(command.getDecisions() != null && command.getDecisions().size() > 0){
+                biddingPackageLetterDecisionRepository.deleteByBiddingPackageLetterId(bpLetter.getId());
+                List<BiddingPackageLetterDecision> decisions = new ArrayList<>();
+                for (BiddingPackageLetterDecisionCommand i : command.getDecisions()) {
+                    BiddingPackageLetterDecision decision = BiddingPackageLetterDecision.builder()
+                            .biddingPackageCode(command.getBiddingPackageCode())
+                            .biddingPackageLetterId(bpLetter.getId())
+                            .decisionId(i.getDecisionId())
+                            .decisionRefNo(i.getDecisionRefNo())
+                            .authorizationLevel(i.getAuthorizationLevel())
+                            .approvedDate(i.getApprovedDate())
+                            .description(i.getDescription())
+                            .teamType(i.getTeamType()) // tổ chuyên gia hoặc căn cứ chung
+                            .type(i.getType()) // Công Văn, Quyết Định
+                            .build();
+                    decisions.add(decision);
+                }
+                biddingPackageLetterDecisionRepository.saveAll(decisions);
             }
-            biddingPackageLetterDecisionRepository.saveAll(decisions);
         }
 
         return biddingPackageLetterRepository.save(bpLetter);
     }
 
-    @Transactional
     private BiddingPackageLetter build(Long companyId, String userId, BpLetterCreateUpdateCommand command) {
         BiddingPackageLetter builder = new BiddingPackageLetter();
         if (Constants.TENDER_INVITATION_LETTER.equals(command.getType())) {
@@ -378,22 +384,25 @@ public class BiddingPackageLetterService {
 
         BiddingPackageLetter result = biddingPackageLetterRepository.save(builder);
         if (Constants.EXTENSION_LETTER.equals(command.getType())) {
-            List<BiddingPackageLetterDecision> decisions = new ArrayList<>();
-            for (BiddingPackageLetterDecisionCommand i : command.getDecisions()) {
-                BiddingPackageLetterDecision decision = BiddingPackageLetterDecision.builder()
-                        .biddingPackageCode(command.getBiddingPackageCode())
-                        .biddingPackageLetterId(result.getId())
-                        .decisionId(i.getDecisionId())
-                        .decisionRefNo(i.getDecisionRefNo())
-                        .authorizationLevel(i.getAuthorizationLevel())
-                        .approvedDate(i.getApprovedDate())
-                        .description(i.getDescription())
-                        .teamType(i.getTeamType()) // tổ chuyên gia hoặc căn cứ chung
-                        .type(i.getType()) // Công Văn, Quyết Định
-                        .build();
-                decisions.add(decision);
+//            TODO temp comment code
+            if(command.getDecisions() != null && command.getDecisions().size() > 0){
+                List<BiddingPackageLetterDecision> decisions = new ArrayList<>();
+                for (BiddingPackageLetterDecisionCommand i : command.getDecisions()) {
+                    BiddingPackageLetterDecision decision = BiddingPackageLetterDecision.builder()
+                            .biddingPackageCode(command.getBiddingPackageCode())
+                            .biddingPackageLetterId(result.getId())
+                            .decisionId(i.getDecisionId())
+                            .decisionRefNo(i.getDecisionRefNo())
+                            .authorizationLevel(i.getAuthorizationLevel())
+                            .approvedDate(i.getApprovedDate())
+                            .description(i.getDescription())
+                            .teamType(i.getTeamType()) // tổ chuyên gia hoặc căn cứ chung
+                            .type(i.getType()) // Công Văn, Quyết Định
+                            .build();
+                    decisions.add(decision);
+                }
+                biddingPackageLetterDecisionRepository.saveAll(decisions);
             }
-            biddingPackageLetterDecisionRepository.saveAll(decisions);
         }
         return result;
     }
