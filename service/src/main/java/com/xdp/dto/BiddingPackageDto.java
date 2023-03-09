@@ -54,6 +54,7 @@ public class BiddingPackageDto {
     private String divisionRefNos;
     private String buyerUnit;
     private String reply;
+    private String biddingForm;
     private Integer status;
     private String createBy;
     private Date createDate;
