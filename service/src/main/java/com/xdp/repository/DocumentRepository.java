@@ -77,4 +77,21 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "and doc.ref is not null " +
             "order by doc.createDate asc ")
     List<Document> findByBiddingPackageCodeAndStatusForPortal(String biddingPackageCode, List<String> refTypes, Integer status);
+
+    @Query(value = "select doc from Document doc " +
+            "where doc.biddingPackageCode = :biddingPackageCode " +
+            "and doc.refType in :refTypes " +
+            "and doc.status = :status " +
+            "and doc.ref is not null " +
+            "order by doc.createDate asc ")
+    Page<Document> findByBiddingPackageCodeAndStatusForPortal(String biddingPackageCode, List<String> refTypes, Integer status, Pageable pageable);
+
+    @Query(value = "select doc from Document doc " +
+            "where doc.biddingPackageCode = :biddingPackageCode " +
+//            "and doc.refType in ('BiddingPackageLetter', 'BiddingDocument') " +
+            "and ((doc.refType = 'BiddingDocument') or (doc.refType = :refType and doc.refId = :refId)) " +
+            "and doc.status = :status " +
+            "and doc.ref is not null " +
+            "order by doc.createDate asc ")
+    Page<Document> findByBiddingPackageCodeAndStatusForPortal2(String biddingPackageCode, String refType, String refId, Integer status, Pageable pageable);
 }

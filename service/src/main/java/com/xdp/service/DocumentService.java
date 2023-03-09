@@ -140,7 +140,6 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
         List<String> prNumbers = List.of(biddingPackage.get().getPrNumbers().split(","));
         return estimateAppraisalRepository.findAllByPrNumberInAndStatusAndStateNot(prNumbers, Constants.ENTITY_ACTIVE);
-
     }
 
     public Page<DocumentDto> filterByRef(String refType, String refId, String createBy, Pageable pageable) {
@@ -164,15 +163,28 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         Page<Document> docs;
         if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
             List<String> ids = estimateAppraisalIdsByBiddingPackageCode(refId);
+
             if (ids.isEmpty()) {
                 docs = repository.findSignedByBiddingPackageCodeAndStatus(refId, Constants.ENTITY_ACTIVE, pageable);
+
             } else {
                 // lấy thêm file từ thẩm định dự toán
                 docs = repository.findSignedByBiddingPackageCodeAndEstimatedAndStatus(refId, ids, Constants.ENTITY_ACTIVE, pageable);
             }
+
+        } else if (Objects.equals(refType, BiddingPackageLetter.class.getSimpleName())) {
+            BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findById(refId)
+                    .orElseThrow(() -> new BsrException(400, "not-found"));
+
+//            List<String> refTypes = Arrays.asList("BiddingPackageLetter", "BiddingDocument");
+
+            docs = repository.findByBiddingPackageCodeAndStatusForPortal2(biddingPackageLetter.getBiddingPackageCode(), refType, refId, Constants.ENTITY_ACTIVE, pageable);
+
         } else {
             docs = repository.findSignedByRefTypeAndRefIdAndStatus(refType, refId, Constants.ENTITY_ACTIVE, pageable);
+
         }
+
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
     }
