@@ -248,4 +248,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         List<BiddingPackageVendor> biddingPackageVendors = repository.filterByBiddingPackageLetter(companyId, biddingPackageLetterId);
         return biddingPackageVendors;
     }
+    @Transactional(readOnly = true)
+    public List<BiddingPackageVendor> filterByIds(Long companyId, String actorId, Set<String> ids){
+        if(ids == null || ids.isEmpty()){
+            return new ArrayList<>();
+        }
+        List<BiddingPackageVendor> biddingPackageVendors = repository.findAllByCompanyIdAndIdInAndStatus
+                (companyId, ids, Constants.ENTITY_ACTIVE);
+        return biddingPackageVendors;
+    }
 }
