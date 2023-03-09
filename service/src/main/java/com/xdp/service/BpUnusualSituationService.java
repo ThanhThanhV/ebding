@@ -31,6 +31,7 @@ public class BpUnusualSituationService implements Loggable {
         List<BpUnusualSituationDto> result = new ArrayList<>();
         for(BiddingPackageLetter item : biddingPackageLetters){
             BpUnusualSituationDto dto = BpUnusualSituationDto.builder()
+                    .id(item.getId())
                     .description(item.getDescription())
                     .state(item.getState())
                     .type(Constants.EXTENSION_LETTER)
@@ -46,6 +47,7 @@ public class BpUnusualSituationService implements Loggable {
 
         for(BidOpenRequestReport item : bidOpenRequestReports){
             BpUnusualSituationDto dto = BpUnusualSituationDto.builder()
+                    .id(item.getId())
                     .description(item.getDescription())
                     .state(item.getState())
                     .type(Constants.BID_OPEN_REQUEST_REPORT)
