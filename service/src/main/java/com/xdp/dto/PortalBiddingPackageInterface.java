@@ -17,4 +17,6 @@ public interface PortalBiddingPackageInterface {
     String getTenderNoticeId();
     String getBiddingPackageId();
     String getEmail();
+    Long getBiddingDocumentFee();
+    String getVendorSelectionMethod();
 }

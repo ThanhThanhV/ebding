@@ -287,7 +287,9 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "       bpv.state as biddingPackageVendorState, " +
             "       bpv.userId as userId, " +
             "       ten.id as tenderNoticeId, " +
-            "       bp.id as biddingPackageId " +
+            "       bp.id as biddingPackageId, " +
+            "       ten.biddingDocumentFee as biddingDocumentFee, " +
+            "       bp.vendorSelectionMethod as vendorSelectionMethod " +
             "from BiddingPackage bp " +
             "         join TenderNotice ten " +
             "              on bp.code = ten.biddingCode " +
