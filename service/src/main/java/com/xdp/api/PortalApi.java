@@ -1,6 +1,7 @@
 package com.xdp.api;
 
 import com.xdp.command.RegistryBiddingPackageCommand;
+import com.xdp.command.SubmitBiddingPackageDocumentCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.service.BiddingPackageVendorService;
@@ -65,6 +66,17 @@ public class PortalApi {
                                        @PathVariable("refId") String refId) {
         try {
             return ResponseUtils.handlerSuccess(portalService.getDocuments(cid, uid, refType, refId));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping(value = "/submit-bidding-package")
+    public ResponseEntity submitBiddingPackageDocument(@RequestHeader(name = "cid", required = false) Long cid,
+                                                       @RequestHeader(name= "uid", required = false) String uid,
+                                                       @RequestBody @Valid SubmitBiddingPackageDocumentCommand cmd) {
+        try {
+            return ResponseUtils.handlerSuccess(portalService.submitBiddingPackageDocument(cid, uid, cmd));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }

@@ -881,5 +881,16 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         List<Document> docs = repository.findByBiddingPackageCodeAndStatusForPortal(refId, refTypes, Constants.ENTITY_ACTIVE);
         return MapperUtils.map(docs, DocumentDto.class);
     }
+
+    public List<DocumentDto> submitBiddingPackageDocument(Long cid, Set<String> ids) {
+        List<Document> docs = repository.findByIdIn(ids);
+        // check enough type of document
+        for(Document doc: docs) {
+            doc.setState(DocumentStatusEnum.ATTENDED.getValue());
+        }
+        docs = repository.saveAll(docs);
+
+        return MapperUtils.map(docs, DocumentDto.class);
+    }
 }
 
