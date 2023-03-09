@@ -1,5 +1,7 @@
 package com.xdp.service;
 
+import com.xdp.bsr.exception.BsrException;
+import com.xdp.command.BiddingPackageLetterDecisionCommand;
 import com.xdp.command.BpLetterCreateUpdateCommand;
 import com.xdp.command.BpLetterCriteria;
 import com.xdp.command.BpLetterStateCommand;
@@ -7,8 +9,9 @@ import com.xdp.dto.BiddingPackageLetterDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageLetter;
-import com.xdp.model.BiddingPackageLetterVendor;
+import com.xdp.model.BiddingPackageLetterDecision;
 import com.xdp.model.BiddingPackageVendor;
+import com.xdp.repository.BiddingPackageLetterDecisionRepository;
 import com.xdp.repository.BiddingPackageLetterRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
@@ -31,6 +34,7 @@ import java.util.*;
 public class BiddingPackageLetterService {
 
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
+    private final BiddingPackageLetterDecisionRepository biddingPackageLetterDecisionRepository;
     private final BiddingPackageService biddingPackageService;
     private final StateService stateService;
     private final BiddingDocumentService biddingDocumentService;
@@ -93,10 +97,13 @@ public class BiddingPackageLetterService {
             throw new BusinessException("bidding_package_letter_not_found");
         }
         BiddingPackageLetterDto dto = MapperUtils.map(biddingPackageLetterOptional.get(), BiddingPackageLetterDto.class);
-        if(Constants.EXTENSION_LETTER.equals(dto.getType())){
+        if (Constants.EXTENSION_LETTER.equals(dto.getType())) {
             List<BiddingPackageVendor> biddingPackageVendors = biddingPackageVendorService.filterByBiddingPackageLetter
                     (companyId, id);
             dto.setBiddingPackageVendors(biddingPackageVendors);
+
+            List<BiddingPackageLetterDecision> decisions = biddingPackageLetterDecisionRepository.findByBiddingPackageLetterIdAndStatus(id, Constants.ENTITY_ACTIVE);
+            dto.setDecisions(decisions);
         }
         return dto;
     }
@@ -104,52 +111,52 @@ public class BiddingPackageLetterService {
     @Transactional
     public BiddingPackageLetterDto create(Long companyId, String userId, BpLetterCreateUpdateCommand command) {
         BiddingPackageLetter biddingPackageLetter = new BiddingPackageLetter();
-        if(Constants.TENDER_INVITATION_LETTER.equals(command.getType())){
+        if (Constants.TENDER_INVITATION_LETTER.equals(command.getType())) {
             biddingPackageLetter = createOnlyActiveLetter(companyId, userId, command);
-        }else if(Constants.PRICE_OFFER_LETTER.equals(command.getType())){
+        } else if (Constants.PRICE_OFFER_LETTER.equals(command.getType())) {
             biddingPackageLetter = createOnlyActiveLetter(companyId, userId, command);
 
 //            update contract type for bidding package
             biddingPackageService.changeContractType(companyId, command.getBiddingPackageCode(), command.getContractType());
-        }else if(Constants.EXTENSION_LETTER.equals(command.getType())){
+        } else if (Constants.EXTENSION_LETTER.equals(command.getType())) {
             biddingPackageLetter = createExtensionLetter(companyId, userId, command);
         }
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
     }
 
     @Transactional
-    public BiddingPackageLetterDto update(Long companyId, String userId, BpLetterCreateUpdateCommand command, String id){
+    public BiddingPackageLetterDto update(Long companyId, String userId, BpLetterCreateUpdateCommand command, String id) {
         Optional<BiddingPackageLetter> biddingPackageLetterOptional =
                 biddingPackageLetterRepository.findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
-        if(biddingPackageLetterOptional.isEmpty()){
+        if (biddingPackageLetterOptional.isEmpty()) {
             throw new BusinessException("bp_letter_not_found");
         }
         BiddingPackageLetter bpLetter = biddingPackageLetterOptional.get();
         List<String> validBpLetterStates = List.of(BpLetterStateEnum.NEW.getValue(), BpLetterStateEnum.REJECTED.getValue(),
                 BpLetterStateEnum.RECALL.getValue());
-        if(!validBpLetterStates.contains(bpLetter.getState())){
+        if (!validBpLetterStates.contains(bpLetter.getState())) {
             throw new BusinessException("bp_letter_has_invalid_state");
         }
 
         BiddingPackageLetter savedBpLetter = process(companyId, userId, command, bpLetter);
 
 //            update contract type for bidding package
-        if(Constants.PRICE_OFFER_LETTER.equals(bpLetter.getType())){
+        if (Constants.PRICE_OFFER_LETTER.equals(bpLetter.getType())) {
             biddingPackageService.changeContractType(companyId, command.getBiddingPackageCode(), command.getContractType());
         }
         return MapperUtils.map(savedBpLetter, BiddingPackageLetterDto.class);
     }
 
     @Transactional
-    public BiddingPackageLetterDto changeState(Long companyId, String actorId, String id, BpLetterStateCommand command){
+    public BiddingPackageLetterDto changeState(Long companyId, String actorId, String id, BpLetterStateCommand command) {
         Optional<BiddingPackageLetter> biddingPackageLetterOptional =
                 biddingPackageLetterRepository.findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
-        if(biddingPackageLetterOptional.isEmpty()){
+        if (biddingPackageLetterOptional.isEmpty()) {
             throw new BusinessException("bp_letter_not_found");
         }
         boolean isExistNextState = stateService.checkNextState
                 (Constants.BIDDING_PACKAGE_LETTER, Constants.BIDDING_PACKAGE_LETTER, command.getNextState());
-        if(!isExistNextState){
+        if (!isExistNextState) {
             throw new BusinessException("bidding_package_letter_state_invalid");
         }
         BiddingPackageLetter biddingPackageLetter = biddingPackageLetterOptional.get();
@@ -160,13 +167,13 @@ public class BiddingPackageLetterService {
         biddingPackageLetterRepository.save(biddingPackageLetter);
 
 //        update bidding open time, bidding close time to bidding document
-        if(BpLetterStateEnum.APPROVED.getValue().equals(command.getNextState())){
-            if(Constants.TENDER_INVITATION_LETTER.equals(biddingPackageLetter.getType())){
+        if (BpLetterStateEnum.APPROVED.getValue().equals(command.getNextState())) {
+            if (Constants.TENDER_INVITATION_LETTER.equals(biddingPackageLetter.getType())) {
                 biddingDocumentService.updateOpenCloseBiddingDate
                         (biddingPackageLetter.getBiddingPackageCode(), Constants.TENDER_INVITATION_LETTER,
                                 biddingPackageLetter.getClosedBiddingDate(), biddingPackageLetter.getOpenedBiddingDate());
             }
-            if(Constants.PRICE_OFFER_LETTER.equals(biddingPackageLetter.getType())){
+            if (Constants.PRICE_OFFER_LETTER.equals(biddingPackageLetter.getType())) {
                 biddingPackageService.updateOpenAndCloseTime(companyId, biddingPackageLetter.getBiddingPackageCode(),
                         biddingPackageLetter.getClosedBiddingDate(), biddingPackageLetter.getOpenedBiddingDate(), null);
             }
@@ -176,11 +183,11 @@ public class BiddingPackageLetterService {
     }
 
     private BiddingPackageLetter createExtensionLetter(Long companyId, String userId,
-                                                          BpLetterCreateUpdateCommand command){
+                                                       BpLetterCreateUpdateCommand command) {
         List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository.filterExtensionLetter
                 (companyId, command.getBiddingPackageCode(), Constants.EXTENSION_LETTER,
                         List.of(BpLetterStateEnum.CANCELED.getValue(), BpLetterStateEnum.APPROVED.getValue()));
-        if(biddingPackageLetters.size() > 0){
+        if (biddingPackageLetters.size() > 0) {
             throw new BusinessException("extension_letter_exists");
         }
         BiddingPackageLetter biddingPackageLetter = build(companyId, userId, command);
@@ -188,7 +195,7 @@ public class BiddingPackageLetterService {
         return biddingPackageLetter;
     }
 
-//    create tender invitation letter, price offer letter
+    //    create tender invitation letter, price offer letter
 //    a bidding package can have only one active invitation letter, price offer letter
     private BiddingPackageLetter createOnlyActiveLetter(Long companyId, String userId,
                                                         BpLetterCreateUpdateCommand command) {
@@ -200,9 +207,10 @@ public class BiddingPackageLetterService {
         return build(companyId, userId, command);
     }
 
+    @Transactional
     private BiddingPackageLetter process(Long companyId, String userId, BpLetterCreateUpdateCommand command,
-                                        BiddingPackageLetter bpLetter){
-        if(Constants.TENDER_INVITATION_LETTER.equals(bpLetter.getType())){
+                                         BiddingPackageLetter bpLetter) {
+        if (Constants.TENDER_INVITATION_LETTER.equals(bpLetter.getType())) {
             bpLetter.setDescription(command.getDescription());
             bpLetter.setRemark(command.getRemark());
             bpLetter.setClosedBiddingDate(command.getClosedBiddingDate());
@@ -210,9 +218,9 @@ public class BiddingPackageLetterService {
             bpLetter.setRecipient(command.getRecipient());
             bpLetter.setModifiedDate(Date.from(Instant.now()));
             bpLetter.setUpdateBy(userId);
-        }else if(Constants.PRICE_OFFER_LETTER.equals(bpLetter.getType())){
+        } else if (Constants.PRICE_OFFER_LETTER.equals(bpLetter.getType())) {
 //            update price offer letter
-            if(!bpLetter.getBiddingPackageCode().equals(command.getBiddingPackageCode())){
+            if (!bpLetter.getBiddingPackageCode().equals(command.getBiddingPackageCode())) {
                 boolean isExists = biddingPackageLetterRepository.existsByCompanyIdAndBiddingPackageCodeAndStatusAndStateNotAndType
                         (companyId, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE,
                                 BpLetterStateEnum.CANCELED.getValue(), command.getType());
@@ -239,7 +247,7 @@ public class BiddingPackageLetterService {
             bpLetter.setContractType(command.getContractType());
             bpLetter.setReceiveLocation(command.getReceiveLocation());
             bpLetter.setContact(command.getContact());
-        }else if (Constants.EXTENSION_LETTER.equals(bpLetter.getType())){
+        } else if (Constants.EXTENSION_LETTER.equals(bpLetter.getType())) {
             bpLetter.setNewCloseBiddingDate(command.getNewCloseBiddingDate());
             bpLetter.setNewOpenedBiddingDate(command.getNewOpenedBiddingDate());
             bpLetter.setNewEffectiveBiddingDocumentTime(command.getNewEffectiveBiddingDocumentTime());
@@ -250,14 +258,38 @@ public class BiddingPackageLetterService {
             bpLetter.setExtensionReason(command.getExtensionReason());
             bpLetter.setDescription(command.getDescription());
             bpLetter.setRecipient(command.getRecipient());
+
+        }
+
+        //remove and create new decisions
+
+        if (Constants.EXTENSION_LETTER.equals(command.getType())) {
+            biddingPackageLetterDecisionRepository.deleteByBiddingPackageLetterId(bpLetter.getId());
+            List<BiddingPackageLetterDecision> decisions = new ArrayList<>();
+            for (BiddingPackageLetterDecisionCommand i : command.getDecisions()) {
+                BiddingPackageLetterDecision decision = BiddingPackageLetterDecision.builder()
+                        .biddingPackageCode(command.getBiddingPackageCode())
+                        .biddingPackageLetterId(bpLetter.getId())
+                        .decisionId(i.getDecisionId())
+                        .decisionRefNo(i.getDecisionRefNo())
+                        .authorizationLevel(i.getAuthorizationLevel())
+                        .approvedDate(i.getApprovedDate())
+                        .description(i.getDescription())
+                        .teamType(i.getTeamType()) // tổ chuyên gia hoặc căn cứ chung
+                        .type(i.getType()) // Công Văn, Quyết Định
+                        .build();
+                decisions.add(decision);
+            }
+            biddingPackageLetterDecisionRepository.saveAll(decisions);
         }
 
         return biddingPackageLetterRepository.save(bpLetter);
     }
 
+    @Transactional
     private BiddingPackageLetter build(Long companyId, String userId, BpLetterCreateUpdateCommand command) {
         BiddingPackageLetter builder = new BiddingPackageLetter();
-        if(Constants.TENDER_INVITATION_LETTER.equals(command.getType())){
+        if (Constants.TENDER_INVITATION_LETTER.equals(command.getType())) {
             builder = BiddingPackageLetter.builder()
                     .companyId(companyId)
                     .code(generateCode(command.getType()))
@@ -308,7 +340,7 @@ public class BiddingPackageLetterService {
                     .divisionRefNos(command.getDivisionRefNos())
                     .prNumbers(command.getPrNumbers())
                     .build();
-        }else if(Constants.EXTENSION_LETTER.equals(command.getType())){
+        } else if (Constants.EXTENSION_LETTER.equals(command.getType())) {
             builder = BiddingPackageLetter.builder()
                     .companyId(companyId)
                     .code(generateCode(command.getType()))
@@ -340,8 +372,30 @@ public class BiddingPackageLetterService {
                     .divisionRefNos(command.getDivisionRefNos())
                     .prNumbers(command.getPrNumbers())
                     .build();
+        } else {
+            throw new BsrException(400, "cannot create/update");
         }
-        return biddingPackageLetterRepository.save(builder);
+
+        BiddingPackageLetter result = biddingPackageLetterRepository.save(builder);
+        if (Constants.EXTENSION_LETTER.equals(command.getType())) {
+            List<BiddingPackageLetterDecision> decisions = new ArrayList<>();
+            for (BiddingPackageLetterDecisionCommand i : command.getDecisions()) {
+                BiddingPackageLetterDecision decision = BiddingPackageLetterDecision.builder()
+                        .biddingPackageCode(command.getBiddingPackageCode())
+                        .biddingPackageLetterId(result.getId())
+                        .decisionId(i.getDecisionId())
+                        .decisionRefNo(i.getDecisionRefNo())
+                        .authorizationLevel(i.getAuthorizationLevel())
+                        .approvedDate(i.getApprovedDate())
+                        .description(i.getDescription())
+                        .teamType(i.getTeamType()) // tổ chuyên gia hoặc căn cứ chung
+                        .type(i.getType()) // Công Văn, Quyết Định
+                        .build();
+                decisions.add(decision);
+            }
+            biddingPackageLetterDecisionRepository.saveAll(decisions);
+        }
+        return result;
     }
 
     private String generateCode(@NonNull String type) {
