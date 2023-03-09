@@ -14,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.util.List;
+import java.util.Set;
 
 @RestController
 @RequestMapping("/bidding-package-vendor")
@@ -72,5 +73,11 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
                                       @PathVariable("id") String id,
                                       @RequestBody @Valid BpVendorChangePushLetterStateCommand cmd){
         return ResponseUtils.handlerSuccess(biddingPackageVendorService.changePushLetterState(cid, uid, id, cmd));
+    }
+    @GetMapping("/filter")
+    public ResponseEntity filterByIds(@RequestHeader("cid") Long cid,
+                                      @RequestHeader("uid") String uid,
+                                      @RequestParam(required = false) Set<String> ids){
+        return ResponseUtils.handlerSuccess(biddingPackageVendorService.filterByIds(cid, uid, ids));
     }
 }
