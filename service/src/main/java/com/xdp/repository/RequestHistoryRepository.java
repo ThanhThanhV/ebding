@@ -19,6 +19,6 @@ public interface RequestHistoryRepository extends JpaRepository<RequestHistory, 
             "where doc.refType = :refType " +
             "and doc.refId = :refId " +
             "and doc.status = :status " +
-            "order by doc.createDate asc ")
+            "order by doc.createDate desc ")
     Page<RequestHistory> findByRefTypeAndRefIdAndStatus(String refType, String refId, Integer status, Pageable pageable);
 }

@@ -3,10 +3,13 @@ package com.xdp.service;
 import com.xdp.command.BoRequestReportCreateUpdateCommand;
 import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.BoRequestReportCreateUpdateDto;
+import com.xdp.dto.BoRequestReportDto;
+import com.xdp.dto.BoRequestReportVendorDto;
 import com.xdp.event.BoRequestReportCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BidOpenRequestReport;
 import com.xdp.repository.BoRequestReportRepository;
 import com.xdp.utils.enums.BiddingPackageEnum;
@@ -18,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -27,15 +31,19 @@ public class BoRequestReportService implements Loggable {
     private final ApplicationEventPublisher applicationEventPublisher;
     private final BiddingPackageService biddingPackageService;
     private final StateService stateService;
+    private final BoRequestReportVendorService boRequestReportVendorService;
 
     @Transactional(readOnly = true)
-    public BidOpenRequestReport findOne(Long companyId,  String id){
+    public BoRequestReportDto findOne(Long companyId,  String id){
         Optional<BidOpenRequestReport> bidOpenRequestReportOptional = boRequestReportRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if(bidOpenRequestReportOptional.isEmpty()){
             throw new BusinessException("bo_request_report_not_found");
         }
-        return bidOpenRequestReportOptional.get();
+        BoRequestReportDto dto = MapperUtils.map(bidOpenRequestReportOptional.get(), BoRequestReportDto.class);
+        List<BoRequestReportVendorDto> vendorDtos = boRequestReportVendorService.filterByBoRequestReport(companyId, id);
+        dto.setVendors(vendorDtos);
+        return dto;
     }
 
     @Transactional
