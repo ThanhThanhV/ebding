@@ -2,10 +2,7 @@ package com.xdp.api;
 
 import com.xdp.command.*;
 import com.xdp.lib.utils.ResponseUtils;
-import com.xdp.service.BiddingPackageDocumentService;
-import com.xdp.service.BiddingPackageItemService;
-import com.xdp.service.BiddingPackageService;
-import com.xdp.service.VendorShortlistService;
+import com.xdp.service.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
@@ -23,6 +20,7 @@ public class BiddingPackageApi {
     private final BiddingPackageItemService biddingPackageItemService;
     private final BiddingPackageDocumentService biddingPackageDocumentService;
     private final VendorShortlistService vendorShortlistService;
+    private final BpUnusualSituationService bpUnusualSituationService;
 
     @GetMapping
     public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
@@ -148,5 +146,12 @@ public class BiddingPackageApi {
                                                          @PathVariable("code") String biddingPackageCode,
                                                          @PathVariable String vendorCode){
         return ResponseUtils.handlerSuccess(biddingPackageService.filterInterestedBiddingPackage(companyId, biddingPackageCode, vendorCode));
+    }
+
+    @GetMapping("/{code}/unusual-situation-docs")
+    public ResponseEntity filterUnusualSituationDocs(@RequestHeader(value = "cid", required = false) Long companyId,
+                                                    @RequestHeader(value = "uid", required = false) String userId,
+                                                    @PathVariable("code") String biddingPackageCode){
+        return ResponseUtils.handlerSuccess(bpUnusualSituationService.filterByBiddingPackage(companyId, biddingPackageCode));
     }
 }
