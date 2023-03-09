@@ -7,7 +7,7 @@ import java.util.Objects;
 @Getter
 public enum RequestHistoryStateEnum {
     DRAFT("Draft"),
-    IN_PROGRESS("In_Progress"),
+    IN_PROGRESS("InProgress"),
     COMPLETED("Completed");
 
     private final String value;

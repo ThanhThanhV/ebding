@@ -8,7 +8,7 @@ import java.util.Objects;
 @Getter
 public enum EOStateEnum {
     DRAFT("Draft"), // thu hồi, trình lại
-    SIGNING("In_Progress"), // đang xử lý
+    SIGNING("InProgress"), // đang xử lý
     APPROVED("Completed"), // ký hoàn thành
     REJECTED("Rejected"), // trả , từ chối
     CANCELED("Canceled"), // thu hồi
