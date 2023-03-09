@@ -1,6 +1,6 @@
 package com.xdp.schedule;
 
-import com.xdp.crm.sale.notice.ContractNoticeService;
+//import com.xdp.crm.sale.notice.ContractNoticeService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.tenant.TenantManager;
 import io.vertx.core.json.Json;
@@ -19,16 +19,16 @@ import java.util.Map;
 @Service
 public class NotificationHandler implements Handler {
 
-    private final ContractNoticeService noticeService;
+//    private final ContractNoticeService noticeService;
     private final TenantManager tenantManager;
     @Value("${nspace.tenant.default:false}")
     boolean supportTenantDefault;
 
     public NotificationHandler(
-            ContractNoticeService noticeService,
+//            ContractNoticeService noticeService,
 
             TenantManager tenantManager) {
-        this.noticeService = noticeService;
+//        this.noticeService = noticeService;
         this.tenantManager = tenantManager;
     }
 
@@ -47,7 +47,7 @@ public class NotificationHandler implements Handler {
             }
             String uid = "system";
             Long contractId = scheduleDTO.getTaskId();
-            noticeService.createContractNotice(companyId, uid, contractId);
+//            noticeService.createContractNotice(companyId, uid, contractId);
         } catch (Exception e) {
             e.printStackTrace();
         }

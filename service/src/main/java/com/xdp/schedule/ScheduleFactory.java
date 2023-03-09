@@ -1,7 +1,7 @@
 package com.xdp.schedule;
 
 import com.lmax.disruptor.EventHandler;
-import com.xdp.crm.sale.notice.ContractNoticeService;
+//import com.xdp.crm.sale.notice.ContractNoticeService;
 import com.xdp.kafka.KafkaDisruptor;
 import com.xdp.lib.tenant.TenantManager;
 import lombok.RequiredArgsConstructor;
@@ -28,7 +28,7 @@ public class ScheduleFactory {
     @Value("${nspace.contractScheduleTopic:request-schedule}")
     public String scheduleTopic; // khai báo kênh nhận
 
-    private final ContractNoticeService contractNoticeService;
+//    private final ContractNoticeService contractNoticeService;
 
     @Autowired
     protected TenantManager tenantManager;
@@ -37,7 +37,7 @@ public class ScheduleFactory {
     @PostConstruct
     public void load() {
         List<EventHandler> handlers = new ArrayList<>();
-        handlers.add(new HandlerFactory( contractNoticeService , tenantManager));
+//        handlers.add(new HandlerFactory( contractNoticeService , tenantManager));
         KafkaDisruptor.build(scheduleTopic, bootstrapServers, group, handlers.toArray(EventHandler[]::new));
     }
 }

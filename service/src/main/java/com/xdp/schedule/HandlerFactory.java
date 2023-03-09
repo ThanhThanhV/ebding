@@ -1,7 +1,6 @@
 package com.xdp.schedule;
 
 import com.lmax.disruptor.EventHandler;
-import com.xdp.crm.sale.notice.ContractNoticeService;
 import com.xdp.kafka.disruptor.DisruptorEvent;
 import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.tenant.TenantManager;
@@ -25,20 +24,16 @@ public class HandlerFactory implements EventHandler<DisruptorEvent<String, byte[
     private static Map<String, Handler> mapper = new ConcurrentHashMap<>();
     private static String MAIL_KEY = "schedule_contract_notice";
 
-    private final ContractNoticeService noticeService;
-    private final TenantManager tenantManager;
+//    private final ContractNoticeService noticeService;
+//    private final TenantManager tenantManager;
 
     // nhận và lọc sự kiện gửi mail
-    @Autowired
-    public HandlerFactory(
-            ContractNoticeService noticeService,
-            TenantManager tenantManager) {
-        this.noticeService = noticeService;
-        this.tenantManager = tenantManager;
-        mapper.put(MAIL_KEY, new NotificationHandler(
-                noticeService,
-                tenantManager));
-    }
+//    @Autowired
+//    public HandlerFactory(ContractNoticeService noticeService, TenantManager tenantManager) {
+//        this.noticeService = noticeService;
+//        this.tenantManager = tenantManager;
+//        mapper.put(MAIL_KEY, new NotificationHandler(noticeService, tenantManager));
+//    }
 
     @Override
     public void onEvent(DisruptorEvent<String, byte[]> event, long sequence, boolean endOfBatch) {
