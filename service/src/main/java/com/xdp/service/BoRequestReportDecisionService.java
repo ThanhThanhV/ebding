@@ -40,15 +40,15 @@ public class BoRequestReportDecisionService implements Loggable {
                     .companyId(companyId)
                     .biddingOpenRequestId(bidOpenRequestReportId)
                     .decisionId(item.getDecisionId())
-                    .decisionRefNo(item.getDecisionRefNo())
                     .type(item.getType())
                     .createBy(actorId)
                     .updateBy(actorId)
                     .createDate(now)
                     .modifiedDate(now)
                     .build();
+            boRequestReportDecisions.add(boRequestReportDecision);
         }
-
+        boRequestReportDecisionRepository.saveAll(boRequestReportDecisions);
     }
 
     private void removeAll(Long companyId, String bidOpenRequestReportId){

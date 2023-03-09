@@ -55,9 +55,9 @@ public class BoRequestReportCreateUpdateCommand implements Serializable {
     @NoArgsConstructor
     @Log4j2
     public static class BoRequestReportVendorCommand implements Serializable {
-        private String biddingPackageVendorId;
+        private List<String> biddingPackageVendorIds;
         //    2 loai: nha thau nop ho so de xuat, nha thau mua HSMT/HSYC
-        private String type;
+        private String state;
         //    danh sach nha thau nop HSMT/HSYC theo lan gia han thu bao nhieu
         private Long extensionTime;
     }
