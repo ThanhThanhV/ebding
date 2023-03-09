@@ -182,7 +182,10 @@ public class BiddingPackageLetterService {
                 List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository.filterApprovedExtensionLetter
                         (companyId, biddingPackageLetter.getBiddingPackageCode());
                 if(biddingPackageLetters.size() > 0){
-                    latestExtensionNumber = biddingPackageLetters.get(0).getExtensionNumber() + 1;
+                    Long currentExtensionNumber = biddingPackageLetters.get(0).getExtensionNumber();
+                    latestExtensionNumber = currentExtensionNumber == null ?
+                            Constants.INIT_EXTENSION_NUMBER :
+                            currentExtensionNumber + 1;
                 }
                 biddingPackageLetter.setExtensionNumber(latestExtensionNumber);
 
@@ -362,7 +365,7 @@ public class BiddingPackageLetterService {
             Long latestExtensionNumber = Constants.INIT_EXTENSION_NUMBER;
             List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository.filterApprovedExtensionLetter
                     (companyId, command.getBiddingPackageCode());
-            if(biddingPackageLetters.size() > 0){
+            if(biddingPackageLetters.size() > 0 && biddingPackageLetters.get(0).getExtensionNumber() != null){
                 latestExtensionNumber = biddingPackageLetters.get(0).getExtensionNumber();
             }
             builder = BiddingPackageLetter.builder()
