@@ -3,6 +3,8 @@ package com.xdp.service;
 
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.RegistryBiddingPackageCommand;
+import com.xdp.command.SubmitBiddingPackageDocumentCommand;
+import com.xdp.dto.DocumentDto;
 import com.xdp.dto.DocumentPortalDto;
 import com.xdp.dto.PortalTenderNoticeDto;
 import com.xdp.dto.PortalTenderNoticeDtoInterface;
@@ -16,6 +18,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
 import java.util.List;
 
 @Service
@@ -64,5 +67,12 @@ public class PortalService extends BasePortalService implements Loggable {
         Long companyId = switchCompany(cid);
 
         return MapperUtils.map(documentService.getForPortal(companyId, refType, refId), DocumentPortalDto.class);
+    }
+
+    public List<DocumentPortalDto> submitBiddingPackageDocument(Long cid, String uid, SubmitBiddingPackageDocumentCommand cmd) {
+        Long companyId = switchCompany(cid);
+        // validate by biddingPackage
+        List<DocumentDto> documents = documentService.submitBiddingPackageDocument(companyId, new HashSet<String>(cmd.getDocuments()));
+        return MapperUtils.map(documents, DocumentPortalDto.class);
     }
 }

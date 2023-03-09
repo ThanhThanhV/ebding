@@ -9,7 +9,8 @@ public enum DocumentStatusEnum {
     SIGNED("Completed"),
     REJECTED("Rejected"),
     CANCELED("Canceled"),
-    REFERENCE("Reference");
+    REFERENCE("Reference"),
+    ATTENDED("Attended"); // khi nhà thầu gửi phê duyệt hồ sơ
 
     private final String value;
     DocumentStatusEnum(String value){
