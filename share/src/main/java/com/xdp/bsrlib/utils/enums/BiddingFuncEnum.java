@@ -14,7 +14,8 @@ public enum BiddingFuncEnum {
     FUNCT_CREATE_POLICY("bid_function_create_policy"),
     FUNCT_CREATE_HSMT_HSDT("bid_function_create_hsmt_hsdt"),
     FUNCT_CREATE_BIDDING_DOCUMENT("bid_function_create_bidding_document"),
-    FUNCT_CLARIFY_HSMT_HSDT("bid_function_clarify_hsmt_hsdt");
+    FUNCT_CLARIFY_HSMT_HSDT("bid_function_clarify_hsmt_hsdt"),
+    FUNCT_EXTEND_BIDDING("bid_function_extend_bidding");
 
     private final String value;
 
