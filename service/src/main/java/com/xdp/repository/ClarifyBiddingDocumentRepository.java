@@ -109,4 +109,6 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
             "")
     void updateResponseDateHSDT(Date responseDate, String biddingCode, String type, Set<String> states);
 
+    List<ClarifyBiddingDocument> findByContentFileIdInAndTypeInAndStateIn(Set<String> contentFileIds, Set<String> type, Set<String> state);
+
 }
