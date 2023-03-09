@@ -19,7 +19,7 @@ public class EOStepDto {
     private String step;
     private String name;
     private String state;
-    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss")
+//    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss")
     private Date date;
     private Long duration;
     private String history;

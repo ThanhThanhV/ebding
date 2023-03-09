@@ -62,7 +62,8 @@ public class RequestHistory extends PersistableEntity<String> {
         List<EOStepDto> stepProgres = new ArrayList<>();
         if (this.notes != null) {
             try {
-                stepProgres = Arrays.asList(new ObjectMapper().readValue(this.notes, EOStepDto[].class));
+//                stepProgres = Arrays.asList(new ObjectMapper().readValue(this.notes, EOStepDto[].class));
+                stepProgres = Arrays.asList(new Gson().fromJson(this.notes, EOStepDto[].class));
             } catch (Exception ex) {
                 log.error(ex.getMessage());
             }
