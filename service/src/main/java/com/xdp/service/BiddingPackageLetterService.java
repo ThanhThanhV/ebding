@@ -40,7 +40,6 @@ public class BiddingPackageLetterService {
     private final BiddingDocumentService biddingDocumentService;
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final BpLetterVendorService bpLetterVendorService;
-    private final TenderNoticeService tenderNoticeService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
@@ -189,9 +188,7 @@ public class BiddingPackageLetterService {
                 }
                 biddingPackageLetter.setExtensionNumber(latestExtensionNumber);
 
-//                update info for relate object
-                tenderNoticeService.updateNewOpenClosed(companyId, actorId, biddingPackageLetter.getBiddingPackageCode(),
-                        biddingPackageLetter.getNewOpenedBiddingDate(), biddingPackageLetter.getNewCloseBiddingDate());
+//                update info for relate bidding package
                 biddingPackageService.updateInfoRelateExtensionLetter(companyId, biddingPackageLetter.getBiddingPackageCode(),
                         biddingPackageLetter.getNewCloseBiddingDate(), biddingPackageLetter.getNewOpenedBiddingDate(),
                         latestExtensionNumber);
