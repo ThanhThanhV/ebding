@@ -538,6 +538,41 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 updateRefState(companyId, _refType, refObjects.get(_refType), state, docs);
             }
         }
+        // BiddingPackage
+        else if (List.of("BiddingPackageQA_HSDT", "BiddingPackageQA").contains(refType)) {
+            String nexState = null;
+            if (state == EOStateEnum.APPROVED) {
+                nexState = ClarifyDocumentEnum.APPROVED.getValue();
+
+            } else if (state == EOStateEnum.REJECTED) {
+                nexState = ClarifyDocumentEnum.CANCELED_EOFFICE.getValue();
+
+            } else if (state == EOStateEnum.CANCELED) {
+                nexState = ClarifyDocumentEnum.CANCELED_EOFFICE.getValue();
+
+            } else if (state == EOStateEnum.SIGNING) {
+                nexState = ClarifyDocumentEnum.SIGNING.getValue();
+
+            } else if (state == EOStateEnum.RETURNED) {
+                nexState = ClarifyDocumentEnum.REJECT.getValue();
+
+            } else if (state == EOStateEnum.DRAFT) {
+                nexState = ClarifyDocumentEnum.REJECT.getValue();
+
+            } else {
+                // policyState = null;
+            }
+            if (nexState != null) {
+                Set<String> contentFileIds = new HashSet<>();
+                for (Document doc: docs) {
+                    contentFileIds.add(doc.getContentId());
+                }
+                if (contentFileIds.size() > 0) {
+                    StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class).changeStateByContentFile(
+                            companyId, null, contentFileIds, nexState);
+                }
+            }
+        }
         else {
             throw new BsrException(500, "refType-not-found");
         }
