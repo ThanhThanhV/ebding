@@ -26,9 +26,8 @@ public class BoRequestReportVendor  extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String bidOpenRequestReportId;
-    private String biddingPackageVendorId;
-//    2 loai: nha thau nop ho so de xuat, nha thau mua HSMT/HSYC
-    private String type;
+    private String biddingPackageVendorIds;
+    private String biddingPackageVendorState;
 //    danh sach nha thau nop HSMT/HSYC theo lan gia han thu bao nhieu
     private Long extensionTime;
 }
