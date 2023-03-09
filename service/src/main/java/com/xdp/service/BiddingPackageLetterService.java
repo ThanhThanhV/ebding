@@ -165,7 +165,6 @@ public class BiddingPackageLetterService {
         biddingPackageLetter.setModifiedDate(Date.from(Instant.now()));
         biddingPackageLetter.setUpdateBy(actorId);
 
-        biddingPackageLetterRepository.save(biddingPackageLetter);
 
 //        update bidding open time, bidding close time to bidding document
         if (BpLetterStateEnum.APPROVED.getValue().equals(command.getNextState())) {
@@ -179,10 +178,23 @@ public class BiddingPackageLetterService {
                         biddingPackageLetter.getClosedBiddingDate(), biddingPackageLetter.getOpenedBiddingDate(), null);
             }
             if(Constants.EXTENSION_LETTER.equals(biddingPackageLetter.getType())){
+                Long latestExtensionNumber = Constants.INIT_EXTENSION_NUMBER;
+                List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository.filterApprovedExtensionLetter
+                        (companyId, biddingPackageLetter.getBiddingPackageCode());
+                if(biddingPackageLetters.size() > 0){
+                    latestExtensionNumber = biddingPackageLetters.get(0).getExtensionNumber() + 1;
+                }
+                biddingPackageLetter.setExtensionNumber(latestExtensionNumber);
+
+//                update info for relate object
                 tenderNoticeService.updateNewOpenClosed(companyId, actorId, biddingPackageLetter.getBiddingPackageCode(),
                         biddingPackageLetter.getNewOpenedBiddingDate(), biddingPackageLetter.getNewCloseBiddingDate());
+                biddingPackageService.updateInfoRelateExtensionLetter(companyId, biddingPackageLetter.getBiddingPackageCode(),
+                        biddingPackageLetter.getNewCloseBiddingDate(), biddingPackageLetter.getNewOpenedBiddingDate(),
+                        latestExtensionNumber);
             }
         }
+        biddingPackageLetterRepository.save(biddingPackageLetter);
 
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
     }
@@ -347,6 +359,12 @@ public class BiddingPackageLetterService {
                     .prNumbers(command.getPrNumbers())
                     .build();
         } else if (Constants.EXTENSION_LETTER.equals(command.getType())) {
+            Long latestExtensionNumber = Constants.INIT_EXTENSION_NUMBER;
+            List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository.filterApprovedExtensionLetter
+                    (companyId, command.getBiddingPackageCode());
+            if(biddingPackageLetters.size() > 0){
+                latestExtensionNumber = biddingPackageLetters.get(0).getExtensionNumber();
+            }
             builder = BiddingPackageLetter.builder()
                     .companyId(companyId)
                     .code(generateCode(command.getType()))
@@ -377,6 +395,7 @@ public class BiddingPackageLetterService {
                     .state(BpLetterStateEnum.NEW.getValue())
                     .divisionRefNos(command.getDivisionRefNos())
                     .prNumbers(command.getPrNumbers())
+                    .extensionNumber(latestExtensionNumber)
                     .build();
         } else {
             throw new BsrException(400, "cannot create/update");

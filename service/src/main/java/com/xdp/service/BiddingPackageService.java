@@ -502,4 +502,19 @@ public class BiddingPackageService implements Loggable {
         }
         biddingPackageRepository.save(biddingPackage);
     }
+
+    @Transactional
+    public void updateInfoRelateExtensionLetter(Long companyId, String biddingPackageCode, Date newCloseDate,
+                                                Date newOpenDate, Long latestExtensionNumber){
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        if(biddingPackageOptional.isEmpty()){
+            throw new BusinessException("bidding_package_not_found");
+        }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        biddingPackage.setNewCloseTime(newCloseDate);
+        biddingPackage.setNewOpenTime(newOpenDate);
+        biddingPackage.setExtensionNumber(latestExtensionNumber);
+        biddingPackageRepository.save(biddingPackage);
+    }
 }
