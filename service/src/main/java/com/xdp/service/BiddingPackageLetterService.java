@@ -185,6 +185,8 @@ public class BiddingPackageLetterService {
                     latestExtensionNumber = currentExtensionNumber == null ?
                             Constants.INIT_EXTENSION_NUMBER :
                             currentExtensionNumber + 1;
+                }else{
+                    latestExtensionNumber = latestExtensionNumber + 1;
                 }
                 biddingPackageLetter.setExtensionNumber(latestExtensionNumber);
 
