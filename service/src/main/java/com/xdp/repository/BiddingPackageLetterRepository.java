@@ -57,4 +57,15 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
 
     List<BiddingPackageLetter> findAllByCompanyIdAndBiddingPackageCodeAndStatusAndType
             (Long companyId, String biddingPackageCode, int status, String type);
+
+    @Query(value = "select bpl " +
+            "from BiddingPackageLetter bpl " +
+            "where bpl.companyId = :companyId " +
+            "and bpl.biddingPackageCode = :biddingPackageCode " +
+            "and bpl.status = 1 " +
+            "and bpl.type = 'EXTENSION_LETTER' " +
+            "and bpl.state = 'APPROVED' " +
+            "order by bpl.createDate desc ")
+    List<BiddingPackageLetter> filterApprovedExtensionLetter(@Param("companyId") Long companyId,
+                                                             @Param("biddingPackageCode") String biddingPackageCode);
 }

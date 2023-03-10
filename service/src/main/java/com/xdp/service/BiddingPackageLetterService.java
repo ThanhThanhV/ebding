@@ -40,7 +40,6 @@ public class BiddingPackageLetterService {
     private final BiddingDocumentService biddingDocumentService;
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final BpLetterVendorService bpLetterVendorService;
-    private final TenderNoticeService tenderNoticeService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
@@ -165,7 +164,6 @@ public class BiddingPackageLetterService {
         biddingPackageLetter.setModifiedDate(Date.from(Instant.now()));
         biddingPackageLetter.setUpdateBy(actorId);
 
-        biddingPackageLetterRepository.save(biddingPackageLetter);
 
 //        update bidding open time, bidding close time to bidding document
         if (BpLetterStateEnum.APPROVED.getValue().equals(command.getNextState())) {
@@ -179,10 +177,26 @@ public class BiddingPackageLetterService {
                         biddingPackageLetter.getClosedBiddingDate(), biddingPackageLetter.getOpenedBiddingDate(), null);
             }
             if(Constants.EXTENSION_LETTER.equals(biddingPackageLetter.getType())){
-                tenderNoticeService.updateNewOpenClosed(companyId, actorId, biddingPackageLetter.getBiddingPackageCode(),
-                        biddingPackageLetter.getNewOpenedBiddingDate(), biddingPackageLetter.getNewCloseBiddingDate());
+                Long latestExtensionNumber = Constants.INIT_EXTENSION_NUMBER;
+                List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository.filterApprovedExtensionLetter
+                        (companyId, biddingPackageLetter.getBiddingPackageCode());
+                if(biddingPackageLetters.size() > 0){
+                    Long currentExtensionNumber = biddingPackageLetters.get(0).getExtensionNumber();
+                    latestExtensionNumber = currentExtensionNumber == null ?
+                            Constants.INIT_EXTENSION_NUMBER :
+                            currentExtensionNumber + 1;
+                }else{
+                    latestExtensionNumber = latestExtensionNumber + 1;
+                }
+                biddingPackageLetter.setExtensionNumber(latestExtensionNumber);
+
+//                update info for relate bidding package
+                biddingPackageService.updateInfoRelateExtensionLetter(companyId, biddingPackageLetter.getBiddingPackageCode(),
+                        biddingPackageLetter.getNewCloseBiddingDate(), biddingPackageLetter.getNewOpenedBiddingDate(),
+                        latestExtensionNumber);
             }
         }
+        biddingPackageLetterRepository.save(biddingPackageLetter);
 
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
     }
@@ -347,6 +361,12 @@ public class BiddingPackageLetterService {
                     .prNumbers(command.getPrNumbers())
                     .build();
         } else if (Constants.EXTENSION_LETTER.equals(command.getType())) {
+            Long latestExtensionNumber = Constants.INIT_EXTENSION_NUMBER;
+            List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository.filterApprovedExtensionLetter
+                    (companyId, command.getBiddingPackageCode());
+            if(biddingPackageLetters.size() > 0 && biddingPackageLetters.get(0).getExtensionNumber() != null){
+                latestExtensionNumber = biddingPackageLetters.get(0).getExtensionNumber();
+            }
             builder = BiddingPackageLetter.builder()
                     .companyId(companyId)
                     .code(generateCode(command.getType()))
@@ -377,6 +397,7 @@ public class BiddingPackageLetterService {
                     .state(BpLetterStateEnum.NEW.getValue())
                     .divisionRefNos(command.getDivisionRefNos())
                     .prNumbers(command.getPrNumbers())
+                    .extensionNumber(latestExtensionNumber)
                     .build();
         } else {
             throw new BsrException(400, "cannot create/update");
