@@ -10,14 +10,17 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackage;
+import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
+import com.xdp.utils.enums.BpVendorStateEnum;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.camunda.feel.syntaxtree.In;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -40,7 +43,6 @@ public class BiddingPackageService implements Loggable {
     private final StateService stateService;
     private final BiddingPackageItemService biddingPackageItemService;
     private final BiddingPackageVendorService biddingPackageVendorService;
-//    private final TenderNoticeService tenderNoticeService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
@@ -526,5 +528,22 @@ public class BiddingPackageService implements Loggable {
             StaticContextAccessor.getBean(TenderNoticeService.class).updateNewOpenClosed(companyId, null,
                     biddingPackageCode, newOpenDate, newCloseDate);
         }
+    }
+
+    @Transactional
+    public void updateDocumentSentVendor(Long companyId, String biddingPackageCode){
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        if(biddingPackageOptional.isEmpty()){
+            throw new BusinessException("bidding_package_not_found");
+        }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        Page<BiddingPackageVendor> biddingPackageVendors = biddingPackageVendorService.findByBiddingPackage(companyId, biddingPackageCode,
+                List.of(BpVendorStateEnum.APPROVED.getValue()), Pageable.unpaged());
+        if(biddingPackageVendors.hasContent()){
+            long totalDocumentSentVendor = biddingPackageVendors.getTotalElements();
+            biddingPackage.setDocumentSentVendor(totalDocumentSentVendor);
+        }
+        biddingPackageRepository.save(biddingPackage);
     }
 }

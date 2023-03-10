@@ -79,4 +79,6 @@ public class BiddingPackage extends PersistableEntity<String> {
     private Date biddingDocumentReleaseDate;
    // loai goi thau: vat tu - MATERIAL, dich vu -SERVICE
     private String biddingForm;
+   // so luong nha thau da nop ho so du thau
+    private Long documentSentVendor;
 }

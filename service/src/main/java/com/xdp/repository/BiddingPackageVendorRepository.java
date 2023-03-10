@@ -46,4 +46,13 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
                                                             @Param("biddingPackageLetterId") String biddingPackageLetterId);
 
     List<BiddingPackageVendor> findAllByCompanyIdAndIdInAndStatus(Long companyId, Set<String> ids, int status);
+
+    @Query(value = "select bpv " +
+            "from BiddingPackageVendor bpv " +
+            "where bpv.companyId = :companyId " +
+            "and bpv.biddingPackageCode = :biddingPackageCode " +
+            "and bpv.state = 'APPROVED' " +
+            "and bpv.status = 1 ")
+    List<BiddingPackageVendor> filterDocumentSentVendors(@Param("companyId") Long companyId,
+                                                          @Param("biddingPackageCode") String biddingPackageCode);
 }
