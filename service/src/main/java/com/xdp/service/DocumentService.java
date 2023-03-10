@@ -573,6 +573,40 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
             }
         }
+        // BiddingPackage
+        else if (Objects.equals(refType, BidOpenRequestReport.class.getSimpleName())) {
+
+            BidOpenRequestReport bidOpenRequestReport = StaticContextAccessor.getBean(BoRequestReportRepository.class)
+                    .findById(refId).orElseThrow(() -> new BsrException(400, "not-found"));
+
+            String nexState = null;
+            if (state == EOStateEnum.APPROVED) {
+                nexState = BoRequestReportStateEnum.APPROVED.getValue();
+
+            } else if (state == EOStateEnum.REJECTED) {
+                nexState = BoRequestReportStateEnum.CANCELED.getValue();
+
+            } else if (state == EOStateEnum.CANCELED) {
+                nexState = BoRequestReportStateEnum.CANCELED.getValue();
+
+            } else if (state == EOStateEnum.SIGNING) {
+                nexState = BoRequestReportStateEnum.PENDING.getValue();
+
+            } else if (state == EOStateEnum.RETURNED) {
+                nexState = BoRequestReportStateEnum.REJECTED.getValue();
+
+            } else if (state == EOStateEnum.DRAFT) {
+//                nexState = BoRequestReportStateEnum.RETRIEVE;
+
+            } else {
+                // nexState = null;
+            }
+            if (nexState != null) {
+                StaticContextAccessor.getBean(BoRequestReportService.class).changeState(
+                        companyId, null, bidOpenRequestReport.getId(), nexState);
+
+            }
+        }
         else {
             throw new BsrException(500, "refType-not-found");
         }
