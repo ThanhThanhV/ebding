@@ -8,6 +8,7 @@ import com.xdp.command.ReceiveEOfficeCommand;
 import com.xdp.dto.EOStepDto;
 import com.xdp.dto.PayloadSignResponseDto;
 import com.xdp.lib.models.PersistableEntity;
+import com.xdp.utils.enums.EOStateEnum;
 import io.vertx.core.json.JsonObject;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -18,10 +19,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.springframework.beans.BeanUtils;
 
 import javax.persistence.*;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 import static io.vertx.core.http.impl.HttpClientConnection.log;
 
@@ -57,12 +55,15 @@ public class RequestHistory extends PersistableEntity<String> {
         }
     }
 
+    private Long calculateDuration(Date oldDate, Date newDate) {
+        return (newDate.getTime() - oldDate.getTime())/1000;
+    }
+
     public void adjustEOfficeStep(ReceiveEOfficeCommand res) {
         if (res == null) return;
         List<EOStepDto> stepProgres = new ArrayList<>();
         if (this.notes != null) {
             try {
-//                stepProgres = Arrays.asList(new ObjectMapper().readValue(this.notes, EOStepDto[].class));
                 stepProgres = Arrays.asList(new Gson().fromJson(this.notes, EOStepDto[].class));
             } catch (Exception ex) {
                 log.error(ex.getMessage());
@@ -87,7 +88,7 @@ public class RequestHistory extends PersistableEntity<String> {
                     .step(res.getNextStepId())
                     .date(res.getCurrentStepDate())
                     .name(res.getNextStepName())
-//                    .state(/)
+                    .state(EOStateEnum.DRAFT.getValue())
                     .duration(0L)
                     .build();
 //            nextStep.setHistory(Arrays.toString(new EOStepDto[]{nextStep}));
@@ -96,7 +97,7 @@ public class RequestHistory extends PersistableEntity<String> {
 
         for(EOStepDto item: stepProgres) {
             if (mapSteps.containsKey(item.getStep())) {
-                Long seconds = (mapSteps.get(item.getStep()).getDate().getTime() - item.getDate().getTime())/1000;
+                Long seconds = calculateDuration(item.getDate(), mapSteps.get(item.getStep()).getDate());
 
                 BeanUtils.copyProperties(mapSteps.get(item.getStep()), item, "history", "duration");
 
@@ -110,13 +111,22 @@ public class RequestHistory extends PersistableEntity<String> {
             }
         }
 
+        // update previous of steps
+        if (stepProgres.size() >= 2) {
+            EOStepDto lastStep = stepProgres.get(stepProgres.size() - 1);
+
+            EOStepDto preLastStep = stepProgres.get(stepProgres.size() - 2);
+            preLastStep.setState(EOStateEnum.APPROVED.getValue());
+            preLastStep.setDuration(preLastStep.getDuration() + calculateDuration(lastStep.getDate(), preLastStep.getDate()));
+            preLastStep.setDate(lastStep.getDate());
+        }
+
         if (!mapSteps.isEmpty()) {
             for(String key: mapSteps.keySet()) {
                 stepProgres.add(mapSteps.get(key));
             }
         }
 
-//        this.notes = JsonObject.mapFrom(stepProgres).toString();
         this.notes = new Gson().toJson(stepProgres);
     }
 }
