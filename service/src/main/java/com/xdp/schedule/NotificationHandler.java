@@ -5,6 +5,8 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.tenant.TenantManager;
 import io.vertx.core.json.Json;
 import io.vertx.core.json.JsonObject;
+import lombok.extern.java.Log;
+import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -17,6 +19,7 @@ import java.util.Map;
  */
 
 @Service
+@Log4j2
 public class NotificationHandler implements Handler {
 
 //    private final ContractNoticeService noticeService;
@@ -36,17 +39,18 @@ public class NotificationHandler implements Handler {
     @Override
     public void process(Map<String, Object> data) {
         try {
-            ScheduleTaskCommand scheduleDTO = Json.decodeValue(new JsonObject(data).toBuffer(), ScheduleTaskCommand.class);
-            Long companyId = scheduleDTO.getCompanyId();
-            if (!supportTenantDefault && companyId != null) {
-                try {
-                    tenantManager.setCurrentTenant(String.valueOf(companyId));
-                } catch (Exception e) {
-                    throw new BusinessException(e.getMessage());
-                }
-            }
-            String uid = "system";
-            Long contractId = scheduleDTO.getTaskId();
+            log.error("debug");
+//            ScheduleTaskCommand scheduleDTO = Json.decodeValue(new JsonObject(data).toBuffer(), ScheduleTaskCommand.class);
+//            Long companyId = scheduleDTO.getCompanyId();
+//            if (!supportTenantDefault && companyId != null) {
+//                try {
+//                    tenantManager.setCurrentTenant(String.valueOf(companyId));
+//                } catch (Exception e) {
+//                    throw new BusinessException(e.getMessage());
+//                }
+//            }
+//            String uid = "system";
+//            Long contractId = scheduleDTO.getTaskId();
 //            noticeService.createContractNotice(companyId, uid, contractId);
         } catch (Exception e) {
             e.printStackTrace();
