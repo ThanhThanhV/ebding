@@ -101,6 +101,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         CreateUserCommand userCommand = MapperUtils.copy(cmd, new CreateUserCommand());
         userCommand.setPhone(cmd.getPhoneNumber());
         // map fullName to firstName, lastName, middleName
+//        FIXME no check null for fullName
         String fullName = cmd.getFullName();
         int idx = fullName.lastIndexOf(' ');
         if (idx == -1)
