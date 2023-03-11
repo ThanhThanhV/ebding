@@ -22,7 +22,6 @@ import com.xdp.utils.enums.BpVendorStateEnum;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
-import org.camunda.feel.syntaxtree.In;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -417,7 +416,7 @@ public class BiddingPackageService implements Loggable {
     public Page filterBPApplyForLetters(Long companyId, BpForLetterCriteria criteria, Pageable pageable) {
         Page<BpBdInterface> page;
         if (criteria == null) {
-            return new PageImpl(List.of(), pageable, Long.valueOf(0));
+            return new PageImpl(List.of(), pageable, 0L);
         }
 
         if (StringUtils.isEmpty(criteria.getQuery())) {
@@ -468,7 +467,7 @@ public class BiddingPackageService implements Loggable {
                     pageable);
             return new PageImpl(page.getContent(), pageable, page.getTotalElements());
         }
-        return new PageImpl(List.of(), pageable, Long.valueOf(0));
+        return new PageImpl(List.of(), pageable, 0L);
     }
 
     @Transactional
@@ -547,10 +546,10 @@ public class BiddingPackageService implements Loggable {
                 (companyId, biddingPackageCode, null, pageable);
 
 //        total vendors in short list
-        Long totalVendorInShortlist = Long.valueOf(0);
+        long totalVendorInShortlist = 0L;
 
 //        total vendors sent document bidding
-        Long totalDocumentSentVendor = biddingPackage.getDocumentSentVendor() == null ? 0 : biddingPackage.getDocumentSentVendor();
+        long totalDocumentSentVendor = biddingPackage.getDocumentSentVendor() == null ? 0 : biddingPackage.getDocumentSentVendor();
         if(generalBiddingPackageVendor.hasContent()){
 
             totalVendorInShortlist = generalBiddingPackageVendor.getTotalElements();
@@ -562,7 +561,7 @@ public class BiddingPackageService implements Loggable {
 
             if(documentSentVendors.size() > 0){
 //                FIXME get total vendors sent document bidding from db, not use trick
-                totalDocumentSentVendor = Long.valueOf(documentSentVendors.size()) + 1;
+                totalDocumentSentVendor = (long) documentSentVendors.size() + 1;
                 biddingPackage.setDocumentSentVendor(totalDocumentSentVendor);
             }
         }
