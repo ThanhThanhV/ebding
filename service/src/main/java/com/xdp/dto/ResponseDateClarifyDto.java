@@ -6,7 +6,9 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.validation.constraints.NotNull;
 import java.util.Date;
+import java.util.Set;
 
 @Data
 @Builder
@@ -14,5 +16,8 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class ResponseDateClarifyDto {
+    @NotNull
     private Date responseDate;
+    @NotNull
+    private Set<String> contentFileIds;
 }

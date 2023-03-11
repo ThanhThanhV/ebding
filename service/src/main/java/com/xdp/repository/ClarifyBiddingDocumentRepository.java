@@ -104,10 +104,11 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
     @Query(value = "UPDATE ClarifyBiddingDocument d " +
             "SET d.responseDate = :responseDate " +
             "where d.state IN :states " +
+            "and (d.contentFileId IN :contentFileIds OR COALESCE(:contentFileIds, '#') = '#') " +
             "and d.biddingCode = :biddingCode " +
             "and d.type = :type " +
             "")
-    void updateResponseDateHSDT(Date responseDate, String biddingCode, String type, Set<String> states);
+    void updateResponseDateHSDT(String biddingCode, Date responseDate, Set<String> contentFileIds, String type, Set<String> states);
 
     List<ClarifyBiddingDocument> findByContentFileIdInAndTypeInAndStateIn(Set<String> contentFileIds, Set<String> type, Set<String> state);
 
