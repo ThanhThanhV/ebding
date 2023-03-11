@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
+import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.event.BpCreateOrUpdateEvent;
@@ -10,17 +11,21 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackage;
+import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
+import com.xdp.utils.enums.BpEvaluateEnum;
+import com.xdp.utils.enums.BpVendorStateEnum;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,7 +45,6 @@ public class BiddingPackageService implements Loggable {
     private final StateService stateService;
     private final BiddingPackageItemService biddingPackageItemService;
     private final BiddingPackageVendorService biddingPackageVendorService;
-//    private final TenderNoticeService tenderNoticeService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
@@ -412,7 +416,7 @@ public class BiddingPackageService implements Loggable {
     public Page filterBPApplyForLetters(Long companyId, BpForLetterCriteria criteria, Pageable pageable) {
         Page<BpBdInterface> page;
         if (criteria == null) {
-            return new PageImpl(List.of(), pageable, Long.valueOf(0));
+            return new PageImpl(List.of(), pageable, 0L);
         }
 
         if (StringUtils.isEmpty(criteria.getQuery())) {
@@ -463,7 +467,7 @@ public class BiddingPackageService implements Loggable {
                     pageable);
             return new PageImpl(page.getContent(), pageable, page.getTotalElements());
         }
-        return new PageImpl(List.of(), pageable, Long.valueOf(0));
+        return new PageImpl(List.of(), pageable, 0L);
     }
 
     @Transactional
@@ -526,5 +530,87 @@ public class BiddingPackageService implements Loggable {
             StaticContextAccessor.getBean(TenderNoticeService.class).updateNewOpenClosed(companyId, null,
                     biddingPackageCode, newOpenDate, newCloseDate);
         }
+    }
+
+    @Transactional
+    public void updateDocumentSentVendor(Long companyId, String biddingPackageCode){
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        if(biddingPackageOptional.isEmpty()){
+            throw new BusinessException("bidding_package_not_found");
+        }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        Pageable pageable = PageRequest.of(0, 10000);
+
+        Page<BiddingPackageVendor> generalBiddingPackageVendor = biddingPackageVendorService.findByBiddingPackage
+                (companyId, biddingPackageCode, null, pageable);
+
+//        total vendors in short list
+        long totalVendorInShortlist = 0L;
+
+//        total vendors sent document bidding
+        long totalDocumentSentVendor = biddingPackage.getDocumentSentVendor() == null ? 0 : biddingPackage.getDocumentSentVendor();
+        if(generalBiddingPackageVendor.hasContent()){
+
+            totalVendorInShortlist = generalBiddingPackageVendor.getTotalElements();
+
+//            find vendors sent document bidding
+            List<BiddingPackageVendor> documentSentVendors = generalBiddingPackageVendor.getContent().stream()
+                    .filter(item -> BpVendorStateEnum.APPROVED.getValue().equals(item.getState()))
+                    .collect(Collectors.toList());
+
+            if(documentSentVendors.size() > 0){
+//                FIXME get total vendors sent document bidding from db, not use trick
+                totalDocumentSentVendor = (long) documentSentVendors.size() + 1;
+                biddingPackage.setDocumentSentVendor(totalDocumentSentVendor);
+            }
+        }
+
+        String evaluate = determineEvaluate(biddingPackage.getState(), totalDocumentSentVendor, biddingPackage.getBiddingType(),
+                totalVendorInShortlist);
+        if(!StringUtils.isEmpty(evaluate)){
+            biddingPackage.setEvaluate(evaluate);
+        }
+
+        biddingPackageRepository.save(biddingPackage);
+    }
+
+    private String determineEvaluate(String biddingPackageState, Long totalDocumentSentVendor, String biddingType,
+                                     Long totalVendorInShortlist){
+        //        determine condition to open bidding, request open bidding, extension bidding
+        List<String> normalBiddingType = List.of(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.getValue(),
+                BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.getValue(),
+                BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.getValue(),
+                BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.getValue());
+
+        List<String> otherBiddingType = List.of(BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.getValue(),
+                BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.getValue(),
+                BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.getValue(),
+                BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.getValue());
+
+        if (BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(biddingPackageState)) {
+            if (totalDocumentSentVendor >= 3) {
+                return BpEvaluateEnum.ALLOW_OPEN.getValue();
+            } else {
+                if (normalBiddingType.contains(biddingType)) {
+                    return BpEvaluateEnum.ALLOW_REQUEST_OPEN.getValue()
+                            .concat(",")
+                            .concat(BpEvaluateEnum.ALLOW_EXTEND.getValue());
+                }
+                if (otherBiddingType.contains(biddingType) && totalDocumentSentVendor < totalVendorInShortlist) {
+                    return BpEvaluateEnum.ALLOW_REQUEST_OPEN.getValue()
+                            .concat(",")
+                            .concat(BpEvaluateEnum.ALLOW_EXTEND.getValue());
+                }
+            }
+        }else if(BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackageState)){
+            if (normalBiddingType.contains(biddingType)) {
+                return BpEvaluateEnum.ALLOW_EXTEND.getValue();
+            }
+            if (otherBiddingType.contains(biddingType) && totalDocumentSentVendor < totalVendorInShortlist) {
+                return BpEvaluateEnum.ALLOW_EXTEND.getValue();
+            }
+        }
+        return null;
     }
 }
