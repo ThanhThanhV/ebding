@@ -496,22 +496,22 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             String nexState = null;
             if (state == EOStateEnum.APPROVED) {
-                nexState = Constants.APPROVED;
+                nexState = BidsOpenReportStateEnum.APPROVED.getValue();
 
             } else if (state == EOStateEnum.REJECTED) {
-                nexState = Constants.CANCELED_EOFFICE;
+                nexState = BidsOpenReportStateEnum.CANCELED.getValue();
 
             } else if (state == EOStateEnum.CANCELED) {
-                nexState = Constants.CANCELED_EOFFICE;
+                nexState = BidsOpenReportStateEnum.CANCELED.getValue();
 
             } else if (state == EOStateEnum.SIGNING) {
-                nexState = Constants.PENDING;
+                nexState = BidsOpenReportStateEnum.PENDING.getValue();
 
             } else if (state == EOStateEnum.RETURNED) {
-                nexState = Constants.REJECT;
+                nexState = BidsOpenReportStateEnum.REJECTED.getValue();
 
             } else if (state == EOStateEnum.DRAFT) {
-                nexState = Constants.RETRIEVE;
+                nexState = BidsOpenReportStateEnum.RECALL.getValue();
 
             } else {
                 // nexState = null;
@@ -759,6 +759,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         if (documentAction.getDocuments().size() == 0) {
             throw new BsrException(400, "document-not-found");
+        }
+
+        // if has not document to sign, raise error
+        List<DocumentItemCommand> signDocuments = documentAction.getDocuments().stream().filter(
+                DocumentItemCommand::getSignRequired).collect(Collectors.toList());
+        if (signDocuments.isEmpty()) {
+            throw new BsrException(400, "has-not-document-to-sign");
         }
 
         String eoSession = StringGeneratorUtils.getUUID();
