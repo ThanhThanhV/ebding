@@ -55,6 +55,7 @@ public class BiddingPackageDto {
     private String buyerUnit;
     private String reply;
     private String biddingForm;
+    private Long extensionNumber;
     private String evaluate;
     private Integer documentSentVendor;
     private Integer status;
