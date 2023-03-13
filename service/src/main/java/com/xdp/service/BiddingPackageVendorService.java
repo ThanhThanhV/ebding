@@ -9,6 +9,7 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.repository.BiddingPackageVendorRepository;
@@ -20,6 +21,7 @@ import com.xdp.utils.enums.BpVendorSubmitStateEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -67,8 +69,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             Boolean existVendor = repository.existsByBiddingPackageCodeAndCodeAndStatus(entity.getBiddingPackageCode(),
                     entity.getCode(), Constants.ENTITY_ACTIVE);
             if (existVendor) {
-                // @@@FIXME: define in BsrException
-                throw new BusinessException("400", "vendor_is_duplicated", entity.getTaxIdentificationNumber());
+                Object[] data = {entity.getTaxIdentificationNumber()};
+                String errorMsg = MessageContext.getMessage("vendor_is_duplicated" , data);
+                throw new BsrException("400", errorMsg);
             }
 
             return this.repository.save(entity);
@@ -89,8 +92,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
             for (BiddingPackageVendorCreateCommand item : payloads) {
                 if (!realVendors.add(item.getTaxIdentificationNumber())) {
-                    // @@@FIXME: define in BsrException
-                    throw new BusinessException("400", "vendor_is_duplicated", item.getTaxIdentificationNumber());
+                    Object[] data = {item.getTaxIdentificationNumber()};
+                    String errorMsg = MessageContext.getMessage("vendor_is_duplicated" , data);
+                    throw new BsrException("400", errorMsg);
                 }
 
                 BiddingPackageVendor vendor = this.repository.findByBiddingPackageCodeAndCodeAndState(
@@ -161,8 +165,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             Boolean existVendor = repository.existsByBiddingPackageCodeAndCodeAndStatus(entity.getBiddingPackageCode(),
                     entity.getCode(), Constants.ENTITY_ACTIVE);
             if (existVendor) {
-                // @@@FIXME: define in BsrException
-                throw new BusinessException("400", "vendor_is_duplicated", entity.getTaxIdentificationNumber());
+                Object[] data = {entity.getTaxIdentificationNumber()};
+                String errorMsg = MessageContext.getMessage("vendor_is_duplicated" , data);
+                throw new BsrException("400", errorMsg);
             }
 
             entity = this.repository.save(entity);
