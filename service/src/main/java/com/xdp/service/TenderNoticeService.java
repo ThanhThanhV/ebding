@@ -5,6 +5,7 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsrlib.services.NotificationService;
 import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
 import com.xdp.bsrlib.utils.enums.ContractTypeEnum;
+import com.xdp.bsrlib.utils.enums.TimeUnitEnum;
 import com.xdp.bsrlib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.command.TenderNoticeCreateCommand;
 import com.xdp.command.TenderNoticeUpdateCommand;
@@ -352,6 +353,11 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
         String numberToText = NumToViet.num2String(tenderNotice.getBiddingDocumentFee());
         //map object to json
+        List<String> time = List.of(tenderNotice.getTimeCoverValue().split(";"));
+        String timeValue = String.valueOf(TimeUnitEnum.valueOf(time.get(1)).getValue());
+        String timeConvert = MessageContext.getMessage(timeValue, LocaleUtils.toLocale(lanuage));
+
+
 
         String releaseBiddingDocumentDate = DateToViet.formatDate(tenderNotice.getReleaseBiddingDocumentDate(), "MINUTE", lanuage);
         String openBiddingDate = DateToViet.formatDate(tenderNotice.getOpenBiddingDate(), "MINUTE", lanuage);
@@ -393,6 +399,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         map.put("numberToText", numberToText);
         map.put("biddingDocumentFee", String.format("%,d", tenderNotice.getBiddingDocumentFee()).replace(",", "."));
         map.put("postDate", postDate);
+        map.put("timeCoverValue", time.get(0) + " " + timeConvert);
         String result = NotificationService.replace(map, content);
 
         tenderNotice.setNoticeFillContent(result);

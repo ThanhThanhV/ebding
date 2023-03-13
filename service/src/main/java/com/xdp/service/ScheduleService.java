@@ -38,7 +38,7 @@ public class ScheduleService implements Loggable {
         taskReq.setCmd(Constants.CMD_CREATE);
         taskReq.setExecuteTime(dateSchedule);
         // @@@ FIXME: topic handler = bidding_package : cần giống bên handle
-        taskReq.setChannel("bidding_package"); // kenh nhận
+        taskReq.setChannel("bidding_package_local"); // kenh nhận
         taskReq.setEvent(scheduleInvolve.getAction());
         taskReq.setId(scheduleInvolve.getTaskId() + "_" + scheduleInvolve.getEvent() + "_" + scheduleInvolve.getAction());
         taskReq.setPayload(scheduleInvolve);
