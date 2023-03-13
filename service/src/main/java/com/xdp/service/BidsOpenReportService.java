@@ -31,7 +31,7 @@ public class BidsOpenReportService implements Loggable {
     private final BidsBaseInfoService bidsBaseInfoService;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final StateService stateService;
-            private final BiddingPackageService biddingPackageService;
+    private final BiddingPackageService biddingPackageService;
 
     @Transactional(readOnly = true)
     public BidsOpenReportDto findOne(Long companyId, String actorId, String id) {
