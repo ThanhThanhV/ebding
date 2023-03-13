@@ -38,7 +38,8 @@ public class ScheduleFactory {
     @PostConstruct
     public void load() {
         List<EventHandler> handlers = new ArrayList<>();
+        handlers.add(new HandlerFactory( tenantManager));
         // @@@ FIXME: topic handler = bidding_package : cần giống bên Channel khi truyên đi
-        KafkaDisruptor.build("bidding_package", bootstrapServers, group, handlers.toArray(EventHandler[]::new));
+        KafkaDisruptor.build("bidding_package_local", bootstrapServers, group, handlers.toArray(EventHandler[]::new));
     }
 }

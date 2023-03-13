@@ -81,4 +81,18 @@ public class PortalApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @GetMapping(value = "/documents/{refType}/{refId}/submited")
+    public ResponseEntity getDocumentSubmits(@RequestHeader("cid") Long cid,
+                                       @RequestHeader("uid") String uid,
+                                       @PathVariable("refType") String refType,
+                                       @PathVariable("refId") String refId,
+                                       @RequestParam(required = true) String createBy,
+                                       @RequestParam(required = true) List<String> docTypes) {
+        try {
+            return ResponseUtils.handlerSuccess(portalService.getDocumentSubmits(cid, uid, refType, refId, createBy, docTypes));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }
