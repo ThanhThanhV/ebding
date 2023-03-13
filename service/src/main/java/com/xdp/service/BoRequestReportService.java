@@ -158,6 +158,10 @@ public class BoRequestReportService implements Loggable {
         bidOpenRequestReport.setState(nextState);
         bidOpenRequestReport.setUpdateBy(actorId);
         bidOpenRequestReport.setModifiedDate(Date.from(Instant.now()));
+        if(BoRequestReportStateEnum.APPROVED.getValue().equals(nextState)){
+            biddingPackageService.changeState(companyId, actorId, bidOpenRequestReport.getBiddingPackageCode(),
+                    BiddingPackageEnum.REQUEST_OPEN_BIDDING.getValue(), null);
+        }
         return boRequestReportRepository.save(bidOpenRequestReport);
     }
 }
