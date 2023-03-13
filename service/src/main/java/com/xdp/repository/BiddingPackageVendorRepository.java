@@ -46,4 +46,6 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
                                                             @Param("biddingPackageLetterId") String biddingPackageLetterId);
 
     List<BiddingPackageVendor> findAllByCompanyIdAndIdInAndStatus(Long companyId, Set<String> ids, int status);
+
+    boolean existsByBiddingPackageCodeAndCodeAndStatus(String biddingPackageCode, String vendorCode, int Status);
 }
