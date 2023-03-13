@@ -761,6 +761,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             throw new BsrException(400, "document-not-found");
         }
 
+        // if has not document to sign, raise error
+        List<DocumentItemCommand> signDocuments = documentAction.getDocuments().stream().filter(
+                DocumentItemCommand::getSignRequired).collect(Collectors.toList());
+        if (signDocuments.isEmpty()) {
+            throw new BsrException(400, "has-not-document-to-sign");
+        }
+
         String eoSession = StringGeneratorUtils.getUUID();
 
         List<PushEOfficeItemCommand> files = new ArrayList<>();
