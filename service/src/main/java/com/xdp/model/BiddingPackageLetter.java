@@ -135,4 +135,8 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
     //    danh sach don hang
     @Column(columnDefinition = "nvarchar(4000)")
     private String prNumbers;
+    @Column(columnDefinition = "nvarchar(4000)")
+    private String noteLeader;
+    @Column(columnDefinition = "nvarchar(4000)")
+    private String noteDeputyManager;
 }
