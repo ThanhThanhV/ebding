@@ -15,6 +15,7 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.ClarifyDocumentEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
+import org.joda.time.DateTime;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -223,7 +224,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                 ClarifyBiddingDocumentDto item = MapperUtils.map(list.getContent().get(i), ClarifyBiddingDocumentDto.class);
 
                 if (item.getResponseDate() != null
-                        && item.getResponseDate().before(new Date())
+                        && item.getResponseDate().before(new DateTime().minusDays(1).toDate())
                         && List.of("RECIEVE_PORTAL", "PENDING_PORTAL").contains(item.getState())){
                     item.setExpired(true);
                 }
@@ -340,6 +341,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                         .note(rs.getString("note"))
                         .number(rs.getString("number"))
                         .state(rs.getString("state"))
+                        .responseDate(rs.getTime("response_date"))
                         .build();
                 if (rs.getString("same_question") != null) {
                     i.setSameQuestion(List.of(rs.getString("same_question").split(";")));
@@ -443,12 +445,12 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     public Date updateResponseDate(String biddingCode, ResponseDateClarifyDto cmd) {
         //update ngày phản hồi --> chỉ update cho các content file ids in list
         repository.updateResponseDateHSDT(biddingCode, cmd.getResponseDate(), cmd.getContentFileIds(), Constants.HSDT,
-                Set.of(ClarifyDocumentEnum.RECIEVE.getValue()));
+                Set.of(ClarifyDocumentEnum.APPROVED.getValue()));
         return cmd.getResponseDate();
     }
 
     public Date getResponseDate(String biddingCode) {
-        //update ngày phản hồi
+        //get  ngày phản hồi
         ClarifyBiddingDocument result =  repository.getLastResponseDate(Constants.HSDT,biddingCode);
         if (result == null){
             return null;
