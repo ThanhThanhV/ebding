@@ -153,6 +153,17 @@ public class BidsOpenReportService implements Loggable {
         }
         BidsOpenReport bidsOpenReport = bidsOpenReportOptional.get();
         bidsOpenReport.setState(command.getNextState());
+
+//        update state of bidding package
+        if(BidsOpenReportStateEnum.APPROVED.getValue().equals(command.getNextState())){
+            if(BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue().equals(bidsOpenReport.getType())){
+                biddingPackageService.changeState(companyId, actorId, bidsOpenReport.getBiddingPackageCode(),
+                        BiddingPackageEnum.REVIEW_BIDS.getValue(), null);
+            }else if(BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue().equals(bidsOpenReport.getType())){
+                biddingPackageService.changeState(companyId, actorId, bidsOpenReport.getBiddingPackageCode(),
+                        BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue(), null);
+            }
+        }
         bidsOpenReport.setUpdateBy(actorId);
         bidsOpenReport.setModifiedDate(Date.from(Instant.now()));
         return bidsOpenReportRepository.save(bidsOpenReport);

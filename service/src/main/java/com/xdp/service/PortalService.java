@@ -75,4 +75,11 @@ public class PortalService extends BasePortalService implements Loggable {
         List<DocumentDto> documents = documentService.submitBiddingPackageDocument(companyId, new HashSet<String>(cmd.getDocuments()));
         return MapperUtils.map(documents, DocumentPortalDto.class);
     }
+
+    public List<DocumentPortalDto> getDocumentSubmits(Long cid, String uid, String refType, String refId,
+                                                      String createBy, List<String> docTypes) {
+        Long companyId = switchCompany(cid);
+
+        return MapperUtils.map(documentService.getForPortalByDocType(companyId, refType, refId, createBy, docTypes), DocumentPortalDto.class);
+    }
 }
