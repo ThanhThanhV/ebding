@@ -5,6 +5,7 @@ import com.xdp.command.AppraisalBuyerCommand;
 import com.xdp.command.AppraisalVendorCommand;
 import com.xdp.command.ClarifyBiddingDocumentCreateCommand;
 import com.xdp.dto.ClarifyBiddingDocumentDto;
+import com.xdp.dto.ResponseDateClarifyDto;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -425,10 +426,11 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     }
 
     @Transactional
-    public Date updateResponseDate(String biddingCode, Date responseDate) {
-        //update ngày phản hồi
-        repository.updateResponseDateHSDT(responseDate, biddingCode, Constants.HSDT, Set.of(ClarifyDocumentEnum.RECIEVE.getValue()));
-        return responseDate;
+    public Date updateResponseDate(String biddingCode, ResponseDateClarifyDto cmd) {
+        //update ngày phản hồi --> chỉ update cho các content file ids in list
+        repository.updateResponseDateHSDT(biddingCode, cmd.getResponseDate(), cmd.getContentFileIds(), Constants.HSDT,
+                Set.of(ClarifyDocumentEnum.RECIEVE.getValue()));
+        return cmd.getResponseDate();
     }
 
     public Date getResponseDate(String biddingCode) {

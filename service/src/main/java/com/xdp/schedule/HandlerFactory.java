@@ -28,12 +28,12 @@ public class HandlerFactory implements EventHandler<DisruptorEvent<String, byte[
 //    private final TenantManager tenantManager;
 
     // nhận và lọc sự kiện gửi mail
-//    @Autowired
-//    public HandlerFactory(ContractNoticeService noticeService, TenantManager tenantManager) {
+    @Autowired
+    public HandlerFactory(TenantManager tenantManager) {
 //        this.noticeService = noticeService;
 //        this.tenantManager = tenantManager;
-//        mapper.put(MAIL_KEY, new NotificationHandler(noticeService, tenantManager));
-//    }
+        mapper.put(MAIL_KEY, new NotificationHandler(tenantManager));
+    }
 
     @Override
     public void onEvent(DisruptorEvent<String, byte[]> event, long sequence, boolean endOfBatch) {
