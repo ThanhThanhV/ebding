@@ -5,6 +5,7 @@ import com.xdp.command.*;
 import com.xdp.dto.VendorDto;
 import com.xdp.event.VerifyVendorEvent;
 import com.xdp.extern.HttpRequestService;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -61,6 +62,15 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setCompanyId(companyId);
             entity.setSubmitMethod(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue());
             entity.setPushLetterState(BpVendorPushStateEnum.WAITING.getValue());
+
+            // check exits
+            Boolean existVendor = repository.existsByBiddingPackageCodeAndCodeAndStatus(entity.getBiddingPackageCode(),
+                    entity.getCode(), Constants.ENTITY_ACTIVE);
+            if (existVendor) {
+                // @@@FIXME: define in BsrException
+                throw new BusinessException("400", "vendor_is_duplicated", entity.getTaxIdentificationNumber());
+            }
+
             return this.repository.save(entity);
         } catch (Exception ex) {
             throw new BsrException(500, ex.getMessage());
@@ -74,7 +84,15 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         try {
             List<BiddingPackageVendor> vendors = new ArrayList<>();
 
+            // validate duplicate vendor
+            final Set<String> realVendors = new HashSet<>();
+
             for (BiddingPackageVendorCreateCommand item : payloads) {
+                if (!realVendors.add(item.getTaxIdentificationNumber())) {
+                    // @@@FIXME: define in BsrException
+                    throw new BusinessException("400", "vendor_is_duplicated", item.getTaxIdentificationNumber());
+                }
+
                 BiddingPackageVendor vendor = this.repository.findByBiddingPackageCodeAndCodeAndState(
                         item.getBiddingPackageCode(), item.getCode(), item.getState()
                 ).orElse(MapperUtils.map(item, BiddingPackageVendor.class));
@@ -138,6 +156,15 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             } else {
                 entity.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
             }
+
+            // check exits
+            Boolean existVendor = repository.existsByBiddingPackageCodeAndCodeAndStatus(entity.getBiddingPackageCode(),
+                    entity.getCode(), Constants.ENTITY_ACTIVE);
+            if (existVendor) {
+                // @@@FIXME: define in BsrException
+                throw new BusinessException("400", "vendor_is_duplicated", entity.getTaxIdentificationNumber());
+            }
+
             entity = this.repository.save(entity);
 
             // event to check vendor exist
