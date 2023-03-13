@@ -236,6 +236,8 @@ public class BiddingPackageLetterService {
             bpLetter.setRecipient(command.getRecipient());
             bpLetter.setModifiedDate(Date.from(Instant.now()));
             bpLetter.setUpdateBy(userId);
+            bpLetter.setNoteLeader(command.getNoteLeader());
+            bpLetter.setNoteDeputyManager(command.getNoteDeputyManager());
         } else if (Constants.PRICE_OFFER_LETTER.equals(bpLetter.getType())) {
 //            update price offer letter
             if (!bpLetter.getBiddingPackageCode().equals(command.getBiddingPackageCode())) {
@@ -265,6 +267,8 @@ public class BiddingPackageLetterService {
             bpLetter.setContractType(command.getContractType());
             bpLetter.setReceiveLocation(command.getReceiveLocation());
             bpLetter.setContact(command.getContact());
+            bpLetter.setNoteLeader(command.getNoteLeader());
+            bpLetter.setNoteDeputyManager(command.getNoteDeputyManager());
         } else if (Constants.EXTENSION_LETTER.equals(bpLetter.getType())) {
             bpLetter.setNewCloseBiddingDate(command.getNewCloseBiddingDate());
             bpLetter.setNewOpenedBiddingDate(command.getNewOpenedBiddingDate());
@@ -276,7 +280,8 @@ public class BiddingPackageLetterService {
             bpLetter.setExtensionReason(command.getExtensionReason());
             bpLetter.setDescription(command.getDescription());
             bpLetter.setRecipient(command.getRecipient());
-
+            bpLetter.setNoteLeader(command.getNoteLeader());
+            bpLetter.setNoteDeputyManager(command.getNoteDeputyManager());
         }
 
         //remove and create new decisions
@@ -331,6 +336,8 @@ public class BiddingPackageLetterService {
                     .divisionRefNos(command.getDivisionRefNos())
                     .prNumbers(command.getPrNumbers())
                     .createBy(userId)
+                    .noteLeader(command.getNoteLeader())
+                    .noteDeputyManager(command.getNoteDeputyManager())
                     .state(BpLetterStateEnum.NEW.getValue())
                     .build();
         } else if (Constants.PRICE_OFFER_LETTER.equals(command.getType())) {
@@ -359,6 +366,8 @@ public class BiddingPackageLetterService {
                     .contact(command.getContact())
                     .divisionRefNos(command.getDivisionRefNos())
                     .prNumbers(command.getPrNumbers())
+                    .noteLeader(command.getNoteLeader())
+                    .noteDeputyManager(command.getNoteDeputyManager())
                     .build();
         } else if (Constants.EXTENSION_LETTER.equals(command.getType())) {
             Long latestExtensionNumber = Constants.INIT_EXTENSION_NUMBER;
@@ -398,6 +407,8 @@ public class BiddingPackageLetterService {
                     .divisionRefNos(command.getDivisionRefNos())
                     .prNumbers(command.getPrNumbers())
                     .extensionNumber(latestExtensionNumber)
+                    .noteLeader(command.getNoteLeader())
+                    .noteDeputyManager(command.getNoteDeputyManager())
                     .build();
         } else {
             throw new BsrException(400, "cannot create/update");
