@@ -125,9 +125,11 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
             StringBuilder tags = new StringBuilder();
             if (!(command.getTag() == null || command.getTag().size() == 0)){
-                Collections.sort(command.getTag());
-                for (String a : command.getTag()) {
-                    tags.append(a).append(";");
+                if (!command.getTag().get(0).equals("")){
+                    Collections.sort(command.getTag());
+                    for (String a : command.getTag()) {
+                        tags.append(a).append(";");
+                    }
                 }
             }
 
@@ -196,9 +198,11 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
         List<ClarifyBiddingDocumentDto> result = new ArrayList<>();
         if (type.equals("HSMT")) {
+
             list = repository.findByBiddingCodeAndTypeAndVendorIdHSMT(letter, command.getState(),
                     biddingCode, type, command.getVendorId(), pageable);
             for (int i = 0; i < list.getNumberOfElements(); i++) {
+
                 ClarifyBiddingDocumentDto item = MapperUtils.map(list.getContent().get(i), ClarifyBiddingDocumentDto.class);
                 if (!item.getState().equals("COMPLETE")) {
                     item.setAnswer(null);
@@ -214,8 +218,18 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                             ClarifyDocumentEnum.PENDING_PORTAL.getValue(),
                             ClarifyDocumentEnum.COMPLETE.getValue()),
                     biddingCode, type, command.getVendorId(), pageable);
+
             for (int i = 0; i < list.getNumberOfElements(); i++) {
                 ClarifyBiddingDocumentDto item = MapperUtils.map(list.getContent().get(i), ClarifyBiddingDocumentDto.class);
+
+                if (item.getResponseDate() != null
+                        && item.getResponseDate().before(new Date())
+                        && List.of("RECIEVE_PORTAL", "PENDING_PORTAL").contains(item.getState())){
+                    item.setExpired(true);
+                }
+                else {
+                    item.setExpired(false);
+                }
                 result.add(item);
             }
         }
