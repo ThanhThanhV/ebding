@@ -78,4 +78,12 @@ public class BidOpenRequestReport extends PersistableEntity<String> {
 //    so quyet dinh phe duyet to chuyen gia
     @Column(columnDefinition = "nvarchar(255)")
     private String expertTeamApprovedRefNo;
+
+//    Ý kiến của trưởng ban thương mại dịch vụ
+    @Column(columnDefinition = "nvarchar(255)")
+    private String noteLeader;
+
+//    Phê duyệt của phó tổng giám đốc phụ trách thương mại dịch vụ
+    @Column(columnDefinition = "nvarchar(255)")
+    private String noteDeputyManager;
 }
