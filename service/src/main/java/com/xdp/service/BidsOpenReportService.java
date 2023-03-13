@@ -51,8 +51,9 @@ public class BidsOpenReportService implements Loggable {
     @Transactional
     public BidsOpenReportDto create(Long companyId, String actorId, BidsOpenReportCreateUpdateCommand command) {
 //        TODO set value of field by type
-        boolean isExist = bidsOpenReportRepository.existsByCompanyIdAndBiddingPackageCodeAndTypeAndStatus
-                (companyId, command.getBiddingPackageCode(), command.getType(), Constants.ENTITY_ACTIVE);
+        boolean isExist = bidsOpenReportRepository.existsByCompanyIdAndBiddingPackageCodeAndTypeAndStatusAndStateNot
+                (companyId, command.getBiddingPackageCode(), command.getType(), Constants.ENTITY_ACTIVE,
+                        BidsOpenReportStateEnum.CANCELED.getValue());
         if(isExist){
             throw new BusinessException("bids_open_report_of_bidding_package_exist");
         }
