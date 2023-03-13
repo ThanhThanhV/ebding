@@ -521,6 +521,7 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setNewCloseTime(newCloseDate);
         biddingPackage.setNewOpenTime(newOpenDate);
         biddingPackage.setExtensionNumber(latestExtensionNumber);
+        biddingPackage.setState(BiddingPackageEnum.EXTEND.getValue());
         biddingPackageRepository.save(biddingPackage);
 
         // update info of tender notice
