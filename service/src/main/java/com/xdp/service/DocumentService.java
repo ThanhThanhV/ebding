@@ -765,7 +765,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         List<DocumentItemCommand> signDocuments = documentAction.getDocuments().stream().filter(
                 DocumentItemCommand::getSignRequired).collect(Collectors.toList());
         if (signDocuments.isEmpty()) {
-            throw new BsrException(400, "has-not-document-to-sign");
+            throw new BsrException(400, "not-yet-choice-document-to-sign");
         }
 
         String eoSession = StringGeneratorUtils.getUUID();
