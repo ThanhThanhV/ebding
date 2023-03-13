@@ -28,10 +28,7 @@ public class NotificationHandler implements Handler {
     boolean supportTenantDefault;
 
     public NotificationHandler(
-//            ContractNoticeService noticeService,
-
             TenantManager tenantManager) {
-//        this.noticeService = noticeService;
         this.tenantManager = tenantManager;
     }
 

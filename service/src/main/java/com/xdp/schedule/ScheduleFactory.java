@@ -26,8 +26,8 @@ public class ScheduleFactory {
     @Value("${spring.kafka.group:eprocure}")
     private String group; // khai báo nhóm nhận
 
-//    @Value("${nspace.contractScheduleTopic:request-schedule}")
-//    public String scheduleTopic; // khai báo kênh nhận
+    @Value("${nspace.schedule.handlerTopic:bidding_package_schedule}")
+    public String scheduleTopic; // khai báo kênh nhận
 
 //    private final ContractNoticeService contractNoticeService;
 
@@ -38,8 +38,9 @@ public class ScheduleFactory {
     @PostConstruct
     public void load() {
         List<EventHandler> handlers = new ArrayList<>();
-        handlers.add(new HandlerFactory( tenantManager));
-        // @@@ FIXME: topic handler = bidding_package : cần giống bên Channel khi truyên đi
-        KafkaDisruptor.build("bidding_package_local", bootstrapServers, group, handlers.toArray(EventHandler[]::new));
+        // add handler to listen
+        handlers.add(new HandlerFactory(tenantManager));
+        // topic handler = bidding_package : cần giống bên Channel khi truyên đi
+        KafkaDisruptor.build(scheduleTopic, bootstrapServers, group, handlers.toArray(EventHandler[]::new));
     }
 }
