@@ -16,6 +16,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+
 
 @RestController
 @RequiredArgsConstructor
@@ -52,12 +56,19 @@ public class EmailApi {
             content += "\n" + fileLink;
         }
 
+        List<String> listBcc = new ArrayList<>(cmd.getBcc());
+        listBcc.remove("null");
+        List<String> listCc = new ArrayList<>(cmd.getCc());
+        listCc.remove("null");
+        List<String> listTo = new ArrayList<>(cmd.getTo());
+        listTo.remove("null");
+
         //        TODO resolve send mail in separate thread
         SendEmailCommand command = SendEmailCommand.builder()
                 .attachments(cmd.getAttachments())
-                .bcc(cmd.getBcc())
-                .cc(cmd.getCc())
-                .to(cmd.getTo())
+                .bcc(new HashSet<>(listBcc))
+                .cc(new HashSet<>(listCc))
+                .to(new HashSet<>(listTo))
                 .content(content)
                 .from(cmd.getFrom())
                 .fromName(cmd.getFromName())
