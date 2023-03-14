@@ -8,9 +8,6 @@ import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
 import com.xdp.bsrlib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.DocumentDto;
-import com.xdp.dto.PolicyAndDeployNoticeDto;
-import com.xdp.event.PolicyAnDeployEvent;
-import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
@@ -24,23 +21,15 @@ import com.xdp.utils.enums.*;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.crypto.BadPaddingException;
-import javax.crypto.IllegalBlockSizeException;
-import javax.crypto.NoSuchPaddingException;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
-import java.security.InvalidAlgorithmParameterException;
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -57,37 +46,18 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final String cryptIV = "1234567890123456"; //16bytes
 
     private final PushToSap push;
-    private DeploymentTeamRepository deploymentTeamRepository;
-    private PolicyAndDeployRepository policyAndDeployRepository;
-    private VendorSelectionPlanRepository vendorSelectionPlanRepository;
-
-    private AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository;
-    private EstimateAppraisalRepository estimateAppraisalRepository;
-    private final ApplicationEventPublisher applicationEventPublisher;
+    private final EstimateAppraisalRepository estimateAppraisalRepository;
     private final BiddingPackageRepository biddingPackageRepository;
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
-    private final RequestForQuotationRepository requestForQuotationRepository;
     public DocumentService(DocumentRepository repository, PushToSap _push,
-                           ApplicationEventPublisher _applicationEventPublisher,
-                           PolicyAndDeployRepository _policyAndDeployRepository,
-                           AppraisalBiddingDocumentRepository _appraisalBiddingDocumentRepository,
                            EstimateAppraisalRepository _estimateAppraisalRepository,
-                           DeploymentTeamRepository _deploymentTeamRepository,
-                           VendorSelectionPlanRepository _vendorSelectionPlanRepository,
                            BiddingPackageRepository biddingPackageRepository,
-                           BiddingPackageLetterRepository _biddingPackageLetterRepository,
-                           RequestForQuotationRepository requestForQuotationRepository) {
+                           BiddingPackageLetterRepository _biddingPackageLetterRepository) {
         super(repository);
         this.push = _push;
-        this.policyAndDeployRepository = _policyAndDeployRepository;
-        this.vendorSelectionPlanRepository = _vendorSelectionPlanRepository;
-        this.applicationEventPublisher = _applicationEventPublisher;
-        this.appraisalBiddingDocumentRepository = _appraisalBiddingDocumentRepository;
         this.estimateAppraisalRepository = _estimateAppraisalRepository;
-        this.deploymentTeamRepository = _deploymentTeamRepository;
         this.biddingPackageRepository = biddingPackageRepository;
         this.biddingPackageLetterRepository = _biddingPackageLetterRepository;
-        this.requestForQuotationRepository = requestForQuotationRepository;
     }
 
     private String encodeSecret(String plainText) throws Exception {
