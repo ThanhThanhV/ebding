@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.google.gson.Gson;
+import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsrlib.services.dto.ObjectChangeDto;
 import com.xdp.bsrlib.utils.enums.ObjectDiff;
 import com.xdp.command.*;
@@ -11,6 +12,7 @@ import com.xdp.dto.VendorRfqUpdateDto;
 import com.xdp.event.RfqCreateEvent;
 import com.xdp.event.VendorRfqUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.EvaluationForm;
 import com.xdp.utils.constant.Constants;
 import com.xdp.lib.utils.Loggable;
@@ -22,6 +24,7 @@ import com.xdp.repository.HistoryRepository;
 import com.xdp.repository.RequestForQuotationItemRepository;
 import com.xdp.repository.RequestForQuotationRepository;
 import com.xdp.utils.enums.CommonStateEnum;
+import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.RequestForQuotationEnum;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
@@ -343,5 +346,40 @@ public class RequestForQuotationService implements Loggable {
         rfq.setUpdateBy(actorId);
         rfq.setModifiedDate(Date.from(Instant.now()));
         return MapperUtils.map(requestForQuotationRepository.save(rfq), RequestForQuotationDto.class);
+    }
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+        RequestForQuotation requestForQuotation = requestForQuotationRepository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            // check if isValid = yes (in history)
+            if (Objects.equals(requestForQuotation.getEvaluationResult(), CommonStateEnum.YES.getValue()))
+                nexState = RequestForQuotationEnum.SENT_QUOTE_VALID.getValue();
+            else
+                nexState = RequestForQuotationEnum.SENT_QUOTE_INVALID.getValue();
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = RequestForQuotationEnum.REJECT.getValue();
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = RequestForQuotationEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.SIGNING) {
+//                nexState = RequestForQuotationEnum.PENDING.getValue();
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = RequestForQuotationEnum.RECALL.getValue();
+
+        } else if (state == EOStateEnum.DRAFT) {
+            nexState = RequestForQuotationEnum.RECALL.getValue();
+
+        } else {
+            // policyState = null;
+        }
+        if (nexState != null) {
+            changeState(companyId, null, requestForQuotation.getId(), nexState);
+
+        }
     }
 }

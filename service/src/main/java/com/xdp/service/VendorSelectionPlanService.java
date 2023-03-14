@@ -10,11 +10,13 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.VendorSelectionPlan;
 import com.xdp.model.VendorSelectionPlanDecision;
 import com.xdp.repository.VendorSelectionPlanDecisionRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.DateFormatter;
+import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.VspStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
@@ -273,5 +275,33 @@ public class VendorSelectionPlanService implements Loggable {
                 .requiredProfile(command.getRequiredProfile())
                 .createBy(actor)
                 .build();
+    }
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+        VendorSelectionPlan vendorSelectionPlans = vendorSelectionPlanRepository.findById(id)
+                .orElseThrow(() -> new BsrException(400, "not-found"));
+
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            nexState = VspStateEnum.APPROVED.getValue();
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = VspStateEnum.REJECTED.getValue();
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = VspStateEnum.CANCEL.getValue();
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = VspStateEnum.PENDING.getValue();
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = VspStateEnum.RECALL.getValue();
+
+        } else {
+            // policyState = null;
+        }
+        if (nexState != null) {
+            changeState(companyId, null, vendorSelectionPlans.getId(), nexState, null);
+        }
     }
 }
