@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BoRequestReportCreateUpdateCommand;
 import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.BoRequestReportCreateUpdateDto;
@@ -10,11 +11,14 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BidOpenRequestReport;
 import com.xdp.model.BoRequestReportDecision;
+import com.xdp.model.Document;
 import com.xdp.repository.BoRequestReportRepository;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BoRequestReportStateEnum;
+import com.xdp.utils.enums.EOStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -165,6 +169,37 @@ public class BoRequestReportService implements Loggable {
                     BiddingPackageEnum.REQUEST_OPEN_BIDDING.getValue(), null);
         }
         return boRequestReportRepository.save(bidOpenRequestReport);
+    }
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+        BidOpenRequestReport bidOpenRequestReport = boRequestReportRepository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            nexState = BoRequestReportStateEnum.APPROVED.getValue();
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = BoRequestReportStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = BoRequestReportStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = BoRequestReportStateEnum.PENDING.getValue();
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = BoRequestReportStateEnum.REJECTED.getValue();
+
+        } else if (state == EOStateEnum.DRAFT) {
+//                nexState = BoRequestReportStateEnum.RETRIEVE;
+
+        } else {
+            // nexState = null;
+        }
+        if (nexState != null) {
+            changeState(companyId, null, bidOpenRequestReport.getId(), nexState);
+
+        }
     }
 }
 

@@ -117,7 +117,7 @@ public class RequestHistory extends PersistableEntity<String> {
 
             EOStepDto preLastStep = stepProgres.get(stepProgres.size() - 2);
             preLastStep.setState(EOStateEnum.APPROVED.getValue());
-            preLastStep.setDuration(preLastStep.getDuration() + calculateDuration(lastStep.getDate(), preLastStep.getDate()));
+            preLastStep.setDuration(preLastStep.getDuration() + calculateDuration(preLastStep.getDate(), lastStep.getDate()));
             preLastStep.setDate(lastStep.getDate());
         }
 
