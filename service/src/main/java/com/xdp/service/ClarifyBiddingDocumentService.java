@@ -27,6 +27,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
+import java.text.SimpleDateFormat;
 import java.util.*;
 
 
@@ -328,6 +329,9 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             ResultSet rs = stmt.executeQuery(sql);
             while (rs.next()) {
 //                rs.getStatement();
+
+                SimpleDateFormat formatter = new SimpleDateFormat("dd-MM-yyyy");
+                Date responseDate = new SimpleDateFormat("dd-MM-yyyy").parse(formatter.format( rs.getDate("response_date")));
                 ClarifyBiddingDocumentDto i = ClarifyBiddingDocumentDto.builder()
                         .id(rs.getString("id"))
                         .type(rs.getString("type"))
@@ -341,7 +345,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                         .note(rs.getString("note"))
                         .number(rs.getString("number"))
                         .state(rs.getString("state"))
-                        .responseDate(rs.getTime("response_date"))
+                        .responseDate(responseDate)
                         .build();
                 if (rs.getString("same_question") != null) {
                     i.setSameQuestion(List.of(rs.getString("same_question").split(";")));
