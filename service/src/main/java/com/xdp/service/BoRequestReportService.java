@@ -95,6 +95,7 @@ public class BoRequestReportService implements Loggable {
                 .reason(command.getReason())
                 .expertTeamId(command.getExpertTeamId())
                 .expertTeamApprovedRefNo(command.getExpertTeamApprovedRefNo())
+                .authorizationLevel(command.getAuthorizationLevel())
                 .createBy(actorId)
                 .build();
         BidOpenRequestReport savedBoRequestReport = boRequestReportRepository.save(bidOpenRequestReport);
@@ -130,6 +131,7 @@ public class BoRequestReportService implements Loggable {
         bidOpenRequestReport.setUpdateBy(actorId);
         bidOpenRequestReport.setExpertTeamId(command.getExpertTeamId());
         bidOpenRequestReport.setExpertTeamApprovedRefNo(command.getExpertTeamApprovedRefNo());
+        bidOpenRequestReport.setAuthorizationLevel(command.getAuthorizationLevel());
         BidOpenRequestReport savedBoRequestOpen = boRequestReportRepository.save(bidOpenRequestReport);
 
 //        save update info of decision

@@ -20,6 +20,7 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bidding_package_letter")
 public class BiddingPackageLetter extends PersistableEntity<String> {
+//    bang luu thong tin cua cong van moi chao thau, moi chao gia, bao cao cong van xin gia han
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
@@ -139,4 +140,6 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
     private String noteLeader;
     @Column(columnDefinition = "nvarchar(4000)")
     private String noteDeputyManager;
+//    cap tham quyen
+    private String authorizationLevel;
 }
