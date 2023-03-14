@@ -17,6 +17,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashSet;
 import java.util.List;
@@ -69,9 +70,12 @@ public class PortalService extends BasePortalService implements Loggable {
         return MapperUtils.map(documentService.getForPortal(companyId, refType, refId), DocumentPortalDto.class);
     }
 
+    @Transactional
     public List<DocumentPortalDto> submitBiddingPackageDocument(Long cid, String uid, SubmitBiddingPackageDocumentCommand cmd) {
         Long companyId = switchCompany(cid);
         // validate by biddingPackage
+        biddingPackageVendorService.submitBiddingPackageDocument(cmd.getBiddingPackageCode(), cmd.getBiddingPackageVendorId(), uid);
+
         List<DocumentDto> documents = documentService.submitBiddingPackageDocument(companyId, new HashSet<String>(cmd.getDocuments()));
         return MapperUtils.map(documents, DocumentPortalDto.class);
     }
