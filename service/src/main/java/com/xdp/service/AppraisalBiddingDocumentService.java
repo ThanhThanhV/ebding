@@ -9,21 +9,21 @@ import com.xdp.dto.BiddingDocumentPartDto;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.AppraisalBiddingDocument;
 import com.xdp.model.BiddingDocument;
 import com.xdp.model.BiddingDocumentPart;
+import com.xdp.model.VendorSelectionPlan;
 import com.xdp.repository.AppraisalBiddingDocumentRepository;
 import com.xdp.repository.BiddingDocumentPartRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.VspStateEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 
 @Service
@@ -182,5 +182,39 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         result.setBiddingDocumentContent(List.of(bidding.getBiddingDocumentContent().split(";")));
         result.setEmployee(List.of(bidding.getEmployee().split(";")));
         return result;
+    }
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+        AppraisalBiddingDocument appraisalBiddingDocument = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            if (Objects.equals(appraisalBiddingDocument.getAccept(), "true")) {
+                nexState = Constants.APPROVED;
+            } else {
+                nexState = Constants.ADJUST;
+            }
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = Constants.CANCELED_EOFFICE;
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = Constants.CANCELED_EOFFICE;
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = Constants.PENDING;
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = Constants.REJECT;
+
+        } else if (state == EOStateEnum.DRAFT) {
+            nexState = Constants.RETRIEVE;
+
+        } else {
+            // policyState = null;
+        }
+        if (nexState != null) {
+            changeState(companyId, null, appraisalBiddingDocument.getId(), nexState);
+        }
     }
 }

@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.EaCreateUpdateCommand;
 import com.xdp.command.EaStateCommand;
 import com.xdp.dto.EaCreateDto;
@@ -11,10 +12,12 @@ import com.xdp.event.EaCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.EstimateAppraisal;
 import com.xdp.repository.EstimateAppraisalRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.EstimateAppraisalEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
@@ -208,5 +211,46 @@ public class EstimateAppraisalService implements Loggable {
         estimateAppraisal.setModifiedDate(Date.from(Instant.now()));
         estimateAppraisal.setEvaluationResult(command.getEvaluationResult());
         return estimateAppraisalRepository.save(estimateAppraisal);
+    }
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+        EstimateAppraisal estimateAppraisal = estimateAppraisalRepository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            if (Objects.equals(estimateAppraisal.getEvaluationResult(), "validEstimate")) {
+                nexState = EstimateAppraisalEnum.APPROVED.getValue();
+            } else {
+                nexState = EstimateAppraisalEnum.REWORK.getValue();
+            }
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = EstimateAppraisalEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = EstimateAppraisalEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = EstimateAppraisalEnum.PENDING.getValue();
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = EstimateAppraisalEnum.REJECTED.getValue();
+
+        } else if (state == EOStateEnum.DRAFT) {
+            nexState = EstimateAppraisalEnum.RECALL.getValue();
+
+        } else {
+            // policyState = null;
+        }
+        if (nexState != null) {
+            EaStateCommand eaState = EaStateCommand.builder().nextState(nexState).build();
+            changeState(companyId, null, estimateAppraisal.getId(), eaState);
+
+            // check estimate team
+            if (!estimateAppraisal.getPrNumber().isEmpty()) {
+                StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateProcessByEstimateAppraisal(
+                        companyId, nexState, estimateAppraisal.getPrNumber());
+            }
+        }
     }
 }

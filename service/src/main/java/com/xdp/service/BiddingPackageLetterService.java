@@ -8,6 +8,7 @@ import com.xdp.command.BpLetterStateCommand;
 import com.xdp.dto.BiddingPackageLetterDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BiddingPackageLetterDecision;
 import com.xdp.model.BiddingPackageVendor;
@@ -16,6 +17,7 @@ import com.xdp.repository.BiddingPackageLetterRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BpLetterStateEnum;
+import com.xdp.utils.enums.EOStateEnum;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
@@ -456,5 +458,38 @@ public class BiddingPackageLetterService {
                 throw new IllegalStateException("Unexpected value: " + type);
         }
         return code;
+    }
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+        BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findById(id)
+                .orElseThrow(() -> new BsrException(400, "not-found"));
+
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            nexState = BpLetterStateEnum.APPROVED.getValue();
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = BpLetterStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = BpLetterStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = BpLetterStateEnum.PENDING.getValue();
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = BpLetterStateEnum.REJECTED.getValue();
+
+        } else if (state == EOStateEnum.DRAFT) {
+            nexState = BpLetterStateEnum.RECALL.getValue();
+
+        } else {
+            // policyState = null;
+        }
+        if (nexState != null) {
+            BpLetterStateCommand eaState = BpLetterStateCommand.builder().nextState(nexState).build();
+            changeState(companyId, null, biddingPackageLetter.getId(), eaState);
+
+        }
     }
 }

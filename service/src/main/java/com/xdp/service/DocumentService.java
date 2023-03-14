@@ -8,9 +8,6 @@ import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
 import com.xdp.bsrlib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.DocumentDto;
-import com.xdp.dto.PolicyAndDeployNoticeDto;
-import com.xdp.event.PolicyAnDeployEvent;
-import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
@@ -24,23 +21,15 @@ import com.xdp.utils.enums.*;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.crypto.BadPaddingException;
-import javax.crypto.IllegalBlockSizeException;
-import javax.crypto.NoSuchPaddingException;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
-import java.security.InvalidAlgorithmParameterException;
-import java.security.InvalidKeyException;
-import java.security.NoSuchAlgorithmException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -57,37 +46,18 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final String cryptIV = "1234567890123456"; //16bytes
 
     private final PushToSap push;
-    private DeploymentTeamRepository deploymentTeamRepository;
-    private PolicyAndDeployRepository policyAndDeployRepository;
-    private VendorSelectionPlanRepository vendorSelectionPlanRepository;
-
-    private AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository;
-    private EstimateAppraisalRepository estimateAppraisalRepository;
-    private final ApplicationEventPublisher applicationEventPublisher;
+    private final EstimateAppraisalRepository estimateAppraisalRepository;
     private final BiddingPackageRepository biddingPackageRepository;
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
-    private final RequestForQuotationRepository requestForQuotationRepository;
     public DocumentService(DocumentRepository repository, PushToSap _push,
-                           ApplicationEventPublisher _applicationEventPublisher,
-                           PolicyAndDeployRepository _policyAndDeployRepository,
-                           AppraisalBiddingDocumentRepository _appraisalBiddingDocumentRepository,
                            EstimateAppraisalRepository _estimateAppraisalRepository,
-                           DeploymentTeamRepository _deploymentTeamRepository,
-                           VendorSelectionPlanRepository _vendorSelectionPlanRepository,
                            BiddingPackageRepository biddingPackageRepository,
-                           BiddingPackageLetterRepository _biddingPackageLetterRepository,
-                           RequestForQuotationRepository requestForQuotationRepository) {
+                           BiddingPackageLetterRepository _biddingPackageLetterRepository) {
         super(repository);
         this.push = _push;
-        this.policyAndDeployRepository = _policyAndDeployRepository;
-        this.vendorSelectionPlanRepository = _vendorSelectionPlanRepository;
-        this.applicationEventPublisher = _applicationEventPublisher;
-        this.appraisalBiddingDocumentRepository = _appraisalBiddingDocumentRepository;
         this.estimateAppraisalRepository = _estimateAppraisalRepository;
-        this.deploymentTeamRepository = _deploymentTeamRepository;
         this.biddingPackageRepository = biddingPackageRepository;
         this.biddingPackageLetterRepository = _biddingPackageLetterRepository;
-        this.requestForQuotationRepository = requestForQuotationRepository;
     }
 
     private String encodeSecret(String plainText) throws Exception {
@@ -219,309 +189,35 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         // chủ trương & tổ triển khai
         // PolicyAndDeploy
         if (Objects.equals(refType, PolicyAndDeploy.class.getSimpleName())) {
-            PolicyAndDeploy policyAndDeploys = policyAndDeployRepository.findById(refId)
-                    .orElseThrow(() -> new BsrException(400, "not-found"));
-
-            String nexState = null;
-            if (state == EOStateEnum.APPROVED) {
-                nexState = Constants.APPROVED;
-
-            } else if (state == EOStateEnum.REJECTED) {
-                nexState = Constants.CANCELED_EOFFICE;
-
-            } else if (state == EOStateEnum.CANCELED) {
-                nexState = Constants.CANCELED_EOFFICE;
-
-            } else if (state == EOStateEnum.SIGNING) {
-                nexState = Constants.PENDING;
-
-            } else if (state == EOStateEnum.RETURNED) {
-                nexState = Constants.REJECT;
-
-            } else if (state == EOStateEnum.DRAFT) {
-                nexState = Constants.RETRIEVE;
-
-            } else {
-                // nexState = null;
-            }
-            if (nexState != null) {
-                StaticContextAccessor.getBean(PolicyAndDeployService.class).changeStatePolicyAndDeploy(
-                        companyId, null, policyAndDeploys.getId(), nexState, reason);
-
-                // check estimate team
-                if (policyAndDeploys.getPrNumber() != null) {
-                    Set<String> prNumbers = Arrays.stream(policyAndDeploys.getPrNumber().split(","))
-                            .collect(Collectors.toSet());
-                    StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcessV2(
-                            companyId, nexState, prNumbers);
-                } else {
-                    // nếu tạo tổ thỉ kiểm tra danh sách nhân viên
-                    List<PolicyDeployAndTeam> members = deploymentTeamRepository.getAllWhereCreateFromPR(policyAndDeploys.getId());
-                    if (members.size() > 0) {
-                        Set<String> prNumbers = Arrays.stream(members.get(0).getPrNumber().split(","))
-                                .collect(Collectors.toSet());
-                        StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcessV2(
-                                companyId, nexState, prNumbers);
-                    }
-                }
-
-                // send notification to team group -> event
-                PolicyAndDeployNoticeDto data = PolicyAndDeployNoticeDto.builder()
-                        .id(policyAndDeploys.getId())
-                        .state(nexState)
-                        .companyId(companyId)
-                        .build();
-                applicationEventPublisher.publishEvent(new PolicyAnDeployEvent(companyId, data));
-            }
+            StaticContextAccessor.getBean(PolicyAndDeployService.class).handleEOffice(companyId, refId, state, reason);
         }
         // VendorSelectionPlan
         else if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
-            VendorSelectionPlan vendorSelectionPlans = vendorSelectionPlanRepository.findById(refId)
-                    .orElseThrow(() -> new BsrException(400, "not-found"));
-
-            String nexState = null;
-            if (state == EOStateEnum.APPROVED) {
-                nexState = VspStateEnum.APPROVED.getValue();
-
-            } else if (state == EOStateEnum.REJECTED) {
-                nexState = VspStateEnum.REJECTED.getValue();
-
-            } else if (state == EOStateEnum.CANCELED) {
-                nexState = VspStateEnum.CANCEL.getValue();
-
-            } else if (state == EOStateEnum.SIGNING) {
-                nexState = VspStateEnum.PENDING.getValue();
-
-            } else if (state == EOStateEnum.RETURNED) {
-                nexState = VspStateEnum.RECALL.getValue();
-
-            } else {
-                // policyState = null;
-            }
-            if (nexState != null) {
-                StaticContextAccessor.getBean(VendorSelectionPlanService.class).changeState(companyId, null, vendorSelectionPlans.getId(), nexState, null);
-            }
-
+            StaticContextAccessor.getBean(VendorSelectionPlanService.class).handleEOffice(companyId, refId, state, reason);
         }
         // AppraisalBiddingDocument
         else if (Objects.equals(refType, AppraisalBiddingDocument.class.getSimpleName())) {
-            AppraisalBiddingDocument appraisalBiddingDocument = appraisalBiddingDocumentRepository.findById(refId)
-                    .orElseThrow(() -> new BsrException(400, "not-found"));
-
-            String nexState = null;
-            if (state == EOStateEnum.APPROVED) {
-                if (Objects.equals(appraisalBiddingDocument.getAccept(), "true")) {
-                    nexState = Constants.APPROVED;
-                } else {
-                    nexState = Constants.ADJUST;
-                }
-
-
-            } else if (state == EOStateEnum.REJECTED) {
-                nexState = Constants.CANCELED_EOFFICE;
-
-            } else if (state == EOStateEnum.CANCELED) {
-                nexState = Constants.CANCELED_EOFFICE;
-
-            } else if (state == EOStateEnum.SIGNING) {
-                nexState = Constants.PENDING;
-
-            } else if (state == EOStateEnum.RETURNED) {
-                nexState = Constants.REJECT;
-
-            } else if (state == EOStateEnum.DRAFT) {
-                nexState = Constants.RETRIEVE;
-
-            } else {
-                // policyState = null;
-            }
-            if (nexState != null) {
-                StaticContextAccessor.getBean(AppraisalBiddingDocumentService.class).changeState(
-                        companyId, null, appraisalBiddingDocument.getId(), nexState);
-            }
+            StaticContextAccessor.getBean(AppraisalBiddingDocumentService.class).handleEOffice(companyId, refId, state, reason);
         }
         // EstimateAppraisal
         else if (Objects.equals(refType, EstimateAppraisal.class.getSimpleName())) {
-            EstimateAppraisal estimateAppraisal = estimateAppraisalRepository.findById(refId)
-                    .orElseThrow(() -> new BsrException(400, "not-found"));
-
-            String nexState = null;
-            if (state == EOStateEnum.APPROVED) {
-                if (Objects.equals(estimateAppraisal.getEvaluationResult(), "validEstimate")) {
-                    nexState = EstimateAppraisalEnum.APPROVED.getValue();
-                } else {
-                    nexState = EstimateAppraisalEnum.REWORK.getValue();
-                }
-
-            } else if (state == EOStateEnum.REJECTED) {
-                nexState = EstimateAppraisalEnum.CANCELED.getValue();
-
-            } else if (state == EOStateEnum.CANCELED) {
-                nexState = EstimateAppraisalEnum.CANCELED.getValue();
-
-            } else if (state == EOStateEnum.SIGNING) {
-                nexState = EstimateAppraisalEnum.PENDING.getValue();
-
-            } else if (state == EOStateEnum.RETURNED) {
-                nexState = EstimateAppraisalEnum.REJECTED.getValue();
-
-            } else if (state == EOStateEnum.DRAFT) {
-                nexState = EstimateAppraisalEnum.RECALL.getValue();
-
-            } else {
-                // policyState = null;
-            }
-            if (nexState != null) {
-                EaStateCommand eaState = EaStateCommand.builder().nextState(nexState).build();
-                StaticContextAccessor.getBean(EstimateAppraisalService.class).changeState(
-                        companyId, null, estimateAppraisal.getId(), eaState);
-
-                // check estimate team
-                if (!estimateAppraisal.getPrNumber().isEmpty()) {
-                    StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateProcessByEstimateAppraisal(
-                            companyId, nexState, estimateAppraisal.getPrNumber());
-                }
-            }
+            StaticContextAccessor.getBean(EstimateAppraisalService.class).handleEOffice(companyId, refId, state, reason);
         }
         // BiddingPackageLetter
         else if (Objects.equals(refType, BiddingPackageLetter.class.getSimpleName())) {
-            BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findById(refId)
-                    .orElseThrow(() -> new BsrException(400, "not-found"));
-
-            String nexState = null;
-            if (state == EOStateEnum.APPROVED) {
-                nexState = BpLetterStateEnum.APPROVED.getValue();
-
-            } else if (state == EOStateEnum.REJECTED) {
-                nexState = BpLetterStateEnum.CANCELED.getValue();
-
-            } else if (state == EOStateEnum.CANCELED) {
-                nexState = BpLetterStateEnum.CANCELED.getValue();
-
-            } else if (state == EOStateEnum.SIGNING) {
-                nexState = BpLetterStateEnum.PENDING.getValue();
-
-            } else if (state == EOStateEnum.RETURNED) {
-                nexState = BpLetterStateEnum.REJECTED.getValue();
-
-            } else if (state == EOStateEnum.DRAFT) {
-                nexState = BpLetterStateEnum.RECALL.getValue();
-
-            } else {
-                // policyState = null;
-            }
-            if (nexState != null) {
-                BpLetterStateCommand eaState = BpLetterStateCommand.builder().nextState(nexState).build();
-                StaticContextAccessor.getBean(BiddingPackageLetterService.class).changeState(
-                        companyId, null, biddingPackageLetter.getId(), eaState);
-
-            }
+            StaticContextAccessor.getBean(BiddingPackageLetterService.class).handleEOffice(companyId, refId, state, reason);
         }
         // RequestForQuotation
         else if (Objects.equals(refType, RequestForQuotation.class.getSimpleName())) {
-            RequestForQuotation requestForQuotation = requestForQuotationRepository.findById(refId)
-                    .orElseThrow(() -> new BsrException(400, "not-found"));
-
-            String nexState = null;
-            if (state == EOStateEnum.APPROVED) {
-                // check if isValid = yes (in history)
-                if (Objects.equals(requestForQuotation.getEvaluationResult(), CommonStateEnum.YES.getValue()))
-                    nexState = RequestForQuotationEnum.SENT_QUOTE_VALID.getValue();
-                else
-                    nexState = RequestForQuotationEnum.SENT_QUOTE_INVALID.getValue();
-
-            } else if (state == EOStateEnum.REJECTED) {
-                nexState = RequestForQuotationEnum.REJECT.getValue();
-
-            } else if (state == EOStateEnum.CANCELED) {
-                nexState = RequestForQuotationEnum.CANCELED.getValue();
-
-            } else if (state == EOStateEnum.SIGNING) {
-//                nexState = RequestForQuotationEnum.PENDING.getValue();
-
-            } else if (state == EOStateEnum.RETURNED) {
-                nexState = RequestForQuotationEnum.RECALL.getValue();
-
-            } else if (state == EOStateEnum.DRAFT) {
-                nexState = RequestForQuotationEnum.RECALL.getValue();
-
-            } else {
-                // policyState = null;
-            }
-            if (nexState != null) {
-                StaticContextAccessor.getBean(RequestForQuotationService.class).changeState(
-                        companyId, null, requestForQuotation.getId(), nexState);
-
-            }
+            StaticContextAccessor.getBean(RequestForQuotationService.class).handleEOffice(companyId, refId, state, reason);
         }
         // BiddingDocument
         else if (Objects.equals(refType, BiddingDocument.class.getSimpleName())) {
-            // nothing
-            BiddingDocument biddingDocument = StaticContextAccessor.getBean(BiddingDocumentRepository.class)
-                    .findById(refId).orElseThrow(() -> new BsrException(400, "not-found"));
-
-            String nexState = null;
-            if (state == EOStateEnum.APPROVED) {
-                nexState = Constants.APPROVED;
-
-            } else if (state == EOStateEnum.REJECTED) {
-                nexState = Constants.CANCELED_EOFFICE;
-
-            } else if (state == EOStateEnum.CANCELED) {
-                nexState = Constants.CANCELED_EOFFICE;
-
-            } else if (state == EOStateEnum.SIGNING) {
-                nexState = Constants.PENDING;
-
-            } else if (state == EOStateEnum.RETURNED) {
-                nexState = Constants.REJECT;
-
-            } else if (state == EOStateEnum.DRAFT) {
-                nexState = Constants.RETRIEVE;
-
-            } else {
-                // nexState = null;
-            }
-            if (nexState != null) {
-                StaticContextAccessor.getBean(BiddingDocumentService.class).changeStateBiddingDocument(
-                        companyId, null, biddingDocument.getId(), nexState);
-
-            }
+            StaticContextAccessor.getBean(BiddingDocumentService.class).handleEOffice(companyId, refId, state, reason);
         }
         // BidsOpenReport
         else if (Objects.equals(refType, BidsOpenReport.class.getSimpleName())) {
-            // nothing
-            BidsOpenReport bidsOpenReport = StaticContextAccessor.getBean(BidsOpenReportRepository.class)
-                    .findById(refId).orElseThrow(() -> new BsrException(400, "not-found"));
-
-            String nexState = null;
-            if (state == EOStateEnum.APPROVED) {
-                nexState = BidsOpenReportStateEnum.APPROVED.getValue();
-
-            } else if (state == EOStateEnum.REJECTED) {
-                nexState = BidsOpenReportStateEnum.CANCELED.getValue();
-
-            } else if (state == EOStateEnum.CANCELED) {
-                nexState = BidsOpenReportStateEnum.CANCELED.getValue();
-
-            } else if (state == EOStateEnum.SIGNING) {
-                nexState = BidsOpenReportStateEnum.PENDING.getValue();
-
-            } else if (state == EOStateEnum.RETURNED) {
-                nexState = BidsOpenReportStateEnum.REJECTED.getValue();
-
-            } else if (state == EOStateEnum.DRAFT) {
-                nexState = BidsOpenReportStateEnum.RECALL.getValue();
-
-            } else {
-                // nexState = null;
-            }
-            if (nexState != null) {
-                BidsOpenReportStateCommand eaState = BidsOpenReportStateCommand.builder().nextState(nexState).build();
-                StaticContextAccessor.getBean(BidsOpenReportService.class).changeState(
-                        companyId, null, bidsOpenReport.getId(), eaState);
-
-            }
+            StaticContextAccessor.getBean(BidsOpenReportService.class).handleEOffice(companyId, refId, state, reason);
         }
         // BiddingPackage
         else if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
@@ -540,72 +236,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
         // BiddingPackage
         else if (List.of("BiddingPackageQA_HSDT", "BiddingPackageQA").contains(refType)) {
-            String nexState = null;
-            if (state == EOStateEnum.APPROVED) {
-                nexState = ClarifyDocumentEnum.APPROVED.getValue();
-
-            } else if (state == EOStateEnum.REJECTED) {
-                nexState = ClarifyDocumentEnum.CANCELED_EOFFICE.getValue();
-
-            } else if (state == EOStateEnum.CANCELED) {
-                nexState = ClarifyDocumentEnum.CANCELED_EOFFICE.getValue();
-
-            } else if (state == EOStateEnum.SIGNING) {
-                nexState = ClarifyDocumentEnum.SIGNING.getValue();
-
-            } else if (state == EOStateEnum.RETURNED) {
-                nexState = ClarifyDocumentEnum.REJECT.getValue();
-
-            } else if (state == EOStateEnum.DRAFT) {
-                nexState = ClarifyDocumentEnum.REJECT.getValue();
-
-            } else {
-                // policyState = null;
-            }
-            if (nexState != null) {
-                Set<String> contentFileIds = new HashSet<>();
-                for (Document doc: docs) {
-                    contentFileIds.add(doc.getContentId());
-                }
-                if (contentFileIds.size() > 0) {
-                    StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class).changeStateByContentFile(
-                            companyId, null, contentFileIds, nexState);
-                }
-            }
+            StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class)
+                    .handleEOffice(companyId, refId, state, reason, docs);
         }
         // BiddingPackage
         else if (Objects.equals(refType, BidOpenRequestReport.class.getSimpleName())) {
-
-            BidOpenRequestReport bidOpenRequestReport = StaticContextAccessor.getBean(BoRequestReportRepository.class)
-                    .findById(refId).orElseThrow(() -> new BsrException(400, "not-found"));
-
-            String nexState = null;
-            if (state == EOStateEnum.APPROVED) {
-                nexState = BoRequestReportStateEnum.APPROVED.getValue();
-
-            } else if (state == EOStateEnum.REJECTED) {
-                nexState = BoRequestReportStateEnum.CANCELED.getValue();
-
-            } else if (state == EOStateEnum.CANCELED) {
-                nexState = BoRequestReportStateEnum.CANCELED.getValue();
-
-            } else if (state == EOStateEnum.SIGNING) {
-                nexState = BoRequestReportStateEnum.PENDING.getValue();
-
-            } else if (state == EOStateEnum.RETURNED) {
-                nexState = BoRequestReportStateEnum.REJECTED.getValue();
-
-            } else if (state == EOStateEnum.DRAFT) {
-//                nexState = BoRequestReportStateEnum.RETRIEVE;
-
-            } else {
-                // nexState = null;
-            }
-            if (nexState != null) {
-                StaticContextAccessor.getBean(BoRequestReportService.class).changeState(
-                        companyId, null, bidOpenRequestReport.getId(), nexState);
-
-            }
+            StaticContextAccessor.getBean(BoRequestReportService.class).handleEOffice(companyId, refId, state, reason);
         }
         else {
             throw new BsrException(500, "refType-not-found");

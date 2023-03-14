@@ -9,10 +9,13 @@ import com.xdp.dto.ResponseDateClarifyDto;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.ClarifyBiddingDocument;
+import com.xdp.model.Document;
 import com.xdp.repository.ClarifyBiddingDocumentRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.ClarifyDocumentEnum;
+import com.xdp.utils.enums.EOStateEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
 import org.joda.time.DateTime;
@@ -464,6 +467,41 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             return null;
         }
         else return result.getResponseDate();
+    }
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason, List<Document> docs) {
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            nexState = ClarifyDocumentEnum.APPROVED.getValue();
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = ClarifyDocumentEnum.CANCELED_EOFFICE.getValue();
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = ClarifyDocumentEnum.CANCELED_EOFFICE.getValue();
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = ClarifyDocumentEnum.SIGNING.getValue();
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = ClarifyDocumentEnum.REJECT.getValue();
+
+        } else if (state == EOStateEnum.DRAFT) {
+            nexState = ClarifyDocumentEnum.REJECT.getValue();
+
+        } else {
+            // policyState = null;
+        }
+        if (nexState != null) {
+            Set<String> contentFileIds = new HashSet<>();
+            for (Document doc: docs) {
+                contentFileIds.add(doc.getContentId());
+            }
+            if (contentFileIds.size() > 0) {
+                StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class).changeStateByContentFile(
+                        companyId, null, contentFileIds, nexState);
+            }
+        }
     }
 
 }

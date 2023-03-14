@@ -8,6 +8,7 @@ import com.xdp.command.PolicyAndDeployUpdateCommand;
 import com.xdp.dto.*;
 import com.xdp.event.EstimateTeamCreateEvent;
 import com.xdp.event.EstimateTeamDeletedEvent;
+import com.xdp.event.PolicyAnDeployEvent;
 import com.xdp.extern.NoticeConfigService;
 import com.xdp.extern.UserExternService;
 import com.xdp.kafka.dto.EventRequest;
@@ -15,6 +16,8 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.Document;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.model.PolicyDeployAndTeam;
 import com.xdp.model.PolicyDeployAndVendor;
@@ -23,6 +26,7 @@ import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.PolicyDeployAndVendorRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
+import com.xdp.utils.enums.EOStateEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -928,6 +932,64 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .currentState(Constants.NEW)
                     .build();
             applicationEventPublisher.publishEvent(new EstimateTeamCreateEvent(cid, dto));
+        }
+    }
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+        PolicyAndDeploy policyAndDeploys = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            nexState = Constants.APPROVED;
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = Constants.CANCELED_EOFFICE;
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = Constants.CANCELED_EOFFICE;
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = Constants.PENDING;
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = Constants.REJECT;
+
+        } else if (state == EOStateEnum.DRAFT) {
+            nexState = Constants.RETRIEVE;
+
+        } else {
+            // nexState = null;
+        }
+
+        if (nexState != null) {
+            changeStatePolicyAndDeploy(companyId, null, policyAndDeploys.getId(), nexState, reason);
+
+            // check estimate team
+            if (policyAndDeploys.getPrNumber() != null) {
+                Set<String> prNumbers = Arrays.stream(policyAndDeploys.getPrNumber().split(","))
+                        .collect(Collectors.toSet());
+                StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcessV2(
+                        companyId, nexState, prNumbers);
+
+            } else {
+
+                // nếu tạo tổ thỉ kiểm tra danh sách nhân viên
+                List<PolicyDeployAndTeam> members = deploymentTeamRepository.getAllWhereCreateFromPR(policyAndDeploys.getId());
+                if (members.size() > 0) {
+                    Set<String> prNumbers = Arrays.stream(members.get(0).getPrNumber().split(","))
+                            .collect(Collectors.toSet());
+                    StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcessV2(
+                            companyId, nexState, prNumbers);
+                }
+            }
+
+            // send notification to team group -> event
+            PolicyAndDeployNoticeDto data = PolicyAndDeployNoticeDto.builder()
+                    .id(policyAndDeploys.getId())
+                    .state(nexState)
+                    .companyId(companyId)
+                    .build();
+            applicationEventPublisher.publishEvent(new PolicyAnDeployEvent(companyId, data));
         }
     }
 }
