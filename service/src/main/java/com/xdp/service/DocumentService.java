@@ -541,7 +541,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 // inProcessing
                 break;
             default:
-                log.info("");
+                log.info(state.getValue());
         }
 
         requestHistory.setState(state.getValue());
