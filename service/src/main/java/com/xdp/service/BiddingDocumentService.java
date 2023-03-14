@@ -8,10 +8,12 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
+import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.VspStateEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
@@ -301,5 +303,37 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         } else if (type.equals("HSYC")) {
             return "HSYC_" + String.format(format, Integer.parseInt(count[1]) + 1);
         } else return "";
+    }
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+        // nothing
+        BiddingDocument biddingDocument = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            nexState = Constants.APPROVED;
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = Constants.CANCELED_EOFFICE;
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = Constants.CANCELED_EOFFICE;
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = Constants.PENDING;
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = Constants.REJECT;
+
+        } else if (state == EOStateEnum.DRAFT) {
+            nexState = Constants.RETRIEVE;
+
+        } else {
+            // nexState = null;
+        }
+        if (nexState != null) {
+            changeStateBiddingDocument(companyId, null, biddingDocument.getId(), nexState);
+
+        }
     }
 }

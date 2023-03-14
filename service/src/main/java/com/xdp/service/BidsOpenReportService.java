@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BidsOpenReportCreateUpdateCommand;
 import com.xdp.command.BidsOpenReportStateCommand;
 import com.xdp.dto.*;
@@ -8,11 +9,13 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BidsOpenReport;
 import com.xdp.repository.BidsOpenReportRepository;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BidsOpenReportStateEnum;
 import com.xdp.utils.enums.BidsOpenReportTypeEnum;
+import com.xdp.utils.enums.EOStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -174,5 +177,38 @@ public class BidsOpenReportService implements Loggable {
         List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.findAllByCompanyIdAndBiddingPackageCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
         return MapperUtils.map(bidsOpenReports, BidsOpenReportDto.class);
+    }
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+        // nothing
+        BidsOpenReport bidsOpenReport = bidsOpenReportRepository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            nexState = BidsOpenReportStateEnum.APPROVED.getValue();
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = BidsOpenReportStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = BidsOpenReportStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = BidsOpenReportStateEnum.PENDING.getValue();
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = BidsOpenReportStateEnum.REJECTED.getValue();
+
+        } else if (state == EOStateEnum.DRAFT) {
+            nexState = BidsOpenReportStateEnum.RECALL.getValue();
+
+        } else {
+            // nexState = null;
+        }
+        if (nexState != null) {
+            BidsOpenReportStateCommand eaState = BidsOpenReportStateCommand.builder().nextState(nexState).build();
+            changeState(companyId, null, bidsOpenReport.getId(), eaState);
+
+        }
     }
 }
