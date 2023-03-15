@@ -67,7 +67,6 @@ public class BiddingPackageLetterDto {
     private String authorLevel;
     private List<BiddingPackageVendor> biddingPackageVendors;
     private List<BiddingPackageLetterDecision> decisions;
-    private List<BiddingPackageLetterVendorDto> biddingPackageLetterVendors;
     //    danh sach don hang
     private String prNumbers;
     private String createBy;

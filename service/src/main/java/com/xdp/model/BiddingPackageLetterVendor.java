@@ -28,5 +28,5 @@ public class BiddingPackageLetterVendor extends PersistableEntity<String> {
     private Long nthExtensionTime;
     private String type;
     private String biddingPackageLetterId;
-    private String biddingPackageVendorIds;
+    private String biddingPackageVendorId;
 }
