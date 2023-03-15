@@ -42,3 +42,5 @@ Template mẫu cho một project Backend của XDP
 		- DATE_FORMAT
 		- TZ
 ```
+    * SWAGGER:
+        http://localhost:8096/swagger-ui/index.html

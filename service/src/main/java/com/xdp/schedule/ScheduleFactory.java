@@ -26,10 +26,8 @@ public class ScheduleFactory {
     @Value("${spring.kafka.group:eprocure}")
     private String group; // khai báo nhóm nhận
 
-    @Value("${nspace.schedule.handlerTopic:bidding_package_schedule}")
+    @Value("${nspace.scheduleTopic:bidding_package_schedule}")
     public String scheduleTopic; // khai báo kênh nhận
-
-//    private final ContractNoticeService contractNoticeService;
 
     @Autowired
     protected TenantManager tenantManager;

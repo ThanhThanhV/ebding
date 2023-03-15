@@ -234,7 +234,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 updateRefState(companyId, _refType, refObjects.get(_refType), state, docs);
             }
         }
-        // BiddingPackage
+        // BiddingPackage QA
         else if (List.of("BiddingPackageQA_HSDT", "BiddingPackageQA").contains(refType)) {
             StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class)
                     .handleEOffice(companyId, refId, state, reason, docs);

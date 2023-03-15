@@ -16,9 +16,7 @@ import com.xdp.model.PolicyAndDeploy;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.utils.constant.Constants;
-import com.xdp.utils.enums.BiddingPackageEnum;
-import com.xdp.utils.enums.BpEvaluateEnum;
-import com.xdp.utils.enums.BpVendorStateEnum;
+import com.xdp.utils.enums.*;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
@@ -492,6 +490,28 @@ public class BiddingPackageService implements Loggable {
         return dto.get(0);
     }
 
+    public void reminderClosePackage(Long companyId, String biddingPackageCode, Date closeBiddingDate) {
+        HashMap<String, Object> content = new HashMap<>();
+        content.put("companyId", companyId);
+        content.put("biddingPackageCode", biddingPackageCode);
+        content.put("closeBiddingDate", closeBiddingDate);
+
+        String transactionId = String.format("%s.%s", biddingPackageCode, BiddingPackageActionEnum.CLOSE_PACKAGE.getValue());
+
+        ScheduleJobDto payload = ScheduleJobDto.builder()
+                .companyId(companyId)
+                .requesterId("system")
+                .transactionId(transactionId)
+                .objectId(biddingPackageCode)
+                .action(BiddingPackageActionEnum.CLOSE_PACKAGE.getValue())
+                .dateSchedule(closeBiddingDate)
+                .event(ScheduleEventEnum.SCHEDULE_EVENT_BIDDING_PACKAGE.getValue())
+                .payload(content)
+                .build();
+
+        Boolean sendSuccess = StaticContextAccessor.getBean(ScheduleService.class).createReminder(payload);
+    }
+
     @Transactional
     public void updateOpenAndCloseTime(Long companyId, String biddingPackageCode, Date closeBiddingDate,
                                        Date openBiddingDate, String nextState){
@@ -507,6 +527,9 @@ public class BiddingPackageService implements Loggable {
             biddingPackage.setState(nextState);
         }
         biddingPackageRepository.save(biddingPackage);
+
+        // send schedule to close package
+        reminderClosePackage(companyId, biddingPackageCode, closeBiddingDate);
     }
 
     @Transactional
@@ -531,6 +554,8 @@ public class BiddingPackageService implements Loggable {
             StaticContextAccessor.getBean(TenderNoticeService.class).updateNewOpenClosed(companyId, null,
                     biddingPackageCode, newOpenDate, newCloseDate);
         }
+        // send schedule to close package
+        reminderClosePackage(companyId, biddingPackageCode, newCloseDate);
     }
 
     @Transactional
