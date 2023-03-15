@@ -11,10 +11,8 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BidOpenRequestReport;
 import com.xdp.model.BoRequestReportDecision;
-import com.xdp.model.Document;
 import com.xdp.repository.BoRequestReportRepository;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BoRequestReportStateEnum;
@@ -95,7 +93,7 @@ public class BoRequestReportService implements Loggable {
                 .reason(command.getReason())
                 .expertTeamId(command.getExpertTeamId())
                 .expertTeamApprovedRefNo(command.getExpertTeamApprovedRefNo())
-                .authorizationLevel(command.getAuthorizationLevel())
+                .authorLevel(command.getAuthorLevel())
                 .createBy(actorId)
                 .build();
         BidOpenRequestReport savedBoRequestReport = boRequestReportRepository.save(bidOpenRequestReport);
@@ -131,7 +129,7 @@ public class BoRequestReportService implements Loggable {
         bidOpenRequestReport.setUpdateBy(actorId);
         bidOpenRequestReport.setExpertTeamId(command.getExpertTeamId());
         bidOpenRequestReport.setExpertTeamApprovedRefNo(command.getExpertTeamApprovedRefNo());
-        bidOpenRequestReport.setAuthorizationLevel(command.getAuthorizationLevel());
+        bidOpenRequestReport.setAuthorLevel(command.getAuthorLevel());
         BidOpenRequestReport savedBoRequestOpen = boRequestReportRepository.save(bidOpenRequestReport);
 
 //        save update info of decision
