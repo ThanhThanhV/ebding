@@ -11,6 +11,7 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BiddingPackageLetterDecision;
+import com.xdp.model.BiddingPackageVendor;
 import com.xdp.repository.BiddingPackageLetterDecisionRepository;
 import com.xdp.repository.BiddingPackageLetterRepository;
 import com.xdp.utils.DateFormatter;
@@ -40,6 +41,7 @@ public class BiddingPackageLetterService {
     private final StateService stateService;
     private final BiddingDocumentService biddingDocumentService;
     private final BpLetterVendorService bpLetterVendorService;
+    private final BiddingPackageVendorService biddingPackageVendorService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
@@ -98,8 +100,9 @@ public class BiddingPackageLetterService {
         }
         BiddingPackageLetterDto dto = MapperUtils.map(biddingPackageLetterOptional.get(), BiddingPackageLetterDto.class);
         if (Constants.EXTENSION_LETTER.equals(dto.getType())) {
-            List<BiddingPackageLetterVendorDto> vendorDtos = bpLetterVendorService.filterByBpLetter(companyId, id);
-            dto.setBiddingPackageLetterVendors(vendorDtos);
+            List<BiddingPackageVendor> biddingPackageVendors = biddingPackageVendorService.filterByBiddingPackageLetter
+                    (companyId, id);
+            dto.setBiddingPackageVendors(biddingPackageVendors);
 
             List<BiddingPackageLetterDecision> decisions = biddingPackageLetterDecisionRepository.findByBiddingPackageLetterIdAndStatus(id, Constants.ENTITY_ACTIVE);
             dto.setDecisions(decisions);
@@ -231,7 +234,7 @@ public class BiddingPackageLetterService {
             throw new BusinessException("extension_letter_exists");
         }
         BiddingPackageLetter biddingPackageLetter = build(companyId, userId, command);
-        bpLetterVendorService.create(companyId, biddingPackageLetter.getId(), command.getBiddingPackageLetterVendors());
+        bpLetterVendorService.create(companyId, biddingPackageLetter.getId(), command.getBiddingPackageVendorIds());
         return biddingPackageLetter;
     }
 
