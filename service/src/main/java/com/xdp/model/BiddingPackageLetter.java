@@ -141,5 +141,5 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(4000)")
     private String noteDeputyManager;
 //    cap tham quyen
-    private String authorizationLevel;
+    private String authorLevel;
 }

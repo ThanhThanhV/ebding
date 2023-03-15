@@ -306,7 +306,7 @@ public class BiddingPackageLetterService {
             bpLetter.setRecipient(command.getRecipient());
             bpLetter.setNoteLeader(command.getNoteLeader());
             bpLetter.setNoteDeputyManager(command.getNoteDeputyManager());
-            bpLetter.setAuthorizationLevel(command.getAuthorizationLevel());
+            bpLetter.setAuthorLevel(command.getAuthorLevel());
         }
 
         //remove and create new decisions
@@ -435,7 +435,7 @@ public class BiddingPackageLetterService {
                     .extensionNumber(latestExtensionNumber)
                     .noteLeader(command.getNoteLeader())
                     .noteDeputyManager(command.getNoteDeputyManager())
-                    .authorizationLevel(command.getAuthorizationLevel())
+                    .authorLevel(command.getAuthorLevel())
                     .build();
         } else {
             throw new BsrException(400, "cannot create/update");
