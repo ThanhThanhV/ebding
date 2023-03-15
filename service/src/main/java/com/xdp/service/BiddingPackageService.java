@@ -544,7 +544,7 @@ public class BiddingPackageService implements Loggable {
         Pageable pageable = PageRequest.of(0, 10000);
 
         Page<BiddingPackageVendor> generalBiddingPackageVendor = biddingPackageVendorService.findByBiddingPackage
-                (companyId, biddingPackageCode, null, pageable);
+                (companyId, biddingPackageCode, null, null, pageable);
 
 //        total vendors in short list
         long totalVendorInShortlist = 0L;
