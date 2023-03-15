@@ -277,10 +277,10 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         this.repository.save(biddingPackageVendor);
     }
 
-    public List<BiddingPackageVendor> filterByBiddingPackageLetter(Long companyId, String biddingPackageLetterId){
-        List<BiddingPackageVendor> biddingPackageVendors = repository.filterByBiddingPackageLetter(companyId, biddingPackageLetterId);
-        return biddingPackageVendors;
-    }
+//    public List<BiddingPackageVendor> filterByBiddingPackageLetter(Long companyId, String biddingPackageLetterId){
+//        List<BiddingPackageVendor> biddingPackageVendors = repository.filterByBiddingPackageLetter(companyId, biddingPackageLetterId);
+//        return biddingPackageVendors;
+//    }
     @Transactional(readOnly = true)
     public List<BiddingPackageVendor> filterByIds(Long companyId, String actorId, Set<String> ids){
         if(ids == null || ids.isEmpty()){

@@ -74,7 +74,7 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
     @Query(value = "select bpl.id as  biddingPackageLetterId, " +
             " bpl.code as biddingPackageLetterCode, " +
             " bpl.description as description, " +
-            " bplv.nthExtensionNumber as nthExtensionNumber, " +
+            " bplv.nthExtensionTime as nthExtensionTime, " +
             " bpl.biddingPackageCode as biddingPackageCode, " +
             " bpl.biddingPackageName as biddingPackageName, " +
             " bplv.biddingPackageVendorIds as biddingPackageVendorIds " +
