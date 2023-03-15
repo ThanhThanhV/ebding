@@ -130,7 +130,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
             StringBuilder tags = new StringBuilder();
             if (!(command.getTag() == null || command.getTag().size() == 0)){
-                if (!command.getTag().get(0).equals("")){
+                if (!(command.getTag().get(0) == null)){
                     Collections.sort(command.getTag());
                     for (String a : command.getTag()) {
                         tags.append(a).append(";");
