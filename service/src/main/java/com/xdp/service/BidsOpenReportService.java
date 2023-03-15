@@ -165,6 +165,9 @@ public class BidsOpenReportService implements Loggable {
             }else if(BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue().equals(bidsOpenReport.getType())){
                 biddingPackageService.changeState(companyId, actorId, bidsOpenReport.getBiddingPackageCode(),
                         BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue(), null);
+            }else if(BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue().equals(bidsOpenReport.getType())){
+                biddingPackageService.changeState(companyId, actorId, bidsOpenReport.getBiddingPackageCode(),
+                        BiddingPackageEnum.REVIEW_FINANCIAL_PROPOSAL.getValue(), null);
             }
         }
         bidsOpenReport.setUpdateBy(actorId);

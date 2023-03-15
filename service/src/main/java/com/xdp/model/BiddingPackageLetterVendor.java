@@ -25,6 +25,8 @@ public class BiddingPackageLetterVendor extends PersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
+    private Long nthExtensionTime;
+    private String type;
     private String biddingPackageLetterId;
     private String biddingPackageVendorId;
 }

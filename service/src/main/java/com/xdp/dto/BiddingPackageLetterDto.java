@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
 import com.xdp.model.BiddingPackageLetterDecision;
+import com.xdp.model.BiddingPackageLetterVendor;
 import com.xdp.model.BiddingPackageVendor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
