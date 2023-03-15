@@ -290,4 +290,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 (companyId, ids, Constants.ENTITY_ACTIVE);
         return biddingPackageVendors;
     }
+
+    public void submitBiddingPackageDocument(String biddingPackageCode, String biddingPackageVendorId, String userId) {
+        BiddingPackageVendor biddingPackageVendor = repository.findByBiddingPackageCodeAndUserId(biddingPackageCode, userId)
+                .orElseThrow(() -> new BsrException(400, "not-found"));
+        biddingPackageVendor.setSubmitDate(new Date());
+        biddingPackageVendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
+        biddingPackageVendor.setState(BpVendorStateEnum.APPROVED.getValue());
+        repository.save(biddingPackageVendor);
+    }
 }

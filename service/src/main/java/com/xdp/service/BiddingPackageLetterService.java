@@ -6,9 +6,9 @@ import com.xdp.command.BpLetterCreateUpdateCommand;
 import com.xdp.command.BpLetterCriteria;
 import com.xdp.command.BpLetterStateCommand;
 import com.xdp.dto.BiddingPackageLetterDto;
+import com.xdp.dto.BiddingPackageLetterInterface;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BiddingPackageLetterDecision;
 import com.xdp.model.BiddingPackageVendor;
@@ -203,6 +203,28 @@ public class BiddingPackageLetterService {
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
     }
 
+    @Transactional(readOnly = true)
+    public List<BiddingPackageLetterInterface> filterVendors(Long companyId, String biddingPackageCode, String state, String type){
+        if(StringUtils.isEmpty(state)){
+            state = null;
+        }
+        if(StringUtils.isEmpty(type)){
+            type = null;
+        }
+        List<BiddingPackageLetterInterface> vendors = biddingPackageLetterRepository.filterVendorsInBiddingPackageLetter
+                (companyId, biddingPackageCode, state, type);
+        Map<String, List<String>> map = new HashMap<>();
+        for(BiddingPackageLetterInterface item: vendors){
+            if(!map.containsKey(item.getBiddingPackageLetterId())){
+                map.put(item.getBiddingPackageLetterId(), new ArrayList<>());
+            }
+            map.get(item.getBiddingPackageLetterId()).add(item.getBiddingPackageVendorId());
+        }
+//        TODO change response
+
+        return vendors;
+    }
+
     private BiddingPackageLetter createExtensionLetter(Long companyId, String userId,
                                                        BpLetterCreateUpdateCommand command) {
         List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository.filterExtensionLetter
@@ -284,6 +306,7 @@ public class BiddingPackageLetterService {
             bpLetter.setRecipient(command.getRecipient());
             bpLetter.setNoteLeader(command.getNoteLeader());
             bpLetter.setNoteDeputyManager(command.getNoteDeputyManager());
+            bpLetter.setAuthorLevel(command.getAuthorLevel());
         }
 
         //remove and create new decisions
@@ -295,6 +318,7 @@ public class BiddingPackageLetterService {
                 List<BiddingPackageLetterDecision> decisions = new ArrayList<>();
                 for (BiddingPackageLetterDecisionCommand i : command.getDecisions()) {
                     BiddingPackageLetterDecision decision = BiddingPackageLetterDecision.builder()
+                            .companyId(companyId)
                             .biddingPackageCode(command.getBiddingPackageCode())
                             .biddingPackageLetterId(bpLetter.getId())
                             .decisionId(i.getDecisionId())
@@ -411,6 +435,7 @@ public class BiddingPackageLetterService {
                     .extensionNumber(latestExtensionNumber)
                     .noteLeader(command.getNoteLeader())
                     .noteDeputyManager(command.getNoteDeputyManager())
+                    .authorLevel(command.getAuthorLevel())
                     .build();
         } else {
             throw new BsrException(400, "cannot create/update");
