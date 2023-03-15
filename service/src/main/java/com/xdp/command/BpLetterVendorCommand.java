@@ -17,5 +17,17 @@ import java.util.List;
 @Log4j2
 public class BpLetterVendorCommand implements Serializable {
     private Long nthExtensionTime;
-    private List<String> biddingPackageVendorIds;
+    private List<BpLetterVendorItems> items;
+
+    @Data
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    @Log4j2
+    public static class BpLetterVendorItems implements Serializable {
+//        BOUGHT - nha thau da mua ho so moi thau/ ho so yeu cau
+//        SENT - nha thau da nop ho so du thau
+        private String type;
+        private List<String> biddingPackageVendorIds;
+    }
 }

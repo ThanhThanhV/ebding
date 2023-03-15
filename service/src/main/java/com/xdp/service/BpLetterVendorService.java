@@ -24,14 +24,17 @@ public class BpLetterVendorService implements Loggable {
     public List<BiddingPackageLetterVendor> create(Long companyId, String biddingPackageLetterId, List<BpLetterVendorCommand> vendorCommands){
         List<BiddingPackageLetterVendor> biddingPackageLetterVendors = new ArrayList<>();
         for(BpLetterVendorCommand item : vendorCommands){
-            String bpVendorIds = StringUtils.join(item.getBiddingPackageVendorIds(), ",");
-            BiddingPackageLetterVendor bplv = BiddingPackageLetterVendor.builder()
-                    .companyId(companyId)
-                    .biddingPackageLetterId(biddingPackageLetterId)
-                    .nthExtensionTime(item.getNthExtensionTime())
-                    .biddingPackageVendorIds(bpVendorIds)
-                    .build();
-            biddingPackageLetterVendors.add(bplv);
+            for(BpLetterVendorCommand.BpLetterVendorItems vendorItem : item.getItems()){
+                String bpVendorIds = StringUtils.join(vendorItem.getBiddingPackageVendorIds(), ",");
+                BiddingPackageLetterVendor bplv = BiddingPackageLetterVendor.builder()
+                        .companyId(companyId)
+                        .biddingPackageLetterId(biddingPackageLetterId)
+                        .nthExtensionTime(item.getNthExtensionTime())
+                        .type(vendorItem.getType())
+                        .biddingPackageVendorIds(bpVendorIds)
+                        .build();
+                biddingPackageLetterVendors.add(bplv);
+            }
         }
         return bpLetterVendorRepository.saveAll(biddingPackageLetterVendors);
     }
