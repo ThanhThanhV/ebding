@@ -12,6 +12,7 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import java.util.List;
 
 @Entity
 @Data
@@ -25,6 +26,7 @@ public class BiddingPackageLetterVendor extends PersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
+    private Long nthExtensionTime;
     private String biddingPackageLetterId;
-    private String biddingPackageVendorId;
+    private List<String> biddingPackageVendorIds;
 }

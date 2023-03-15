@@ -69,11 +69,11 @@ public class BiddingPackageLetterApi {
         }
     }
 
-    @GetMapping("/bidding-package/{biddingPackageCode}/vendors")
-    public ResponseEntity filterVendorsInExtensionLetter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                                         @PathVariable String biddingPackageCode,
-                                                         @RequestParam(required = false) String state,
-                                                         @RequestParam(required = false) String type){
-        return ResponseUtils.handlerSuccess(biddingPackageLetterService.filterVendors(companyId, biddingPackageCode, state, type));
-    }
+//    @GetMapping("/bidding-package/{biddingPackageCode}/vendors")
+//    public ResponseEntity filterVendorsInExtensionLetter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+//                                                         @PathVariable String biddingPackageCode,
+//                                                         @RequestParam(required = false) String state,
+//                                                         @RequestParam(required = false) String type){
+//        return ResponseUtils.handlerSuccess(biddingPackageLetterService.filterVendors(companyId, biddingPackageCode, state, type));
+//    }
 }
