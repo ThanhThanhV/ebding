@@ -13,12 +13,14 @@ import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.repository.BiddingPackageVendorRepository;
+import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BpLetterStateEnum;
 import com.xdp.utils.enums.BpVendorPushStateEnum;
 import com.xdp.utils.enums.BpVendorStateEnum;
 import com.xdp.utils.enums.BpVendorSubmitStateEnum;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -28,6 +30,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.ParseException;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -49,11 +52,21 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         this.httpRequestService = httpRequestService;
     }
 
-    public Page<BiddingPackageVendor> findByBiddingPackage(Long cid, String biddingPackageCode, List<String> state, Pageable pageable){
+    public Page<BiddingPackageVendor> findByBiddingPackage(Long cid, String biddingPackageCode, List<String> state,
+                                                           String toTime, Pageable pageable) {
         if(state == null || state.isEmpty()){
             state = null;
         }
-        return repository.filterByBiddingPackage(biddingPackageCode, Constants.ENTITY_ACTIVE, state, pageable);
+        Date toSubmitDate = null;
+        try{
+            if(!StringUtils.isEmpty(toTime)){
+                toSubmitDate = DateFormatter.formatDate(toTime);
+            }
+        }catch (ParseException parseException){
+            throw new BusinessException("invalid_format_date");
+        }
+
+        return repository.filterByBiddingPackage(biddingPackageCode, Constants.ENTITY_ACTIVE, state, toSubmitDate, pageable);
     }
 
     public BiddingPackageVendor create2(BiddingPackageVendorCreateCommand payload, String userId, Long companyId) {
