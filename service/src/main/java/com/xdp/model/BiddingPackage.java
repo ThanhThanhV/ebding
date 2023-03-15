@@ -9,10 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
 
@@ -86,4 +83,9 @@ public class BiddingPackage extends PersistableEntity<String> {
     //    ALLOW_EXTEND cho phep xin gia hạn
     //    ALLOW_REQUEST_OPEN cho phep lap bao cao xin mo thau
     private String evaluate;
+    //    ma nhan vien buyer
+    private String buyer;
+    //    email cua buyer
+    @Column(columnDefinition = "nvarchar(255)")
+    private String email;
 }

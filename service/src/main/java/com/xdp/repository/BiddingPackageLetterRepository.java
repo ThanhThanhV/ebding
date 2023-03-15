@@ -1,7 +1,9 @@
 package com.xdp.repository;
 
+import com.xdp.dto.BiddingPackageLetterInterface;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingPackageLetter;
+import com.xdp.model.BiddingPackageLetterVendor;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -68,4 +70,24 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
             "order by bpl.createDate desc ")
     List<BiddingPackageLetter> filterApprovedExtensionLetter(@Param("companyId") Long companyId,
                                                              @Param("biddingPackageCode") String biddingPackageCode);
+
+//    @Query(value = "select bpl.id as  biddingPackageLetterId, " +
+//            " bpl.code as biddingPackageLetterCode, " +
+//            " bpl.description as description, " +
+//            " bplv.nthExtensionTime as nthExtensionTime, " +
+//            " bpl.biddingPackageCode as biddingPackageCode, " +
+//            " bpl.biddingPackageName as biddingPackageName, " +
+//            " bplv.biddingPackageVendorIds as biddingPackageVendorIds " +
+//            "from BiddingPackageLetter bpl join BiddingPackageLetterVendor bplv " +
+//            "on bpl.id = bplv.biddingPackageLetterId " +
+//            "where bpl.companyId = :companyId " +
+//            "and bpl.status = 1 " +
+//            "and bpl.biddingPackageCode = :biddingPackageCode " +
+//            "and ( bpl.state = :state or coalesce(:state, '#') = '#') " +
+//            "and bplv.status = 1 " +
+//            "and ( bpl.type = :type or coalesce(:type, '#') = '#') ")
+//    List<BiddingPackageLetterInterface> filterVendorsInBiddingPackageLetter(@Param("companyId") Long companyId,
+//                                                                            @Param("biddingPackageCode") String biddingPackageCode,
+//                                                                            @Param("state") String state,
+//                                                                            @Param("type") String type);
 }

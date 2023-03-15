@@ -83,7 +83,14 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
             "where d.id IN :ids " +
             "and d.state = :oldState " +
             "and d.responseDate is not null")
-    void sendQuestion(String state, Set<String> ids, String oldState);
+    void sendQuestionBuyer(String state, Set<String> ids, String oldState);
+
+    @Modifying
+    @Query(value = "UPDATE ClarifyBiddingDocument d " +
+            "SET d.state = :state " +
+            "where d.id IN :ids " +
+            "and d.state = :oldState ")
+    void sendQuestionVendor(String state, Set<String> ids, String oldState);
 
     @Modifying
     @Query(value = "UPDATE ClarifyBiddingDocument d " +

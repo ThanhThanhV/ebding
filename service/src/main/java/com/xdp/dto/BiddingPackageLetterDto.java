@@ -1,7 +1,7 @@
 package com.xdp.dto;
 
-import com.xdp.command.BiddingPackageLetterDecisionCommand;
 import com.xdp.model.BiddingPackageLetterDecision;
+import com.xdp.model.BiddingPackageLetterVendor;
 import com.xdp.model.BiddingPackageVendor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -62,6 +62,9 @@ public class BiddingPackageLetterDto {
     //    hinh thuc lua chon nha thau
     private String biddingType;
     private String divisionRefNos;
+    private String noteLeader;
+    private String noteDeputyManager;
+    private String authorLevel;
     private List<BiddingPackageVendor> biddingPackageVendors;
     private List<BiddingPackageLetterDecision> decisions;
     //    danh sach don hang

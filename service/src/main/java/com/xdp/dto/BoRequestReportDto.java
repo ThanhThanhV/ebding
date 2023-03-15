@@ -40,6 +40,7 @@ public class BoRequestReportDto {
     private String expertTeamApprovedRefNo;
     private String noteLeader;
     private String noteDeputyManager;
+    private String authorLevel;
     private List<BoRequestReportVendorDto> vendors;
     private List<BoRequestReportDecision> decisions;
     private Integer status;

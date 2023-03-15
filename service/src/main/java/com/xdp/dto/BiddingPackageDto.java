@@ -58,6 +58,8 @@ public class BiddingPackageDto {
     private Long extensionNumber;
     private String evaluate;
     private Integer documentSentVendor;
+    private String email;
+    private String buyer;
     private Integer status;
     private String createBy;
     private Date createDate;

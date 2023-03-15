@@ -1,6 +1,8 @@
 package com.xdp.service;
 
 
+import com.xdp.dto.BiddingPackageLetterVendorDto;
+import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.model.BiddingPackageLetterVendor;
 import com.xdp.repository.BpLetterVendorRepository;
@@ -29,4 +31,11 @@ public class BpLetterVendorService implements Loggable {
         }
         return bpLetterVendorRepository.saveAll(biddingPackageLetterVendors);
     }
+
+//    @Transactional(readOnly = true)
+//    public List<BiddingPackageLetterVendorDto> filterByBpLetter(Long companyId, String biddingPackageLetterId){
+//        List<BiddingPackageLetterVendor> vendors = bpLetterVendorRepository.findAllByCompanyIdAndBiddingPackageLetterIdAndStatus
+//                (companyId, biddingPackageLetterId, Constants.ENTITY_ACTIVE);
+//        return BiddingPackageLetterVendorDto.convert(vendors);
+//    }
 }

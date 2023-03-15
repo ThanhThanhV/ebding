@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -29,10 +30,12 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
             "from BiddingPackageVendor bpv " +
             "where bpv.biddingPackageCode = :biddingPackageCode " +
             "and bpv.status = :status " +
-            "and ( bpv.state in (:state) or coalesce(:state, '#') = '#')")
+            "and ( bpv.state in (:state) or coalesce(:state, '#') = '#') " +
+            "and ( bpv.submitDate <= :toTime or coalesce(:toTime, '1970-01-01 17:01:14.0000000')  = '1970-01-01 17:01:14.0000000') ")
     Page<BiddingPackageVendor> filterByBiddingPackage(@Param("biddingPackageCode") String biddingPackageCode,
                                                       @Param("status") int status,
                                                       @Param("state") List<String> state,
+                                                      @Param("toTime") Date toTime,
                                                       Pageable pageable);
 
     @Query(value = "select bpv " +
