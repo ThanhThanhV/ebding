@@ -19,6 +19,8 @@ import org.springframework.web.bind.annotation.*;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 
 @RestController
@@ -56,11 +58,24 @@ public class EmailApi {
             content += "\n" + fileLink;
         }
 
+        String regex = "^[\\w!#$%&'*+/=?`{|}~^-]+(?:\\.[\\w!#$%&'*+/=?`{|}~^-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,6}";
+        Pattern pattern = Pattern.compile(regex);
+
+        List<String> userTo = new ArrayList<>();
+        for(String email : cmd.getTo()){
+            String i = email;
+            //Create instance of matcher
+                Matcher matcher = pattern.matcher(email);
+            if(matcher.matches()){
+                userTo.add(email);
+            }
+        }
+
         List<String> listBcc = new ArrayList<>(cmd.getBcc());
         listBcc.remove("null");
         List<String> listCc = new ArrayList<>(cmd.getCc());
         listCc.remove("null");
-        List<String> listTo = new ArrayList<>(cmd.getTo());
+        List<String> listTo = new ArrayList<>(userTo);
         listTo.remove("null");
 
         //        TODO resolve send mail in separate thread
