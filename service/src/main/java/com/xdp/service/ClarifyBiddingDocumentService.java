@@ -171,7 +171,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     public String sendFromBuyer(Long cid, String uid, Set<String> ids, String type) {
         //gửi câu hỏi cho vendor
         if (type.equals(Constants.HSDT)) {
-            repository.sendQuestion(ClarifyDocumentEnum.RECIEVE_PORTAL.getValue(), ids, ClarifyDocumentEnum.APPROVED.getValue());
+            repository.sendQuestionBuyer(ClarifyDocumentEnum.RECIEVE_PORTAL.getValue(), ids, ClarifyDocumentEnum.APPROVED.getValue());
             return "success";
 
             //gửi câu trả lời cho vendor
@@ -192,7 +192,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
             //gửi câu hỏi cho buyer
         } else if (type.equals(Constants.HSMT) || type.equals(Constants.HSYC)) {
-            repository.sendQuestion(ClarifyDocumentEnum.RECIEVE.getValue(), ids, ClarifyDocumentEnum.NEW.getValue());
+            repository.sendQuestionVendor(ClarifyDocumentEnum.RECIEVE.getValue(), ids, ClarifyDocumentEnum.NEW.getValue());
             return "success";
         } else
             return "fail";
