@@ -63,7 +63,7 @@ public class BiddingPackageLetterDto {
     private String divisionRefNos;
     private String noteLeader;
     private String noteDeputyManager;
-    private String authorizationLevel;
+    private String authorLevel;
     private List<BiddingPackageVendor> biddingPackageVendors;
     private List<BiddingPackageLetterDecision> decisions;
     //    danh sach don hang

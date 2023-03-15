@@ -35,7 +35,7 @@ public class BoRequestReportCreateUpdateCommand implements Serializable {
     private String reason;
     private String expertTeamId;
     private String expertTeamApprovedRefNo;
-    private String authorizationLevel;
+    private String authorLevel;
     private List<BoRequestReportVendorCommand> vendors;
     private List<BoRequestReportDecisionCommand> decisions;
 

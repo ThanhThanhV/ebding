@@ -9,10 +9,8 @@ import com.xdp.dto.BiddingPackageLetterDto;
 import com.xdp.dto.BiddingPackageLetterInterface;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BiddingPackageLetterDecision;
-import com.xdp.model.BiddingPackageLetterVendor;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.repository.BiddingPackageLetterDecisionRepository;
 import com.xdp.repository.BiddingPackageLetterRepository;
@@ -308,7 +306,7 @@ public class BiddingPackageLetterService {
             bpLetter.setRecipient(command.getRecipient());
             bpLetter.setNoteLeader(command.getNoteLeader());
             bpLetter.setNoteDeputyManager(command.getNoteDeputyManager());
-            bpLetter.setAuthorizationLevel(command.getAuthorizationLevel());
+            bpLetter.setAuthorLevel(command.getAuthorLevel());
         }
 
         //remove and create new decisions
@@ -437,7 +435,7 @@ public class BiddingPackageLetterService {
                     .extensionNumber(latestExtensionNumber)
                     .noteLeader(command.getNoteLeader())
                     .noteDeputyManager(command.getNoteDeputyManager())
-                    .authorizationLevel(command.getAuthorizationLevel())
+                    .authorLevel(command.getAuthorLevel())
                     .build();
         } else {
             throw new BsrException(400, "cannot create/update");
