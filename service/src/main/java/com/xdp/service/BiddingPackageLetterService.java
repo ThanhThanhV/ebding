@@ -6,12 +6,11 @@ import com.xdp.command.BpLetterCreateUpdateCommand;
 import com.xdp.command.BpLetterCriteria;
 import com.xdp.command.BpLetterStateCommand;
 import com.xdp.dto.BiddingPackageLetterDto;
-import com.xdp.dto.BiddingPackageLetterInterface;
+import com.xdp.dto.BiddingPackageLetterVendorDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BiddingPackageLetterDecision;
-import com.xdp.model.BiddingPackageVendor;
 import com.xdp.repository.BiddingPackageLetterDecisionRepository;
 import com.xdp.repository.BiddingPackageLetterRepository;
 import com.xdp.utils.DateFormatter;
@@ -40,7 +39,6 @@ public class BiddingPackageLetterService {
     private final BiddingPackageService biddingPackageService;
     private final StateService stateService;
     private final BiddingDocumentService biddingDocumentService;
-    private final BiddingPackageVendorService biddingPackageVendorService;
     private final BpLetterVendorService bpLetterVendorService;
 
     @Transactional(readOnly = true)
@@ -100,9 +98,8 @@ public class BiddingPackageLetterService {
         }
         BiddingPackageLetterDto dto = MapperUtils.map(biddingPackageLetterOptional.get(), BiddingPackageLetterDto.class);
         if (Constants.EXTENSION_LETTER.equals(dto.getType())) {
-            List<BiddingPackageVendor> biddingPackageVendors = biddingPackageVendorService.filterByBiddingPackageLetter
-                    (companyId, id);
-            dto.setBiddingPackageVendors(biddingPackageVendors);
+            List<BiddingPackageLetterVendorDto> vendorDtos = bpLetterVendorService.filterByBpLetter(companyId, id);
+            dto.setBiddingPackageLetterVendors(vendorDtos);
 
             List<BiddingPackageLetterDecision> decisions = biddingPackageLetterDecisionRepository.findByBiddingPackageLetterIdAndStatus(id, Constants.ENTITY_ACTIVE);
             dto.setDecisions(decisions);
@@ -203,27 +200,27 @@ public class BiddingPackageLetterService {
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
     }
 
-    @Transactional(readOnly = true)
-    public List<BiddingPackageLetterInterface> filterVendors(Long companyId, String biddingPackageCode, String state, String type){
-        if(StringUtils.isEmpty(state)){
-            state = null;
-        }
-        if(StringUtils.isEmpty(type)){
-            type = null;
-        }
-        List<BiddingPackageLetterInterface> vendors = biddingPackageLetterRepository.filterVendorsInBiddingPackageLetter
-                (companyId, biddingPackageCode, state, type);
-        Map<String, List<String>> map = new HashMap<>();
-        for(BiddingPackageLetterInterface item: vendors){
-            if(!map.containsKey(item.getBiddingPackageLetterId())){
-                map.put(item.getBiddingPackageLetterId(), new ArrayList<>());
-            }
-            map.get(item.getBiddingPackageLetterId()).add(item.getBiddingPackageVendorId());
-        }
-//        TODO change response
-
-        return vendors;
-    }
+//    @Transactional(readOnly = true)
+//    public List<BiddingPackageLetterInterface> filterVendors(Long companyId, String biddingPackageCode, String state, String type){
+//        if(StringUtils.isEmpty(state)){
+//            state = null;
+//        }
+//        if(StringUtils.isEmpty(type)){
+//            type = null;
+//        }
+//        List<BiddingPackageLetterInterface> vendors = biddingPackageLetterRepository.filterVendorsInBiddingPackageLetter
+//                (companyId, biddingPackageCode, state, type);
+//        Map<String, List<String>> map = new HashMap<>();
+//        for(BiddingPackageLetterInterface item: vendors){
+//            if(!map.containsKey(item.getBiddingPackageLetterId())){
+//                map.put(item.getBiddingPackageLetterId(), new ArrayList<>());
+//            }
+//            map.get(item.getBiddingPackageLetterId()).add(item.getBiddingPackageVendorId());
+//        }
+////        TODO change response
+//
+//        return vendors;
+//    }
 
     private BiddingPackageLetter createExtensionLetter(Long companyId, String userId,
                                                        BpLetterCreateUpdateCommand command) {
@@ -234,7 +231,7 @@ public class BiddingPackageLetterService {
             throw new BusinessException("extension_letter_exists");
         }
         BiddingPackageLetter biddingPackageLetter = build(companyId, userId, command);
-        bpLetterVendorService.create(companyId, biddingPackageLetter.getId(), command.getBiddingPackageVendorIds());
+        bpLetterVendorService.create(companyId, biddingPackageLetter.getId(), command.getBiddingPackageLetterVendors());
         return biddingPackageLetter;
     }
 

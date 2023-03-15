@@ -35,15 +35,15 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
                                                       @Param("state") List<String> state,
                                                       Pageable pageable);
 
-    @Query(value = "select bpv " +
-            "from BiddingPackageVendor bpv join BiddingPackageLetterVendor bplv " +
-            "on bpv.id = bplv.biddingPackageVendorId " +
-            "where bpv.companyId = :companyId " +
-            "and bplv.biddingPackageLetterId = :biddingPackageLetterId " +
-            "and bpv.status = 1 " +
-            "and bplv.status = 1 ")
-    List<BiddingPackageVendor> filterByBiddingPackageLetter(@Param("companyId") Long companyId,
-                                                            @Param("biddingPackageLetterId") String biddingPackageLetterId);
+//    @Query(value = "select bpv " +
+//            "from BiddingPackageVendor bpv join BiddingPackageLetterVendor bplv " +
+//            "on bpv.id = bplv.biddingPackageVendorId " +
+//            "where bpv.companyId = :companyId " +
+//            "and bplv.biddingPackageLetterId = :biddingPackageLetterId " +
+//            "and bpv.status = 1 " +
+//            "and bplv.status = 1 ")
+//    List<BiddingPackageVendor> filterByBiddingPackageLetter(@Param("companyId") Long companyId,
+//                                                            @Param("biddingPackageLetterId") String biddingPackageLetterId);
 
     List<BiddingPackageVendor> findAllByCompanyIdAndIdInAndStatus(Long companyId, Set<String> ids, int status);
 

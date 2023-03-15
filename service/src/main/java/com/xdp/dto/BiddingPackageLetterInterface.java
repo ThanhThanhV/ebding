@@ -1,11 +1,12 @@
 package com.xdp.dto;
 
+
 public interface BiddingPackageLetterInterface {
     String getBiddingPackageLetterId();
     String getBiddingPackageLetterCode();
     String getDescription();
-    Long getExtensionNumber();
+    Long getNthExtensionTime();
     String getBiddingPackageCode();
     String getBiddingPackageName();
-    String getBiddingPackageVendorId();
+    String getBiddingPackageVendorIds();
 }
