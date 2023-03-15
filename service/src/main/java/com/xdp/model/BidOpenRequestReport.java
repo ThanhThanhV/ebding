@@ -86,4 +86,7 @@ public class BidOpenRequestReport extends PersistableEntity<String> {
 //    Phê duyệt của phó tổng giám đốc phụ trách thương mại dịch vụ
     @Column(columnDefinition = "nvarchar(255)")
     private String noteDeputyManager;
+
+    //    cap tham quyen
+    private String authorLevel;
 }
