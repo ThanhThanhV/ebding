@@ -10,6 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -153,5 +154,16 @@ public class BiddingPackageApi {
                                                     @RequestHeader(value = "uid", required = false) String userId,
                                                     @PathVariable("code") String biddingPackageCode){
         return ResponseUtils.handlerSuccess(bpUnusualSituationService.filterByBiddingPackage(companyId, biddingPackageCode));
+    }
+
+    @PostMapping("/schedule/test/{code}")
+    public ResponseEntity setScheduleTest(@RequestHeader(value = "cid", required = false) Long companyId,
+                                                     @RequestHeader(value = "uid", required = false) String userId,
+                                                     @PathVariable("code") String biddingPackageCode){
+        Date now = new Date();
+        Date closeTime = new Date(now.getTime() + 60000); // = 60 seconds ~ 1 minute
+        biddingPackageService.reminderClosePackage(companyId, biddingPackageCode, closeTime);
+
+        return ResponseUtils.handlerSuccess();
     }
 }

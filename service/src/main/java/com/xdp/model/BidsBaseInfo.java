@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
+import java.math.BigDecimal;
 
 @Entity
 @Data
@@ -47,16 +48,13 @@ public class BidsBaseInfo extends PersistableEntity<String> {
     private String durationOfContract;
 
     //    gia du thau
-    @Column(columnDefinition = "nvarchar(255)")
-    private String bidAmount;
+    private BigDecimal bidAmount;
 
     //    giam gia
-    @Column(columnDefinition = "nvarchar(255)")
-    private String discountAmount;
+    private BigDecimal discountAmount;
 
     //    gia du thau sau giam gia
-    @Column(columnDefinition = "nvarchar(255)")
-    private String actualAmount;
+    private BigDecimal actualAmount;
 
     //    ghi chu
     @Column(columnDefinition = "nvarchar(255)")

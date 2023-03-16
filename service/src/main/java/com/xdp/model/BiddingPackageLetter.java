@@ -142,4 +142,8 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
     private String noteDeputyManager;
 //    cap tham quyen
     private String authorLevel;
+
+    // so quyet dinh phe duyet to chuyen gia
+    @Column(columnDefinition = "nvarchar(255)")
+    private String expertTeamApprovedRefNo;
 }

@@ -4,6 +4,7 @@ import com.lmax.disruptor.EventHandler;
 import com.xdp.kafka.disruptor.DisruptorEvent;
 import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.tenant.TenantManager;
+import com.xdp.utils.enums.ScheduleEventEnum;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.Json;
 import lombok.extern.log4j.Log4j2;
@@ -20,19 +21,12 @@ import java.util.concurrent.ConcurrentHashMap;
 @Log4j2
 @Service
 public class HandlerFactory implements EventHandler<DisruptorEvent<String, byte[]>> {
-
     private static Map<String, Handler> mapper = new ConcurrentHashMap<>();
-    private static String MAIL_KEY = "schedule_contract_notice";
 
-//    private final ContractNoticeService noticeService;
-//    private final TenantManager tenantManager;
-
-    // nhận và lọc sự kiện gửi mail
     @Autowired
     public HandlerFactory(TenantManager tenantManager) {
-//        this.noticeService = noticeService;
-//        this.tenantManager = tenantManager;
-        mapper.put(MAIL_KEY, new NotificationHandler(tenantManager));
+//        mapper.put(ScheduleEventEnum.SCHEDULE_EVENT_MAIL.getValue(), new NotificationHandler(tenantManager));
+        mapper.put(ScheduleEventEnum.SCHEDULE_EVENT_BIDDING_PACKAGE.getValue(), new BiddingPackageHandler(tenantManager));
     }
 
     @Override

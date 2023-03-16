@@ -125,12 +125,18 @@ nspace:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
-      url: ${ROUTE_CONTEXT}/eprocure
-#      url: http://localhost:8093
-    bsr_sync:
+      URL: ${ROUTE_CONTEXT}/eprocure/ebidding-bsr
+      #      url: http://localhost:8093
+    bsrMasterData:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
-      url: http://localhost:8093
+      URL: ${ROUTE_CONTEXT}/eprocure/ebidding-md-bsr
+      #      URL: http://localhost:8095
+    bsrSyncData:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/eprocure/bsr-sync
+      #      URL: http://localhost:8093
     task:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"0"}'
       key: ${API_KEY}
