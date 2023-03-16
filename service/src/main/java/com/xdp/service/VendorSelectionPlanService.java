@@ -27,10 +27,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.Arrays;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 
 @Service
@@ -134,12 +131,13 @@ public class VendorSelectionPlanService implements Loggable {
     }
 
     @Transactional
-    public VendorSelectionPlanDto updatePart(Long companyId, String actor, List<VspPartCreateCommand> vspCreateUpdateCommand, String biddingId) {
+    public VendorSelectionPlanDto updatePart(Long companyId, String actor, List<VspPartCreateCommand> vspCreateUpdateCommand, String biddingId, String vendorId) {
         getLogger().info("Create or update vendor selection plan");
         Optional<VendorSelectionPlan> vendorSelectionPlan;
         if (StringUtils.isEmpty(biddingId)) {
             throw new BsrException(400, "cannot_update_because_vendor_selection_not_existed");
-        } else {
+        }
+        else {
 //            update vendor selection plan
             vendorSelectionPlan = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingId, Constants.ENTITY_ACTIVE);
         }
@@ -151,7 +149,11 @@ public class VendorSelectionPlanService implements Loggable {
         }
 //        create part of vendor selection plan
 
-        vspPartService.create(companyId, actor, vendorSelectionPlan.get().getId(), vendorSelectionPlan.get().getBiddingPackageCode(), vspCreateUpdateCommand);
+        List<VspPartCreateCommand.VspItemCreateCommand> listItem = new ArrayList<>();
+        for (VspPartCreateCommand item : vspCreateUpdateCommand){
+            listItem.addAll(item.getItems());
+        }
+        vspPartService.createQuotation(companyId, actor, vendorSelectionPlan.get().getId(), vendorSelectionPlan.get().getBiddingPackageCode(), listItem, vendorId);
 
         return MapperUtils.map(vendorSelectionPlan, VendorSelectionPlanDto.class);
     }

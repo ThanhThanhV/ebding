@@ -1,0 +1,43 @@
+package com.xdp.dto;
+
+import com.xdp.command.VspPartCreateCommand;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import java.math.BigDecimal;
+import java.util.List;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class BiddingPackageItemQuotationDto {
+    private String materialCode;
+    private String materialName;
+    private String prNumber;
+    private String specifications;
+    private String partNo;
+    private String manufacturer;
+    private String equivalentManufacturer;
+    private Integer quantity;
+    private String unit;
+    private BigDecimal valuationPrice;
+    private String currencyCode;
+    private BigDecimal netPrice;
+    private BigDecimal taxAmount;
+    private BigDecimal totalAmount;
+    private String purpose;
+    private String remark;
+    private String biddingPackageCode;
+    private String itemNumber;
+    private String divisionRefNo;
+    private String partCode; //phần
+    private String vendorSelectionPlanId; // id kế hoạch lựa chọn nhà thầu
+    private String prItemId;
+    private BigDecimal pricePerUnit;
+    private Long priceQuotation; //báo giá (màn phía portal)
+}

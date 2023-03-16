@@ -1,17 +1,18 @@
 package com.xdp.service;
 
 import com.xdp.command.VspPartCreateCommand;
-import com.xdp.dto.VspPartCreateDto;
-import com.xdp.dto.VspPartDto;
-import com.xdp.dto.VspPartItemsDto;
+import com.xdp.dto.*;
 import com.xdp.event.VspPartCreateUpdateEvent;
+import com.xdp.event.VspPartQuotationCreateUpdateEvent;
 import com.xdp.lib.dto.PageResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageItem;
+import com.xdp.model.BiddingPackageItemQuotation;
 import com.xdp.model.VendorSelectionPlan;
 import com.xdp.model.VendorSelectionPlanPart;
+import com.xdp.repository.BiddingPackageItemQuotationRepository;
 import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.repository.VspPartRepository;
@@ -38,16 +39,18 @@ public class VspPartService implements Loggable {
     private final ApplicationEventPublisher applicationEventPublisher;
     private final BiddingPackageItemRepository biddingPackageItemRepository;
 
+    private final BiddingPackageItemQuotationRepository biddingPackageItemQuotationRepository;
+
     @Transactional
     public void create(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode,
-                       List<VspPartCreateCommand> commands){ // create or update
+                       List<VspPartCreateCommand> commands) { // create or update
         getLogger().info("Create vendor selection plan part with id '{}'", vendorSelectionPlanId);
 //        remove part of vendor selection plan
         removeByVendorSelectionPlan(companyId, vendorSelectionPlanId);
 
 //        create new list parts
         List<VendorSelectionPlanPart> vspPart = new ArrayList<>();
-        for(VspPartCreateCommand item : commands) {
+        for (VspPartCreateCommand item : commands) {
             VendorSelectionPlanPart vendorSelectionPlanPart = VendorSelectionPlanPart.builder()
                     .companyId(companyId)
                     .partCode(item.getPartCode())
@@ -59,11 +62,11 @@ public class VspPartService implements Loggable {
                     .build();
             vspPart.add(vendorSelectionPlanPart);
         }
-       vspPartRepository.saveAll(vspPart);
+        vspPartRepository.saveAll(vspPart);
 
 //        update vendor selection plan info for bidding package item
-        for(VspPartCreateCommand item : commands){
-            if(item.getItems() == null || item.getItems().isEmpty()){
+        for (VspPartCreateCommand item : commands) {
+            if (item.getItems() == null || item.getItems().isEmpty()) {
                 throw new BusinessException("item_part_vsp_not_empty");
             }
             VspPartCreateDto createDto = VspPartCreateDto.builder()
@@ -77,9 +80,26 @@ public class VspPartService implements Loggable {
         }
     }
 
+    @Transactional
+    public void createQuotation(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode,
+                                List<VspPartCreateCommand.VspItemCreateCommand> commands, String vendorId) { // create or update
+//        update vendor selection plan info for bidding package item
+        for (VspPartCreateCommand.VspItemCreateCommand item : commands) {
+            VspPartCreateDto createDto = VspPartCreateDto.builder()
+                    .actor(actor)
+                    .vendorSelectionPlanId(vendorSelectionPlanId)
+                    .biddingPackageCode(biddingPackageCode)
+                    .items(commands)
+                    .vendorId(vendorId)
+
+                    .build();
+            applicationEventPublisher.publishEvent(new VspPartQuotationCreateUpdateEvent(companyId, createDto));
+        }
+    }
+
     @Transactional(readOnly = true)
-    public List<VspPartDto> filterItemsByParts(Long companyId, String vendorSelectionPlanId, String query){
-        if(StringUtils.isEmpty(query)){
+    public List<VspPartDto> filterItemsByParts(Long companyId, String vendorSelectionPlanId, String query) {
+        if (StringUtils.isEmpty(query)) {
             query = null;
         }
         List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByCompanyIdAndVendorSelectionPlanId
@@ -89,7 +109,7 @@ public class VspPartService implements Loggable {
         List<BiddingPackageItem> bpItems = biddingPackageItemRepository.findByCompanyIdAndVendorSelectionPlanId
                 (companyId, vendorSelectionPlanId, query);
 
-        for(VspPartDto part : vspPartDtos){
+        for (VspPartDto part : vspPartDtos) {
             part.setItems(new ArrayList<>());
             List<BiddingPackageItem> items = bpItems.stream()
                     .filter(item -> part.getPartCode().equals(item.getPartCode()))
@@ -101,16 +121,16 @@ public class VspPartService implements Loggable {
 
     @Transactional(readOnly = true)
     public VspPartItemsDto filterItemsByPartsV2(Long companyId, String vendorSelectionPlanId, String query, String part,
-                                                Pageable pageable){
-        if(StringUtils.isEmpty(query)){
+                                                Pageable pageable) {
+        if (StringUtils.isEmpty(query)) {
             query = "#";
         }
-        if(StringUtils.isEmpty(part)){
+        if (StringUtils.isEmpty(part)) {
             part = Constants.DEFAULT_PART;
         }
         Optional<VendorSelectionPlanPart> vspPartOptional = vspPartRepository.findByCompanyIdAndVendorSelectionPlanIdAndPartCode
                 (companyId, vendorSelectionPlanId, part);
-        if(vspPartOptional.isEmpty()){
+        if (vspPartOptional.isEmpty()) {
             throw new BusinessException("vsp_part_not_found");
         }
         VendorSelectionPlanPart vendorSelectionPlanPart = vspPartOptional.get();
@@ -123,39 +143,58 @@ public class VspPartService implements Loggable {
         return dto;
     }
 
-    private void removeByVendorSelectionPlan(Long companyId, String vendorSelectionPlanId){
+    private void removeByVendorSelectionPlan(Long companyId, String vendorSelectionPlanId) {
         List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByCompanyIdAndVendorSelectionPlanId
                 (companyId, vendorSelectionPlanId);
         vspPartRepository.deleteAll(vspParts);
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartDto> filterItemsByBiddingCode(Long companyId, String biddingId, String query){
-        Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingId, Constants.ENTITY_ACTIVE);
+    public List<VspPartQuotationDto> filterItemsByBiddingCode(Long companyId, String biddingPackageCode, String vendorId) {
 
-        if (check.isEmpty()){
+        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCode(vendorId, biddingPackageCode);
+
+        Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
+
+        if (check.isEmpty()) {
             throw new BusinessException("vsp_part_not_found");
         }
 
         String vendorSelectionPlanId = check.get().getId();
 
-        if(StringUtils.isEmpty(query)){
-            query = null;
+        if (StringUtils.isEmpty(vendorId)) {
+            throw new BusinessException("vsp_part_not_found");
         }
         List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
                 (vendorSelectionPlanId);
-        List<VspPartDto> vspPartDtos = MapperUtils.map(vspParts, VspPartDto.class);
+        List<VspPartQuotationDto> vspPartDtos = MapperUtils.map(vspParts, VspPartQuotationDto.class);
 
         List<BiddingPackageItem> bpItems = biddingPackageItemRepository.findVendorSelectionPlanId
-                (vendorSelectionPlanId, query);
+                (vendorSelectionPlanId, vendorId);
 
-        for(VspPartDto part : vspPartDtos){
+        for (VspPartQuotationDto part : vspPartDtos) {
+            List<BiddingPackageItemQuotationDto> list = new ArrayList<>();
             part.setItems(new ArrayList<>());
             List<BiddingPackageItem> items = bpItems.stream()
                     .filter(item -> part.getPartCode().equals(item.getPartCode()))
                     .collect(Collectors.toList());
-            part.getItems().addAll(items);
+
+            for (BiddingPackageItem item : items) {
+                BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
+                if (checkQuotation.size() == 0) {
+                    biddingPackageItemQuotationDto.setPriceQuotation(null);
+                } else {
+                    for (BiddingPackageItemQuotation quo : checkQuotation) {
+                        if (item.getId().equals(quo.getItemId())) {
+                            biddingPackageItemQuotationDto.setPriceQuotation(quo.getPriceQuotation());
+                        }
+                    }
+                }
+                list.add(biddingPackageItemQuotationDto);
+            }
+            part.getItems().addAll(list);
         }
         return vspPartDtos;
+
     }
 }
