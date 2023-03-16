@@ -8,6 +8,7 @@ import lombok.extern.log4j.Log4j2;
 
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -62,9 +63,9 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
         private String effectiveBids;
         private String bidGuarantee;
         private String durationOfContract;
-        private String bidAmount;
-        private String discountAmount;
-        private String actualAmount;
+        private BigDecimal bidAmount;
+        private BigDecimal discountAmount;
+        private BigDecimal actualAmount;
         private String remark;
         private String requestWithdrawalBids;
         private String sealingStatusBids;
