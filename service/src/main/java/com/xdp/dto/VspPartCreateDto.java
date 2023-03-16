@@ -19,5 +19,6 @@ public class VspPartCreateDto {
     private String vendorSelectionPlanId;
     private String partCode;
     private String biddingPackageCode;
+    private String vendorId;
     private List<VspPartCreateCommand.VspItemCreateCommand> items;
 }

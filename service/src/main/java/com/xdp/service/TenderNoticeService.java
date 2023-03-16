@@ -194,26 +194,26 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         String language = currentLocale.getLanguage();
 
         if (filter.getStartPost() == null && filter.getEndPost() == null) {
-            if (language.equals("vi")){
+            if (language.equals("vi")) {
                 data = repository.filterAndFindWithoutPostDateLanguage(letter, start, end,
-                        Set.of("DOMESTIC_OPEN_BIDDING","DOMESTIC_NORMAL_COMPETITIVE_OFFER"),
+                        Set.of("DOMESTIC_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER"),
                         filter.getBiddingCode(), filter.getStatus(),
                         pageable);
-            }else {
+            } else {
                 data = repository.filterAndFindWithoutPostDateLanguage(letter, start, end,
-                        Set.of("INTERNATIONAL_OPEN_BIDDING","REGULAR_FOREIGN_COMPETITIVE_OFFER"),
+                        Set.of("INTERNATIONAL_OPEN_BIDDING", "REGULAR_FOREIGN_COMPETITIVE_OFFER"),
                         filter.getBiddingCode(), filter.getStatus(),
                         pageable);
             }
 
         } else {
-            if (language.equals("vi")){
+            if (language.equals("vi")) {
                 data = repository.filterAndFindLanguage(letter, start, end, startPost, endPost,
-                        Set.of("DOMESTIC_OPEN_BIDDING","DOMESTIC_NORMAL_COMPETITIVE_OFFER"),
+                        Set.of("DOMESTIC_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER"),
                         filter.getBiddingCode(), filter.getStatus(), pageable);
-            }else {
+            } else {
                 data = repository.filterAndFindLanguage(letter, start, end, startPost, endPost,
-                        Set.of("INTERNATIONAL_OPEN_BIDDING","REGULAR_FOREIGN_COMPETITIVE_OFFER"),
+                        Set.of("INTERNATIONAL_OPEN_BIDDING", "REGULAR_FOREIGN_COMPETITIVE_OFFER"),
                         filter.getBiddingCode(), filter.getStatus(), pageable);
             }
         }
@@ -347,7 +347,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
         String lanuage;
 
-        if (tenderNotice.getLanguage().equals("LANG_VIETNAME")){
+        if (tenderNotice.getLanguage().equals("LANG_VIETNAME")) {
             lanuage = "vi";
         } else lanuage = "en";
 
@@ -357,11 +357,18 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         String timeValue = String.valueOf(TimeUnitEnum.valueOf(time.get(1)).getValue());
         String timeConvert = MessageContext.getMessage(timeValue, LocaleUtils.toLocale(lanuage));
 
-
-
         String releaseBiddingDocumentDate = DateToViet.formatDate(tenderNotice.getReleaseBiddingDocumentDate(), "MINUTE", lanuage);
-        String openBiddingDate = DateToViet.formatDate(tenderNotice.getOpenBiddingDate(), "MINUTE", lanuage);
-        String closeBiddingDate = DateToViet.formatDate(tenderNotice.getCloseBiddingDate(), "MINUTE", lanuage);
+
+        String openBiddingDate = "";
+        String closeBiddingDate = "";
+        if (tenderNotice.getOpenNewBiddingDate() == null && tenderNotice.getCloseNewBiddingDate() == null) {
+            openBiddingDate = DateToViet.formatDate(tenderNotice.getOpenBiddingDate(), "MINUTE", lanuage);
+            closeBiddingDate = DateToViet.formatDate(tenderNotice.getCloseBiddingDate(), "MINUTE", lanuage);
+        } else if (tenderNotice.getOpenNewBiddingDate() != null && tenderNotice.getCloseNewBiddingDate() != null) {
+            openBiddingDate = DateToViet.formatDate(tenderNotice.getOpenNewBiddingDate(), "MINUTE", lanuage);
+            closeBiddingDate = DateToViet.formatDate(tenderNotice.getCloseNewBiddingDate(), "MINUTE", lanuage);
+        }
+
         String postDate = "";
         if (tenderNotice.getPostDate() != null) {
             postDate = DateToViet.formatDate(tenderNotice.getPostDate(), "DATE", lanuage);
@@ -384,7 +391,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
         String valueTypeContract;
         String typeContract = null;
-        if(tenderNotice.getTypeContract() != null && !tenderNotice.getTypeContract().equals("")){
+        if (tenderNotice.getTypeContract() != null && !tenderNotice.getTypeContract().equals("")) {
             valueTypeContract = String.valueOf(ContractTypeEnum.valueOf(tenderNotice.getTypeContract()).getValue());
             typeContract = MessageContext.getMessage(valueTypeContract, LocaleUtils.toLocale(lanuage));
         } else typeContract = "";
@@ -483,7 +490,6 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             return "TBMT" + "_000001";
         }
         String count[] = check.get(0).getCode().split("_");
-        Integer number = Integer.valueOf(count[1]);
 
         int dem = 6;
         String format = "%0" + dem + "d";
