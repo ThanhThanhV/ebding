@@ -1,0 +1,37 @@
+package com.xdp.dto;
+
+import com.xdp.model.BiddingPackageVendor;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class BpVendorMilestoneDto {
+    private Long extensionTime;
+    private List<BiddingPackageVendor> biddingPackageVendors;
+
+    public static List<BpVendorMilestoneDto> convert(final Map<Long, List<BiddingPackageVendor>> map) {
+        if (map == null || map.isEmpty()) {
+            return new ArrayList<>();
+        }
+        List<BpVendorMilestoneDto> dto = new ArrayList<>();
+        for (Map.Entry<Long, List<BiddingPackageVendor>> entry : map.entrySet()) {
+            BpVendorMilestoneDto item = BpVendorMilestoneDto.builder()
+                    .extensionTime(entry.getKey())
+                    .biddingPackageVendors(entry.getValue())
+                    .build();
+            dto.add(item);
+        }
+        return dto;
+    }
+}

@@ -2,11 +2,9 @@ package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingPackageVendor;
-import com.xdp.model.Document;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
@@ -53,4 +51,17 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
     boolean existsByBiddingPackageCodeAndCodeAndStatus(String biddingPackageCode, String vendorCode, int Status);
 
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndUserId(String biddingPackageCode, String userId);
+
+    @Query(value = "select distinct bpv " +
+            "from BiddingPackageVendor bpv " +
+            "where bpv.companyId = :companyId " +
+            " and bpv.biddingPackageCode = :biddingPackageCode " +
+            "  and bpv.status = 1 " +
+            "  and bpv.state in (:state) " +
+            "  and ((bpv.submitDate <= :toTime or coalesce(:toTime, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "    or (bpv.boughtDate <= :toTime or coalesce(:toTime, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000')) ")
+    List<BiddingPackageVendor> filterByMilestone(@Param("companyId") Long companyId,
+                                                 @Param("biddingPackageCode") String biddingPackageCode,
+                                                 @Param("state") List<String> state,
+                                                 @Param("toTime") Date toTime);
 }
