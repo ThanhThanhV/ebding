@@ -12,6 +12,10 @@ import javax.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
 
+/**
+ * Công văn mời chào thầu/ mời chào giá
+ * Báo cáo công văn gia hạn
+ */
 @Entity
 @Data
 @SuperBuilder
@@ -117,9 +121,11 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
 //    thoi diem dang tin len Portal
     private Date portalOnPublishDate;
 
+    // lý do
     @Column(columnDefinition = "nvarchar(500)")
     private String extensionReason;
 
+    // số lần gia hạn
     private Long extensionNumber;
 
 //    noi dung bao cao
