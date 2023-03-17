@@ -347,9 +347,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 //            luu thoi diem dong thau theo tung lan gia han
             Map<Long, Date> map = new HashMap<>();
             for (BiddingPackageLetterDto item : dtos) {
-                if (item.getExtensionNumber() == 0) {
-                    map.put(item.getExtensionNumber(), item.getClosedBiddingDate());
-                }
+                map.put(0L, item.getClosedBiddingDate());
                 if (!map.containsKey(item.getExtensionNumber())) {
                     map.put(item.getExtensionNumber(), item.getNewCloseBiddingDate());
                 }
