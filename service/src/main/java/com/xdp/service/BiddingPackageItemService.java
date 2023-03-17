@@ -171,21 +171,22 @@ public class BiddingPackageItemService implements Loggable {
         }
         biddingPackageItemRepository.saveAll(updatedItems);
     }
+
     @Transactional
     public void updateQuotationByVendorSelectionPlan(Long companyId,
-                                                String vendorId,
-                                                String biddingPackageCode,
-                                                List<VspPartCreateCommand.VspItemCreateCommand> vspItemCreateCommand) {
+                                                     String vendorId,
+                                                     String biddingPackageCode,
+                                                     List<VspPartCreateCommand.VspItemCreateCommand> vspItemCreateCommand) {
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
 
         List<String> idItems = new ArrayList<>();
-        for (BiddingPackageItem bpItem : biddingPackageItems){
+        for (BiddingPackageItem bpItem : biddingPackageItems) {
             idItems.add(bpItem.getId());
         }
         List<BiddingPackageItemQuotation> list = biddingPackageItemQuotationRepository.findByItemIdInAndVendorId(idItems, vendorId);
 
-        if (list.size() == 0 ){
+        if (list.size() == 0) {
             List<BiddingPackageItemQuotation> newList = new ArrayList<>();
             for (VspPartCreateCommand.VspItemCreateCommand item : vspItemCreateCommand) {
                 if (idItems.contains(item.getId())) {
@@ -194,19 +195,42 @@ public class BiddingPackageItemService implements Loggable {
                             .priceQuotation(item.getPriceQuotation())
                             .vendorId(vendorId)
                             .biddingCode(biddingPackageCode)
+                            .state("NEW")
                             .build();
                     newList.add(newQuotation);
                 }
             }
             biddingPackageItemQuotationRepository.saveAll(newList);
-        }
-        else {
+        } else {
             for (VspPartCreateCommand.VspItemCreateCommand item : vspItemCreateCommand) {
                 for (BiddingPackageItemQuotation bpItem : list) {
-                    if (item.getId().equals(bpItem.getItemId())) {
+                    if (item.getId().equals(bpItem.getItemId()) && bpItem.getState().equals("NEW")) {
                         bpItem.setPriceQuotation(item.getPriceQuotation());
                         bpItem.setBiddingCode(biddingPackageCode);
                     }
+                }
+            }
+        }
+        biddingPackageItemQuotationRepository.saveAll(list);
+    }
+
+    @Transactional
+    public void changeStateQuotationByVendorSelectionPlan(Long companyId,
+                                                          String vendorId,
+                                                          String biddingPackageCode) {
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+
+        List<String> idItems = new ArrayList<>();
+        for (BiddingPackageItem bpItem : biddingPackageItems) {
+            idItems.add(bpItem.getId());
+        }
+        List<BiddingPackageItemQuotation> list = biddingPackageItemQuotationRepository.findByItemIdInAndVendorId(idItems, vendorId);
+
+        if (list.size() > 0) {
+            for (BiddingPackageItemQuotation bpItem : list) {
+                if (bpItem.getState().equals("NEW")) {
+                    bpItem.setState("QUOTED");
                 }
             }
         }
