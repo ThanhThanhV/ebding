@@ -49,5 +49,5 @@ public class BiddingPackageItem extends PersistableEntity<String> {
     private String vendorSelectionPlanId; // id kế hoạch lựa chọn nhà thầu
     private String prItemId;
     private BigDecimal pricePerUnit;
-    private Long priceQuotation; //báo giá (màn phía portal)
+//    private Long priceQuotation; //báo giá (màn phía portal)
 }
