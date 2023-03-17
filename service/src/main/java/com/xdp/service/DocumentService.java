@@ -531,6 +531,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     this.updateDocumentState(docs, state, documentAction);
                 } catch (Exception ex) {
                     log.error(ex.getMessage());
+                    throw new BsrException(400, ex.getMessage());
                 }
                 break;
             case RETURNED:
