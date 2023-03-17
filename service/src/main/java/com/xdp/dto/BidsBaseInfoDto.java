@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
@@ -22,9 +23,9 @@ public class BidsBaseInfoDto {
     private String effectiveBids;
     private String bidGuarantee;
     private String durationOfContract;
-    private String bidAmount;
-    private String discountAmount;
-    private String actualAmount;
+    private BigDecimal bidAmount;
+    private BigDecimal discountAmount;
+    private BigDecimal actualAmount;
     private String remark;
     private String requestWithdrawalBids;
     private String sealingStatusBids;
