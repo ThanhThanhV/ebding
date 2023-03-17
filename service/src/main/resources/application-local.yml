@@ -103,6 +103,7 @@ cache:
   expries: 5
   expireAfter: write
 nspace:
+  scheduleTopic: ebidding-bsr-service-local
   tenant:
     service: true
     default: true

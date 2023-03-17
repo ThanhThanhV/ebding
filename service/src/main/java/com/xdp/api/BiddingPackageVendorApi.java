@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.text.ParseException;
 import java.util.List;
 import java.util.Set;
 
@@ -54,9 +55,10 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
     public ResponseEntity filterVendorByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                        @PathVariable("bpCode") String biddingPackageCode,
                                                        @RequestParam(required = false) List<String> state,
+                                                       @RequestParam(required = false) String toTime,
                                                        Pageable pageable){
         return ResponseUtils.handlerSuccess(
-                biddingPackageVendorService.findByBiddingPackage(companyId, biddingPackageCode, state, pageable)
+                biddingPackageVendorService.findByBiddingPackage(companyId, biddingPackageCode, state, toTime, pageable)
         );
     }
 
@@ -79,5 +81,15 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
                                       @RequestHeader("uid") String uid,
                                       @RequestParam(required = false) Set<String> ids){
         return ResponseUtils.handlerSuccess(biddingPackageVendorService.filterByIds(cid, uid, ids));
+    }
+
+    @GetMapping("/bidding-package/{biddingPackageCode}/milestone")
+    public ResponseEntity findMileStone(@RequestHeader("cid") Long companyId,
+                                        @PathVariable("biddingPackageCode") String biddingPackageCode){
+        try{
+            return ResponseUtils.handlerSuccess(biddingPackageVendorService.findVendorsByMilestone(companyId, biddingPackageCode));
+        }catch (ParseException parseException){
+            return ResponseUtils.handlerException(parseException);
+        }
     }
 }

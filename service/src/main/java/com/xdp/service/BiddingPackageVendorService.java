@@ -2,6 +2,9 @@ package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.*;
+import com.xdp.dto.BiddingPackageDto;
+import com.xdp.dto.BiddingPackageLetterDto;
+import com.xdp.dto.BpVendorMilestoneDto;
 import com.xdp.dto.VendorDto;
 import com.xdp.event.VerifyVendorEvent;
 import com.xdp.extern.HttpRequestService;
@@ -13,21 +16,24 @@ import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.repository.BiddingPackageVendorRepository;
+import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BpLetterStateEnum;
 import com.xdp.utils.enums.BpVendorPushStateEnum;
 import com.xdp.utils.enums.BpVendorStateEnum;
 import com.xdp.utils.enums.BpVendorSubmitStateEnum;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.ParseException;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -43,17 +49,28 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     @Value("${nspace.service.bsrMasterData.key:nothing}")
     public String vendorKey;
 
-    public BiddingPackageVendorService(BiddingPackageVendorRepository repository, ApplicationEventPublisher applicationEventPublisher, HttpRequestService httpRequestService) {
+    public BiddingPackageVendorService(BiddingPackageVendorRepository repository, ApplicationEventPublisher applicationEventPublisher,
+                                       HttpRequestService httpRequestService) {
         super(repository);
         this.applicationEventPublisher = applicationEventPublisher;
         this.httpRequestService = httpRequestService;
     }
 
-    public Page<BiddingPackageVendor> findByBiddingPackage(Long cid, String biddingPackageCode, List<String> state, Pageable pageable){
+    public Page<BiddingPackageVendor> findByBiddingPackage(Long cid, String biddingPackageCode, List<String> state,
+                                                           String toTime, Pageable pageable) {
         if(state == null || state.isEmpty()){
             state = null;
         }
-        return repository.filterByBiddingPackage(biddingPackageCode, Constants.ENTITY_ACTIVE, state, pageable);
+        Date toSubmitDate = null;
+        try{
+            if(!StringUtils.isEmpty(toTime)){
+                toSubmitDate = DateFormatter.formatDate(toTime);
+            }
+        }catch (ParseException parseException){
+            throw new BusinessException("invalid_format_date");
+        }
+
+        return repository.filterByBiddingPackage(biddingPackageCode, Constants.ENTITY_ACTIVE, state, toSubmitDate, pageable);
     }
 
     public BiddingPackageVendor create2(BiddingPackageVendorCreateCommand payload, String userId, Long companyId) {
@@ -207,6 +224,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         if (Objects.equals(cmd.getState(), "Confirmed")) {
             if (Objects.equals(vendor.getState(), BpVendorStateEnum.PENDING.getValue())) {
                 vendor.setState(BpVendorStateEnum.IN_PROGRESS.getValue());
+                vendor.setBoughtDate(Date.from(Instant.now()));
 
             } else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
                 vendor.setState(BpVendorStateEnum.APPROVED.getValue());
@@ -291,12 +309,70 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return biddingPackageVendors;
     }
 
-    public void submitBiddingPackageDocument(String biddingPackageCode, String biddingPackageVendorId, String userId) {
+    public void submitBiddingPackageDocument(Long companyId, String biddingPackageCode, String userId) {
         BiddingPackageVendor biddingPackageVendor = repository.findByBiddingPackageCodeAndUserId(biddingPackageCode, userId)
                 .orElseThrow(() -> new BsrException(400, "not-found"));
         biddingPackageVendor.setSubmitDate(new Date());
         biddingPackageVendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
         biddingPackageVendor.setState(BpVendorStateEnum.APPROVED.getValue());
         repository.save(biddingPackageVendor);
+
+        // update quotation
+        StaticContextAccessor.getBean(BiddingPackageItemService.class).changeStateQuotationByVendorSelectionPlan(
+                companyId, biddingPackageVendor.getCode(), biddingPackageCode);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BpVendorMilestoneDto> findVendorsByMilestone(Long companyId, String biddingPackageCode) throws ParseException {
+        Pageable pageable = PageRequest.of(0, 10000);
+        BiddingPackageDto biddingPackageDto = StaticContextAccessor.getBean(BiddingPackageService.class).findOne(companyId, biddingPackageCode);
+        if (biddingPackageDto.getExtensionNumber() == 0) {
+            Page<BiddingPackageVendor> vendors = repository.filterByBiddingPackage(biddingPackageCode,
+                    Constants.ENTITY_ACTIVE,
+                    List.of(BpVendorStateEnum.APPROVED.getValue(), BpVendorStateEnum.IN_PROGRESS.getValue()),
+                    null,
+                    pageable);
+            if (vendors.hasContent()) {
+                Map<Long, List<BiddingPackageVendor>> map = new HashMap<>();
+                map.put(biddingPackageDto.getExtensionNumber(), vendors.getContent());
+                return BpVendorMilestoneDto.convert(map);
+            }
+        }
+
+        BpLetterCriteria criteria = BpLetterCriteria.builder()
+                .states(List.of(BpLetterStateEnum.APPROVED.getValue()))
+                .types(List.of(Constants.EXTENSION_LETTER))
+                .build();
+        Page<BiddingPackageLetterDto> pagedExtensionLetters = StaticContextAccessor.getBean(BiddingPackageLetterService.class)
+                .filter(companyId, null, criteria, pageable);
+
+        if (pagedExtensionLetters.hasContent()) {
+            List<BiddingPackageLetterDto> dtos = pagedExtensionLetters.getContent();
+//            luu thoi diem dong thau theo tung lan gia han
+            Map<Long, Date> map = new HashMap<>();
+            for (BiddingPackageLetterDto item : dtos) {
+                map.put(0L, item.getClosedBiddingDate());
+                if (!map.containsKey(item.getExtensionNumber())) {
+                    map.put(item.getExtensionNumber(), item.getNewCloseBiddingDate());
+                }
+            }
+
+            BiddingPackageLetterDto latestExtensionLetter = dtos.get(0);
+            List<BiddingPackageVendor> biddingPackageVendors = repository.filterByMilestone(companyId, biddingPackageCode,
+                    List.of(BpVendorStateEnum.APPROVED.getValue(), BpVendorStateEnum.IN_PROGRESS.getValue()),
+                    latestExtensionLetter.getNewCloseBiddingDate());
+
+//            luu danh sach nha thau mua, hop ho so theo tung lan gia han
+            Map<Long, List<BiddingPackageVendor>> result = new HashMap<>();
+            for (Map.Entry<Long, Date> entry : map.entrySet()) {
+                List<BiddingPackageVendor> vendors = biddingPackageVendors.stream()
+                        .filter(o -> (entry.getValue().after(o.getSubmitDate()) || entry.getValue().after(o.getSubmitDate())))
+                        .distinct()
+                        .collect(Collectors.toList());
+                result.put(entry.getKey(), vendors);
+            }
+            return BpVendorMilestoneDto.convert(result);
+        }
+        return new ArrayList<>();
     }
 }

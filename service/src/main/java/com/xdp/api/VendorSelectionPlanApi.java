@@ -69,11 +69,6 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByParts(companyId, id, query));
     }
 
-    @GetMapping("bidding/{id}/part-items")
-    public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                          @PathVariable String id, @RequestParam(required = false) String query) {
-        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, id, query));
-    }
 
     @DeleteMapping("/{id}")
     public ResponseEntity delete(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
@@ -105,7 +100,15 @@ public class VendorSelectionPlanApi {
     @PostMapping("/{id}/items/update")
     public ResponseEntity UpdatePart(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                      @PathVariable String id,
+                                     @RequestParam String vendorId,
                                      @RequestBody @Valid List<VspPartCreateCommand> command) {
-        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.updatePart(companyId, actorId, command, id));
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.updatePart(companyId, actorId, command, id, vendorId));
     }
+
+    @GetMapping("bidding/{id}/part-items")
+    public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                                @PathVariable String id, @RequestParam() String vendorId) {
+        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, id, vendorId));
+    }
+
 }

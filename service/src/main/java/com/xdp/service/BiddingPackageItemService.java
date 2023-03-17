@@ -8,18 +8,19 @@ import com.xdp.dto.PurchaseRequisitionItemInterface;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.MessageContext;
 import com.xdp.model.BiddingPackageItem;
+import com.xdp.model.BiddingPackageItemQuotation;
+import com.xdp.repository.BiddingPackageItemQuotationRepository;
 import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.PurchaseRequisitionItemRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.context.i18n.LocaleContextHolder;
-import com.xdp.lib.utils.MessageContext;
 
 import java.math.BigDecimal;
 import java.time.Instant;
@@ -31,6 +32,7 @@ import java.util.stream.Collectors;
 public class BiddingPackageItemService implements Loggable {
     private final BiddingPackageItemRepository biddingPackageItemRepository;
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
+    private final BiddingPackageItemQuotationRepository biddingPackageItemQuotationRepository;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageItemDto> findByBiddingPackage(Long companyId, String biddingPackageCode, Pageable pageable) {
@@ -97,17 +99,17 @@ public class BiddingPackageItemService implements Loggable {
                     // validate
                     if (unAvailablePrItemKeyVal.containsKey(item.getPrItemId())) {
                         if (item.getQuantity() > unAvailablePrItemKeyVal.get(item.getPrItemId())) {
-                            String errorMsg = MessageContext.getMessage("pr-item-unavailable" , LocaleContextHolder.getLocale());
-                            throw new BsrException(500,  errorMsg + " : " + item.getMaterialName());
+                            String errorMsg = MessageContext.getMessage("pr-item-unavailable", LocaleContextHolder.getLocale());
+                            throw new BsrException(500, errorMsg + " : " + item.getMaterialName());
                         }
                     }
 //            calculate net price, total amount
                     BigDecimal netPrice = null;
                     BigDecimal totalAmount = null;
-                    if(item.getPricePerUnit() != null && item.getQuantity() != null){
+                    if (item.getPricePerUnit() != null && item.getQuantity() != null) {
                         netPrice = item.getPricePerUnit().multiply(BigDecimal.valueOf(item.getQuantity()));
                     }
-                    if(netPrice != null && item.getTaxAmount() != null){
+                    if (netPrice != null && item.getTaxAmount() != null) {
                         BigDecimal taxPrice = netPrice.multiply(item.getTaxAmount()).divide(BigDecimal.valueOf(100));
                         totalAmount = netPrice.add(taxPrice);
                     }
@@ -159,23 +161,88 @@ public class BiddingPackageItemService implements Loggable {
                     bpItem.setPartCode(partCode);
                     bpItem.setUpdateBy(actor);
                     bpItem.setModifiedDate(now);
-                    bpItem.setPriceQuotation(item.getPriceQuotation());
+//                    bpItem.setPriceQuotation(item.getPriceQuotation());
                     updatedItems.add(bpItem);
                 }
             }
         }
-        if(updatedItems.isEmpty()){
+        if (updatedItems.isEmpty()) {
             getLogger().info("No bidding package item is updated");
         }
         biddingPackageItemRepository.saveAll(updatedItems);
     }
 
     @Transactional
-    public void deleteItemsByBiddingPackageCode(Long companyId, String actor, String biddingPackageCode){
+    public void updateQuotationByVendorSelectionPlan(Long companyId,
+                                                     String vendorId,
+                                                     String biddingPackageCode,
+                                                     List<VspPartCreateCommand.VspItemCreateCommand> vspItemCreateCommand) {
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+
+        List<String> idItems = new ArrayList<>();
+        for (BiddingPackageItem bpItem : biddingPackageItems) {
+            idItems.add(bpItem.getId());
+        }
+        List<BiddingPackageItemQuotation> list = biddingPackageItemQuotationRepository.findByItemIdInAndVendorId(idItems, vendorId);
+
+        if (list.size() == 0) {
+            List<BiddingPackageItemQuotation> newList = new ArrayList<>();
+            for (VspPartCreateCommand.VspItemCreateCommand item : vspItemCreateCommand) {
+                if (idItems.contains(item.getId())) {
+                    BiddingPackageItemQuotation newQuotation = BiddingPackageItemQuotation.builder()
+                            .itemId(item.getId())
+                            .priceQuotation(item.getPriceQuotation())
+                            .vendorId(vendorId)
+                            .biddingCode(biddingPackageCode)
+                            .state("NEW")
+                            .build();
+                    newList.add(newQuotation);
+                }
+            }
+            biddingPackageItemQuotationRepository.saveAll(newList);
+        } else {
+            for (VspPartCreateCommand.VspItemCreateCommand item : vspItemCreateCommand) {
+                for (BiddingPackageItemQuotation bpItem : list) {
+                    if (item.getId().equals(bpItem.getItemId()) && bpItem.getState().equals("NEW")) {
+                        bpItem.setPriceQuotation(item.getPriceQuotation());
+                        bpItem.setBiddingCode(biddingPackageCode);
+                    }
+                }
+            }
+        }
+        biddingPackageItemQuotationRepository.saveAll(list);
+    }
+
+    @Transactional
+    public void changeStateQuotationByVendorSelectionPlan(Long companyId,
+                                                          String vendorId,
+                                                          String biddingPackageCode) {
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+
+        List<String> idItems = new ArrayList<>();
+        for (BiddingPackageItem bpItem : biddingPackageItems) {
+            idItems.add(bpItem.getId());
+        }
+        List<BiddingPackageItemQuotation> list = biddingPackageItemQuotationRepository.findByItemIdInAndVendorId(idItems, vendorId);
+
+        if (list.size() > 0) {
+            for (BiddingPackageItemQuotation bpItem : list) {
+                if (bpItem.getState().equals("NEW")) {
+                    bpItem.setState("QUOTED");
+                }
+            }
+        }
+        biddingPackageItemQuotationRepository.saveAll(list);
+    }
+
+    @Transactional
+    public void deleteItemsByBiddingPackageCode(Long companyId, String actor, String biddingPackageCode) {
         List<BiddingPackageItem> items = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
         Date now = Date.from(Instant.now());
-        for(BiddingPackageItem item : items){
+        for (BiddingPackageItem item : items) {
             item.setStatus(Constants.ENTITY_INACTIVE);
             item.setUpdateBy(actor);
             item.setModifiedDate(now);

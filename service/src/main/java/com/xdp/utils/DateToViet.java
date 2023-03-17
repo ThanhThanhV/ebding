@@ -42,7 +42,6 @@ public class DateToViet {
             SimpleDateFormat sdf = new SimpleDateFormat("MMM yyyy");
             return convertFullMonth(sdf.format(dateToCalendar(date).getTime()) + " (Vietnam time)");
         }
-
     }
 
     public static String minuteToString(Date date, String language) {
@@ -60,7 +59,6 @@ public class DateToViet {
     }
 
     public static Calendar dateToCalendar(Date date) {
-
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(date);
         return calendar;

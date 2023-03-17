@@ -103,6 +103,7 @@ cache:
   expries: 5
   expireAfter: write
 nspace:
+  scheduleTopic: ebidding-bsr-service
   token: 1
   policy: false
   cache:
