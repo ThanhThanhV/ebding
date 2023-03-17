@@ -14,6 +14,7 @@ import org.springframework.stereotype.Repository;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 
 @Repository
@@ -23,14 +24,10 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "and doc.refId = :refId " +
             "and (doc.createBy = :createBy or COALESCE(:createBy, '#') = '#') " +
             "and doc.status = :status " +
-            "and ( " +
-            " (doc.type not in ('DOC_TYPE_ATTEND_BIDDING_DOCUMENTARY','DOC_TYPE_TECHNICAL_ATTEND_BIDDING_DOCUMENTARY','DOC_TYPE_FINANCIAL_ATTEND_BIDDING_DOCUMENTARY')) " +
-            " or (doc.type in ('DOC_TYPE_ATTEND_BIDDING_DOCUMENTARY','DOC_TYPE_TECHNICAL_ATTEND_BIDDING_DOCUMENTARY','DOC_TYPE_FINANCIAL_ATTEND_BIDDING_DOCUMENTARY') " +
-            "     and doc.state = 'Attended') " +
-            ") " +
+            "and (doc.type not in :docTypeSubmitPortal or (doc.type in :docTypeSubmitPortal and doc.state = 'Attended')) " +
             "and doc.ref is null " +
             "order by doc.createDate asc ")
-    Page<Document> findByRefTypeAndRefIdAndStatus(String refType, String refId, String createBy, Integer status, Pageable pageable);
+    Page<Document> findByRefTypeAndRefIdAndStatus(String refType, String refId, String createBy, Integer status, Set<String> docTypeSubmitPortal, Pageable pageable);
     @Query(value = "select doc from Document doc " +
             "where doc.refType = :refType " +
             "and doc.refId = :refId " +
