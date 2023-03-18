@@ -123,7 +123,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 docs = repository.findByBiddingPackageCodeAndEstimatedAndStatus(refId, ids, Constants.ENTITY_ACTIVE, pageable);
             }
         } else {
-            docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId, createBy, Constants.ENTITY_ACTIVE, pageable);
+            Set<String> docTypeSubmitPortal = new HashSet<>(Arrays.asList(
+                    "DOC_TYPE_ATTEND_BIDDING_DOCUMENTARY",
+                    "DOC_TYPE_TECHNICAL_ATTEND_BIDDING_DOCUMENTARY",
+                    "DOC_TYPE_FINANCIAL_ATTEND_BIDDING_DOCUMENTARY"));
+            docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId, createBy, Constants.ENTITY_ACTIVE, docTypeSubmitPortal, pageable);
         }
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
@@ -527,6 +531,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     this.updateDocumentState(docs, state, documentAction);
                 } catch (Exception ex) {
                     log.error(ex.getMessage());
+                    throw new BsrException(400, ex.getMessage());
                 }
                 break;
             case RETURNED:

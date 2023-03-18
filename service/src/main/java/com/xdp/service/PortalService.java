@@ -10,6 +10,7 @@ import com.xdp.dto.PortalTenderNoticeDto;
 import com.xdp.dto.PortalTenderNoticeDtoInterface;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.VendorUser;
 import com.xdp.repository.TenderNoticeRepository;
@@ -74,9 +75,10 @@ public class PortalService extends BasePortalService implements Loggable {
     public List<DocumentPortalDto> submitBiddingPackageDocument(Long cid, String uid, SubmitBiddingPackageDocumentCommand cmd) {
         Long companyId = switchCompany(cid);
         // validate by biddingPackage
-        biddingPackageVendorService.submitBiddingPackageDocument(cmd.getBiddingPackageCode(), cmd.getBiddingPackageVendorId(), uid);
+        biddingPackageVendorService.submitBiddingPackageDocument(companyId, cmd.getBiddingPackageCode(), uid);
 
         List<DocumentDto> documents = documentService.submitBiddingPackageDocument(companyId, new HashSet<String>(cmd.getDocuments()));
+
         return MapperUtils.map(documents, DocumentPortalDto.class);
     }
 

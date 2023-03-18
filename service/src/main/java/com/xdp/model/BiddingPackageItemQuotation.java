@@ -27,7 +27,7 @@ public class BiddingPackageItemQuotation extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String itemId;
-    private String vendorId;
+    private String vendorId; // ~ vendorCode
     private String biddingCode;
     private String state;
     private Long priceQuotation; //báo giá (màn phía portal)
