@@ -8,12 +8,12 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.EOStateEnum;
+import com.xdp.utils.enums.EvaluationFormStateEnum;
 import com.xdp.utils.enums.VspStateEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
@@ -40,8 +40,9 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
     private final StateService stateService;
     private final BiddingPackageService biddingPackageService;
+    private final EvaluationFormService evaluationFormService;
 
-    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService, BiddingPackageService biddingPackageService) {
+    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService, BiddingPackageService biddingPackageService, EvaluationFormService evaluationFormService) {
         super(repository);
         this.biddingDocumentPartRepository = biddingDocumentPartRepository;
         this.evaluationFormRepository = evaluationFormRepository;
@@ -50,6 +51,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         this.policyAndDeployService = policyAndDeployService;
         this.stateService = stateService;
         this.biddingPackageService = biddingPackageService;
+        this.evaluationFormService = evaluationFormService;
     }
 
     @Transactional
@@ -93,6 +95,9 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         }
 
         biddingDocumentPartRepository.saveAll(list);
+
+//        update state of evaluation form
+        evaluationFormService.changeState(cid, uid, command.getBiddingCode(), EvaluationFormStateEnum.UNCONFIRMED.getValue());
 
         return biddingDocument;
     }
@@ -264,6 +269,19 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
         boolean states = stateService.checkNextState(Constants.BIDDING_DOCUMENT, Constants.BIDDING_DOCUMENT, state);
         if (states) {
+            //update state of evaluation form
+            String stateOfEvaluationForm = null;
+            if(Constants.PENDING_BIDDING_DOCUMENT.equals(state)){
+                stateOfEvaluationForm = EvaluationFormStateEnum.PENDING.getValue();
+            }else if(List.of(Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT).contains(state)){
+                stateOfEvaluationForm = EvaluationFormStateEnum.UNCONFIRMED.getValue();
+            }else if(Constants.APPROVED.equals(state)){
+                stateOfEvaluationForm = EvaluationFormStateEnum.CONFIRMED.getValue();
+            }else if(Constants.CANCELED_EOFFICE.equals(state)){
+                stateOfEvaluationForm = EvaluationFormStateEnum.CANCELED.getValue();
+            }
+            evaluationFormService.changeState(cid, uid, bidding.getBiddingCode(), stateOfEvaluationForm);
+
             bidding.setState(state);
         } else {
             throw new BsrException("400", "bidding_document_cannot_change_state");
