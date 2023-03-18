@@ -159,6 +159,9 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
             throw new BusinessException("evaluation_form_not_found");
         }
         EvaluationForm evaluationForm = evaluationFormOptional.get();
+        if(StringUtils.isEmpty(nextState)){
+            return MapperUtils.map(evaluationForm, EvaluationFormDto.class);
+        }
         evaluationForm.setState(nextState);
         evaluationForm.setUpdateBy(actorId);
         evaluationForm.setModifiedDate(Date.from(Instant.now()));
