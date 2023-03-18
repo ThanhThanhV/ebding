@@ -18,6 +18,7 @@ public enum DocumentTypeEnum {
     DOC_TYPE_ATTEND_BIDDING_DOCUMENTARY("doc_type_attend_bidding_documentary"),
     DOC_TYPE_TECHNICAL_ATTEND_BIDDING_DOCUMENTARY("doc_type_technical_attend_bidding_documentary"),
     DOC_TYPE_FINANCIAL_ATTEND_BIDDING_DOCUMENTARY("doc_type_financial_attend_bidding_documentary"),
+    DOC_TYPE_ADDITIONAL_ATTEND_BIDDING_DOCUMENTARY("doc_type_additional_attend_bidding_documentary"),
     DOC_TYPE_PAYMENT_ORDER_NOTE("doc_type_payment_order_note"),
     DOC_TYPE_LETTER_OF_INTRODUCTION("doc_type_letter_of_introduction");
 

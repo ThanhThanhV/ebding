@@ -124,6 +124,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
         } else {
             Set<String> docTypeSubmitPortal = new HashSet<>(Arrays.asList(
+                    "DOC_TYPE_ADDITIONAL_ATTEND_BIDDING_DOCUMENTARY",
                     "DOC_TYPE_ATTEND_BIDDING_DOCUMENTARY",
                     "DOC_TYPE_TECHNICAL_ATTEND_BIDDING_DOCUMENTARY",
                     "DOC_TYPE_FINANCIAL_ATTEND_BIDDING_DOCUMENTARY"));
