@@ -269,11 +269,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
         boolean states = stateService.checkNextState(Constants.BIDDING_DOCUMENT, Constants.BIDDING_DOCUMENT, state);
         if (states) {
-//            Khi trạng thái HSMT/HSYC = Chờ phê duyệt -> trạng thái Bộ tiêu chí đánh giá = Chờ xác nhận
-//            Khi trạng thái HSMT/HSYC = Trả lại, Thu hồi, Mới -> trạng thái Bộ tiêu chí đánh giá = Chưa xác nhận
-//            Khi trạng thái HSMT/HSYC = Đã phê duyệt -> trạng thái Bộ tiêu chí đánh giá = Đã xác nhận
-//            Khi trạng thái HSMT/HSYC = Đã huỷ -> trạng thái Bộ tiêu chí đánh giá = Đã huỷ
-//            Trả lại: REJECT, Thu hồi: RETRIEVE
+            //update state of evaluation form
             String stateOfEvaluationForm = null;
             if(Constants.PENDING_BIDDING_DOCUMENT.equals(state)){
                 stateOfEvaluationForm = EvaluationFormStateEnum.PENDING.getValue();
