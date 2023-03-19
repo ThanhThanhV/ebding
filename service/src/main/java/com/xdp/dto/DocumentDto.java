@@ -36,6 +36,7 @@ public class DocumentDto {
     private String state;
     private String notes;
     private String code;
+    private Boolean hasSecret;
 
     public Object getPayload() {
         try {
