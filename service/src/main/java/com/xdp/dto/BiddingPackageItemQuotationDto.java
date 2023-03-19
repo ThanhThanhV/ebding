@@ -17,6 +17,7 @@ import java.util.List;
 @Log4j2
 public class BiddingPackageItemQuotationDto {
     private String materialCode;
+    private String id;
     private String materialName;
     private String prNumber;
     private String specifications;
