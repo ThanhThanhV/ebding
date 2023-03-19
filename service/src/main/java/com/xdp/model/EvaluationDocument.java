@@ -22,11 +22,11 @@ public class EvaluationDocument extends PersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
-    private String employeeId;
-    private String vendorId;
-    private String evaluationType;
-    private String result;
-    private boolean done;
-    private String comment;
-    private Long totalScore;
+    private String employeeId; // người đánh giá
+    private String vendorCode; // mã nhà thầu đánh giá
+    private String evaluationType; // loại đánh giá
+    private String result; // kết quả
+    private boolean done; // hoàn thành đánh giá hay chưa
+    private String comment; // ý kiến
+    private Long totalScore; // tổng điểm
 }

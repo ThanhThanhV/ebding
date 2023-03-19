@@ -30,12 +30,9 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
 
     @Query(value = "select bpi " +
             "from BiddingPackageItem bpi " +
-            "where bpi.vendorSelectionPlanId = :vendorSelectionPlanId " +
-            "and (((lower(bpi.materialCode)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
-            "or (lower(bpi.materialName) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))")
+            "where bpi.vendorSelectionPlanId = :vendorSelectionPlanId ")
     List<BiddingPackageItem> findVendorSelectionPlanId(
-            @Param("vendorSelectionPlanId") String vendorSelectionPlanId,
-            @Param("query") String query);
+            @Param("vendorSelectionPlanId") String vendorSelectionPlanId);
 
     @Query(value = "select bpi " +
             "from BiddingPackageItem bpi " +

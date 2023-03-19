@@ -170,7 +170,7 @@ public class VspPartService implements Loggable {
         List<VspPartQuotationDto> vspPartDtos = MapperUtils.map(vspParts, VspPartQuotationDto.class);
 
         List<BiddingPackageItem> bpItems = biddingPackageItemRepository.findVendorSelectionPlanId
-                (vendorSelectionPlanId, vendorId);
+                (vendorSelectionPlanId);
 
         for (VspPartQuotationDto part : vspPartDtos) {
             List<BiddingPackageItemQuotationDto> list = new ArrayList<>();
