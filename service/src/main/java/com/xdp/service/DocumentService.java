@@ -124,6 +124,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
         } else {
             Set<String> docTypeSubmitPortal = new HashSet<>(Arrays.asList(
+                    "DOC_TYPE_ADDITIONAL_ATTEND_BIDDING_DOCUMENTARY",
                     "DOC_TYPE_ATTEND_BIDDING_DOCUMENTARY",
                     "DOC_TYPE_TECHNICAL_ATTEND_BIDDING_DOCUMENTARY",
                     "DOC_TYPE_FINANCIAL_ATTEND_BIDDING_DOCUMENTARY"));
@@ -531,6 +532,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     this.updateDocumentState(docs, state, documentAction);
                 } catch (Exception ex) {
                     log.error(ex.getMessage());
+                    throw new BsrException(400, ex.getMessage());
                 }
                 break;
             case RETURNED:
