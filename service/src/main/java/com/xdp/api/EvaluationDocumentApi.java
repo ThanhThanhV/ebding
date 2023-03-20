@@ -1,0 +1,38 @@
+package com.xdp.api;
+
+import com.xdp.command.EvaluationDocumentCommand;
+import com.xdp.command.EvaluationDocumentDetailCreateCommand;
+import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.service.EvaluationDocumentService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/evaluation-document")
+public class EvaluationDocumentApi {
+    private final EvaluationDocumentService evaluationDocumentService;
+
+    @PostMapping("/get-evaluation")
+    public ResponseEntity getEvaluation(@RequestHeader("cid") Long cid,
+                                        @RequestHeader("uid") String uid,
+                                        EvaluationDocumentCommand command) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluation(cid, uid, command));
+    }
+
+    @PostMapping("/{evaluationDocumentId}/create-update")
+    public ResponseEntity createOrUpdateEvaluationDetail(@RequestHeader("cid") Long cid,
+                                                         @RequestHeader("uid") String uid,
+                                                         @RequestBody() EvaluationDocumentDetailCreateCommand command,
+                                                         @PathVariable("evaluationDocumentId") String evaluationDocumentId) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.createOrUpdateDetail(cid, uid, command, evaluationDocumentId));
+    }
+
+    @GetMapping("/get-by-id/{evaluationDocumentId}")
+    public ResponseEntity getByEvaluationFormId(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @PathVariable("evaluationDocumentId") String evaluationDocumentId) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationTech(cid, uid, evaluationDocumentId));
+    }
+}
