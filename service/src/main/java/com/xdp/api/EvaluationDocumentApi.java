@@ -35,4 +35,11 @@ public class EvaluationDocumentApi {
                                                 @PathVariable("evaluationDocumentId") String evaluationDocumentId) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationTech(cid, uid, evaluationDocumentId));
     }
+
+    @GetMapping("/complete/{evaluationDocumentId}")
+    public ResponseEntity completeEvaluationForm(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @PathVariable("evaluationDocumentId") String evaluationDocumentId) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.completeEvaluation(cid, uid, evaluationDocumentId));
+    }
 }
