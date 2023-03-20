@@ -17,7 +17,6 @@ import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.Document;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.model.PolicyDeployAndTeam;
 import com.xdp.model.PolicyDeployAndVendor;
@@ -540,6 +539,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployId(list.get(0).getBiddingId(), vendorId);
         List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployIdAndDeploymentTeamId(biddingId, list.get(0).getId(), teamCode);
+        if (deploymentTeams.size() == 0) {
+            return new PolicyAndDeployDto();
+        }
         List<VendorPolicyAndDeployDto> listVendors = new ArrayList<>();
         List<DeploymentTeamDto> listTeams = new ArrayList<>();
         for (PolicyDeployAndVendor j : vendors) {
@@ -886,17 +888,17 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     public void deleteIfBiddingDelete(String biddingCode) {
         List<PolicyAndDeploy> checkExist = repository.findByBiddingIdAndStateNotAndType(biddingCode,
                 "CANCELED_EOFFICE", "NEW");
-        if (checkExist.size() == 0){
+        if (checkExist.size() == 0) {
             List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateAndType(biddingCode,
                     "CANCELED_EOFFICE", "NEW");
             if (list.size() > 0) {
-                for (PolicyAndDeploy i : list){
+                for (PolicyAndDeploy i : list) {
                     policyDeployAndVendorRepository.deleteByBiddingIdAndPolicyDeployId(i.getBiddingId(), i.getId());
                     deploymentTeamRepository.deleteByBiddingIdAndPolicyDeployId(i.getBiddingId(), i.getId());
                     repository.deleteById(i.getId());
                 }
             }
-        }else{
+        } else {
             throw new BusinessException("policy_and_deploy_cannot_delete");
         }
     }
