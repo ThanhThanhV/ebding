@@ -30,5 +30,7 @@ public class EvaluationDocumentDetail extends PersistableEntity<String> {
     private String evaluationCode;
     private String pass;
     private Long score;
+    private Long maxScore;
+    private Long minScore;
     private String note;
 }
