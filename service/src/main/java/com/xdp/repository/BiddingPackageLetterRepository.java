@@ -51,11 +51,10 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
             "and bpl.type = :type " +
             "and bpl.biddingPackageCode = :biddingPackageCode " +
             "and bpl.status =  1 " +
-            "and bpl.state not in (:exceptState) ")
+            "order by bpl.createDate desc " )
     List<BiddingPackageLetter> filterExtensionLetter(@Param("companyId") Long companyId,
                                                      @Param("biddingPackageCode") String biddingPackageCode,
-                                                     @Param("type") String type,
-                                                     @Param("exceptState") List<String> exceptState);
+                                                     @Param("type") String type);
 
     List<BiddingPackageLetter> findAllByCompanyIdAndBiddingPackageCodeAndStatusAndType
             (Long companyId, String biddingPackageCode, int status, String type);
