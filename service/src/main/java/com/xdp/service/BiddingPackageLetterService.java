@@ -204,28 +204,6 @@ public class BiddingPackageLetterService {
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
     }
 
-//    @Transactional(readOnly = true)
-//    public List<BiddingPackageLetterInterface> filterVendors(Long companyId, String biddingPackageCode, String state, String type){
-//        if(StringUtils.isEmpty(state)){
-//            state = null;
-//        }
-//        if(StringUtils.isEmpty(type)){
-//            type = null;
-//        }
-//        List<BiddingPackageLetterInterface> vendors = biddingPackageLetterRepository.filterVendorsInBiddingPackageLetter
-//                (companyId, biddingPackageCode, state, type);
-//        Map<String, List<String>> map = new HashMap<>();
-//        for(BiddingPackageLetterInterface item: vendors){
-//            if(!map.containsKey(item.getBiddingPackageLetterId())){
-//                map.put(item.getBiddingPackageLetterId(), new ArrayList<>());
-//            }
-//            map.get(item.getBiddingPackageLetterId()).add(item.getBiddingPackageVendorId());
-//        }
-////        TODO change response
-//
-//        return vendors;
-//    }
-
     private BiddingPackageLetter createExtensionLetter(Long companyId, String userId,
                                                        BpLetterCreateUpdateCommand command) {
         List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository.filterExtensionLetter

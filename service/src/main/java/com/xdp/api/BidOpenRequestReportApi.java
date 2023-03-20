@@ -3,6 +3,7 @@ package com.xdp.api;
 import com.xdp.command.BoRequestReportCreateUpdateCommand;
 import com.xdp.command.BoRequestReportStateCommand;
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.service.BiddingPackageLetterService;
 import com.xdp.service.BoRequestReportService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,7 @@ import javax.validation.Valid;
 @RequestMapping("/bid-open-request-report")
 public class BidOpenRequestReportApi {
     private final BoRequestReportService boRequestReportService;
+    private final BiddingPackageLetterService biddingPackageLetterService;
 
     @GetMapping("/{id}")
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId,

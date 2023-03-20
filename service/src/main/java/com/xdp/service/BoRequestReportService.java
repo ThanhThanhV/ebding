@@ -12,6 +12,7 @@ import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BidOpenRequestReport;
+import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BoRequestReportDecision;
 import com.xdp.repository.BoRequestReportRepository;
 import com.xdp.utils.enums.BiddingPackageEnum;
@@ -67,6 +68,8 @@ public class BoRequestReportService implements Loggable {
         if(!BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(biddingPackage.getState())){
             throw new BusinessException("bidding_package_invalid_create_bo");
         }
+
+//        List<BiddingPackageLetter> biddingPackageLetters = biddingPackageService.filterBPApplyForLetters()
 
         boolean isExist = boRequestReportRepository.existsByCompanyIdAndBiddingPackageCodeAndStatusAndStateNot
                 (companyId, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE,
