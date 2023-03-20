@@ -18,4 +18,6 @@ public class EvaluationDocumentDetailCommand implements Serializable {
     private String pass;
     private Long score;
     private String note;
+    private String evaluationId;
+    private String evaluationCode;
 }

@@ -4,8 +4,11 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.EvaluationDocumentCommand;
 import com.xdp.command.EvaluationDocumentDetailCommand;
 import com.xdp.command.EvaluationDocumentDetailCreateCommand;
+import com.xdp.dto.EvaluationDocumentDetailDto;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EvaluationDocument;
 import com.xdp.model.EvaluationDocumentDetail;
 import com.xdp.repository.EvaluationDocumentDetailRepository;
@@ -30,7 +33,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     }
 
     @Transactional
-    public List createOrUpdate(Long cid, String uid, List<EvaluationDocumentCommand> command) {
+    public List createEvaluation(Long cid, String uid, List<EvaluationDocumentCommand> command) {
         List<EvaluationDocument> result = new ArrayList<>();
         for (EvaluationDocumentCommand i : command) {
             EvaluationDocument item = EvaluationDocument.builder()
@@ -45,19 +48,30 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     }
 
     @Transactional
-    public List getEvaluationTech(Long cid, String uid, EvaluationDocumentCommand command) {
+    public List getEvaluation(Long cid, String uid, EvaluationDocumentCommand command) {
         List<EvaluationDocument> list = repository.findByVendorCodeAndEmployeeIdAndStatus(command.getVendorCode(), command.getEmployeeId(), Constants.ENTITY_ACTIVE);
         if (list.size() == 0) {
             // hàm gọi bộ tiêu chí đánh giá theo phương thức lựa chọn nhà thầu
+            // lấy hàm lấy thông tin bên chỗ a Thắng
+
             List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
-            return createOrUpdate(cid, uid, listEvaluationTech);
+            for (int i =0; i< 5; i ++) {
+                EvaluationDocument item = EvaluationDocument.builder()
+                        .employeeId("employeeId_"+i)
+                        .vendorCode("vendorCode_"+i)
+                        .evaluationType("evaluationType_"+i)
+                        .build();
+                EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
+                listEvaluationTech.add(cmd);
+            }
+            return createEvaluation(cid, uid, listEvaluationTech);
         } else {
             return list;
         }
     }
 
     @Transactional
-    public List createOrUpdate(Long cid, String uid, EvaluationDocumentDetailCreateCommand command, String evaluationDocumentId) {
+    public List createOrUpdateDetail(Long cid, String uid, EvaluationDocumentDetailCreateCommand command, String evaluationDocumentId) {
         List<EvaluationDocumentDetail> result = new ArrayList<>();
 
         Optional<EvaluationDocument> check = repository.findByIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE);
@@ -76,6 +90,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .pass(i.getPass())
                         .score(i.getScore())
                         .note(i.getNote())
+                        .evaluationId(i.getEvaluationId())
+                        .evaluationCode(i.getEvaluationCode())
                         .build();
                 result.add(evaluationDocumentDetail);
             }
@@ -96,20 +112,38 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             return evaluationDocumentDetailRepository.saveAll(listEvaluation);
         }
 
-
         return evaluationDocumentDetailRepository.saveAll(result);
     }
 
-//    @Transactional
-//    public List getEvaluationTech(Long cid, String uid, String id) {
-//        List<EvaluationDocumentDetail> listEvaluation = evaluationDocumentDetailRepository.findByEvaluationDocumentIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE);
-//        if (listEvaluation.size() == 0) {
-//            //nếu chưa có thì tạo mới
-//
-//        }
-//        else {
-//            return listEvaluation;
-//        }
-//    }
+    @Transactional
+    public EvaluationDocumentDetailDto getEvaluationTech(Long cid, String uid, String evaluationDocumentId) {
+
+        EvaluationDocumentDetailDto dto = new EvaluationDocumentDetailDto();
+
+        Optional<EvaluationDocument> evaluationDocument = repository.findByIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE);
+
+        if (evaluationDocument.isEmpty()){
+            throw new BsrException(400, "cannot-found");
+        }
+
+        dto.setComment(evaluationDocument.get().getComment());
+        List<EvaluationDocumentDetail> listEvaluation = evaluationDocumentDetailRepository.findByEvaluationDocumentIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE);
+        if (listEvaluation.size() == 0) {
+            //nếu chưa có thì tạo mới
+            // lấy hàm lấy thông tin bên chỗ a Thắng
+            for (int i = 0; i < 5; i++) {
+                EvaluationDocumentDetail evaluationDocumentDetail = EvaluationDocumentDetail.builder()
+                        .evaluationDocumentId(evaluationDocumentId)
+                        .evaluationId("evaluationId_" + String.valueOf(i))
+                        .evaluationCode("evaluationCode_" + String.valueOf(i))
+                        .build();
+                listEvaluation.add(evaluationDocumentDetail);
+            }
+            dto.setDetails(listEvaluation);
+        } else {
+            dto.setDetails(listEvaluation);
+        }
+        return dto;
+    }
 
 }
