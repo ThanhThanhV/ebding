@@ -43,6 +43,7 @@ public class BoRequestReportVendorService implements Loggable {
                     .biddingPackageVendorIds(vendorId)
                     .extensionTime(item.getExtensionTime())
                     .state(item.getState())
+                    .type(item.getType())
                     .createBy(actorId)
                     .createDate(now)
                     .build();
