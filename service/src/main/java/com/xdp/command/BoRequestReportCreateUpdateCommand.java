@@ -61,5 +61,6 @@ public class BoRequestReportCreateUpdateCommand implements Serializable {
         private String state;
         //    danh sach nha thau nop HSMT/HSYC theo lan gia han thu bao nhieu
         private Long extensionTime;
+        private String type;
     }
 }

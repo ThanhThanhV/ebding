@@ -24,6 +24,7 @@ public class BoRequestReportVendorDto {
     private List<String> biddingPackageVendorIds;
     private String state;
     private Long extensionTime;
+    private String type;
     private Integer status;
     private String createBy;
     private Date createDate;
@@ -41,6 +42,7 @@ public class BoRequestReportVendorDto {
                 .state(boRequestReportVendor.getState())
                 .extensionTime(boRequestReportVendor.getExtensionTime())
                 .status(boRequestReportVendor.getStatus())
+                .type(boRequestReportVendor.getType())
                 .createBy(boRequestReportVendor.getCreateBy())
                 .createDate(boRequestReportVendor.getCreateDate())
                 .updateBy(boRequestReportVendor.getUpdateBy())
@@ -66,6 +68,7 @@ public class BoRequestReportVendorDto {
                     .state(item.getState())
                     .extensionTime(item.getExtensionTime())
                     .status(item.getStatus())
+                    .type(item.getType())
                     .createBy(item.getCreateBy())
                     .createDate(item.getCreateDate())
                     .updateBy(item.getUpdateBy())
