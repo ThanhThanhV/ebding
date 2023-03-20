@@ -9,5 +9,8 @@ import java.util.Optional;
 
 @Repository
 public interface EvaluationDocumentDetailRepository extends BaseRepo<EvaluationDocumentDetail, String> {
-    Optional<EvaluationDocumentDetail> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
+    Optional<EvaluationDocumentDetail> findByCompanyIdAndIdAndStatus(Long companyId, String id, Integer status);
+
+    Boolean existsByEvaluationDocumentIdAndStatus(String evaluationDocumentId, Integer status);
+    List<EvaluationDocumentDetail> findByEvaluationDocumentIdAndStatus(String evaluationDocumentId, Integer status);
 }

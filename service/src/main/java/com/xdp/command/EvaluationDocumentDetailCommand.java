@@ -14,7 +14,7 @@ import java.io.Serializable;
 @NoArgsConstructor
 @Log4j2
 public class EvaluationDocumentDetailCommand implements Serializable {
-    private String evaluationDocumentId;
+    private String id;
     private String pass;
     private Long score;
     private String note;

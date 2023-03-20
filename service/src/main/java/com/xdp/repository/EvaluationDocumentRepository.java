@@ -10,5 +10,6 @@ import java.util.Optional;
 @Repository
 public interface EvaluationDocumentRepository extends BaseRepo<EvaluationDocument, String> {
     Optional<EvaluationDocument> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
+    Optional<EvaluationDocument> findByIdAndStatus(String id, int status);
     List<EvaluationDocument> findByVendorCodeAndEmployeeIdAndStatus(String vendorCode, String employeeId, int status);
 }
