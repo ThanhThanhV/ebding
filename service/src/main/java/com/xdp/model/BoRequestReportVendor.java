@@ -33,4 +33,8 @@ public class BoRequestReportVendor extends PersistableEntity<String> {
     private String state;
     //    danh sach nha thau nop HSMT/HSYC theo lan gia han thu bao nhieu
     private Long extensionTime;
+
+    //    SENT: nha thau da nop HSMT/HSYC
+    //    BOUGHT: nha thau mua HSMT/HSYC
+    private String type;
 }

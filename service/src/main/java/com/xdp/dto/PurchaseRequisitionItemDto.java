@@ -16,6 +16,7 @@ import java.util.Date;
 @Log4j2
 public class PurchaseRequisitionItemDto {
     private String id;
+    private String purchaseRequisitionId;
     private Long companyId;
     private String prNumber;
     private String materialCode;

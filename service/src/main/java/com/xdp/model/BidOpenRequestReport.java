@@ -89,4 +89,5 @@ public class BidOpenRequestReport extends PersistableEntity<String> {
 
     //    cap tham quyen
     private String authorLevel;
+
 }

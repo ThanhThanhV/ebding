@@ -1,0 +1,267 @@
+package com.xdp.service;
+
+import com.xdp.bsr.exception.BsrException;
+import com.xdp.command.EvaluationDocumentCommand;
+import com.xdp.command.EvaluationDocumentDetailCommand;
+import com.xdp.command.EvaluationDocumentDetailCreateCommand;
+import com.xdp.dto.EvaluationDocumentDetailDto;
+import com.xdp.lib.service.BaseService;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.EvaluationDocument;
+import com.xdp.model.EvaluationDocumentDetail;
+import com.xdp.repository.EvaluationDocumentDetailRepository;
+import com.xdp.repository.EvaluationDocumentRepository;
+import com.xdp.utils.constant.Constants;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
+@Service
+public class EvaluationDocumentService extends BaseService<EvaluationDocument, String, EvaluationDocumentRepository> implements Loggable {
+    private final StateService stateService;
+    private final EvaluationDocumentDetailRepository evaluationDocumentDetailRepository;
+
+    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository) {
+        super(repository);
+        this.stateService = stateService;
+        this.evaluationDocumentDetailRepository = evaluationDocumentDetailRepository;
+    }
+
+    @Transactional
+    public List createEvaluation(Long cid, String uid, List<EvaluationDocumentCommand> command) {
+        List<EvaluationDocument> result = new ArrayList<>();
+        for (EvaluationDocumentCommand i : command) {
+            EvaluationDocument item = EvaluationDocument.builder()
+                    .employeeId(i.getEmployeeId())
+                    .vendorCode(i.getVendorCode())
+                    .evaluationType(i.getEvaluationType())
+                    .evaluationMethod(i.getEvaluationMethod())
+                    .companyId(cid)
+                    .createBy(uid)
+                    .done(false)
+                    .createDate(new Date())
+                    .build();
+            result.add(item);
+        }
+
+        return repository.saveAll(result);
+    }
+
+    @Transactional
+    public List getEvaluation(Long cid, String uid, EvaluationDocumentCommand command) {
+        List<EvaluationDocument> list = repository.findByVendorCodeAndEmployeeIdAndStatus(command.getVendorCode(), command.getEmployeeId(), Constants.ENTITY_ACTIVE);
+        if (list.size() == 0) {
+            // hàm gọi bộ tiêu chí đánh giá theo phương thức lựa chọn nhà thầu
+            // lấy hàm lấy thông tin bên chỗ a Thắng
+
+            List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
+            for (int i = 0; i < 5; i++) {
+                EvaluationDocument item = EvaluationDocument.builder()
+                        .employeeId("employeeId_" + i)
+                        .vendorCode("vendorCode_" + i)
+                        .evaluationType("evaluationType_" + i)
+                        .evaluationMethod("PASS_OR_FAIL")
+                        .build();
+                if (i == 2) {
+                    item.setEvaluationMethod("MARK");
+
+                }
+                EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
+                listEvaluationTech.add(cmd);
+            }
+            return createEvaluation(cid, uid, listEvaluationTech);
+        } else {
+            return list;
+        }
+    }
+
+    @Transactional
+    public List createOrUpdateDetail(Long cid, String uid, EvaluationDocumentDetailCreateCommand command, String evaluationDocumentId) {
+        Integer canSave = 0;
+
+        Optional<EvaluationDocument> check = repository.findByIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE);
+        if (check.isEmpty()) {
+            throw new BsrException(400, "cannot-found");
+        }
+        if (check.get().isDone() ) {
+            throw new BsrException(400, "cannot-update");
+        }
+
+        EvaluationDocument evaluationDocument = check.get();
+        //kiểm tra xem có các tiêu chí k
+        List<EvaluationDocumentDetail> listEvaluation = evaluationDocumentDetailRepository.findByEvaluationDocumentIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE);
+        if (listEvaluation.size() == 0) {
+            List<EvaluationDocumentDetail> result = new ArrayList<>();
+            Long totalScore = 0L;
+            Long totalMinScore = 0L;
+            Long totalMaxScore = 0L;
+            Integer countPass = 0;
+
+            //nếu chưa có thì tạo mới
+            for (EvaluationDocumentDetailCommand i : command.getDetails()) {
+                EvaluationDocumentDetail evaluationDocumentDetail = EvaluationDocumentDetail.builder()
+                        .evaluationDocumentId(evaluationDocumentId)
+                        .pass(i.getPass())
+                        .score(i.getScore())
+                        .note(i.getNote())
+                        .maxScore(i.getMaxScore())
+                        .minScore(i.getMinScore())
+                        .evaluationId(i.getEvaluationId())
+                        .evaluationCode(i.getEvaluationCode())
+                        .companyId(cid)
+                        .createBy(uid)
+                        .createDate(new Date())
+                        .build();
+                //check loại đánh giá là chấm điểm
+                if (check.get().getEvaluationMethod().equals("MARK")) {
+                    if (i.getScore() == null || i.getMaxScore() == null || i.getMinScore() == null) {
+                        throw new BsrException(400, "cannot_save_some_score_is_null");
+                    }
+                    totalScore += i.getScore();
+                    totalMinScore += i.getMinScore();
+                    totalMaxScore += i.getMaxScore();
+                    canSave++;
+                }
+                //check loại đánh giá là đat/không đạt
+                if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL")) {
+                    if (i.getPass() == null){
+                        throw new BsrException(400,"pass is null");
+                    }
+                    if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
+                        countPass++;
+                        canSave++;
+                    } else if (i.getPass().equals("NO")) {
+                        canSave++;
+                    }
+                }
+                result.add(evaluationDocumentDetail);
+            }
+
+            if (check.get().getEvaluationMethod().equals("MARK")) {
+                if (totalMinScore <= totalScore && totalScore <= totalMaxScore) {
+                    evaluationDocument.setResult("PASS");
+                } else evaluationDocument.setResult("FAIL");
+            }
+            //check loại đánh giá là đat/không đạt
+            if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL")) {
+                if (countPass == command.getDetails().size()) {
+                    evaluationDocument.setResult("PASS");
+                } else evaluationDocument.setResult("FAIL");
+            }
+            if (canSave != command.getDetails().size()) {
+                throw new BsrException(400, "cannot_save");
+            }
+            return evaluationDocumentDetailRepository.saveAll(result);
+        } else {
+            Long totalScore = 0L;
+            Long totalMinScore = 0L;
+            Long totalMaxScore = 0L;
+            Integer countPass = 0;
+            // nếu đã có thì thực hiện cập nhật lại thông tin
+            for (EvaluationDocumentDetailCommand i : command.getDetails()) {
+                for (EvaluationDocumentDetail j : listEvaluation) {
+                    if (i.getId() != null && i.getId().equals(j.getId())) {
+                        j.setNote(i.getNote());
+                        j.setPass(i.getPass());
+                        j.setScore(i.getScore());
+                        j.setModifiedDate(new Date());
+                        j.setUpdateBy(uid);
+
+                        if (check.get().getEvaluationMethod().equals("MARK")) {
+                            if (i.getScore() == null || i.getMaxScore() == null || i.getMinScore() == null) {
+                                throw new BsrException(400, "cannot_save_some_score_is_null");
+                            }
+                            totalScore += i.getScore();
+                            totalMinScore += i.getMinScore();
+                            totalMaxScore += i.getMaxScore();
+                            canSave++;
+                        }
+                        //check loại đánh giá là đat/không đạt
+                        if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL")) {
+                            if (i.getPass() == null){
+                                throw new BsrException(400,"pass is null");
+                            }
+                            if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
+                                countPass++;
+                                canSave++;
+                            } else if (i.getPass().equals("NO")) {
+                                canSave++;
+                            }
+                        }
+                    }
+
+                }
+            }
+            if (check.get().getEvaluationMethod().equals("MARK")) {
+                if (totalMinScore <= totalScore && totalScore <= totalMaxScore) {
+                    evaluationDocument.setResult("PASS");
+                } else evaluationDocument.setResult("FAIL");
+            }
+            //check loại đánh giá là đat/không đạt
+            if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL")) {
+                if (countPass == command.getDetails().size()) {
+                    evaluationDocument.setResult("PASS");
+                } else evaluationDocument.setResult("FAIL");
+            }
+            if (canSave != command.getDetails().size()) {
+                throw new BsrException(400, "cannot_save");
+            }
+            evaluationDocument.setComment(command.getComment());
+            repository.save(evaluationDocument);
+            return evaluationDocumentDetailRepository.saveAll(listEvaluation);
+        }
+    }
+
+    @Transactional
+    public EvaluationDocumentDetailDto getEvaluationTech(Long cid, String uid, String evaluationDocumentId) {
+
+        EvaluationDocumentDetailDto dto = new EvaluationDocumentDetailDto();
+
+        Optional<EvaluationDocument> evaluationDocument = repository.findByIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE);
+
+        if (evaluationDocument.isEmpty()) {
+            throw new BsrException(400, "cannot-found");
+        }
+
+        dto.setComment(evaluationDocument.get().getComment());
+        List<EvaluationDocumentDetail> listEvaluation = evaluationDocumentDetailRepository.findByEvaluationDocumentIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE);
+        if (listEvaluation.size() == 0) {
+            //nếu chưa có thì tạo mới
+            // lấy hàm lấy thông tin bên chỗ a Thắng
+            for (int i = 0; i < 5; i++) {
+                EvaluationDocumentDetail evaluationDocumentDetail = EvaluationDocumentDetail.builder()
+                        .evaluationDocumentId(evaluationDocumentId)
+                        .evaluationId("evaluationId_" + i)
+                        .evaluationCode("evaluationCode_" + i)
+                        .build();
+
+                if (evaluationDocument.get().getEvaluationMethod().equals("MARK")) {
+                    evaluationDocumentDetail.setMaxScore((long) i);
+                    evaluationDocumentDetail.setMinScore((long) i - 1);
+                }
+                listEvaluation.add(evaluationDocumentDetail);
+            }
+            dto.setDetails(listEvaluation);
+        } else {
+            dto.setDetails(listEvaluation);
+        }
+        return dto;
+    }
+
+
+    public EvaluationDocument completeEvaluation(Long cid, String uid, String id) {
+        Optional<EvaluationDocument> check = repository.findByIdAndStatus(id, Constants.ENTITY_ACTIVE);
+        if (check.isEmpty()) {
+            throw new BsrException(400, "cannot found");
+        }
+        if (check.get().getResult().equals("PASS") || check.get().getResult().equals("FAIL")) {
+            check.get().setDone(true);
+        } else throw new BsrException("cannot complete");
+        return check.get();
+    }
+}

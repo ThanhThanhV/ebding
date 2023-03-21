@@ -30,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -203,35 +204,32 @@ public class BiddingPackageLetterService {
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
     }
 
-//    @Transactional(readOnly = true)
-//    public List<BiddingPackageLetterInterface> filterVendors(Long companyId, String biddingPackageCode, String state, String type){
-//        if(StringUtils.isEmpty(state)){
-//            state = null;
-//        }
-//        if(StringUtils.isEmpty(type)){
-//            type = null;
-//        }
-//        List<BiddingPackageLetterInterface> vendors = biddingPackageLetterRepository.filterVendorsInBiddingPackageLetter
-//                (companyId, biddingPackageCode, state, type);
-//        Map<String, List<String>> map = new HashMap<>();
-//        for(BiddingPackageLetterInterface item: vendors){
-//            if(!map.containsKey(item.getBiddingPackageLetterId())){
-//                map.put(item.getBiddingPackageLetterId(), new ArrayList<>());
-//            }
-//            map.get(item.getBiddingPackageLetterId()).add(item.getBiddingPackageVendorId());
-//        }
-////        TODO change response
-//
-//        return vendors;
-//    }
-
     private BiddingPackageLetter createExtensionLetter(Long companyId, String userId,
                                                        BpLetterCreateUpdateCommand command) {
         List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository.filterExtensionLetter
-                (companyId, command.getBiddingPackageCode(), Constants.EXTENSION_LETTER,
-                        List.of(BpLetterStateEnum.CANCELED.getValue(), BpLetterStateEnum.APPROVED.getValue()));
-        if (biddingPackageLetters.size() > 0) {
+                (companyId, command.getBiddingPackageCode(), Constants.EXTENSION_LETTER);
+        List<String> states = List.of(BpLetterStateEnum.CANCELED.getValue(), BpLetterStateEnum.APPROVED.getValue());
+        List<BiddingPackageLetter> extensionLetter = biddingPackageLetters.stream().filter(item -> !states.contains(item
+                .getState())).collect(Collectors.toList());
+        if (extensionLetter.size() > 0) {
             throw new BusinessException("extension_letter_exists");
+        }
+//        validate new close time, new open time
+        Optional<BiddingPackageLetter> latestExtensionLetterOptional = biddingPackageLetters.stream()
+                .filter(item -> BpLetterStateEnum.APPROVED.getValue().equals(item.getState()))
+                .findFirst();
+        if(latestExtensionLetterOptional.isPresent()){
+            BiddingPackageLetter latestExtensionLetter = latestExtensionLetterOptional.get();
+            if(latestExtensionLetter.getNewCloseBiddingDate() != null && command.getNewCloseBiddingDate() != null &&
+                    latestExtensionLetter.getNewCloseBiddingDate().after(command.getNewCloseBiddingDate())){
+                throw new BusinessException(String.format("New close time needs greater than latest new close time '%s'",
+                        latestExtensionLetter.getNewCloseBiddingDate()));
+            }
+            if(latestExtensionLetter.getNewOpenedBiddingDate() != null && command.getNewOpenedBiddingDate() != null &&
+                    latestExtensionLetter.getNewOpenedBiddingDate().after(command.getNewOpenedBiddingDate())){
+                throw new BusinessException(String.format("New open time needs greater than or equal latest new open time '%s'",
+                        latestExtensionLetter.getNewOpenedBiddingDate()));
+            }
         }
         BiddingPackageLetter biddingPackageLetter = build(companyId, userId, command);
         bpLetterVendorService.create(companyId, biddingPackageLetter.getId(), command.getBiddingPackageVendorIds());
