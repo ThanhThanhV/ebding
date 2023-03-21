@@ -17,6 +17,7 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
     Page<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String biddingPackageCode, int status, Pageable pageable);
 
     List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String biddingPackageCode, int status);
+    List<BiddingPackageItem> findByBiddingPackageCodeAndStatus(String biddingPackageCode, int status);
 
     @Query(value = "select bpi " +
             "from BiddingPackageItem bpi " +
