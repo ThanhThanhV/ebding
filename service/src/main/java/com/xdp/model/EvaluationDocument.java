@@ -24,6 +24,7 @@ public class EvaluationDocument extends PersistableEntity<String> {
     private String id;
     private String employeeId; // người đánh giá
     private String vendorCode; // mã nhà thầu đánh giá
+    private String biddingCode; // mã nhà thầu đánh giá
     private String evaluationType; // loại đánh giá
     private String evaluationMethod; // phương pháp đánh giá
     private String result; // kết quả
