@@ -5,6 +5,7 @@ import java.util.Date;
 
 public interface PurchaseRequisitionItemInterface {
     String getId();
+    String getPurchaseRequisitionId();
     Long getCompanyId();
     String getPrNumber();
     String getMaterialCode();

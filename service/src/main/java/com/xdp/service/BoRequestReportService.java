@@ -12,13 +12,19 @@ import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BidOpenRequestReport;
+import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BoRequestReportDecision;
+import com.xdp.repository.BiddingPackageLetterRepository;
 import com.xdp.repository.BoRequestReportRepository;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BoRequestReportStateEnum;
+import com.xdp.utils.enums.BpLetterStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,6 +32,7 @@ import java.time.Instant;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -36,6 +43,7 @@ public class BoRequestReportService implements Loggable {
     private final StateService stateService;
     private final BoRequestReportVendorService boRequestReportVendorService;
     private final BoRequestReportDecisionService boRequestReportDecisionService;
+    private final BiddingPackageLetterRepository biddingPackageLetterRepository;
 
     @Transactional(readOnly = true)
     public BoRequestReportDto findOne(Long companyId,  String id){
@@ -66,6 +74,16 @@ public class BoRequestReportService implements Loggable {
         BiddingPackageDto biddingPackage = biddingPackageService.findOne(companyId, command.getBiddingPackageCode());
         if(!BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(biddingPackage.getState())){
             throw new BusinessException("bidding_package_invalid_create_bo");
+        }
+
+//       if there are extension letter (not approved or canceled) then do not create bid open request report
+        List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository.filterExtensionLetter
+                (companyId, command.getBiddingPackageCode(), com.xdp.utils.constant.Constants.EXTENSION_LETTER);
+        List<String> states = List.of(BpLetterStateEnum.CANCELED.getValue(), BpLetterStateEnum.APPROVED.getValue());
+        List<BiddingPackageLetter> extensionLetter = biddingPackageLetters.stream().filter(item -> !states.contains(item
+                .getState())).collect(Collectors.toList());
+        if (extensionLetter.size() > 0) {
+            throw new BusinessException("extension_letter_exists");
         }
 
         boolean isExist = boRequestReportRepository.existsByCompanyIdAndBiddingPackageCodeAndStatusAndStateNot
