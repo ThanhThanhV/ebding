@@ -25,66 +25,123 @@ public class BiddingPackage extends PersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
+
+//    mã gói thầu
     private String code;
+
+//    tên gói thầu
     private String name;
-//    hinh thuc lua chon nha thau
+
+//    hình thức lựa chọn nhà thầu
     private String biddingType;
-//    phuong thuc lua chon nha thau
+
+//    phương thức lựa chọn nhà thầu
     private String vendorSelectionMethod;
-//    loai goi thau = loai don hang
+
+//    loai goi thau = loai don hang => loại gói thầu = loại đơn hàng
     private String biddingPackageType;
+
+//    giá trị gói thầu
     private BigDecimal totalAmount;
+
+//    giá trị gói thầu bằng chữ
     private String totalAmountInWord;
+
+//    giá dự toán của gói thầu
     private BigDecimal estimatedCost;
+
+//    giá dự toán của gói thầu bằng chữ
     private String estimatedCostInWord;
+
 //    goi thau duoc chia thanh nhieu goi
     private Integer packageNumber;
+
+//    số tiền thuế
     private BigDecimal taxAmount;
+
+//    trạng thái
     private String state;
-//    danh sach don hang
+
+//    danh sach ma don hang
     private String prNumbers;
+
+//    mã loại tiền tệ
     private String currencyCode;
+
 //   thoi gian thuc hien goi thau
     private Integer executionTerm;
+
 //    don vi thoi gian thuc hien hop dong
     private String executionTimeUnit;
+
 //    thoi han bao hanh
     private Integer warrantyTerm;
+
 //    don vi thoi gian cua thoi han bao hanh
     private String warrantyTimeUnit;
+
 //    thoi han giao hang
     private Integer deliverTerm;
+
 //    don vi thoi gian của  thoi han giao hang
     private String deliverTimeUnit;
+
+//    nguồn vốn
     private String fundResource;
+
+//    loại hợp đồng
     private String contractType;
+
+//    thời gian đóng thầu
     private Date closeTime;
+
+//    thời gian mở thầu
     private Date openTime;
+
+//    thời gian đóng thầu mới
     private Date newCloseTime;
+
+//    thời gian mở thầu mới
     private Date newOpenTime;
+//
     private Integer validityBids;
+
     private String validityBidsTimeUnit;
+
     private Integer modifiedValidityBids;
+
     private String modifiedValidityBidsTimeUnit;
-//    so don hang - so van thu
+
+//    số đơn hàng = số văn thư, lấy từ đơn hàng
     private String divisionRefNos;
+
+    //    đơn vị mua hàng
     private String buyerUnit;
+
+//    lí do
     private String reason;
+
 //    so lan gia han
     private Long extensionNumber;
+
     //    thoi diem dang tin len Portal
     private Date biddingDocumentReleaseDate;
+
    // loai goi thau: vat tu - supply, dich vu -service
     private String biddingForm;
-   // so luong nha thau da nop ho so du thau
+
+   // so luong nha thau da nop ho so du thau => số lượng nhà thầu đã nộp hồ sơ dự thầu
     private Long documentSentVendor;
+
     // truong de xac dinh dieu kien mo thau, xin mo thau, xin gia hạn
     //    ALLOW_OPEN cho phep mo thau
     //    ALLOW_EXTEND cho phep xin gia hạn
     //    ALLOW_REQUEST_OPEN cho phep lap bao cao xin mo thau
     private String evaluate;
+
     //    ma nhan vien buyer
     private String buyer;
+
     //    email cua buyer
     @Column(columnDefinition = "nvarchar(255)")
     private String email;
