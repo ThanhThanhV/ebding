@@ -18,6 +18,7 @@ import java.util.Set;
 public class EvaluationDocumentCommand implements Serializable {
     private String employeeId;
     private String vendorCode;
+    private String biddingCode;
     private String evaluationType;
     private String evaluationMethod;
     private String result;

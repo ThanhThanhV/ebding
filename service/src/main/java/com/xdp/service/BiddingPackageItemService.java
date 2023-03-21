@@ -218,8 +218,8 @@ public class BiddingPackageItemService implements Loggable {
     public void changeStateQuotationByVendorSelectionPlan(Long companyId,
                                                           String vendorId,
                                                           String biddingPackageCode) {
-        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
-                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByBiddingPackageCodeAndStatus
+                (biddingPackageCode, Constants.ENTITY_ACTIVE);
 
         List<String> idItems = new ArrayList<>();
         for (BiddingPackageItem bpItem : biddingPackageItems) {
