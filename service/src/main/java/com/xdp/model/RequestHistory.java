@@ -20,6 +20,8 @@ import org.springframework.beans.BeanUtils;
 
 import javax.persistence.*;
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import static io.vertx.core.http.impl.HttpClientConnection.log;
 
@@ -64,7 +66,10 @@ public class RequestHistory extends PersistableEntity<String> {
         List<EOStepDto> stepProgres = new ArrayList<>();
         if (this.notes != null) {
             try {
-                stepProgres = Arrays.asList(new Gson().fromJson(this.notes, EOStepDto[].class));
+                stepProgres = Stream.concat(
+                        stepProgres.stream(),
+                        Arrays.asList(new Gson().fromJson(this.notes, EOStepDto[].class)).stream()
+                ).collect(Collectors.toList());
             } catch (Exception ex) {
                 log.error(ex.getMessage());
             }
