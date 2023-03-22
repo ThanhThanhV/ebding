@@ -40,7 +40,7 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
         }
     }
 
-    @PostMapping(value = "/update/{id}")
+    @PutMapping(value = "/update/{id}")
     public ResponseEntity update2(@RequestHeader("uid") String userId,
                                   @RequestHeader("cid") Long companyId,
                                   @PathVariable("id") String id,
