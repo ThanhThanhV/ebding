@@ -112,5 +112,16 @@ public class DocumentApi extends BaseApi<Document, String> {
             return ResponseUtils.handlerException(var5);
         }
     }
+
+    @PostMapping(value = "/decode-secret/{id}")
+    public ResponseEntity updateOrCreate(@RequestHeader("uid") String userId,
+                                         @RequestHeader("cid") Long companyId,
+                                         @PathVariable("id") String id) {
+        try {
+            return ResponseUtils.handlerSuccess(documentService.decodeSecret(companyId, userId, id), this.defaultDto);
+        } catch (Exception var5) {
+            return ResponseUtils.handlerException(var5);
+        }
+    }
 }
 

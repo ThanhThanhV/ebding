@@ -325,7 +325,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         // nothing
-        BiddingDocument biddingDocument = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BiddingDocument biddingDocument = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found")`);
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

@@ -8,15 +8,13 @@ import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
 import com.xdp.bsrlib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.DocumentDto;
+import com.xdp.kafka.service.EventPublish;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.lib.utils.*;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.Constants;
-import com.xdp.lib.utils.Loggable;
-import com.xdp.lib.utils.MapperUtils;
-import com.xdp.lib.utils.StringGeneratorUtils;
 import com.xdp.utils.enums.*;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
@@ -30,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
+import javax.print.Doc;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -585,6 +584,38 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         List<Document> docs = repository.findByBiddingPackageCodeAndStatusForPortalSubmited(refId, createBy, docTypes, Constants.ENTITY_ACTIVE);
         return MapperUtils.map(docs, DocumentDto.class);
+    }
+
+    public DocumentDto decodeSecret(Long companyId, String userId, String id) throws Exception {
+        Document document = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        if (!(document.getSecret() != null && document.getDecodeSecretDate() == null)) {
+            throw new BsrException(400, "document_is_decoded_or_have_not_secret");
+        }
+
+        // cần phải check gói thầu đang ở trạng thái Mở Thầu
+        if (document.getBiddingPackageCode() == null) {
+            Object[] data = {document.getName()};
+            String errorMsg = MessageContext.getMessage("document_is_not_in_any_package" , data);
+            throw new BsrException("400", errorMsg);
+        }
+
+        BiddingPackage biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class)
+                .findByCodeAndStatus(document.getBiddingPackageCode(), Constants.ENTITY_ACTIVE)
+                .orElseThrow(() -> new BsrException(400, "not-found"));
+
+        if (!Objects.equals(biddingPackage.getState(), BiddingPackageEnum.OPEN_BIDDING.getValue())) {
+            Object[] data = {biddingPackage.getCode(), biddingPackage.getState()};
+            String errorMsg = MessageContext.getMessage("package_has_state_not_allow" , data);
+            throw new BsrException("400", errorMsg);
+        }
+
+        // mã hóa mật khẩu
+        document.setSecret(decodeSecret(document.getSecret()));
+        document.setDecodeSecretDate(new Date());
+        document = repository.save(document);
+
+        return MapperUtils.map(document, DocumentDto.class);
     }
 }
 

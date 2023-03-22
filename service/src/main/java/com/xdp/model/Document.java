@@ -42,11 +42,19 @@ public class Document extends PersistableEntity<String> {
     private String notes;
     private String code; // mã văn thư tương dương symbol
     private String secret; // Mật khẩu
-//    @Column(nullable=false, length=30, updatable=false, insertable=false)
-//    private Boolean hasSecret;
+    private Date decodeSecretDate; // ngày giải mã mật khẩu
+
+    //    @Column(nullable=false, length=30, updatable=false, insertable=false)
+    //    private Boolean hasSecret;
 
     public Boolean getHasSecret() {
         if (secret != null) return Boolean.TRUE;
         else return Boolean.FALSE;
     }
+
+    public String getSecretDisplay() {
+        if (decodeSecretDate != null) return secret;
+        else return "********";
+    }
+
 }
