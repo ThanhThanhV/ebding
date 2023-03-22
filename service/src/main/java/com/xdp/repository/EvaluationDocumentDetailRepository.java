@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface EvaluationDocumentDetailRepository extends BaseRepo<EvaluationDocumentDetail, String> {
@@ -13,4 +14,5 @@ public interface EvaluationDocumentDetailRepository extends BaseRepo<EvaluationD
 
     Boolean existsByEvaluationDocumentIdAndStatus(String evaluationDocumentId, Integer status);
     List<EvaluationDocumentDetail> findByEvaluationDocumentIdAndStatus(String evaluationDocumentId, Integer status);
+    List<EvaluationDocumentDetail> findByEvaluationDocumentIdInAndStatus(Set<String> evaluationDocumentId, Integer status);
 }
