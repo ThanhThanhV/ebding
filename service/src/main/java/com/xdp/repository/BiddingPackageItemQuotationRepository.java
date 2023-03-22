@@ -10,10 +10,8 @@ import java.util.List;
 
 @Repository
 public interface BiddingPackageItemQuotationRepository extends BaseRepo<BiddingPackageItemQuotation, String> {
-//    Page<BiddingPackageItemQuotation> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String biddingPackageCode, int status, Pageable pageable);
-//    List<BiddingPackageItemQuotation> findByCompanyIdAndBiddingPackageCodeAndVendorIdAndStatus(Long companyId, String biddingPackageCode, String vendorId, int status);
-
     List<BiddingPackageItemQuotation> findByItemIdInAndVendorId(List<String> itemId, String vendorId);
 
     List<BiddingPackageItemQuotation> findByVendorIdAndBiddingCode(String vendorId, String biddingId);
+    List<BiddingPackageItemQuotation> findByStateAndBiddingCode(String state, String biddingId);
 }

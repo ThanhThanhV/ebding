@@ -22,4 +22,7 @@ public class EvaluationDocumentDetailCommand implements Serializable {
     private String note;
     private String evaluationId;
     private String evaluationCode;
+    private Long value;
+    private String key;
+    private String vendorId;
 }

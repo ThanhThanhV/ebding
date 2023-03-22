@@ -15,6 +15,6 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class EvaluationDocumentDetailCreateCommand implements Serializable {
-    List<EvaluationDocumentDetailCommand> details;
     private String comment;
+    List<EvaluationDocumentDetailCommand> details;
 }

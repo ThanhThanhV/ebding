@@ -22,6 +22,7 @@ public class EvaluationDocument extends PersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
+    private String type; // tài chính hay kĩ thuật
     private String employeeId; // người đánh giá
     private String vendorCode; // mã nhà thầu đánh giá
     private String biddingCode; // mã nhà thầu đánh giá
@@ -29,6 +30,7 @@ public class EvaluationDocument extends PersistableEntity<String> {
     private String evaluationMethod; // phương pháp đánh giá
     private String result; // kết quả
     private boolean done; // hoàn thành đánh giá hay chưa
+    private String rank; // xếp hạng
     private String comment; // ý kiến
     private Long totalScore; // tổng điểm
 }
