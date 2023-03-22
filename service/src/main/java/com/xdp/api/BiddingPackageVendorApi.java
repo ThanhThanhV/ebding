@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.command.BiddingPackageVendorUpdateCommand;
 import com.xdp.command.BpVendorChangePushLetterStateCommand;
 import com.xdp.command.BpVendorChangeStateCommand;
 import com.xdp.command.BiddingPackageVendorCreateCommand;
@@ -29,11 +30,23 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
     }
 
     @PostMapping(value = "/create")
-    public ResponseEntity create(@RequestHeader("uid") String userId,
+    public ResponseEntity create2(@RequestHeader("uid") String userId,
                                          @RequestHeader("cid") Long companyId,
                                          @RequestBody @Valid BiddingPackageVendorCreateCommand payload) {
         try {
             return ResponseUtils.handlerSuccess(biddingPackageVendorService.create2(payload, userId, companyId), this.defaultDto);
+        } catch (Exception var5) {
+            return ResponseUtils.handlerException(var5);
+        }
+    }
+
+    @PutMapping(value = "/update/{id}")
+    public ResponseEntity update2(@RequestHeader("uid") String userId,
+                                  @RequestHeader("cid") Long companyId,
+                                  @PathVariable("id") String id,
+                                  @RequestBody @Valid BiddingPackageVendorUpdateCommand payload) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageVendorService.update2(companyId, userId, id, payload), this.defaultDto);
         } catch (Exception var5) {
             return ResponseUtils.handlerException(var5);
         }

@@ -117,13 +117,19 @@ public class RequestHistory extends PersistableEntity<String> {
         }
 
         // update previous of steps
+        // ngoại lệ: khi ban hành, thì trạng thải chuyển bước ban hành lại là trạng thái draft
         if (stepProgres.size() >= 2) {
-            EOStepDto lastStep = stepProgres.get(stepProgres.size() - 1);
+            for (int i = stepProgres.size() - 2; i <= 0 ; i--) {
+                EOStepDto lastStep = stepProgres.get(i + 1);
+                EOStepDto preLastStep = stepProgres.get(i);
 
-            EOStepDto preLastStep = stepProgres.get(stepProgres.size() - 2);
-            preLastStep.setState(EOStateEnum.APPROVED.getValue());
-            preLastStep.setDuration(preLastStep.getDuration() + calculateDuration(preLastStep.getDate(), lastStep.getDate()));
-            preLastStep.setDate(lastStep.getDate());
+                if (!Objects.equals(preLastStep.getState(), EOStateEnum.APPROVED.getValue())
+                        && !Objects.equals(lastStep.getState(), EOStateEnum.DRAFT.getValue())) {
+                    preLastStep.setState(EOStateEnum.APPROVED.getValue());
+                    preLastStep.setDuration(preLastStep.getDuration() + calculateDuration(preLastStep.getDate(), lastStep.getDate()));
+                    preLastStep.setDate(lastStep.getDate());
+                }
+            }
         }
 
         if (!mapSteps.isEmpty()) {
