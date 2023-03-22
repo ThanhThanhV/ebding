@@ -36,4 +36,5 @@ public class PolicyDeployAndVendor extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(255)")
     private String reason;
     private String policyDeployId;
+    private String taxIdentificationNumber;
 }

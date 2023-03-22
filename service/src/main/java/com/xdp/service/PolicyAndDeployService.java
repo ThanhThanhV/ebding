@@ -136,6 +136,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             item.setVendorId(dto.getVendorId());
             item.setVendorCode(dto.getVendorCode());
             item.setVendorName(dto.getVendorName());
+            item.setTaxIdentificationNumber(dto.getTaxIdentificationNumber());
             item.setVendorMail(dto.getVendorMail());
             item.setVendorPhone(dto.getVendorPhone());
             item.setReportNumber(dto.getReportNumber());
@@ -251,6 +252,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             item.setVendorId(dto.getVendorId());
             item.setVendorCode(dto.getVendorCode());
             item.setVendorName(dto.getVendorName());
+            item.setTaxIdentificationNumber(dto.getTaxIdentificationNumber());
             item.setVendorMail(dto.getVendorMail());
             item.setVendorPhone(dto.getVendorPhone());
             item.setReportNumber(dto.getReportNumber());
@@ -448,6 +450,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                         .email(j.getVendorMail())
                         .phoneNumber(j.getVendorPhone())
                         .policyDeployId(j.getPolicyDeployId())
+                        .taxIdentificationNumber(j.getTaxIdentificationNumber())
 //                        .state(Constants.STATE_DRAFT)
                         .build();
                 biddingPackageVendors.add(biddingPackageVendor);
