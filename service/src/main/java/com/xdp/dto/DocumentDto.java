@@ -38,6 +38,8 @@ public class DocumentDto {
     private String code;
     private Boolean hasSecret;
     private Long version;
+    private String secretDisplay;
+    private Date decodeSecretDate;
 
     public Object getPayload() {
         try {

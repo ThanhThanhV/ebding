@@ -149,7 +149,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             return result;
 
         } catch (Exception ex) {
-            throw new BsrException(400, "vendor_code_duplicated");
+            throw new BsrException(400, ex.getMessage());
         }
     }
 
