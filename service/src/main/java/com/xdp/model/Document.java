@@ -54,7 +54,7 @@ public class Document extends PersistableEntity<String> {
 
     public String getSecretDisplay() {
         if (decodeSecretDate != null) return secret;
-        else return "********";
+        else return "";
     }
 
 }
