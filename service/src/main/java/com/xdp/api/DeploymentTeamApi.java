@@ -107,9 +107,10 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
     @PostMapping("/have-expertise-estimate-team")
     public ResponseEntity checkTeam(@RequestHeader("cid") Long cid,
                                           @RequestHeader("uid") String uid,
+                                          @RequestParam() String biddingCode,
                                           @RequestBody(required = false) Set<String> prNumbers) {
         try {
-            return ResponseUtils.handlerSuccess(policyAndDeployService.checkTeam(cid, prNumbers));
+            return ResponseUtils.handlerSuccess(policyAndDeployService.checkTeam(cid, prNumbers, biddingCode));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }

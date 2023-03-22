@@ -23,8 +23,8 @@ public class EvaluationDocumentApi {
 
     @PostMapping("/get-evaluation/finance")
     public ResponseEntity getEvaluationFinance(@RequestHeader("cid") Long cid,
-                                        @RequestHeader("uid") String uid,
-                                        @RequestBody() EvaluationDocumentCommand command) {
+                                               @RequestHeader("uid") String uid,
+                                               @RequestBody() EvaluationDocumentCommand command) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationFinance(cid, uid, command));
     }
 
@@ -45,16 +45,24 @@ public class EvaluationDocumentApi {
 
     @PostMapping("/complete/{evaluationDocumentId}")
     public ResponseEntity completeEvaluationForm(@RequestHeader("cid") Long cid,
-                                                @RequestHeader("uid") String uid,
-                                                @PathVariable("evaluationDocumentId") String evaluationDocumentId) {
+                                                 @RequestHeader("uid") String uid,
+                                                 @PathVariable("evaluationDocumentId") String evaluationDocumentId) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.completeEvaluation(cid, uid, evaluationDocumentId));
     }
 
     @PostMapping("test/{biddingId}")
     public ResponseEntity test(@RequestHeader("cid") Long cid,
-                                                @RequestHeader("uid") String uid,
-                                                @PathVariable("biddingId") String biddingId) {
+                               @RequestHeader("uid") String uid,
+                               @PathVariable("biddingId") String biddingId) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getByBiddingCode(cid, uid, biddingId));
     }
+
+//    @PostMapping("/vendor/{vendorCode}")
+//    public ResponseEntity getAllByVendor(@RequestHeader("cid") Long cid,
+//                                         @RequestHeader("uid") String uid,
+//                                         @RequestBody() EvaluationDocumentCommand command,
+//                                         @PathVariable("vendorCode") String vendorCode) {
+//        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllByVendor(cid, uid, command, vendorCode));
+//    }
 
 }
