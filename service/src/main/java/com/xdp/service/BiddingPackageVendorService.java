@@ -97,6 +97,22 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         }
     }
 
+    public BiddingPackageVendor update2(Long companyId, String userId, String id, BiddingPackageVendorUpdateCommand payload) {
+        try {
+            BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+            vendor.setEmail(payload.getEmail());
+            vendor.setPhoneNumber(payload.getPhoneNumber());
+            vendor.setRepresentative(payload.getRepresentative());
+            vendor.setUserId(payload.getUserId());
+            vendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
+
+            return this.repository.save(vendor);
+        } catch (Exception ex) {
+            throw new BsrException(500, ex.getMessage());
+        }
+    }
+
     public List<BiddingPackageVendor> bulkUpdateOrCreate(List<BiddingPackageVendorCreateCommand> payloads, String userId, Long companyId) {
         if (payloads.isEmpty()) {
             throw new BsrException(400, "vendor_is_empty");
@@ -123,7 +139,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 vendor.setPhoneNumber(item.getPhoneNumber());
                 vendor.setRepresentative(item.getRepresentative());
                 vendor.setUpdateBy(userId);
-                vendor.setSubmitMethod(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue());
+                vendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
 
                 if (vendor.isNew()) {
                     vendor.setCompanyId(companyId);

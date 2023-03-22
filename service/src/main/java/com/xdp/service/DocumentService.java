@@ -7,8 +7,10 @@ import com.xdp.bsrlib.utils.AESUtil;
 import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
 import com.xdp.bsrlib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.*;
+import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.DocumentDto;
-import com.xdp.kafka.service.EventPublish;
+import com.xdp.event.DecideCreateAfterSignOffEvent;
+import com.xdp.event.EaCreateEvent;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
@@ -20,6 +22,7 @@ import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -28,7 +31,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
-import javax.print.Doc;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -48,15 +50,18 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final EstimateAppraisalRepository estimateAppraisalRepository;
     private final BiddingPackageRepository biddingPackageRepository;
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
+    private final ApplicationEventPublisher applicationEventPublisher;
     public DocumentService(DocumentRepository repository, PushToSap _push,
                            EstimateAppraisalRepository _estimateAppraisalRepository,
                            BiddingPackageRepository biddingPackageRepository,
-                           BiddingPackageLetterRepository _biddingPackageLetterRepository) {
+                           BiddingPackageLetterRepository _biddingPackageLetterRepository,
+                           ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
         this.push = _push;
         this.estimateAppraisalRepository = _estimateAppraisalRepository;
         this.biddingPackageRepository = biddingPackageRepository;
         this.biddingPackageLetterRepository = _biddingPackageLetterRepository;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     private String encodeSecret(String plainText) throws Exception {
@@ -478,6 +483,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 .requester(uid)
                 .refId(documentAction.getRefId())
                 .refType(documentAction.getRefType())
+                .authorLevel(documentAction.getAuthorLevel()) // cấp thẩm quyền
+                .title(eOfficePushCommand.getTitle())
+                .content(eOfficePushCommand.getContent())
                 .type(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())
                 .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
                 .requestContent(payload.toString()).build();
@@ -529,6 +537,20 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     }
                     this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs);
                     this.updateDocumentState(docs, state, documentAction);
+
+                    // Tạo số quyết định trong bảng Decide trong master data, gắn với refType, refId
+                    DecideCreateDto dto = DecideCreateDto.builder()
+                            .ebiddingType("") // loại quyết định hoặc công văn
+                            .number(documentAction.getSymbol())
+                            .releaseDate(documentAction.getApprovedDate())
+                            .releaseOffice(requestHistory.getAuthorLevel()) // cấp thẩm quyền
+                            .description(requestHistory.getTitle()) // or getContent
+                            .effectDate(documentAction.getApprovedDate())
+                            .refType(requestHistory.getRefType())
+                            .refId(requestHistory.getRefId())
+//                            .biddingPackageCode(requestHistory.getRefId())
+                            .build();
+                    applicationEventPublisher.publishEvent(new DecideCreateAfterSignOffEvent(companyId, dto));
                 } catch (Exception ex) {
                     log.error(ex.getMessage());
                     throw new BsrException(400, ex.getMessage());

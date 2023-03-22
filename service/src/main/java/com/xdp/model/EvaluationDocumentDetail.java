@@ -26,6 +26,7 @@ public class EvaluationDocumentDetail extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String evaluationDocumentId;
+    private String vendorId;
     private String evaluationId;
     private String evaluationCode;
     private String pass;
@@ -33,4 +34,6 @@ public class EvaluationDocumentDetail extends PersistableEntity<String> {
     private Long maxScore;
     private Long minScore;
     private String note;
+    private Long value;
+    private String keyFinance;
 }
