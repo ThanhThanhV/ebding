@@ -491,7 +491,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             throw new BsrException(400, ex.getMessage());
         }
 
-        result.put("result", "push to EO success");
+        result.put("result", String.format("push to EO success [session=%s]", eoSession));
 
         return result;
     }
