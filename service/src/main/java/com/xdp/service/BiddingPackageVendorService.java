@@ -123,7 +123,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 vendor.setPhoneNumber(item.getPhoneNumber());
                 vendor.setRepresentative(item.getRepresentative());
                 vendor.setUpdateBy(userId);
-                vendor.setSubmitMethod(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue());
+                vendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
 
                 if (vendor.isNew()) {
                     vendor.setCompanyId(companyId);
