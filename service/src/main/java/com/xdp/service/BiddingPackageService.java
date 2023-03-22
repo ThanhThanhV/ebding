@@ -514,7 +514,7 @@ public class BiddingPackageService implements Loggable {
 
     @Transactional
     public void updateOpenAndCloseTime(Long companyId, String biddingPackageCode, Date closeBiddingDate,
-                                       Date openBiddingDate, String nextState){
+                                       Date openBiddingDate, String nextState, Date biddingDocumentPublish, Date portalOnPublishDate){
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
         if(biddingPackageOptional.isEmpty()){
@@ -526,6 +526,8 @@ public class BiddingPackageService implements Loggable {
         if(!StringUtils.isEmpty(nextState)){
             biddingPackage.setState(nextState);
         }
+        biddingPackage.setBiddingDocumentPublish(biddingDocumentPublish);
+        biddingPackage.setPortalOnPublishDate(portalOnPublishDate);
         biddingPackageRepository.save(biddingPackage);
 
         // send schedule to close package

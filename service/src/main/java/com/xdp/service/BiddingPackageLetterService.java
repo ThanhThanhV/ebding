@@ -162,9 +162,10 @@ public class BiddingPackageLetterService {
         if (!isExistNextState) {
             throw new BusinessException("bidding_package_letter_state_invalid");
         }
+        Date now = Date.from(Instant.now());
         BiddingPackageLetter biddingPackageLetter = biddingPackageLetterOptional.get();
         biddingPackageLetter.setState(command.getNextState());
-        biddingPackageLetter.setModifiedDate(Date.from(Instant.now()));
+        biddingPackageLetter.setModifiedDate(now);
         biddingPackageLetter.setUpdateBy(actorId);
 
 
@@ -173,11 +174,13 @@ public class BiddingPackageLetterService {
             if (Constants.TENDER_INVITATION_LETTER.equals(biddingPackageLetter.getType())) {
                 biddingDocumentService.updateOpenCloseBiddingDate
                         (biddingPackageLetter.getBiddingPackageCode(), Constants.TENDER_INVITATION_LETTER,
-                                biddingPackageLetter.getClosedBiddingDate(), biddingPackageLetter.getOpenedBiddingDate());
+                                biddingPackageLetter.getClosedBiddingDate(), biddingPackageLetter.getOpenedBiddingDate(),
+                                now, null);
             }
             if (Constants.PRICE_OFFER_LETTER.equals(biddingPackageLetter.getType())) {
                 biddingPackageService.updateOpenAndCloseTime(companyId, biddingPackageLetter.getBiddingPackageCode(),
-                        biddingPackageLetter.getClosedBiddingDate(), biddingPackageLetter.getOpenedBiddingDate(), null);
+                        biddingPackageLetter.getClosedBiddingDate(), biddingPackageLetter.getOpenedBiddingDate(), null,
+                        now, null);
             }
             if(Constants.EXTENSION_LETTER.equals(biddingPackageLetter.getType())){
                 Long latestExtensionNumber = Constants.INIT_EXTENSION_NUMBER;

@@ -233,7 +233,8 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         return result;
     }
 
-    public BiddingDocument updateOpenCloseBiddingDate(String biddingCode, String type, Date closedBiddingDate, Date openedBiddingDate) {
+    public BiddingDocument updateOpenCloseBiddingDate(String biddingCode, String type, Date closedBiddingDate, Date openedBiddingDate,
+                                                      Date biddingDocumentPublish, Date portalOnPublishDate) {
 
         Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingCodeAndStateNotIn(biddingCode, Set.of("CANCELED_EOFFICE"));
         if (biddingDocumentOptional.isEmpty()) {
@@ -246,12 +247,12 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             repository.updateOpenCloseBiddingDate(biddingCode, closedBiddingDate, openedBiddingDate);
             biddingPackageService.updateOpenAndCloseTime
                     (biddingDocument.getCompanyId(), biddingCode, closedBiddingDate, openedBiddingDate,
-                            BiddingPackageEnum.INVITATION_BIDDING.getValue());
+                            BiddingPackageEnum.INVITATION_BIDDING.getValue(), biddingDocumentPublish, portalOnPublishDate);
         } else if (listTenderInvitation.contains(biddingDocument.getBiddingType()) && Objects.equals(type, Constants.TENDER_INVITATION_LETTER)) {
             repository.updateOpenCloseBiddingDate(biddingCode, closedBiddingDate, openedBiddingDate);
             biddingPackageService.updateOpenAndCloseTime
                     (biddingDocument.getCompanyId(), biddingCode, closedBiddingDate, openedBiddingDate,
-                            BiddingPackageEnum.INVITATION_BIDDING.getValue());
+                            BiddingPackageEnum.INVITATION_BIDDING.getValue(), biddingDocumentPublish, portalOnPublishDate);
         } else new BiddingDocument();
         return biddingDocument;
     }
