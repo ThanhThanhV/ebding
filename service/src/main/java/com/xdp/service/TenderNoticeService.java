@@ -16,8 +16,10 @@ import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.TenderNotice;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.TenderNoticeRepository;
 import com.xdp.utils.DateToViet;
@@ -49,14 +51,16 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     private final BiddingDocumentService biddingDocumentService;
 
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
+    private final BiddingPackageRepository biddingPackageRepository;
 
-    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, ServletRequest servletRequest, BiddingDocumentService biddingDocumentService, BiddingPackageVendorRepository biddingPackageVendorRepository) {
+    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, ServletRequest servletRequest, BiddingDocumentService biddingDocumentService, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageRepository biddingPackageRepository) {
         super(repository);
         this.stateService = stateService;
         this.mapper = mapper;
         this.servletRequest = servletRequest;
         this.biddingDocumentService = biddingDocumentService;
         this.biddingPackageVendorRepository = biddingPackageVendorRepository;
+        this.biddingPackageRepository = biddingPackageRepository;
     }
 
 
@@ -468,6 +472,9 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 }
             }
         }
+
+        Optional<BiddingPackage> statusBidding = biddingPackageRepository.findByCodeAndStatus(optional.get().getBiddingCode(), Constants.ENTITY_ACTIVE);
+        response.setStatusBidding(statusBidding.get().getState());
 
         return response;
     }
