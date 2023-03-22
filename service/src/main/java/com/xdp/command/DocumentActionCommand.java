@@ -23,6 +23,7 @@ public class DocumentActionCommand implements Serializable {
     private String type; //EP_123, 456
     private String title;
     private String content;
+    private String authorLevel; // cấp thẩm quyền
     private List<HashMap<String, String>> additions;
     @NonNull
     private List<DocumentItemCommand> documents;
