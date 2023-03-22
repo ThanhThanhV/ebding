@@ -448,9 +448,10 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         TenderNotice result = check.get();
         result.setStatus(Constants.STATE_COMPLETED);
         result.setUpdateBy(uid);
-        result.setPostDate(new Date());
+        Date now = new Date();
+        result.setPostDate(now);
         biddingDocumentService.updateOpenCloseBiddingDate(result.getBiddingCode(),
-                Constants.TENDER_NOTICE, result.getCloseBiddingDate(), result.getOpenBiddingDate());
+                Constants.TENDER_NOTICE, result.getCloseBiddingDate(), result.getOpenBiddingDate(), now, now);
         return repository.save(result);
     }
 
