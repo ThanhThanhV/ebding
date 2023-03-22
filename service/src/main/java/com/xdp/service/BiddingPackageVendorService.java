@@ -336,6 +336,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         // update quotation
         StaticContextAccessor.getBean(BiddingPackageItemService.class).changeStateQuotationByVendorSelectionPlan(
                 companyId, biddingPackageVendor.getCode(), biddingPackageCode);
+
+        //update number of vendor sent bidding document
+        StaticContextAccessor.getBean(BiddingPackageService.class).updateDocumentSentVendor(companyId, biddingPackageCode);
     }
 
     @Transactional(readOnly = true)
