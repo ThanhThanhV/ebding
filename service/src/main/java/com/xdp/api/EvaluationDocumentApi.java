@@ -21,6 +21,13 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluation(cid, uid, command));
     }
 
+    @PostMapping("/get-evaluation/finance")
+    public ResponseEntity getEvaluationFinance(@RequestHeader("cid") Long cid,
+                                        @RequestHeader("uid") String uid,
+                                        @RequestBody() EvaluationDocumentCommand command) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationFinance(cid, uid, command));
+    }
+
     @PostMapping("/{evaluationDocumentId}/create-update")
     public ResponseEntity createOrUpdateEvaluationDetail(@RequestHeader("cid") Long cid,
                                                          @RequestHeader("uid") String uid,
