@@ -39,6 +39,11 @@ public class RequestHistory extends PersistableEntity<String> {
     private String requester;
     private String responder;
     private String refType;
+    @Column(columnDefinition = "nvarchar(1000)", length = 1000)
+    private String title;
+    @Column(columnDefinition = "nvarchar(1000)", length = 1000)
+    private String content;
+    private String authorLevel;
     private String refId;
     private String state;
     private String type; // SEND_EOFFICE
@@ -119,7 +124,7 @@ public class RequestHistory extends PersistableEntity<String> {
         // update previous of steps
         // ngoại lệ: khi ban hành, thì trạng thải chuyển bước ban hành lại là trạng thái draft
         if (stepProgres.size() >= 2) {
-            for (int i = stepProgres.size() - 2; i <= 0 ; i--) {
+            for (int i = stepProgres.size() - 2; i >= 0 ; i--) {
                 EOStepDto lastStep = stepProgres.get(i + 1);
                 EOStepDto preLastStep = stepProgres.get(i);
 
