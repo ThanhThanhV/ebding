@@ -28,6 +28,13 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationFinance(cid, uid, command));
     }
 
+    @PostMapping("/get-evaluation/final")
+    public ResponseEntity getEvaluationFinal(@RequestHeader("cid") Long cid,
+                                               @RequestHeader("uid") String uid,
+                                               @RequestBody() EvaluationDocumentCommand command) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationFinal(cid, uid, command));
+    }
+
     @PostMapping("/{evaluationDocumentId}/create-update")
     public ResponseEntity createOrUpdateEvaluationDetail(@RequestHeader("cid") Long cid,
                                                          @RequestHeader("uid") String uid,
@@ -52,6 +59,13 @@ public class EvaluationDocumentApi {
 
     @PostMapping("test/{biddingId}")
     public ResponseEntity test(@RequestHeader("cid") Long cid,
+                               @RequestHeader("uid") String uid,
+                               @PathVariable("biddingId") String biddingId) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getByBiddingCodeTest(cid, uid, biddingId));
+    }
+
+    @PostMapping("bidding/{biddingId}")
+    public ResponseEntity getByBiddingCode(@RequestHeader("cid") Long cid,
                                @RequestHeader("uid") String uid,
                                @PathVariable("biddingId") String biddingId) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getByBiddingCode(cid, uid, biddingId));
