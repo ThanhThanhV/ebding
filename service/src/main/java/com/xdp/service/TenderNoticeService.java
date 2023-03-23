@@ -481,6 +481,31 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         return response;
     }
 
+    public TenderNoticeListDto getByBiddingCode(Long cid, String uid, String biddingCode) {
+        TenderNoticeListDto response;
+        Optional<TenderNotice> optional = repository.findByBiddingCodeAndStatusIn(biddingCode, Set.of(Constants.STATE_COMPLETED));
+
+        if (optional.isEmpty()) {
+            throw new BsrException(400, "not_found_tender_notice");
+        }
+        TenderNotice tenderNotice = optional.get();
+        response = MapperUtils.map(tenderNotice, TenderNoticeListDto.class);
+        response.setCare(false);
+        List<BiddingPackageVendor> mapping = biddingPackageVendorRepository.findByBiddingPackageCodeIn(Set.of(optional.get().getBiddingCode()));
+        for (int j = 0; j < mapping.size(); j++) {
+            if (mapping.get(j).getBiddingPackageCode().equals(tenderNotice.getBiddingCode())) {
+                if (mapping.get(j).getUserId() != null && mapping.get(j).getUserId().equals(uid)) {
+                    response.setCare(true);
+                }
+            }
+        }
+
+        Optional<BiddingPackage> statusBidding = biddingPackageRepository.findByCodeAndStatus(optional.get().getBiddingCode(), Constants.ENTITY_ACTIVE);
+        response.setStatusBidding(statusBidding.get().getState());
+
+        return response;
+    }
+
     @Transactional
     public TenderNotice deleteById(Long cid, String uid, String id) {
         Optional<TenderNotice> optional = repository.findByIdAndStatusIn(id, Set.of(Constants.ENTITY_ACTIVE));

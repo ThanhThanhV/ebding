@@ -512,19 +512,23 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return result;
     }
 
-//    public List<VendorEvaluationDto> getAllByVendor(Long cid, String uid, EvaluationDocumentCommand command, String vendorCode) {
-//        List<EvaluationDocumentDetail> result = new ArrayList<>();
-//        List<EvaluationDocument> evaluationDocumentList = repository.findByBiddingCodeAndEvaluationTypeAndVendorCodeAndTypeAndStatus(command.getBiddingCode(), command.getEvaluationType(), vendorCode, "KT", Constants.ENTITY_ACTIVE);
-//        if (evaluationDocumentList.size() == 0) {
-//            return new ArrayList<>();
-//        } else {
-//            Map<String, String> map = new HashMap<>();
-//            for (EvaluationDocument i : evaluationDocumentList) {
-//                map.put(i.getId(), i.getEmployeeId());
-//            }
-//            result = evaluationDocumentDetailRepository.findByEvaluationDocumentIdInAndStatus(map.keySet(), Constants.ENTITY_ACTIVE);
-//
-//        }
-//        return result;
-//    }
+    public List<VendorEvaluationDto> getAllByVendor(Long cid, String uid, EvaluationDocumentCommand command, String vendorCode) {
+        List<VendorEvaluationDto> result = new ArrayList<>();
+        List<EvaluationDocument> evaluationDocumentList = repository.findByBiddingCodeAndEvaluationTypeAndVendorCodeAndTypeAndStatus(command.getBiddingCode(), command.getEvaluationType(), vendorCode, "KT", Constants.ENTITY_ACTIVE);
+        if (evaluationDocumentList.size() == 0) {
+            return new ArrayList<>();
+        } else {
+            Map<String, String> map = new HashMap<>();
+            for (EvaluationDocument i : evaluationDocumentList) {
+                map.put(i.getId(), i.getEmployeeId());
+            }
+            for (String id : map.keySet()){
+                VendorEvaluationDto dto = new VendorEvaluationDto();
+                dto.setEmployeeId(map.get(id));
+                dto.setEvaluation(evaluationDocumentDetailRepository.findByEvaluationDocumentIdAndStatus(id, Constants.ENTITY_ACTIVE));
+                result.add(dto);
+            }
+        }
+        return result;
+    }
 }
