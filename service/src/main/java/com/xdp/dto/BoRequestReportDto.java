@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BoRequestReportDecision;
 import com.xdp.model.BoRequestReportVendor;
 import lombok.AllArgsConstructor;
@@ -43,6 +44,7 @@ public class BoRequestReportDto {
     private String authorLevel;
     private List<BoRequestReportVendorDto> vendors;
     private List<BoRequestReportDecision> decisions;
+    private List<BiddingPackageLetter> extensionLetters;
     private Integer status;
     private String createBy;
     private Date createDate;

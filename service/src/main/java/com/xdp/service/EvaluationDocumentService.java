@@ -7,6 +7,7 @@ import com.xdp.command.EvaluationDocumentDetailCreateCommand;
 import com.xdp.dto.EvaluationDocumentCheckDto;
 import com.xdp.dto.EvaluationDocumentDetailDto;
 import com.xdp.dto.PartQuotationFinanceDto;
+import com.xdp.dto.VendorEvaluationDto;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -21,7 +22,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.*;
 
 import static com.xdp.utils.constant.Constants.NEW;
-import static com.xdp.utils.constant.Constants.PENDING;
 
 @Service
 public class EvaluationDocumentService extends BaseService<EvaluationDocument, String, EvaluationDocumentRepository> implements Loggable {
@@ -150,7 +150,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 PartQuotationFinanceDto dto = new PartQuotationFinanceDto();
                 dto.setEvaluationType(item.getEvaluationType());
                 List<EvaluationDocumentDetail> check = evaluationDocumentDetailRepository.findByEvaluationDocumentIdAndStatus(item.getId(), Constants.ENTITY_ACTIVE);
-                if (check.size() == 0){
+                if (check.size() == 0) {
                     dto.setStatus(Constants.NEW);
                 } else if (check.size() > 0 && !item.isDone()) {
                     dto.setStatus(Constants.PENDING);
@@ -303,8 +303,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 repository.save(evaluationDocument);
                 return evaluationDocumentDetailRepository.saveAll(listEvaluation);
             }
-        }
-        else if (evaluationDocument.getType().equals("TC")) {
+        } else if (evaluationDocument.getType().equals("TC")) {
             if (listEvaluation.size() == 0) {
                 List<EvaluationDocumentDetail> result = new ArrayList<>();
 
@@ -409,7 +408,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             //nếu chưa có thì tạo mới
             // lấy hàm lấy thông tin bên chỗ a Thắng
             List<String> vendors = List.of(evaluationDocument.get().getVendorCode().split(";"));
-            for (String vendor : vendors){
+            for (String vendor : vendors) {
                 for (int i = 0; i < 5; i++) {
                     EvaluationDocumentDetail evaluationDocumentDetail = EvaluationDocumentDetail.builder()
                             .evaluationDocumentId(evaluationDocumentId)
@@ -510,6 +509,26 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             result.add(dto);
         }
 
+        return result;
+    }
+
+    public List<VendorEvaluationDto> getAllByVendor(Long cid, String uid, EvaluationDocumentCommand command, String vendorCode) {
+        List<VendorEvaluationDto> result = new ArrayList<>();
+        List<EvaluationDocument> evaluationDocumentList = repository.findByBiddingCodeAndEvaluationTypeAndVendorCodeAndTypeAndStatus(command.getBiddingCode(), command.getEvaluationType(), vendorCode, "KT", Constants.ENTITY_ACTIVE);
+        if (evaluationDocumentList.size() == 0) {
+            return new ArrayList<>();
+        } else {
+            Map<String, String> map = new HashMap<>();
+            for (EvaluationDocument i : evaluationDocumentList) {
+                map.put(i.getId(), i.getEmployeeId());
+            }
+            for (String id : map.keySet()){
+                VendorEvaluationDto dto = new VendorEvaluationDto();
+                dto.setEmployeeId(map.get(id));
+                dto.setEvaluation(evaluationDocumentDetailRepository.findByEvaluationDocumentIdAndStatus(id, Constants.ENTITY_ACTIVE));
+                result.add(dto);
+            }
+        }
         return result;
     }
 }

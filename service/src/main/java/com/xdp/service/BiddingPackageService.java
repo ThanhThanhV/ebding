@@ -289,6 +289,15 @@ public class BiddingPackageService implements Loggable {
             return biddingPackage;
         }
 
+//        if state of bidding package is VENDOR SELECTION PLAN
+//        and next state is TRANSFERRED ASSIGNMENT or TRANSFERRING ASSIGNMENT then no need to update state
+//        that is related logic of policy and deploy
+        if (BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue().equals(biddingPackage.getState())
+                && List.of(BiddingPackageEnum.TRANSFERRING_ASSIGNMENT.getValue(),
+                BiddingPackageEnum.TRANSFERRED_ASSIGNMENT.getValue()).contains(nextState)) {
+            return biddingPackage;
+        }
+
         biddingPackage.setState(nextState);
         if(BiddingPackageEnum.CANCEL.getValue().equals(nextState)){
             biddingPackage.setReason(reason);
@@ -514,7 +523,7 @@ public class BiddingPackageService implements Loggable {
 
     @Transactional
     public void updateOpenAndCloseTime(Long companyId, String biddingPackageCode, Date closeBiddingDate,
-                                       Date openBiddingDate, String nextState){
+                                       Date openBiddingDate, String nextState, Date biddingDocumentPublish, Date portalOnPublishDate){
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
         if(biddingPackageOptional.isEmpty()){
@@ -525,7 +534,14 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setCloseTime(closeBiddingDate);
         if(!StringUtils.isEmpty(nextState)){
             biddingPackage.setState(nextState);
+//            set default value for 2 field after changing state of bidding package is INVITATION BIDDING
+            if(BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(nextState)){
+                biddingPackage.setEvaluate(BpEvaluateEnum.ALLOW_EXTEND.getValue());
+                biddingPackage.setDocumentSentVendor(0L);
+            }
         }
+        biddingPackage.setBiddingDocumentPublish(biddingDocumentPublish);
+        biddingPackage.setPortalOnPublishDate(portalOnPublishDate);
         biddingPackageRepository.save(biddingPackage);
 
         // send schedule to close package
