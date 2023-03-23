@@ -42,6 +42,7 @@ public class Document extends PersistableEntity<String> {
     private String notes;
     private String code; // mã văn thư tương dương symbol
     private String secret; // Mật khẩu
+    private String authorLevel; // Cấp thẩm quyền
     private Date decodeSecretDate; // ngày giải mã mật khẩu
 
     //    @Column(nullable=false, length=30, updatable=false, insertable=false)

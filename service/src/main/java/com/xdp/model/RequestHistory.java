@@ -44,6 +44,7 @@ public class RequestHistory extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(1000)", length = 1000)
     private String content;
     private String authorLevel;
+    private String biddingPackageCode;
     private String refId;
     private String state;
     private String type; // SEND_EOFFICE
