@@ -57,12 +57,12 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getByBiddingCode(cid, uid, biddingId));
     }
 
-//    @PostMapping("/vendor/{vendorCode}")
-//    public ResponseEntity getAllByVendor(@RequestHeader("cid") Long cid,
-//                                         @RequestHeader("uid") String uid,
-//                                         @RequestBody() EvaluationDocumentCommand command,
-//                                         @PathVariable("vendorCode") String vendorCode) {
-//        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllByVendor(cid, uid, command, vendorCode));
-//    }
+    @PostMapping("/vendor/{vendorCode}")
+    public ResponseEntity getAllByVendor(@RequestHeader("cid") Long cid,
+                                         @RequestHeader("uid") String uid,
+                                         @RequestBody() EvaluationDocumentCommand command,
+                                         @PathVariable("vendorCode") String vendorCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllByVendor(cid, uid, command, vendorCode));
+    }
 
 }
