@@ -55,8 +55,11 @@ public class BoRequestReportService implements Loggable {
         BoRequestReportDto dto = MapperUtils.map(bidOpenRequestReportOptional.get(), BoRequestReportDto.class);
         List<BoRequestReportVendorDto> vendorDtos = boRequestReportVendorService.filterByBoRequestReport(companyId, id);
         List<BoRequestReportDecision> decisions = boRequestReportDecisionService.filterByBidOpenRequestReport(companyId, id);
+        List<BiddingPackageLetter> extensionLetters = biddingPackageLetterRepository.filterApprovedExtensionLetter
+                (companyId, dto.getBiddingPackageCode());
         dto.setDecisions(decisions);
         dto.setVendors(vendorDtos);
+        dto.setExtensionLetters(extensionLetters);
         return dto;
     }
 
