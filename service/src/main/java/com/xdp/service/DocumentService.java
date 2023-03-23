@@ -558,7 +558,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             .effectDate(documentAction.getApprovedDate())
                             .refType(requestHistory.getRefType())
                             .refId(requestHistory.getRefId())
-//                            .biddingPackageCode(requestHistory.getRefId())
+                            .biddingPackageCode(requestHistory.getBiddingPackageCode())
                             .build();
                     applicationEventPublisher.publishEvent(new DecideCreateAfterSignOffEvent(companyId, dto));
                 } catch (Exception ex) {
