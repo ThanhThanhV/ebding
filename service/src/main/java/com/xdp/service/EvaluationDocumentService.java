@@ -4,13 +4,11 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.EvaluationDocumentCommand;
 import com.xdp.command.EvaluationDocumentDetailCommand;
 import com.xdp.command.EvaluationDocumentDetailCreateCommand;
-import com.xdp.dto.EvaluationDocumentCheckDto;
-import com.xdp.dto.EvaluationDocumentDetailDto;
-import com.xdp.dto.PartQuotationFinanceDto;
-import com.xdp.dto.VendorEvaluationDto;
+import com.xdp.dto.*;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.AppraisalBiddingDocument;
 import com.xdp.model.EvaluationDocument;
 import com.xdp.model.EvaluationDocumentDetail;
 import com.xdp.repository.EvaluationDocumentDetailRepository;
@@ -71,6 +69,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .vendorCode(command.getVendorCode())
                             .biddingCode(command.getBiddingCode())
                             .evaluationType("evaluationType_" + i)
+                            .evaluationName("evaluationName_" + i)
                             .evaluationMethod("PASS_OR_FAIL")
                             .type(command.getType())
                             .build();
@@ -126,6 +125,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .vendorCode(vendors)
                             .biddingCode(command.getBiddingCode())
                             .evaluationType("evaluationType_" + i)
+                            .evaluationName("evaluationName_" + i)
                             .evaluationMethod("method")
                             .type(command.getType())
                             .build();
@@ -164,6 +164,40 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             return listFinance;
         }
     }
+
+//    @Transactional
+//    public List getEvaluationFinal(Long cid, String uid, EvaluationDocumentCommand command) {
+//        List<EvaluationDocument> list = repository.findByVendorCodeAndEmployeeIdAndBiddingCodeAndTypeAndStatus
+//                (command.getVendorCode(), command.getEmployeeId(), command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE);
+//        if (list.size() == 0) {
+//            // hàm gọi bộ tiêu chí đánh giá theo phương thức lựa chọn nhà thầu
+//            // lấy hàm lấy thông tin bên chỗ a Thắng
+//            if (command.getType().equals("KT")) {
+//                List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
+//                for (int i = 0; i < 5; i++) {
+//                    EvaluationDocument item = EvaluationDocument.builder()
+//                            .employeeId(command.getEmployeeId())
+//                            .vendorCode(command.getVendorCode())
+//                            .biddingCode(command.getBiddingCode())
+//                            .evaluationType("evaluationType_" + i)
+//                            .evaluationName("evaluationName_" + i)
+//                            .evaluationMethod("PASS_OR_FAIL")
+//                            .type(command.getType())
+//                            .finalEvaluation(true)
+//                            .build();
+//                    if (i == 2) {
+//                        item.setEvaluationMethod("MARK");
+//
+//                    }
+//                    EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
+//                    listEvaluationTech.add(cmd);
+//                }
+//                return createEvaluation(cid, uid, listEvaluationTech);
+//            } else return new ArrayList<>();
+//        } else {
+//            return list;
+//        }
+//    }
 
     @Transactional
     public List createOrUpdateDetail(Long cid, String uid, EvaluationDocumentDetailCreateCommand command, String evaluationDocumentId) {
@@ -531,4 +565,30 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
         return result;
     }
+
+//    @Transactional
+//    public AppraisalBiddingDocumentDto changeState(Long cid, String uid, String id, String state) {
+//        AppraisalBiddingDocumentDto result;
+//        Optional<AppraisalBiddingDocument> check = repository.findByIdAndStateIn(id,
+//                Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
+//                        Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
+//        if (check.isEmpty()) {
+//            throw new BsrException("400", "bidding_document_is_not_existed");
+//        }
+//        AppraisalBiddingDocument bidding = check.get();
+//
+//        boolean states = stateService.checkNextState(Constants.APPRAISAL_BIDDING_DOCUMENT, Constants.APPRAISAL_BIDDING_DOCUMENT, state);
+//        if (states) {
+//            bidding.setState(state);
+//        } else {
+//            throw new BsrException("400", "bidding_document_cannot_change_state");
+//        }
+//        repository.save(bidding);
+//        result = MapperUtils.map(check, AppraisalBiddingDocumentDto.class);
+//        result.setDecisionId(List.of(bidding.getDecisionId().split(";")));
+//        result.setLegalGround(List.of(bidding.getLegalGround().split(";")));
+//        result.setBiddingDocumentContent(List.of(bidding.getBiddingDocumentContent().split(";")));
+//        result.setEmployee(List.of(bidding.getEmployee().split(";")));
+//        return result;
+//    }
 }
