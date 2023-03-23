@@ -8,7 +8,6 @@ import com.xdp.dto.*;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.AppraisalBiddingDocument;
 import com.xdp.model.EvaluationDocument;
 import com.xdp.model.EvaluationDocumentDetail;
 import com.xdp.repository.EvaluationDocumentDetailRepository;
@@ -24,11 +23,13 @@ import static com.xdp.utils.constant.Constants.NEW;
 @Service
 public class EvaluationDocumentService extends BaseService<EvaluationDocument, String, EvaluationDocumentRepository> implements Loggable {
     private final StateService stateService;
+    private final VspPartService vspPartService;
     private final EvaluationDocumentDetailRepository evaluationDocumentDetailRepository;
 
-    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository) {
+    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository) {
         super(repository);
         this.stateService = stateService;
+        this.vspPartService = vspPartService;
         this.evaluationDocumentDetailRepository = evaluationDocumentDetailRepository;
     }
 
@@ -68,8 +69,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .employeeId(command.getEmployeeId())
                             .vendorCode(command.getVendorCode())
                             .biddingCode(command.getBiddingCode())
-                            .evaluationType("evaluationType_" + i)
-                            .evaluationName("evaluationName_" + i)
+                            .evaluationType("Tinh hop le " + i)
+                            .evaluationName("Tinh hop le" + i)
                             .evaluationMethod("PASS_OR_FAIL")
                             .type(command.getType())
                             .build();
@@ -97,7 +98,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             // hàm gọi bộ tiêu chí đánh giá theo phương thức lựa chọn nhà thầu
             // lấy hàm lấy thông tin bên chỗ a Thắng
             if (command.getType().equals("TC")) {
-                List<EvaluationDocumentCheckDto> listVendor = getByBiddingCode(cid, uid, command.getBiddingCode());
+                List<EvaluationDocumentCheckDto> listVendor = getByBiddingCodeTest(cid, uid, command.getBiddingCode());
                 List<EvaluationDocumentCheckDto> listVendorFilter = new ArrayList<>();
                 Integer countDone = 0;
                 for (EvaluationDocumentCheckDto item : listVendor) {
@@ -165,39 +166,45 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
     }
 
-//    @Transactional
-//    public List getEvaluationFinal(Long cid, String uid, EvaluationDocumentCommand command) {
-//        List<EvaluationDocument> list = repository.findByVendorCodeAndEmployeeIdAndBiddingCodeAndTypeAndStatus
-//                (command.getVendorCode(), command.getEmployeeId(), command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE);
-//        if (list.size() == 0) {
-//            // hàm gọi bộ tiêu chí đánh giá theo phương thức lựa chọn nhà thầu
-//            // lấy hàm lấy thông tin bên chỗ a Thắng
-//            if (command.getType().equals("KT")) {
-//                List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
-//                for (int i = 0; i < 5; i++) {
-//                    EvaluationDocument item = EvaluationDocument.builder()
-//                            .employeeId(command.getEmployeeId())
-//                            .vendorCode(command.getVendorCode())
-//                            .biddingCode(command.getBiddingCode())
-//                            .evaluationType("evaluationType_" + i)
-//                            .evaluationName("evaluationName_" + i)
-//                            .evaluationMethod("PASS_OR_FAIL")
-//                            .type(command.getType())
-//                            .finalEvaluation(true)
-//                            .build();
-//                    if (i == 2) {
-//                        item.setEvaluationMethod("MARK");
-//
-//                    }
-//                    EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
-//                    listEvaluationTech.add(cmd);
-//                }
-//                return createEvaluation(cid, uid, listEvaluationTech);
-//            } else return new ArrayList<>();
-//        } else {
-//            return list;
-//        }
-//    }
+    @Transactional
+    public List getEvaluationFinal(Long cid, String uid, EvaluationDocumentCommand command) {
+        List<EvaluationDocument> list = repository.findByBiddingCodeAndTypeAndFinalEvaluationAndStatus
+                (command.getBiddingCode(), "KT", true,  Constants.ENTITY_ACTIVE);
+        if (list.size() == 0) {
+            List<PartQuotationDto> listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
+            String vendorCodes = "";
+            for (PartQuotationDto dto : listQuotation){
+                vendorCodes += dto.getVendorCode() + ";";
+            }
+            // hàm gọi bộ tiêu chí đánh giá theo phương thức lựa chọn nhà thầu
+            // lấy hàm lấy thông tin bên chỗ a Thắng
+            command.setType("KT");
+            if (command.getType().equals("KT")) {
+                List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
+                for (int i = 0; i < 5; i++) {
+                    EvaluationDocument item = EvaluationDocument.builder()
+                            .employeeId(command.getEmployeeId())
+                            .vendorCode(vendorCodes)
+                            .biddingCode(command.getBiddingCode())
+                            .evaluationType("evaluationType_" + i)
+                            .evaluationName("evaluationName_" + i)
+                            .evaluationMethod("PASS_OR_FAIL")
+                            .type(command.getType())
+                            .finalEvaluation(true)
+                            .build();
+                    if (i == 2) {
+                        item.setEvaluationMethod("MARK");
+
+                    }
+                    EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
+                    listEvaluationTech.add(cmd);
+                }
+                return createEvaluation(cid, uid, listEvaluationTech);
+            } else return new ArrayList<>();
+        } else {
+            return list;
+        }
+    }
 
     @Transactional
     public List createOrUpdateDetail(Long cid, String uid, EvaluationDocumentDetailCreateCommand command, String evaluationDocumentId) {
@@ -481,7 +488,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return check.get();
     }
 
-    public List<EvaluationDocumentCheckDto> getByBiddingCode(Long cid, String uid, String biddingCode) {
+    public List<EvaluationDocumentCheckDto> getByBiddingCodeTest(Long cid, String uid, String biddingCode) {
         List<EvaluationDocumentCheckDto> result = new ArrayList<>();
         List<EvaluationDocument> evaluationDocumentList = repository.findByBiddingCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
 
