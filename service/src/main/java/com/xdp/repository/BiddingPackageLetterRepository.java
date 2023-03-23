@@ -67,4 +67,7 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
             "order by bpl.createDate desc ")
     List<BiddingPackageLetter> filterApprovedExtensionLetter(@Param("companyId") Long companyId,
                                                              @Param("biddingPackageCode") String biddingPackageCode);
+
+    List<BiddingPackageLetter> findAllByCompanyIdAndBiddingPackageCodeAndStateAndTypeAndStatusOrderByCreateDateAsc
+            (Long companyId, String biddingPackageCode, String state, String type, int status);
 }
