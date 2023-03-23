@@ -8,7 +8,6 @@ import com.xdp.dto.BoRequestReportDto;
 import com.xdp.dto.BoRequestReportVendorDto;
 import com.xdp.event.BoRequestReportCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BidOpenRequestReport;
@@ -16,15 +15,13 @@ import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BoRequestReportDecision;
 import com.xdp.repository.BiddingPackageLetterRepository;
 import com.xdp.repository.BoRequestReportRepository;
+import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BoRequestReportStateEnum;
 import com.xdp.utils.enums.BpLetterStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -55,8 +52,10 @@ public class BoRequestReportService implements Loggable {
         BoRequestReportDto dto = MapperUtils.map(bidOpenRequestReportOptional.get(), BoRequestReportDto.class);
         List<BoRequestReportVendorDto> vendorDtos = boRequestReportVendorService.filterByBoRequestReport(companyId, id);
         List<BoRequestReportDecision> decisions = boRequestReportDecisionService.filterByBidOpenRequestReport(companyId, id);
-        List<BiddingPackageLetter> extensionLetters = biddingPackageLetterRepository.filterApprovedExtensionLetter
-                (companyId, dto.getBiddingPackageCode());
+        List<BiddingPackageLetter> extensionLetters =
+                biddingPackageLetterRepository.findAllByCompanyIdAndBiddingPackageCodeAndStateAndTypeAndStatusOrderByCreateDateAsc
+                (companyId, dto.getBiddingPackageCode(), BpLetterStateEnum.APPROVED.getValue(),
+                        Constants.EXTENSION_LETTER, Constants.ENTITY_ACTIVE);
         dto.setDecisions(decisions);
         dto.setVendors(vendorDtos);
         dto.setExtensionLetters(extensionLetters);
