@@ -10,7 +10,6 @@ import com.xdp.command.*;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.DocumentDto;
 import com.xdp.event.DecideCreateAfterSignOffEvent;
-import com.xdp.event.EaCreateEvent;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
@@ -32,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 
 
@@ -417,6 +417,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         List<PushEOfficeItemCommand> files = new ArrayList<>();
         List<Document> documents = new ArrayList<>();
+        AtomicReference<String> biddingPackageCode = new AtomicReference<>("");
+        AtomicReference<String> authorLevel = new AtomicReference<>("");
 
         documentAction.getDocuments().forEach(item -> {
             Document doc;
@@ -446,6 +448,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             doc = repository.save(doc);
             documents.add(doc);
+
+            // lấy thông tin
+            if (doc.getBiddingPackageCode() != null)
+                biddingPackageCode.set(doc.getBiddingPackageCode());
+
+            if (doc.getAuthorLevel() != null)
+                authorLevel.set(doc.getAuthorLevel());
 
             String fileLink = item.getFileLink();
             if (!StringFormat.isHttpOrHttpsUrl(item.getFileLink())) {
@@ -483,7 +492,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 .requester(uid)
                 .refId(documentAction.getRefId())
                 .refType(documentAction.getRefType())
-                .authorLevel(documentAction.getAuthorLevel()) // cấp thẩm quyền
+                .authorLevel(String.valueOf(authorLevel)) // cấp thẩm quyền
+                .biddingPackageCode(String.valueOf(biddingPackageCode)) // mã gói thầu
                 .title(eOfficePushCommand.getTitle())
                 .content(eOfficePushCommand.getContent())
                 .type(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())

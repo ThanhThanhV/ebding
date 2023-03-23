@@ -57,7 +57,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     }
 
     public Page<BiddingPackageVendor> findByBiddingPackage(Long cid, String biddingPackageCode, List<String> state,
-                                                           String toTime, Pageable pageable) {
+                                                           String toTime, String statusEvaluation, Pageable pageable) {
         if(state == null || state.isEmpty()){
             state = null;
         }
