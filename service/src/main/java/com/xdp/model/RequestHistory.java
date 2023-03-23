@@ -125,15 +125,19 @@ public class RequestHistory extends PersistableEntity<String> {
         // update previous of steps
         // ngoại lệ: khi ban hành, thì trạng thải chuyển bước ban hành lại là trạng thái draft
         if (stepProgres.size() >= 2) {
-            for (int i = stepProgres.size() - 2; i >= 0 ; i--) {
+            int lastIndex = stepProgres.size() - 1;
+            for (int i = 0; i <= lastIndex - 1 ; i++) {
                 EOStepDto lastStep = stepProgres.get(i + 1);
                 EOStepDto preLastStep = stepProgres.get(i);
 
-                if (!Objects.equals(preLastStep.getState(), EOStateEnum.APPROVED.getValue())
-                        && !Objects.equals(lastStep.getState(), EOStateEnum.DRAFT.getValue())) {
-                    preLastStep.setState(EOStateEnum.APPROVED.getValue());
-                    preLastStep.setDuration(preLastStep.getDuration() + calculateDuration(preLastStep.getDate(), lastStep.getDate()));
-                    preLastStep.setDate(lastStep.getDate());
+                if (!Objects.equals(preLastStep.getState(), EOStateEnum.APPROVED.getValue())) {
+                    // !Objects.equals(lastStep.getState(), EOStateEnum.DRAFT.getValue())
+                    // ví dụ: mảng có 3 phần tử 0,1,2 -> nếu i <= lastIndex - 2, hoặc trạng thái cuối khác draft
+                    if (i <= lastIndex - 2 || !Objects.equals(lastStep.getState(), EOStateEnum.DRAFT.getValue())) {
+                        preLastStep.setState(EOStateEnum.APPROVED.getValue());
+                        preLastStep.setDuration(preLastStep.getDuration() + calculateDuration(preLastStep.getDate(), lastStep.getDate()));
+                        preLastStep.setDate(lastStep.getDate());
+                    }
                 }
             }
         }
