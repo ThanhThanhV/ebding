@@ -448,15 +448,42 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         TenderNotice result = check.get();
         result.setStatus(Constants.STATE_COMPLETED);
         result.setUpdateBy(uid);
-        result.setPostDate(new Date());
+        Date now = new Date();
+        result.setPostDate(now);
         biddingDocumentService.updateOpenCloseBiddingDate(result.getBiddingCode(),
-                Constants.TENDER_NOTICE, result.getCloseBiddingDate(), result.getOpenBiddingDate());
+                Constants.TENDER_NOTICE, result.getCloseBiddingDate(), result.getOpenBiddingDate(),
+                result.getReleaseBiddingDocumentDate(), now);
         return repository.save(result);
     }
 
     public TenderNoticeListDto getById(Long cid, String uid, String id) {
         TenderNoticeListDto response;
         Optional<TenderNotice> optional = repository.findById(id);
+
+        if (optional.isEmpty()) {
+            throw new BsrException(400, "not_found_tender_notice");
+        }
+        TenderNotice tenderNotice = optional.get();
+        response = MapperUtils.map(tenderNotice, TenderNoticeListDto.class);
+        response.setCare(false);
+        List<BiddingPackageVendor> mapping = biddingPackageVendorRepository.findByBiddingPackageCodeIn(Set.of(optional.get().getBiddingCode()));
+        for (int j = 0; j < mapping.size(); j++) {
+            if (mapping.get(j).getBiddingPackageCode().equals(tenderNotice.getBiddingCode())) {
+                if (mapping.get(j).getUserId() != null && mapping.get(j).getUserId().equals(uid)) {
+                    response.setCare(true);
+                }
+            }
+        }
+
+        Optional<BiddingPackage> statusBidding = biddingPackageRepository.findByCodeAndStatus(optional.get().getBiddingCode(), Constants.ENTITY_ACTIVE);
+        response.setStatusBidding(statusBidding.get().getState());
+
+        return response;
+    }
+
+    public TenderNoticeListDto getByBiddingCode(Long cid, String uid, String biddingCode) {
+        TenderNoticeListDto response;
+        Optional<TenderNotice> optional = repository.findByBiddingCodeAndStatusIn(biddingCode, Set.of(Constants.STATE_COMPLETED));
 
         if (optional.isEmpty()) {
             throw new BsrException(400, "not_found_tender_notice");

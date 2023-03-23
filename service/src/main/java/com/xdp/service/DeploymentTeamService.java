@@ -14,8 +14,8 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.model.PolicyDeployAndTeam;
-import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.DeploymentTeamRepository;
+import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.context.ApplicationEventPublisher;
@@ -59,7 +59,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
         }
 
-        String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()));
+        String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()), null);
         Integer count = 0;
         for (DeploymentTeamDto i : command.getDeploymentTeam()) {
             if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
@@ -131,7 +131,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
         }
 
-        String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()));
+        String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()), null);
         Integer count = 0;
         for (DeploymentTeamDto i : command.getDeploymentTeam()) {
             if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
@@ -418,7 +418,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         return listByPR;
     }
 
-    public String checkTeam(Long cid, Set<String> prNumbers) {
+    public String checkTeam(Long cid, Set<String> prNumbers, String biddingCode) {
         String result;
         Set<String> teamNeedCheck = new HashSet<>();
         List<PolicyAndDeploy> list = policyAndDeployRepository.findByPrNumberInAndStateIn(prNumbers,
@@ -441,6 +441,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         // check bên gói thầu
         if (result.equals("NOT_HAVE_EXPERTISE_ESTIMATES_TEAM")) {
             Integer checkCount = 0;
+            List<String> biddingCodes = new ArrayList<>();
             for (String i : prNumbers) {
                 List<PolicyDeployAndTeam> teams = repository.findByPrNumberLike(i + ",");
                 Set<String> ids = new HashSet<>();
@@ -451,8 +452,18 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 if (check.size() > 0) {
                     checkCount++;
                 }
+
+
+                for (PolicyAndDeploy item : check) {
+                    biddingCodes.add(item.getBiddingId());
+                }
+
             }
             if (checkCount == prNumbers.size()) {
+
+                if (biddingCode != null && biddingCodes.contains(biddingCode)) {
+                    return "ROOT_BIDDING";
+                }
                 // return khi có đơn hàng đã các tổ đc tạo ở chỗ khác
                 return "HAVE_EXPERTISE_ESTIMATES_TEAM_OTHER_BIDDING";
             } else if (checkCount == 0) {
@@ -528,7 +539,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
 
         // nếu là bổ sung
         if (action.equals("ADJUST")) {
-            String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()));
+            String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()), null);
             Integer count = 0;
             for (DeploymentTeamDto i : command.getDeploymentTeam()) {
                 if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {

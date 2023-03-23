@@ -68,6 +68,18 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
         }
     }
 
+    @GetMapping("/get-by-code/{biddingCode}")
+    public ResponseEntity getByBiddingCode(@RequestHeader(value = "cid", required = false) Long cid,
+                                             @RequestHeader(value = "uid", required = false) String uid,
+                                             @PathVariable("biddingCode") String biddingCode) {
+
+        try {
+            return ResponseUtils.handlerSuccess(tenderNoticeService.getByBiddingCode(cid, uid, biddingCode));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
     //API create
     @PostMapping("/create")
     public ResponseEntity createTenderNotice(@RequestHeader("cid") Long cid,

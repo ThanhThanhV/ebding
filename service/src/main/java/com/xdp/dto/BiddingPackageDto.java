@@ -60,6 +60,8 @@ public class BiddingPackageDto {
     private Integer documentSentVendor;
     private String email;
     private String buyer;
+    private Date portalOnPublishDate;
+    private Date biddingDocumentPublish;
     private Integer status;
     private String createBy;
     private Date createDate;

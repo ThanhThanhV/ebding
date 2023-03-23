@@ -92,7 +92,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         Set<String> prNumberCmd = new HashSet<>(command.getPrNumber());
 
-        String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd);
+        String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd, null);
         Integer count = 0;
         for (DeploymentTeamDto i : command.getDeploymentTeam()) {
             if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
@@ -193,7 +193,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         Set<String> prNumberCmd = new HashSet<>(command.getPrNumber());
 
-        String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd);
+        String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd, null);
         Integer count = 0;
         for (DeploymentTeamDto i : command.getDeploymentTeam()) {
             if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
@@ -672,7 +672,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
             Set<String> prNumberCmd = new HashSet<>(command.getPrNumber());
 
-            String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd);
+            String checkIfCreateTeam = deploymentTeamService.checkTeam(cid, prNumberCmd, null);
             Integer count = 0;
             for (DeploymentTeamDto i : command.getDeploymentTeam()) {
                 if (i.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
