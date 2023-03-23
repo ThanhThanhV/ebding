@@ -24,6 +24,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -61,6 +62,13 @@ public class EvaluationTypeService implements Loggable {
             dto.setCriteria(response);
         }
         return dto;
+    }
+
+    @Transactional(readOnly = true)
+    public List<EvaluationType> findByEvaluationForm(Long companyId, String evaluationFormId) {
+        List<EvaluationType> evaluationTypes = evaluationTypeRepository.findByCompanyIdAndEvaluationFormIdAndStatusAndIsForBidding
+                (companyId, evaluationFormId, Constants.ENTITY_ACTIVE, true);
+        return evaluationTypes;
     }
 
     @Transactional
@@ -157,6 +165,19 @@ public class EvaluationTypeService implements Loggable {
                         || CompareUtil.compare(command.getEvaluationMethod(), "COMBINATION_TECH_PRICE"))){
                     throw new BsrException("Evaluation method is not valid");
                 }
+                builder = EvaluationType.builder()
+                        .companyId(companyId)
+                        .evaluationFormId(command.getEvaluationFormId())
+                        .isForBidding(command.isForBidding())
+                        .evaluationMethod(command.getEvaluationMethod())
+                        .evaluationId(command.getEvaluationId())
+                        .percentageScorePrice(command.getPercentageScorePrice())
+                        .percentageScorePrice(command.getPercentageScoreTech())
+                        .createBy(actorId)
+                        .build();
+            }
+            else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHL.getValue()))
+            {
                 builder = EvaluationType.builder()
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())

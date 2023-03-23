@@ -74,4 +74,11 @@ public class EvaluationFormApi extends BaseApi<EvaluationForm, String> {
                                       @RequestBody EvaluationFormStateCommand command) {
         return ResponseUtils.handlerSuccess(evaluationFormService.changeState(companyId, actorId, biddingPackageCode, command.getNextState()));
     }
+
+    @GetMapping("/bidding-package/{biddingPackageCode}")
+    public ResponseEntity findByBiddingPackage(@RequestHeader("cid") Long companyId,
+                                               @RequestHeader("uid") String actorId,
+                                               @PathVariable("biddingPackageCode") String biddingPackageCode){
+        return ResponseUtils.handlerSuccess(evaluationFormService.findByBiddingPackage(companyId, biddingPackageCode));
+    }
 }
