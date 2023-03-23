@@ -11,6 +11,7 @@ import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EvaluationForm;
+import com.xdp.model.EvaluationType;
 import com.xdp.repository.EvaluationFormRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.EvaluationFormStateEnum;
@@ -28,10 +29,13 @@ import java.util.*;
 @Service
 public class EvaluationFormService extends BaseService<EvaluationForm, String, EvaluationFormRepository> implements Loggable {
     private final StateService stateService;
+    private final EvaluationTypeService evaluationTypeService;
 
-    public EvaluationFormService(EvaluationFormRepository repository, StateService stateService) {
+    public EvaluationFormService(EvaluationFormRepository repository, StateService stateService,
+                                 EvaluationTypeService evaluationTypeService) {
         super(repository);
         this.stateService = stateService;
+        this.evaluationTypeService = evaluationTypeService;
     }
 
     @Transactional
@@ -149,6 +153,19 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
             throw new BsrException(400, "evaluation_form_not_found");
         }
         return biddingDocumentOptional.get();
+    }
+
+    @Transactional(readOnly = true)
+    public EvaluationFormDto findByBiddingPackage(Long companyId, String biddingPackageCode) {
+        Optional<EvaluationForm> evaluationFormOptional = repository.findByCompanyIdAndBiddingCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        if (evaluationFormOptional.isEmpty()) {
+            throw new BusinessException("evaluation_form_not_found");
+        }
+        EvaluationFormDto dto = MapperUtils.map(evaluationFormOptional.get(), EvaluationFormDto.class);
+        List<EvaluationType> evaluationTypes = evaluationTypeService.findByEvaluationForm(companyId, dto.getId());
+        dto.setEvaluationTypes(evaluationTypes);
+        return dto;
     }
 
     @Transactional
