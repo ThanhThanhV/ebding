@@ -108,6 +108,8 @@ public class EvaluationTypeService implements Loggable {
                         .isForBidding(command.isForBidding())
                         .evaluationMethod(command.getEvaluationMethod())
                         .evaluationId(command.getEvaluationId())
+                        .evaluationName(command.getEvaluationName())
+                        .evaluationCode(command.getEvaluationCode())
                         .createBy(actorId)
                         .build();
             }
@@ -122,6 +124,8 @@ public class EvaluationTypeService implements Loggable {
                         .isForBidding(command.isForBidding())
                         .evaluationMethod(command.getEvaluationMethod())
                         .evaluationId(command.getEvaluationId())
+                        .evaluationName(command.getEvaluationName())
+                        .evaluationCode(command.getEvaluationCode())
                         .createBy(actorId)
                         .build();
             }
@@ -135,6 +139,8 @@ public class EvaluationTypeService implements Loggable {
                         .isForBidding(command.isForBidding())
                         .evaluationMethod(command.getEvaluationMethod())
                         .evaluationId(command.getEvaluationId())
+                        .evaluationName(command.getEvaluationName())
+                        .evaluationCode(command.getEvaluationCode())
                         .createBy(actorId)
                         .build();
             }
@@ -154,6 +160,8 @@ public class EvaluationTypeService implements Loggable {
                         .percentageScorePrice(command.getPercentageScorePrice())
                         .percentageScoreTech(command.getPercentageScoreTech())
                         .evaluationId(command.getEvaluationId())
+                        .evaluationName(command.getEvaluationName())
+                        .evaluationCode(command.getEvaluationCode())
                         .totalScore(command.getTotalScore())
                         .createBy(actorId)
                         .build();
@@ -171,6 +179,8 @@ public class EvaluationTypeService implements Loggable {
                         .isForBidding(command.isForBidding())
                         .evaluationMethod(command.getEvaluationMethod())
                         .evaluationId(command.getEvaluationId())
+                        .evaluationName(command.getEvaluationName())
+                        .evaluationCode(command.getEvaluationCode())
                         .percentageScorePrice(command.getPercentageScorePrice())
                         .percentageScorePrice(command.getPercentageScoreTech())
                         .createBy(actorId)
@@ -184,8 +194,60 @@ public class EvaluationTypeService implements Loggable {
                         .isForBidding(command.isForBidding())
                         .evaluationMethod(command.getEvaluationMethod())
                         .evaluationId(command.getEvaluationId())
-                        .percentageScorePrice(command.getPercentageScorePrice())
-                        .percentageScorePrice(command.getPercentageScoreTech())
+                        .evaluationName(command.getEvaluationName())
+                        .evaluationCode(command.getEvaluationCode())
+                        .createBy(actorId)
+                        .build();
+            }
+            else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXKT.getValue()))
+            {
+                builder = EvaluationType.builder()
+                        .companyId(companyId)
+                        .evaluationFormId(command.getEvaluationFormId())
+                        .isForBidding(command.isForBidding())
+                        .evaluationMethod(command.getEvaluationMethod())
+                        .evaluationId(command.getEvaluationId())
+                        .evaluationName(command.getEvaluationName())
+                        .evaluationCode(command.getEvaluationCode())
+                        .createBy(actorId)
+                        .build();
+            }
+            else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXTC.getValue()))
+            {
+                builder = EvaluationType.builder()
+                        .companyId(companyId)
+                        .evaluationFormId(command.getEvaluationFormId())
+                        .isForBidding(command.isForBidding())
+                        .evaluationMethod(command.getEvaluationMethod())
+                        .evaluationId(command.getEvaluationId())
+                        .evaluationName(command.getEvaluationName())
+                        .evaluationCode(command.getEvaluationCode())
+                        .createBy(actorId)
+                        .build();
+            }
+            else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTCHLCNTVHSDX.getValue()))
+            {
+                builder = EvaluationType.builder()
+                        .companyId(companyId)
+                        .evaluationFormId(command.getEvaluationFormId())
+                        .isForBidding(command.isForBidding())
+                        .evaluationMethod(command.getEvaluationMethod())
+                        .evaluationId(command.getEvaluationId())
+                        .evaluationName(command.getEvaluationName())
+                        .evaluationCode(command.getEvaluationCode())
+                        .createBy(actorId)
+                        .build();
+            }
+            else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHL.getValue()))
+            {
+                builder = EvaluationType.builder()
+                        .companyId(companyId)
+                        .evaluationFormId(command.getEvaluationFormId())
+                        .isForBidding(command.isForBidding())
+                        .evaluationMethod(command.getEvaluationMethod())
+                        .evaluationId(command.getEvaluationId())
+                        .evaluationName(command.getEvaluationName())
+                        .evaluationCode(command.getEvaluationCode())
                         .createBy(actorId)
                         .build();
             }
@@ -199,6 +261,8 @@ public class EvaluationTypeService implements Loggable {
                     .isForBidding(command.isForBidding())
                     .evaluationMethod(command.getEvaluationMethod())
                     .evaluationId(command.getEvaluationId())
+                    .evaluationName(command.getEvaluationName())
+                    .evaluationCode(command.getEvaluationCode())
                     .percentageScorePrice(command.getPercentageScorePrice())
                     .percentageScoreTech(command.getPercentageScoreTech())
                     .minScore(command.getMinScore())
@@ -260,14 +324,35 @@ public class EvaluationTypeService implements Loggable {
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
                 evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
                 evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
-            } else
-                throw new BsrException(400, "evaluation type is not valid");
+            }else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHL.getValue()))
+            {
+             // no update
+            }
+            else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXKT.getValue()))
+            {
+            // no update
+            }
+            else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXTC.getValue()))
+            {
+             // no updates
+            }
+            else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTCHLCNTVHSDX.getValue()))
+            {
+            //   no update
+            }
+            else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHL.getValue()))
+            {
+                // no update
+            }
+//                throw new BsrException(400, "evaluation type is not valid");
         }
         else {
             evaluationType.setEvaluationFormId(command.getEvaluationFormId());
             evaluationType.setForBidding(command.isForBidding());
             evaluationType.setEvaluationMethod(command.getEvaluationMethod());
             evaluationType.setEvaluationId(command.getEvaluationId());
+            evaluationType.setEvaluationCode(command.getEvaluationCode());
+            evaluationType.setEvaluationName(command.getEvaluationName());
             evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
             evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
             evaluationType.setMinScore(command.getMinScore());

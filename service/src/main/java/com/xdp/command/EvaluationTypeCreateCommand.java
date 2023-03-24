@@ -25,6 +25,7 @@ public class EvaluationTypeCreateCommand  implements Serializable {
     private Integer percentageScoreTech;
     private Integer percentageScorePrice;
     private String evaluationId;
+    private String evaluationName;
     private String evaluationCode;
     private Integer totalScore;
     private List<EvaluationCriteriaCreateCommand> criteriaList;
@@ -39,6 +40,7 @@ public class EvaluationTypeCreateCommand  implements Serializable {
         private String request; //yêu cầu
         private String evaluationContent;//nội dung đánh giá
         private String evaluationRequest;//nội dung yêu cầu
+        private String requirementContent; //nội dung kiểm tra
         private Integer score; //mức điểm
         private String note; //ghi chú
         private String criteria;// tiêu chí
@@ -59,5 +61,9 @@ public class EvaluationTypeCreateCommand  implements Serializable {
         private String leastConsortiumMember;
         //    nha thau phu dac biet
         private String specialSubcontractors;
+        //    id cua tieu chi danh gia tren md
+        private String evaluationCriteriaId;
+        //    id cua chi tiet chi tieu thuoc tieu chi danh gia ben master data
+        private String evaluationSpecDetailId;
     }
 }
