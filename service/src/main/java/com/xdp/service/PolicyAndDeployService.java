@@ -25,6 +25,7 @@ import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.PolicyDeployAndVendorRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
+import com.xdp.utils.enums.CreateSourceEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.context.ApplicationEventPublisher;
@@ -452,6 +453,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                         .policyDeployId(j.getPolicyDeployId())
                         .taxIdentificationNumber(j.getTaxIdentificationNumber())
 //                        .state(Constants.STATE_DRAFT)
+                        .createSource(CreateSourceEnum.VENDOR_SHORT_LIST.getValue())
                         .build();
                 biddingPackageVendors.add(biddingPackageVendor);
             }
