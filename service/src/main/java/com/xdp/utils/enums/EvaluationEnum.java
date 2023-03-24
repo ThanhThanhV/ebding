@@ -12,7 +12,12 @@ public enum EvaluationEnum {
     DGNTPDB("DGNTPDB"),
     DGKT("DGKT"),
     DGTC("DGTC"),
-    DGKTDVPAKTTT("DGKTDVPAKTTT");
+    DGKTDVPAKTTT("DGKTDVPAKTTT"),
+    KTTHL("KTTHL"),
+    KTTHLCHSDXKT("KTTHLHSDXKT"),
+    KTTHLCHSDXTC("KTTHLCHSDXTC"),
+    DGTCHLCNTVHSDX("DGTCHLCNTVHSDX"),
+    DGTHL("DGTHL");
     private final String value;
 
     EvaluationEnum(String value){
