@@ -194,6 +194,7 @@ public class BiddingPackageItemService implements Loggable {
                             .itemId(item.getId())
                             .priceQuotation(item.getPriceQuotation())
                             .vendorId(vendorId)
+                            .vendorName(item.getVendorName())
                             .biddingCode(biddingPackageCode)
                             .state("NEW")
                             .build();
