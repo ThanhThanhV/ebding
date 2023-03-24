@@ -27,4 +27,5 @@ public class EvaluationDocumentCommand implements Serializable {
     private String comment;
     private Long totalScore;
     private String type; // TC/KT
+    private boolean finalEvaluation;
 }

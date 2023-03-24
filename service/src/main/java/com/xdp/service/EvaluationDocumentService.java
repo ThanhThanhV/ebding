@@ -54,6 +54,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .createBy(uid)
                     .done(false)
                     .createDate(new Date())
+                    .finalEvaluation(i.isFinalEvaluation())
                     .build();
             result.add(item);
         }
@@ -72,6 +73,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
             EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, command.getBiddingCode());
             List<EvaluationDocument> result = new ArrayList<>();
+            if(dto.getEvaluationTypes() == null){
+                return new ArrayList<>();
+            }
             for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
                 EvaluationDocument item = EvaluationDocument.builder()
                         .employeeId(command.getEmployeeId())
