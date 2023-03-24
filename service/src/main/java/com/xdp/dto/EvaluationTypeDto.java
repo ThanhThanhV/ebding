@@ -27,6 +27,8 @@ public class EvaluationTypeDto {
     private Integer status;
     private String evaluationId;
     private Integer totalScore;
+    private String evaluationName;
+    private String evaluationCode;
     private PageResponse<EvaluationCriteriaDto> criteria;
     private String createBy;
     private Date createDate;
