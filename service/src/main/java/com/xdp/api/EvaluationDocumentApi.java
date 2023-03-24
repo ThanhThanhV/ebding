@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.EvaluationDocumentCommand;
 import com.xdp.command.EvaluationDocumentDetailCreateCommand;
 import com.xdp.lib.utils.ResponseUtils;
@@ -47,7 +48,7 @@ public class EvaluationDocumentApi {
     public ResponseEntity getByEvaluationFormId(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @PathVariable("evaluationDocumentId") String evaluationDocumentId) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationTech(cid, uid, evaluationDocumentId));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetail(cid, uid, evaluationDocumentId));
     }
 
     @PostMapping("/complete/{evaluationDocumentId}")
@@ -79,4 +80,15 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllByVendor(cid, uid, command, vendorCode));
     }
 
+    @PutMapping("/change-state/{id}")
+    public ResponseEntity changeStateEvaluation(@RequestHeader("cid") Long cid,
+                                                     @RequestHeader("uid") String uid,
+                                                     @PathVariable(value = "id") String id,
+                                                     @RequestParam() String state) {
+        try {
+            return ResponseUtils.handlerSuccess(evaluationDocumentService.changeState(cid, uid, id, state));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
 }
