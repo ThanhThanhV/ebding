@@ -52,6 +52,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .vendorCode(i.getVendorCode())
                     .biddingCode(i.getBiddingCode())
                     .type(i.getType())
+                    .evaluationId(i.getEvaluationId())
                     .evaluationType(i.getEvaluationType())
                     .evaluationMethod(i.getEvaluationMethod())
                     .companyId(cid)
@@ -87,7 +88,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .employeeName(command.getEmployeeName())
                         .vendorCode(command.getVendorCode())
                         .biddingCode(command.getBiddingCode())
-                        .evaluationType(evaluationType.getId())
+                        .evaluationId(evaluationType.getId())
+                        .evaluationType(evaluationType.getEvaluationCode())
                         .evaluationName(evaluationType.getEvaluationId()) // tạm thời lưu id bên master, a Thắng đang luwu thêm tên
                         .evaluationMethod(evaluationType.getEvaluationMethod())
                         .type("KT")
@@ -205,8 +207,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .employeeId(command.getEmployeeId())
                             .vendorCode(vendorCodes)
                             .biddingCode(command.getBiddingCode())
-                            .evaluationType(evaluationType.getId())
-                            .evaluationName(evaluationType.getEvaluationId()) // tạm thời lưu id bên master, a Thắng đang luwu thêm tên
+                            .evaluationType(evaluationType.getEvaluationCode())
+                            .evaluationId(evaluationType.getId()) // tạm thời lưu id bên master, a Thắng đang luwu thêm tên
+                            .evaluationName(evaluationType.getEvaluationName()) // tạm thời lưu id bên master, a Thắng đang luwu thêm tên
                             .evaluationMethod(evaluationType.getEvaluationMethod())
                             .type(command.getType())
                             .finalEvaluation(true)
@@ -652,5 +655,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
         repository.save(evaluationDocument);
         return evaluationDocument;
+    }
+
+    public List<String> getAllVendor(Long cid, String uid, String evaluationDocumentId){
+        Optional<EvaluationDocument> evaluationDocument = repository.findByIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE);
+
+        if (evaluationDocument.isEmpty()) {
+            throw new BsrException(400, "cannot-found");
+        }
+        List<String> vendorCodes = List.of(evaluationDocument.get().getVendorCode().split(";"));
+        return vendorCodes;
     }
 }
