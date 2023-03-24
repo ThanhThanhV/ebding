@@ -33,4 +33,5 @@ public class BiddingPackageVendorCreateCommand implements Serializable {
     private String userId;
     private Date submitDate;
     private String submitMethod;
+    private String createSource;
 }

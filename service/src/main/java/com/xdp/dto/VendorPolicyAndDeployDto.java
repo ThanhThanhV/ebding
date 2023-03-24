@@ -23,4 +23,5 @@ public class VendorPolicyAndDeployDto {
     private Date reportDate;
     private String reason;
     private String taxIdentificationNumber; // mã số thuế
+    private String createSource; // nguồn tạo
 }
