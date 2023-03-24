@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 
 @Entity
 @Data
@@ -33,5 +30,8 @@ public class EvaluationType extends PersistableEntity<String> {
     private Integer percentageScoreTech;
     private Integer percentageScorePrice;
     private String evaluationId;
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String evaluationName;
+    private String evaluationCode;
     private Integer totalScore;
 }

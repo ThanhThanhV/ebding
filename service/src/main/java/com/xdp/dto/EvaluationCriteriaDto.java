@@ -35,6 +35,8 @@ public class EvaluationCriteriaDto {
     private String eachConsortiumMember;
     private String leastConsortiumMember;
     private String specialSubcontractors;
+    private String evaluationCriteriaId;
+    private String evaluationSpecDetailId;
     private Integer status;
     private String createBy;
     private Date createDate;
