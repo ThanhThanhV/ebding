@@ -211,6 +211,9 @@ public class BiddingPackageItemService implements Loggable {
                     if (item.getId().equals(bpItem.getItemId()) && bpItem.getState().equals("NEW")) {
                         bpItem.setPriceQuotation(item.getPriceQuotation());
                         bpItem.setBiddingCode(biddingPackageCode);
+                        bpItem.setPricePerItem(item.getPricePerItem());
+                        bpItem.setTax(item.getTax());
+                        bpItem.setProducer(item.getProducer());
                     }
                 }
             }
