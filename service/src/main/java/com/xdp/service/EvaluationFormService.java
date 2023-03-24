@@ -160,7 +160,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         Optional<EvaluationForm> evaluationFormOptional = repository.findByCompanyIdAndBiddingCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
         if (evaluationFormOptional.isEmpty()) {
-            throw new BusinessException("evaluation_form_not_found");
+            return new EvaluationFormDto();
         }
         EvaluationFormDto dto = MapperUtils.map(evaluationFormOptional.get(), EvaluationFormDto.class);
         List<EvaluationType> evaluationTypes = evaluationTypeService.findByEvaluationForm(companyId, dto.getId());
