@@ -95,7 +95,7 @@ public class RequestHistory extends PersistableEntity<String> {
             mapSteps.put(res.getCurrentStepId(), currentStep);
         } else {
             // nếu ở bước 2 là ban hành , kiểm trả đk
-            if (Objects.equals(res.getStatus(), EOStateEnum.APPROVED.getValue())) {
+            if (stepProgres.size() > 0 && Objects.equals(res.getStatus(), EOStateEnum.APPROVED.getValue())) {
                 EOStepDto lastStep = stepProgres.get(stepProgres.size() - 1);
                 lastStep.setState(EOStateEnum.APPROVED.getValue());
                 lastStep.setDate(res.getApprovedDate());
