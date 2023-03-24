@@ -30,9 +30,9 @@ public class EvaluationDocumentDetail extends PersistableEntity<String> {
     private String evaluationId;
     private String evaluationCode;
     private String pass;
-    private Long score;
-    private Long maxScore;
-    private Long minScore;
+    private Integer score;
+    private Integer maxScore;
+    private Integer minScore;
     private String note;
     private Long value;
     private String keyFinance;

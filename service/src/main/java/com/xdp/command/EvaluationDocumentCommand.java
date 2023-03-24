@@ -17,6 +17,7 @@ import java.util.Set;
 @Log4j2
 public class EvaluationDocumentCommand implements Serializable {
     private String employeeId;
+    private String employeeName;
     private String vendorCode;
     private String biddingCode;
     private String evaluationType;

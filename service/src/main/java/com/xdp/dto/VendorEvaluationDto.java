@@ -18,5 +18,8 @@ import java.util.List;
 @Log4j2
 public class VendorEvaluationDto {
     private String employeeId;
+    private String employeeName;
+    private String comment;
+    private String evaluationName;
     private List<EvaluationDocumentDetail> evaluation;
 }
