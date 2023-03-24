@@ -28,6 +28,7 @@ public class BiddingPackageItemQuotation extends PersistableEntity<String> {
     private String id;
     private String itemId;
     private String vendorId; // ~ vendorCode
+    private String vendorName; // ~ vendorName
     private String biddingCode;
     private String state;
     private Long priceQuotation; //báo giá (màn phía portal)
