@@ -21,8 +21,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
-import static com.xdp.utils.constant.Constants.NEW;
-
 @Service
 public class EvaluationDocumentService extends BaseService<EvaluationDocument, String, EvaluationDocumentRepository> implements Loggable {
     private final StateService stateService;
@@ -70,26 +68,27 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (list.size() == 0) {
             // hàm gọi bộ tiêu chí đánh giá theo phương thức lựa chọn nhà thầu
             // lấy hàm lấy thông tin bên chỗ a Thắng
-            if (command.getType().equals("KT")) {
-                List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
-                EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, command.getBiddingCode());
-                for ( EvaluationType evaluationType: dto.getEvaluationTypes() ) {
-                    EvaluationDocument item = EvaluationDocument.builder()
-                            .employeeId(command.getEmployeeId())
-                            .employeeName(command.getEmployeeName())
-                            .vendorCode(command.getVendorCode())
-                            .biddingCode(command.getBiddingCode())
-                            .evaluationType(evaluationType.getId())
-                            .evaluationName(evaluationType.getEvaluationId()) // tạm thời lưu id bên master, a Thắng đang luwu thêm tên
-                            .evaluationMethod(evaluationType.getEvaluationMethod())
-                            .type(command.getType())
-                            .build();
 
-                    EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
-                    listEvaluationTech.add(cmd);
-                }
-                return createEvaluation(cid, uid, listEvaluationTech);
-            } else return new ArrayList<>();
+            List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
+            EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, command.getBiddingCode());
+            List<EvaluationDocument> result = new ArrayList<>();
+            for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
+                EvaluationDocument item = EvaluationDocument.builder()
+                        .employeeId(command.getEmployeeId())
+                        .employeeName(command.getEmployeeName())
+                        .vendorCode(command.getVendorCode())
+                        .biddingCode(command.getBiddingCode())
+                        .evaluationType(evaluationType.getId())
+                        .evaluationName(evaluationType.getEvaluationId()) // tạm thời lưu id bên master, a Thắng đang luwu thêm tên
+                        .evaluationMethod(evaluationType.getEvaluationMethod())
+                        .type("KT")
+                        .build();
+
+                EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
+                listEvaluationTech.add(cmd);
+                result = createEvaluation(cid, uid, listEvaluationTech);
+            }
+            return result;
         } else {
             return list;
         }
@@ -104,54 +103,51 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (list.size() == 0) {
             // hàm gọi bộ tiêu chí đánh giá theo phương thức lựa chọn nhà thầu
             // lấy hàm lấy thông tin bên chỗ a Thắng
-            if (command.getType().equals("TC")) {
-                List<EvaluationDocumentCheckDto> listVendor = getByBiddingCodeTest(cid, uid, command.getBiddingCode());
-                List<EvaluationDocumentCheckDto> listVendorFilter = new ArrayList<>();
-                Integer countDone = 0;
-                for (EvaluationDocumentCheckDto item : listVendor) {
-                    if (item.getStatus().equals("PASS") && item.getIsDone()) {
-                        listVendorFilter.add(item);
-                    }
-                    if (item.getIsDone()) {
-                        countDone++;
-                    }
-                }
-                if (countDone < listVendor.size()) {
-                    throw new BsrException(400, "not evaluate because some vendor do not done evaluation");
-                }
 
-                List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
-                Date now = new Date();
-                String vendors = "";
-                for (EvaluationDocumentCheckDto vendor : listVendorFilter) {
-                    vendors = vendors + vendor.getVendorCode() + ";";
+            List<EvaluationDocumentCheckDto> listVendor = getByBiddingCodeTest(cid, uid, command.getBiddingCode());
+            List<EvaluationDocumentCheckDto> listVendorFilter = new ArrayList<>();
+            Integer countDone = 0;
+            for (EvaluationDocumentCheckDto item : listVendor) {
+                if (item.getStatus().equals("PASS") && item.getIsDone()) {
+                    listVendorFilter.add(item);
                 }
-                EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, command.getBiddingCode());
-                for ( EvaluationType evaluationType: dto.getEvaluationTypes() ) {
-                    PartQuotationFinanceDto partQuotationFinanceDto = new PartQuotationFinanceDto();
-                    EvaluationDocument item = EvaluationDocument.builder()
-                            .employeeId(command.getEmployeeId())
-                            .vendorCode(vendors)
-                            .biddingCode(command.getBiddingCode())
-                            .evaluationType(evaluationType.getId())
-                            .evaluationName(evaluationType.getEvaluationId()) // tạm thời lưu id bên master, a Thắng đang luwu thêm tên
-                            .evaluationMethod(evaluationType.getEvaluationMethod())
-                            .evaluationMethod("method")
-                            .type(command.getType())
-                            .build();
-                    partQuotationFinanceDto.setEvaluationDate(now);
-                    partQuotationFinanceDto.setStatus(Constants.NEW);
-                    listFinance.add(partQuotationFinanceDto);
-
-                    EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
-                    listEvaluationTech.add(cmd);
+                if (item.getIsDone()) {
+                    countDone++;
                 }
-                createEvaluation(cid, uid, listEvaluationTech);
-
-                return listFinance;
-            } else {
-                throw new BsrException(400, "type not valid");
             }
+            if (countDone < listVendor.size()) {
+                throw new BsrException(400, "not evaluate because some vendor do not done evaluation");
+            }
+
+            List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
+            Date now = new Date();
+            String vendors = "";
+            for (EvaluationDocumentCheckDto vendor : listVendorFilter) {
+                vendors = vendors + vendor.getVendorCode() + ";";
+            }
+            EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, command.getBiddingCode());
+            for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
+                PartQuotationFinanceDto partQuotationFinanceDto = new PartQuotationFinanceDto();
+                EvaluationDocument item = EvaluationDocument.builder()
+                        .employeeId(command.getEmployeeId())
+                        .vendorCode(vendors)
+                        .biddingCode(command.getBiddingCode())
+                        .evaluationType(evaluationType.getId())
+                        .evaluationName(evaluationType.getEvaluationId()) // tạm thời lưu id bên master, a Thắng đang luwu thêm tên
+                        .evaluationMethod(evaluationType.getEvaluationMethod())
+                        .evaluationMethod("method")
+                        .type("TC")
+                        .build();
+                partQuotationFinanceDto.setEvaluationDate(now);
+                partQuotationFinanceDto.setStatus(Constants.NEW);
+                listFinance.add(partQuotationFinanceDto);
+
+                EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
+                listEvaluationTech.add(cmd);
+            }
+            createEvaluation(cid, uid, listEvaluationTech);
+
+            return listFinance;
 
         } else {
 
@@ -177,11 +173,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     @Transactional
     public List getEvaluationFinal(Long cid, String uid, EvaluationDocumentCommand command) {
         List<EvaluationDocument> list = repository.findByBiddingCodeAndTypeAndFinalEvaluationAndStatus
-                (command.getBiddingCode(), "KT", true,  Constants.ENTITY_ACTIVE);
+                (command.getBiddingCode(), "KT", true, Constants.ENTITY_ACTIVE);
         if (list.size() == 0) {
             List<PartQuotationDto> listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
             String vendorCodes = "";
-            for (PartQuotationDto dto : listQuotation){
+            for (PartQuotationDto dto : listQuotation) {
                 vendorCodes += dto.getVendorCode() + ";";
             }
             // hàm gọi bộ tiêu chí đánh giá theo phương thức lựa chọn nhà thầu
@@ -190,7 +186,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             if (command.getType().equals("KT")) {
                 List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
                 EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, command.getBiddingCode());
-                for ( EvaluationType evaluationType: dto.getEvaluationTypes() ) {
+                for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
                     EvaluationDocument item = EvaluationDocument.builder()
                             .employeeId(command.getEmployeeId())
                             .vendorCode(vendorCodes)
@@ -450,11 +446,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
 
         dto.setComment(evaluationDocument.get().getComment());
-        if (evaluationDocument.get().getFinalEvaluation()){
+        if (evaluationDocument.get().getFinalEvaluation()) {
             List<String> vendorCodes = List.of(evaluationDocument.get().getVendorCode().split(";"));
             List<EvaluationDocument> checkCreate = repository.findByEvaluationTypeAndVendorCodeInAndDoneAndStatus(
                     evaluationDocument.get().getEvaluationType(), vendorCodes, true, Constants.ENTITY_ACTIVE);
-            if (checkCreate.size() !=  vendorCodes.size()){
+            if (checkCreate.size() != vendorCodes.size()) {
                 throw new BsrException(400, "cannot-evaluation");
             }
         }
@@ -468,7 +464,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 // lấy hàm lấy thông tin bên chỗ a Thắng
                 Page<EvaluationCriteriaDto> pageDetail = evaluationCriteriaService.filterByEvaluationType(cid, evaluationDocumentId, Pageable.unpaged());
 
-                for ( EvaluationCriteriaDto i : pageDetail.getContent()) {
+                for (EvaluationCriteriaDto i : pageDetail.getContent()) {
                     EvaluationDocumentDetail evaluationDocumentDetail = EvaluationDocumentDetail.builder()
                             .evaluationDocumentId(evaluationDocumentId)
                             .evaluationId(i.getEvaluationTypeId())
@@ -582,7 +578,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             for (EvaluationDocument i : evaluationDocumentList) {
                 map.put(i.getId(), i);
             }
-            for (String id : map.keySet()){
+            for (String id : map.keySet()) {
                 VendorEvaluationDto dto = new VendorEvaluationDto();
                 EvaluationDocument evaluationDocument = map.get(id);
                 dto.setComment(evaluationDocument.getComment());
@@ -596,6 +592,30 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return result;
     }
 
+//    public List<VendorEvaluationDto> getAllByVendor(Long cid, String uid, EvaluationDocumentCommand command, String vendorCode) {
+//        List<VendorEvaluationDto> result = new ArrayList<>();
+//        List<EvaluationDocument> evaluationDocumentList = repository.findByBiddingCodeAndEvaluationTypeAndVendorCodeAndTypeAndStatus(command.getBiddingCode(), command.getEvaluationType(), vendorCode, "KT", Constants.ENTITY_ACTIVE);
+//        if (evaluationDocumentList.size() == 0) {
+//            return new ArrayList<>();
+//        } else {
+//            Map<String, EvaluationDocument> map = new HashMap<>();
+//            for (EvaluationDocument i : evaluationDocumentList) {
+//                map.put(i.getId(), i);
+//            }
+//            for (String id : map.keySet()) {
+//                VendorEvaluationDto dto = new VendorEvaluationDto();
+//                EvaluationDocument evaluationDocument = map.get(id);
+//                dto.setComment(evaluationDocument.getComment());
+//                dto.setEmployeeId(evaluationDocument.getEmployeeId());
+//                dto.setEmployeeName(evaluationDocument.getEmployeeName());
+//                dto.setEvaluationName(evaluationDocument.getEvaluationName());
+//                dto.setEvaluation(evaluationDocumentDetailRepository.findByEvaluationDocumentIdAndStatus(id, Constants.ENTITY_ACTIVE));
+//                result.add(dto);
+//            }
+//        }
+//        return result;
+//    }
+
     @Transactional
     public EvaluationDocument changeState(Long cid, String uid, String id, String state) {
 
@@ -605,7 +625,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (check.isEmpty()) {
             throw new BsrException("400", "bidding_document_is_not_existed");
         }
-        if (!check.get().getFinalEvaluation()){
+        if (!check.get().getFinalEvaluation()) {
             throw new BsrException("400", "cannot_change_state");
         }
         EvaluationDocument evaluationDocument = check.get();
