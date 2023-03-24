@@ -11,8 +11,10 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EvaluationDocument;
 import com.xdp.model.EvaluationDocumentDetail;
 import com.xdp.model.EvaluationType;
+import com.xdp.model.VendorSelectionPlan;
 import com.xdp.repository.EvaluationDocumentDetailRepository;
 import com.xdp.repository.EvaluationDocumentRepository;
+import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.constant.Constants;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -29,13 +31,16 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     private final EvaluationCriteriaService evaluationCriteriaService;
     private final EvaluationFormService evaluationFormService;
 
-    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService) {
+    private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
+
+    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, VendorSelectionPlanRepository vendorSelectionPlanRepository) {
         super(repository);
         this.stateService = stateService;
         this.vspPartService = vspPartService;
         this.evaluationDocumentDetailRepository = evaluationDocumentDetailRepository;
         this.evaluationCriteriaService = evaluationCriteriaService;
         this.evaluationFormService = evaluationFormService;
+        this.vendorSelectionPlanRepository = vendorSelectionPlanRepository;
     }
 
     @Transactional
@@ -90,8 +95,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
                 EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
                 listEvaluationTech.add(cmd);
-                result = createEvaluation(cid, uid, listEvaluationTech);
             }
+            result = createEvaluation(cid, uid, listEvaluationTech);
             return result;
         } else {
             return list;
@@ -179,7 +184,12 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<EvaluationDocument> list = repository.findByBiddingCodeAndTypeAndFinalEvaluationAndStatus
                 (command.getBiddingCode(), "KT", true, Constants.ENTITY_ACTIVE);
         if (list.size() == 0) {
-            List<PartQuotationDto> listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
+            Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(command.getBiddingCode(), Constants.ENTITY_ACTIVE);
+            List<PartQuotationDto> listQuotation = new ArrayList<>();
+            if (check.isEmpty()){
+                return new ArrayList<>();
+            }
+            listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
             String vendorCodes = "";
             for (PartQuotationDto dto : listQuotation) {
                 vendorCodes += dto.getVendorCode() + ";";
@@ -466,7 +476,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             for (String vendor : vendors) {
                 //nếu chưa có thì tạo mới
                 // lấy hàm lấy thông tin bên chỗ a Thắng
-                Page<EvaluationCriteriaDto> pageDetail = evaluationCriteriaService.filterByEvaluationType(cid, evaluationDocumentId, Pageable.unpaged());
+                Page<EvaluationCriteriaDto> pageDetail = evaluationCriteriaService.filterByEvaluationType(cid, evaluationDocument.get().getEvaluationType(), Pageable.unpaged());
 
                 for (EvaluationCriteriaDto i : pageDetail.getContent()) {
                     EvaluationDocumentDetail evaluationDocumentDetail = EvaluationDocumentDetail.builder()
@@ -627,7 +637,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
                         Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
         if (check.isEmpty()) {
-            throw new BsrException("400", "bidding_document_is_not_existed");
+            throw new BsrException("400", "final_evaluation_is_not_existed");
         }
         if (!check.get().getFinalEvaluation()) {
             throw new BsrException("400", "cannot_change_state");
@@ -638,7 +648,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (states) {
             evaluationDocument.setState(state);
         } else {
-            throw new BsrException("400", "bidding_document_cannot_change_state");
+            throw new BsrException("400", "final_evaluation_cannot_change_state");
         }
         repository.save(evaluationDocument);
         return evaluationDocument;
