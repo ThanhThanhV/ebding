@@ -16,9 +16,9 @@ import java.io.Serializable;
 public class EvaluationDocumentDetailCommand implements Serializable {
     private String id;
     private String pass;
-    private Long score;
-    private Long maxScore;
-    private Long minScore;
+    private Integer score;
+    private Integer maxScore;
+    private Integer minScore;
     private String note;
     private String evaluationId;
     private String evaluationCode;

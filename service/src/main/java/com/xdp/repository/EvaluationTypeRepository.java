@@ -4,6 +4,7 @@ import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.EvaluationType;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -12,4 +13,6 @@ public interface EvaluationTypeRepository extends BaseRepo<EvaluationType, Strin
             (Long companyId, String evaluationFormId, String evaluationId, int status);
     boolean existsByCompanyIdAndEvaluationFormIdAndEvaluationIdAndStatus
             (Long companyId, String evaluationFormId, String evaluationId, int status);
+    List<EvaluationType> findByCompanyIdAndEvaluationFormIdAndStatusAndIsForBidding
+            (Long companyId, String evaluationFormId, int status, boolean isForBidding);
 }

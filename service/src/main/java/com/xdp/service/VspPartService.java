@@ -26,9 +26,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -196,5 +194,60 @@ public class VspPartService implements Loggable {
         }
         return vspPartDtos;
 
+    }
+
+    @Transactional(readOnly = true)
+    public List<PartQuotationDto> getPart(Long companyId, String biddingPackageCode) {
+        List<PartQuotationDto> result = new ArrayList<>();
+        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByStateAndBiddingCode("QUOTED", biddingPackageCode);
+
+        Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
+
+        if (check.isEmpty()) {
+            throw new BusinessException("vsp_part_not_found");
+        }
+
+        String vendorSelectionPlanId = check.get().getId();
+        List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
+                (vendorSelectionPlanId);
+
+        List<BiddingPackageItem> bpItems = biddingPackageItemRepository.findVendorSelectionPlanId
+                (vendorSelectionPlanId);
+
+        for (VendorSelectionPlanPart part : vspParts) {
+
+            Map<String, Long> totalPrice = new HashMap<>();
+            List<BiddingPackageItem> items = bpItems.stream()
+                    .filter(item -> part.getPartCode().equals(item.getPartCode()))
+                    .collect(Collectors.toList());
+
+            for (BiddingPackageItem item : items) {
+                BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
+                if (checkQuotation.size() == 0) {
+                    biddingPackageItemQuotationDto.setPriceQuotation(null);
+                } else {
+                    for (BiddingPackageItemQuotation quo : checkQuotation) {
+                        if (item.getId().equals(quo.getItemId())) {
+                            if (!totalPrice.containsKey(quo.getVendorId())){
+                                totalPrice.put(quo.getVendorId(), quo.getPriceQuotation());
+                            }
+                            else {
+                                Long price = totalPrice.get(quo.getVendorId());
+                                totalPrice.put(quo.getVendorId(), price + quo.getPriceQuotation());
+                            }
+                        }
+                    }
+                }
+            }
+
+            for (String vendorId : totalPrice.keySet()){
+                PartQuotationDto dto = new PartQuotationDto();
+                dto.setPartCode(part.getPartCode());
+                dto.setVendorCode(vendorId);
+                dto.setTotalPrice(totalPrice.get(vendorId));
+                result.add(dto);
+            }
+        }
+        return result;
     }
 }

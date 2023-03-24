@@ -40,4 +40,7 @@ public class BiddingPackageVendor extends PersistableEntity<String> {
     private String submitMethod; // Trực tuyến / Chuyển phát
     private String pushLetterState; // PUBLISHED - đã gửi công văn, WAITING - chưa gửi công văn
     private Date boughtDate; // thời điểm nhà thầu mua hồ sơ mời thầu/hồ sơ yêu cầu
+    // nguồn tạo
+    @Column(insertable = true, updatable = false)
+    private String createSource; // nguồn tạo eg: SHORT_LIST, MANUAL, REGISTRY
 }

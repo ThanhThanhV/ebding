@@ -18,10 +18,7 @@ import com.xdp.model.BiddingPackageVendor;
 import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
-import com.xdp.utils.enums.BpLetterStateEnum;
-import com.xdp.utils.enums.BpVendorPushStateEnum;
-import com.xdp.utils.enums.BpVendorStateEnum;
-import com.xdp.utils.enums.BpVendorSubmitStateEnum;
+import com.xdp.utils.enums.*;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -81,6 +78,10 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setCompanyId(companyId);
             entity.setSubmitMethod(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue());
             entity.setPushLetterState(BpVendorPushStateEnum.WAITING.getValue());
+            if (payload.getCreateSource() != null)
+                entity.setCreateSource(payload.getCreateSource());
+            else
+                entity.setCreateSource(CreateSourceEnum.VENDOR_MANUAL.getValue());
 
             // check exits
             Boolean existVendor = repository.existsByBiddingPackageCodeAndCodeAndStatus(entity.getBiddingPackageCode(),
@@ -144,6 +145,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 if (vendor.isNew()) {
                     vendor.setCompanyId(companyId);
                     vendor.setCreateBy(userId);
+                    vendor.setCreateSource(item.getCreateSource());
                     vendor.setPushLetterState(BpVendorPushStateEnum.WAITING.getValue());
                 }
                 if (vendor.getState() == null) {
@@ -187,6 +189,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setUpdateBy(userId);
             entity.setCompanyId(companyId);
             entity.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
+            entity.setCreateSource(CreateSourceEnum.VENDOR_REGISTRY.getValue());
 //            entity.setUserId(userId);
             if (userId != null || payload.getUserId() != null) {
                 entity.setState(BpVendorStateEnum.PENDING.getValue());

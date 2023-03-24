@@ -47,6 +47,7 @@ public class EvaluationCriteriaService {
                     .request(item.getRequest())
                     .evaluationContent(item.getEvaluationContent())
                     .evaluationRequest(item.getEvaluationRequest())
+                    .requirementContent(item.getRequirementContent())
                     .score(item.getScore())
                     .note(item.getNote())
                     .criteria(item.getCriteria())
@@ -61,6 +62,8 @@ public class EvaluationCriteriaService {
                     .eachConsortiumMember(item.getEachConsortiumMember())
                     .leastConsortiumMember(item.getLeastConsortiumMember())
                     .specialSubcontractors(item.getSpecialSubcontractors())
+                    .evaluationCriteriaId(item.getEvaluationCriteriaId())
+                    .evaluationSpecDetailId(item.getEvaluationSpecDetailId())
                     .createBy(actorId)
                     .build()
         ).collect(Collectors.toList());
