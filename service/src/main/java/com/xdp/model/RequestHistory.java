@@ -82,17 +82,28 @@ public class RequestHistory extends PersistableEntity<String> {
         }
         HashMap<String, EOStepDto> mapSteps = new HashMap<>();
 
-        EOStepDto currentStep = EOStepDto.builder()
-                .step(res.getCurrentStepId())
-                .date(res.getCurrentStepDate())
-                .name(res.getCurrentStepName())
-                .state(res.getStepState())
-                .duration(0L)
-                .allState(res.getStatus())
-                .reason(res.getReason())
-                .build();
-//        currentStep.setHistory(Arrays.toString(new EOStepDto[]{currentStep}));
-        mapSteps.put(res.getCurrentStepId(), currentStep);
+        if (res.getCurrentStepId() != null) {
+            EOStepDto currentStep = EOStepDto.builder()
+                    .step(res.getCurrentStepId())
+                    .date(res.getCurrentStepDate())
+                    .name(res.getCurrentStepName())
+                    .state(res.getStepState())
+                    .duration(0L)
+                    .allState(res.getStatus())
+                    .reason(res.getReason())
+                    .build();
+            mapSteps.put(res.getCurrentStepId(), currentStep);
+        } else {
+            // nếu ở bước 2 là ban hành , kiểm trả đk
+            if (Objects.equals(res.getStatus(), EOStateEnum.APPROVED.getValue())) {
+                EOStepDto lastStep = stepProgres.get(stepProgres.size() - 1);
+                lastStep.setState(EOStateEnum.APPROVED.getValue());
+                lastStep.setDate(res.getApprovedDate());
+                lastStep.setAllState(EOStateEnum.APPROVED.getValue());
+
+                mapSteps.put(lastStep.getStep(), lastStep);
+            }
+        }
 
         if (res.getNextStepId() != null) {
             EOStepDto nextStep = EOStepDto.builder()
@@ -102,7 +113,6 @@ public class RequestHistory extends PersistableEntity<String> {
                     .state(EOStateEnum.DRAFT.getValue())
                     .duration(0L)
                     .build();
-//            nextStep.setHistory(Arrays.toString(new EOStepDto[]{nextStep}));
             mapSteps.put(res.getNextStepId(), nextStep);
         }
 
