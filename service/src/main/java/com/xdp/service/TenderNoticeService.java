@@ -324,12 +324,12 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     }
 
     @Transactional
-    public TenderNotice updateNewOpenClosed(Long cid, String uid, String biddingCode, Date openNewDate, Date closeNewDate) {
+    public TenderNotice updateNewOpenClosed(Long cid, String uid, String biddingCode, String type, Date openNewDate, Date closeNewDate) {
         if (biddingCode == null || biddingCode.equals("")){
             return new TenderNotice();
         }
 
-        Optional<TenderNotice> check = repository.findByBiddingCodeAndTypeAndStatusIn(biddingCode, "MT", Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
+        Optional<TenderNotice> check = repository.findByBiddingCodeAndTypeAndStatusIn(biddingCode, "TBMT", Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
 
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot_update_tender_notice");
