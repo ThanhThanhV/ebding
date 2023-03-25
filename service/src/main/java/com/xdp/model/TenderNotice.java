@@ -25,7 +25,7 @@ public class TenderNotice extends PersistableEntity<String> {
     private String id;
     private String code;
     private String type; // loại TBMT/TBYC
-    private String biddingStatus;
+    private String typeTenderNotice;
     @Column(columnDefinition = "nvarchar(255)")
     private String biddingCode;
     @Column(columnDefinition = "nvarchar(255)")
