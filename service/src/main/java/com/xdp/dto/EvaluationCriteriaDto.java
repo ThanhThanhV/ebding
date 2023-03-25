@@ -37,6 +37,7 @@ public class EvaluationCriteriaDto {
     private String specialSubcontractors;
     private String evaluationCriteriaId;
     private String evaluationSpecDetailId;
+    private Integer quantity;
     private Integer status;
     private String createBy;
     private Date createDate;
