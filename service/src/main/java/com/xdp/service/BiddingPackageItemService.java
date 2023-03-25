@@ -176,6 +176,7 @@ public class BiddingPackageItemService implements Loggable {
     public void updateQuotationByVendorSelectionPlan(Long companyId,
                                                      String vendorId,
                                                      String biddingPackageCode,
+                                                     Long tax,
                                                      List<VspPartCreateCommand.VspItemCreateCommand> vspItemCreateCommand) {
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
@@ -195,7 +196,7 @@ public class BiddingPackageItemService implements Loggable {
                             .priceQuotation(item.getPriceQuotation())
                             .producer(item.getProducer())
                             .pricePerItem(item.getPricePerItem())
-                            .tax(item.getTax())
+                            .tax(tax)
                             .vendorId(vendorId)
                             .vendorName(item.getVendorName())
                             .biddingCode(biddingPackageCode)
@@ -212,7 +213,7 @@ public class BiddingPackageItemService implements Loggable {
                         bpItem.setPriceQuotation(item.getPriceQuotation());
                         bpItem.setBiddingCode(biddingPackageCode);
                         bpItem.setPricePerItem(item.getPricePerItem());
-                        bpItem.setTax(item.getTax());
+                        bpItem.setTax(tax);
                         bpItem.setProducer(item.getProducer());
                     }
                 }
