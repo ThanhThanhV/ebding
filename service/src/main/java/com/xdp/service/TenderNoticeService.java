@@ -200,23 +200,23 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         if (filter.getStartPost() == null && filter.getEndPost() == null) {
             if (language.equals("vi")) {
                 data = repository.filterAndFindWithoutPostDateLanguage(letter, start, end,
-                        Set.of("DOMESTIC_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER"),
+                        Set.of("DOMESTIC_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER"), filter.getBiddingStatus(),
                         filter.getBiddingCode(), filter.getStatus(),
                         pageable);
             } else {
                 data = repository.filterAndFindWithoutPostDateLanguage(letter, start, end,
-                        Set.of("INTERNATIONAL_OPEN_BIDDING", "REGULAR_FOREIGN_COMPETITIVE_OFFER"),
+                        Set.of("INTERNATIONAL_OPEN_BIDDING", "REGULAR_FOREIGN_COMPETITIVE_OFFER"), filter.getBiddingStatus(),
                         filter.getBiddingCode(), filter.getStatus(),
                         pageable);
             }
 
         } else {
             if (language.equals("vi")) {
-                data = repository.filterAndFindLanguage(letter, start, end, startPost, endPost,
+                data = repository.filterAndFindLanguage(letter, start, end, filter.getBiddingStatus(), startPost, endPost,
                         Set.of("DOMESTIC_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER"),
                         filter.getBiddingCode(), filter.getStatus(), pageable);
             } else {
-                data = repository.filterAndFindLanguage(letter, start, end, startPost, endPost,
+                data = repository.filterAndFindLanguage(letter, start, end, filter.getBiddingStatus(), startPost, endPost,
                         Set.of("INTERNATIONAL_OPEN_BIDDING", "REGULAR_FOREIGN_COMPETITIVE_OFFER"),
                         filter.getBiddingCode(), filter.getStatus(), pageable);
             }
@@ -247,7 +247,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     }
 
     public TenderNotice create(Long cid, String uid, TenderNoticeCreateCommand command) {
-        Optional<TenderNotice> check = repository.findByBiddingCodeAndStatusIn(command.getBiddingCode(), Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
+        Optional<TenderNotice> check = repository.findByBiddingCodeAndBiddingStatusAndStatusIn(command.getBiddingCode(), command.getBiddingStatus(), Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
 
         if (check.isPresent()) {
             throw new BsrException(400, "cannot_create_tender_notice");
@@ -256,6 +256,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 .companyId(cid)
                 .createBy(uid)
                 .code(genCode())
+                .type(command.getType())
                 .biddingCode(command.getBiddingCode())
                 .biddingName(command.getBiddingName())
                 .typeBidding(command.getTypeBidding())
@@ -294,7 +295,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     @Transactional
     public TenderNotice update(Long cid, String uid, String id, TenderNoticeUpdateCommand command) {
-        Optional<TenderNotice> check = repository.findByBiddingCodeAndStatusIn(command.getBiddingCode(), Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
+        Optional<TenderNotice> check = repository.findByBiddingCodeAndBiddingStatusAndStatusIn(command.getBiddingCode(), command.getBiddingStatus(), Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
 
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot_update_tender_notice");
@@ -329,7 +330,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             return new TenderNotice();
         }
 
-        Optional<TenderNotice> check = repository.findByBiddingCodeAndStatusIn(biddingCode, Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
+        Optional<TenderNotice> check = repository.findByBiddingCodeAndBiddingStatusAndStatusIn(biddingCode, "MT", Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
 
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot_update_tender_notice");
@@ -485,9 +486,9 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         return response;
     }
 
-    public TenderNoticeListDto getByBiddingCode(Long cid, String uid, String biddingCode) {
+    public TenderNoticeListDto getByBiddingCode(Long cid, String uid, String biddingStatus, String biddingCode) {
         TenderNoticeListDto response;
-        Optional<TenderNotice> optional = repository.findByBiddingCodeAndStatusIn(biddingCode, Set.of(Constants.STATE_COMPLETED));
+        Optional<TenderNotice> optional = repository.findByBiddingCodeAndBiddingStatusAndStatusIn(biddingCode, biddingStatus, Set.of(Constants.STATE_COMPLETED));
 
         if (optional.isEmpty()) {
             throw new BsrException(400, "not_found_tender_notice");

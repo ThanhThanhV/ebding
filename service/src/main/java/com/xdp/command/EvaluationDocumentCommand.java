@@ -28,6 +28,8 @@ public class EvaluationDocumentCommand implements Serializable {
     private boolean done;
     private String comment;
     private Long totalScore;
+    private Integer maxScore; // tổng điểm
+    private Integer minScore; // tổng điểm
     private String type; // TC/KT
     private boolean finalEvaluation;
 }

@@ -20,6 +20,7 @@ public class TenderNoticeCreateCommand implements Serializable {
     private String biddingName;
     private String typeBidding;
     private String type; // loại TBMT/TBYC
+    private String biddingStatus; // loại TBMT/TBYC
     private String name; //tên dự án/dự toán mua sắm
     private String typeContract; // loại hợp đồng
     private String timeContract;// thời gian thực hiện hợp đồng
