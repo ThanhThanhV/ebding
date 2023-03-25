@@ -257,6 +257,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 .createBy(uid)
                 .code(genCode())
                 .type(command.getType())
+                .biddingStatus(command.getBiddingStatus())
                 .biddingCode(command.getBiddingCode())
                 .biddingName(command.getBiddingName())
                 .typeBidding(command.getTypeBidding())
