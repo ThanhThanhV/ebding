@@ -71,10 +71,11 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     @GetMapping("/get-by-code/{biddingCode}")
     public ResponseEntity getByBiddingCode(@RequestHeader(value = "cid", required = false) Long cid,
                                              @RequestHeader(value = "uid", required = false) String uid,
+                                             @RequestParam() String biddingStatus,
                                              @PathVariable("biddingCode") String biddingCode) {
 
         try {
-            return ResponseUtils.handlerSuccess(tenderNoticeService.getByBiddingCode(cid, uid, biddingCode));
+            return ResponseUtils.handlerSuccess(tenderNoticeService.getByBiddingCode(cid, uid, biddingStatus, biddingCode));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
