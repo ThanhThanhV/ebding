@@ -50,7 +50,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "or (lower(d.code) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#') " +
             "or (lower(d.biddingName) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#'))" +
             "and (d.createDate BETWEEN :start AND :end) " +
-            "and d.type = :type " +
+            "and (d.type = :type OR COALESCE(:type, '#') = '#')" +
             "and (d.selectVendorType IN :selectVendorType) " +
             "and (d.postDate BETWEEN :startPost AND :endPost) " +
             "and (d.biddingCode IN :biddingCode OR COALESCE(:biddingCode, '#') = '#') " +
@@ -81,7 +81,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
                 "or (lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
                 "or (lower(d.biddingName) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "and (d.createDate BETWEEN :start AND :end) " +
-            "and d.type = :type " +
+            "and (d.type = :type OR COALESCE(:type, '#') = '#')" +
             "and (d.selectVendorType IN :selectVendorType) " +
             "and (d.biddingCode IN :biddingCode OR COALESCE(:biddingCode, '#') = '#') " +
             "and (d.status IN :status OR COALESCE(:status, 9) = 9) " +
