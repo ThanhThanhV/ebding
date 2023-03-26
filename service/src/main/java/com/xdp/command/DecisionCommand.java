@@ -20,10 +20,11 @@ import java.util.List;
 public class DecisionCommand implements Serializable {
     @NotNull
     private String number; // số quyết định
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+//    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date releaseDate; // ngày ban hành
     @NotNull
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+//    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    // FE send to 2023-02-23T16:46:45+0700
     private Date effectDate; // ngày hiệu lực
     private String releaseOffice; // cấp thẩm quyền
     private String description; // trích yếu
