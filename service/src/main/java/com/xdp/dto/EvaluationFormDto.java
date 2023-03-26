@@ -25,6 +25,7 @@ public class EvaluationFormDto {
     private String biddingMethod;
     private List<EvaluationType> evaluationTypes;
     private String state;
+    private String biddingForm;
     private Integer status;
     private String createBy;
     private Date createDate;

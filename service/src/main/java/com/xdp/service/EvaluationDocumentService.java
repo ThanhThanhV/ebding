@@ -127,12 +127,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             List<EvaluationDocumentCheckDto> listVendor = getByBiddingCode(cid, uid, command.getBiddingCode());
             List<EvaluationDocumentCheckDto> listVendorFilter = new ArrayList<>();
+            List<String> vendorEvaluationIds = new ArrayList<>();
 
             for (EvaluationDocumentCheckDto item : listVendor) {
                 if (item.getStatus().equals("PASS") && item.getIsDone()) {
                     listVendorFilter.add(item);
+                    vendorEvaluationIds.add(item.getVendorCode());
                 }
             }
+            List<VspPartQuotationDto> listPartAndVendor = vspPartService.filterItemsByBiddingCodeAndVendorIds(cid, command.getBiddingCode(), vendorEvaluationIds);
 
             List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
             Date now = new Date();
@@ -407,11 +410,26 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 //        if (check.isEmpty()) {
 //            throw new BsrException(400, "cannot-found");
 //        }
-//
 //        EvaluationDocument evaluationDocument = check.g;
 //        //kiểm tra xem có các tiêu chí k
 //        List<EvaluationDocumentDetail> listEvaluation = evaluationDocumentDetailRepository.findByEvaluationDocumentIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE);
 //        if (evaluationDocument.getType().equals("TC")) {
+//            List<EvaluationDocumentCheckDto> listVendor = getByBiddingCode(cid, uid, biddingCode);
+//            List<String> listVendorFilter = new ArrayList<>();
+//
+//            for (EvaluationDocumentCheckDto item : listVendor) {
+//                if (item.getStatus().equals("PASS") && item.getIsDone()) {
+//                    listVendorFilter.add(item.getVendorCode());
+//                }
+//            }
+//
+//            List<VspPartQuotationDto> listPartAndVendor = vspPartService.filterItemsByBiddingCodeAndVendorIds(cid, biddingCode, listVendorFilter);
+//
+//            List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
+//            Date now = new Date();
+//
+//
+//            EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, command.getBiddingCode());
 //            if (listEvaluation.size() == 0) {
 //                List<EvaluationDocumentDetail> result = new ArrayList<>();
 //

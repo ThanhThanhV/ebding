@@ -20,10 +20,12 @@ import java.util.List;
 @Log4j2
 public class BiddingReportDto {
     private String id;
+    private String code;
     private String type;
     private String state;
     private String biddingPackageCode;
     private String biddingPackageName;
+    private String vendorSelectionMethod;
     private Date emitDate;
     private String decisions; // quyết định
     private String letters; // công văn

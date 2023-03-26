@@ -19,6 +19,8 @@ import java.util.List;
 @Log4j2
 public class DecisionCommand implements Serializable {
     @NotNull
+    private String id;
+    @NotNull
     private String number; // số quyết định
 //    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date releaseDate; // ngày ban hành
