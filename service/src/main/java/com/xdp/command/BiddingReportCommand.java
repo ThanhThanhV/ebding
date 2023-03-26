@@ -27,6 +27,7 @@ public class BiddingReportCommand implements Serializable {
     @NotNull
     private String biddingPackageCode;
     private String biddingPackageName;
+    private String vendorSelectionMethod;
 //    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date emitDate; // ngày phát hành
     @Valid
