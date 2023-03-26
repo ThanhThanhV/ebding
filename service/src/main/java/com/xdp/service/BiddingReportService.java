@@ -102,41 +102,40 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
     }
 
     @Transactional
-    public BidsOpenReport changeState(Long companyId, String actorId, String id, BidsOpenReportStateCommand command) {
-
-        return null;
+    public BiddingReport changeState(Long companyId, String actorId, String id, String state) {
+        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        //@@@FIXME: check state
+        biddingReport.setState(state);
+        return repository.save(biddingReport);
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        // nothing
         BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
-            nexState = BidsOpenReportStateEnum.APPROVED.getValue();
+            nexState = BiddingReportStateEnum.APPROVED.getValue();
 
         } else if (state == EOStateEnum.REJECTED) {
-            nexState = BidsOpenReportStateEnum.CANCELED.getValue();
+            nexState = BiddingReportStateEnum.CANCELED.getValue();
 
         } else if (state == EOStateEnum.CANCELED) {
-            nexState = BidsOpenReportStateEnum.CANCELED.getValue();
+            nexState = BiddingReportStateEnum.CANCELED.getValue();
 
         } else if (state == EOStateEnum.SIGNING) {
-            nexState = BidsOpenReportStateEnum.PENDING.getValue();
+            nexState = BiddingReportStateEnum.PENDING.getValue();
 
         } else if (state == EOStateEnum.RETURNED) {
-            nexState = BidsOpenReportStateEnum.REJECTED.getValue();
+            nexState = BiddingReportStateEnum.REJECTED.getValue();
 
         } else if (state == EOStateEnum.DRAFT) {
-            nexState = BidsOpenReportStateEnum.RECALL.getValue();
+            nexState = BiddingReportStateEnum.RECALL.getValue();
 
         } else {
             // nexState = null;
         }
         if (nexState != null) {
-//            BidsOpenReportStateCommand eaState = BidsOpenReportStateCommand.builder().nextState(nexState).build();
-//            changeState(companyId, null, bidsOpenReport.getId(), eaState);
-
+            changeState(companyId, null, biddingReport.getId(), nexState);
         }
     }
 }
