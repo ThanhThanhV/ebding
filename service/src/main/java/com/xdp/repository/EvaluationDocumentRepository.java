@@ -13,15 +13,23 @@ public interface EvaluationDocumentRepository extends BaseRepo<EvaluationDocumen
     Optional<EvaluationDocument> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
 
     Optional<EvaluationDocument> findByIdAndStatus(String id, int status);
+
     Optional<EvaluationDocument> findByIdAndStateIn(String id, Set<String> states);
+
     List<EvaluationDocument> findByEvaluationTypeAndVendorCodeInAndDoneAndStatus(String evaluationType, List<String> vendorCodes, boolean done, int status);
 
     List<EvaluationDocument> findByVendorCodeAndEmployeeIdAndBiddingCodeAndTypeAndStatus(String vendorCode, String employeeId, String biddingCode, String type, int status);
+
     List<EvaluationDocument> findByBiddingCodeAndTypeAndFinalEvaluationAndStatus(String biddingCode, String type, Boolean finalEvaluation, int status);
+
+    List<EvaluationDocument> findByBiddingCodeAndTypeAndStatus(String biddingCode, String type, int status);
+
+    List<EvaluationDocument> findByBiddingCodeAndTypeAndEvaluationTypeAndStatus(String biddingCode, String type, String evaluationType, int status);
 
     List<EvaluationDocument> findByEmployeeIdAndBiddingCodeAndTypeAndStatus(String employeeId, String biddingCode, String type, int status);
 
     List<EvaluationDocument> findByBiddingCodeAndStateAndFinalEvaluationAndStatus(String biddingCode, String state, Boolean finalEvaluation, int status);
+
     List<EvaluationDocument> findByStateAndFinalEvaluationAndStatus(String state, Boolean finalEvaluation, int status);
 
     List<EvaluationDocument> findByBiddingCodeAndEvaluationTypeAndVendorCodeAndTypeAndStatus(String biddingCode, String evaluationType, String vendorCode, String type, int status);

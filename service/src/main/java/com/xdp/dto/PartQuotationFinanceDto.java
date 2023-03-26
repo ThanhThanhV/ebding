@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.persistence.Column;
 import java.util.Date;
 
 @Data
@@ -16,6 +17,16 @@ import java.util.Date;
 public class PartQuotationFinanceDto {
     private String id;
     private String evaluationType;
+    private String evaluationName;
     private Date evaluationDate;
+    private String vendorCode; // mã nhà thầu đánh giá
+    private String biddingCode; // mã gói thầu
+    private String evaluationId; // loại đánh giá, lưu id
+    private String evaluationMethod; // phương pháp đánh giá
+    private String result; // kết quả
+    private boolean done; // hoàn thành đánh giá hay chưa
+    private String rank; // xếp hạng
+    @Column(columnDefinition = "nvarchar(255)")
+    private String comment; // ý kiến
     private String status;
 }
