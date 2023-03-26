@@ -177,6 +177,7 @@ public class BiddingPackageItemService implements Loggable {
                                                      String vendorId,
                                                      String biddingPackageCode,
                                                      Long tax,
+                                                     String partCode,
                                                      List<VspPartCreateCommand.VspItemCreateCommand> vspItemCreateCommand) {
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
@@ -200,6 +201,7 @@ public class BiddingPackageItemService implements Loggable {
                             .vendorId(vendorId)
                             .vendorName(item.getVendorName())
                             .biddingCode(biddingPackageCode)
+                            .partCode(partCode)
                             .state("NEW")
                             .build();
                     newList.add(newQuotation);

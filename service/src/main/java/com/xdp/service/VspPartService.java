@@ -202,6 +202,57 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
+    public List<VspPartQuotationDto> filterItemsByBiddingCodeAndVendorIds(Long companyId, String biddingPackageCode, List<String> vendorId) {
+
+        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdInAndBiddingCode(vendorId, biddingPackageCode);
+
+        Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
+
+        if (check.isEmpty()) {
+            throw new BusinessException("vsp_part_not_found");
+        }
+
+        String vendorSelectionPlanId = check.get().getId();
+
+        List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
+                (vendorSelectionPlanId);
+        List<VspPartQuotationDto> vspPartDtos = MapperUtils.map(vspParts, VspPartQuotationDto.class);
+
+        List<BiddingPackageItem> bpItems = biddingPackageItemRepository.findVendorSelectionPlanId
+                (vendorSelectionPlanId);
+
+        for (VspPartQuotationDto part : vspPartDtos) {
+            List<BiddingPackageItemQuotationDto> list = new ArrayList<>();
+
+            part.setItems(new ArrayList<>());
+            List<BiddingPackageItem> items = bpItems.stream()
+                    .filter(item -> part.getPartCode().equals(item.getPartCode()))
+                    .collect(Collectors.toList());
+
+            for (BiddingPackageItem item : items) {
+                BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
+                if (checkQuotation.size() == 0) {
+                    biddingPackageItemQuotationDto.setPriceQuotation(null);
+                } else {
+                    for (BiddingPackageItemQuotation quo : checkQuotation) {
+                        if (item.getId().equals(quo.getItemId())) {
+                            part.setTax(quo.getTax());
+                            biddingPackageItemQuotationDto.setPriceQuotation(quo.getPriceQuotation());
+                            biddingPackageItemQuotationDto.setPricePerItem(quo.getPricePerItem());
+                            biddingPackageItemQuotationDto.setProducer(quo.getProducer());
+                            biddingPackageItemQuotationDto.setState(quo.getState());
+                        }
+                    }
+                }
+                list.add(biddingPackageItemQuotationDto);
+            }
+            part.getItems().addAll(list);
+        }
+        return vspPartDtos;
+
+    }
+
+    @Transactional(readOnly = true)
     public List<PartQuotationDto> getPart(Long companyId, String biddingPackageCode) {
         List<PartQuotationDto> result = new ArrayList<>();
         List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByStateAndBiddingCode("QUOTED", biddingPackageCode);
