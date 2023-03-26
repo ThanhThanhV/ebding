@@ -21,4 +21,5 @@ public class FilterTenderNoticeDto {
     private Date end;
     private Date startPost;
     private Date endPost;
+    private String type;
 }

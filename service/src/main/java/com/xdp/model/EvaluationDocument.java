@@ -24,18 +24,23 @@ public class EvaluationDocument extends PersistableEntity<String> {
     private String id;
     private String type; // tài chính hay kĩ thuật
     private String employeeId; // người đánh giá
+    @Column(columnDefinition = "nvarchar(255)")
     private String employeeName; // người đánh giá
     private String vendorCode; // mã nhà thầu đánh giá
     private String biddingCode; // mã gói thầu
     private String evaluationId; // loại đánh giá, lưu id
     private String evaluationType; // loại đánh giá, lưu id
+    @Column(columnDefinition = "nvarchar(255)")
     private String evaluationName; // tên loại đánh giá
     private String evaluationMethod; // phương pháp đánh giá
     private String result; // kết quả
     private boolean done; // hoàn thành đánh giá hay chưa
     private String rank; // xếp hạng
+    @Column(columnDefinition = "nvarchar(255)")
     private String comment; // ý kiến
     private Long totalScore; // tổng điểm
+    private Integer maxScore; // tổng điểm
+    private Integer minScore; // tổng điểm
     private String state; // trạng thái trình kí
     private Boolean finalEvaluation; // có p người đánh giá cuối k
 }

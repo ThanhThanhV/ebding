@@ -17,7 +17,7 @@ import java.util.Date;
 public class TenderNoticeUpdateCommand implements Serializable {
     private String biddingCode;
     private String biddingName;
-    private String typeBidding;
+    private String type;
     private String name; //tên dự án/dự toán mua sắm
     private Date releaseBiddingDocumentDate; // thời gian phát hành
     private Date closeBiddingDate;
