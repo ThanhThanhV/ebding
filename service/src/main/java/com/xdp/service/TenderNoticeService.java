@@ -255,7 +255,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         TenderNotice result = TenderNotice.builder()
                 .companyId(cid)
                 .createBy(uid)
-                .code(genCode())
+                .code(genCode(command.getType()))
                 .type(command.getType())
                 .biddingCode(command.getBiddingCode())
                 .biddingName(command.getBiddingName())
@@ -359,11 +359,13 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             lanuage = "vi";
         } else lanuage = "en";
 
+        if (tenderNotice.getBiddingDocumentFee() == null){
+            tenderNotice.setBiddingDocumentFee(0L);
+        }
         String numberToText = NumToViet.num2String(tenderNotice.getBiddingDocumentFee());
         //map object to json
-        List<String> time = List.of(tenderNotice.getTimeCoverValue().split(";"));
-        String timeValue = String.valueOf(TimeUnitEnum.valueOf(time.get(1)).getValue());
-        String timeConvert = MessageContext.getMessage(timeValue, LocaleUtils.toLocale(lanuage));
+
+
 
         String releaseBiddingDocumentDate = DateToViet.formatDate(tenderNotice.getReleaseBiddingDocumentDate(), "MINUTE", lanuage);
 
@@ -414,7 +416,13 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         map.put("numberToText", numberToText);
         map.put("biddingDocumentFee", String.format("%,d", tenderNotice.getBiddingDocumentFee()).replace(",", "."));
         map.put("postDate", postDate);
-        map.put("timeCoverValue", time.get(0) + " " + timeConvert);
+
+        if (tenderNotice.getTimeCoverValue() != null ) {
+            List<String> time = List.of(tenderNotice.getTimeCoverValue().split(";"));
+            String timeValue = String.valueOf(TimeUnitEnum.valueOf(time.get(1)).getValue());
+            String timeConvert = MessageContext.getMessage(timeValue, LocaleUtils.toLocale(lanuage));
+            map.put("timeCoverValue", time.get(0) + " " + timeConvert);
+        }
         String result = NotificationService.replace(map, content);
 
         tenderNotice.setNoticeFillContent(result);
@@ -523,18 +531,18 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         return new TenderNotice();
     }
 
-    private String genCode() {
-        List<TenderNotice> check = repository.findByTypeValue();
+    private String genCode(String type) {
+        List<TenderNotice> check = repository.findByTypeValue(type);
 
         if (check.size() == 0) {
-            return "TBMT" + "_000001";
+            return type + "_000001";
         }
         String count[] = check.get(0).getCode().split("_");
 
         int dem = 6;
         String format = "%0" + dem + "d";
 
-        return "TBMT_" + String.format(format, Integer.parseInt(count[1]) + 1);
+        return type + "_" + String.format(format, Integer.parseInt(count[1]) + 1);
     }
 
 

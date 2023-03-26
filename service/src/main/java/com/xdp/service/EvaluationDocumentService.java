@@ -394,93 +394,111 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 repository.save(evaluationDocument);
                 return evaluationDocumentDetailRepository.saveAll(listEvaluation);
             }
-        } else if (evaluationDocument.getType().equals("TC")) {
-            if (listEvaluation.size() == 0) {
-                List<EvaluationDocumentDetail> result = new ArrayList<>();
-
-                //nếu chưa có thì tạo mới
-                for (EvaluationDocumentDetailCommand i : command.getDetails()) {
-                    EvaluationDocumentDetail evaluationDocumentDetail = EvaluationDocumentDetail.builder()
-                            .evaluationDocumentId(evaluationDocumentId)
-                            .pass(i.getPass())
-                            .note(i.getNote())
-                            .evaluationId(i.getEvaluationId())
-                            .evaluationCode(i.getEvaluationCode())
-                            .keyFinance(i.getKey())
-                            .vendorCode(i.getVendorCode())
-                            .value(i.getValue())
-                            .companyId(cid)
-                            .createBy(uid)
-                            .createDate(new Date())
-                            .build();
-                    //check loại đánh giá là đat/không đạt
-                    if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL")) {
-                        if (i.getPass() == null) {
-                            throw new BsrException(400, "pass is null");
-                        }
-                        if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
-                            canSave++;
-                        } else if (i.getPass().equals("NO")) {
-                            canSave++;
-                        }
-                    }
-                    result.add(evaluationDocumentDetail);
-                }
-                if (canSave != command.getDetails().size()) {
-                    throw new BsrException(400, "cannot_save");
-                }
-                return evaluationDocumentDetailRepository.saveAll(result);
-            } else {
-                // nếu đã có thì thực hiện cập nhật lại thông tin
-                for (EvaluationDocumentDetailCommand i : command.getDetails()) {
-                    for (EvaluationDocumentDetail j : listEvaluation) {
-                        if (i.getId() != null && i.getId().equals(j.getId())) {
-                            j.setNote(i.getNote());
-                            j.setValue(i.getValue());
-                            j.setVendorCode(i.getVendorCode());
-                            j.setPass(i.getPass());
-                            j.setScore(i.getScore());
-                            j.setModifiedDate(new Date());
-                            j.setUpdateBy(uid);
-
-                            //check loại đánh giá là đat/không đạt
-                            if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL")) {
-                                if (i.getPass() == null) {
-                                    throw new BsrException(400, "pass is null");
-                                }
-                                if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
-                                    canSave++;
-                                } else if (i.getPass().equals("NO")) {
-                                    canSave++;
-                                }
-                            }
-
-                            //@TODO cần cập nhật chỗ a Thắng để tính rank
-                            if (check.get().getEvaluationMethod().equals("method")) {
-                                if (i.getPass() == null) {
-                                    throw new BsrException(400, "pass is null");
-                                }
-                                if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
-                                    canSave++;
-                                } else if (i.getPass().equals("NO")) {
-                                    canSave++;
-                                }
-                            }
-                        }
-
-                    }
-                }
-                if (canSave != command.getDetails().size()) {
-                    throw new BsrException(400, "cannot_save");
-                }
-                evaluationDocument.setComment(command.getComment());
-                repository.save(evaluationDocument);
-                return evaluationDocumentDetailRepository.saveAll(listEvaluation);
-            }
         } else {
             throw new BsrException(400, "type not valid");
         }
     }
+
+//    @Transactional
+//    public List createOrUpdateDetailFinance(Long cid, String uid, EvaluationDocumentDetailCreateCommand command, String biddingCode) {
+//        Integer canSave = 0;
+//
+//        List<EvaluationDocument> check = repository.findByBiddingCodeAndTypeAndStatus(biddingCode, "TC", Constants.ENTITY_ACTIVE);
+//        if (check.isEmpty()) {
+//            throw new BsrException(400, "cannot-found");
+//        }
+//
+//        EvaluationDocument evaluationDocument = check.g;
+//        //kiểm tra xem có các tiêu chí k
+//        List<EvaluationDocumentDetail> listEvaluation = evaluationDocumentDetailRepository.findByEvaluationDocumentIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE);
+//        if (evaluationDocument.getType().equals("TC")) {
+//            if (listEvaluation.size() == 0) {
+//                List<EvaluationDocumentDetail> result = new ArrayList<>();
+//
+//                //nếu chưa có thì tạo mới
+//                for (EvaluationDocumentDetailCommand i : command.getDetails()) {
+//                    EvaluationDocumentDetail evaluationDocumentDetail = EvaluationDocumentDetail.builder()
+//                            .evaluationDocumentId(evaluationDocumentId)
+//                            .pass(i.getPass())
+//                            .note(i.getNote())
+//                            .evaluationId(i.getEvaluationId())
+//                            .evaluationCode(i.getEvaluationCode())
+//                            .keyFinance(i.getKey())
+//                            .vendorCode(i.getVendorCode())
+//                            .value(i.getValue())
+//                            .companyId(cid)
+//                            .createBy(uid)
+//                            .createDate(new Date())
+//                            .build();
+//                    //check loại đánh giá là đat/không đạt
+//                    if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL")) {
+//                        if (i.getPass() == null) {
+//                            throw new BsrException(400, "pass is null");
+//                        }
+//                        if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
+//                            canSave++;
+//                        } else if (i.getPass().equals("NO")) {
+//                            canSave++;
+//                        }
+//                    }
+//                    result.add(evaluationDocumentDetail);
+//                }
+//                if (canSave != command.getDetails().size()) {
+//                    throw new BsrException(400, "cannot_save");
+//                }
+//                return evaluationDocumentDetailRepository.saveAll(result);
+//            } else {
+//                // nếu đã có thì thực hiện cập nhật lại thông tin
+//                for (EvaluationDocumentDetailCommand i : command.getDetails()) {
+//                    for (EvaluationDocumentDetail j : listEvaluation) {
+//                        if (i.getId() != null && i.getId().equals(j.getId())) {
+//                            j.setNote(i.getNote());
+//                            j.setValue(i.getValue());
+//                            j.setVendorCode(i.getVendorCode());
+//                            j.setPass(i.getPass());
+//                            j.setScore(i.getScore());
+//                            j.setModifiedDate(new Date());
+//                            j.setUpdateBy(uid);
+//
+//                            //check loại đánh giá là đat/không đạt
+//                            if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL")) {
+//                                if (i.getPass() == null) {
+//                                    throw new BsrException(400, "pass is null");
+//                                }
+//                                if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
+//                                    canSave++;
+//                                } else if (i.getPass().equals("NO")) {
+//                                    canSave++;
+//                                }
+//                            }
+//
+//                            //@TODO cần cập nhật chỗ a Thắng để tính rank
+//                            if (check.get().getEvaluationMethod().equals("method")) {
+//                                if (i.getPass() == null) {
+//                                    throw new BsrException(400, "pass is null");
+//                                }
+//                                if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
+//                                    canSave++;
+//                                } else if (i.getPass().equals("NO")) {
+//                                    canSave++;
+//                                }
+//                            }
+//                        }
+//
+//                    }
+//                }
+//                if (canSave != command.getDetails().size()) {
+//                    throw new BsrException(400, "cannot_save");
+//                }
+//                evaluationDocument.setComment(command.getComment());
+//                repository.save(evaluationDocument);
+//                return evaluationDocumentDetailRepository.saveAll(listEvaluation);
+//            }
+//        } else {
+//            throw new BsrException(400, "type not valid");
+//        }
+//    }
+
 
     @Transactional
     public EvaluationDocumentDetailDto getEvaluationDetail(Long cid, String uid, String evaluationDocumentId) {
