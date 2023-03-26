@@ -1,0 +1,68 @@
+package com.xdp.service;
+
+import com.xdp.command.AcCreateUpdateCommand;
+import com.xdp.command.AcDetailCreateUpdateCommand;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.model.AppraisalContentDetail;
+import com.xdp.repository.AppraisalContentDetailRepository;
+import com.xdp.utils.constant.Constants;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Date;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+@Service
+@Log4j2
+@RequiredArgsConstructor
+public class AppraisalContentDetailService implements Loggable {
+    private final AppraisalContentDetailRepository appraisalContentDetailRepository;
+
+    @Transactional
+    public void createOrUpdate(Long companyId, String actorId, String documentAppraisalReportId,
+                                                         Map<String, List<AcDetailCreateUpdateCommand>> map) {
+        removeAll(companyId, documentAppraisalReportId);
+        create(companyId, actorId, documentAppraisalReportId, map);
+    }
+
+    private List<AppraisalContentDetail> create(Long companyId, String actorId, String documentAppraisalReportId,
+                                                  Map<String, List<AcDetailCreateUpdateCommand>> map) {
+//        TODO set value by category code
+        Date now = Date.from(Instant.now());
+        List<AppraisalContentDetail> appraisalContentDetails = new ArrayList<>();
+        for (Map.Entry<String, List<AcDetailCreateUpdateCommand>> entry : map.entrySet()) {
+            for (AcDetailCreateUpdateCommand item : entry.getValue()) {
+                AppraisalContentDetail appraisalContentDetail = AppraisalContentDetail.builder()
+                        .companyId(companyId)
+                        .documentAppraisalReportId(documentAppraisalReportId)
+                        .categoryCode(item.getCategoryCode())
+                        .number(item.getNumber())
+                        .parentNumber(item.getParentNumber())
+                        .blockContent(item.getBlockContent())
+                        .requireContent(item.getRequireContent())
+                        .actualProcessTime(item.getActualProcessTime())
+                        .mediaMethod(item.getMediaMethod())
+                        .result(item.getResult())
+                        .createDate(now)
+                        .createBy(actorId)
+                        .build();
+                appraisalContentDetails.add(appraisalContentDetail);
+            }
+        }
+        return appraisalContentDetailRepository.saveAll(appraisalContentDetails);
+    }
+
+    private void removeAll(Long companyId, String documentAppraisalReportId) {
+        List<AppraisalContentDetail> appraisalContentDetails =
+                appraisalContentDetailRepository.findAllByCompanyIdAndDocumentAppraisalReportIdAndStatus
+                        (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
+        if (appraisalContentDetails.size() > 0) {
+            appraisalContentDetailRepository.deleteAll(appraisalContentDetails);
+        }
+    }
+}
