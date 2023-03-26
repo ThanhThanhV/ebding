@@ -24,6 +24,7 @@ public class BiddingReportDto {
     private String state;
     private String biddingPackageCode;
     private String biddingPackageName;
+    private String vendorSelectionMethod;
     private Date emitDate;
     private String decisions; // quyết định
     private String letters; // công văn

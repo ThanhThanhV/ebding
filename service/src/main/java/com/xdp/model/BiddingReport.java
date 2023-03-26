@@ -36,6 +36,8 @@ public class BiddingReport extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(500)")
     private String biddingPackageName;
 
+    private String vendorSelectionMethod; // phương thức lựa chọn: 1 túi, 2 túi
+
     private Date emitDate; // ngày phát hành
 
     @Column(columnDefinition = "nvarchar(2000)", length = 2000)
