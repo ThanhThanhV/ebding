@@ -27,13 +27,11 @@ public class BiddingReportCommand implements Serializable {
     @NotNull
     private String biddingPackageCode;
     private String biddingPackageName;
-    @NotNull
 //    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
     private Date emitDate; // ngày phát hành
     @Valid
     private ValidList<DecisionCommand> decisions; // quyết định
-    @Valid
-    private ValidList<DecisionCommand> letters; // công văn
+    private List<DecisionCommand> letters; // công văn
     @NotNull
     private String propose; // kiến nghị
     @NotNull
