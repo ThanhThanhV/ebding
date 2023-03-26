@@ -20,9 +20,10 @@ import java.util.Set;
 public interface TenderNoticeRepository extends JpaRepository<TenderNotice, String>, BaseRepo<TenderNotice, String> {
     @Query(value = "SELECT bd " +
             "from TenderNotice bd " +
+            "where type = :type " +
             "order by bd.createDate " +
             "DESC")
-    List<TenderNotice> findByTypeValue();
+    List<TenderNotice> findByTypeValue(String type);
 
     Optional<TenderNotice> findByIdAndStatusIn(String id, Set<Integer> status);
 
