@@ -72,4 +72,6 @@ public class EvaluationCriteria extends PersistableEntity<String> {
     private String evaluationSpecDetailId;
 //    so luong
     private Integer quantity;
+//  ma key cua danh sach chi tieu cua danh gia tai chinh
+    private String shortenCode;
 }
