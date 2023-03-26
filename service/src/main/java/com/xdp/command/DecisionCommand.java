@@ -1,0 +1,30 @@
+package com.xdp.command;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import javax.validation.constraints.NotNull;
+import java.io.Serializable;
+import java.util.Date;
+import java.util.List;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class DecisionCommand implements Serializable {
+    @NotNull
+    private String number; // số quyết định
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date releaseDate; // ngày ban hành
+    @NotNull
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    private Date effectDate; // ngày hiệu lực
+    private String releaseOffice; // cấp thẩm quyền
+    private String description; // trích yếu
+}

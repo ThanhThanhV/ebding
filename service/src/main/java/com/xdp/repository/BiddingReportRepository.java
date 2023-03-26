@@ -1,0 +1,40 @@
+package com.xdp.repository;
+
+import com.xdp.lib.repo.BaseRepo;
+import com.xdp.model.BiddingPackageLetter;
+import com.xdp.model.BiddingReport;
+import com.xdp.model.BidsOpenReport;
+import org.apache.ibatis.annotations.Param;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface BiddingReportRepository extends BaseRepo<BiddingReport, String> {
+    @Query(value = "select br " +
+            "from BiddingReport as br " +
+            "where br.companyId = :companyId " +
+            "  and br.status = 1 " +
+            "  and ((lower(br.biddingPackageCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    or (lower(br.biddingPackageName) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    ) " +
+            "  and (br.biddingPackageCode in (:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
+            "  and (br.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "  and (br.type in (:type) or COALESCE(:type, '#') = '#') " +
+            "  and (br.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (br.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "order by br.createDate desc")
+    Page<BiddingReport> filter(@Param("companyId") Long companyId,
+                                      @Param("query") String query,
+                                      @Param("biddingPackageCode") List<String> biddingPackageCode,
+                                      @Param("state") List<String> state,
+                                      @Param("type") List<String> type,
+                                      @Param("from") Date from,
+                                      @Param("to") Date to,
+                                      Pageable pageable);
+}
