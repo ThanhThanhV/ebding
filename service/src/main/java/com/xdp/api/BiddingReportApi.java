@@ -61,4 +61,11 @@ public class BiddingReportApi {
                                   @PathVariable("id") String id) {
         return ResponseUtils.handlerSuccess(biddingReportService.detail(companyId, userId, id));
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity delete(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @PathVariable("id") String id) throws Exception {
+        return ResponseUtils.handlerSuccess(biddingReportService.delete(id, userId, companyId));
+    }
 }
