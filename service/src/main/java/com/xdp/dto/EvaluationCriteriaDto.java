@@ -39,6 +39,7 @@ public class EvaluationCriteriaDto {
     private String evaluationSpecDetailId;
     private Integer quantity;
     private String shortenCode;
+    private String requirementContent;
     private Integer status;
     private String createBy;
     private Date createDate;
