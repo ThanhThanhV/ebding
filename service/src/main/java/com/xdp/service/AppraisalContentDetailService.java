@@ -35,6 +35,9 @@ public class AppraisalContentDetailService implements Loggable {
 //        TODO set value by category code
         Date now = Date.from(Instant.now());
         List<AppraisalContentDetail> appraisalContentDetails = new ArrayList<>();
+        if(map.isEmpty()){
+            return appraisalContentDetails;
+        }
         for (Map.Entry<String, List<AcDetailCreateUpdateCommand>> entry : map.entrySet()) {
             for (AcDetailCreateUpdateCommand item : entry.getValue()) {
                 AppraisalContentDetail appraisalContentDetail = AppraisalContentDetail.builder()

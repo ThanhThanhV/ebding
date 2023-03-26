@@ -54,29 +54,29 @@ public class BiddingReport extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(2000)", length = 2000)
     private String reason; // Lý do hủy thầu
 
-//    bao cao tham dinh HSDXKT/ HSDXTC/ ket qua LCNT
-//    bao cao danh gia HSDXKT
-    private String techProposalReportNumber;
-
-//    bao cao  danh gia HSDXTC
-    private String financeProposalReportNumber;
-
-//    can cu quyet dinh chung
-    private String decisionAddGrounds;
-
-//    can cu bo sung cua thong tin co ban
-    private String baseInfoAddGrounds;
-
-//    Tóm tắt toàn bộ quá trình tổ chức lựa chọn nhà thầu
-//    Báo cáo đánh giá HSĐXKT
-    private String techProEvaluationReport;
-
-//    Tóm tắt toàn bộ quá trình tổ chức lựa chọn nhà thầu *
-    private String vendorSelectionSummary;
-
-//   Kiến nghị của bên mời thầu về kết quả đánh giá hồ sơ đề xuất về kỹ thuật *
-    private String  bidSolicitorComment;
-
-//    ý kiến của tổ thẩm định
-    private String appraisalTeamComment;
+////    bao cao tham dinh HSDXKT/ HSDXTC/ ket qua LCNT
+////    bao cao danh gia HSDXKT
+//    private String techProposalReportNumber;
+//
+////    bao cao  danh gia HSDXTC
+//    private String financeProposalReportNumber;
+//
+////    can cu quyet dinh chung
+//    private String decisionAddGrounds;
+//
+////    can cu bo sung cua thong tin co ban
+//    private String baseInfoAddGrounds;
+//
+////    Tóm tắt toàn bộ quá trình tổ chức lựa chọn nhà thầu
+////    Báo cáo đánh giá HSĐXKT
+//    private String techProEvaluationReport;
+//
+////    Tóm tắt toàn bộ quá trình tổ chức lựa chọn nhà thầu *
+//    private String vendorSelectionSummary;
+//
+////   Kiến nghị của bên mời thầu về kết quả đánh giá hồ sơ đề xuất về kỹ thuật *
+//    private String  bidSolicitorComment;
+//
+////    ý kiến của tổ thẩm định
+//    private String appraisalTeamComment;
 }
