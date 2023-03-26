@@ -38,6 +38,7 @@ public class EvaluationDocument extends PersistableEntity<String> {
     private String rank; // xếp hạng
     @Column(columnDefinition = "nvarchar(255)")
     private String comment; // ý kiến
+    private Long totalPrice; // tổng điểm
     private Long totalScore; // tổng điểm
     private Integer maxScore; // tổng điểm
     private Integer minScore; // tổng điểm

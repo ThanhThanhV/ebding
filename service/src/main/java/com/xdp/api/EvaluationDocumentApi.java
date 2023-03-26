@@ -51,18 +51,19 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetail(cid, uid, evaluationDocumentId));
     }
 
+    @GetMapping("/finance/{biddingCode}")
+    public ResponseEntity getByEvaluationFormIdByBiddingCode(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @RequestParam() String evaluationType,
+                                                @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinance(cid, uid, biddingCode, evaluationType));
+    }
+
     @PostMapping("/complete/{evaluationDocumentId}")
     public ResponseEntity completeEvaluationForm(@RequestHeader("cid") Long cid,
                                                  @RequestHeader("uid") String uid,
                                                  @PathVariable("evaluationDocumentId") String evaluationDocumentId) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.completeEvaluation(cid, uid, evaluationDocumentId));
-    }
-
-    @PostMapping("test/{biddingId}")
-    public ResponseEntity test(@RequestHeader("cid") Long cid,
-                               @RequestHeader("uid") String uid,
-                               @PathVariable("biddingId") String biddingId) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getByBiddingCodeTest(cid, uid, biddingId));
     }
 
     @PostMapping("list-bidding")
