@@ -3,12 +3,9 @@ package com.xdp.service;
 import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BiddingReportCommand;
-import com.xdp.command.BidsOpenReportCreateUpdateCommand;
 import com.xdp.command.BidsOpenReportStateCommand;
-import com.xdp.command.BpLetterCriteria;
+import com.xdp.command.DecisionCommand;
 import com.xdp.dto.*;
-import com.xdp.event.BidsOpenReportCreateUpdateEvent;
-import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
@@ -17,22 +14,20 @@ import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.enums.*;
-import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang.StringUtils;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.util.SerializationUtils;
 
+import javax.validation.ConstraintViolation;
+import javax.validation.Validation;
+import javax.validation.Validator;
+import javax.validation.ValidatorFactory;
 import java.text.ParseException;
-import java.time.Instant;
-import java.util.Calendar;
-import java.util.Date;
 import java.util.List;
-import java.util.Optional;
+import java.util.Objects;
+import java.util.Set;
 
 @Service
 public class BiddingReportService extends BaseService<BiddingReport, String, BiddingReportRepository> implements Loggable {
@@ -50,16 +45,30 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         return new PageImpl<>(dto, pageable, paged.getTotalElements());
     }
 
+    private void validateLetter(List<DecisionCommand> letters) {
+        ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
+        Validator validator = factory.getValidator();
+        for (DecisionCommand letter : letters) {
+            Set<ConstraintViolation<DecisionCommand>> violations = validator.validate(letter);
+            if (violations.size() > 0) throw new BsrException(400, "Validate error");
+        }
+    }
+
     @Transactional
     public BiddingReportDto create(Long companyId, String actorId, BiddingReportCommand command) throws Exception {
-
         BiddingReport biddingReport = MapperUtils.map(command, BiddingReport.class);
         biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
-        biddingReport.setLetters(new Gson().toJson(command.getLetters()));
         biddingReport.setState(BiddingReportStateEnum.NEW.getValue());
         biddingReport.setCompanyId(companyId);
         biddingReport.setCreateBy(actorId);
         biddingReport.setUpdateBy(actorId);
+
+        if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT.getValue())) {
+            if (command.getEmitDate() == null) throw new BsrException(400, "Validate error");
+            validateLetter(command.getLetters());
+            biddingReport.setLetters(new Gson().toJson(command.getLetters()));
+        }
+
         biddingReport = repository.save(biddingReport);
 
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
@@ -67,16 +76,18 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
 
     @Transactional
     public BiddingReportDto update(Long companyId, String actorId, String id, BiddingReportCommand command) {
-//        BiddingReport newBiddingReport = MapperUtils.map(command, BiddingReport.class);
         BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
 
-//        MapperUtils.copy(biddingReport, newBiddingReport, "biddingPackageCode", "biddingPackageName");
-
         biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
-        biddingReport.setLetters(new Gson().toJson(command.getLetters()));
         biddingReport.setEmitDate(command.getEmitDate());
         biddingReport.setPropose(command.getPropose());
         biddingReport.setReason(command.getReason());
+
+        if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT.getValue())) {
+            if (command.getEmitDate() == null) throw new BsrException(400, "Validate error");
+            validateLetter(command.getLetters());
+            biddingReport.setLetters(new Gson().toJson(command.getLetters()));
+        }
 
         biddingReport = repository.save(biddingReport);
 
