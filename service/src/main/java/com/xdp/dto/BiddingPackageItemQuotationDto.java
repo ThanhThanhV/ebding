@@ -43,5 +43,6 @@ public class BiddingPackageItemQuotationDto {
     private Long priceQuotation; //báo giá (màn phía portal)
     private String producer;
     private Long pricePerItem;
+    private String state;
 
 }
