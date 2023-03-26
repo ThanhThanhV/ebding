@@ -66,10 +66,9 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
 
     private String genericCode(Long companyId, String type) {
         BiddingReport biddingReport = repository.findTopByCompanyIdAndTypeAndStatusOrderByCreateDateDesc(companyId, type, Constants.ENTITY_ACTIVE);
-        String lastCode = biddingReport.getCode();
         Integer numb = 1;
-        if (lastCode != null) {
-            numb = Integer.valueOf(lastCode.split("_")[1]);
+        if (biddingReport != null && biddingReport.getCode() != null) {
+            numb = Integer.valueOf(biddingReport.getCode().split("_")[1]);
             numb += 1;
         }
         return String.format("%s%03d", CODE_PREFIX.get(type), numb);
