@@ -55,6 +55,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
                 .biddingMethod(evaluationFormCreateCommand.getBiddingMethod())
                 .biddingType(evaluationFormCreateCommand.getBiddingType())
                 .state(EvaluationFormStateEnum.NEW.getValue())
+                .biddingForm(evaluationFormCreateCommand.getBiddingForm())
                 .createBy(actorId)
                 .build();
 
@@ -85,6 +86,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         evaluationForm.setBiddingCode(command.getBiddingCode());
         evaluationForm.setBiddingName(command.getBiddingName());
         evaluationForm.setBiddingMethod(command.getBiddingMethod());
+        evaluationForm.setBiddingForm(command.getBiddingForm());
         evaluationForm.setName(command.getName());
         evaluationForm.setUpdateBy(actorId);
         evaluationForm.setModifiedDate(Date.from(Instant.now()));
