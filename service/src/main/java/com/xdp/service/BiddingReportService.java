@@ -48,9 +48,11 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
     private void validateLetter(List<DecisionCommand> letters) {
         ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
         Validator validator = factory.getValidator();
-        for (DecisionCommand letter : letters) {
-            Set<ConstraintViolation<DecisionCommand>> violations = validator.validate(letter);
-            if (violations.size() > 0) throw new BsrException(400, "Validate error");
+        if (letters != null) {
+            for (DecisionCommand letter : letters) {
+                Set<ConstraintViolation<DecisionCommand>> violations = validator.validate(letter);
+                if (violations.size() > 0) throw new BsrException(400, "Validate error");
+            }
         }
     }
 
