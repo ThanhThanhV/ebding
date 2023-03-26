@@ -55,6 +55,7 @@ public class TenderNoticeListDto {
     private Boolean care;
     private Integer status;
     private String statusBidding; // get list liên quan đến
+    private String typeTenderNotice; // get list liên quan đến
     private Date closeNewBiddingDate;
     private Date openNewBiddingDate;
 }

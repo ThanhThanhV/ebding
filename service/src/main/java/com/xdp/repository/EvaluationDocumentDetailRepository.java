@@ -14,5 +14,5 @@ public interface EvaluationDocumentDetailRepository extends BaseRepo<EvaluationD
 
     Boolean existsByEvaluationDocumentIdAndStatus(String evaluationDocumentId, Integer status);
     List<EvaluationDocumentDetail> findByEvaluationDocumentIdAndStatus(String evaluationDocumentId, Integer status);
-    List<EvaluationDocumentDetail> findByEvaluationDocumentIdInAndStatus(Set<String> evaluationDocumentId, Integer status);
+    List<EvaluationDocumentDetail> findByEvaluationDocumentIdInAndVendorCodeAndStatus(Set<String> evaluationDocumentId, String vendorCode, Integer status);
 }

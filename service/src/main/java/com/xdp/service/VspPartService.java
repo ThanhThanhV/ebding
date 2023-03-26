@@ -172,6 +172,7 @@ public class VspPartService implements Loggable {
 
         for (VspPartQuotationDto part : vspPartDtos) {
             List<BiddingPackageItemQuotationDto> list = new ArrayList<>();
+
             part.setItems(new ArrayList<>());
             List<BiddingPackageItem> items = bpItems.stream()
                     .filter(item -> part.getPartCode().equals(item.getPartCode()))
@@ -184,7 +185,10 @@ public class VspPartService implements Loggable {
                 } else {
                     for (BiddingPackageItemQuotation quo : checkQuotation) {
                         if (item.getId().equals(quo.getItemId())) {
+                            part.setTax(quo.getTax());
                             biddingPackageItemQuotationDto.setPriceQuotation(quo.getPriceQuotation());
+                            biddingPackageItemQuotationDto.setPricePerItem(quo.getPricePerItem());
+                            biddingPackageItemQuotationDto.setProducer(quo.getProducer());
                         }
                     }
                 }

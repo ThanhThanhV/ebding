@@ -22,11 +22,14 @@ public class EvaluationDocumentCommand implements Serializable {
     private String biddingCode;
     private String evaluationId;
     private String evaluationType;
+    private String evaluationName;
     private String evaluationMethod;
     private String result;
     private boolean done;
     private String comment;
     private Long totalScore;
+    private Integer maxScore; // tổng điểm
+    private Integer minScore; // tổng điểm
     private String type; // TC/KT
     private boolean finalEvaluation;
 }
