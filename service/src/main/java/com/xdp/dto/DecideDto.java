@@ -14,6 +14,7 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class DecideDto {
+    private String id; // id
     private String number; // số quyết định
     private Date releaseDate; // ngày ban hành
     private Date effectDate; // ngày hiệu lực

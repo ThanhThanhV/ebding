@@ -37,4 +37,16 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
                                       @Param("from") Date from,
                                       @Param("to") Date to,
                                       Pageable pageable);
+
+
+
+    @Query(value = "select br.code " +
+            "from BiddingReport as br " +
+            "where br.companyId = :companyId " +
+            "  and br.status = 1 " +
+            "  and (br.type in (:type) or COALESCE(:type, '#') = '#') " +
+            "order by br.createDate desc")
+    String getLastCodeByType(@Param("companyId") Long companyId, @Param("type") String type);
+
+    BiddingReport findTopByCompanyIdAndTypeAndStatusOrderByCreateDateDesc(Long companyId, String type, int entityActive);
 }

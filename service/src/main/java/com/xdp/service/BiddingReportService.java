@@ -25,12 +25,20 @@ import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
 import java.text.ParseException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
 @Service
 public class BiddingReportService extends BaseService<BiddingReport, String, BiddingReportRepository> implements Loggable {
+
+    final HashMap<String, String> CODE_PREFIX = new HashMap<String, String>(){{
+        put("EVALUATE_TECHNICAL_REPORT", "BCHSĐXKT_");
+        put("EVALUATE_FINANCIAL_REPORT", "BCHSĐXTC_");
+        put("EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT", "BCĐGHSCLG_");
+        put("EVALUATE_BRIEF_REPORT", "BCHSDT_");
+    }};
 
     public BiddingReportService(BiddingReportRepository repository) {
         super(repository);
@@ -56,6 +64,17 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         }
     }
 
+    private String genericCode(Long companyId, String type) {
+        BiddingReport biddingReport = repository.findTopByCompanyIdAndTypeAndStatusOrderByCreateDateDesc(companyId, type, Constants.ENTITY_ACTIVE);
+        String lastCode = biddingReport.getCode();
+        Integer numb = 1;
+        if (lastCode != null) {
+            numb = Integer.valueOf(lastCode.split("_")[1]);
+            numb += 1;
+        }
+        return String.format("%s%03d", CODE_PREFIX.get(type), numb);
+    }
+
     @Transactional
     public BiddingReportDto create(Long companyId, String actorId, BiddingReportCommand command) throws Exception {
         BiddingReport biddingReport = MapperUtils.map(command, BiddingReport.class);
@@ -64,6 +83,8 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         biddingReport.setCompanyId(companyId);
         biddingReport.setCreateBy(actorId);
         biddingReport.setUpdateBy(actorId);
+
+        biddingReport.setCode(genericCode(companyId, command.getType()));
 
         if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT.getValue())) {
             if (command.getEmitDate() == null) throw new BsrException(400, "Validate error");

@@ -25,6 +25,8 @@ public class BiddingReport extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
 
+    private String code;
+
     @Column(columnDefinition = "nvarchar(255)")
     private String type; // BiddingReportTypeEnum
 
