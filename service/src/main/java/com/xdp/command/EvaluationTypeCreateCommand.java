@@ -66,5 +66,7 @@ public class EvaluationTypeCreateCommand  implements Serializable {
         //    id cua chi tiet chi tieu thuoc tieu chi danh gia ben master data
         private String evaluationSpecDetailId;
         private Integer quantity;
+//        danh sach code cua danh sach chi tieu de lam danh gia tai chinh
+        private String shortenCode;
     }
 }

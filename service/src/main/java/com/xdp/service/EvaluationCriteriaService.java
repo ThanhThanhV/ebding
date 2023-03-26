@@ -65,6 +65,7 @@ public class EvaluationCriteriaService {
                     .evaluationCriteriaId(item.getEvaluationCriteriaId())
                     .evaluationSpecDetailId(item.getEvaluationSpecDetailId())
                     .quantity(item.getQuantity())
+                    .shortenCode(item.getShortenCode())
                     .createBy(actorId)
                     .build()
         ).collect(Collectors.toList());
