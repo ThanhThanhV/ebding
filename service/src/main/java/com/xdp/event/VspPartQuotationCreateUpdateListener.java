@@ -20,6 +20,6 @@ public class VspPartQuotationCreateUpdateListener implements InternalEventListen
     public void onEvent(VspPartQuotationCreateUpdateEvent event) {
         VspPartCreateDto data = event.getData();
         biddingPackageItemService.updateQuotationByVendorSelectionPlan
-                (event.getCompanyId(), data.getVendorId(), data.getBiddingPackageCode(), data.getItems());
+                (event.getCompanyId(), data.getVendorId(), data.getBiddingPackageCode(), data.getTax(), data.getPartCode(), data.getItems());
     }
 }

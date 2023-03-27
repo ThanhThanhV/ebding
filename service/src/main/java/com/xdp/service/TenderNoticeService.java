@@ -200,23 +200,23 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         if (filter.getStartPost() == null && filter.getEndPost() == null) {
             if (language.equals("vi")) {
                 data = repository.filterAndFindWithoutPostDateLanguage(letter, start, end,
-                        Set.of("DOMESTIC_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER"),
+                        Set.of("DOMESTIC_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER"), filter.getType(),
                         filter.getBiddingCode(), filter.getStatus(),
                         pageable);
             } else {
                 data = repository.filterAndFindWithoutPostDateLanguage(letter, start, end,
-                        Set.of("INTERNATIONAL_OPEN_BIDDING", "REGULAR_FOREIGN_COMPETITIVE_OFFER"),
+                        Set.of("INTERNATIONAL_OPEN_BIDDING", "REGULAR_FOREIGN_COMPETITIVE_OFFER"), filter.getType(),
                         filter.getBiddingCode(), filter.getStatus(),
                         pageable);
             }
 
         } else {
             if (language.equals("vi")) {
-                data = repository.filterAndFindLanguage(letter, start, end, startPost, endPost,
+                data = repository.filterAndFindLanguage(letter, start, end, filter.getType(), startPost, endPost,
                         Set.of("DOMESTIC_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER"),
                         filter.getBiddingCode(), filter.getStatus(), pageable);
             } else {
-                data = repository.filterAndFindLanguage(letter, start, end, startPost, endPost,
+                data = repository.filterAndFindLanguage(letter, start, end, filter.getType(), startPost, endPost,
                         Set.of("INTERNATIONAL_OPEN_BIDDING", "REGULAR_FOREIGN_COMPETITIVE_OFFER"),
                         filter.getBiddingCode(), filter.getStatus(), pageable);
             }
@@ -247,7 +247,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     }
 
     public TenderNotice create(Long cid, String uid, TenderNoticeCreateCommand command) {
-        Optional<TenderNotice> check = repository.findByBiddingCodeAndStatusIn(command.getBiddingCode(), Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
+        Optional<TenderNotice> check = repository.findByBiddingCodeAndTypeAndStatusIn(command.getBiddingCode(), command.getType(), Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
 
         if (check.isPresent()) {
             throw new BsrException(400, "cannot_create_tender_notice");
@@ -255,7 +255,8 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         TenderNotice result = TenderNotice.builder()
                 .companyId(cid)
                 .createBy(uid)
-                .code(genCode())
+                .code(genCode(command.getType()))
+                .type(command.getType())
                 .biddingCode(command.getBiddingCode())
                 .biddingName(command.getBiddingName())
                 .typeBidding(command.getTypeBidding())
@@ -294,7 +295,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     @Transactional
     public TenderNotice update(Long cid, String uid, String id, TenderNoticeUpdateCommand command) {
-        Optional<TenderNotice> check = repository.findByBiddingCodeAndStatusIn(command.getBiddingCode(), Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
+        Optional<TenderNotice> check = repository.findByBiddingCodeAndTypeAndStatusIn(command.getBiddingCode(), command.getType(), Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
 
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot_update_tender_notice");
@@ -303,7 +304,6 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         TenderNotice result = optional.get();
 
         result.setBiddingCode(command.getBiddingCode());
-        result.setTypeBidding(command.getTypeBidding());
         result.setName(command.getName());
         result.setReleaseBiddingDocumentDate(command.getReleaseBiddingDocumentDate());
         result.setCloseBiddingDate(command.getCloseBiddingDate());
@@ -324,12 +324,12 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     }
 
     @Transactional
-    public TenderNotice updateNewOpenClosed(Long cid, String uid, String biddingCode, Date openNewDate, Date closeNewDate) {
+    public TenderNotice updateNewOpenClosed(Long cid, String uid, String biddingCode, String type, Date openNewDate, Date closeNewDate) {
         if (biddingCode == null || biddingCode.equals("")){
             return new TenderNotice();
         }
 
-        Optional<TenderNotice> check = repository.findByBiddingCodeAndStatusIn(biddingCode, Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
+        Optional<TenderNotice> check = repository.findByBiddingCodeAndTypeAndStatusIn(biddingCode, "TBMT", Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
 
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot_update_tender_notice");
@@ -359,11 +359,13 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             lanuage = "vi";
         } else lanuage = "en";
 
+        if (tenderNotice.getBiddingDocumentFee() == null){
+            tenderNotice.setBiddingDocumentFee(0L);
+        }
         String numberToText = NumToViet.num2String(tenderNotice.getBiddingDocumentFee());
         //map object to json
-        List<String> time = List.of(tenderNotice.getTimeCoverValue().split(";"));
-        String timeValue = String.valueOf(TimeUnitEnum.valueOf(time.get(1)).getValue());
-        String timeConvert = MessageContext.getMessage(timeValue, LocaleUtils.toLocale(lanuage));
+
+
 
         String releaseBiddingDocumentDate = DateToViet.formatDate(tenderNotice.getReleaseBiddingDocumentDate(), "MINUTE", lanuage);
 
@@ -414,7 +416,13 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         map.put("numberToText", numberToText);
         map.put("biddingDocumentFee", String.format("%,d", tenderNotice.getBiddingDocumentFee()).replace(",", "."));
         map.put("postDate", postDate);
-        map.put("timeCoverValue", time.get(0) + " " + timeConvert);
+
+        if (tenderNotice.getTimeCoverValue() != null ) {
+            List<String> time = List.of(tenderNotice.getTimeCoverValue().split(";"));
+            String timeValue = String.valueOf(TimeUnitEnum.valueOf(time.get(1)).getValue());
+            String timeConvert = MessageContext.getMessage(timeValue, LocaleUtils.toLocale(lanuage));
+            map.put("timeCoverValue", time.get(0) + " " + timeConvert);
+        }
         String result = NotificationService.replace(map, content);
 
         tenderNotice.setNoticeFillContent(result);
@@ -470,6 +478,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         TenderNotice tenderNotice = optional.get();
         response = MapperUtils.map(tenderNotice, TenderNoticeListDto.class);
         response.setCare(false);
+        response.setTypeTenderNotice(tenderNotice.getTypeTenderNotice());
         List<BiddingPackageVendor> mapping = biddingPackageVendorRepository.findByBiddingPackageCodeIn(Set.of(optional.get().getBiddingCode()));
         for (int j = 0; j < mapping.size(); j++) {
             if (mapping.get(j).getBiddingPackageCode().equals(tenderNotice.getBiddingCode())) {
@@ -485,9 +494,9 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         return response;
     }
 
-    public TenderNoticeListDto getByBiddingCode(Long cid, String uid, String biddingCode) {
+    public TenderNoticeListDto getByBiddingCode(Long cid, String uid, String type, String biddingCode) {
         TenderNoticeListDto response;
-        Optional<TenderNotice> optional = repository.findByBiddingCodeAndStatusIn(biddingCode, Set.of(Constants.STATE_COMPLETED));
+        Optional<TenderNotice> optional = repository.findByBiddingCodeAndTypeAndStatusIn(biddingCode, type, Set.of(Constants.STATE_COMPLETED));
 
         if (optional.isEmpty()) {
             throw new BsrException(400, "not_found_tender_notice");
@@ -495,6 +504,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         TenderNotice tenderNotice = optional.get();
         response = MapperUtils.map(tenderNotice, TenderNoticeListDto.class);
         response.setCare(false);
+        response.setTypeTenderNotice(tenderNotice.getTypeTenderNotice());
         List<BiddingPackageVendor> mapping = biddingPackageVendorRepository.findByBiddingPackageCodeIn(Set.of(optional.get().getBiddingCode()));
         for (int j = 0; j < mapping.size(); j++) {
             if (mapping.get(j).getBiddingPackageCode().equals(tenderNotice.getBiddingCode())) {
@@ -521,18 +531,18 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         return new TenderNotice();
     }
 
-    private String genCode() {
-        List<TenderNotice> check = repository.findByTypeValue();
+    private String genCode(String type) {
+        List<TenderNotice> check = repository.findByTypeValue(type);
 
         if (check.size() == 0) {
-            return "TBMT" + "_000001";
+            return type + "_000001";
         }
         String count[] = check.get(0).getCode().split("_");
 
         int dem = 6;
         String format = "%0" + dem + "d";
 
-        return "TBMT_" + String.format(format, Integer.parseInt(count[1]) + 1);
+        return type + "_" + String.format(format, Integer.parseInt(count[1]) + 1);
     }
 
 

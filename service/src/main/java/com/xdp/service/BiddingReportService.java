@@ -1,0 +1,163 @@
+package com.xdp.service;
+
+import com.google.gson.Gson;
+import com.xdp.bsr.exception.BsrException;
+import com.xdp.command.BiddingReportCommand;
+import com.xdp.command.BidsOpenReportStateCommand;
+import com.xdp.command.DecisionCommand;
+import com.xdp.dto.*;
+import com.xdp.lib.service.BaseService;
+import com.xdp.lib.utils.Constants;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.*;
+import com.xdp.repository.*;
+import com.xdp.utils.DateFormatter;
+import com.xdp.utils.enums.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.validation.ConstraintViolation;
+import javax.validation.Validation;
+import javax.validation.Validator;
+import javax.validation.ValidatorFactory;
+import java.text.ParseException;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Objects;
+import java.util.Set;
+
+@Service
+public class BiddingReportService extends BaseService<BiddingReport, String, BiddingReportRepository> implements Loggable {
+
+    final HashMap<String, String> CODE_PREFIX = new HashMap<String, String>(){{
+        put("EVALUATE_TECHNICAL_REPORT", "BCHSĐXKT_");
+        put("EVALUATE_FINANCIAL_REPORT", "BCHSĐXTC_");
+        put("EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT", "BCĐGHSCLG_");
+        put("EVALUATE_BRIEF_REPORT", "BCHSDT_");
+    }};
+
+    public BiddingReportService(BiddingReportRepository repository) {
+        super(repository);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<BiddingReportListDto> filter(Long companyId, String userId, Pageable pageable) throws ParseException {
+        Page<BiddingReport> paged;
+        List<BiddingReportListDto> dto;
+        paged = repository.filter(companyId, null, null, null, null, null, null, pageable);
+        dto = MapperUtils.map(paged.getContent(), BiddingReportListDto.class);
+        return new PageImpl<>(dto, pageable, paged.getTotalElements());
+    }
+
+    private void validateLetter(List<DecisionCommand> letters) {
+        ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
+        Validator validator = factory.getValidator();
+        if (letters != null) {
+            for (DecisionCommand letter : letters) {
+                Set<ConstraintViolation<DecisionCommand>> violations = validator.validate(letter);
+                if (violations.size() > 0) throw new BsrException(400, "Validate error");
+            }
+        }
+    }
+
+    private String genericCode(Long companyId, String type) {
+        BiddingReport biddingReport = repository.findTopByCompanyIdAndTypeAndStatusOrderByCreateDateDesc(companyId, type, Constants.ENTITY_ACTIVE);
+        Integer numb = 1;
+        if (biddingReport != null && biddingReport.getCode() != null) {
+            numb = Integer.valueOf(biddingReport.getCode().split("_")[1]);
+            numb += 1;
+        }
+        return String.format("%s%03d", CODE_PREFIX.get(type), numb);
+    }
+
+    @Transactional
+    public BiddingReportDto create(Long companyId, String actorId, BiddingReportCommand command) throws Exception {
+        BiddingReport biddingReport = MapperUtils.map(command, BiddingReport.class);
+        biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
+        biddingReport.setState(BiddingReportStateEnum.NEW.getValue());
+        biddingReport.setCompanyId(companyId);
+        biddingReport.setCreateBy(actorId);
+        biddingReport.setUpdateBy(actorId);
+
+        biddingReport.setCode(genericCode(companyId, command.getType()));
+
+        if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT.getValue())) {
+            if (command.getEmitDate() == null) throw new BsrException(400, "Validate error");
+            validateLetter(command.getLetters());
+            biddingReport.setLetters(new Gson().toJson(command.getLetters()));
+        }
+
+        biddingReport = repository.save(biddingReport);
+
+        return MapperUtils.map(biddingReport, BiddingReportDto.class);
+    }
+
+    @Transactional
+    public BiddingReportDto update(Long companyId, String actorId, String id, BiddingReportCommand command) {
+        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
+        biddingReport.setEmitDate(command.getEmitDate());
+        biddingReport.setPropose(command.getPropose());
+        biddingReport.setReason(command.getReason());
+
+        if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT.getValue())) {
+            if (command.getEmitDate() == null) throw new BsrException(400, "Validate error");
+            validateLetter(command.getLetters());
+            biddingReport.setLetters(new Gson().toJson(command.getLetters()));
+        }
+
+        biddingReport = repository.save(biddingReport);
+
+        return MapperUtils.map(biddingReport, BiddingReportDto.class);
+    }
+
+    @Transactional
+    public BiddingReportDto detail(Long companyId, String actorId, String id) {
+        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        return MapperUtils.map(biddingReport, BiddingReportDto.class);
+    }
+
+    @Transactional
+    public BiddingReport changeState(Long companyId, String actorId, String id, String state) {
+        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        //@@@FIXME: check state
+        biddingReport.setState(state);
+        return repository.save(biddingReport);
+    }
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            nexState = BiddingReportStateEnum.APPROVED.getValue();
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = BiddingReportStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = BiddingReportStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = BiddingReportStateEnum.PENDING.getValue();
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = BiddingReportStateEnum.REJECTED.getValue();
+
+        } else if (state == EOStateEnum.DRAFT) {
+            nexState = BiddingReportStateEnum.RECALL.getValue();
+
+        } else {
+            // nexState = null;
+        }
+        if (nexState != null) {
+            changeState(companyId, null, biddingReport.getId(), nexState);
+        }
+    }
+}

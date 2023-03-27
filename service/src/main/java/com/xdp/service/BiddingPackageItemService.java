@@ -176,6 +176,8 @@ public class BiddingPackageItemService implements Loggable {
     public void updateQuotationByVendorSelectionPlan(Long companyId,
                                                      String vendorId,
                                                      String biddingPackageCode,
+                                                     Long tax,
+                                                     String partCode,
                                                      List<VspPartCreateCommand.VspItemCreateCommand> vspItemCreateCommand) {
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
@@ -193,8 +195,13 @@ public class BiddingPackageItemService implements Loggable {
                     BiddingPackageItemQuotation newQuotation = BiddingPackageItemQuotation.builder()
                             .itemId(item.getId())
                             .priceQuotation(item.getPriceQuotation())
+                            .producer(item.getProducer())
+                            .pricePerItem(item.getPricePerItem())
+                            .tax(tax)
                             .vendorId(vendorId)
+                            .vendorName(item.getVendorName())
                             .biddingCode(biddingPackageCode)
+                            .partCode(partCode)
                             .state("NEW")
                             .build();
                     newList.add(newQuotation);
@@ -207,6 +214,9 @@ public class BiddingPackageItemService implements Loggable {
                     if (item.getId().equals(bpItem.getItemId()) && bpItem.getState().equals("NEW")) {
                         bpItem.setPriceQuotation(item.getPriceQuotation());
                         bpItem.setBiddingCode(biddingPackageCode);
+                        bpItem.setPricePerItem(item.getPricePerItem());
+                        bpItem.setTax(tax);
+                        bpItem.setProducer(item.getProducer());
                     }
                 }
             }

@@ -20,13 +20,14 @@ import java.util.Set;
 public interface TenderNoticeRepository extends JpaRepository<TenderNotice, String>, BaseRepo<TenderNotice, String> {
     @Query(value = "SELECT bd " +
             "from TenderNotice bd " +
+            "where type = :type " +
             "order by bd.createDate " +
             "DESC")
-    List<TenderNotice> findByTypeValue();
+    List<TenderNotice> findByTypeValue(String type);
 
     Optional<TenderNotice> findByIdAndStatusIn(String id, Set<Integer> status);
 
-    Optional<TenderNotice> findByBiddingCodeAndStatusIn(String biddingCode, Set<Integer> status);
+    Optional<TenderNotice> findByBiddingCodeAndTypeAndStatusIn(String biddingCode, String type, Set<Integer> status);
 
     @Query(value = "SELECT d " +
             "from TenderNotice d " +
@@ -49,13 +50,14 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "or (lower(d.code) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#') " +
             "or (lower(d.biddingName) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#'))" +
             "and (d.createDate BETWEEN :start AND :end) " +
+            "and (d.type = :type OR COALESCE(:type, '#') = '#')" +
             "and (d.selectVendorType IN :selectVendorType) " +
             "and (d.postDate BETWEEN :startPost AND :endPost) " +
             "and (d.biddingCode IN :biddingCode OR COALESCE(:biddingCode, '#') = '#') " +
             "and (d.status IN :status OR COALESCE(:status, 9) = 9) " +
             "order by d.createDate desc " +
             "")
-    Page filterAndFindLanguage(String noticeTitle, Date start, Date end,
+    Page filterAndFindLanguage(String noticeTitle, Date start, Date end, String type,
                        Date startPost, Date endPost, Set<String> selectVendorType,
                        Set<String> biddingCode, Set<Integer> status, Pageable pageable);
 
@@ -79,13 +81,14 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
                 "or (lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
                 "or (lower(d.biddingName) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "and (d.createDate BETWEEN :start AND :end) " +
+            "and (d.type = :type OR COALESCE(:type, '#') = '#')" +
             "and (d.selectVendorType IN :selectVendorType) " +
             "and (d.biddingCode IN :biddingCode OR COALESCE(:biddingCode, '#') = '#') " +
             "and (d.status IN :status OR COALESCE(:status, 9) = 9) " +
             "order by d.createDate desc " +
             "")
     Page filterAndFindWithoutPostDateLanguage(String letter, Date start, Date end,
-                                      Set<String> selectVendorType,
+                                      Set<String> selectVendorType, String type,
                                       Set<String> biddingCode, Set<Integer> status,
                                       Pageable pageable);
 
