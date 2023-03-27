@@ -1,8 +1,6 @@
 package com.xdp.dto;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
-import com.xdp.lib.utils.MapperUtils;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -31,6 +29,14 @@ public class BiddingReportDto {
     private String letters; // công văn
     private String propose;
     private String reason;
+    private String generalDecisionLegalInfo;
+    private String baseInfoLegalInfo;
+    private String decisionAddGrounds;
+    private String baseInfoAddGrounds;
+    private String techProEvaluationReport;
+    private String financeProposalReport;
+    private String vendorSelectionSummary;
+    private String appraisalTeamComment;
 
     public List<DecideDto> getDecisions() {
         try {
@@ -50,6 +56,30 @@ public class BiddingReportDto {
                 return null;
             }
             return Arrays.asList(new Gson().fromJson(this.letters, DecideDto[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+
+    public List<DecideDto> getGeneralDecisionLegalInfo() {
+        try {
+            if (this.generalDecisionLegalInfo == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.generalDecisionLegalInfo, DecideDto[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+
+    public List<DecideDto> getBaseInfoLegalInfo() {
+        try {
+            if (this.generalDecisionLegalInfo == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.baseInfoLegalInfo, DecideDto[].class));
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
