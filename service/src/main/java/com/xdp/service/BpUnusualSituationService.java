@@ -3,7 +3,9 @@ package com.xdp.service;
 import com.xdp.dto.BpUnusualSituationDto;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.model.BidOpenRequestReport;
+import com.xdp.model.BiddingDecisionNote;
 import com.xdp.model.BiddingPackageLetter;
+import com.xdp.repository.BiddingDecisionNoteRepository;
 import com.xdp.repository.BiddingPackageLetterRepository;
 import com.xdp.repository.BoRequestReportRepository;
 import com.xdp.utils.constant.Constants;
@@ -20,30 +22,14 @@ import java.util.List;
 public class BpUnusualSituationService implements Loggable {
     private final BoRequestReportRepository boRequestReportRepository;
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
+    private final BiddingDecisionNoteRepository biddingDecisionNoteRepository;
 
     @Transactional(readOnly = true)
     public List<BpUnusualSituationDto> filterByBiddingPackage(Long companyId, String biddingPackageCode){
+        List<BpUnusualSituationDto> result = new ArrayList<>();
+
         List<BidOpenRequestReport> bidOpenRequestReports = boRequestReportRepository.findAllByCompanyIdAndBiddingPackageCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
-        List<BiddingPackageLetter> biddingPackageLetters =
-                biddingPackageLetterRepository.findAllByCompanyIdAndBiddingPackageCodeAndStatusAndType
-                        (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, Constants.EXTENSION_LETTER);
-        List<BpUnusualSituationDto> result = new ArrayList<>();
-        for(BiddingPackageLetter item : biddingPackageLetters){
-            BpUnusualSituationDto dto = BpUnusualSituationDto.builder()
-                    .id(item.getId())
-                    .description(item.getDescription())
-                    .state(item.getState())
-                    .type(Constants.EXTENSION_LETTER)
-                    .createDate(item.getCreateDate())
-                    .status(item.getStatus())
-                    .createBy(item.getCreateBy())
-                    .modifiedDate(item.getModifiedDate())
-                    .updateBy(item.getUpdateBy())
-                    .version(item.getVersion())
-                    .build();
-            result.add(dto);
-        }
 
         for(BidOpenRequestReport item : bidOpenRequestReports){
             BpUnusualSituationDto dto = BpUnusualSituationDto.builder()
@@ -60,6 +46,48 @@ public class BpUnusualSituationService implements Loggable {
                     .build();
             result.add(dto);
         }
+
+
+        List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository.findAllByCompanyIdAndBiddingPackageCodeAndStatusAndType
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, Constants.EXTENSION_LETTER);
+
+        for(BiddingPackageLetter item : biddingPackageLetters){
+            BpUnusualSituationDto dto = BpUnusualSituationDto.builder()
+                    .id(item.getId())
+                    .description(item.getDescription())
+                    .state(item.getState())
+                    .type(Constants.EXTENSION_LETTER)
+                    .createDate(item.getCreateDate())
+                    .status(item.getStatus())
+                    .createBy(item.getCreateBy())
+                    .modifiedDate(item.getModifiedDate())
+                    .updateBy(item.getUpdateBy())
+                    .version(item.getVersion())
+                    .build();
+            result.add(dto);
+        }
+
+
+        List<BiddingDecisionNote> biddingDecisionNotes = biddingDecisionNoteRepository.findAllByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+
+        for(BiddingDecisionNote item : biddingDecisionNotes){
+            BpUnusualSituationDto dto = BpUnusualSituationDto.builder()
+                    .id(item.getId())
+                    .code(item.getCode())
+//                    .description(item.getDescription())
+                    .state(item.getState())
+                    .type(item.getType())
+                    .createDate(item.getCreateDate())
+                    .status(item.getStatus())
+                    .createBy(item.getCreateBy())
+                    .modifiedDate(item.getModifiedDate())
+                    .updateBy(item.getUpdateBy())
+                    .version(item.getVersion())
+                    .build();
+            result.add(dto);
+        }
+
         return result;
     }
 }

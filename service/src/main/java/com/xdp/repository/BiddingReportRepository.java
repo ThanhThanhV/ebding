@@ -49,4 +49,6 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
     String getLastCodeByType(@Param("companyId") Long companyId, @Param("type") String type);
 
     BiddingReport findTopByCompanyIdAndTypeAndStatusOrderByCreateDateDesc(Long companyId, String type, int entityActive);
+
+    Optional<BiddingReport> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
 }
