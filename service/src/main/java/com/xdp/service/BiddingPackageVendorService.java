@@ -107,6 +107,16 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         try {
             BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
 
+            // check email in list
+            Boolean existEmail = this.repository.existsByBiddingPackageCodeAndEmailAndStatus(vendor.getBiddingPackageCode(),
+                    payload.getEmail(), Constants.ENTITY_ACTIVE);
+
+            if (existEmail) {
+                Object[] data = {payload.getEmail()};
+                String errorMsg = MessageContext.getMessage("vendor_is_duplicated" , data);
+                throw new BsrException("400", errorMsg);
+            }
+
             vendor.setEmail(payload.getEmail());
             vendor.setPhoneNumber(payload.getPhoneNumber());
             vendor.setRepresentative(payload.getRepresentative());
