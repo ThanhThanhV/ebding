@@ -1,10 +1,9 @@
 package com.xdp.api;
 
 import com.xdp.command.BiddingDecisionNoteCommand;
-import com.xdp.command.BiddingReportCommand;
+import com.xdp.command.BiddingDecisionNotePatchUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.BiddingDecisionNoteService;
-import com.xdp.service.BiddingReportService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -66,5 +65,17 @@ public class BiddingDecisionNoteApi {
                                  @RequestHeader("uid") String userId,
                                  @PathVariable("id") String id) throws Exception {
         return ResponseUtils.handlerSuccess(biddingDecisionNoteService.delete(id, userId, companyId));
+    }
+
+    @PutMapping("/{id}/vendor-sent")
+    public ResponseEntity vendorSent(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @PathVariable String id,
+                                 @RequestBody @Valid BiddingDecisionNotePatchUpdateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingDecisionNoteService.patchUpdate(companyId, userId, id, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
     }
 }

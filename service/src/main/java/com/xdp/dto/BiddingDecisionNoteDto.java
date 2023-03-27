@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
@@ -32,6 +33,7 @@ public class BiddingDecisionNoteDto {
     private String suggest;
     private String basedOn;
     private String changeContent;
+    private String sentEmailVendors;
 
     public List<DecideDto> getDecisions() {
         try {
@@ -67,6 +69,18 @@ public class BiddingDecisionNoteDto {
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
+        }
+    }
+
+    public List<String> getSentEmailVendors() {
+        try {
+            if (this.sentEmailVendors == null) {
+                return new ArrayList<>();
+            }
+            return Arrays.asList(this.sentEmailVendors.substring(1, this.sentEmailVendors.length() - 1).split(";"));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return new ArrayList<>();
         }
     }
 
