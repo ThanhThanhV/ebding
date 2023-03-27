@@ -88,6 +88,7 @@ public class DocumentAppraisalReportService {
         documentAppraisalReport.setBiddingPackageName(command.getBiddingPackageName());
         documentAppraisalReport.setVendorSelectionMethod(command.getVendorSelectionMethod());
         documentAppraisalReport.setDecisionAddGrounds(command.getDecisionAddGrounds());
+        documentAppraisalReport.setBaseInfoAddGrounds(command.getBaseInfoAddGrounds());
         documentAppraisalReport.setTechProEvaluationReport(command.getTechProEvaluationReport());
         documentAppraisalReport.setFinanceProposalReport(command.getFinanceProposalReport());
         documentAppraisalReport.setVendorSelectionSummary(command.getVendorSelectionSummary());
