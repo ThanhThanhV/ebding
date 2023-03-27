@@ -1,0 +1,70 @@
+package com.xdp.api;
+
+import com.xdp.command.BiddingDecisionNoteCommand;
+import com.xdp.command.BiddingReportCommand;
+import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.service.BiddingDecisionNoteService;
+import com.xdp.service.BiddingReportService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
+import java.text.ParseException;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/bidding-decision-note")
+public class BiddingDecisionNoteApi {
+    private final BiddingDecisionNoteService biddingDecisionNoteService;
+
+    @GetMapping
+    public ResponseEntity filter(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 Pageable pageable) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingDecisionNoteService.filter(companyId, userId, pageable));
+
+        } catch (ParseException parseException) {
+            return ResponseUtils.handlerException(parseException);
+        }
+    }
+
+    @PostMapping
+    public ResponseEntity create(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @RequestBody @Valid BiddingDecisionNoteCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingDecisionNoteService.create(companyId, userId, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity update(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @PathVariable String id,
+                                 @RequestBody @Valid BiddingDecisionNoteCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingDecisionNoteService.update(companyId, userId, id, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity detail(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                  @PathVariable("id") String id) {
+        return ResponseUtils.handlerSuccess(biddingDecisionNoteService.detail(companyId, userId, id));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity delete(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @PathVariable("id") String id) throws Exception {
+        return ResponseUtils.handlerSuccess(biddingDecisionNoteService.delete(id, userId, companyId));
+    }
+}
