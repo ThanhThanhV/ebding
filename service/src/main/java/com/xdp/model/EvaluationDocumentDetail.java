@@ -36,4 +36,5 @@ public class EvaluationDocumentDetail extends PersistableEntity<String> {
     private String note;
     private Long value;
     private String keyFinance;
+    private String partCode;
 }
