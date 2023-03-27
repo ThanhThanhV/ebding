@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BiddingDecisionNoteCommand;
+import com.xdp.command.BiddingDecisionNotePatchUpdateCommand;
 import com.xdp.command.BiddingReportCommand;
 import com.xdp.command.DecisionCommand;
 import com.xdp.dto.BiddingDecisionNoteDto;
@@ -99,6 +100,10 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         biddingDecisionNote.setPropose(command.getPropose());
         biddingDecisionNote.setReason(command.getReason());
 
+        biddingDecisionNote.setBasedOn(command.getBasedOn());
+        biddingDecisionNote.setEvaluationResult(command.getEvaluationResult());
+        biddingDecisionNote.setSuggest(command.getSuggest());
+
         if (command.getPartNumbers() != null) {
             String partNumbers = ";" + String.join(";", command.getPartNumbers()) + ";";
             biddingDecisionNote.setPartNumbers(partNumbers);
@@ -159,5 +164,22 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         if (nexState != null) {
             changeState(companyId, null, biddingDecisionNote.getId(), nexState);
         }
+    }
+
+    @Transactional
+    public BiddingDecisionNoteDto patchUpdate(Long companyId, String actorId, String id, BiddingDecisionNotePatchUpdateCommand command) {
+        BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        if (command.getSentEmailVendors() != null) {
+            String sentEmailVendors = ";" + String.join(";", command.getSentEmailVendors()) + ";";
+            biddingDecisionNote.setSentEmailVendors(sentEmailVendors);
+
+        } else {
+            biddingDecisionNote.setSentEmailVendors(null);
+        }
+
+        biddingDecisionNote = repository.save(biddingDecisionNote);
+
+        return MapperUtils.map(biddingDecisionNote, BiddingDecisionNoteDto.class);
     }
 }

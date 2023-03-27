@@ -15,7 +15,9 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackageVendor;
+import com.xdp.model.VendorUser;
 import com.xdp.repository.BiddingPackageVendorRepository;
+import com.xdp.repository.VendorUserRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.*;
@@ -40,6 +42,7 @@ import java.util.stream.Collectors;
 public class BiddingPackageVendorService extends BaseService<BiddingPackageVendor, String, BiddingPackageVendorRepository> implements Loggable {
     private final ApplicationEventPublisher applicationEventPublisher;
     private final HttpRequestService httpRequestService;
+    private final VendorUserRepository vendorUserRepository;
 
     @Value("${nspace.service.bsrMasterData.URL:nothing}")
     public String vendorUrl;
@@ -47,10 +50,11 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     public String vendorKey;
 
     public BiddingPackageVendorService(BiddingPackageVendorRepository repository, ApplicationEventPublisher applicationEventPublisher,
-                                       HttpRequestService httpRequestService) {
+                                       HttpRequestService httpRequestService, VendorUserRepository vendorUserRepository) {
         super(repository);
         this.applicationEventPublisher = applicationEventPublisher;
         this.httpRequestService = httpRequestService;
+        this.vendorUserRepository = vendorUserRepository;
     }
 
     public Page<BiddingPackageVendor> findByBiddingPackage(Long cid, String biddingPackageCode, List<String> state,
@@ -86,6 +90,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             // check exits
             Boolean existVendor = repository.existsByBiddingPackageCodeAndCodeAndStatus(entity.getBiddingPackageCode(),
                     entity.getCode(), Constants.ENTITY_ACTIVE);
+
             if (existVendor) {
                 Object[] data = {entity.getTaxIdentificationNumber()};
                 String errorMsg = MessageContext.getMessage("vendor_is_duplicated" , data);
@@ -102,13 +107,32 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         try {
             BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
 
+            // check email in list
+            Boolean existEmail = this.repository.existsByBiddingPackageCodeAndEmailAndStatus(vendor.getBiddingPackageCode(),
+                    payload.getEmail(), Constants.ENTITY_ACTIVE);
+
+            if (existEmail) {
+                Object[] data = {payload.getEmail()};
+                String errorMsg = MessageContext.getMessage("vendor_is_duplicated" , data);
+                throw new BsrException("400", errorMsg);
+            }
+
             vendor.setEmail(payload.getEmail());
             vendor.setPhoneNumber(payload.getPhoneNumber());
             vendor.setRepresentative(payload.getRepresentative());
-            vendor.setUserId(payload.getUserId());
             vendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
+            vendor.setUserId(payload.getUserId());
+
+            if (vendor.getUserId() == null) {
+                Optional<VendorUser> vendorUser = vendorUserRepository.findByVendorCodeAndEmail(vendor.getCode(), vendor.getEmail());
+                vendorUser.ifPresent(user -> vendor.setUserId(user.getUid()));
+            }
+            if (vendor.getUserId() != null) {
+                vendor.setState(BpVendorStateEnum.PENDING.getValue());
+            }
 
             return this.repository.save(vendor);
+
         } catch (Exception ex) {
             throw new BsrException(500, ex.getMessage());
         }
@@ -190,6 +214,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setCompanyId(companyId);
             entity.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
             entity.setCreateSource(CreateSourceEnum.VENDOR_REGISTRY.getValue());
+
 //            entity.setUserId(userId);
             if (userId != null || payload.getUserId() != null) {
                 entity.setState(BpVendorStateEnum.PENDING.getValue());
@@ -198,8 +223,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             }
 
             // check exits
-            Boolean existVendor = repository.existsByBiddingPackageCodeAndCodeAndStatus(entity.getBiddingPackageCode(),
-                    entity.getCode(), Constants.ENTITY_ACTIVE);
+            Boolean existVendor = repository.existsByBiddingPackageCodeAndTaxIdentificationNumberAndStatus(
+                    entity.getBiddingPackageCode(), entity.getTaxIdentificationNumber(), Constants.ENTITY_ACTIVE);
+
             if (existVendor) {
                 Object[] data = {entity.getTaxIdentificationNumber()};
                 String errorMsg = MessageContext.getMessage("vendor_is_duplicated" , data);

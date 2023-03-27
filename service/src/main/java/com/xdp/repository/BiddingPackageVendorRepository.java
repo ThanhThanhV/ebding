@@ -50,6 +50,10 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
 
     boolean existsByBiddingPackageCodeAndCodeAndStatus(String biddingPackageCode, String vendorCode, int Status);
 
+    boolean existsByBiddingPackageCodeAndTaxIdentificationNumberAndStatus(String biddingPackageCode, String taxIdentificationNumber, int Status);
+
+    boolean existsByBiddingPackageCodeAndEmailAndStatus(String biddingPackageCode, String email, int Status);
+
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndUserId(String biddingPackageCode, String userId);
 
     @Query(value = "select distinct bpv " +

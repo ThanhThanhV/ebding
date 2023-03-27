@@ -93,6 +93,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
                                       Pageable pageable);
 
     // @@@FIXME: cần sửa lại cho trường hợp gói thầu ko có thông báo, dành cho chỉ định nhà thầu
+    /*
     @Query(value = "SELECT tn.biddingCode as biddingCode, tn.biddingName as biddingName, tn.id as id, tn.code as code, " +
             "tn.name as name, tn.typeContract as typeContract, bpv.state as state, " +
             "tn.releasePrepareBiddingDocumentDate as releasePrepareBiddingDocumentDate, " +
@@ -108,6 +109,21 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "   or (lower(tn.biddingCode) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))" +
             "and (bpv.state in (:state) or COALESCE(:state, '#') = '#') " +
             "order by tn.createDate desc")
+    Page<PortalTenderNoticeDtoInterface> getBiddingPackageByUser(String uid, @Param("query") String query,
+                                                                 @Param("state") List<String> state, Pageable pageable);
+    */
+    @Query(value = "SELECT bp.code as biddingCode, bp.name as biddingName, bp.id as id, " +
+            "bp.contractType as typeContract, bpv.state as state, bpv.userId as userId " +
+            "from BiddingPackage bp " +
+            "inner join BiddingPackageVendor bpv " +
+            "on bp.code = bpv.biddingPackageCode " +
+            "where bpv.userId = :uid " +
+            "and bp.status <> 0 " +
+            "and bpv.status <> 0 " +
+            "and ((lower(bp.name) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "   or (lower(bp.code) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))" +
+            "and (bpv.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "order by bp.createDate desc")
     Page<PortalTenderNoticeDtoInterface> getBiddingPackageByUser(String uid, @Param("query") String query,
                                                                  @Param("state") List<String> state, Pageable pageable);
 }

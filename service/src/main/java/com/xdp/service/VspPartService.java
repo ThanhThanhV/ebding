@@ -147,9 +147,9 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartQuotationDto> filterItemsByBiddingCodeAndVendorIds(Long companyId, String biddingPackageCode, List<String> vendorId) {
+    public List<VspPartQuotationDto> filterItemsByBiddingCodeAndVendorIds(Long companyId, String biddingPackageCode, List<String> vendorIds) {
 
-        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdInAndBiddingCode(vendorId, biddingPackageCode);
+        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdInAndBiddingCode(vendorIds, biddingPackageCode);
 
         Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
 
@@ -193,7 +193,9 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setProducer(quo.getProducer());
                             biddingPackageItemQuotationDto.setState(quo.getState());
                             biddingPackageItemQuotationDto.setVendorId(quo.getVendorId());
-                            list.add(biddingPackageItemQuotationDto);
+                            if(quo.getState().equals("QUOTED")){
+                                list.add(biddingPackageItemQuotationDto);
+                            }
                         }
                     }
                 }
