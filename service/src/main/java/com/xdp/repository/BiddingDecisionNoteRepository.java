@@ -37,4 +37,6 @@ public interface BiddingDecisionNoteRepository extends BaseRepo<BiddingDecisionN
                                       Pageable pageable);
 
     BiddingDecisionNote findTopByCompanyIdAndTypeAndStatusOrderByCreateDateDesc(Long companyId, String type, int entityActive);
+
+    List<BiddingDecisionNote> findAllByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String biddingPackageCode, int status);
 }
