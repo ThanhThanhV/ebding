@@ -65,6 +65,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .done(false)
                     .createDate(new Date())
                     .finalEvaluation(i.isFinalEvaluation())
+                    .partCode(i.getPartCode())
                     .build();
             result.add(item);
         }
@@ -121,13 +122,27 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 (command.getEmployeeId(), command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE);
 
         List<PartQuotationFinanceDto> listFinance = new ArrayList<>();
+
         if (list.size() == 0) {
             // hàm gọi bộ tiêu chí đánh giá theo phương thức lựa chọn nhà thầu
 
             List<EvaluationDocumentCheckDto> listVendor = getByBiddingCode(cid, uid, command.getBiddingCode());
             List<EvaluationDocumentCheckDto> listVendorFilter = new ArrayList<>();
             List<String> vendorEvaluationIds = new ArrayList<>();
-
+            for (int i = 0; i < 2; i++) {
+                EvaluationDocumentCheckDto test = new EvaluationDocumentCheckDto();
+                if (i == 0) {
+                    test.setVendorCode("VENDOR_002");
+                    test.setStatus("PASS");
+                    test.setIsDone(true);
+                }
+                if (i == 1) {
+                    test.setVendorCode("VENDOR_006");
+                    test.setStatus("PASS");
+                    test.setIsDone(true);
+                }
+                listVendor.add(test);
+            }
             for (EvaluationDocumentCheckDto item : listVendor) {
                 if (item.getStatus().equals("PASS") && item.getIsDone()) {
                     listVendorFilter.add(item);
@@ -152,28 +167,42 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 listFinance.add(item);
             }
             for (EvaluationDocumentCheckDto vendor : listVendorFilter) {
-                for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
-                    List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
-                    if (!listCheck.contains(evaluationType.getEvaluationCode())) {
+
+                //check xem part nào có vendor nào
+                for (VspPartQuotationDto check : listPartAndVendor) {
+
+                    Set<String> checkVendorValid = new HashSet<>();
+                    for (BiddingPackageItemQuotationDto checkPart : check.getItems()) {
+                        checkVendorValid.add(checkPart.getVendorId());
+                    }
+                    if (!checkVendorValid.contains(vendor.getVendorCode())) {
                         continue;
                     }
-                    PartQuotationFinanceDto partQuotationFinanceDto = new PartQuotationFinanceDto();
-                    EvaluationDocument item = EvaluationDocument.builder()
-                            .employeeId(command.getEmployeeId())
-                            .vendorCode(vendor.getVendorCode())
-                            .biddingCode(command.getBiddingCode())
-                            .evaluationId(evaluationType.getId())
-                            .evaluationType(evaluationType.getEvaluationCode())
-                            .evaluationName(evaluationType.getEvaluationName()) // tạm thời lưu id bên master, a Thắng đang luwu thêm tên
-                            .evaluationMethod(evaluationType.getEvaluationMethod())
-                            .type("TC")
-                            .build();
-                    partQuotationFinanceDto.setEvaluationDate(now);
-                    partQuotationFinanceDto.setStatus(Constants.NEW);
+                    for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
+                        List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
+                        if (!listCheck.contains(evaluationType.getEvaluationCode())) {
+                            continue;
+                        }
+                        PartQuotationFinanceDto partQuotationFinanceDto = new PartQuotationFinanceDto();
+                        EvaluationDocument item = EvaluationDocument.builder()
+                                .employeeId(command.getEmployeeId())
+                                .vendorCode(vendor.getVendorCode())
+                                .biddingCode(command.getBiddingCode())
+                                .evaluationId(evaluationType.getId())
+                                .evaluationType(evaluationType.getEvaluationCode())
+                                .evaluationName(evaluationType.getEvaluationName()) // tạm thời lưu id bên master, a Thắng đang luwu thêm tên
+                                .evaluationMethod(evaluationType.getEvaluationMethod())
+                                .type("TC")
+                                .partCode(check.getPartCode())
+                                .build();
+                        partQuotationFinanceDto.setEvaluationDate(now);
+                        partQuotationFinanceDto.setStatus(Constants.NEW);
 
-                    EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
-                    listEvaluationTech.add(cmd);
+                        EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
+                        listEvaluationTech.add(cmd);
+                    }
                 }
+
             }
             createEvaluation(cid, uid, listEvaluationTech);
 
@@ -268,8 +297,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 }
                 createEvaluation(cid, uid, listEvaluationTech);
             } else return new ArrayList<>();
-        }
-        else {
+        } else {
             Map<String, Boolean> evaluationStatus = new HashMap<>();
             Map<String, String> evaluationName = new HashMap<>();
             Map<String, String> evaluationMethod = new HashMap<>();
@@ -449,120 +477,125 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
     }
 
-//    @Transactional
-//    public List createOrUpdateDetailFinance(Long cid, String uid, EvaluationDocumentDetailCreateCommand command, String biddingCode) {
-//        Integer canSave = 0;
-//
-//        List<EvaluationDocument> check = repository.findByBiddingCodeAndTypeAndStatus(biddingCode, "TC", Constants.ENTITY_ACTIVE);
-//        if (check.isEmpty()) {
-//            throw new BsrException(400, "cannot-found");
-//        }
+    @Transactional
+    public List createOrUpdateDetailFinance(Long cid, String uid, EvaluationDocumentDetailCreateCommand command, String biddingCode) {
+        Integer canSave = 0;
+
+        List<EvaluationDocument> check = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndStatus(biddingCode, "TC", command.getEvaluationType(), Constants.ENTITY_ACTIVE);
+        if (check.isEmpty()) {
+            throw new BsrException(400, "cannot-found");
+        }
 //        EvaluationDocument evaluationDocument = check.g;
-//        //kiểm tra xem có các tiêu chí k
-//        List<EvaluationDocumentDetail> listEvaluation = evaluationDocumentDetailRepository.findByEvaluationDocumentIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE);
-//        if (evaluationDocument.getType().equals("TC")) {
-//            List<EvaluationDocumentCheckDto> listVendor = getByBiddingCode(cid, uid, biddingCode);
-//            List<String> listVendorFilter = new ArrayList<>();
-//
-//            for (EvaluationDocumentCheckDto item : listVendor) {
-//                if (item.getStatus().equals("PASS") && item.getIsDone()) {
-//                    listVendorFilter.add(item.getVendorCode());
-//                }
-//            }
-//
-//            List<VspPartQuotationDto> listPartAndVendor = vspPartService.filterItemsByBiddingCodeAndVendorIds(cid, biddingCode, listVendorFilter);
-//
-//            List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
-//            Date now = new Date();
-//
-//
-//            EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, command.getBiddingCode());
-//            if (listEvaluation.size() == 0) {
-//                List<EvaluationDocumentDetail> result = new ArrayList<>();
-//
-//                //nếu chưa có thì tạo mới
-//                for (EvaluationDocumentDetailCommand i : command.getDetails()) {
-//                    EvaluationDocumentDetail evaluationDocumentDetail = EvaluationDocumentDetail.builder()
-//                            .evaluationDocumentId(evaluationDocumentId)
-//                            .pass(i.getPass())
-//                            .note(i.getNote())
-//                            .evaluationId(i.getEvaluationId())
-//                            .evaluationCode(i.getEvaluationCode())
-//                            .keyFinance(i.getKey())
-//                            .vendorCode(i.getVendorCode())
-//                            .value(i.getValue())
-//                            .companyId(cid)
-//                            .createBy(uid)
-//                            .createDate(new Date())
-//                            .build();
-//                    //check loại đánh giá là đat/không đạt
-//                    if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL")) {
-//                        if (i.getPass() == null) {
-//                            throw new BsrException(400, "pass is null");
-//                        }
-//                        if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
-//                            canSave++;
-//                        } else if (i.getPass().equals("NO")) {
-//                            canSave++;
-//                        }
+        Set<String> listVendorCreate = new HashSet<>();
+        Set<String> evaluationDocumentIds = new HashSet<>();
+        for (EvaluationDocument e : check) {
+            listVendorCreate.add(e.getVendorCode());
+            evaluationDocumentIds.add(e.getId());
+        }
+        //kiểm tra xem có các tiêu chí k
+        List<EvaluationDocumentDetail> listEvaluation = evaluationDocumentDetailRepository.findByEvaluationDocumentIdInAndStatus(evaluationDocumentIds, Constants.ENTITY_ACTIVE);
+
+        List<EvaluationDocumentCheckDto> listVendor = getByBiddingCode(cid, uid, biddingCode);
+        List<String> listVendorFilter = new ArrayList<>();
+
+        for (EvaluationDocumentCheckDto item : listVendor) {
+            if (item.getStatus().equals("PASS") && item.getIsDone()) {
+                listVendorFilter.add(item.getVendorCode());
+            }
+        }
+
+        List<VspPartQuotationDto> listPartAndVendor = vspPartService.filterItemsByBiddingCodeAndVendorIds(cid, biddingCode, listVendorFilter);
+
+        List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
+        Date now = new Date();
+
+        EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, biddingCode);
+        if (listEvaluation.size() == 0) {
+            List<EvaluationDocumentDetail> result = new ArrayList<>();
+
+            //nếu chưa có thì tạo mới
+            for (EvaluationDocumentDetailCommand i : command.getDetails()) {
+                EvaluationDocumentDetail evaluationDocumentDetail = EvaluationDocumentDetail.builder()
+                        .evaluationDocumentId(i.getEvaluationDocumentId())
+                        .pass(i.getPass())
+                        .note(i.getNote())
+                        .evaluationId(i.getEvaluationId())
+                        .evaluationCode(i.getEvaluationCode())
+                        .keyFinance(i.getKey())
+                        .vendorCode(i.getVendorCode())
+                        .value(i.getValue())
+                        .companyId(cid)
+                        .createBy(uid)
+                        .createDate(new Date())
+                        .build();
+                //check loại đánh giá là đat/không đạt
+                if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL")) {
+                    if (i.getPass() == null) {
+                        throw new BsrException(400, "pass is null");
+                    }
+//                    if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
+//                        canSave++;
+//                    } else if (i.getPass().equals("NO")) {
+//                        canSave++;
 //                    }
-//                    result.add(evaluationDocumentDetail);
-//                }
-//                if (canSave != command.getDetails().size()) {
-//                    throw new BsrException(400, "cannot_save");
-//                }
-//                return evaluationDocumentDetailRepository.saveAll(result);
-//            } else {
-//                // nếu đã có thì thực hiện cập nhật lại thông tin
-//                for (EvaluationDocumentDetailCommand i : command.getDetails()) {
-//                    for (EvaluationDocumentDetail j : listEvaluation) {
-//                        if (i.getId() != null && i.getId().equals(j.getId())) {
-//                            j.setNote(i.getNote());
-//                            j.setValue(i.getValue());
-//                            j.setVendorCode(i.getVendorCode());
-//                            j.setPass(i.getPass());
-//                            j.setScore(i.getScore());
-//                            j.setModifiedDate(new Date());
-//                            j.setUpdateBy(uid);
-//
-//                            //check loại đánh giá là đat/không đạt
-//                            if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL")) {
-//                                if (i.getPass() == null) {
-//                                    throw new BsrException(400, "pass is null");
-//                                }
-//                                if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
-//                                    canSave++;
-//                                } else if (i.getPass().equals("NO")) {
-//                                    canSave++;
-//                                }
-//                            }
-//
-//                            //@TODO cần cập nhật chỗ a Thắng để tính rank
-//                            if (check.get().getEvaluationMethod().equals("method")) {
-//                                if (i.getPass() == null) {
-//                                    throw new BsrException(400, "pass is null");
-//                                }
-//                                if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
-//                                    canSave++;
-//                                } else if (i.getPass().equals("NO")) {
-//                                    canSave++;
-//                                }
-//                            }
-//                        }
-//
-//                    }
-//                }
-//                if (canSave != command.getDetails().size()) {
-//                    throw new BsrException(400, "cannot_save");
-//                }
-//                evaluationDocument.setComment(command.getComment());
-//                repository.save(evaluationDocument);
-//                return evaluationDocumentDetailRepository.saveAll(listEvaluation);
+                }
+                result.add(evaluationDocumentDetail);
+            }
+//            if (canSave != command.getDetails().size()) {
+//                throw new BsrException(400, "cannot_save");
 //            }
-//        } else {
-//            throw new BsrException(400, "type not valid");
-//        }
-//    }
+            return evaluationDocumentDetailRepository.saveAll(result);
+        } else {
+            // nếu đã có thì thực hiện cập nhật lại thông tin
+            for (EvaluationDocumentDetailCommand i : command.getDetails()) {
+                for (EvaluationDocumentDetail j : listEvaluation) {
+                    if (i.getId() != null && i.getId().equals(j.getId())) {
+                        j.setNote(i.getNote());
+                        j.setValue(i.getValue());
+                        j.setVendorCode(i.getVendorCode());
+                        j.setPass(i.getPass());
+                        j.setScore(i.getScore());
+                        j.setModifiedDate(new Date());
+                        j.setUpdateBy(uid);
+
+                        //check loại đánh giá là đat/không đạt
+                        if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL")) {
+                            if (i.getPass() == null) {
+                                throw new BsrException(400, "pass is null");
+                            }
+                            if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
+                                canSave++;
+                            } else if (i.getPass().equals("NO")) {
+                                canSave++;
+                            }
+                        }
+
+                        //@TODO cần cập nhật chỗ a Thắng để tính rank
+                        if (check.get(0).getEvaluationMethod().equals("method")) {
+                            if (i.getPass() == null) {
+                                throw new BsrException(400, "pass is null");
+                            }
+                            if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
+                                canSave++;
+                            } else if (i.getPass().equals("NO")) {
+                                canSave++;
+                            }
+                        }
+                    }
+
+                }
+            }
+            if (canSave != command.getDetails().size()) {
+                throw new BsrException(400, "cannot_save");
+            }
+            for (EvaluationDocument i : check) {
+                i.setComment(command.getComment());
+            }
+
+            repository.saveAll(check);
+            return evaluationDocumentDetailRepository.saveAll(listEvaluation);
+        }
+    }
 
 
     @Transactional
@@ -648,6 +681,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .evaluationId(i.getId())
                             .evaluationCode(i.getEvaluationContent())
                             .vendorCode(evaluationDocumentIds.get(evaluationId).getVendorCode())
+                            .partCode(evaluationDocumentIds.get(evaluationId).getPartCode())
                             .build();
 
                     if (evaluationDocumentIds.get(evaluationId).getEvaluationMethod().equals("PASS_OR_FAIL")) {
@@ -660,9 +694,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
                     listEvaluation.add(evaluationDocumentDetail);
                 }
+                dto.setEvaluationType(evaluationType);
                 dto.setDetails(listEvaluation);
             }
         } else {
+            dto.setEvaluationType(evaluationType);
             dto.setDetails(listEvaluation);
         }
         return dto;
@@ -711,12 +747,12 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 dto.setEvaluationName(evaluationDocument.get().getEvaluationName());
                 dto.setDetails(listEvaluation);
             }
-        }
-        else {
+        } else {
             dto.setId(evaluationDocument.get().getId());
             dto.setEmployeeId(evaluationDocument.get().getEmployeeId());
             dto.setEmployeeName(evaluationDocument.get().getEmployeeName());
             dto.setEvaluationName(evaluationDocument.get().getEvaluationName());
+            dto.setComment(evaluationDocument.get().getComment());
             dto.setDetails(listEvaluation);
         }
         return dto;
@@ -746,7 +782,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 //            throw new BsrException(400, "cannot-found");
 //        }
         Set<String> vendorCodes = new HashSet<>();
-        for (EvaluationDocument i : evaluationDocumentList){
+        for (EvaluationDocument i : evaluationDocumentList) {
             vendorCodes.add(i.getVendorCode());
         }
 
@@ -814,7 +850,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         } else {
             Map<String, EvaluationDocument> map = new HashMap<>();
             for (EvaluationDocument i : evaluationDocumentList) {
-                map.put(i.getId(), i);
+                if (!i.getFinalEvaluation()) {
+                    map.put(i.getId(), i);
+                }
             }
             for (String id : map.keySet()) {
                 VendorEvaluationDto dto = new VendorEvaluationDto();
@@ -884,7 +922,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (evaluationDocument.isEmpty()) {
             throw new BsrException(400, "cannot-found");
         }
-        for (EvaluationDocument item : evaluationDocument){
+        for (EvaluationDocument item : evaluationDocument) {
             vendorCodes.add(item.getVendorCode());
         }
         return vendorCodes;
@@ -896,7 +934,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (evaluationDocument.isEmpty()) {
             throw new BsrException(400, "cannot-found");
         }
-        for (EvaluationDocument item : evaluationDocument){
+        for (EvaluationDocument item : evaluationDocument) {
             vendorCodes.add(item.getVendorCode());
         }
         return vendorCodes;
