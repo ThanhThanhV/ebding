@@ -1,6 +1,5 @@
 package com.xdp.command;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,7 +9,6 @@ import lombok.extern.log4j.Log4j2;
 import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.Date;
-import java.util.List;
 
 @Data
 @Builder
@@ -30,4 +28,5 @@ public class DecisionCommand implements Serializable {
     private Date effectDate; // ngày hiệu lực
     private String releaseOffice; // cấp thẩm quyền
     private String description; // trích yếu
+    private String type;
 }

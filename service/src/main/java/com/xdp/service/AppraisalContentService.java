@@ -1,0 +1,103 @@
+package com.xdp.service;
+
+import com.xdp.command.AcCreateUpdateCommand;
+import com.xdp.command.AcDetailCreateUpdateCommand;
+import com.xdp.lib.utils.CompareUtil;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.model.AppraisalContent;
+import com.xdp.repository.AppraisalContentRepository;
+import com.xdp.utils.constant.Constants;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.Instant;
+import java.util.*;
+
+@Service
+@Log4j2
+@RequiredArgsConstructor
+public class AppraisalContentService implements Loggable {
+    private final AppraisalContentRepository appraisalContentRepository;
+    private final AppraisalContentDetailService appraisalContentDetailService;
+
+    @Transactional
+    public List<AppraisalContent> createOrUpdate(Long companyId, String actorId, String documentAppraisalReportId,
+                                                 List<AcCreateUpdateCommand> commands, String action) {
+        List<AppraisalContent> appraisalContents;
+        if (Constants.CMD_CREATE.equals(action)) {
+            appraisalContents = create(companyId, actorId, documentAppraisalReportId, commands);
+        } else {
+            appraisalContents = update(companyId, actorId, documentAppraisalReportId, commands);
+        }
+
+        Map<String, List<AcDetailCreateUpdateCommand>> map = new HashMap<>();
+
+        for(AcCreateUpdateCommand item : commands){
+            if(!map.containsKey(item.getCategoryCode())){
+                map.put(item.getCategoryCode(), new ArrayList<>());
+            }
+            map.get(item.getCategoryCode()).addAll(item.getAppraisalContentDetails());
+        }
+
+//        create appraisal content detail
+        appraisalContentDetailService.createOrUpdate(companyId, actorId, documentAppraisalReportId, map);
+        return appraisalContents;
+    }
+
+    private List<AppraisalContent> create(Long companyId, String actorId, String documentAppraisalReportId,
+                                          List<AcCreateUpdateCommand> command) {
+        List<AppraisalContent> appraisalContents = build(companyId, actorId, documentAppraisalReportId, command);
+        return appraisalContentRepository.saveAll(appraisalContents);
+    }
+
+    private List<AppraisalContent> build(Long companyId, String actorId, String documentAppraisalReportId,
+                                         List<AcCreateUpdateCommand> commands) {
+        List<AppraisalContent> appraisalContents = new ArrayList<>();
+        for (AcCreateUpdateCommand item : commands) {
+            AppraisalContent content = AppraisalContent.builder()
+                    .companyId(companyId)
+                    .documentAppraisalReportId(documentAppraisalReportId)
+                    .legalBasisComment(item.getLegalBasisComment())
+                    .expertDiffOpinionComment(item.getExpertDiffOpinionComment())
+                    .expertDiffAppraisalComment(item.getExpertDiffAppraisalComment())
+                    .bidDiffOpinionComment(item.getBidDiffOpinionComment())
+                    .bidDiffAppraisalComment(item.getBidDiffAppraisalComment())
+                    .comment(item.getComment())
+                    .propose(item.getPropose())
+                    .appraisalTeamNo(item.getAppraisalTeamNo())
+                    .categoryCode(item.getCategoryCode())
+                    .appraisalComment(item.getAppraisalComment())
+                    .createBy(actorId)
+                    .build();
+            appraisalContents.add(content);
+        }
+        return appraisalContents;
+    }
+
+    private List<AppraisalContent> update(Long companyId, String actorId, String documentAppraisalReportId,
+                                          List<AcCreateUpdateCommand> commands) {
+        List<AppraisalContent> appraisalContents = appraisalContentRepository.findAllByCompanyIdAndDocumentAppraisalReportIdAndStatus
+                (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
+        Date now = Date.from(Instant.now());
+        for (AppraisalContent item : appraisalContents) {
+            for (AcCreateUpdateCommand command : commands) {
+                if (CompareUtil.compare(item.getCategoryCode(), command.getCategoryCode())) {
+                    item.setLegalBasisComment(command.getLegalBasisComment());
+                    item.setExpertDiffOpinionComment(command.getExpertDiffOpinionComment());
+                    item.setExpertDiffAppraisalComment(command.getExpertDiffAppraisalComment());
+                    item.setBidDiffOpinionComment(command.getBidDiffOpinionComment());
+                    item.setBidDiffAppraisalComment(command.getBidDiffAppraisalComment());
+                    item.setComment(command.getComment());
+                    item.setPropose(command.getPropose());
+                    item.setAppraisalTeamNo(command.getAppraisalTeamNo());
+                    item.setAppraisalComment(command.getAppraisalComment());
+                    item.setModifiedDate(now);
+                    item.setUpdateBy(actorId);
+                }
+            }
+        }
+        return appraisalContentRepository.saveAll(appraisalContents);
+    }
+}
