@@ -75,4 +75,7 @@ public class EvaluationCriteria extends PersistableEntity<String> {
 //  ma key cua danh sach chi tieu cua danh gia tai chinh
     private String shortenCode;
     private String biddingForm;
+    //        van bang, chung chi
+    @Column(columnDefinition = "nvarchar(255)")
+    private String certificate;
 }

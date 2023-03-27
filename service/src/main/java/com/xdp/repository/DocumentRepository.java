@@ -24,7 +24,7 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "and doc.refId = :refId " +
             "and (doc.createBy = :createBy or COALESCE(:createBy, '#') = '#') " +
             "and doc.status = :status " +
-            "and (doc.type not in :docTypeSubmitPortal or (doc.type in :docTypeSubmitPortal and doc.state = 'Attended')) " +
+            "and (doc.type is null or doc.type not in :docTypeSubmitPortal or (doc.type in :docTypeSubmitPortal and doc.state = 'Attended')) " +
             "and doc.ref is null " +
             "order by doc.createDate asc ")
     Page<Document> findByRefTypeAndRefIdAndStatus(String refType, String refId, String createBy, Integer status, Set<String> docTypeSubmitPortal, Pageable pageable);
