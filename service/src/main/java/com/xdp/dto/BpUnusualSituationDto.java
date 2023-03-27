@@ -17,6 +17,7 @@ public class BpUnusualSituationDto {
     private String id;
     private String description;
     private String type;
+    private String code;
     private String state;
     private Integer status;
     private String createBy;

@@ -1,0 +1,65 @@
+package com.xdp.model;
+
+
+import com.xdp.lib.models.PersistableEntity;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.GenericGenerator;
+
+import javax.persistence.*;
+import java.util.Date;
+
+@Entity
+@Data
+@SuperBuilder
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = false)
+@Table(name = "bidding_decision_note")
+public class BiddingDecisionNote extends PersistableEntity<String> {
+    @Id
+    @GeneratedValue(generator = "uuid")
+    @GenericGenerator(name = "uuid", strategy = "uuid")
+    private String id;
+
+    private String code;
+
+    @Column(columnDefinition = "nvarchar(255)")
+    private String type; // BiddingReportTypeEnum
+
+    private String state; // BiddingReportStateEnum
+
+    private String partNumbers; // 0 - all, 1 - p1, 2 -p2, ..: có thể có nhiều --> ;ALL;1;2;3;
+
+    @Column(columnDefinition = "nvarchar(255)")
+    private String biddingPackageCode;
+
+    @Column(columnDefinition = "nvarchar(500)")
+    private String biddingPackageName;
+
+    private String vendorSelectionMethod; // phương thức lựa chọn: 1 túi, 2 túi
+
+    @Column(columnDefinition = "nvarchar(2000)", length = 2000)
+    private String decisions; // danh sách quyết định -> là 1 list
+
+    @Column(columnDefinition = "nvarchar(2000)", length = 2000)
+    private String propose; // Kiến nghị/ đề xuất
+
+    @Column(columnDefinition = "nvarchar(2000)", length = 2000)
+    private String reason; // Lý do hủy thầu
+
+    @Column(columnDefinition = "nvarchar(500)", length = 500)
+    private String evaluationResult; // kết quả đánh giá
+
+    @Column(columnDefinition = "nvarchar(500)", length = 500)
+    private String suggest; // ý kiến, đề xuất , danh sách tổ chuyên gia và tổ thẩm định lựa chọn nhà thầu
+
+    @Column(columnDefinition = "nvarchar(500)", length = 500)
+    private String basedOn; // căn cứ theo
+
+    @Column(columnDefinition = "nvarchar(1000)", length = 500)
+    private String changeContent; // thay đổi --> là 1 list
+}

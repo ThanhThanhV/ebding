@@ -92,6 +92,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
                                       Set<String> biddingCode, Set<Integer> status,
                                       Pageable pageable);
 
+    // @@@FIXME: cần sửa lại cho trường hợp gói thầu ko có thông báo, dành cho chỉ định nhà thầu
     @Query(value = "SELECT tn.biddingCode as biddingCode, tn.biddingName as biddingName, tn.id as id, tn.code as code, " +
             "tn.name as name, tn.typeContract as typeContract, bpv.state as state, " +
             "tn.releasePrepareBiddingDocumentDate as releasePrepareBiddingDocumentDate, " +
