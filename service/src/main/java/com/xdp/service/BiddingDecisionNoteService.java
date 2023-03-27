@@ -99,6 +99,10 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         biddingDecisionNote.setPropose(command.getPropose());
         biddingDecisionNote.setReason(command.getReason());
 
+        biddingDecisionNote.setBasedOn(command.getBasedOn());
+        biddingDecisionNote.setEvaluationResult(command.getEvaluationResult());
+        biddingDecisionNote.setSuggest(command.getSuggest());
+
         if (command.getPartNumbers() != null) {
             String partNumbers = ";" + String.join(";", command.getPartNumbers()) + ";";
             biddingDecisionNote.setPartNumbers(partNumbers);
