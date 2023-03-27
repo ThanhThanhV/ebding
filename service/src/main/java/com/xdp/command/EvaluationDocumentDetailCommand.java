@@ -20,6 +20,7 @@ public class EvaluationDocumentDetailCommand implements Serializable {
     private Integer maxScore;
     private Integer minScore;
     private String note;
+    private String evaluationDocumentId;
     private String evaluationId;
     private String evaluationCode;
     private Long value;

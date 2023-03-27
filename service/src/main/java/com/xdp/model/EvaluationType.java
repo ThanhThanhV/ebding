@@ -31,7 +31,8 @@ public class EvaluationType extends PersistableEntity<String> {
     private Integer percentageScorePrice;
     private String evaluationId;
     @Column(columnDefinition = "nvarchar(1000)")
-    private String evaluationName;
-    private String evaluationCode;
+    private String evaluationName; //tên đánh giá
+    private String evaluationCode; //loại đánh giá
+    private String partCode;
     private Integer totalScore;
 }
