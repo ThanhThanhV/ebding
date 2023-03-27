@@ -89,7 +89,6 @@ public class VspPartService implements Loggable {
                     .biddingPackageCode(biddingPackageCode)
                     .items(commands)
                     .vendorId(vendorId)
-
                     .build();
             applicationEventPublisher.publishEvent(new VspPartQuotationCreateUpdateEvent(companyId, createDto));
         }

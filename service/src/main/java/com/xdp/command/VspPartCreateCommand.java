@@ -40,5 +40,6 @@ public class VspPartCreateCommand implements Serializable {
         private Long priceQuotation;
         private String producer;
         private Long pricePerItem;
+        private Long tax;
     }
 }
