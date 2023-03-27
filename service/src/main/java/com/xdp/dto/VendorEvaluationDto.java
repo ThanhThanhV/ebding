@@ -21,5 +21,5 @@ public class VendorEvaluationDto {
     private String employeeName;
     private String comment;
     private String evaluationName;
-    private List<EvaluationDocumentDetail> evaluation;
+    private List<EvaluationDocumentDetail> details;
 }

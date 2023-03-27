@@ -59,14 +59,22 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetail(cid, uid, evaluationDocumentId));
     }
 
+//    @GetMapping("/final/{biddingCode}")
+//    public ResponseEntity getByEvaluationFormIdByBiddingCodeFinal(@RequestHeader("cid") Long cid,
+//                                                             @RequestHeader("uid") String uid,
+//                                                             @RequestParam() String evaluationType,
+//                                                             @PathVariable("biddingCode") String biddingCode) {
+//        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinance(cid, uid, biddingCode, evaluationType));
+//    }
+
     @GetMapping("/final/{biddingCode}")
     public ResponseEntity getByEvaluationFormIdByBiddingCodeFinal(@RequestHeader("cid") Long cid,
-                                                             @RequestHeader("uid") String uid,
-                                                             @RequestParam() String evaluationType,
-                                                             @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinance(cid, uid, biddingCode, evaluationType));
+                                                                    @RequestHeader("uid") String uid,
+                                                                    @RequestParam() String evaluationType,
+                                                                    @RequestParam() String vendorCode,
+                                                                    @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinal(cid, uid, biddingCode, evaluationType, vendorCode));
     }
-
     @GetMapping("/finance/{biddingCode}")
     public ResponseEntity getByEvaluationFormIdByBiddingCodeFinance(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
@@ -97,12 +105,20 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllByVendor(cid, uid, command, vendorCode));
     }
 
-    @GetMapping("/all-vendor/{evaluationDocumentId}")
+    @GetMapping("/all-vendor/{biddingCode}")
     public ResponseEntity getAllByVendor(@RequestHeader("cid") Long cid,
                                          @RequestHeader("uid") String uid,
-                                         @PathVariable("evaluationDocumentId") String evaluationDocumentId) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllVendor(cid, uid, evaluationDocumentId));
+                                         @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllVendor(cid, uid, biddingCode));
     }
+
+    @GetMapping("/all-vendor/result/{biddingCode}")
+    public ResponseEntity getAllResultByVendor(@RequestHeader("cid") Long cid,
+                                         @RequestHeader("uid") String uid,
+                                         @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllResultByVendor(cid, uid, biddingCode));
+    }
+
 
     @PutMapping("/change-state/{id}")
     public ResponseEntity changeStateEvaluation(@RequestHeader("cid") Long cid,
