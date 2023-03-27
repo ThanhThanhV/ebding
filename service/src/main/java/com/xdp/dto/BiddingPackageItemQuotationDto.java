@@ -44,5 +44,6 @@ public class BiddingPackageItemQuotationDto {
     private String producer;
     private Long pricePerItem;
     private String state;
+    private String vendorId;
 
 }
