@@ -32,4 +32,5 @@ public class EvaluationDocumentCommand implements Serializable {
     private Integer minScore; // tổng điểm
     private String type; // TC/KT
     private boolean finalEvaluation;
+    private String partCode;
 }
