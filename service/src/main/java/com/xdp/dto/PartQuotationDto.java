@@ -19,6 +19,7 @@ public class PartQuotationDto {
     private String id;
     private String partCode;
     private String vendorCode;
+    private String vendorName;
     private Long totalPrice;
 
 }

@@ -168,11 +168,11 @@ public class EvaluationTypeService implements Loggable {
             }
             else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTC.getValue()))
             {
-                if (!(CompareUtil.compare(command.getEvaluationMethod(), "LOWEST_PRICE")
-                        || CompareUtil.compare(command.getEvaluationMethod(), "EVALUATION_PRICE")
-                        || CompareUtil.compare(command.getEvaluationMethod(), "COMBINATION_TECH_PRICE"))){
-                    throw new BsrException("Evaluation method is not valid");
-                }
+//                if (!(CompareUtil.compare(command.getEvaluationMethod(), "LOWEST_PRICE")
+//                        || CompareUtil.compare(command.getEvaluationMethod(), "EVALUATION_PRICE")
+//                        || CompareUtil.compare(command.getEvaluationMethod(), "COMBINATION_TECH_PRICE"))){
+//                    throw new BsrException("Evaluation method is not valid");
+//                }
                 builder = EvaluationType.builder()
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())
@@ -315,11 +315,11 @@ public class EvaluationTypeService implements Loggable {
                 evaluationType.setTotalScore(command.getTotalScore());
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTC.getValue()))
             {
-                if (!(CompareUtil.compare(command.getEvaluationMethod(), "LOWEST_PRICE")
-                        || CompareUtil.compare(command.getEvaluationMethod(), "EVALUATION_PRICE")
-                        || CompareUtil.compare(command.getEvaluationMethod(), "COMBINATION_TECH_PRICE"))){
-                    throw new BsrException("Evaluation method is not valid");
-                }
+//                if (!(CompareUtil.compare(command.getEvaluationMethod(), "LOWEST_PRICE")
+//                        || CompareUtil.compare(command.getEvaluationMethod(), "EVALUATION_PRICE")
+//                        || CompareUtil.compare(command.getEvaluationMethod(), "COMBINATION_TECH_PRICE"))){
+//                    throw new BsrException("Evaluation method is not valid");
+//                }
                 evaluationType.setForBidding(command.isForBidding());
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
                 evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());

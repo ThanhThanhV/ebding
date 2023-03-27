@@ -197,7 +197,7 @@ public class BiddingPackageItemService implements Loggable {
                             .priceQuotation(item.getPriceQuotation())
                             .producer(item.getProducer())
                             .pricePerItem(item.getPricePerItem())
-                            .tax(tax)
+                            .tax(item.getTax())
                             .vendorId(vendorId)
                             .vendorName(item.getVendorName())
                             .biddingCode(biddingPackageCode)
@@ -215,7 +215,7 @@ public class BiddingPackageItemService implements Loggable {
                         bpItem.setPriceQuotation(item.getPriceQuotation());
                         bpItem.setBiddingCode(biddingPackageCode);
                         bpItem.setPricePerItem(item.getPricePerItem());
-                        bpItem.setTax(tax);
+                        bpItem.setTax(item.getTax());
                         bpItem.setProducer(item.getProducer());
                     }
                 }
