@@ -661,10 +661,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
                     listEvaluation.add(evaluationDocumentDetail);
                 }
-                dto.setEvaluation(listEvaluation);
+                dto.setDetails(listEvaluation);
             }
         } else {
-            dto.setEvaluation(listEvaluation);
+            dto.setDetails(listEvaluation);
         }
         return dto;
     }
@@ -708,10 +708,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
                     listEvaluation.add(evaluationDocumentDetail);
                 }
-                dto.setEvaluation(listEvaluation);
+                dto.setDetails(listEvaluation);
             }
         } else {
-            dto.setEvaluation(listEvaluation);
+            dto.setDetails(listEvaluation);
         }
         return dto;
     }
@@ -817,7 +817,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 dto.setEmployeeId(evaluationDocument.getEmployeeId());
                 dto.setEmployeeName(evaluationDocument.getEmployeeName());
                 dto.setEvaluationName(evaluationDocument.getEvaluationName());
-                dto.setEvaluation(evaluationDocumentDetailRepository.findByEvaluationDocumentIdAndStatus(id, Constants.ENTITY_ACTIVE));
+                dto.setDetails(evaluationDocumentDetailRepository.findByEvaluationDocumentIdAndStatus(id, Constants.ENTITY_ACTIVE));
                 result.add(dto);
             }
         }
