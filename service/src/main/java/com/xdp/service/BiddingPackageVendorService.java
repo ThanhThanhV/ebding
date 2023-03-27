@@ -86,6 +86,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             // check exits
             Boolean existVendor = repository.existsByBiddingPackageCodeAndCodeAndStatus(entity.getBiddingPackageCode(),
                     entity.getCode(), Constants.ENTITY_ACTIVE);
+
             if (existVendor) {
                 Object[] data = {entity.getTaxIdentificationNumber()};
                 String errorMsg = MessageContext.getMessage("vendor_is_duplicated" , data);
@@ -190,6 +191,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setCompanyId(companyId);
             entity.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
             entity.setCreateSource(CreateSourceEnum.VENDOR_REGISTRY.getValue());
+
 //            entity.setUserId(userId);
             if (userId != null || payload.getUserId() != null) {
                 entity.setState(BpVendorStateEnum.PENDING.getValue());
@@ -198,8 +200,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             }
 
             // check exits
-            Boolean existVendor = repository.existsByBiddingPackageCodeAndCodeAndStatus(entity.getBiddingPackageCode(),
-                    entity.getCode(), Constants.ENTITY_ACTIVE);
+            Boolean existVendor = repository.existsByBiddingPackageCodeAndTaxIdentificationNumberAndStatus(
+                    entity.getBiddingPackageCode(), entity.getTaxIdentificationNumber(), Constants.ENTITY_ACTIVE);
+
             if (existVendor) {
                 Object[] data = {entity.getTaxIdentificationNumber()};
                 String errorMsg = MessageContext.getMessage("vendor_is_duplicated" , data);
