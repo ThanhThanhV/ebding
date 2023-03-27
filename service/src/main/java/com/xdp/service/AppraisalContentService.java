@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.command.AcCreateUpdateCommand;
 import com.xdp.command.AcDetailCreateUpdateCommand;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.model.AppraisalContent;
@@ -33,6 +34,10 @@ public class AppraisalContentService implements Loggable {
         }
 
         Map<String, List<AcDetailCreateUpdateCommand>> map = new HashMap<>();
+
+        if(commands == null || commands.isEmpty()){
+            throw new BusinessException("appraisal_content_empty");
+        }
 
         for(AcCreateUpdateCommand item : commands){
             if(!map.containsKey(item.getCategoryCode())){
