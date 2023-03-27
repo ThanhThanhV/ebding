@@ -269,24 +269,28 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 }
                 createEvaluation(cid, uid, listEvaluationTech);
             } else return new ArrayList<>();
-        } else {
+        }
+        else {
             Map<String, Boolean> evaluationStatus = new HashMap<>();
             Map<String, String> evaluationName = new HashMap<>();
+            Map<String, String> evaluationMethod = new HashMap<>();
 
             for (EvaluationDocument evaluationDocument : list) {
 
-                if (evaluationStatus.get(evaluationDocument.getEvaluationMethod()) == null) {
-                    evaluationStatus.put(evaluationDocument.getEvaluationMethod(), evaluationDocument.isDone());
-                    evaluationName.put(evaluationDocument.getEvaluationMethod(), evaluationDocument.getEvaluationName());
+                if (evaluationStatus.get(evaluationDocument.getEvaluationType()) == null) {
+                    evaluationStatus.put(evaluationDocument.getEvaluationType(), evaluationDocument.isDone());
+                    evaluationName.put(evaluationDocument.getEvaluationType(), evaluationDocument.getEvaluationName());
+                    evaluationMethod.put(evaluationDocument.getEvaluationType(), evaluationDocument.getEvaluationMethod());
                 } else {
                     if (!evaluationDocument.isDone()) {
-                        evaluationStatus.put(evaluationDocument.getEvaluationMethod(), evaluationDocument.isDone());
+                        evaluationStatus.put(evaluationDocument.getEvaluationType(), evaluationDocument.isDone());
                     }
                 }
             }
             for (String eva : evaluationStatus.keySet()) {
                 PartQuotationFinanceDto item = new PartQuotationFinanceDto();
-                item.setEvaluationMethod(eva);
+                item.setEvaluationType(eva);
+                item.setEvaluationMethod(evaluationMethod.get(eva));
                 item.setEvaluationName(evaluationName.get(eva));
                 if (evaluationStatus.get(eva)) {
                     item.setStatus("COMPLETE");
