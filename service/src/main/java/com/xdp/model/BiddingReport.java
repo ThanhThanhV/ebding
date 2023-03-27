@@ -48,35 +48,45 @@ public class BiddingReport extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(1000)", length = 1000)
     private String letters; // danh sách công văn
 
+    //   Kiến nghị của bên mời thầu về kết quả đánh giá hồ sơ đề xuất về kỹ thuật *
     @Column(columnDefinition = "nvarchar(2000)", length = 2000)
     private String propose; // Kiến nghị/ đề xuất
 
     @Column(columnDefinition = "nvarchar(2000)", length = 2000)
     private String reason; // Lý do hủy thầu
 
-////    bao cao tham dinh HSDXKT/ HSDXTC/ ket qua LCNT
-////    bao cao danh gia HSDXKT
-//    private String techProposalReportNumber;
-//
-////    bao cao  danh gia HSDXTC
-//    private String financeProposalReportNumber;
-//
-////    can cu quyet dinh chung
-//    private String decisionAddGrounds;
-//
-////    can cu bo sung cua thong tin co ban
-//    private String baseInfoAddGrounds;
-//
-////    Tóm tắt toàn bộ quá trình tổ chức lựa chọn nhà thầu
-////    Báo cáo đánh giá HSĐXKT
-//    private String techProEvaluationReport;
-//
-////    Tóm tắt toàn bộ quá trình tổ chức lựa chọn nhà thầu *
-//    private String vendorSelectionSummary;
-//
-////   Kiến nghị của bên mời thầu về kết quả đánh giá hồ sơ đề xuất về kỹ thuật *
-//    private String  bidSolicitorComment;
-//
-////    ý kiến của tổ thẩm định
-//    private String appraisalTeamComment;
+    //    bao cao tham dinh HSDXKT, HSDXTC, KQ LCNT
+    //    danh sach quyet dinh, cong van theo can cu quyet dinh chung
+    @Column(columnDefinition = "nvarchar(2000)")
+    private String generalDecisionLegalInfo;
+
+    //    danh sach quyet dinh, cong van cua thong tin co ban
+    @Column(columnDefinition = "nvarchar(2000)")
+    private String baseInfoLegalInfo;
+
+    //    can cu bo sung cua quyet dinh chung
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String decisionAddGrounds;
+
+    //    can cu bo sung cua thong tin co ban
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String baseInfoAddGrounds;
+
+    //    Tóm tắt toàn bộ quá trình tổ chức lựa chọn nhà thầu
+    //    Báo cáo đánh giá HSĐXKT
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String techProEvaluationReport;
+
+    //    bao cao  danh gia HSDXTC
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String financeProposalReport;
+
+    //    Tóm tắt toàn bộ quá trình tổ chức lựa chọn nhà thầu *
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String vendorSelectionSummary;
+
+    //    ý kiến của tổ thẩm định
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String appraisalTeamComment;
+    //    end bao cao tham dinh HSDXKT, HSDXTC, KQ LCNT
 }

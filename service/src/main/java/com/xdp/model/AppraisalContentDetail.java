@@ -16,7 +16,7 @@ import javax.persistence.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "appraisal content_detail")
+@Table(name = "appraisal_content_detail")
 public class AppraisalContentDetail extends PersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
@@ -47,6 +47,10 @@ public class AppraisalContentDetail extends PersistableEntity<String> {
     //    phuong tien dang tai
     @Column(columnDefinition = "nvarchar(255)")
     private String mediaMethod;
+
+    //    so bao/ngay dang tai
+    @Column(columnDefinition = "nvarchar(255)")
+    private String mediaRefNo;
 
     private Boolean result;
 }

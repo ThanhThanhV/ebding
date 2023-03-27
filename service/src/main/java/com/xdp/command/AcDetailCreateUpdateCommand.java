@@ -33,5 +33,8 @@ public class AcDetailCreateUpdateCommand implements Serializable {
     //    phuong tien dang tai
     private String mediaMethod;
 
+//    so bao/ngay dang tai
+    private String mediaRefNo;
+
     private Boolean result;
 }

@@ -1,30 +1,45 @@
 package com.xdp.service;
 
+import com.google.gson.Gson;
+import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.DaReportCreateUpdateCommand;
+import com.xdp.command.DecisionCommand;
+import com.xdp.dto.BiddingReportDto;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.model.DocumentAppraisalReport;
-import com.xdp.repository.DocumentAppraisalReportRepository;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingReport;
+import com.xdp.repository.BiddingReportRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.BiddingReportStateEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.validation.ConstraintViolation;
+import javax.validation.Validation;
+import javax.validation.Validator;
+import javax.validation.ValidatorFactory;
 import java.time.Instant;
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @Log4j2
 @RequiredArgsConstructor
 public class DocumentAppraisalReportService {
-    private final DocumentAppraisalReportRepository documentAppraisalReportRepository;
+    private final BiddingReportRepository biddingReportRepository;
     private final AppraisalContentService appraisalContentService;
 
     @Transactional
-    public DocumentAppraisalReport create(Long companyId, String actorId, DaReportCreateUpdateCommand command) {
-//        TODO validate condition to create
-        DocumentAppraisalReport report = DocumentAppraisalReport.builder()
+    public BiddingReportDto create(Long companyId, String actorId, DaReportCreateUpdateCommand command) {
+        //        TODO change Gson to Jackson
+       //        TODO validate condition to create
+        validateDecision(command.getBaseInfoLegalInfo());
+        validateDecision(command.getGeneralDecisionLegalInfo());
+        BiddingReport report  = BiddingReport.builder()
                 .companyId(companyId)
                 .biddingPackageCode(command.getBiddingPackageCode())
                 .biddingPackageName(command.getBiddingPackageName())
@@ -35,32 +50,40 @@ public class DocumentAppraisalReportService {
                 .techProEvaluationReport(command.getTechProEvaluationReport())
                 .financeProposalReport(command.getFinanceProposalReport())
                 .vendorSelectionSummary(command.getVendorSelectionSummary())
+                .state(BiddingReportStateEnum.NEW.getValue())
                 .propose(command.getPropose())
                 .appraisalTeamComment(command.getAppraisalTeamComment())
-                .generalDecisionLegalInfo(command.getLegalBases().get(0).toString())
-                .baseInfoLegalInfo(command.getLegalBases().get(1).toString())
                 .createBy(actorId)
                 .build();
-        DocumentAppraisalReport documentAppraisalReport = documentAppraisalReportRepository.save(report);
-
+        if(command.getBaseInfoLegalInfo() != null){
+            report.setBaseInfoLegalInfo(new Gson().toJson(command.getBaseInfoLegalInfo()));
+        }
+        if(command.getGeneralDecisionLegalInfo() != null){
+            report.setGeneralDecisionLegalInfo(new Gson().toJson(command.getGeneralDecisionLegalInfo()));
+        }
+        BiddingReport biddingReport = biddingReportRepository.save(report);
 //        create appraisal content, appraisal content detail
-        appraisalContentService.createOrUpdate(companyId, actorId, documentAppraisalReport.getId(),
+        appraisalContentService.createOrUpdate(companyId, actorId, biddingReport.getId(),
                 command.getAppraisalContents(), Constants.CMD_CREATE);
 
-        return documentAppraisalReport;
+        return MapperUtils.map(report, BiddingReportDto.class);
     }
 
     @Transactional
-    public DocumentAppraisalReport update(Long companyId, String actorId, String documentAppraisalReportId,
-                                          DaReportCreateUpdateCommand command) {
-        Optional<DocumentAppraisalReport> documentAppraisalReportOptional =
-                documentAppraisalReportRepository.findByCompanyIdAndIdAndStatus
+    public BiddingReportDto update(Long companyId, String actorId, String documentAppraisalReportId,
+                                             DaReportCreateUpdateCommand command) {
+        Optional<BiddingReport> biddingReportOptional =
+                biddingReportRepository.findByCompanyIdAndIdAndStatus
                         (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
-        if(documentAppraisalReportOptional.isEmpty()){
+        if (biddingReportOptional.isEmpty()) {
             throw new BusinessException("appraisal_report_not_found");
         }
+//        TODO change Gson to Jackson
 //        TODO set value by type
-        DocumentAppraisalReport documentAppraisalReport = documentAppraisalReportOptional.get();
+        validateDecision(command.getBaseInfoLegalInfo());
+        validateDecision(command.getGeneralDecisionLegalInfo());
+
+        BiddingReport documentAppraisalReport = biddingReportOptional.get();
         documentAppraisalReport.setBiddingPackageCode(command.getBiddingPackageCode());
         documentAppraisalReport.setBiddingPackageName(command.getBiddingPackageName());
         documentAppraisalReport.setVendorSelectionMethod(command.getVendorSelectionMethod());
@@ -70,37 +93,48 @@ public class DocumentAppraisalReportService {
         documentAppraisalReport.setVendorSelectionSummary(command.getVendorSelectionSummary());
         documentAppraisalReport.setPropose(command.getPropose());
         documentAppraisalReport.setAppraisalTeamComment(command.getAppraisalTeamComment());
-//        convert string to json
-        documentAppraisalReport.setGeneralDecisionLegalInfo(command.getLegalBases().get(0).toString());
-        documentAppraisalReport.setBaseInfoLegalInfo(command.getLegalBases().get(1).toString());
         documentAppraisalReport.setModifiedDate(Date.from(Instant.now()));
         documentAppraisalReport.setUpdateBy(actorId);
-        DocumentAppraisalReport savedReport = documentAppraisalReportRepository.save(documentAppraisalReport);
+        if(command.getBaseInfoLegalInfo() != null){
+            documentAppraisalReport.setBaseInfoLegalInfo(new Gson().toJson(command.getBaseInfoLegalInfo()));
+        }
+        if(command.getGeneralDecisionLegalInfo() != null){
+            documentAppraisalReport.setGeneralDecisionLegalInfo(new Gson().toJson(command.getGeneralDecisionLegalInfo()));
+        }
+        BiddingReport savedReport = biddingReportRepository.save(documentAppraisalReport);
 
         //        create appraisal content, appraisal content detail
         appraisalContentService.createOrUpdate(companyId, actorId, documentAppraisalReport.getId(),
                 command.getAppraisalContents(), Constants.CMD_UPDATE);
-        return savedReport;
+        return MapperUtils.map(savedReport, BiddingReportDto.class);
     }
 
     @Transactional(readOnly = true)
-    public DocumentAppraisalReport findOne(Long companyId, String actorId, String documentAppraisalReportId) {
-        Optional<DocumentAppraisalReport> documentAppraisalReportOptional =
-                documentAppraisalReportRepository.findByCompanyIdAndIdAndStatus
+    public BiddingReportDto findOne(Long companyId, String actorId, String documentAppraisalReportId) {
+        Optional<BiddingReport> documentAppraisalReportOptional =
+                biddingReportRepository.findByCompanyIdAndIdAndStatus
                         (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
-        if(documentAppraisalReportOptional.isEmpty()){
+        if (documentAppraisalReportOptional.isEmpty()) {
             throw new BusinessException("appraisal_report_not_found");
         }
-        return documentAppraisalReportOptional.get();
+        BiddingReport documentAppraisalReport = documentAppraisalReportOptional.get();
+        return MapperUtils.map(documentAppraisalReport, BiddingReportDto.class);
     }
 
     @Transactional(readOnly = true)
-    public DocumentAppraisalReport changeState(Long companyId, String actorId,
-                                               String documentAppraisalReportId, String nextState) {
+    public BiddingReport changeState(Long companyId, String actorId,
+                                     String documentAppraisalReportId, String nextState) {
         return null;
     }
 
-    private String convertToJson(String source){
-        return null;
+    private void validateDecision(List<DecisionCommand> decisions) {
+        ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
+        Validator validator = factory.getValidator();
+        if (decisions != null) {
+            for (DecisionCommand letter : decisions) {
+                Set<ConstraintViolation<DecisionCommand>> violations = validator.validate(letter);
+                if (violations.size() > 0) throw new BsrException(400, "Validate error");
+            }
+        }
     }
 }

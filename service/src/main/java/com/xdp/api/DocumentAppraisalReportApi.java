@@ -1,6 +1,5 @@
 package com.xdp.api;
 
-import com.xdp.command.BiddingReportCommand;
 import com.xdp.command.DaReportCreateUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.DocumentAppraisalReportService;

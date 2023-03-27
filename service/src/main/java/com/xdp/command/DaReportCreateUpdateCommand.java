@@ -25,6 +25,10 @@ public class DaReportCreateUpdateCommand implements Serializable {
 
     private String vendorSelectionMethod;
 
+    private List<DecisionCommand> baseInfoLegalInfo;
+
+    private List<DecisionCommand> generalDecisionLegalInfo;
+
     private String decisionAddGrounds;
 
     //    can cu bo sung cua thong tin co ban
@@ -47,19 +51,4 @@ public class DaReportCreateUpdateCommand implements Serializable {
     private String appraisalTeamComment;
 
     private List<AcCreateUpdateCommand> appraisalContents;
-
-    private List<LegalBasis> legalBases;
-
-    @Data
-    @Builder
-    @AllArgsConstructor
-    @NoArgsConstructor
-    public static class LegalBasis implements Serializable {
-        private String legalBasisType;
-
-        private String decisions; // danh sách quyết định
-
-        private String letters; // danh sách công văn
-    }
-
 }

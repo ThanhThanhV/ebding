@@ -16,7 +16,7 @@ import javax.persistence.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "appraisal content")
+@Table(name = "appraisal_content")
 public class AppraisalContent extends PersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")

@@ -20,4 +20,5 @@ public class DecideDto {
     private Date effectDate; // ngày hiệu lực
     private String releaseOffice; // cấp thẩm quyền
     private String description; // trích yếu
+    private String type;
 }
