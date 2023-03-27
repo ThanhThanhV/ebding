@@ -44,7 +44,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "where bp.companyId = :companyId " +
             "  and bp.state = 'VENDOR_SELECTION_PLAN' " +
             "  and bp.status = 1 " +
-            "  and code not in ( " +
+            "  and bp.code not in ( " +
             "    select bp.code " +
             "    from BiddingPackage bp " +
             "             join VendorSelectionPlan vsp " +
@@ -303,4 +303,13 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "order by bp.createDate desc ")
     List<PortalBiddingPackageInterface> filterPortalBiddingPackage
             (@Param("biddingPackageCode") String biddingPackageCode, @Param("vendorCode") String vendorCode);
+
+
+    @Query(value = "select bpi.partCode from BiddingPackageItem bpi " +
+            "where bpi.status = 1 " +
+            "  and bpi.biddingPackageCode = :biddingPackageCode " +
+            "  and bpi.partCode is not null " +
+            "  group by bpi.partCode" +
+            "")
+    List<String> getPartCodeByBiddingPackageCode(@Param("biddingPackageCode") String biddingPackageCode);
 }
