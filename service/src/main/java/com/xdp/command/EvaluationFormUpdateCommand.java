@@ -22,4 +22,5 @@ public class EvaluationFormUpdateCommand implements Serializable {
     private String biddingName;
     private String biddingType;
     private String biddingMethod;
+    private String biddingForm;
 }

@@ -68,5 +68,9 @@ public class EvaluationTypeCreateCommand  implements Serializable {
         private Integer quantity;
 //        danh sach code cua danh sach chi tieu de lam danh gia tai chinh
         private String shortenCode;
+//        bidding form
+        private String biddingForm;
+//        van bang, chung chi
+        private String certificate;
     }
 }
