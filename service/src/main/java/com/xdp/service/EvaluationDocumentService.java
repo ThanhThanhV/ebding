@@ -274,6 +274,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Map<String, Boolean> evaluationStatus = new HashMap<>();
             Map<String, String> evaluationName = new HashMap<>();
             Map<String, String> evaluationMethod = new HashMap<>();
+            Map<String, String> evaluationId = new HashMap<>();
 
             for (EvaluationDocument evaluationDocument : list) {
 
@@ -281,6 +282,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     evaluationStatus.put(evaluationDocument.getEvaluationType(), evaluationDocument.isDone());
                     evaluationName.put(evaluationDocument.getEvaluationType(), evaluationDocument.getEvaluationName());
                     evaluationMethod.put(evaluationDocument.getEvaluationType(), evaluationDocument.getEvaluationMethod());
+                    evaluationId.put(evaluationDocument.getEvaluationType(), evaluationDocument.getEvaluationId());
                 } else {
                     if (!evaluationDocument.isDone()) {
                         evaluationStatus.put(evaluationDocument.getEvaluationType(), evaluationDocument.isDone());
@@ -292,6 +294,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 item.setEvaluationType(eva);
                 item.setEvaluationMethod(evaluationMethod.get(eva));
                 item.setEvaluationName(evaluationName.get(eva));
+                item.setEvaluationId(evaluationId.get(eva));
                 if (evaluationStatus.get(eva)) {
                     item.setStatus("COMPLETE");
                 } else {
@@ -870,6 +873,18 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     }
 
     public Set<String> getAllVendor(Long cid, String uid, String biddingCode) {
+        List<EvaluationDocument> evaluationDocument = repository.findByBiddingCodeAndTypeAndFinalEvaluationAndStatus(biddingCode, "KT", true, Constants.ENTITY_ACTIVE);
+        Set<String> vendorCodes = new HashSet<>();
+        if (evaluationDocument.isEmpty()) {
+            throw new BsrException(400, "cannot-found");
+        }
+        for (EvaluationDocument item : evaluationDocument){
+            vendorCodes.add(item.getVendorCode());
+        }
+        return vendorCodes;
+    }
+
+    public Set<String> getAllResultByVendor(Long cid, String uid, String biddingCode) {
         List<EvaluationDocument> evaluationDocument = repository.findByBiddingCodeAndTypeAndFinalEvaluationAndStatus(biddingCode, "KT", true, Constants.ENTITY_ACTIVE);
         Set<String> vendorCodes = new HashSet<>();
         if (evaluationDocument.isEmpty()) {
