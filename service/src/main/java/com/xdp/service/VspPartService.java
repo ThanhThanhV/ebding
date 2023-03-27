@@ -148,9 +148,9 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartQuotationDto> filterItemsByBiddingCode(Long companyId, String biddingPackageCode, String vendorId) {
+    public List<VspPartQuotationDto> filterItemsByBiddingCodeAndVendorIds(Long companyId, String biddingPackageCode, List<String> vendorId) {
 
-        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCode(vendorId, biddingPackageCode);
+        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdInAndBiddingCode(vendorId, biddingPackageCode);
 
         Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
 
@@ -160,9 +160,9 @@ public class VspPartService implements Loggable {
 
         String vendorSelectionPlanId = check.get().getId();
 
-        if (StringUtils.isEmpty(vendorId)) {
-            throw new BusinessException("vsp_part_not_found");
-        }
+//        if (StringUtils.isEmpty(vendorId)) {
+//            throw new BusinessException("vsp_part_not_found");
+//        }
         List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
                 (vendorSelectionPlanId);
         List<VspPartQuotationDto> vspPartDtos = MapperUtils.map(vspParts, VspPartQuotationDto.class);
@@ -179,21 +179,26 @@ public class VspPartService implements Loggable {
                     .collect(Collectors.toList());
 
             for (BiddingPackageItem item : items) {
-                BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
+
                 if (checkQuotation.size() == 0) {
+                    BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
                     biddingPackageItemQuotationDto.setPriceQuotation(null);
+                    list.add(biddingPackageItemQuotationDto);
                 } else {
                     for (BiddingPackageItemQuotation quo : checkQuotation) {
                         if (item.getId().equals(quo.getItemId())) {
+                            BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
                             part.setTax(quo.getTax());
                             biddingPackageItemQuotationDto.setPriceQuotation(quo.getPriceQuotation());
                             biddingPackageItemQuotationDto.setPricePerItem(quo.getPricePerItem());
                             biddingPackageItemQuotationDto.setProducer(quo.getProducer());
                             biddingPackageItemQuotationDto.setState(quo.getState());
+                            biddingPackageItemQuotationDto.setVendorId(quo.getVendorId());
+                            list.add(biddingPackageItemQuotationDto);
                         }
                     }
                 }
-                list.add(biddingPackageItemQuotationDto);
+
             }
             part.getItems().addAll(list);
         }
@@ -202,9 +207,9 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartQuotationDto> filterItemsByBiddingCodeAndVendorIds(Long companyId, String biddingPackageCode, List<String> vendorId) {
+    public List<VspPartQuotationDto> filterItemsByBiddingCode(Long companyId, String biddingPackageCode, String vendorId) {
 
-        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdInAndBiddingCode(vendorId, biddingPackageCode);
+        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCode(vendorId, biddingPackageCode);
 
         Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
 
