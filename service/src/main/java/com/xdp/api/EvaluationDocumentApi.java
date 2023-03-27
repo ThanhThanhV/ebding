@@ -112,6 +112,14 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllVendor(cid, uid, biddingCode));
     }
 
+    @GetMapping("/all-vendor/result/{biddingCode}")
+    public ResponseEntity getAllResultByVendor(@RequestHeader("cid") Long cid,
+                                         @RequestHeader("uid") String uid,
+                                         @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllResultByVendor(cid, uid, biddingCode));
+    }
+
+
     @PutMapping("/change-state/{id}")
     public ResponseEntity changeStateEvaluation(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
