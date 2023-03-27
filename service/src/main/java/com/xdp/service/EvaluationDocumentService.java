@@ -865,13 +865,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return evaluationDocument;
     }
 
-    public List<String> getAllVendor(Long cid, String uid, String evaluationDocumentId) {
-        Optional<EvaluationDocument> evaluationDocument = repository.findByIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE);
-
+    public Set<String> getAllVendor(Long cid, String uid, String biddingCode) {
+        List<EvaluationDocument> evaluationDocument = repository.findByBiddingCodeAndTypeAndFinalEvaluationAndStatus(biddingCode, "KT", true, Constants.ENTITY_ACTIVE);
+        Set<String> vendorCodes = new HashSet<>();
         if (evaluationDocument.isEmpty()) {
             throw new BsrException(400, "cannot-found");
         }
-        List<String> vendorCodes = List.of(evaluationDocument.get().getVendorCode().split(";"));
+        for (EvaluationDocument item : evaluationDocument){
+            vendorCodes.add(item.getVendorCode());
+        }
         return vendorCodes;
     }
 }
