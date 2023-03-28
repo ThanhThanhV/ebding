@@ -32,9 +32,11 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "where doc.refType = :refType " +
             "and doc.refId = :refId " +
             "and doc.status = :status " +
+            "and (doc.contentType = :contentType or COALESCE(:contentType, '#') = '#') " +
+            "and (doc.contentId = :contentId or COALESCE(:contentId, '#') = '#') " +
             "and doc.ref is not null " +
             "order by doc.createDate asc ")
-    Page<Document> findSignedByRefTypeAndRefIdAndStatus(String refType, String refId, Integer status, Pageable pageable);
+    Page<Document> findSignedByRefTypeAndRefIdAndStatus(String refType, String refId, String contentType, String contentId, Integer status, Pageable pageable);
     List<Document> findByRefTypeAndRefIdAndContentType(String refType, String refId, String contentType);
     List<Document> findByRefTypeAndRefIdAndIdIn(String refType, String refId, List<String> ids);
     Optional<Document> findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
@@ -60,17 +62,21 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
     @Query(value = "select doc from Document doc " +
             "where doc.biddingPackageCode = :biddingPackageCode " +
             "and doc.status = :status " +
+            "and (doc.contentType = :contentType or COALESCE(:contentType, '#') = '#') " +
+            "and (doc.contentId = :contentId or COALESCE(:contentId, '#') = '#') " +
             "and doc.ref is not null " +
             "order by doc.createDate asc ")
-    Page<Document> findSignedByBiddingPackageCodeAndStatus(String biddingPackageCode, Integer status, Pageable pageable);
+    Page<Document> findSignedByBiddingPackageCodeAndStatus(String biddingPackageCode, String contentType, String contentId, Integer status, Pageable pageable);
 
     @Query(value = "select doc from Document doc " +
             "where ((doc.biddingPackageCode = :biddingPackageCode) " +
             "           or (doc.refType = 'EstimateAppraisal' and doc.refId in :ids)) " +
             "and doc.status = :status " +
+            "and (doc.contentType = :contentType or COALESCE(:contentType, '#') = '#') " +
+            "and (doc.contentId = :contentId or COALESCE(:contentId, '#') = '#') " +
             "and doc.ref is not null " +
             "order by doc.createDate asc ")
-    Page<Document> findSignedByBiddingPackageCodeAndEstimatedAndStatus(String biddingPackageCode, List<String> ids, Integer status, Pageable pageable);
+    Page<Document> findSignedByBiddingPackageCodeAndEstimatedAndStatus(String biddingPackageCode, List<String> ids, String contentType, String contentId, Integer status, Pageable pageable);
 
     @Query(value = "select doc from Document doc " +
             "where doc.biddingPackageCode = :biddingPackageCode " +
@@ -93,9 +99,11 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
 //            "and doc.refType in ('BiddingPackageLetter', 'BiddingDocument') " +
             "and ((doc.refType = 'BiddingDocument') or (doc.refType = :refType and doc.refId = :refId)) " +
             "and doc.status = :status " +
+            "and (doc.contentType = :contentType or COALESCE(:contentType, '#') = '#') " +
+            "and (doc.contentId = :contentId or COALESCE(:contentId, '#') = '#') " +
             "and doc.ref is not null " +
             "order by doc.createDate asc ")
-    Page<Document> findByBiddingPackageCodeAndStatusForPortal2(String biddingPackageCode, String refType, String refId, Integer status, Pageable pageable);
+    Page<Document> findByBiddingPackageCodeAndStatusForPortal2(String biddingPackageCode, String refType, String refId, String contentType, String contentId, Integer status, Pageable pageable);
 
     @Query(value = "select doc from Document doc " +
             "where doc.biddingPackageCode = :biddingPackageCode " +
@@ -104,4 +112,7 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "and doc.createBy = :createBy " +
             "order by doc.createDate desc ")
     List<Document> findByBiddingPackageCodeAndStatusForPortalSubmited(String biddingPackageCode, String createBy, List<String> docTypes, Integer status);
+
+    boolean existsByCompanyIdAndRefTypeAndRefIdAndNameAndStatus(Long companyId, String refType, String refId,
+                                                                 String name, int status);
 }

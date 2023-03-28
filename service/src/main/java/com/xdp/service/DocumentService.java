@@ -138,29 +138,27 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
     }
 
-    public Page<DocumentDto> filterSignedByRef(String refType, String refId, Pageable pageable) {
+    public Page<DocumentDto> filterSignedByRef(String refType, String refId, String contentType, String contentId, Pageable pageable) {
         Page<Document> docs;
         if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
             List<String> ids = estimateAppraisalIdsByBiddingPackageCode(refId);
 
             if (ids.isEmpty()) {
-                docs = repository.findSignedByBiddingPackageCodeAndStatus(refId, Constants.ENTITY_ACTIVE, pageable);
+                docs = repository.findSignedByBiddingPackageCodeAndStatus(refId, contentType, contentId, Constants.ENTITY_ACTIVE, pageable);
 
             } else {
                 // lấy thêm file từ thẩm định dự toán
-                docs = repository.findSignedByBiddingPackageCodeAndEstimatedAndStatus(refId, ids, Constants.ENTITY_ACTIVE, pageable);
+                docs = repository.findSignedByBiddingPackageCodeAndEstimatedAndStatus(refId, ids, contentType, contentId, Constants.ENTITY_ACTIVE, pageable);
             }
 
         } else if (Objects.equals(refType, BiddingPackageLetter.class.getSimpleName())) {
             BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findById(refId)
                     .orElseThrow(() -> new BsrException(400, "not-found"));
 
-//            List<String> refTypes = Arrays.asList("BiddingPackageLetter", "BiddingDocument");
-
-            docs = repository.findByBiddingPackageCodeAndStatusForPortal2(biddingPackageLetter.getBiddingPackageCode(), refType, refId, Constants.ENTITY_ACTIVE, pageable);
+            docs = repository.findByBiddingPackageCodeAndStatusForPortal2(biddingPackageLetter.getBiddingPackageCode(), refType, refId, contentType, contentId, Constants.ENTITY_ACTIVE, pageable);
 
         } else {
-            docs = repository.findSignedByRefTypeAndRefIdAndStatus(refType, refId, Constants.ENTITY_ACTIVE, pageable);
+            docs = repository.findSignedByRefTypeAndRefIdAndStatus(refType, refId, contentType, contentId, Constants.ENTITY_ACTIVE, pageable);
 
         }
 
@@ -652,6 +650,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         document = repository.save(document);
 
         return MapperUtils.map(document, DocumentDto.class);
+    }
+
+    public Boolean checkExist(Long companyId, String userId, String refType, String refId,
+                              DocumentCheckExistCommand cmd, String createBy) throws Exception {
+
+        return repository.existsByCompanyIdAndRefTypeAndRefIdAndNameAndStatus(companyId, refType, refId, cmd.getName(),
+                Constants.ENTITY_ACTIVE);
     }
 }
 
