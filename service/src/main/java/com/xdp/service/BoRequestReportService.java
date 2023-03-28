@@ -53,7 +53,7 @@ public class BoRequestReportService implements Loggable {
         List<BoRequestReportVendorDto> vendorDtos = boRequestReportVendorService.filterByBoRequestReport(companyId, id);
         List<BoRequestReportDecision> decisions = boRequestReportDecisionService.filterByBidOpenRequestReport(companyId, id);
         List<BiddingPackageLetter> extensionLetters =
-                biddingPackageLetterRepository.findAllByCompanyIdAndBiddingPackageCodeAndStateAndTypeAndStatusOrderByCreateDateAsc
+                biddingPackageLetterRepository.findByCompanyIdAndBiddingPackageCodeAndStateAndTypeAndStatusOrderByCreateDateAsc
                 (companyId, dto.getBiddingPackageCode(), BpLetterStateEnum.APPROVED.getValue(),
                         Constants.EXTENSION_LETTER, Constants.ENTITY_ACTIVE);
         dto.setDecisions(decisions);
