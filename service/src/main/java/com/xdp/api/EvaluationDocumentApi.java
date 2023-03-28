@@ -48,13 +48,13 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.createOrUpdateDetail(cid, uid, command, evaluationDocumentId));
     }
 
-//    @PostMapping("/finance/{biddingCode}/create-update")
-//    public ResponseEntity createOrUpdateEvaluationDetailFinance(@RequestHeader("cid") Long cid,
-//                                                         @RequestHeader("uid") String uid,
-//                                                         @RequestBody() EvaluationDocumentDetailCreateCommand command,
-//                                                         @PathVariable("biddingCode") String biddingCode) {
-//        return ResponseUtils.handlerSuccess(evaluationDocumentService.createOrUpdateDetailFinance(cid, uid, command, biddingCode));
-//    }
+    @PostMapping("/finance/{biddingCode}/create-update")
+    public ResponseEntity createOrUpdateEvaluationDetailFinance(@RequestHeader("cid") Long cid,
+                                                         @RequestHeader("uid") String uid,
+                                                         @RequestBody() EvaluationDocumentDetailCreateCommand command,
+                                                         @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.createOrUpdateDetailFinance(cid, uid, command, biddingCode));
+    }
 
     //Lấy thông tin chi tiết 1 tiêu chí đối với loại là đánh giá Kĩ thuật
     @GetMapping("/get-by-id/{evaluationDocumentId}")
