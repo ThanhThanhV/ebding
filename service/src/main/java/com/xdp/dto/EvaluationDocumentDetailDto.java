@@ -22,4 +22,6 @@ public class EvaluationDocumentDetailDto implements Serializable {
     private String evaluationType;
     private String vendorCode;
     private String vendorName;
+    private String employeeId;
+    private String employeeName;
 }
