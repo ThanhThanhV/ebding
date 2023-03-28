@@ -62,4 +62,6 @@ public class BiddingDecisionNote extends PersistableEntity<String> {
 
     @Column(columnDefinition = "nvarchar(1000)", length = 500)
     private String changeContent; // thay đổi --> là 1 list
+
+    private String sentEmailVendors; // danh sách vendor được gửi mail
 }

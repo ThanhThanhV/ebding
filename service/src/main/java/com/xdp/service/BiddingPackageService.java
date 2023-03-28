@@ -78,7 +78,14 @@ public class BiddingPackageService implements Loggable {
         if(biddingPackageOptional.isEmpty()){
             throw new BusinessException("bidding_package_not_found");
         }
-        return MapperUtils.map(biddingPackageOptional.get(), BiddingPackageDto.class);
+        // get partNo of package
+        List<String> partCodeList = biddingPackageRepository.getPartCodeByBiddingPackageCode(code);
+        Collections.sort(partCodeList);
+
+        BiddingPackageDto biddingPackageDto = MapperUtils.map(biddingPackageOptional.get(), BiddingPackageDto.class);
+        biddingPackageDto.setPartCodeList(partCodeList);
+
+        return biddingPackageDto;
     }
 
     @Transactional

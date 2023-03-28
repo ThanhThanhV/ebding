@@ -25,7 +25,7 @@ public class VendorUser extends PersistableEntity<String> {
     private String id;
     @Column(unique=true, length = 100)
     private String email;
-    @Column(length = 12)
+    @Column(length = 20)
     private String phoneNumber;
     @NotNull
     private String vendorCode;
