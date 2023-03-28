@@ -66,6 +66,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .createDate(new Date())
                     .finalEvaluation(i.isFinalEvaluation())
                     .partCode(i.getPartCode())
+                    .state("NEW")
                     .build();
             result.add(item);
         }
@@ -164,6 +165,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 item.setEvaluationName(evaluationType.getEvaluationName());
                 item.setBiddingCode(command.getBiddingCode());
                 item.setStatus("NEW");
+                item.setState("NEW");
                 listFinance.add(item);
             }
             for (EvaluationDocumentCheckDto vendor : listVendorFilter) {
@@ -229,8 +231,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 item.setEvaluationName(evaluationName.get(eva));
                 if (evaluationStatus.get(eva)) {
                     item.setStatus("COMPLETE");
+                    item.setState("NEW");
                 } else {
                     item.setStatus("PENDING");
+                    item.setState("NEW");
                 }
                 listFinance.add(item);
             }
@@ -271,6 +275,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         item.setEvaluationName(evaluationType.getEvaluationName());
                         item.setBiddingCode(command.getBiddingCode());
                         item.setStatus("NEW");
+                        item.setState("NEW");
                         result.add(item);
                     }
 
@@ -288,6 +293,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 .evaluationName(evaluationType.getEvaluationName()) // tạm thời lưu id bên master, a Thắng đang luwu thêm tên
                                 .evaluationMethod(evaluationType.getEvaluationMethod())
                                 .type(command.getType())
+                                .state("NEW")
                                 .finalEvaluation(true)
                                 .build();
 
@@ -322,6 +328,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 item.setEvaluationMethod(evaluationMethod.get(eva));
                 item.setEvaluationName(evaluationName.get(eva));
                 item.setEvaluationId(evaluationId.get(eva));
+                item.setState("NEW");
                 if (evaluationStatus.get(eva)) {
                     item.setStatus("COMPLETE");
                 } else {
@@ -928,15 +935,17 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return vendorCodes;
     }
 
-    public Set<String> getAllResultByVendor(Long cid, String uid, String biddingCode) {
-        List<EvaluationDocument> evaluationDocument = repository.findByBiddingCodeAndTypeAndFinalEvaluationAndStatus(biddingCode, "KT", true, Constants.ENTITY_ACTIVE);
-        Set<String> vendorCodes = new HashSet<>();
-        if (evaluationDocument.isEmpty()) {
-            throw new BsrException(400, "cannot-found");
+    public  List<EvaluationDocument> getAllResultByBiddingCode(Long cid, String uid, String biddingCode, String type, String evaluationType) {
+        List<VendorEvaluationDto> result = new ArrayList<>();
+        List<EvaluationDocument> evaluationDocumentList = new ArrayList<>();
+        if (type.equals("KT")){
+            evaluationDocumentList = repository.findByBiddingCodeAndStateAndEvaluationTypeAndFinalEvaluationAndStatus(biddingCode, "APPROVED", evaluationType, true, Constants.ENTITY_ACTIVE);
+
         }
-        for (EvaluationDocument item : evaluationDocument) {
-            vendorCodes.add(item.getVendorCode());
+        if (type.equals("TC")){
+            evaluationDocumentList = repository.findByBiddingCodeAndEvaluationTypeAndTypeAndStatus(biddingCode, evaluationType, type, Constants.ENTITY_ACTIVE);
         }
-        return vendorCodes;
+
+        return evaluationDocumentList;
     }
 }
