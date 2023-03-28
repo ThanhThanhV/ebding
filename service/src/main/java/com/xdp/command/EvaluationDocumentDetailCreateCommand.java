@@ -17,5 +17,9 @@ import java.util.List;
 public class EvaluationDocumentDetailCreateCommand implements Serializable {
     private String comment;
     private String evaluationType;
+    private String evaluationName;
+    private String employeeId;
+    private String employeeName;
+    private Long totalScore;
     List<EvaluationDocumentDetailCommand> details;
 }

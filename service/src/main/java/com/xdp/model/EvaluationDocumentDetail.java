@@ -34,7 +34,7 @@ public class EvaluationDocumentDetail extends PersistableEntity<String> {
     private Integer maxScore;
     private Integer minScore;
     private String note;
-    private Long value;
+    private Long value; //lưu về giá
     private String keyFinance;
     private String partCode;
 }
