@@ -388,6 +388,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         }
 
         BpLetterCriteria criteria = BpLetterCriteria.builder()
+                .biddingPackageCodes(List.of(biddingPackageCode))
                 .states(List.of(BpLetterStateEnum.APPROVED.getValue()))
                 .types(List.of(Constants.EXTENSION_LETTER))
                 .build();
