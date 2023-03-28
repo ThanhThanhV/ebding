@@ -179,7 +179,7 @@ public class BiddingPackageLetterService {
             }
             if (Constants.PRICE_OFFER_LETTER.equals(biddingPackageLetter.getType())) {
                 biddingPackageService.updateOpenAndCloseTime(companyId, biddingPackageLetter.getBiddingPackageCode(),
-                        biddingPackageLetter.getClosedBiddingDate(), biddingPackageLetter.getOpenedBiddingDate(), null,
+                        biddingPackageLetter.getDeadlineRfqReply(), null, null,
                         now, null);
             }
             if(Constants.EXTENSION_LETTER.equals(biddingPackageLetter.getType())){
