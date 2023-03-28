@@ -121,9 +121,15 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "bip.reason as reason, " +
             "bip.contractType as contractType, " +
             "bid.processTime as processTime " +
-            "from BiddingPackage bip join BiddingDocument bid " +
+            "from BiddingPackage bip " +
+            "join BiddingDocument bid " +
             "on bip.code = bid.biddingCode " +
-            "where bip.companyId = :companyId " +
+            "where not exists ( " +
+            "   select tn.biddingCode from TenderNotice tn " +
+            "   where tn.status <> 0 " +
+            "   group by tn.biddingCode " +
+            ")" +
+            "and bip.companyId = :companyId " +
             "  and (((lower(bip.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    or (lower(bip.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "and bip.status = 1 " +
