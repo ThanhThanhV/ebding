@@ -738,7 +738,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     @Transactional
     public VendorEvaluationDto getEvaluationDetailFinal(Long cid, String uid, String biddingCode, String evaluationType, String vendorCode) {
         VendorEvaluationDto dto = new VendorEvaluationDto();
-        Optional<EvaluationDocument> evaluationDocument = repository.findByBiddingCodeAndTypeAndVendorCodeAndEvaluationTypeAndStatus(biddingCode, "KT", vendorCode, evaluationType, Constants.ENTITY_ACTIVE);
+        Optional<EvaluationDocument> evaluationDocument = repository.findByBiddingCodeAndTypeAndVendorCodeAndEvaluationTypeAndStatusAndFinalEvaluation(biddingCode, "KT", vendorCode, evaluationType, Constants.ENTITY_ACTIVE, true);
 
         if (evaluationDocument.isEmpty()) {
             throw new BsrException(400, "cannot-found");
