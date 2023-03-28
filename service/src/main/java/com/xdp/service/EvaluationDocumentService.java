@@ -307,10 +307,12 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             } else return new ArrayList<>();
         }
         else {
+
             Map<String, Boolean> evaluationStatus = new HashMap<>();
             Map<String, String> evaluationName = new HashMap<>();
             Map<String, String> evaluationMethod = new HashMap<>();
             Map<String, String> evaluationId = new HashMap<>();
+            Map<String, String> evaluationResult = new HashMap<>();
 
             for (EvaluationDocument evaluationDocument : list) {
 
@@ -319,12 +321,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     evaluationName.put(evaluationDocument.getEvaluationType(), evaluationDocument.getEvaluationName());
                     evaluationMethod.put(evaluationDocument.getEvaluationType(), evaluationDocument.getEvaluationMethod());
                     evaluationId.put(evaluationDocument.getEvaluationType(), evaluationDocument.getEvaluationId());
+                    evaluationResult.put(evaluationDocument.getEvaluationType(), evaluationDocument.getResult());
                 } else {
                     if (!evaluationDocument.isDone()) {
                         evaluationStatus.put(evaluationDocument.getEvaluationType(), evaluationDocument.isDone());
                     }
                 }
             }
+
             for (String eva : evaluationStatus.keySet()) {
                 PartQuotationFinanceDto item = new PartQuotationFinanceDto();
                 item.setEvaluationType(eva);
@@ -335,7 +339,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 if (evaluationStatus.get(eva)) {
                     item.setStatus("COMPLETE");
                 } else {
-                    item.setStatus("PENDING");
+                    if (evaluationResult.get(eva) != null){
+                        item.setStatus("PENDING");
+                    } else item.setStatus("NEW");
                 }
                 result.add(item);
             }
