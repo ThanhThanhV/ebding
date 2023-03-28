@@ -1,6 +1,7 @@
 package com.xdp.api;
 
 import com.xdp.command.DocumentActionCommand;
+import com.xdp.command.DocumentCheckExistCommand;
 import com.xdp.command.EmailSendCommand;
 import com.xdp.command.ReceiveEOfficeCommand;
 import com.xdp.dto.PolicyAndDeployNoticeDto;
@@ -57,12 +58,14 @@ public class DocumentApi extends BaseApi<Document, String> {
 
     @GetMapping(value = "/{refType}/{refId}/signed")
     public ResponseEntity getSignedByRefId(@RequestHeader("cid") Long cid,
-                                     @RequestHeader("uid") String uid,
-                                     @PathVariable("refType") String refType,
-                                     @PathVariable("refId") String refId,
-                                     Pageable pageable) {
+                                        @RequestHeader("uid") String uid,
+                                        @PathVariable("refType") String refType,
+                                        @PathVariable("refId") String refId,
+                                        @RequestParam(required = false) String contentType,
+                                        @RequestParam(required = false) String contentId,
+                                        Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(documentService.filterSignedByRef(refType, refId, pageable));
+            return ResponseUtils.handlerSuccess(documentService.filterSignedByRef(refType, refId, contentType, contentId, pageable));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
@@ -90,28 +93,28 @@ public class DocumentApi extends BaseApi<Document, String> {
         }
     }
 
-    @PostMapping(value = "/test2")
-    public ResponseEntity Test2(@RequestHeader("cid") Long cid,
-                                    @RequestHeader("uid") String uid,
-                                    @RequestBody HashMap<String, Object> cmd) {
-        try {
-            return ResponseUtils.handlerSuccess(true);
-        } catch (Exception ex) {
-            return ResponseUtils.handlerException(ex);
-        }
-    }
-
-    @PostMapping(value = "/test")
-    public ResponseEntity test(@RequestHeader("uid") String userId,
-                               @RequestHeader("cid") Long companyId,
-                               @RequestBody PolicyAndDeployNoticeDto cmd) {
-        try {
-            policyAndDeployService.sendNotification(cmd);
-            return ResponseUtils.handlerSuccess();
-        } catch (Exception var5) {
-            return ResponseUtils.handlerException(var5);
-        }
-    }
+//    @PostMapping(value = "/test2")
+//    public ResponseEntity Test2(@RequestHeader("cid") Long cid,
+//                                    @RequestHeader("uid") String uid,
+//                                    @RequestBody HashMap<String, Object> cmd) {
+//        try {
+//            return ResponseUtils.handlerSuccess(true);
+//        } catch (Exception ex) {
+//            return ResponseUtils.handlerException(ex);
+//        }
+//    }
+//
+//    @PostMapping(value = "/test")
+//    public ResponseEntity test(@RequestHeader("uid") String userId,
+//                               @RequestHeader("cid") Long companyId,
+//                               @RequestBody PolicyAndDeployNoticeDto cmd) {
+//        try {
+//            policyAndDeployService.sendNotification(cmd);
+//            return ResponseUtils.handlerSuccess();
+//        } catch (Exception var5) {
+//            return ResponseUtils.handlerException(var5);
+//        }
+//    }
 
     @PostMapping(value = "/decode-secret/{id}")
     public ResponseEntity updateOrCreate(@RequestHeader("uid") String userId,
@@ -121,6 +124,20 @@ public class DocumentApi extends BaseApi<Document, String> {
             return ResponseUtils.handlerSuccess(documentService.decodeSecret(companyId, userId, id), this.defaultDto);
         } catch (Exception var5) {
             return ResponseUtils.handlerException(var5);
+        }
+    }
+
+    @PostMapping(value = "/{refType}/{refId}/exist")
+    public ResponseEntity postCheckExist(@RequestHeader("cid") Long cid,
+                                        @RequestHeader("uid") String uid,
+                                        @PathVariable("refType") String refType,
+                                        @PathVariable("refId") String refId,
+                                        @RequestParam(required = false) String createBy,
+                                        @RequestBody DocumentCheckExistCommand cmd) {
+        try {
+            return ResponseUtils.handlerSuccess(documentService.checkExist(cid, uid, refType, refId, cmd, createBy));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
         }
     }
 }
