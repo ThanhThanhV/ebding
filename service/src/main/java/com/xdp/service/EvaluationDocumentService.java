@@ -935,17 +935,42 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return vendorCodes;
     }
 
-    public  List<EvaluationDocument> getAllResultByBiddingCode(Long cid, String uid, String biddingCode, String type, String evaluationType) {
+    public List<EvaluationDocument> getAllResultByBiddingCode(Long cid, String uid, String biddingCode, String type, String evaluationType) {
         List<VendorEvaluationDto> result = new ArrayList<>();
         List<EvaluationDocument> evaluationDocumentList = new ArrayList<>();
-        if (type.equals("KT")){
+        if (type.equals("KT")) {
             evaluationDocumentList = repository.findByBiddingCodeAndStateAndEvaluationTypeAndFinalEvaluationAndStatus(biddingCode, "APPROVED", evaluationType, true, Constants.ENTITY_ACTIVE);
 
         }
-        if (type.equals("TC")){
+        if (type.equals("TC")) {
             evaluationDocumentList = repository.findByBiddingCodeAndEvaluationTypeAndTypeAndStatus(biddingCode, evaluationType, type, Constants.ENTITY_ACTIVE);
         }
 
         return evaluationDocumentList;
+    }
+
+    public EvaluationFormDto getAllEvaluation(Long cid, String uid, String biddingCode, String type) {
+        EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, biddingCode);
+        List<EvaluationType> list = new ArrayList<>();
+        List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
+        for (EvaluationType item : dto.getEvaluationTypes()) {
+            if (type == null) {
+                continue;
+            }
+            if (type.equals("KT")) {
+                if (!listCheck.contains(item.getEvaluationCode())) {
+                    list.add(item);
+                }
+            }
+            if (type.equals("TC")) {
+                if (listCheck.contains(item.getEvaluationCode())) {
+                    list.add(item);
+                }
+            }
+
+        }
+        EvaluationFormDto result = MapperUtils.map(dto, EvaluationFormDto.class);
+        result.setEvaluationTypes(list);
+        return result;
     }
 }
