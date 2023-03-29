@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.text.ParseException;
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -23,9 +24,18 @@ public class BiddingReportApi {
     @GetMapping
     public ResponseEntity filter(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
+                                 @RequestParam(required = false) String query,
+                                 @RequestParam(required = false) List<String> biddingPackageCode,
+                                 @RequestParam(required = false) List<String> state,
+                                 @RequestParam(required = false) List<String> biddingType,
+                                 @RequestParam(required = false) List<String> vendorSelectionMethod,
+                                 @RequestParam(required = false) List<String> contractType,
+                                 @RequestParam(required = false) List<String> type,
                                  Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(biddingReportService.filter(companyId, userId, pageable));
+            return ResponseUtils.handlerSuccess(biddingReportService.filter
+                    (companyId, userId, query, biddingPackageCode, state, biddingType, vendorSelectionMethod,
+                            contractType, type, pageable));
 
         } catch (ParseException parseException) {
             return ResponseUtils.handlerException(parseException);

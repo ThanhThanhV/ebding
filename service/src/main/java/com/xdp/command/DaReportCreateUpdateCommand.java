@@ -50,5 +50,9 @@ public class DaReportCreateUpdateCommand implements Serializable {
     //    ý kiến của tổ thẩm định
     private String appraisalTeamComment;
 
+    private String contractType;
+
+    private String biddingType;
+
     private List<AcCreateUpdateCommand> appraisalContents;
 }

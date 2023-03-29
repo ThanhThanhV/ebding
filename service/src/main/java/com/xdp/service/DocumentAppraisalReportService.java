@@ -55,6 +55,8 @@ public class DocumentAppraisalReportService {
                 .state(BiddingReportStateEnum.NEW.getValue())
                 .propose(command.getPropose())
                 .appraisalTeamComment(command.getAppraisalTeamComment())
+                .contractType(command.getContractType())
+                .biddingType(command.getBiddingType())
                 .createBy(actorId)
                 .build();
         if(command.getBaseInfoLegalInfo() != null){
@@ -96,6 +98,8 @@ public class DocumentAppraisalReportService {
         documentAppraisalReport.setVendorSelectionSummary(command.getVendorSelectionSummary());
         documentAppraisalReport.setPropose(command.getPropose());
         documentAppraisalReport.setAppraisalTeamComment(command.getAppraisalTeamComment());
+        documentAppraisalReport.setContractType(command.getContractType());
+        documentAppraisalReport.setBiddingType(command.getBiddingType());
         documentAppraisalReport.setModifiedDate(Date.from(Instant.now()));
         documentAppraisalReport.setUpdateBy(actorId);
         if(command.getBaseInfoLegalInfo() != null){
