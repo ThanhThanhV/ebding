@@ -659,41 +659,36 @@ public class BiddingPackageService implements Loggable {
     private String determineEvaluate(String biddingPackageState, Long totalDocumentSentVendor, String biddingType,
                                      Long totalVendorInShortlist){
         //        determine condition to open bidding, request open bidding, extension bidding
-        List<String> normalBiddingType = List.of(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.getValue(),
-                BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.getValue(),
-                BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.getValue(),
-                BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.getValue());
+        List<String> normalBiddingType = List.of(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
+                BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+                BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+                BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name());
 
-        List<String> otherBiddingType = List.of(BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.getValue(),
-                BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.getValue(),
-                BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.getValue(),
-                BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.getValue());
+        List<String> otherBiddingType = List.of(BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+                BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
+                BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name());
 
-        if (BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(biddingPackageState)) {
+        if (BiddingPackageEnum.CLOSE_BIDDING.name().equals(biddingPackageState)) {
             if (totalDocumentSentVendor >= 3) {
-                getLogger().info("allow ALLOW_OPEN");
                 return BpEvaluateEnum.ALLOW_OPEN.getValue();
             } else {
                 if (normalBiddingType.contains(biddingType)) {
-                    getLogger().info("allow ALLOW_REQUEST_OPEN + ALLOW_EXTEND");
                     return BpEvaluateEnum.ALLOW_REQUEST_OPEN.getValue()
                             .concat(",")
                             .concat(BpEvaluateEnum.ALLOW_EXTEND.getValue());
                 }
                 if (otherBiddingType.contains(biddingType) && totalDocumentSentVendor < totalVendorInShortlist) {
-                    getLogger().info("allow ALLOW_REQUEST_OPEN + ALLOW_EXTEND");
                     return BpEvaluateEnum.ALLOW_REQUEST_OPEN.getValue()
                             .concat(",")
                             .concat(BpEvaluateEnum.ALLOW_EXTEND.getValue());
                 }
             }
-        }else if(BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackageState)){
+        }else if(BiddingPackageEnum.INVITATION_BIDDING.name().equals(biddingPackageState)){
             if (normalBiddingType.contains(biddingType)) {
-                getLogger().info("allow ALLOW_EXTEND ");
                 return BpEvaluateEnum.ALLOW_EXTEND.getValue();
             }
             if (otherBiddingType.contains(biddingType) && totalDocumentSentVendor < totalVendorInShortlist) {
-                getLogger().info("allow ALLOW_EXTEND ");
                 return BpEvaluateEnum.ALLOW_EXTEND.getValue();
             }
         }
