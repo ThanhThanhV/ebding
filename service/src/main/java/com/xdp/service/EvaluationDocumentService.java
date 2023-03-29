@@ -427,7 +427,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 if (canSave != command.getDetails().size() && !evaluationDocument.getFinalEvaluation()) {
                     throw new BsrException(400, "cannot_save");
                 }
-                evaluationDocument.setEmployeeId(command.getEmployeeId());
                 evaluationDocument.setEmployeeName(command.getEmployeeName());
                 evaluationDocument.setTotalScore(command.getTotalScore());
                 evaluationDocument.setComment(command.getComment());
@@ -486,7 +485,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 if (canSave != command.getDetails().size()) {
                     throw new BsrException(400, "cannot_save");
                 }
-                evaluationDocument.setEmployeeId(command.getEmployeeId());
                 evaluationDocument.setEmployeeName(command.getEmployeeName());
                 evaluationDocument.setComment(command.getComment());
                 evaluationDocument.setTotalScore(command.getTotalScore());
