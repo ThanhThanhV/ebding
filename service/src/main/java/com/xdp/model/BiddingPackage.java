@@ -151,4 +151,10 @@ public class BiddingPackage extends PersistableEntity<String> {
 
     //    thoi diem phat hanh HSYC/HSMT
     private Date biddingDocumentPublish;
+
+    private Long effectiveBiddingDocumentTime; // thời gian hiệu lực của HSDT/HSYC
+    private String effectiveBiddingDocumentUnit; // đơn vị hiệu lực của HSDT
+
+    private Long bidEffectiveCoverTime; // hiệu lực của đảm bảo, bảo lãnh
+    private String bidEffectiveCoverUnit;
 }
