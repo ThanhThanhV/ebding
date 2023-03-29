@@ -51,6 +51,10 @@ public class BiddingPackageDto {
     private String validityBidsTimeUnit;
     private Integer modifiedValidityBids;
     private String modifiedValidityBidsTimeUnit;
+    private Long effectiveBiddingDocumentTime; // thời gian hiệu lực của HSDT/HSYC
+    private String effectiveBiddingDocumentUnit; // đơn vị hiệu lực của HSDT
+    private Long bidEffectiveCoverTime; // hiệu lực của đảm bảo, bảo lãnh
+    private String bidEffectiveCoverUnit;
     private String divisionRefNos;
     private String buyerUnit;
     private String reply;
