@@ -124,7 +124,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "from BiddingPackage bip " +
             "join BiddingDocument bid " +
             "on bip.code = bid.biddingCode " +
-            "where not exists ( " +
+            "where bip.code not in ( " +
             "   select tn.biddingCode from TenderNotice tn " +
             "   where tn.status <> 0 " +
             "   group by tn.biddingCode " +
