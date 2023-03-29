@@ -283,6 +283,15 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             }
             evaluationFormService.changeState(cid, uid, bidding.getBiddingCode(), stateOfEvaluationForm);
 
+//            update some milestone in bidding package
+            if (Constants.APPROVED.equals(state)){
+                biddingPackageService.updateTimesRelateBiddingDocument(cid,
+                        bidding.getBiddingCode(),
+                        bidding.getEffectiveBiddingDocumentTime(),
+                        bidding.getEffectiveBiddingDocumentUnit(),
+                        bidding.getBidEffectiveCoverTime(),
+                        bidding.getBidEffectiveCoverUnit());
+            }
             bidding.setState(state);
         } else {
             throw new BsrException("400", "bidding_document_cannot_change_state");
