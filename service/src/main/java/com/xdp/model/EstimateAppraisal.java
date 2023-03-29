@@ -42,39 +42,46 @@ public class EstimateAppraisal extends PersistableEntity<String> {
     private String estimateReleaseUnit;
     @Column(columnDefinition = "nvarchar(255)")
     private String estimateReleaseCode;
-//    Quy trình lập và thẩm định dự toán
+    //    Quy trình lập và thẩm định dự toán
     @Column(columnDefinition = "nvarchar(100)")
     private String budgetingAndAppraisalProcess;
     private String estimator;
-//    Ngày hiệu lực *
+    //    Ngày hiệu lực *
     private Date validFrom;
-//    Về cơ sở pháp lý *
+    //    Về cơ sở pháp lý *
     private String legalBasisAppreciate;
     @Column(columnDefinition = "nvarchar(1000)")
     private String comment;
-//    Về thời gian lập dự toán *
+    //    Về thời gian lập dự toán *
     private String estimateReleaseAppreciate;
-//    Nội dung chưa phù hợp
+    //    Nội dung chưa phù hợp
     @Column(columnDefinition = "nvarchar(1000)")
     private String inappropriateContent;
-//    Về nội dung dự toán và cơ sở lập dự toán *
+    //    Về nội dung dự toán và cơ sở lập dự toán *
     private String estimateContentAppreciate;
-//    Nội dung chưa đáp ứng
+    //    Nội dung chưa đáp ứng
     @Column(columnDefinition = "nvarchar(1000)")
     private String unresponsiveContent;
-//    Phương pháp xác định dự toán *
+    //    Phương pháp xác định dự toán *
     @Column(columnDefinition = "nvarchar(1000)")
     private String estimateDeterminingMethod;
-//    Giá trị nguồn vốn được phê duyệt *
+    //    Giá trị nguồn vốn được phê duyệt *
     @Column(columnDefinition = "nvarchar(1000)")
     private String approvedCapitalValue;
-//    Giá trị dự toán sau khi thẩm định *
+    //    Giá trị dự toán sau khi thẩm định *
     @Column(columnDefinition = "nvarchar(1000)")
     private String estimatedValueAfterAppraisal;
-//    Tăng giảm các khoản mục chi phí so với giá trị nguồn vốn được phê duyệt *
+    //    Tăng giảm các khoản mục chi phí so với giá trị nguồn vốn được phê duyệt *
     @Column(columnDefinition = "nvarchar(1000)")
     private String differentialFee;
     @Column(columnDefinition = "nvarchar(1000)")
     private String evaluationResult;
     private BigDecimal totalBaseAmount;
+    //    so quyet dinh
+    @Column(columnDefinition = "nvarchar(500)")
+    private String decisionNo;
+    //    cap tham quyen phe duyet
+    private String authorLevel;
+    //    ngay ban hanh
+    private Date decisionPublishDate;
 }

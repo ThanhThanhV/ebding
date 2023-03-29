@@ -162,6 +162,9 @@ public class EstimateAppraisalService implements Loggable {
                 .estimatedValueAfterAppraisal(command.getEstimatedValueAfterAppraisal())
                 .differentialFee(command.getDifferentialFee())
                 .remark(command.getRemark())
+                .decisionNo(command.getDecisionNo())
+                .authorLevel(command.getAuthorLevel())
+                .decisionPublishDate(command.getDecisionPublishDate())
                 .createBy(actorId)
                 .build();
 
@@ -207,6 +210,9 @@ public class EstimateAppraisalService implements Loggable {
         estimateAppraisal.setEstimatedValueAfterAppraisal(command.getEstimatedValueAfterAppraisal());
         estimateAppraisal.setDifferentialFee(command.getDifferentialFee());
         estimateAppraisal.setRemark(command.getRemark());
+        estimateAppraisal.setDecisionNo(command.getDecisionNo());
+        estimateAppraisal.setAuthorLevel(command.getAuthorLevel());
+        estimateAppraisal.setDecisionPublishDate(command.getDecisionPublishDate());
         estimateAppraisal.setUpdateBy(actorId);
         estimateAppraisal.setModifiedDate(Date.from(Instant.now()));
         estimateAppraisal.setEvaluationResult(command.getEvaluationResult());
