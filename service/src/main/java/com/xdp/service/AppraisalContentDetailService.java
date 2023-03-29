@@ -1,7 +1,7 @@
 package com.xdp.service;
 
-import com.xdp.command.AcCreateUpdateCommand;
 import com.xdp.command.AcDetailCreateUpdateCommand;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.model.AppraisalContentDetail;
 import com.xdp.repository.AppraisalContentDetailRepository;
@@ -11,17 +11,32 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Date;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 @Log4j2
 @RequiredArgsConstructor
 public class AppraisalContentDetailService implements Loggable {
     private final AppraisalContentDetailRepository appraisalContentDetailRepository;
+
+    @Transactional(readOnly = true)
+    public Map<String, List<AppraisalContentDetail>> findByAppraisalContents(Long companyId, String documentAppraisalReportId){
+        List<AppraisalContentDetail> appraisalContentDetails =
+                appraisalContentDetailRepository.findAllByCompanyIdAndDocumentAppraisalReportIdAndStatus
+                        (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
+        Map<String, List<AppraisalContentDetail>> map = new HashMap<>();
+        if(appraisalContentDetails.isEmpty()){
+            throw new BusinessException("appraisal_content_detail_empty");
+        }
+        for(AppraisalContentDetail item : appraisalContentDetails){
+            if(!map.containsKey(item.getCategoryCode())){
+                map.put(item.getCategoryCode(), new ArrayList<>());
+            }
+            map.get(item.getCategoryCode()).add(item);
+        }
+        return map;
+    }
 
     @Transactional
     public void createOrUpdate(Long companyId, String actorId, String documentAppraisalReportId,

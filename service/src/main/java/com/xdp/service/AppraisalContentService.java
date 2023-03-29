@@ -2,10 +2,13 @@ package com.xdp.service;
 
 import com.xdp.command.AcCreateUpdateCommand;
 import com.xdp.command.AcDetailCreateUpdateCommand;
+import com.xdp.dto.AppraisalContentDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.AppraisalContent;
+import com.xdp.model.AppraisalContentDetail;
 import com.xdp.repository.AppraisalContentRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +25,23 @@ import java.util.*;
 public class AppraisalContentService implements Loggable {
     private final AppraisalContentRepository appraisalContentRepository;
     private final AppraisalContentDetailService appraisalContentDetailService;
+
+    @Transactional(readOnly = true)
+    public List<AppraisalContentDto> findByDocumentAppraisalReport(Long companyId, String documentAppraisalReportId){
+        List<AppraisalContent> appraisalContents = appraisalContentRepository.findAllByCompanyIdAndDocumentAppraisalReportIdAndStatus
+                (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
+        Map<String, List<AppraisalContentDetail>> map = appraisalContentDetailService.findByAppraisalContents
+                (companyId, documentAppraisalReportId);
+        List<AppraisalContentDto> dtos = MapperUtils.map(appraisalContents, AppraisalContentDto.class);
+        for(AppraisalContentDto item : dtos){
+            for(Map.Entry<String, List<AppraisalContentDetail>> entry : map.entrySet()){
+                if(CompareUtil.compare(item.getCategoryCode(), entry.getKey())){
+                    item.setAppraisalContentDetails(entry.getValue());
+                }
+            }
+        }
+        return dtos;
+    }
 
     @Transactional
     public List<AppraisalContent> createOrUpdate(Long companyId, String actorId, String documentAppraisalReportId,
