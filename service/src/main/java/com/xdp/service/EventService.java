@@ -1,13 +1,17 @@
 package com.xdp.service;
 
+import com.xdp.bsrlib.command.SendEmailCommand;
+import com.xdp.bsrlib.services.EmailService;
 import com.xdp.bsrlib.services.NotificationService;
 import com.xdp.command.EventTestCommand;
 import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.command.SingleEventSentCommand;
+import com.xdp.command.SingleSendEmailCommand;
 import com.xdp.dto.NoticeConfigTemplateDto;
 import com.xdp.extern.NoticeConfigService;
 import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.ResponseUtils;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 
@@ -16,11 +20,13 @@ import java.util.*;
 @Service
 @Log4j2
 public class EventService implements Loggable {
-    private NotificationService notificationService;
+    private final NotificationService notificationService;
+    private final EmailService emailService;
     private final NoticeConfigService noticeConfigService;
 
-    public EventService(NotificationService _notificationService, NoticeConfigService noticeConfigService) {
+    public EventService(NotificationService _notificationService, EmailService emailService, NoticeConfigService noticeConfigService) {
         this.notificationService = _notificationService;
+        this.emailService = emailService;
         this.noticeConfigService = noticeConfigService;
     }
 
@@ -50,6 +56,34 @@ public class EventService implements Loggable {
             notificationService.sendNotice(event);
         });
 
+        return Boolean.TRUE;
+    }
+
+    public Boolean sendDirectEmail(Long companyId, String uid, SingleSendEmailCommand command) {
+        command.getChannels().forEach(channel -> {
+            List<NoticeConfigTemplateDto> noticeConfigTemplateDtos = getTemplates(uid, companyId, command.getApplication(),
+                    channel, command.getCode(), command.getLocale());
+
+            if (noticeConfigTemplateDtos.size() > 0) {
+                noticeConfigTemplateDtos.forEach(tpl -> {
+                    if (command.getActions() != null && !command.getActions().contains(tpl.getAction())) {
+                        return;
+                    }
+                    SendEmailCommand sendContent = SendEmailCommand.builder()
+                            .to(command.getToEmails())
+                            .content(NotificationService.replace(command.getMappers(), tpl.getContent()))
+//                            .from(cmd.getFrom())
+//                            .fromName(cmd.getFromName())
+                            .subject(NotificationService.replace(command.getMappers(), tpl.getTitle()))
+                            .build();
+
+                    emailService.send(sendContent);
+                });
+
+            } else {
+                log.error("template not found:" + command.getCode());
+            }
+        });
         return Boolean.TRUE;
     }
 

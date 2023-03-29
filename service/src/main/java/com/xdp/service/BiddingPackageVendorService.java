@@ -366,19 +366,44 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         String uri = String.format("%s/vendor/by-tax/%s", vendorUrl, biddingPackageVendor.getTaxIdentificationNumber());
         Object data = httpRequestService.getRequest(vendorKey, companyId, "system", uri);
-        // nếu không tồn tại mã số thuế, vendor không tồn tại
+
         if (data != null) {
             // nếu có mã số thuế, truyển sang trạng thái chưa có tài khoản
             VendorDto vendorDto = MapperUtils.map(data, VendorDto.class);
-            if (Objects.equals(biddingPackageVendor.getState(), BpVendorStateEnum.NO_CONTRACTOR.getValue()))
+            if (Objects.equals(biddingPackageVendor.getState(), BpVendorStateEnum.NO_CONTRACTOR.getValue())) {
                 biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
+            }
+
             biddingPackageVendor.setCode(vendorDto.getCode());
             biddingPackageVendor.setFormalName(vendorDto.getFormalName());
-//            biddingPackageVendor.setFormalName(vendorDto.getFormalName());
-        } else {
+
+        }
+        // nếu không tồn tại mã số thuế, vendor không tồn tại
+        else {
             biddingPackageVendor.setState(BpVendorStateEnum.NO_CONTRACTOR.getValue());
         }
         this.repository.save(biddingPackageVendor);
+
+        // gửi email thông báo tới email
+        // send email
+        Map<String, Object> mappers = new HashMap<>();
+        mappers.put("biddingId", biddingPackageVendor.getBiddingPackageCode());
+        mappers.put("email", biddingPackageVendor.getEmail());
+        mappers.put("state", biddingPackageVendor.getState());
+
+        SingleSendEmailCommand command = SingleSendEmailCommand.builder()
+                .userId("system")
+                .application("bsr-service")
+                .code(EventCodeEnum.VENDOR_ACTION.getValue())
+                .locale("vi")
+                .actions(Set.of(EventActionEnum.LIKE_PACKAGE.getValue()))
+                .channels(Set.of(Constants.EMAIL))
+                .mappers(mappers)
+                .toEmails(Set.of(biddingPackageVendor.getEmail()))
+                .build();
+
+        eventService.sendDirectEmail(companyId, "system", command);
+
     }
 
     public List<BiddingPackageVendor> filterByBiddingPackageLetter(Long companyId, String biddingPackageLetterId){

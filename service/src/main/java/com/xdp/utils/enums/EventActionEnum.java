@@ -6,6 +6,7 @@ import lombok.Getter;
 public enum EventActionEnum {
     CREATE("CREATE"),
     CREATE_USER("CREATE_USER"),
+    LIKE_PACKAGE("LIKE_PACKAGE"),
     UPDATE("UPDATE"),
     LIKE("LIKE"),
     APPROVE("APPROVE"),
