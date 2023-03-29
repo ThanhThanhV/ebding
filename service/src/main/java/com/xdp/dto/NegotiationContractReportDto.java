@@ -69,7 +69,7 @@ public class NegotiationContractReportDto {
         }
     }
 
-    public List<DecideDto> getDecisions() {
+    public List<DecideDto> getDecision() {
         try {
             if (this.decision == null) {
                 return null;
@@ -99,6 +99,18 @@ public class NegotiationContractReportDto {
                 return null;
             }
             return Arrays.asList(new Gson().fromJson(this.expertTeam, TeamDto[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+
+    public NegoRequestDto getNegoRequest() {
+        try {
+            if (this.negoRequest == null) {
+                return null;
+            }
+            return (new Gson().fromJson(this.negoRequest, NegoRequestDto.class));
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
