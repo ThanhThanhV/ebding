@@ -1,0 +1,17 @@
+package com.xdp.utils.enums;
+
+import lombok.Getter;
+
+@Getter
+public enum EventCodeEnum {
+    POLICY_DEPLOYMENT("bsr.policy_and_deploy"), // chủ trương và tổ triển khai
+    TENDER_NOTICE("bsr.tender-notice"),  // thông báo mời thầu
+    PORTAL_MOTION("bsr.portal_motion"), // vendor tương tác với hệ thống
+    VENDOR_ACTION("bsr.vendor_action"), // thao tác với vendor: tạo, gán, .., tùy theo action
+    PACKAGE_ACTION("bsr.package_action"); // cho hủy thầu, mời thầu, chào lại giá ..
+
+    private final String value;
+    EventCodeEnum(String value){
+        this.value = value;
+    }
+}

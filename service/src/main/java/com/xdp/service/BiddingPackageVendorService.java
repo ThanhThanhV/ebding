@@ -19,6 +19,7 @@ import com.xdp.model.VendorUser;
 import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.VendorUserRepository;
 import com.xdp.utils.DateFormatter;
+import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.*;
 import lombok.extern.log4j.Log4j2;
@@ -43,6 +44,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     private final ApplicationEventPublisher applicationEventPublisher;
     private final HttpRequestService httpRequestService;
     private final VendorUserRepository vendorUserRepository;
+    private final EventService eventService;
+    private final SystemConfigService systemConfigService;
 
     @Value("${nspace.service.bsrMasterData.URL:nothing}")
     public String vendorUrl;
@@ -50,11 +53,17 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     public String vendorKey;
 
     public BiddingPackageVendorService(BiddingPackageVendorRepository repository, ApplicationEventPublisher applicationEventPublisher,
-                                       HttpRequestService httpRequestService, VendorUserRepository vendorUserRepository) {
+                                       HttpRequestService httpRequestService, VendorUserRepository vendorUserRepository, EventService eventService, SystemConfigService systemConfigService) {
         super(repository);
         this.applicationEventPublisher = applicationEventPublisher;
         this.httpRequestService = httpRequestService;
         this.vendorUserRepository = vendorUserRepository;
+        this.eventService = eventService;
+        this.systemConfigService = systemConfigService;
+    }
+
+    private Long getSystemConfig(Long companyId) {
+        return systemConfigService.getSystemConfig(companyId, "system");
     }
 
     public Page<BiddingPackageVendor> findByBiddingPackage(Long cid, String biddingPackageCode, List<String> state,
@@ -72,6 +81,38 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         }
 
         return repository.filterByBiddingPackage(biddingPackageCode, Constants.ENTITY_ACTIVE, state, toSubmitDate, pageable);
+    }
+
+    private void sendNotificationToVendor(Long companyId, String uid, Map<String, Object> mappers, Set<String> toUserIds) {
+        // send to vendor
+        Long portalCompanyId = getSystemConfig(companyId);
+        SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                .userId("system")
+                .application("bsr-service")
+                .code(EventCodeEnum.VENDOR_ACTION.getValue())
+                .locale("vi")
+                .actions(Set.of(EventActionEnum.CREATE_USER.getValue()))
+                .channels(Set.of(Constants.EMAIL))
+                .mappers(mappers)
+                .toUserIds(toUserIds)
+                .build();
+
+        eventService.sendByTemplates(portalCompanyId, uid, command);
+    }
+
+    public void sendEmail(Long companyId, Set<String> actions, Map<String, Object> mappers, Set<String> toEmails) {
+        SingleSendEmailCommand command = SingleSendEmailCommand.builder()
+                .userId("system")
+                .application("bsr-service")
+                .code(EventCodeEnum.VENDOR_ACTION.getValue())
+                .locale("vi")
+                .actions(actions)
+                .channels(Set.of(Constants.EMAIL))
+                .mappers(mappers)
+                .toEmails(toEmails)
+                .build();
+
+        eventService.sendDirectEmail(companyId, "system", command);
     }
 
     public BiddingPackageVendor create2(BiddingPackageVendorCreateCommand payload, String userId, Long companyId) {
@@ -271,6 +312,14 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 vendor.setState(BpVendorStateEnum.IN_PROGRESS.getValue());
                 vendor.setBoughtDate(Date.from(Instant.now()));
 
+                // gửi email thông báo tới email
+                Map<String, Object> mappers = new HashMap<>();
+                mappers.put("biddingId", vendor.getBiddingPackageCode());
+                mappers.put("email", vendor.getEmail());
+                mappers.put("state", vendor.getState());
+
+                sendEmail(companyId, Set.of(EventActionEnum.ADD_PACKAGE.getValue()), mappers, Set.of(vendor.getEmail()));
+
             } else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
                 vendor.setState(BpVendorStateEnum.APPROVED.getValue());
 
@@ -294,6 +343,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     public BiddingPackageVendor changePushLetterState(Long companyId, String userId, String id, BpVendorChangePushLetterStateCommand cmd) {
         BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
         // check BpVendorEnum
+        // FIXME: cần check đủ hồ sơ đã nộp mới thực hiện xác nhận đủ hồ sơ
         if (Objects.equals(cmd.getState(), BpVendorPushStateEnum.WAITING.getValue())) {
             vendor.setPushLetterState(BpVendorPushStateEnum.PUBLISHED.getValue());
             vendor = this.repository.save(vendor);
@@ -308,14 +358,25 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return vendor;
     }
 
-    public BiddingPackageVendor updateUser(String id, String userId, String vendorCode) {
+    public BiddingPackageVendor updateUser(Long cid, String id, String userId, String vendorCode) {
         BiddingPackageVendor vendor = this.getById(id);
         if (vendorCode != null && !Objects.equals(vendor.getCode(), vendorCode)) {
             throw new BsrException(400, "vendor code is not match");
         }
         vendor.setState(BpVendorStateEnum.PENDING.getValue());
         vendor.setUserId(userId);
-        return this.repository.save(vendor);
+        vendor = this.repository.save(vendor);
+
+        // send email
+        Map<String, Object> mappers = new HashMap<>();
+        mappers.put("biddingId", vendor.getBiddingPackageCode());
+        mappers.put("email", vendor.getEmail());
+        mappers.put("password", StringFormat.randomPassword());
+
+        Set<String> toUserIds = Set.of(userId);
+        sendNotificationToVendor(cid, "system", mappers, toUserIds);
+
+        return vendor;
     }
 
     public void mappingVendor(Long companyId, BiddingPackageVendor biddingPackageVendor) {
@@ -325,19 +386,32 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         String uri = String.format("%s/vendor/by-tax/%s", vendorUrl, biddingPackageVendor.getTaxIdentificationNumber());
         Object data = httpRequestService.getRequest(vendorKey, companyId, "system", uri);
-        // nếu không tồn tại mã số thuế, vendor không tồn tại
+
         if (data != null) {
             // nếu có mã số thuế, truyển sang trạng thái chưa có tài khoản
             VendorDto vendorDto = MapperUtils.map(data, VendorDto.class);
-            if (Objects.equals(biddingPackageVendor.getState(), BpVendorStateEnum.NO_CONTRACTOR.getValue()))
+            if (Objects.equals(biddingPackageVendor.getState(), BpVendorStateEnum.NO_CONTRACTOR.getValue())) {
                 biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
+            }
+
             biddingPackageVendor.setCode(vendorDto.getCode());
             biddingPackageVendor.setFormalName(vendorDto.getFormalName());
-//            biddingPackageVendor.setFormalName(vendorDto.getFormalName());
-        } else {
+
+        }
+        // nếu không tồn tại mã số thuế, vendor không tồn tại
+        else {
             biddingPackageVendor.setState(BpVendorStateEnum.NO_CONTRACTOR.getValue());
         }
         this.repository.save(biddingPackageVendor);
+
+        // gửi email thông báo tới email
+        Map<String, Object> mappers = new HashMap<>();
+        mappers.put("biddingId", biddingPackageVendor.getBiddingPackageCode());
+        mappers.put("email", biddingPackageVendor.getEmail());
+        mappers.put("state", biddingPackageVendor.getState());
+
+        sendEmail(companyId, Set.of(EventActionEnum.LIKE_PACKAGE.getValue()), mappers, Set.of(biddingPackageVendor.getEmail()));
+
     }
 
     public List<BiddingPackageVendor> filterByBiddingPackageLetter(Long companyId, String biddingPackageLetterId){

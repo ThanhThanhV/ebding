@@ -27,6 +27,7 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.CreateSourceEnum;
 import com.xdp.utils.enums.EOStateEnum;
+import com.xdp.utils.enums.EventCodeEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -598,7 +599,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         Long companyId = data.getCompanyId();
 
         List<NoticeConfigTemplateDto> temps = noticeConfigService.getTemplates(requester, companyId,
-                application, chanel, "bsr.policy_and_deploy", "vi");
+                application, chanel, EventCodeEnum.POLICY_DEPLOYMENT.getValue(), "vi");
 
         if (temps.isEmpty()) throw new BsrException(500, "template-not-found");
 
@@ -639,15 +640,12 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             }
         });
 
-        // mapper
-//        mapper.put("biddingId", members.get(0).getBiddingId());
-//        mapper.put("time", members.get(0).getTime());
 
         // send
         for (Map.Entry<String, NoticeInfoDto> entry : noticeTemps.entrySet()) {
             if (entry.getValue().getUsers().isEmpty()) continue;
-
             Set<String> toUserIds = entry.getValue().getUsers().keySet();
+
             EventRequest event = notificationService.createNotice(companyId, chanel, entry.getValue().getTitle(),
                     entry.getValue().getContent(), toUserIds, entry.getValue().getMapper());
             notificationService.sendNotice(event);

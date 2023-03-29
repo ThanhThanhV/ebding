@@ -25,4 +25,7 @@ public class BiddingReportListDto {
     private Date emitDate;
     private String propose;
     private String reason;
+    private String biddingType;
+    private String contractType;
+    private String vendorSelectionMethod;
 }

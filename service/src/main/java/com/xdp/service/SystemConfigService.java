@@ -5,8 +5,10 @@ import com.xdp.bsrlib.services.NotificationService;
 import com.xdp.command.EventTestCommand;
 import com.xdp.command.SystemConfigCommand;
 import com.xdp.dto.BiddingDocumentDto;
+import com.xdp.dto.SystemConfigContentDto;
 import com.xdp.dto.SystemConfigDto;
 import com.xdp.kafka.dto.EventRequest;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -39,6 +41,19 @@ public class SystemConfigService extends BaseService<SystemConfig, String, Syste
             return MapperUtils.map(configs.get(0), SystemConfigDto.class);
         }
         return null;
+    }
+
+    public Long getSystemConfig(Long companyId, String uid) {
+        SystemConfigDto dataConfig = getData(companyId, uid);
+        if(dataConfig == null){
+            throw new BusinessException("System config is empty");
+        }
+        SystemConfigContentDto config = MapperUtils.map(dataConfig.getContent(), SystemConfigContentDto.class);
+        if (Objects.equals(config.getSource(), companyId)) {
+            return config.getDestination();
+        } else {
+            return config.getSource();
+        }
     }
 
     public Page filterTemplateNotice(Long companyId, String uid, String letter, Pageable pageable) {
