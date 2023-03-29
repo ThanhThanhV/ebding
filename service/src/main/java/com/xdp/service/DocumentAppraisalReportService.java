@@ -8,6 +8,7 @@ import com.xdp.dto.AppraisalContentDto;
 import com.xdp.dto.BiddingReportDto;
 import com.xdp.dto.DocumentAppraisalReportDto;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingReport;
 import com.xdp.repository.BiddingReportRepository;
@@ -39,6 +40,12 @@ public class DocumentAppraisalReportService {
     public BiddingReportDto create(Long companyId, String actorId, DaReportCreateUpdateCommand command) {
         //        TODO change Gson to Jackson
        //        TODO validate condition to create
+        boolean isExists = biddingReportRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType
+                (companyId, command.getBiddingPackageCode(), BiddingReportStateEnum.CANCELED.getValue(),
+                        Constants.ENTITY_ACTIVE, command.getType());
+        if(isExists){
+            throw new BusinessException("document_appraisal_report_exists");
+        }
         validateDecision(command.getBaseInfoLegalInfo());
         validateDecision(command.getGeneralDecisionLegalInfo());
         BiddingReport report  = BiddingReport.builder()
@@ -84,10 +91,18 @@ public class DocumentAppraisalReportService {
         }
 //        TODO change Gson to Jackson
 //        TODO set value by type
+        BiddingReport documentAppraisalReport = biddingReportOptional.get();
+        if(!CompareUtil.compare(documentAppraisalReport.getBiddingPackageCode(), command.getBiddingPackageCode())){
+            boolean isExists = biddingReportRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType
+                    (companyId, command.getBiddingPackageCode(), BiddingReportStateEnum.CANCELED.getValue(),
+                            Constants.ENTITY_ACTIVE, command.getType());
+            if(isExists){
+                throw new BusinessException("document_appraisal_report_exists");
+            }
+        }
         validateDecision(command.getBaseInfoLegalInfo());
         validateDecision(command.getGeneralDecisionLegalInfo());
 
-        BiddingReport documentAppraisalReport = biddingReportOptional.get();
         documentAppraisalReport.setBiddingPackageCode(command.getBiddingPackageCode());
         documentAppraisalReport.setBiddingPackageName(command.getBiddingPackageName());
         documentAppraisalReport.setVendorSelectionMethod(command.getVendorSelectionMethod());
