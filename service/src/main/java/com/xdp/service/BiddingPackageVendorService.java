@@ -86,10 +86,6 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     private void sendNotificationToVendor(Long companyId, String uid, Map<String, Object> mappers, Set<String> toUserIds) {
         // send to vendor
         Long portalCompanyId = getSystemConfig(companyId);
-
-//        Map<String, Object> mappers = new HashMap<>();
-//        Set<String> toUserIds = new HashSet<>();
-
         SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
                 .userId("system")
                 .application("bsr-service")
@@ -102,6 +98,21 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 .build();
 
         eventService.sendByTemplates(portalCompanyId, uid, command);
+    }
+
+    public void sendEmail(Long companyId, Set<String> actions, Map<String, Object> mappers, Set<String> toEmails) {
+        SingleSendEmailCommand command = SingleSendEmailCommand.builder()
+                .userId("system")
+                .application("bsr-service")
+                .code(EventCodeEnum.VENDOR_ACTION.getValue())
+                .locale("vi")
+                .actions(actions)
+                .channels(Set.of(Constants.EMAIL))
+                .mappers(mappers)
+                .toEmails(toEmails)
+                .build();
+
+        eventService.sendDirectEmail(companyId, "system", command);
     }
 
     public BiddingPackageVendor create2(BiddingPackageVendorCreateCommand payload, String userId, Long companyId) {
@@ -301,6 +312,14 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 vendor.setState(BpVendorStateEnum.IN_PROGRESS.getValue());
                 vendor.setBoughtDate(Date.from(Instant.now()));
 
+                // gửi email thông báo tới email
+                Map<String, Object> mappers = new HashMap<>();
+                mappers.put("biddingId", vendor.getBiddingPackageCode());
+                mappers.put("email", vendor.getEmail());
+                mappers.put("state", vendor.getState());
+
+                sendEmail(companyId, Set.of(EventActionEnum.ADD_PACKAGE.getValue()), mappers, Set.of(vendor.getEmail()));
+
             } else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
                 vendor.setState(BpVendorStateEnum.APPROVED.getValue());
 
@@ -324,6 +343,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     public BiddingPackageVendor changePushLetterState(Long companyId, String userId, String id, BpVendorChangePushLetterStateCommand cmd) {
         BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
         // check BpVendorEnum
+        // FIXME: cần check đủ hồ sơ đã nộp mới thực hiện xác nhận đủ hồ sơ
         if (Objects.equals(cmd.getState(), BpVendorPushStateEnum.WAITING.getValue())) {
             vendor.setPushLetterState(BpVendorPushStateEnum.PUBLISHED.getValue());
             vendor = this.repository.save(vendor);
@@ -385,24 +405,12 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         this.repository.save(biddingPackageVendor);
 
         // gửi email thông báo tới email
-        // send email
         Map<String, Object> mappers = new HashMap<>();
         mappers.put("biddingId", biddingPackageVendor.getBiddingPackageCode());
         mappers.put("email", biddingPackageVendor.getEmail());
         mappers.put("state", biddingPackageVendor.getState());
 
-        SingleSendEmailCommand command = SingleSendEmailCommand.builder()
-                .userId("system")
-                .application("bsr-service")
-                .code(EventCodeEnum.VENDOR_ACTION.getValue())
-                .locale("vi")
-                .actions(Set.of(EventActionEnum.LIKE_PACKAGE.getValue()))
-                .channels(Set.of(Constants.EMAIL))
-                .mappers(mappers)
-                .toEmails(Set.of(biddingPackageVendor.getEmail()))
-                .build();
-
-        eventService.sendDirectEmail(companyId, "system", command);
+        sendEmail(companyId, Set.of(EventActionEnum.LIKE_PACKAGE.getValue()), mappers, Set.of(biddingPackageVendor.getEmail()));
 
     }
 
