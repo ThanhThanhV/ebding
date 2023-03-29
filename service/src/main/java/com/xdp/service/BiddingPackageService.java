@@ -671,14 +671,17 @@ public class BiddingPackageService implements Loggable {
 
         if (BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(biddingPackageState)) {
             if (totalDocumentSentVendor >= 3) {
+                getLogger().info("allow ALLOW_OPEN");
                 return BpEvaluateEnum.ALLOW_OPEN.getValue();
             } else {
                 if (normalBiddingType.contains(biddingType)) {
+                    getLogger().info("allow ALLOW_REQUEST_OPEN + ALLOW_EXTEND");
                     return BpEvaluateEnum.ALLOW_REQUEST_OPEN.getValue()
                             .concat(",")
                             .concat(BpEvaluateEnum.ALLOW_EXTEND.getValue());
                 }
                 if (otherBiddingType.contains(biddingType) && totalDocumentSentVendor < totalVendorInShortlist) {
+                    getLogger().info("allow ALLOW_REQUEST_OPEN + ALLOW_EXTEND");
                     return BpEvaluateEnum.ALLOW_REQUEST_OPEN.getValue()
                             .concat(",")
                             .concat(BpEvaluateEnum.ALLOW_EXTEND.getValue());
@@ -686,9 +689,11 @@ public class BiddingPackageService implements Loggable {
             }
         }else if(BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackageState)){
             if (normalBiddingType.contains(biddingType)) {
+                getLogger().info("allow ALLOW_EXTEND ");
                 return BpEvaluateEnum.ALLOW_EXTEND.getValue();
             }
             if (otherBiddingType.contains(biddingType) && totalDocumentSentVendor < totalVendorInShortlist) {
+                getLogger().info("allow ALLOW_EXTEND ");
                 return BpEvaluateEnum.ALLOW_EXTEND.getValue();
             }
         }
