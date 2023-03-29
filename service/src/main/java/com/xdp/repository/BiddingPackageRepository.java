@@ -44,7 +44,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "where bp.companyId = :companyId " +
             "  and bp.state = 'VENDOR_SELECTION_PLAN' " +
             "  and bp.status = 1 " +
-            "  and code not in ( " +
+            "  and bp.code not in ( " +
             "    select bp.code " +
             "    from BiddingPackage bp " +
             "             join VendorSelectionPlan vsp " +
@@ -121,9 +121,15 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "bip.reason as reason, " +
             "bip.contractType as contractType, " +
             "bid.processTime as processTime " +
-            "from BiddingPackage bip join BiddingDocument bid " +
+            "from BiddingPackage bip " +
+            "join BiddingDocument bid " +
             "on bip.code = bid.biddingCode " +
-            "where bip.companyId = :companyId " +
+            "where bip.code not in ( " +
+            "   select tn.biddingCode from TenderNotice tn " +
+            "   where tn.status <> 0 " +
+            "   group by tn.biddingCode " +
+            ")" +
+            "and bip.companyId = :companyId " +
             "  and (((lower(bip.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    or (lower(bip.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "and bip.status = 1 " +
@@ -303,4 +309,13 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "order by bp.createDate desc ")
     List<PortalBiddingPackageInterface> filterPortalBiddingPackage
             (@Param("biddingPackageCode") String biddingPackageCode, @Param("vendorCode") String vendorCode);
+
+
+    @Query(value = "select bpi.partCode from BiddingPackageItem bpi " +
+            "where bpi.status = 1 " +
+            "  and bpi.biddingPackageCode = :biddingPackageCode " +
+            "  and bpi.partCode is not null " +
+            "  group by bpi.partCode" +
+            "")
+    List<String> getPartCodeByBiddingPackageCode(@Param("biddingPackageCode") String biddingPackageCode);
 }

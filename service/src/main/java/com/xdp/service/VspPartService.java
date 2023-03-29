@@ -26,6 +26,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -76,6 +77,35 @@ public class VspPartService implements Loggable {
                     .build();
             applicationEventPublisher.publishEvent(new VspPartCreateUpdateEvent(companyId, createDto));
         }
+    }
+
+    @Transactional
+    public List<BiddingPackageItem> UpdateNewPricePerunit(Long companyId, String actor, String biddingPackageCode,
+                       List<VspPartCreateCommand> commands) { // update
+        List<BiddingPackageItem> result = new ArrayList<>();
+        for (VspPartCreateCommand item : commands) {
+            if (item.getItems() == null || item.getItems().isEmpty()) {
+                throw new BusinessException("item_part_vsp_not_empty");
+            }
+
+            List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                    (companyId, biddingPackageCode, com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
+            List<BiddingPackageItem> updatedItems = new ArrayList<>();
+
+            for (VspPartCreateCommand.VspItemCreateCommand i : item.getItems()) {
+                for (BiddingPackageItem bpItem : biddingPackageItems) {
+                    if (i.getId().equals(bpItem.getId())) {
+                        bpItem.setPricePerUnitNew(i.getPricePerUnitNew());
+                        updatedItems.add(bpItem);
+                    }
+                }
+            }
+            if (updatedItems.isEmpty()) {
+                getLogger().info("No bidding package item is updated");
+            }
+            result = biddingPackageItemRepository.saveAll(updatedItems);
+        }
+        return result;
     }
 
     @Transactional
@@ -266,7 +296,7 @@ public class VspPartService implements Loggable {
         Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
 
         if (check.isEmpty()) {
-            throw new BusinessException("vsp_part_not_found");
+            return new ArrayList<>();
         }
 
         String vendorSelectionPlanId = check.get().getId();

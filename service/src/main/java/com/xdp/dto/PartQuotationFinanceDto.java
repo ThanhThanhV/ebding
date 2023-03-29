@@ -29,4 +29,5 @@ public class PartQuotationFinanceDto {
     @Column(columnDefinition = "nvarchar(255)")
     private String comment; // ý kiến
     private String status;
+    private String state;
 }

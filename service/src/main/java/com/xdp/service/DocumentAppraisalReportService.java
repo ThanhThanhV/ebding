@@ -4,7 +4,9 @@ import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.DaReportCreateUpdateCommand;
 import com.xdp.command.DecisionCommand;
+import com.xdp.dto.AppraisalContentDto;
 import com.xdp.dto.BiddingReportDto;
+import com.xdp.dto.DocumentAppraisalReportDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingReport;
@@ -88,6 +90,7 @@ public class DocumentAppraisalReportService {
         documentAppraisalReport.setBiddingPackageName(command.getBiddingPackageName());
         documentAppraisalReport.setVendorSelectionMethod(command.getVendorSelectionMethod());
         documentAppraisalReport.setDecisionAddGrounds(command.getDecisionAddGrounds());
+        documentAppraisalReport.setBaseInfoAddGrounds(command.getBaseInfoAddGrounds());
         documentAppraisalReport.setTechProEvaluationReport(command.getTechProEvaluationReport());
         documentAppraisalReport.setFinanceProposalReport(command.getFinanceProposalReport());
         documentAppraisalReport.setVendorSelectionSummary(command.getVendorSelectionSummary());
@@ -110,7 +113,7 @@ public class DocumentAppraisalReportService {
     }
 
     @Transactional(readOnly = true)
-    public BiddingReportDto findOne(Long companyId, String actorId, String documentAppraisalReportId) {
+    public DocumentAppraisalReportDto findOne(Long companyId, String actorId, String documentAppraisalReportId) {
         Optional<BiddingReport> documentAppraisalReportOptional =
                 biddingReportRepository.findByCompanyIdAndIdAndStatus
                         (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
@@ -118,7 +121,11 @@ public class DocumentAppraisalReportService {
             throw new BusinessException("appraisal_report_not_found");
         }
         BiddingReport documentAppraisalReport = documentAppraisalReportOptional.get();
-        return MapperUtils.map(documentAppraisalReport, BiddingReportDto.class);
+        DocumentAppraisalReportDto dto = MapperUtils.map(documentAppraisalReport, DocumentAppraisalReportDto.class);
+        List<AppraisalContentDto> appraisalContentDtos = appraisalContentService.findByDocumentAppraisalReport
+                (companyId, documentAppraisalReportId);
+        dto.setAppraisalContents(appraisalContentDtos);
+        return dto;
     }
 
     @Transactional(readOnly = true)

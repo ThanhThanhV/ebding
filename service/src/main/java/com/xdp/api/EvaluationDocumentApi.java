@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
 public class EvaluationDocumentApi {
     private final EvaluationDocumentService evaluationDocumentService;
 
+    //Lấy thông tin các tiêu chí đối với loại là đánh giá Kĩ thuật
     @PostMapping("/get-evaluation")
     public ResponseEntity getEvaluation(@RequestHeader("cid") Long cid,
                                         @RequestHeader("uid") String uid,
@@ -22,6 +23,7 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluation(cid, uid, command));
     }
 
+    //Lấy thông tin các tiêu chí đối với loại là Tài chính
     @PostMapping("/get-evaluation/finance")
     public ResponseEntity getEvaluationFinance(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
@@ -29,6 +31,7 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationFinance(cid, uid, command));
     }
 
+    //Lấy thông tin các tiêu chí đối với loại là Tổng hợp đánh giá Kĩ thuật
     @PostMapping("/get-evaluation/final")
     public ResponseEntity getEvaluationFinal(@RequestHeader("cid") Long cid,
                                              @RequestHeader("uid") String uid,
@@ -36,6 +39,7 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationFinal(cid, uid, command));
     }
 
+    //Cập nhật hoặc tạo mới chi tiết 1 tiêu chí
     @PostMapping("/{evaluationDocumentId}/create-update")
     public ResponseEntity createOrUpdateEvaluationDetail(@RequestHeader("cid") Long cid,
                                                          @RequestHeader("uid") String uid,
@@ -44,14 +48,15 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.createOrUpdateDetail(cid, uid, command, evaluationDocumentId));
     }
 
-//    @PostMapping("/finance/{biddingCode}/create-update")
-//    public ResponseEntity createOrUpdateEvaluationDetailFinance(@RequestHeader("cid") Long cid,
-//                                                         @RequestHeader("uid") String uid,
-//                                                         @RequestBody() EvaluationDocumentDetailCreateCommand command,
-//                                                         @PathVariable("biddingCode") String biddingCode) {
-//        return ResponseUtils.handlerSuccess(evaluationDocumentService.createOrUpdateDetailFinance(cid, uid, command, biddingCode));
-//    }
+    @PostMapping("/finance/{biddingCode}/create-update")
+    public ResponseEntity createOrUpdateEvaluationDetailFinance(@RequestHeader("cid") Long cid,
+                                                         @RequestHeader("uid") String uid,
+                                                         @RequestBody() EvaluationDocumentDetailCreateCommand command,
+                                                         @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.createOrUpdateDetailFinance(cid, uid, command, biddingCode));
+    }
 
+    //Lấy thông tin chi tiết 1 tiêu chí đối với loại là đánh giá Kĩ thuật
     @GetMapping("/get-by-id/{evaluationDocumentId}")
     public ResponseEntity getByEvaluationFormId(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
@@ -59,6 +64,7 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetail(cid, uid, evaluationDocumentId));
     }
 
+    //Lấy thông tin chi tiết 1 tiêu chí đối với loại là Tổng họp đánh giá
     @GetMapping("/final/{biddingCode}")
     public ResponseEntity getByEvaluationFormIdByBiddingCodeFinal(@RequestHeader("cid") Long cid,
                                                                   @RequestHeader("uid") String uid,
@@ -68,6 +74,7 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinal(cid, uid, biddingCode, evaluationType, vendorCode));
     }
 
+    //Lấy thông tin chi tiết 1 tiêu chí đối với loại là đánh giá Tài chính
     @GetMapping("/finance/{biddingCode}")
     public ResponseEntity getByEvaluationFormIdByBiddingCodeFinance(@RequestHeader("cid") Long cid,
                                                                     @RequestHeader("uid") String uid,
@@ -108,8 +115,18 @@ public class EvaluationDocumentApi {
     @GetMapping("/all-vendor/result/{biddingCode}")
     public ResponseEntity getAllResultByVendor(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
+                                               @RequestParam String evaluationType,
+                                               @RequestParam String type,
                                                @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllResultByVendor(cid, uid, biddingCode));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, type, evaluationType));
+    }
+
+    @GetMapping("/all-evaluation/{biddingCode}")
+    public ResponseEntity getAllEvaluation(@RequestHeader("cid") Long cid,
+                                               @RequestHeader("uid") String uid,
+                                               @RequestParam String type,
+                                               @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllEvaluation(cid, uid, biddingCode, type));
     }
 
 

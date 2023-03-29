@@ -78,7 +78,14 @@ public class BiddingPackageService implements Loggable {
         if(biddingPackageOptional.isEmpty()){
             throw new BusinessException("bidding_package_not_found");
         }
-        return MapperUtils.map(biddingPackageOptional.get(), BiddingPackageDto.class);
+        // get partNo of package
+        List<String> partCodeList = biddingPackageRepository.getPartCodeByBiddingPackageCode(code);
+        Collections.sort(partCodeList);
+
+        BiddingPackageDto biddingPackageDto = MapperUtils.map(biddingPackageOptional.get(), BiddingPackageDto.class);
+        biddingPackageDto.setPartCodeList(partCodeList);
+
+        return biddingPackageDto;
     }
 
     @Transactional
@@ -604,6 +611,25 @@ public class BiddingPackageService implements Loggable {
             biddingPackage.setEvaluate(evaluate);
         }
 
+        biddingPackageRepository.save(biddingPackage);
+    }
+
+    @Transactional
+    public void updateTimesRelateBiddingDocument(Long companyId, String biddingPackageCode,
+                                                 Long effectiveBiddingDocumentTime,
+                                                 String effectiveBiddingDocumentUnit,
+                                                 Long bidEffectiveCoverTime,
+                                                 String bidEffectiveCoverUnit){
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        if(biddingPackageOptional.isEmpty()){
+            throw new BusinessException("bidding_package_not_found");
+        }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        biddingPackage.setEffectiveBiddingDocumentTime(effectiveBiddingDocumentTime);
+        biddingPackage.setEffectiveBiddingDocumentUnit(effectiveBiddingDocumentUnit);
+        biddingPackage.setBidEffectiveCoverTime(bidEffectiveCoverTime);
+        biddingPackage.setBidEffectiveCoverUnit(bidEffectiveCoverUnit);
         biddingPackageRepository.save(biddingPackage);
     }
 

@@ -105,6 +105,13 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.updatePart(companyId, actorId, command, id, vendorId));
     }
 
+    @PostMapping("/{biddingCode}/items/new-price")
+    public ResponseEntity UpdateNewPrice(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                         @PathVariable("biddingCode") String biddingCode,
+                                         @RequestBody @Valid List<VspPartCreateCommand> command) {
+        return ResponseUtils.handlerSuccess(vspPartService.UpdateNewPricePerunit(companyId, actorId, biddingCode, command));
+    }
+
     @GetMapping("bidding/{id}/part-items")
     public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                                 @PathVariable String id, @RequestParam() String vendorId) {
