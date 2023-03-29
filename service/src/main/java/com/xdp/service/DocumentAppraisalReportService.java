@@ -55,6 +55,8 @@ public class DocumentAppraisalReportService {
                 .state(BiddingReportStateEnum.NEW.getValue())
                 .propose(command.getPropose())
                 .appraisalTeamComment(command.getAppraisalTeamComment())
+                .contractType(command.getContractType())
+                .biddingType(command.getBiddingType())
                 .createBy(actorId)
                 .build();
         if(command.getBaseInfoLegalInfo() != null){

@@ -26,17 +26,23 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
             "  and (br.biddingPackageCode in (:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
             "  and (br.state in (:state) or COALESCE(:state, '#') = '#') " +
             "  and (br.type in (:type) or COALESCE(:type, '#') = '#') " +
+            "  and (br.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
+            "  and (br.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
+            "  and (br.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and (br.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (br.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "order by br.createDate desc")
     Page<BiddingReport> filter(@Param("companyId") Long companyId,
-                                      @Param("query") String query,
-                                      @Param("biddingPackageCode") List<String> biddingPackageCode,
-                                      @Param("state") List<String> state,
-                                      @Param("type") List<String> type,
-                                      @Param("from") Date from,
-                                      @Param("to") Date to,
-                                      Pageable pageable);
+                               @Param("query") String query,
+                               @Param("biddingPackageCode") List<String> biddingPackageCode,
+                               @Param("state") List<String> state,
+                               @Param("type") List<String> type,
+                               @Param("type") List<String> vendorSelectionMethod,
+                               @Param("type") List<String> biddingType,
+                               @Param("type") List<String> contractType,
+                               @Param("from") Date from,
+                               @Param("to") Date to,
+                               Pageable pageable);
 
 
 

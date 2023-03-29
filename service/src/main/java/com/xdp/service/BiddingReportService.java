@@ -14,6 +14,7 @@ import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.enums.*;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -45,10 +46,39 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
     }
 
     @Transactional(readOnly = true)
-    public Page<BiddingReportListDto> filter(Long companyId, String userId, Pageable pageable) throws ParseException {
+    public Page<BiddingReportListDto> filter(Long companyId, String userId, String query,
+                                             List<String> biddingPackageCode,
+                                             List<String> state,
+                                             List<String> biddingType,
+                                             List<String> vendorSelectionMethod,
+                                             List<String> contractType,
+                                             List<String> type,
+                                             Pageable pageable) throws ParseException {
         Page<BiddingReport> paged;
         List<BiddingReportListDto> dto;
-        paged = repository.filter(companyId, null, null, null, null, null, null, pageable);
+        if(StringUtils.isEmpty(query)){
+            query = "#";
+        }
+        if(state == null || state.isEmpty()){
+            state = null;
+        }
+        if(biddingPackageCode == null || biddingPackageCode.isEmpty()){
+            biddingPackageCode = null;
+        }
+        if(biddingType == null || biddingType.isEmpty()){
+            biddingType = null;
+        }
+        if(vendorSelectionMethod == null || vendorSelectionMethod.isEmpty()){
+            vendorSelectionMethod = null;
+        }
+        if(contractType == null || contractType.isEmpty()){
+            contractType = null;
+        }
+        if(type == null || type.isEmpty()){
+            type = null;
+        }
+        paged = repository.filter(companyId, query, biddingPackageCode, state, type, vendorSelectionMethod,
+                biddingType, contractType, null, null, pageable);
         dto = MapperUtils.map(paged.getContent(), BiddingReportListDto.class);
         return new PageImpl<>(dto, pageable, paged.getTotalElements());
     }

@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.persistence.Column;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
@@ -37,6 +38,8 @@ public class BiddingReportDto {
     private String financeProposalReport;
     private String vendorSelectionSummary;
     private String appraisalTeamComment;
+    private String biddingType;
+    private String contractType;
 
     public List<DecideDto> getDecisions() {
         try {
