@@ -669,7 +669,7 @@ public class BiddingPackageService implements Loggable {
                 BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
                 BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name());
 
-        if (BiddingPackageEnum.CLOSE_BIDDING.name().equals(biddingPackageState)) {
+        if (BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(biddingPackageState)) {
             if (totalDocumentSentVendor >= 3) {
                 return BpEvaluateEnum.ALLOW_OPEN.getValue();
             } else {
@@ -684,7 +684,7 @@ public class BiddingPackageService implements Loggable {
                             .concat(BpEvaluateEnum.ALLOW_EXTEND.getValue());
                 }
             }
-        }else if(BiddingPackageEnum.INVITATION_BIDDING.name().equals(biddingPackageState)){
+        }else if(BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackageState)){
             if (normalBiddingType.contains(biddingType)) {
                 return BpEvaluateEnum.ALLOW_EXTEND.getValue();
             }
