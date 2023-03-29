@@ -37,6 +37,8 @@ public class BiddingReportDto {
     private String financeProposalReport;
     private String vendorSelectionSummary;
     private String appraisalTeamComment;
+    private String biddingType;
+    private String contractType;
 
     public List<DecideDto> getDecisions() {
         try {

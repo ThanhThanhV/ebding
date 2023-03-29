@@ -47,6 +47,9 @@ public class EaCreateUpdateCommand implements Serializable {
     private BigDecimal totalBaseAmount;
     private String costEstimateProcessing;
     private String remark;
+    private String decisionNo;
+    private String authorLevel;
+    private Date decisionPublishDate;
     private List<EaDecisionCreateCommand> decisions;
 
     @Data
