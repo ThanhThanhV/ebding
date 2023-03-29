@@ -57,6 +57,10 @@ public class BiddingReport extends PersistableEntity<String> {
 
     //    bao cao tham dinh HSDXKT, HSDXTC, KQ LCNT
     //    danh sach quyet dinh, cong van theo can cu quyet dinh chung
+    private String biddingType;
+
+    private String contractType;
+
     @Column(columnDefinition = "nvarchar(2000)")
     private String generalDecisionLegalInfo;
 
