@@ -24,7 +24,9 @@ public class HandleSituationDetail extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String handleSituationLetterId;
+//    ma danh sach cac tab
     private String categoryCode;
+//    ma cua tung phan cua goi thau
     private String partCode;
     //    ket qua danh gia
     @Column(columnDefinition = "nvarchar(500)")
@@ -41,7 +43,7 @@ public class HandleSituationDetail extends PersistableEntity<String> {
     private Date negotiationTime;
     //    noi dung dam phan
     //    TODO xem xet nen dung bang hay json
-    @Column(columnDefinition = "nvarchar(2000)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String negotiationContent;
 
     //    pp dieu chinh du toan
@@ -57,4 +59,7 @@ public class HandleSituationDetail extends PersistableEntity<String> {
     //    cac field cac buoc tien hanh, thoi gian dụ kien, ngay thu
     //    TODO xem xet nen dung bang hay json
     private String reOfferPlan;
+
+    @Column(columnDefinition = "nvarchar(4000)")
+    private String vendor;
 }

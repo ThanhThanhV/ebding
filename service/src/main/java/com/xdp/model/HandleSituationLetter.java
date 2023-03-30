@@ -28,7 +28,7 @@ public class HandleSituationLetter extends PersistableEntity<String> {
     private String title;
 
     //    can cu phap ly
-    @Column(columnDefinition = "nvarchar(2000)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String legalBase;
 
     //    can cu bo sung

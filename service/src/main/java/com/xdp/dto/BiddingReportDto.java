@@ -63,28 +63,4 @@ public class BiddingReportDto {
             return null;
         }
     }
-
-    public List<DecideDto> getGeneralDecisionLegalInfo() {
-        try {
-            if (this.generalDecisionLegalInfo == null) {
-                return null;
-            }
-            return Arrays.asList(new Gson().fromJson(this.generalDecisionLegalInfo, DecideDto[].class));
-        } catch (Exception ex) {
-            log.error(ex.getMessage());
-            return null;
-        }
-    }
-
-    public List<DecideDto> getBaseInfoLegalInfo() {
-        try {
-            if (this.generalDecisionLegalInfo == null) {
-                return null;
-            }
-            return Arrays.asList(new Gson().fromJson(this.baseInfoLegalInfo, DecideDto[].class));
-        } catch (Exception ex) {
-            log.error(ex.getMessage());
-            return null;
-        }
-    }
 }

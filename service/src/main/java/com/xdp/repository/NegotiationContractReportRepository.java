@@ -2,10 +2,16 @@ package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.AppraisalBiddingDocument;
+import com.xdp.model.BiddingReport;
 import com.xdp.model.NegotiationContractReport;
+import org.apache.ibatis.annotations.Param;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -13,5 +19,27 @@ import java.util.Set;
 
 @Repository
 public interface NegotiationContractReportRepository extends JpaRepository<NegotiationContractReport, String>, BaseRepo<NegotiationContractReport, String> {
+    Optional<NegotiationContractReport> findByTypeAndBiddingCode(String type, String biddingCode);
 
+    @Query(value = "select br " +
+            "from NegotiationContractReport as br " +
+            "where br.companyId = :companyId " +
+            "  and br.status = 1 " +
+            "  and ((lower(br.biddingCode) like concat('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "    or (lower(br.biddingName) like concat('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "    ) " +
+            "  and (br.biddingCode in (:biddingCode) or COALESCE(:biddingCode, '#') = '#') " +
+            "  and (br.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "  and (br.type = :type or COALESCE(:type, '#') = '#') " +
+            "  and (br.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
+            "  and (br.vendorSelectionType in (:vendorSelectionType) or COALESCE(:vendorSelectionType, '#') = '#') " +
+            "order by br.createDate desc")
+    Page<NegotiationContractReport> filter(@Param("companyId") Long companyId,
+                               @Param("letter") String letter,
+                               @Param("biddingCode") List<String> biddingCode,
+                               @Param("state") List<String> state,
+                               @Param("type") String type,
+                               @Param("type") List<String> vendorSelectionMethod,
+                               @Param("type") List<String> vendorSelectionType,
+                               Pageable pageable);
 }

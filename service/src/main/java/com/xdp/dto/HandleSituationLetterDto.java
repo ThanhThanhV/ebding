@@ -1,11 +1,13 @@
 package com.xdp.dto;
 
+import com.google.gson.Gson;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Data
@@ -31,4 +33,16 @@ public class HandleSituationLetterDto {
     private String state;
 
     private List<HandleSituationDetailDto> hsDetails;
+
+    public List<DecideDto> getLegalBase() {
+        try {
+            if (this.legalBase == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.legalBase, DecideDto[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
 }

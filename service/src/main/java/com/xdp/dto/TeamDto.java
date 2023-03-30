@@ -24,6 +24,8 @@ public class TeamDto {
     private Integer time;
     private String description;
     private String gender;
+    private String phone;
+    private String tax;
     private String email;
     private String hierarchyArea; // viết tắt đơn vị
     private List<String> prNumber;
