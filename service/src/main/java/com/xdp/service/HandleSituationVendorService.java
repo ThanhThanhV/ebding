@@ -38,25 +38,25 @@ public class HandleSituationVendorService implements Loggable {
                 if(command.getVendors() == null || command.getVendors().isEmpty()){
                     throw new BusinessException("list_vendor_empty");
                 }
-            }
-            for (HsVendorCommand item : command.getVendors()) {
-                HandleSituationVendor vendor = HandleSituationVendor.builder()
-                        .companyId(companyId)
-                        .handleSituationLetterId(handleSituationLetterId)
-                        .categoryCode(command.getCategoryCode())
-                        .partCode(item.getPartCode())
-                        .vendorName(item.getVendorName())
-                        .email(item.getEmail())
-                        .rank(item.getRank())
-                        .bidAmount(item.getBidAmount())
-                        .negotiateInvitation(item.getNegotiateInvitation())
-                        .createBy(actorId)
-                        .createDate(now)
-                        .build();
-                vendors.add(vendor);
+                for (HsVendorCommand item : command.getVendors()) {
+                    HandleSituationVendor vendor = HandleSituationVendor.builder()
+                            .companyId(companyId)
+                            .handleSituationLetterId(handleSituationLetterId)
+                            .categoryCode(command.getCategoryCode())
+                            .partCode(item.getPartCode())
+                            .vendorName(item.getVendorName())
+                            .email(item.getEmail())
+                            .rank(item.getRank())
+                            .bidAmount(item.getBidAmount())
+                            .negotiateInvitation(item.getNegotiateInvitation())
+                            .createBy(actorId)
+                            .createDate(now)
+                            .build();
+                    vendors.add(vendor);
+                }
+                handleSituationVendorRepository.saveAll(vendors);
             }
         }
-        handleSituationVendorRepository.saveAll(vendors);
     }
 
     @Transactional(readOnly = true)
