@@ -1,0 +1,52 @@
+package com.xdp.api;
+
+import com.xdp.bsr.response.BsrResponse;
+import com.xdp.command.HsCreateUpdateCommand;
+import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.service.HandleSituationLetterService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/handle-situation-letter")
+public class HandleSituationLetterApi {
+    private final HandleSituationLetterService handleSituationLetterService;
+
+    @PostMapping
+    public ResponseEntity create(@RequestHeader("cid") Long companyId,
+                                         @RequestHeader("uid") String actorId,
+                                         @RequestBody @Valid HsCreateUpdateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(handleSituationLetterService.create(companyId, actorId, command));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
+                                         @RequestHeader("uid") String actorId,
+                                         @PathVariable String id) {
+        try {
+            return ResponseUtils.handlerSuccess(handleSituationLetterService.findOne(companyId, actorId, id));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @PutMapping("/{id}")
+    public ResponseEntity update(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String actorId,
+                                 @PathVariable String id,
+                                 @RequestBody @Valid HsCreateUpdateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(handleSituationLetterService.update(companyId, actorId, id, command));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+}
