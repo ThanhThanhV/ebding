@@ -1,20 +1,26 @@
 package com.xdp.bsrlib.services;
 
-import com.google.gson.JsonObject;
 import com.xdp.bsrlib.command.EventCommand;
+import com.xdp.bsrlib.utils.DefaultHashMap;
 import com.xdp.kafka.dto.EventRequest;
-import com.xdp.lib.utils.CompareUtil;
-import org.apache.commons.lang.StringUtils;
-import org.json.simple.JSONObject;
 import org.springframework.stereotype.Service;
 
 import javax.transaction.Transactional;
 import java.util.*;
 import java.util.regex.Matcher;
 
+import static com.xdp.lib.utils.Constants.PATTERN_URI;
+
 @Service
 @Transactional
 public class NotificationService {
+    public static final String TO = "to";
+    public static final String CC = "cc";
+    public static final String BCC = "bcc";
+    public static final String EMAILS_KEY="emails";
+    public static final String CC_EMAILS_KEY="cc_emails";
+    public static final String BCC_EMAILS_KEY="bcc_emails";
+
     private final EventFactory eventFactory;
 
     public NotificationService(EventFactory _eventFactory) {
@@ -45,7 +51,7 @@ public class NotificationService {
     public static String replace(Map<String, Object> mapper, String temp) {
         StringBuffer buffer = new StringBuffer();
         if (temp != null && !temp.isEmpty()) {
-            Matcher matcher = com.xdp.lib.utils.Constants.PATTERN_URI.matcher(temp);
+            Matcher matcher = PATTERN_URI.matcher(temp);
             while (matcher.find()) {
                 String name = matcher.group("name");
                 if (mapper != null && mapper.containsKey(name)) {
@@ -64,7 +70,7 @@ public class NotificationService {
     }
 
     public EventRequest createNotice(Long cid, String channel, String subject, String content,
-                                                           Set<String> to, Map<String, Object> mapper) {
+                                     Set<String> to, Map<String, Object> mapper) {
         EventRequest eventRequest = new EventRequest();
         eventRequest.setEvent(channel);
         EventCommand payload = new EventCommand();
@@ -73,6 +79,42 @@ public class NotificationService {
         payload.setTo(to);
         payload.setCid(cid);
         eventRequest.setPayload(payload);
+        return eventRequest;
+    }
+
+    public EventRequest createNotice(Long cid, String channel, String subject, String content,
+                                           Map<String, List<String>> to, Map<String, Object> mapper) {
+        EventRequest eventRequest = new EventRequest();
+        eventRequest.setEvent(channel);
+        EventCommand payload = new EventCommand();
+        payload.setSubject(replace(mapper, subject));
+        payload.setContent(replace(mapper, content));
+        payload.setCid(cid);
+
+        for (Map.Entry<String, List<String>> item : to.entrySet()) {
+            Set<String> val = new HashSet<>(item.getValue());
+            if (Objects.equals(item.getKey(), TO)) {
+                payload.setTo(val);
+            }
+            else if (Objects.equals(item.getKey(), CC)) {
+                payload.setCc(val);
+            }
+            else if (Objects.equals(item.getKey(), BCC)) {
+                payload.setBcc(val);
+            }
+            else if (Objects.equals(item.getKey(), EMAILS_KEY)) {
+                payload.setEmails(val);
+            }
+            else if (Objects.equals(item.getKey(), CC_EMAILS_KEY)) {
+                payload.setCc_emails(val);
+            }
+            else if (Objects.equals(item.getKey(), BCC_EMAILS_KEY)) {
+                payload.setBcc_emails(val);
+            }
+        }
+
+        eventRequest.setPayload(payload);
+
         return eventRequest;
     }
 
