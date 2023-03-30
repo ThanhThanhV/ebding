@@ -74,10 +74,10 @@ public class NegotiationContractReportService {
     public NegoCreateUpdateCommand createNego(Long companyId, String actorId, NegoCreateUpdateCommand commands) {
         //        TODO change Gson to Jackson
         //        TODO validate condition to create
-        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByTypeAndBiddingCode(commands.getType(), commands.getBiddingCode());
-        if (check.isPresent()) {
-            throw new BsrException(400, "cannot create");
-        }
+//        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByTypeAndBiddingCode(commands.getType(), commands.getBiddingCode());
+//        if (check.isPresent()) {
+//            throw new BsrException(400, "cannot create");
+//        }
         NegotiationContractReport report = NegotiationContractReport.builder()
                 .companyId(companyId)
                 .biddingCode(commands.getBiddingCode())
