@@ -219,6 +219,18 @@ public class VendorSelectionPlanService implements Loggable {
         return vspPartService.filterItemsByParts(companyId, vsp.getId(), null);
     }
 
+    @Transactional(readOnly = true)
+    public Integer getAllPart(Long companyId, String biddingPackageCode) {
+        Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository.findActiveOne
+                (companyId, biddingPackageCode, VspStateEnum.CANCEL.getValue(), Constants.ENTITY_ACTIVE);
+        if (vendorSelectionPlanOptional.isEmpty()) {
+            return 0;
+        }
+        VendorSelectionPlan vsp = vendorSelectionPlanOptional.get();
+        List<VspPartDto> filterItemsByParts = vspPartService.filterItemsByParts(companyId, vsp.getId(), null);
+        return filterItemsByParts.size();
+    }
+
     private VendorSelectionPlan update(Long companyId, String actor, String id, VspCreateUpdateCommand vspCreateUpdateCommand) {
         Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
