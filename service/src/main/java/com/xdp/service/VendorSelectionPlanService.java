@@ -224,7 +224,7 @@ public class VendorSelectionPlanService implements Loggable {
         Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository.findActiveOne
                 (companyId, biddingPackageCode, VspStateEnum.CANCEL.getValue(), Constants.ENTITY_ACTIVE);
         if (vendorSelectionPlanOptional.isEmpty()) {
-            return 0;
+            return 1;
         }
         VendorSelectionPlan vsp = vendorSelectionPlanOptional.get();
         List<VspPartDto> filterItemsByParts = vspPartService.filterItemsByParts(companyId, vsp.getId(), null);
