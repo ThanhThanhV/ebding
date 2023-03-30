@@ -491,7 +491,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             Map<Long, List<BiddingPackageVendor>> result = new HashMap<>();
             for (Map.Entry<Long, Date> entry : map.entrySet()) {
                 List<BiddingPackageVendor> vendors = biddingPackageVendors.stream()
-                        .filter(o -> (entry.getValue().after(o.getSubmitDate()) || entry.getValue().after(o.getSubmitDate())))
+                        .filter(o -> ((o.getSubmitDate() != null && entry.getValue().after(o.getSubmitDate())) ||
+                                (o.getBoughtDate() != null && entry.getValue().after(o.getBoughtDate()))))
                         .distinct()
                         .collect(Collectors.toList());
                 result.put(entry.getKey(), vendors);
