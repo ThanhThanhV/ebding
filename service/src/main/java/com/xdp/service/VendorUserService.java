@@ -15,6 +15,7 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.VendorUser;
 import com.xdp.repository.VendorUserRepository;
+import com.xdp.utils.StringFormat;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -47,16 +48,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
     }
 
     private Long getSystemConfig(Long companyId) {
-        SystemConfigDto dataConfig = systemConfigService.getData(companyId, "system");
-        if(dataConfig == null){
-            throw new BusinessException("System config is empty");
-        }
-        SystemConfigContentDto config = MapperUtils.map(dataConfig.getContent(), SystemConfigContentDto.class);
-        if (Objects.equals(config.getSource(), companyId)) {
-            return config.getDestination();
-        } else {
-            return config.getSource();
-        }
+        return systemConfigService.getSystemConfig(companyId, "system");
     }
 
     protected PortalUserCreateDto createUserLogin(Long companyId, String userId, CreateUserCommand payload) {
@@ -100,6 +92,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
     public Object createUser(Long cid, String uid, PortalCreateUserCommand cmd) {
         CreateUserCommand userCommand = MapperUtils.copy(cmd, new CreateUserCommand());
         userCommand.setPhone(cmd.getPhoneNumber());
+        userCommand.setPassword(StringFormat.randomPassword());
         // map fullName to firstName, lastName, middleName
 //        FIXME no check null for fullName
         String fullName = cmd.getFullName();
@@ -116,7 +109,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         VendorUser vendorUser = updateOrCreate(cmd.getVendorCode(), user);
         // if has packageCode --> update
         if (cmd.getBpVendorId() != null) {
-            BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.updateUser(
+            BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.updateUser(cid,
                     cmd.getBpVendorId(), user.getId(), vendorUser.getVendorCode());
             if (vendorUser.getName() == null) {
                 vendorUser.setName(biddingPackageVendor.getRepresentative());
