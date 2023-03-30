@@ -59,4 +59,7 @@ public class HandleSituationDetail extends PersistableEntity<String> {
     //    cac field cac buoc tien hanh, thoi gian dụ kien, ngay thu
     //    TODO xem xet nen dung bang hay json
     private String reOfferPlan;
+
+    @Column(columnDefinition = "nvarchar(4000)")
+    private String vendor;
 }

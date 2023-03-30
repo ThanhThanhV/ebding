@@ -34,6 +34,8 @@ public class HsDetailCreateUpdateCommand implements Serializable {
     //    ghi chu
     private String remark;
 
+    private String vendors;
+
     //    moi chao lai gia
     //    thoi diem het han chao lai gia
     private Date reOfferExpirationTime;
