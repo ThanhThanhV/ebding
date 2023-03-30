@@ -34,7 +34,7 @@ public class HandleSituationLetterDto {
 
     private List<HandleSituationDetailDto> hsDetails;
 
-    public List<DecideDto> getLegalBases() {
+    public List<DecideDto> getLegalBase() {
         try {
             if (this.legalBase == null) {
                 return null;

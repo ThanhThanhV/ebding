@@ -43,7 +43,7 @@ public class HandleSituationDetail extends PersistableEntity<String> {
     private Date negotiationTime;
     //    noi dung dam phan
     //    TODO xem xet nen dung bang hay json
-    @Column(columnDefinition = "nvarchar(2000)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String negotiationContent;
 
     //    pp dieu chinh du toan
