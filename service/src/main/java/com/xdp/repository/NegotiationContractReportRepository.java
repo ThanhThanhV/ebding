@@ -13,5 +13,5 @@ import java.util.Set;
 
 @Repository
 public interface NegotiationContractReportRepository extends JpaRepository<NegotiationContractReport, String>, BaseRepo<NegotiationContractReport, String> {
-
+    Optional<NegotiationContractReport> findByTypeAndBiddingCode(String type, String biddingCode);
 }

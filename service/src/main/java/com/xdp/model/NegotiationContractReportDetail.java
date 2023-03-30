@@ -1,0 +1,75 @@
+package com.xdp.model;
+
+import com.xdp.lib.models.PersistableEntity;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.GenericGenerator;
+
+import javax.persistence.*;
+import java.util.Date;
+
+@Entity
+@Data
+@SuperBuilder
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = false)
+@Table(name = "negotiation_contract_report_detail")
+public class NegotiationContractReportDetail extends PersistableEntity<String> {
+    @Id
+    @GeneratedValue(generator = "uuid")
+    @GenericGenerator(name = "uuid", strategy = "uuid")
+    private String id;
+    private String biddingCode;
+    @Column(columnDefinition = "nvarchar(500)")
+    private String negotiationContractReportId;
+    @Column(columnDefinition = "nvarchar(500)")
+    private String partCode; //phần công việc 1 2
+    @Column(columnDefinition = "nvarchar(500)")
+    private String relateContent; //nội dung liên quan 1
+    @Column(columnDefinition = "nvarchar(500)")
+    private String tenderNoticeContent; //nội dung thông báo nhà thầu 1
+    @Column(columnDefinition = "nvarchar(500)")
+    private String negotiationBuyer; //thành phần tham gia 2 --> lưu json
+    @Column(columnDefinition = "nvarchar(500)")
+    private String negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
+    private Date negotiationDate; //1 2
+    @Column(columnDefinition = "nvarchar(500)")
+    private String contact; //1
+    @Column(columnDefinition = "nvarchar(500)")
+    private String selectionPlanId; // phạm vi công việc
+    @Column(columnDefinition = "nvarchar(500)")
+    private String reportContent; // nội dung biên bản
+    @Column(columnDefinition = "nvarchar(500)")
+    private String negotiationDecision; // số công văn đàm phán --> lưu json
+    @Column(columnDefinition = "nvarchar(500)")
+    private String clarifyContent; // nội dung thương thảo làm rõ
+    @Column(columnDefinition = "nvarchar(500)")
+    private String clarifyContentDetail; // nội dung thương thảo làm rõ ( thông tin chi tiết) --> lưu json
+    @Column(columnDefinition = "nvarchar(500)")
+    private String situationReport; // Báo cáo tình huống
+    @Column(columnDefinition = "nvarchar(500)")
+    private String requestComment; // Ý kiến trong kiến nghị
+    @Column(columnDefinition = "nvarchar(500)")
+    private String requestContent; // Nội dung Kiến nghị
+    @Column(columnDefinition = "nvarchar(500)")
+    private String negoRequest; // Kiến nghị --> lưu json
+    @Column(columnDefinition = "nvarchar(500)")
+    private String budgetAdjust; // điều chỉnh dự toán --> lưu json
+    @Column(columnDefinition = "nvarchar(500)")
+    private String budgetAdjustComment; // ý kiến điều chỉnh dự toán
+    @Column(columnDefinition = "nvarchar(500)")
+    private String budgetAdjustContent; // nội dung điều chỉnh dự toán
+    @Column(columnDefinition = "nvarchar(500)")
+    private String budgetAdjustDecision; // số quyết định dự toán --> lưu json
+    @Column(columnDefinition = "nvarchar(500)")
+    private String estimateBudgetAdjustValue; // dự toán điều chỉnh
+    @Column(columnDefinition = "nvarchar(500)")
+    private String estimateBudgetAdjustUnit; // dự toán điều chỉnh
+    @Column(columnDefinition = "nvarchar(500)")
+    private String teamSign; // thống nhất kí tên --> lưu json
+
+}
