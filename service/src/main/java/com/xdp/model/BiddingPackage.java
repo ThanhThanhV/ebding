@@ -140,11 +140,12 @@ public class BiddingPackage extends PersistableEntity<String> {
     private String evaluate;
 
     //    ma nhan vien buyer
-    private String buyer;
-
     //    email cua buyer
     @Column(columnDefinition = "nvarchar(255)")
     private String email;
+    private String buyer;
+    @Column(columnDefinition = "nvarchar(255)")
+    private String buyerFullName;
 
     //    thoi diem dang tin len Portal
     private Date portalOnPublishDate;
