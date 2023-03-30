@@ -25,5 +25,6 @@ public class NegotiationContractReportDto {
     private String typeContract;// loại hợp đồng
     private String timeExecute;// thời gian thực hiện hợp đồng
     private String type;
+    private String state;
     private List<NegotiationContractReportDetailDto> details;
 }
