@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.command.HsDetailCreateUpdateCommand;
 import com.xdp.command.HsVendorCommand;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.model.HandleSituationVendor;
 import com.xdp.repository.HandleSituationVendorRepository;
@@ -32,6 +33,12 @@ public class HandleSituationVendorService implements Loggable {
                 .collect(Collectors.toList());
 
         for (HsDetailCreateUpdateCommand command : validHsCommands) {
+            if("INVITE_NEGOTIATE".equals(command.getHandleSituationMethod())
+                    || "RE_OFFER".equals(command.getHandleSituationMethod())){
+                if(command.getVendors() == null || command.getVendors().isEmpty()){
+                    throw new BusinessException("list_vendor_empty");
+                }
+            }
             for (HsVendorCommand item : command.getVendors()) {
                 HandleSituationVendor vendor = HandleSituationVendor.builder()
                         .companyId(companyId)
