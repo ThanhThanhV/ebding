@@ -8,6 +8,7 @@ import lombok.extern.log4j.Log4j2;
 
 import java.io.Serializable;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @Builder
@@ -28,11 +29,13 @@ public class HsDetailCreateUpdateCommand implements Serializable {
     //    thoi gian dam phan
     private Date negotiationTime;
     //    noi dung dam phan
-    private String negotiationContent;
+    private List<String> negotiationContent;
 
     //    pp dieu chinh du toan
     //    ghi chu
     private String remark;
+
+    private List<HsVendorCommand> vendors;
 
     //    moi chao lai gia
     //    thoi diem het han chao lai gia

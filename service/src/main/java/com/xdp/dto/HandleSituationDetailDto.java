@@ -1,12 +1,15 @@
 package com.xdp.dto;
 
+import com.xdp.model.HandleSituationVendor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.util.Arrays;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @Builder
@@ -27,4 +30,18 @@ public class HandleSituationDetailDto {
     private String remark;
     private Date reOfferExpirationTime;
     private String reOfferPlan;
+    private List<HandleSituationVendor> vendors;
+
+    public List<String> getNegotiationContent() {
+        try {
+            if (this.negotiationContent == null) {
+                return null;
+            }
+            List<String> negotiationContent = Arrays.asList(this.negotiationContent.split(",").clone());
+            return negotiationContent;
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
 }

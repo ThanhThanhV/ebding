@@ -61,11 +61,11 @@ public class BiddingReport extends PersistableEntity<String> {
 
     private String contractType;
 
-    @Column(columnDefinition = "nvarchar(2000)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String generalDecisionLegalInfo;
 
     //    danh sach quyet dinh, cong van cua thong tin co ban
-    @Column(columnDefinition = "nvarchar(2000)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String baseInfoLegalInfo;
 
     //    can cu bo sung cua quyet dinh chung
