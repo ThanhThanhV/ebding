@@ -28,7 +28,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
             "  and ((lower(br.biddingCode) like concat('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
             "    or (lower(br.biddingName) like concat('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
             "    ) " +
-            "  and (br.biddingCode in (:biddingCode) or COALESCE(:biddingCode, '#') = '#') " +
+            "  and (br.biddingCode = :biddingCode or COALESCE(:biddingCode, '#') = '#') " +
             "  and (br.state in (:state) or COALESCE(:state, '#') = '#') " +
             "  and (br.type = :type or COALESCE(:type, '#') = '#') " +
             "  and (br.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
@@ -36,7 +36,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
             "order by br.createDate desc")
     Page<NegotiationContractReport> filter(@Param("companyId") Long companyId,
                                @Param("letter") String letter,
-                               @Param("biddingCode") List<String> biddingCode,
+                               @Param("biddingCode") String biddingCode,
                                @Param("state") List<String> state,
                                @Param("type") String type,
                                @Param("type") List<String> vendorSelectionMethod,

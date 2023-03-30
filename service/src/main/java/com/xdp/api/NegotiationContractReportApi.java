@@ -23,7 +23,7 @@ public class NegotiationContractReportApi {
     public ResponseEntity filter(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @RequestParam(required = false) String letter,
-                                 @RequestParam(required = false) List<String> biddingPackageCode,
+                                 @RequestParam(required = false) String biddingPackageCode,
                                  @RequestParam(required = false) List<String> state,
                                  @RequestParam(required = false) List<String> vendorSelectionMethod,
                                  @RequestParam(required = false) List<String> vendorSelectionType,
