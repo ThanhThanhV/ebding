@@ -412,6 +412,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         sendEmail(companyId, Set.of(EventActionEnum.LIKE_PACKAGE.getValue()), mappers, Set.of(biddingPackageVendor.getEmail()));
 
+        // gửi email thông báo cho buyer và kế toán
+        // @@@FIXME: gửi email thông báo cho buyer và kế toán
     }
 
     public List<BiddingPackageVendor> filterByBiddingPackageLetter(Long companyId, String biddingPackageLetterId){

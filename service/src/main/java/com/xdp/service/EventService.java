@@ -74,6 +74,9 @@ public class EventService implements Loggable {
                             .content(NotificationService.replace(command.getMappers(), tpl.getContent()))
 //                            .from(cmd.getFrom())
 //                            .fromName(cmd.getFromName())
+                            .cc(new HashSet<>())
+                            .bcc(new HashSet<>())
+                            .attachments(new HashSet<>())
                             .subject(NotificationService.replace(command.getMappers(), tpl.getTitle()))
                             .build();
 
