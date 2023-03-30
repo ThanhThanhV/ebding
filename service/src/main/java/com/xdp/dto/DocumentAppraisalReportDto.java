@@ -1,7 +1,6 @@
 package com.xdp.dto;
 
 import com.google.gson.Gson;
-import com.xdp.command.AcCreateUpdateCommand;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -49,6 +48,8 @@ public class DocumentAppraisalReportDto {
     private String biddingType;
 
     private String contractType;
+
+    private String state;
 
     private List<AppraisalContentDto> appraisalContents;
 
