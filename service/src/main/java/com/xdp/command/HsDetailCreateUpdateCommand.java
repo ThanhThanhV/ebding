@@ -43,5 +43,5 @@ public class HsDetailCreateUpdateCommand implements Serializable {
 
     //    ke hoach chao lai gia
     //    cac field cac buoc tien hanh, thoi gian dụ kien, ngay thu
-    private String reOfferPlan;
+    private List<ReOfferPlanCommand> reOfferPlan;
 }
