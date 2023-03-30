@@ -34,6 +34,38 @@ public class HandleSituationDetailService implements Serializable {
     @Transactional
     public void createOrUpdate(Long companyId, String actorId, String handleSituationLetterId,
                                List<HsDetailCreateUpdateCommand> command) throws JsonProcessingException {
+//        remove all
+       removeAll(companyId, handleSituationLetterId);
+
+       create(companyId, actorId, handleSituationLetterId, command);
+//        save vendor
+        handleSituationVendorService.createdOrUpdate(companyId, actorId, handleSituationLetterId, command);
+    }
+
+    @Transactional(readOnly = true)
+    public List<HandleSituationDetailDto> findByHsLetter(Long companyId, String handleSituationLetterId){
+        List<HandleSituationDetail> handleSituationDetails =
+                handleSituationDetailRepository.findByCompanyIdAndHandleSituationLetterIdAndStatus
+                        (companyId, handleSituationLetterId, Constants.ENTITY_ACTIVE);
+        if(handleSituationDetails.isEmpty()){
+            return new ArrayList<>();
+        }
+        List<HandleSituationDetailDto> dtos = MapperUtils.map(handleSituationDetails, HandleSituationDetailDto.class);
+        Map<String, List<HandleSituationVendor>> vendors = handleSituationVendorService.findByHsLetter
+                (companyId, handleSituationLetterId);
+        for (HandleSituationDetailDto detailDto : dtos){
+            for(Map.Entry<String, List<HandleSituationVendor>> entry : vendors.entrySet()){
+                if("PROPOSE".equals(detailDto.getCategoryCode())
+                        && CompareUtil.compare(entry.getKey(), detailDto.getPartCode())){
+                    detailDto.setVendors(entry.getValue());
+                }
+            }
+        }
+        return dtos;
+    }
+
+    private void create(Long companyId, String actorId, String handleSituationLetterId,
+                        List<HsDetailCreateUpdateCommand> command) throws JsonProcessingException {
         Date now = Date.from(Instant.now());
         List<HandleSituationDetail> handleSituationDetails = new ArrayList<>();
         for(HsDetailCreateUpdateCommand item : command){
@@ -65,30 +97,14 @@ public class HandleSituationDetailService implements Serializable {
             handleSituationDetails.add(handleSituationDetail);
         }
         handleSituationDetailRepository.saveAll(handleSituationDetails);
-
-//        save vendor
-        handleSituationVendorService.createdOrUpdate(companyId, actorId, handleSituationLetterId, command);
     }
 
-    @Transactional(readOnly = true)
-    public List<HandleSituationDetailDto> findByHsLetter(Long companyId, String handleSituationLetterId){
+    private void removeAll(Long companyId, String handleSituationLetterId){
         List<HandleSituationDetail> handleSituationDetails =
                 handleSituationDetailRepository.findByCompanyIdAndHandleSituationLetterIdAndStatus
                         (companyId, handleSituationLetterId, Constants.ENTITY_ACTIVE);
-        if(handleSituationDetails.isEmpty()){
-            return new ArrayList<>();
+        if(handleSituationDetails.size() > 0){
+            handleSituationDetailRepository.deleteAll(handleSituationDetails);
         }
-        List<HandleSituationDetailDto> dtos = MapperUtils.map(handleSituationDetails, HandleSituationDetailDto.class);
-        Map<String, List<HandleSituationVendor>> vendors = handleSituationVendorService.findByHsLetter
-                (companyId, handleSituationLetterId);
-        for (HandleSituationDetailDto detailDto : dtos){
-            for(Map.Entry<String, List<HandleSituationVendor>> entry : vendors.entrySet()){
-                if("PROPOSE".equals(detailDto.getCategoryCode())
-                        && CompareUtil.compare(entry.getKey(), detailDto.getPartCode())){
-                    detailDto.setVendors(entry.getValue());
-                }
-            }
-        }
-        return dtos;
     }
 }
