@@ -2,7 +2,6 @@ package com.xdp.service;
 
 import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
-import com.xdp.command.DecisionCommand;
 import com.xdp.command.NegoCreateUpdateCommand;
 import com.xdp.command.NegoDetailCreateUpdateCommand;
 import com.xdp.command.NegoUpdateCommand;
@@ -17,17 +16,16 @@ import com.xdp.repository.NegotiationContractReportDetailRepository;
 import com.xdp.repository.NegotiationContractReportRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang.StringUtils;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
+import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 @Service
 @Log4j2
@@ -38,13 +36,47 @@ public class NegotiationContractReportService {
     private final NegotiationContractReportDetailRepository negotiationContractReportDetailRepository;
 
 
+    @Transactional(readOnly = true)
+    public Page<NegotiationContractReport> filter(Long companyId, String userId, String letter,
+                                                  List<String> biddingPackageCode,
+                                                  List<String> state,
+                                                  List<String> vendorSelectionMethod,
+                                                  List<String> vendorSelectionType,
+                                                  String type,
+                                                  Pageable pageable) throws ParseException {
+        Page<NegotiationContractReport> paged;
+
+        if (StringUtils.isEmpty(letter)) {
+            letter = "";
+        }
+        if (StringUtils.isEmpty(type)) {
+            type = null;
+        }
+        if (state == null || state.isEmpty()) {
+            state = null;
+        }
+        if (biddingPackageCode == null || biddingPackageCode.isEmpty()) {
+            biddingPackageCode = null;
+        }
+        if (vendorSelectionMethod == null || vendorSelectionMethod.isEmpty()) {
+            vendorSelectionMethod = null;
+        }
+        if (vendorSelectionType == null || vendorSelectionType.isEmpty()) {
+            vendorSelectionType = null;
+        }
+        paged = negotiationContractReportRepository.filter(companyId, letter, biddingPackageCode, state, type, vendorSelectionMethod, vendorSelectionType, pageable);
+//        dto = MapperUtils.map(paged.getContent(), BiddingReportListDto.class);
+//        return new PageImpl<>(dto, pageable, paged.getTotalElements());
+        return paged;
+    }
+
     @Transactional
     public NegoCreateUpdateCommand createNego(Long companyId, String actorId, NegoCreateUpdateCommand commands) {
         //        TODO change Gson to Jackson
         //        TODO validate condition to create
         Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByTypeAndBiddingCode(commands.getType(), commands.getBiddingCode());
-        if (check.isPresent()){
-            throw new BsrException(400,"cannot create");
+        if (check.isPresent()) {
+            throw new BsrException(400, "cannot create");
         }
         NegotiationContractReport report = NegotiationContractReport.builder()
                 .companyId(companyId)
@@ -57,6 +89,7 @@ public class NegotiationContractReportService {
                 .timeExecute(commands.getTimeExecute())
                 .expertTeam(null)
                 .decision(null)
+                .state("NEW")
                 .type(commands.getType()).build();
         if (commands.getExpertTeam() != null) {
             report.setExpertTeam(new Gson().toJson(commands.getExpertTeam()));
