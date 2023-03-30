@@ -1,5 +1,9 @@
 package com.xdp.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xdp.bsr.exception.BsrException;
+import com.xdp.command.DecisionCommand;
 import com.xdp.command.HsCreateUpdateCommand;
 import com.xdp.dto.HandleSituationDetailDto;
 import com.xdp.dto.HandleSituationLetterDto;
@@ -14,8 +18,13 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.validation.ConstraintViolation;
+import javax.validation.Validation;
+import javax.validation.Validator;
+import javax.validation.ValidatorFactory;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @Log4j2
@@ -23,13 +32,19 @@ import java.util.Optional;
 public class HandleSituationLetterService implements Loggable {
     private final HandleSituationLetterRepository handleSituationLetterRepository;
     private final HandleSituationDetailService handleSituationDetailService;
+    private final ObjectMapper objectMapper;
 
     @Transactional
-    public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command){
+    public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
+        validateDecision(command.getLegalBase());
+        String legalBase = null;
+        if(command.getLegalBase() != null && command.getLegalBase().size() > 0){
+            legalBase = objectMapper.writeValueAsString(command.getLegalBase());
+        }
         HandleSituationLetter handleSituationLetter = HandleSituationLetter.builder()
                 .companyId(companyId)
                 .biddingPackageCode(command.getBiddingPackageCode())
-                .legalBase(command.getLegalBase())
+                .legalBase(legalBase)
                 .additionalGrounds(command.getAdditionalGrounds())
                 .documentReleaseMethod(command.getDocumentReleaseMethod())
                 .state("NEW")
@@ -61,5 +76,16 @@ public class HandleSituationLetterService implements Loggable {
             dto.setHsDetails(detailDtos);
         }
         return dto;
+    }
+
+      private void validateDecision(List<DecisionCommand> decisions) {
+        ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
+        Validator validator = factory.getValidator();
+        if (decisions != null) {
+            for (DecisionCommand letter : decisions) {
+                Set<ConstraintViolation<DecisionCommand>> violations = validator.validate(letter);
+                if (violations.size() > 0) throw new BsrException(400, "Validate error");
+            }
+        }
     }
 }

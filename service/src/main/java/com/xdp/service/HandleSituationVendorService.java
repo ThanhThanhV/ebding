@@ -1,0 +1,68 @@
+package com.xdp.service;
+
+import com.xdp.command.HsDetailCreateUpdateCommand;
+import com.xdp.command.HsVendorCommand;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.model.HandleSituationVendor;
+import com.xdp.repository.HandleSituationVendorRepository;
+import com.xdp.utils.constant.Constants;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.time.Instant;
+import java.util.stream.Collectors;
+
+@Service
+@Log4j2
+@RequiredArgsConstructor
+public class HandleSituationVendorService implements Loggable {
+    private final HandleSituationVendorRepository handleSituationVendorRepository;
+
+    @Transactional
+    public void createdOrUpdate(Long companyId, String actorId, String handleSituationLetterId,
+                                List<HsDetailCreateUpdateCommand> hsCommands) {
+        Date now = Date.from(Instant.now());
+        List<HandleSituationVendor> vendors = new ArrayList<>();
+
+        List<HsDetailCreateUpdateCommand> validHsCommands = hsCommands.stream()
+                .filter(item -> "PROPOSE".equals(item.getCategoryCode()))
+                .collect(Collectors.toList());
+
+        for (HsDetailCreateUpdateCommand command : validHsCommands) {
+            for (HsVendorCommand item : command.getVendors()) {
+                HandleSituationVendor vendor = HandleSituationVendor.builder()
+                        .companyId(companyId)
+                        .handleSituationLetterId(handleSituationLetterId)
+                        .categoryCode(command.getCategoryCode())
+                        .partCode(item.getPartCode())
+                        .vendorName(item.getVendorName())
+                        .email(item.getEmail())
+                        .rank(item.getRank())
+                        .bidAmount(item.getBidAmount())
+                        .negotiateInvitation(item.getNegotiateInvitation())
+                        .createBy(actorId)
+                        .createDate(now)
+                        .build();
+                vendors.add(vendor);
+            }
+        }
+        handleSituationVendorRepository.saveAll(vendors);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, List<HandleSituationVendor>> findByHsLetter(Long companyId, String handleSituationLetterId){
+        List<HandleSituationVendor> vendors = handleSituationVendorRepository.findByCompanyIdAndHandleSituationLetterIdAndStatusAndCategoryCode
+                (companyId, handleSituationLetterId, Constants.ENTITY_ACTIVE, "PROPOSE");
+        Map<String, List<HandleSituationVendor>> map = new HashMap<>();
+        for(HandleSituationVendor item : vendors){
+            if(!map.containsKey(item.getPartCode())){
+                map.put(item.getPartCode(), new ArrayList<>());
+            }
+            map.get(item.getPartCode()).add(item);
+        }
+        return map;
+    }
+}
