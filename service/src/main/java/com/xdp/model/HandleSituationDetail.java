@@ -1,0 +1,60 @@
+package com.xdp.model;
+
+import com.xdp.lib.models.PersistableEntity;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.GenericGenerator;
+
+import javax.persistence.*;
+import java.util.Date;
+
+@Entity
+@Data
+@SuperBuilder
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = false)
+@Table(name = "handle_situation_detail")
+public class HandleSituationDetail extends PersistableEntity<String> {
+    @Id
+    @GeneratedValue(generator = "uuid")
+    @GenericGenerator(name = "uuid", strategy = "uuid")
+    private String id;
+    private String handleSituationLetterId;
+    private String categoryCode;
+    private String partCode;
+    //    ket qua danh gia
+    @Column(columnDefinition = "nvarchar(500)")
+    private String evaluationResult;
+    //    phuong phap xu ly tinh huong
+    private String handleSituationMethod;
+    //    bao cao tinh huong
+    @Column(columnDefinition = "nvarchar(500)")
+    private String report;
+    //    kien nghi
+    @Column(columnDefinition = "nvarchar(500)")
+    private String propose;
+    //    thoi gian dam phan
+    private Date negotiationTime;
+    //    noi dung dam phan
+    //    TODO xem xet nen dung bang hay json
+    @Column(columnDefinition = "nvarchar(2000)")
+    private String negotiationContent;
+
+    //    pp dieu chinh du toan
+    //    ghi chu
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String remark;
+
+    //    moi chao lai gia
+    //    thoi diem het han chao lai gia
+    private Date reOfferExpirationTime;
+
+    //    ke hoach chao lai gia
+    //    cac field cac buoc tien hanh, thoi gian dụ kien, ngay thu
+    //    TODO xem xet nen dung bang hay json
+    private String reOfferPlan;
+}
