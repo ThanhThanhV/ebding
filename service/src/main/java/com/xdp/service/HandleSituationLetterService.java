@@ -58,8 +58,28 @@ public class HandleSituationLetterService implements Loggable {
     }
 
     @Transactional
-    public HandleSituationLetter update(Long companyId, String actorId, String id, HsCreateUpdateCommand command){
-        return null;
+    public HandleSituationLetter update(Long companyId, String actorId, String id, HsCreateUpdateCommand command)
+            throws JsonProcessingException {
+        Optional<HandleSituationLetter> handleSituationLetterOptional = handleSituationLetterRepository
+                .findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
+        if(handleSituationLetterOptional.isEmpty()){
+            throw new BusinessException("handle_situation_letter_not_found");
+        }
+        validateDecision(command.getLegalBase());
+        String legalBase = null;
+        if(command.getLegalBase() != null && command.getLegalBase().size() > 0){
+            legalBase = objectMapper.writeValueAsString(command.getLegalBase());
+        }
+        HandleSituationLetter handleSituationLetter = handleSituationLetterOptional.get();
+        handleSituationLetter.setTitle(command.getTitle());
+        handleSituationLetter.setLegalBase(legalBase);
+        handleSituationLetter.setDocumentReleaseMethod(command.getDocumentReleaseMethod());
+        handleSituationLetter.setAdditionalGrounds(command.getAdditionalGrounds());
+        HandleSituationLetter letter = handleSituationLetterRepository.save(handleSituationLetter);
+
+//        create or update detail of handle situation letter
+        handleSituationDetailService.createOrUpdate(companyId, actorId, letter.getId(), command.getHsDetails());
+        return letter;
     }
 
     @Transactional(readOnly = true)

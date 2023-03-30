@@ -25,6 +25,27 @@ public class HandleSituationVendorService implements Loggable {
     @Transactional
     public void createdOrUpdate(Long companyId, String actorId, String handleSituationLetterId,
                                 List<HsDetailCreateUpdateCommand> hsCommands) {
+        removeAll(companyId, handleSituationLetterId);
+
+        create(companyId, actorId, handleSituationLetterId, hsCommands);
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, List<HandleSituationVendor>> findByHsLetter(Long companyId, String handleSituationLetterId){
+        List<HandleSituationVendor> vendors = handleSituationVendorRepository.findByCompanyIdAndHandleSituationLetterIdAndStatusAndCategoryCode
+                (companyId, handleSituationLetterId, Constants.ENTITY_ACTIVE, "PROPOSE");
+        Map<String, List<HandleSituationVendor>> map = new HashMap<>();
+        for(HandleSituationVendor item : vendors){
+            if(!map.containsKey(item.getPartCode())){
+                map.put(item.getPartCode(), new ArrayList<>());
+            }
+            map.get(item.getPartCode()).add(item);
+        }
+        return map;
+    }
+
+    private void create(Long companyId, String actorId, String handleSituationLetterId,
+                        List<HsDetailCreateUpdateCommand> hsCommands){
         Date now = Date.from(Instant.now());
         List<HandleSituationVendor> vendors = new ArrayList<>();
 
@@ -59,17 +80,12 @@ public class HandleSituationVendorService implements Loggable {
         }
     }
 
-    @Transactional(readOnly = true)
-    public Map<String, List<HandleSituationVendor>> findByHsLetter(Long companyId, String handleSituationLetterId){
-        List<HandleSituationVendor> vendors = handleSituationVendorRepository.findByCompanyIdAndHandleSituationLetterIdAndStatusAndCategoryCode
+    private void removeAll(Long companyId, String handleSituationLetterId){
+        List<HandleSituationVendor> vendors =
+                handleSituationVendorRepository.findByCompanyIdAndHandleSituationLetterIdAndStatusAndCategoryCode
                 (companyId, handleSituationLetterId, Constants.ENTITY_ACTIVE, "PROPOSE");
-        Map<String, List<HandleSituationVendor>> map = new HashMap<>();
-        for(HandleSituationVendor item : vendors){
-            if(!map.containsKey(item.getPartCode())){
-                map.put(item.getPartCode(), new ArrayList<>());
-            }
-            map.get(item.getPartCode()).add(item);
+        if(vendors.size() > 0){
+            handleSituationVendorRepository.deleteAll(vendors);
         }
-        return map;
     }
 }
