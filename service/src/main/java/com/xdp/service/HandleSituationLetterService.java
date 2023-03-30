@@ -22,6 +22,8 @@ import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
+import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -76,6 +78,8 @@ public class HandleSituationLetterService implements Loggable {
         handleSituationLetter.setLegalBase(legalBase);
         handleSituationLetter.setDocumentReleaseMethod(command.getDocumentReleaseMethod());
         handleSituationLetter.setAdditionalGrounds(command.getAdditionalGrounds());
+        handleSituationLetter.setUpdateBy(actorId);
+        handleSituationLetter.setModifiedDate(Date.from(Instant.now()));
         HandleSituationLetter letter = handleSituationLetterRepository.save(handleSituationLetter);
 
 //        create or update detail of handle situation letter
