@@ -40,7 +40,7 @@ public class HandleSituationDetail extends PersistableEntity<String> {
     //    thoi gian dam phan
     private Date negotiationTime;
     //    noi dung dam phan
-//    TODO xem xet nen dung bang hay json
+    //    TODO xem xet nen dung bang hay json
     @Column(columnDefinition = "nvarchar(2000)")
     private String negotiationContent;
 
@@ -50,11 +50,11 @@ public class HandleSituationDetail extends PersistableEntity<String> {
     private String remark;
 
     //    moi chao lai gia
-//    thoi diem het han chao lai gia
+    //    thoi diem het han chao lai gia
     private Date reOfferExpirationTime;
 
-//    ke hoach chao lai gia
-//    cac field cac buoc tien hanh, thoi gian dụ kien, ngay thu
+    //    ke hoach chao lai gia
+    //    cac field cac buoc tien hanh, thoi gian dụ kien, ngay thu
     //    TODO xem xet nen dung bang hay json
     private String reOfferPlan;
 }

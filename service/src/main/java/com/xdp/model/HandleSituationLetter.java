@@ -9,7 +9,6 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
-import java.math.BigDecimal;
 
 @Entity
 @Data
@@ -24,19 +23,6 @@ public class HandleSituationLetter extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String biddingPackageCode;
-    private String biddingPackageName;
-    //    giá trị gói thầu
-    private BigDecimal totalAmount;
-
-    //    nguồn vốn
-    private String fundResource;
-
-    //    hình thức lựa chọn nhà thầu
-    private String biddingType;
-
-    //    phương thức lựa chọn nhà thầu
-    private String vendorSelectionMethod;
-
     //    tieu de
     @Column(columnDefinition = "nvarchar(500)")
     private String title;
@@ -53,4 +39,6 @@ public class HandleSituationLetter extends PersistableEntity<String> {
 //    phuong thuc phat hanh ho so
     @Column(columnDefinition = "nvarchar(255)")
     private String documentReleaseMethod;
+
+    private String state;
 }
