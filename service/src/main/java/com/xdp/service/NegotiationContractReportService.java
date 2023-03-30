@@ -38,7 +38,7 @@ public class NegotiationContractReportService {
 
     @Transactional(readOnly = true)
     public Page<NegotiationContractReport> filter(Long companyId, String userId, String letter,
-                                                  List<String> biddingPackageCode,
+                                                  String biddingPackageCode,
                                                   List<String> state,
                                                   List<String> vendorSelectionMethod,
                                                   List<String> vendorSelectionType,
@@ -51,12 +51,11 @@ public class NegotiationContractReportService {
         }
         if (StringUtils.isEmpty(type)) {
             type = null;
+        }if (StringUtils.isEmpty(biddingPackageCode)) {
+            biddingPackageCode = null;
         }
         if (state == null || state.isEmpty()) {
             state = null;
-        }
-        if (biddingPackageCode == null || biddingPackageCode.isEmpty()) {
-            biddingPackageCode = null;
         }
         if (vendorSelectionMethod == null || vendorSelectionMethod.isEmpty()) {
             vendorSelectionMethod = null;
