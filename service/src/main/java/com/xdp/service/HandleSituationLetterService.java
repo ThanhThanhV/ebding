@@ -43,6 +43,7 @@ public class HandleSituationLetterService implements Loggable {
         }
         HandleSituationLetter handleSituationLetter = HandleSituationLetter.builder()
                 .companyId(companyId)
+                .title(command.getTitle())
                 .biddingPackageCode(command.getBiddingPackageCode())
                 .legalBase(legalBase)
                 .additionalGrounds(command.getAdditionalGrounds())
