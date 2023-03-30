@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.io.Serializable;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -20,5 +21,6 @@ public class SingleEventSentCommand implements Serializable {
     private String title;
     private Set<String> channels;
     private Map<String, Object> mappers;
-    private Set<String> toUserIds;
+//    private Set<String> toUserIds;
+    private Map<String, List<String>> to;
 }

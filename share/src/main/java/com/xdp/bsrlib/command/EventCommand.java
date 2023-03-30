@@ -23,4 +23,9 @@ public class EventCommand implements Serializable {
     private String    content;
     private long      cid;
     private Set<String> to;
+    private Set<String> cc;
+    private Set<String> bcc;
+    private Set<String> emails;
+    private Set<String> cc_emails;
+    private Set<String> bcc_emails;
 }

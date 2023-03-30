@@ -254,8 +254,20 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     public List<PolicyAndDeployDto> getTeamApprovedByPRNumber(Long cid, String prNumber) {
         List<PolicyAndDeployDto> response = new ArrayList<>();
         List<PolicyAndDeployDto> result = getNewestTeam(cid, Set.of(prNumber));
+        Date newestDate = new Date();
+        int count = 0;
         for (PolicyAndDeployDto i : result) {
-            if (i.getState().equals("APPROVED")) {
+            if (count == 0 ){
+                newestDate = i.getCreateDate();
+            }
+            if (i.getState().equals("APPROVED") && (i.getCreateDate().after(newestDate) || i.getCreateDate() == newestDate)){
+                newestDate = i.getCreateDate();
+            }
+            count++;
+        }
+        for (PolicyAndDeployDto i : result) {
+
+            if (i.getState().equals("APPROVED") &&  i.getCreateDate() == newestDate) {
                 response.add(i);
             }
         }
@@ -317,9 +329,11 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             if (optional.isPresent()) {
                 List<DeploymentTeamDto> listTeams = new ArrayList<>();
                 for (PolicyDeployAndTeam j : list) {
-                    DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
-                    team.setInPR(j.getPolicyDeployForTeamId() != null);
-                    listTeams.add(team);
+                    if (j.getPolicyDeployId().equals(i)){
+                        DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
+                        team.setInPR(j.getPolicyDeployForTeamId() != null);
+                        listTeams.add(team);
+                    }
                 }
                 PolicyAndDeploy policyAndDeploy;
                 policyAndDeploy = optional.get();

@@ -7,6 +7,7 @@ import com.xdp.dto.BiddingPackageLetterDto;
 import com.xdp.dto.BpVendorMilestoneDto;
 import com.xdp.dto.VendorDto;
 import com.xdp.event.VerifyVendorEvent;
+import com.xdp.extern.DecideService;
 import com.xdp.extern.HttpRequestService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
@@ -14,8 +15,10 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.VendorUser;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.VendorUserRepository;
 import com.xdp.utils.DateFormatter;
@@ -36,6 +39,10 @@ import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
+import static com.xdp.utils.constant.Constants.EMAILS_KEY;
+import static com.xdp.utils.constant.Constants.TO;
 
 
 @Service
@@ -83,25 +90,12 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return repository.filterByBiddingPackage(biddingPackageCode, Constants.ENTITY_ACTIVE, state, toSubmitDate, pageable);
     }
 
-    private void sendNotificationToVendor(Long companyId, String uid, Map<String, Object> mappers, Set<String> toUserIds) {
+    private void sendNotificationToVendor(Long companyId, String uid, Map<String, Object> mappers, Set<String> actions,
+                                          Map<String, List<String>> to) {
         // send to vendor
-        Long portalCompanyId = getSystemConfig(companyId);
+//        Long portalCompanyId = getSystemConfig(companyId);
+
         SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
-                .userId("system")
-                .application("bsr-service")
-                .code(EventCodeEnum.VENDOR_ACTION.getValue())
-                .locale("vi")
-                .actions(Set.of(EventActionEnum.CREATE_USER.getValue()))
-                .channels(Set.of(Constants.EMAIL))
-                .mappers(mappers)
-                .toUserIds(toUserIds)
-                .build();
-
-        eventService.sendByTemplates(portalCompanyId, uid, command);
-    }
-
-    public void sendEmail(Long companyId, Set<String> actions, Map<String, Object> mappers, Set<String> toEmails) {
-        SingleSendEmailCommand command = SingleSendEmailCommand.builder()
                 .userId("system")
                 .application("bsr-service")
                 .code(EventCodeEnum.VENDOR_ACTION.getValue())
@@ -109,10 +103,27 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 .actions(actions)
                 .channels(Set.of(Constants.EMAIL))
                 .mappers(mappers)
-                .toEmails(toEmails)
+                .to(to)
                 .build();
 
-        eventService.sendDirectEmail(companyId, "system", command);
+        eventService.sendByTemplates(companyId, uid, command);
+    }
+
+    public void sendEmail(Long companyId, Set<String> actions, Map<String, Object> mappers, Set<String> toEmails) {
+//        SingleSendEmailCommand command = SingleSendEmailCommand.builder()
+//                .userId("system")
+//                .application("bsr-service")
+//                .code(EventCodeEnum.VENDOR_ACTION.getValue())
+//                .locale("vi")
+//                .actions(actions)
+//                .channels(Set.of(Constants.EMAIL))
+//                .mappers(mappers)
+//                .toEmails(toEmails)
+//                .build();
+//
+//        eventService.sendDirectEmail(companyId, "system", command);
+
+
     }
 
     public BiddingPackageVendor create2(BiddingPackageVendorCreateCommand payload, String userId, Long companyId) {
@@ -318,7 +329,11 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 mappers.put("email", vendor.getEmail());
                 mappers.put("state", vendor.getState());
 
-                sendEmail(companyId, Set.of(EventActionEnum.ADD_PACKAGE.getValue()), mappers, Set.of(vendor.getEmail()));
+                Map<String, List<String>> to = new HashMap<>();
+                to.put(EMAILS_KEY, Arrays.asList(vendor.getEmail()));
+
+                // send to vendor
+                sendNotificationToVendor(getSystemConfig(companyId), "system", mappers, Set.of(EventActionEnum.CREATE_USER.getValue()), to);
 
             } else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
                 vendor.setState(BpVendorStateEnum.APPROVED.getValue());
@@ -373,8 +388,10 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         mappers.put("email", vendor.getEmail());
         mappers.put("password", StringFormat.randomPassword());
 
-        Set<String> toUserIds = Set.of(userId);
-        sendNotificationToVendor(cid, "system", mappers, toUserIds);
+        Map<String, List<String>> to = new HashMap<>();
+        to.put(TO, Arrays.asList(userId));
+
+        sendNotificationToVendor(getSystemConfig(cid), "system", mappers, Set.of(EventActionEnum.ADD_PACKAGE.getValue()), to);
 
         return vendor;
     }
@@ -404,16 +421,35 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         }
         this.repository.save(biddingPackageVendor);
 
-        // gửi email thông báo tới email
+        // gửi email thông báo tới email vendor chưa có tài khoản
         Map<String, Object> mappers = new HashMap<>();
         mappers.put("biddingId", biddingPackageVendor.getBiddingPackageCode());
         mappers.put("email", biddingPackageVendor.getEmail());
         mappers.put("state", biddingPackageVendor.getState());
 
-        sendEmail(companyId, Set.of(EventActionEnum.LIKE_PACKAGE.getValue()), mappers, Set.of(biddingPackageVendor.getEmail()));
+        Map<String, List<String>> vendorEmails = new HashMap<>();
+        vendorEmails.put(EMAILS_KEY, Arrays.asList(biddingPackageVendor.getEmail()));
+
+        sendNotificationToVendor(getSystemConfig(companyId), "system", mappers, Set.of(EventActionEnum.LIKE_PACKAGE.getValue()), vendorEmails);
 
         // gửi email thông báo cho buyer và kế toán
         // @@@FIXME: gửi email thông báo cho buyer và kế toán
+        Optional<BiddingPackage> biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class).findByCompanyIdAndCodeAndStatus(
+                companyId, biddingPackageVendor.getBiddingPackageCode(), ENTITY_ACTIVE);
+        if (biddingPackage.isPresent()) {
+            if (biddingPackage.get().getEmail() != null) {
+                Map<String, Object> buyerMappers = new HashMap<>();
+                buyerMappers.put("biddingId", biddingPackageVendor.getBiddingPackageCode());
+                buyerMappers.put("email", biddingPackageVendor.getEmail());
+                buyerMappers.put("state", biddingPackageVendor.getState());
+
+                Map<String, List<String>> buyerEmails = new HashMap<>();
+                buyerEmails.put(EMAILS_KEY, Arrays.asList(biddingPackage.get().getEmail()));
+
+                sendNotificationToVendor(companyId, "system", buyerMappers, Set.of(EventActionEnum.RAISE_VENDOR_LIKE.getValue()), buyerEmails);
+            }
+        }
+
     }
 
     public List<BiddingPackageVendor> filterByBiddingPackageLetter(Long companyId, String biddingPackageLetterId){

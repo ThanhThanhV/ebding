@@ -92,4 +92,11 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String BID_OPEN_REQUEST_REPORT = "bid_open_request_report";
 
     public static final Long INIT_EXTENSION_NUMBER = Long.valueOf("0");
+
+    public static final String TO = "to";
+    public static final String CC = "cc";
+    public static final String BCC = "bcc";
+    public static final String EMAILS_KEY="emails";
+    public static final String CC_EMAILS_KEY="cc_emails";
+    public static final String BCC_EMAILS_KEY="bcc_emails";
 }

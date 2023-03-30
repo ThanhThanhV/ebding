@@ -1,9 +1,8 @@
 package com.xdp.api;
 
-import com.xdp.command.BiddingReportCommand;
 import com.xdp.command.NegoCreateUpdateCommand;
+import com.xdp.command.NegoUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
-import com.xdp.service.BiddingReportService;
 import com.xdp.service.NegotiationContractReportService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -12,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.text.ParseException;
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -19,17 +19,23 @@ import java.text.ParseException;
 public class NegotiationContractReportApi {
     private final NegotiationContractReportService negotiationContractReportService;
 
-//    @GetMapping
-//    public ResponseEntity filter(@RequestHeader("cid") Long companyId,
-//                                 @RequestHeader("uid") String userId,
-//                                 Pageable pageable) {
-//        try {
-//            return ResponseUtils.handlerSuccess(negotiationContractReportService.filter(companyId, userId, pageable));
-//
-//        } catch (ParseException parseException) {
-//            return ResponseUtils.handlerException(parseException);
-//        }
-//    }
+    @GetMapping
+    public ResponseEntity filter(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @RequestParam(required = false) String letter,
+                                 @RequestParam(required = false) List<String> biddingPackageCode,
+                                 @RequestParam(required = false) List<String> state,
+                                 @RequestParam(required = false) List<String> vendorSelectionMethod,
+                                 @RequestParam(required = false) List<String> vendorSelectionType,
+                                 @RequestParam(required = false) String type,
+                                 Pageable pageable) {
+        try {
+            return ResponseUtils.handlerSuccess(negotiationContractReportService.filter(companyId, userId, letter, biddingPackageCode, state, vendorSelectionMethod, vendorSelectionType, type, pageable));
+
+        } catch (ParseException parseException) {
+            return ResponseUtils.handlerException(parseException);
+        }
+    }
 
     @PostMapping
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
@@ -46,7 +52,7 @@ public class NegotiationContractReportApi {
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable String id,
-                                 @RequestBody @Valid NegoCreateUpdateCommand command) {
+                                 @RequestBody @Valid NegoUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.updateNego(companyId, userId, id, command));
         } catch (Exception ex) {
@@ -57,7 +63,7 @@ public class NegotiationContractReportApi {
     @GetMapping("/{id}")
     public ResponseEntity detail(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
-                                  @PathVariable("id") String id) {
+                                 @PathVariable("id") String id) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.findOneNego(companyId, userId, id));
     }
 

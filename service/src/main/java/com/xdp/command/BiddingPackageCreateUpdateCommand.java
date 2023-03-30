@@ -9,6 +9,8 @@ import lombok.extern.log4j.Log4j2;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotEmpty;
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
@@ -50,6 +52,9 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
     private List<BiddingPackageItemCreateCommand> items;
     @Valid
     private ValidList<BiddingPackageVendorCommand> vendors;
+    @Valid
+    @NotEmpty
+    private ValidList<EmployeesCommand> buyers;
 
     @Data
     @Builder

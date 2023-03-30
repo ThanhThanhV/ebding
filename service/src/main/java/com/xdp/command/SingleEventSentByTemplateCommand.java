@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.io.Serializable;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -23,5 +24,6 @@ public class SingleEventSentByTemplateCommand implements Serializable {
     private Set<String> actions;
     private Set<String> channels;
     private Map<String, Object> mappers;
-    private Set<String> toUserIds;
+//    private Set<String> toUserIds;
+    private Map<String, List<String>> to; // danh sách gồm userId, email: to, cc, bcc, emails, cc_emails, bcc_emails
 }

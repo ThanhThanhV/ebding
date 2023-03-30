@@ -52,7 +52,7 @@ public class EventService implements Loggable {
     public Boolean send(Long companyId, String uid, SingleEventSentCommand command) {
         command.getChannels().forEach(channel -> {
             EventRequest event = notificationService.createNotice(companyId, channel, command.getTitle(),
-                    command.getContent(), command.getToUserIds(), command.getMappers());
+                    command.getContent(), command.getTo(), command.getMappers());
             notificationService.sendNotice(event);
         });
 
@@ -105,7 +105,7 @@ public class EventService implements Loggable {
                             .title(tpl.getTitle())
                             .channels(Set.of(channel))
                             .mappers(command.getMappers())
-                            .toUserIds(command.getToUserIds())
+                            .to(command.getTo())
                             .build();
                     send(companyId, uid, sendContent);
                 });
