@@ -64,6 +64,7 @@ public class BiddingPackageDto {
     private Integer documentSentVendor;
     private String email;
     private String buyer;
+    private String buyerFullName;
     private Date portalOnPublishDate;
     private Date biddingDocumentPublish;
     private Integer status;
