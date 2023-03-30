@@ -23,7 +23,7 @@ public class HsCreateUpdateCommand implements Serializable {
 
     //    can cu phap ly
 //    convert json to string
-    private String legalBase;
+    private List<DecisionCommand> legalBase;
 
     //    can cu bo sung
     private String additionalGrounds;

@@ -24,7 +24,9 @@ public class HandleSituationDetail extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String handleSituationLetterId;
+//    ma danh sach cac tab
     private String categoryCode;
+//    ma cua tung phan cua goi thau
     private String partCode;
     //    ket qua danh gia
     @Column(columnDefinition = "nvarchar(500)")
