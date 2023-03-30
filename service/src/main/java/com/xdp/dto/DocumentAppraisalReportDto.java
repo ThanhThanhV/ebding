@@ -46,6 +46,10 @@ public class DocumentAppraisalReportDto {
 
     private String appraisalTeamComment;
 
+    private String biddingType;
+
+    private String contractType;
+
     private List<AppraisalContentDto> appraisalContents;
 
     public List<DecideDto> getGeneralDecisionLegalInfo() {
