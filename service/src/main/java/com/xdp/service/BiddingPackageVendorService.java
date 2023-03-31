@@ -331,7 +331,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 to.put(EMAILS_KEY, Arrays.asList(vendor.getEmail()));
 
                 // send to vendor
-                sendNotificationToVendor(getSystemConfig(companyId), "system", mappers, Set.of(EventActionEnum.CREATE_USER.getValue()), to);
+                sendNotificationToVendor(companyId, "system", mappers, Set.of(EventActionEnum.CREATE_USER.getValue()), to);
 
             } else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
                 vendor.setState(BpVendorStateEnum.APPROVED.getValue());
@@ -387,9 +387,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         mappers.put("password", StringFormat.randomPassword());
 
         Map<String, List<String>> to = new HashMap<>();
-        to.put(TO, Arrays.asList(userId));
+        to.put(EMAILS_KEY, Arrays.asList(vendor.getEmail()));
 
-        sendNotificationToVendor(getSystemConfig(cid), "system", mappers, Set.of(EventActionEnum.ADD_PACKAGE.getValue()), to);
+        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.ADD_PACKAGE.getValue()), to);
 
         return vendor;
     }
