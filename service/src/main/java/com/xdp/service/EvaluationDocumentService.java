@@ -984,18 +984,37 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return vendorCodes;
     }
 
-    public List<EvaluationDocument> getAllResultByBiddingCode(Long cid, String uid, String biddingCode, String type, String evaluationType) {
+    public List<VendorEvaluationDto> getAllResultByBiddingCode(Long cid, String uid, String biddingCode, String type, String evaluationType) {
         List<VendorEvaluationDto> result = new ArrayList<>();
         List<EvaluationDocument> evaluationDocumentList = new ArrayList<>();
         if (type.equals("KT")) {
             evaluationDocumentList = repository.findByBiddingCodeAndStateAndEvaluationTypeAndFinalEvaluationAndStatus(biddingCode, "APPROVED", evaluationType, true, Constants.ENTITY_ACTIVE);
-
+            result = MapperUtils.map(evaluationDocumentList, VendorEvaluationDto.class);
         }
         if (type.equals("TC")) {
+            Set<String> ids = new HashSet<>();
+            Map<String, List<EvaluationDocumentDetail>> map = new HashMap<>();
             evaluationDocumentList = repository.findByBiddingCodeAndEvaluationTypeAndTypeAndStatus(biddingCode, evaluationType, type, Constants.ENTITY_ACTIVE);
+            result = MapperUtils.map(evaluationDocumentList, VendorEvaluationDto.class);
+
+            for (EvaluationDocument item : evaluationDocumentList){
+                ids.add(item.getId());
+                map.put(item.getId(), new ArrayList<>());
+            }
+            List<EvaluationDocumentDetail> details = evaluationDocumentDetailRepository.findByEvaluationDocumentIdInAndStatus(ids, Constants.ENTITY_ACTIVE);
+
+            for (EvaluationDocumentDetail detail : details){
+                List<EvaluationDocumentDetail> list = map.get(detail.getEvaluationDocumentId());
+                list.add(detail);
+                map.put(detail.getEvaluationDocumentId(), list);
+            }
+            for (VendorEvaluationDto dto : result){
+                dto.setDetails(map.get(dto.getId()));
+            }
+
         }
 
-        return evaluationDocumentList;
+        return result;
     }
 
     public EvaluationFormDto getAllEvaluation(Long cid, String uid, String biddingCode, String type) {
