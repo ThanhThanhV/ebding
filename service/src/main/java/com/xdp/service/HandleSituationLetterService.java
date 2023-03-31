@@ -40,8 +40,12 @@ public class HandleSituationLetterService implements Loggable {
     public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
         validateDecision(command.getLegalBase());
         String legalBase = null;
+        String reOfferPlan = null;
         if(command.getLegalBase() != null && command.getLegalBase().size() > 0){
             legalBase = objectMapper.writeValueAsString(command.getLegalBase());
+        }
+        if(command.getReOfferPlan() != null && command.getReOfferPlan().size() > 0){
+            reOfferPlan = objectMapper.writeValueAsString(command.getReOfferPlan());
         }
         HandleSituationLetter handleSituationLetter = HandleSituationLetter.builder()
                 .companyId(companyId)
@@ -50,6 +54,8 @@ public class HandleSituationLetterService implements Loggable {
                 .legalBase(legalBase)
                 .additionalGrounds(command.getAdditionalGrounds())
                 .documentReleaseMethod(command.getDocumentReleaseMethod())
+                .reOfferExpirationTime(command.getReOfferExpirationTime())
+                .reOfferPlan(reOfferPlan)
                 .state("NEW")
                 .createBy(actorId)
                 .build();
