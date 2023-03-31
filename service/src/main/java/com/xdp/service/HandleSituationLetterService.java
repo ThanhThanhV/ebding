@@ -37,7 +37,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class HandleSituationLetterService implements Loggable {
     private final HandleSituationLetterRepository handleSituationLetterRepository;
-    private final HandleSituationDetailRepository handleSituationDetailRepository;
+//    private final HandleSituationDetailRepository handleSituationDetailRepository;
     private final HandleSituationVendorRepository handleSituationVendorRepository;
     private final HandleSituationDetailService handleSituationDetailService;
     private final ObjectMapper objectMapper;
@@ -82,14 +82,20 @@ public class HandleSituationLetterService implements Loggable {
         }
         validateDecision(command.getLegalBase());
         String legalBase = null;
+        String reOfferPlan = null;
         if(command.getLegalBase() != null && command.getLegalBase().size() > 0){
             legalBase = objectMapper.writeValueAsString(command.getLegalBase());
+        }
+        if(command.getReOfferPlan() != null && command.getReOfferPlan().size() > 0){
+            reOfferPlan = objectMapper.writeValueAsString(command.getReOfferPlan());
         }
         HandleSituationLetter handleSituationLetter = handleSituationLetterOptional.get();
         handleSituationLetter.setTitle(command.getTitle());
         handleSituationLetter.setLegalBase(legalBase);
         handleSituationLetter.setDocumentReleaseMethod(command.getDocumentReleaseMethod());
         handleSituationLetter.setAdditionalGrounds(command.getAdditionalGrounds());
+        handleSituationLetter.setReOfferPlan(reOfferPlan);
+        handleSituationLetter.setReOfferExpirationTime(command.getReOfferExpirationTime());
         handleSituationLetter.setUpdateBy(actorId);
         handleSituationLetter.setModifiedDate(Date.from(Instant.now()));
         HandleSituationLetter letter = handleSituationLetterRepository.save(handleSituationLetter);
@@ -142,8 +148,8 @@ public class HandleSituationLetterService implements Loggable {
 
         List<String> handleSituationLetterIds = List.of(handleSituationLetters.getId());
 
-        List<HandleSituationDetail> handleSituationDetails = handleSituationDetailRepository.findByLetterAndCategoryAndMethod(companyId, handleSituationLetterIds,
-                "PROPOSE", "RE_OFFER", Constants.ENTITY_ACTIVE);
+//        List<HandleSituationDetail> handleSituationDetails = handleSituationDetailRepository.findByLetterAndCategoryAndMethod(companyId, handleSituationLetterIds,
+//                "PROPOSE", "RE_OFFER", Constants.ENTITY_ACTIVE);
 
         // danh sách nhà thầu chào lại giá
         List<HandleSituationVendor> handleSituationVendors = handleSituationVendorRepository.findByLetterAndCategory(companyId, handleSituationLetterIds,
