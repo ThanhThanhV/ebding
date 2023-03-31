@@ -49,4 +49,15 @@ public class HandleSituationLetterApi {
             return BsrResponse.handlerException(ex);
         }
     }
+
+    @GetMapping("/by-bidding-package/{code}")
+    public ResponseEntity getByBiddingPackageCode(@RequestHeader("cid") Long companyId,
+                                  @RequestHeader("uid") String actorId,
+                                  @PathVariable String code) {
+        try {
+            return ResponseUtils.handlerSuccess(handleSituationLetterService.getByBiddingPackageCode(companyId, actorId, code));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
 }

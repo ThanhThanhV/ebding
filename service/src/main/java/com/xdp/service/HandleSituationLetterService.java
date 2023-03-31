@@ -7,12 +7,18 @@ import com.xdp.command.DecisionCommand;
 import com.xdp.command.HsCreateUpdateCommand;
 import com.xdp.dto.HandleSituationDetailDto;
 import com.xdp.dto.HandleSituationLetterDto;
+import com.xdp.dto.ReOfferPlanDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapUtils;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.HandleSituationDetail;
 import com.xdp.model.HandleSituationLetter;
+import com.xdp.model.HandleSituationVendor;
+import com.xdp.repository.HandleSituationDetailRepository;
 import com.xdp.repository.HandleSituationLetterRepository;
+import com.xdp.repository.HandleSituationVendorRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
@@ -23,16 +29,16 @@ import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
 import java.time.Instant;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Log4j2
 @RequiredArgsConstructor
 public class HandleSituationLetterService implements Loggable {
     private final HandleSituationLetterRepository handleSituationLetterRepository;
+    private final HandleSituationDetailRepository handleSituationDetailRepository;
+    private final HandleSituationVendorRepository handleSituationVendorRepository;
     private final HandleSituationDetailService handleSituationDetailService;
     private final ObjectMapper objectMapper;
 
@@ -109,7 +115,7 @@ public class HandleSituationLetterService implements Loggable {
         return dto;
     }
 
-      private void validateDecision(List<DecisionCommand> decisions) {
+    private void validateDecision(List<DecisionCommand> decisions) {
         ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
         Validator validator = factory.getValidator();
         if (decisions != null) {
@@ -118,5 +124,59 @@ public class HandleSituationLetterService implements Loggable {
                 if (violations.size() > 0) throw new BsrException(400, "Validate error");
             }
         }
+    }
+
+    public HashMap<String, Object> getByBiddingPackageCode(Long companyId, String userId, String biddingPackageCode) {
+        HashMap<String, Object> result = new HashMap<>();
+
+        HandleSituationLetter handleSituationLetters = handleSituationLetterRepository.findTopByCompanyIdAndBiddingPackageCodeAndStatusOrderByCreateDateDesc(
+                companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+
+        if (handleSituationLetters == null) {
+            throw new BsrException(400, "handle-situation-letter-is-empty");
+        }
+
+        // lấy giá trị cuối cùng
+        result.put("reOfferExpirationTime", handleSituationLetters.getReOfferExpirationTime());
+        result.put("reOfferPlan", MapperUtils.map(handleSituationLetters.getReOfferPlan(), ReOfferPlanDto.class));
+
+        List<String> handleSituationLetterIds = List.of(handleSituationLetters.getId());
+
+        List<HandleSituationDetail> handleSituationDetails = handleSituationDetailRepository.findByLetterAndCategoryAndMethod(companyId, handleSituationLetterIds,
+                "PROPOSE", "RE_OFFER", Constants.ENTITY_ACTIVE);
+
+        // danh sách nhà thầu chào lại giá
+        List<HandleSituationVendor> handleSituationVendors = handleSituationVendorRepository.findByLetterAndCategory(companyId, handleSituationLetterIds,
+                "PROPOSE", Constants.ENTITY_ACTIVE);
+        HashMap<String, HashMap<String, Object>> vendors = new HashMap<>();
+        handleSituationVendors.forEach(item -> {
+            if (vendors.containsKey(item.getVendorCode())) {
+                List<String> vendorPartCodes = MapperUtils.map(vendors.get(item.getVendorCode()).get("partCodes"), List.class);
+                if (!vendorPartCodes.contains(item.getPartCode())) {
+                    vendorPartCodes.add(item.getPartCode());
+                }
+                vendors.get(item.getVendorCode()).put("partCodes", vendorPartCodes);
+
+            } else {
+                HashMap<String, Object> content = new HashMap<>();
+                content.put("vendorName", item.getVendorName());
+                content.put("vendorCode", item.getVendorCode());
+                content.put("partCodes", List.of(item.getPartCode()));
+                content.put("bidAmount", item.getBidAmount());
+                content.put("reQuotationBidAmount", 0);
+
+                vendors.put(item.getVendorCode(), content);
+            }
+        });
+        List<HashMap<String, Object>> proposeVendors = new ArrayList<>();
+        if (!vendors.isEmpty()) {
+            for(Map.Entry<String, HashMap<String, Object>> entry : vendors.entrySet()) {
+                proposeVendors.add(entry.getValue());
+            }
+        }
+
+        result.put("proposeVendors", proposeVendors);
+
+        return result;
     }
 }
