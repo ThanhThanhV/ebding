@@ -36,12 +36,4 @@ public class HsDetailCreateUpdateCommand implements Serializable {
     private String remark;
 
     private List<HsVendorCommand> vendors;
-
-    //    moi chao lai gia
-    //    thoi diem het han chao lai gia
-    private Date reOfferExpirationTime;
-
-    //    ke hoach chao lai gia
-    //    cac field cac buoc tien hanh, thoi gian dụ kien, ngay thu
-    private List<ReOfferPlanCommand> reOfferPlan;
 }
