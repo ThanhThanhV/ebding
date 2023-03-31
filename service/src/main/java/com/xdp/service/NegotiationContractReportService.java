@@ -5,6 +5,7 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.NegoCreateUpdateCommand;
 import com.xdp.command.NegoDetailCreateUpdateCommand;
 import com.xdp.command.NegoUpdateCommand;
+import com.xdp.dto.BudgetAdjustDto;
 import com.xdp.dto.NegotiationContractReportDetailDto;
 import com.xdp.dto.NegotiationContractReportDto;
 import com.xdp.lib.exceptions.BusinessException;
@@ -120,12 +121,13 @@ public class NegotiationContractReportService {
                     .requestComment(command.getRequestComment())
                     .requestContent(command.getRequestContent())
                     .negoRequest(null)
-                    .budgetAdjust(null)
-                    .budgetAdjustComment(command.getBudgetAdjustComment())
-                    .budgetAdjustContent(command.getBudgetAdjustContent())
+                    .budgetAdjustVendor(null)
+                    .checkBudgetAdjust(command.getBudgetAdjust().getCheckBudgetAdjust())
+                    .budgetAdjustComment(command.getBudgetAdjust().getBudgetAdjustComment())
+                    .budgetAdjustContent(command.getBudgetAdjust().getBudgetAdjustContent())
                     .budgetAdjustDecision(null)
-                    .estimateBudgetAdjustValue(command.getEstimateBudgetAdjustValue())
-                    .estimateBudgetAdjustUnit(command.getEstimateBudgetAdjustUnit())
+                    .estimateBudgetAdjustValue(command.getBudgetAdjust().getEstimateBudgetAdjustValue())
+                    .estimateBudgetAdjustUnit(command.getBudgetAdjust().getEstimateBudgetAdjustUnit())
                     .teamSign(null)
                     .build();
             if (command.getNegotiationBuyer() != null) {
@@ -148,11 +150,11 @@ public class NegotiationContractReportService {
                 detail.setNegoRequest(new Gson().toJson(command.getNegoRequest()));
             }
 
-            if (command.getBudgetAdjust() != null) {
-                detail.setBudgetAdjust(new Gson().toJson(command.getBudgetAdjust()));
+            if (command.getBudgetAdjust().getBudgetAdjustVendor() != null) {
+                detail.setBudgetAdjustVendor(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustVendor()));
             }
-            if (command.getBudgetAdjustDecision() != null) {
-                detail.setBudgetAdjustDecision(new Gson().toJson(command.getBudgetAdjustDecision()));
+            if (command.getBudgetAdjust().getBudgetAdjustDecision() != null) {
+                detail.setBudgetAdjustDecision(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustDecision()));
             }
             if (command.getTeamSign() != null) {
                 detail.setTeamSign(new Gson().toJson(command.getTeamSign()));
@@ -177,7 +179,7 @@ public class NegotiationContractReportService {
         }
         NegotiationContractReportDetail response = new NegotiationContractReportDetail();
         for (NegotiationContractReportDetail detail : check) {
-            if (commands.getPartCode().equals(detail.getPartCode())) {
+            if (commands.getDetails().getPartCode().equals(detail.getPartCode())) {
                 NegoDetailCreateUpdateCommand command = commands.getDetails();
 
                 detail.setCompanyId(companyId);
@@ -191,10 +193,10 @@ public class NegotiationContractReportService {
                 detail.setSituationReport(command.getSituationReport());
                 detail.setRequestComment(command.getRequestComment());
                 detail.setRequestContent(command.getRequestContent());
-                detail.setBudgetAdjustComment(command.getBudgetAdjustComment());
-                detail.setBudgetAdjustContent(command.getBudgetAdjustContent());
-                detail.setEstimateBudgetAdjustValue(command.getEstimateBudgetAdjustValue());
-                detail.setEstimateBudgetAdjustUnit(command.getEstimateBudgetAdjustUnit());
+                detail.setBudgetAdjustComment(command.getBudgetAdjust().getBudgetAdjustComment());
+                detail.setBudgetAdjustContent(command.getBudgetAdjust().getBudgetAdjustContent());
+                detail.setEstimateBudgetAdjustValue(command.getBudgetAdjust().getEstimateBudgetAdjustValue());
+                detail.setEstimateBudgetAdjustUnit(command.getBudgetAdjust().getEstimateBudgetAdjustUnit());
 
                 if (command.getNegotiationBuyer() != null) {
                     detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
@@ -217,10 +219,10 @@ public class NegotiationContractReportService {
                 }
 
                 if (command.getBudgetAdjust() != null) {
-                    detail.setBudgetAdjust(new Gson().toJson(command.getBudgetAdjust()));
+                    detail.setBudgetAdjustVendor(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustVendor()));
                 }
-                if (command.getBudgetAdjustDecision() != null) {
-                    detail.setBudgetAdjustDecision(new Gson().toJson(command.getBudgetAdjustDecision()));
+                if (command.getBudgetAdjust().getBudgetAdjustDecision() != null) {
+                    detail.setBudgetAdjustDecision(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustDecision()));
                 }
                 if (command.getTeamSign() != null) {
                     detail.setTeamSign(new Gson().toJson(command.getTeamSign()));
@@ -251,6 +253,14 @@ public class NegotiationContractReportService {
         List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportId(negotiationContractReportId);
         List<NegotiationContractReportDetailDto> detailDtos = MapperUtils.map(list, NegotiationContractReportDetailDto.class);
+        List<BudgetAdjustDto> detailAdjustDtos = MapperUtils.map(list, BudgetAdjustDto.class);
+        for (NegotiationContractReportDetailDto i : detailDtos){
+            for (BudgetAdjustDto j : detailAdjustDtos){
+                if (i.getPartCode().equals(j.getPartCode())){
+                    i.setBudgetAdjust(j);
+                }
+            }
+        }
         response.setDetails(detailDtos);
 
         return response;
