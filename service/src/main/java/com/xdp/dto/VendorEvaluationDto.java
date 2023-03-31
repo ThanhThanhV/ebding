@@ -20,6 +20,8 @@ public class VendorEvaluationDto {
     private String employeeId;
     private String employeeName;
     private String comment;
+    private String vendorCode;
+    private String vendorName;
     private String evaluationType;
     private String evaluationName;
     private String result;

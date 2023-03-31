@@ -123,14 +123,27 @@ public class NegotiationContractReportService {
                     .requestContent(command.getRequestContent())
                     .negoRequest(null)
                     .budgetAdjustVendor(null)
-                    .checkBudgetAdjust(command.getBudgetAdjust().getCheckBudgetAdjust())
-                    .budgetAdjustComment(command.getBudgetAdjust().getBudgetAdjustComment())
-                    .budgetAdjustContent(command.getBudgetAdjust().getBudgetAdjustContent())
+                    .checkBudgetAdjust(null)
+                    .budgetAdjustComment(null)
+                    .budgetAdjustContent(null)
                     .budgetAdjustDecision(null)
-                    .estimateBudgetAdjustValue(command.getBudgetAdjust().getEstimateBudgetAdjustValue())
-                    .estimateBudgetAdjustUnit(command.getBudgetAdjust().getEstimateBudgetAdjustUnit())
+                    .estimateBudgetAdjustValue(null)
+                    .estimateBudgetAdjustUnit(null)
                     .teamSign(null)
                     .build();
+            if (command.getBudgetAdjust() != null){
+                detail.setBudgetAdjustComment(command.getBudgetAdjust().getBudgetAdjustComment());
+                detail.setCheckBudgetAdjust(command.getBudgetAdjust().getCheckBudgetAdjust());
+                detail.setBudgetAdjustContent(command.getBudgetAdjust().getBudgetAdjustContent());
+                detail.setEstimateBudgetAdjustValue(command.getBudgetAdjust().getEstimateBudgetAdjustValue());
+                detail.setEstimateBudgetAdjustUnit(command.getBudgetAdjust().getEstimateBudgetAdjustUnit());
+                if (command.getBudgetAdjust().getBudgetAdjustVendor() != null) {
+                    detail.setBudgetAdjustVendor(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustVendor()));
+                }
+                if (command.getBudgetAdjust().getBudgetAdjustDecision() != null) {
+                    detail.setBudgetAdjustDecision(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustDecision()));
+                }
+            }
             if (command.getNegotiationBuyer() != null) {
                 detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
             }
@@ -151,12 +164,6 @@ public class NegotiationContractReportService {
                 detail.setNegoRequest(new Gson().toJson(command.getNegoRequest()));
             }
 
-            if (command.getBudgetAdjust().getBudgetAdjustVendor() != null) {
-                detail.setBudgetAdjustVendor(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustVendor()));
-            }
-            if (command.getBudgetAdjust().getBudgetAdjustDecision() != null) {
-                detail.setBudgetAdjustDecision(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustDecision()));
-            }
             if (command.getTeamSign() != null) {
                 detail.setTeamSign(new Gson().toJson(command.getTeamSign()));
             }
