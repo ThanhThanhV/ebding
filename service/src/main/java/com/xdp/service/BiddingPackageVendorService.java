@@ -428,7 +428,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         Map<String, List<String>> vendorEmails = new HashMap<>();
         vendorEmails.put(EMAILS_KEY, Arrays.asList(biddingPackageVendor.getEmail()));
 
-        sendNotificationToVendor(getSystemConfig(companyId), "system", mappers, Set.of(EventActionEnum.LIKE_PACKAGE.getValue()), vendorEmails);
+        sendNotificationToVendor(companyId, "system", mappers, Set.of(EventActionEnum.LIKE_PACKAGE.getValue()), vendorEmails);
 
         // gửi email thông báo cho buyer và kế toán
         // @@@FIXME: gửi email thông báo cho buyer và kế toán
