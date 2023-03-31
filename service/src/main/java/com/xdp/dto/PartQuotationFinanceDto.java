@@ -20,6 +20,7 @@ public class PartQuotationFinanceDto {
     private String evaluationName;
     private Date evaluationDate;
     private String vendorCode; // mã nhà thầu đánh giá
+    private String vendorName; // mã nhà thầu đánh giá
     private String biddingCode; // mã gói thầu
     private String evaluationId; // loại đánh giá, lưu id
     private String evaluationMethod; // phương pháp đánh giá

@@ -19,6 +19,7 @@ public class EvaluationDocumentCommand implements Serializable {
     private String employeeId;
     private String employeeName;
     private String vendorCode;
+    private String vendorName;
     private String biddingCode;
     private String evaluationId;
     private String evaluationType;
