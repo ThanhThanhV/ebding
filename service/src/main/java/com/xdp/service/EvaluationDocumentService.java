@@ -126,20 +126,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             List<EvaluationDocumentCheckDto> listVendor = getByBiddingCode(cid, uid, command.getBiddingCode());
             List<EvaluationDocumentCheckDto> listVendorFilter = new ArrayList<>();
             List<String> vendorEvaluationIds = new ArrayList<>();
-            for (int i = 0; i < 2; i++) {
-                EvaluationDocumentCheckDto test = new EvaluationDocumentCheckDto();
-                if (i == 0) {
-                    test.setVendorCode("VENDOR_002");
-                    test.setStatus("PASS");
-                    test.setIsDone(true);
-                }
-                if (i == 1) {
-                    test.setVendorCode("VENDOR_006");
-                    test.setStatus("PASS");
-                    test.setIsDone(true);
-                }
-                listVendor.add(test);
-            }
+
             for (EvaluationDocumentCheckDto item : listVendor) {
                 if (item.getStatus().equals("PASS") && item.getIsDone()) {
                     listVendorFilter.add(item);
@@ -157,13 +144,16 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 return new ArrayList<>();
             }
             for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
-                PartQuotationFinanceDto item = new PartQuotationFinanceDto();
-                item.setEvaluationType(evaluationType.getEvaluationCode());
-                item.setEvaluationName(evaluationType.getEvaluationName());
-                item.setBiddingCode(command.getBiddingCode());
-                item.setStatus("NEW");
-                item.setState("NEW");
-                listFinance.add(item);
+                List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
+                if (listCheck.contains(evaluationType.getEvaluationCode())){
+                    PartQuotationFinanceDto item = new PartQuotationFinanceDto();
+                    item.setEvaluationType(evaluationType.getEvaluationCode());
+                    item.setEvaluationName(evaluationType.getEvaluationName());
+                    item.setBiddingCode(command.getBiddingCode());
+                    item.setStatus("NEW");
+                    item.setState("NEW");
+                    listFinance.add(item);
+                }
             }
             for (EvaluationDocumentCheckDto vendor : listVendorFilter) {
 
@@ -292,13 +282,16 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             for (String vendorCode : listVendors.keySet()) {
 
                 for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
-                    PartQuotationFinanceDto item = new PartQuotationFinanceDto();
-                    item.setEvaluationType(evaluationType.getEvaluationCode());
-                    item.setEvaluationName(evaluationType.getEvaluationName());
-                    item.setBiddingCode(command.getBiddingCode());
-                    item.setStatus("NEW");
-                    item.setState("NEW");
-                    result.add(item);
+                    List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
+                    if(!listCheck.contains(evaluationType.getEvaluationCode())){
+                        PartQuotationFinanceDto item = new PartQuotationFinanceDto();
+                        item.setEvaluationType(evaluationType.getEvaluationCode());
+                        item.setEvaluationName(evaluationType.getEvaluationName());
+                        item.setBiddingCode(command.getBiddingCode());
+                        item.setStatus("NEW");
+                        item.setState("NEW");
+                        result.add(item);
+                    }
                 }
 
                 for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
@@ -1030,6 +1023,12 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         return result;
     }
+
+//    public List<EvaluationDocumentCheckDto> getAllBiddingDone(Long cid, String uid) {
+//        EvaluationDocumentCheckDto
+//
+//        return result;
+//    }
 
     public EvaluationFormDto getAllEvaluation(Long cid, String uid, String biddingCode, String type) {
         EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, biddingCode);

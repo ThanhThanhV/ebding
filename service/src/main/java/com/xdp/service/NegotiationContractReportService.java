@@ -52,7 +52,8 @@ public class NegotiationContractReportService {
         }
         if (StringUtils.isEmpty(type)) {
             type = null;
-        }if (StringUtils.isEmpty(biddingPackageCode)) {
+        }
+        if (StringUtils.isEmpty(biddingPackageCode)) {
             biddingPackageCode = null;
         }
         if (state == null || state.isEmpty()) {
@@ -122,14 +123,27 @@ public class NegotiationContractReportService {
                     .requestContent(command.getRequestContent())
                     .negoRequest(null)
                     .budgetAdjustVendor(null)
-                    .checkBudgetAdjust(command.getBudgetAdjust().getCheckBudgetAdjust())
-                    .budgetAdjustComment(command.getBudgetAdjust().getBudgetAdjustComment())
-                    .budgetAdjustContent(command.getBudgetAdjust().getBudgetAdjustContent())
+                    .checkBudgetAdjust(null)
+                    .budgetAdjustComment(null)
+                    .budgetAdjustContent(null)
                     .budgetAdjustDecision(null)
-                    .estimateBudgetAdjustValue(command.getBudgetAdjust().getEstimateBudgetAdjustValue())
-                    .estimateBudgetAdjustUnit(command.getBudgetAdjust().getEstimateBudgetAdjustUnit())
+                    .estimateBudgetAdjustValue(null)
+                    .estimateBudgetAdjustUnit(null)
                     .teamSign(null)
                     .build();
+            if (command.getBudgetAdjust() != null){
+                detail.setBudgetAdjustComment(command.getBudgetAdjust().getBudgetAdjustComment());
+                detail.setCheckBudgetAdjust(command.getBudgetAdjust().getCheckBudgetAdjust());
+                detail.setBudgetAdjustContent(command.getBudgetAdjust().getBudgetAdjustContent());
+                detail.setEstimateBudgetAdjustValue(command.getBudgetAdjust().getEstimateBudgetAdjustValue());
+                detail.setEstimateBudgetAdjustUnit(command.getBudgetAdjust().getEstimateBudgetAdjustUnit());
+                if (command.getBudgetAdjust().getBudgetAdjustVendor() != null) {
+                    detail.setBudgetAdjustVendor(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustVendor()));
+                }
+                if (command.getBudgetAdjust().getBudgetAdjustDecision() != null) {
+                    detail.setBudgetAdjustDecision(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustDecision()));
+                }
+            }
             if (command.getNegotiationBuyer() != null) {
                 detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
             }
@@ -150,12 +164,6 @@ public class NegotiationContractReportService {
                 detail.setNegoRequest(new Gson().toJson(command.getNegoRequest()));
             }
 
-            if (command.getBudgetAdjust().getBudgetAdjustVendor() != null) {
-                detail.setBudgetAdjustVendor(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustVendor()));
-            }
-            if (command.getBudgetAdjust().getBudgetAdjustDecision() != null) {
-                detail.setBudgetAdjustDecision(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustDecision()));
-            }
             if (command.getTeamSign() != null) {
                 detail.setTeamSign(new Gson().toJson(command.getTeamSign()));
             }
@@ -170,8 +178,8 @@ public class NegotiationContractReportService {
     }
 
     @Transactional
-    public NegotiationContractReportDetail updateNego(Long companyId, String actorId, String negotiationContractReportId,
-                                                      NegoUpdateCommand commands) {
+    public NegotiationContractReportDetail updateNegoPart(Long companyId, String actorId, String negotiationContractReportId,
+                                                          NegoUpdateCommand commands) {
         List<NegotiationContractReportDetail> check =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportId(negotiationContractReportId);
         if (check.isEmpty()) {
@@ -239,6 +247,23 @@ public class NegotiationContractReportService {
         return response;
     }
 
+    @Transactional
+    public NegotiationContractReport updateNego(Long companyId, String actorId, String negotiationContractReportId,
+                                                      NegoCreateUpdateCommand command) {
+        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findById(negotiationContractReportId);
+        if(check.isEmpty()){
+            throw new BsrException(400, "not found");
+        }
+        NegotiationContractReport negotiationContractReport = check.get();
+        if (command.getExpertTeam() != null) {
+            negotiationContractReport.setExpertTeam(new Gson().toJson(command.getExpertTeam()));
+        }
+        if (command.getDecision() != null) {
+            negotiationContractReport.setDecision(new Gson().toJson(command.getDecision()));
+        }
+        return negotiationContractReportRepository.save(negotiationContractReport);
+    }
+
     @Transactional(readOnly = true)
     public NegotiationContractReportDto findOneNego(Long companyId, String actorId, String negotiationContractReportId) {
         Optional<NegotiationContractReport> check =
@@ -254,9 +279,9 @@ public class NegotiationContractReportService {
                 negotiationContractReportDetailRepository.findByNegotiationContractReportId(negotiationContractReportId);
         List<NegotiationContractReportDetailDto> detailDtos = MapperUtils.map(list, NegotiationContractReportDetailDto.class);
         List<BudgetAdjustDto> detailAdjustDtos = MapperUtils.map(list, BudgetAdjustDto.class);
-        for (NegotiationContractReportDetailDto i : detailDtos){
-            for (BudgetAdjustDto j : detailAdjustDtos){
-                if (i.getPartCode().equals(j.getPartCode())){
+        for (NegotiationContractReportDetailDto i : detailDtos) {
+            for (BudgetAdjustDto j : detailAdjustDtos) {
+                if (i.getPartCode().equals(j.getPartCode())) {
                     i.setBudgetAdjust(j);
                 }
             }
