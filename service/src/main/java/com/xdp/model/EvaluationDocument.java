@@ -27,6 +27,8 @@ public class EvaluationDocument extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(255)")
     private String employeeName; // người đánh giá
     private String vendorCode; // mã nhà thầu đánh giá
+    @Column(columnDefinition = "nvarchar(255)")
+    private String vendorName; // mã nhà thầu đánh giá
     private String biddingCode; // mã gói thầu
     private String evaluationId; // loại đánh giá, lưu id
     private String evaluationType; // loại đánh giá, lưu id
