@@ -52,4 +52,7 @@ public class HandleSituationLetter extends PersistableEntity<String> {
     //    TODO xem xet nen dung bang hay json
     @Column(columnDefinition = "nvarchar(1000)")
     private String reOfferPlan;
+
+    // thời gian phê duyệt
+    private Date approvedTime;
 }

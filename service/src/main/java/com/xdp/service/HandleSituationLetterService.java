@@ -6,19 +6,15 @@ import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.DecisionCommand;
 import com.xdp.command.HsCreateUpdateCommand;
-import com.xdp.dto.DecideDto;
 import com.xdp.dto.HandleSituationDetailDto;
 import com.xdp.dto.HandleSituationLetterDto;
 import com.xdp.dto.ReOfferPlanDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
-import com.xdp.lib.utils.MapUtils;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.HandleSituationDetail;
 import com.xdp.model.HandleSituationLetter;
 import com.xdp.model.HandleSituationVendor;
-import com.xdp.repository.HandleSituationDetailRepository;
 import com.xdp.repository.HandleSituationLetterRepository;
 import com.xdp.repository.HandleSituationVendorRepository;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +28,6 @@ import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
 import java.time.Instant;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @Log4j2
@@ -146,6 +141,7 @@ public class HandleSituationLetterService implements Loggable {
 
         // lấy giá trị cuối cùng
         result.put("reOfferExpirationTime", handleSituationLetters.getReOfferExpirationTime());
+        result.put("approvedTime", handleSituationLetters.getApprovedTime());
         result.put("reOfferPlan", Arrays.asList(new Gson().fromJson(handleSituationLetters.getReOfferPlan(), ReOfferPlanDto[].class)));
 
         List<String> handleSituationLetterIds = List.of(handleSituationLetters.getId());
@@ -156,7 +152,10 @@ public class HandleSituationLetterService implements Loggable {
         // danh sách nhà thầu chào lại giá
         List<HandleSituationVendor> handleSituationVendors = handleSituationVendorRepository.findByLetterAndCategory(companyId, handleSituationLetterIds,
                 "PROPOSE", Constants.ENTITY_ACTIVE);
+
         HashMap<String, HashMap<String, Object>> vendors = new HashMap<>();
+        HashMap<String, HashMap<String, Object>> vendorsInPart = new HashMap<>();
+
         handleSituationVendors.forEach(item -> {
             if (vendors.containsKey(item.getVendorCode())) {
                 List<String> vendorPartCodes = MapperUtils.map(vendors.get(item.getVendorCode()).get("partCodes"), List.class);
@@ -171,19 +170,45 @@ public class HandleSituationLetterService implements Loggable {
                 content.put("vendorCode", item.getVendorCode());
                 content.put("partCodes", List.of(item.getPartCode()));
                 content.put("bidAmount", item.getBidAmount());
-//                content.put("reQuotationBidAmount", 0);
 
                 vendors.put(item.getVendorCode(), content);
             }
+
+            // ghép partCode___vendor_123
+            String partVendorKey = String.format("%s___%s", item.getPartCode(), item.getVendorCode());
+            if (! vendorsInPart.containsKey(partVendorKey)) {
+                HashMap<String, Object> content = new HashMap<>();
+                content.put("vendorName", item.getVendorName());
+                content.put("vendorCode", item.getVendorCode());
+                content.put("bidAmount", item.getBidAmount());
+                content.put("reQuotationBidAmount", 0); // @@@FIXME: cần lấy giá báo giá lại
+                vendorsInPart.put(partVendorKey, content);
+            }
         });
+
         List<HashMap<String, Object>> proposeVendors = new ArrayList<>();
+        HashMap<String, List<Object>> proposePartVendors = new HashMap<>();
+
         if (!vendors.isEmpty()) {
             for(Map.Entry<String, HashMap<String, Object>> entry : vendors.entrySet()) {
                 proposeVendors.add(entry.getValue());
             }
         }
 
+        if (!vendorsInPart.isEmpty()) {
+            for(Map.Entry<String, HashMap<String, Object>> entry : vendorsInPart.entrySet()) {
+                String[] temp =  entry.getKey().split("___");
+                if (!proposePartVendors.containsKey(temp[0])) {
+                    proposePartVendors.put(temp[0], Arrays.asList(entry.getValue()));
+
+                } else {
+                    proposePartVendors.get(temp[0]).add(entry.getValue());
+                }
+            }
+        }
+
         result.put("proposeVendors", proposeVendors);
+        result.put("proposePartVendors", proposePartVendors);
 
         return result;
     }
