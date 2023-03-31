@@ -1,7 +1,9 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
+import com.xdp.model.HandleSituationDetail;
 import com.xdp.model.HandleSituationVendor;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -10,4 +12,12 @@ import java.util.List;
 public interface HandleSituationVendorRepository extends BaseRepo<HandleSituationVendor, String> {
     List<HandleSituationVendor> findByCompanyIdAndHandleSituationLetterIdAndStatusAndCategoryCode
             (Long companyId, String handleSituationLetterId, int status, String categoryCode);
+
+    @Query(value = "select hsv from  HandleSituationVendor hsv " +
+            "where hsv.companyId = :company " +
+            "and hsv.handleSituationLetterId in (:handlerSituationLetter) " +
+            "and hsv.categoryCode = :categoryCode " +
+            "and hsv.status = :status")
+    List<HandleSituationVendor> findByLetterAndCategory(Long company, List<String> handlerSituationLetter,
+                                                                 String categoryCode, int status);
 }

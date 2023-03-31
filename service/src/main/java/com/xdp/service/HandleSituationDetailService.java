@@ -1,7 +1,6 @@
 package com.xdp.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.HsDetailCreateUpdateCommand;
 import com.xdp.dto.HandleSituationDetailDto;
 import com.xdp.lib.utils.CompareUtil;
@@ -10,6 +9,7 @@ import com.xdp.model.HandleSituationDetail;
 import com.xdp.model.HandleSituationVendor;
 import com.xdp.repository.HandleSituationDetailRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.HsCategoryEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
@@ -54,7 +54,7 @@ public class HandleSituationDetailService implements Serializable {
                 (companyId, handleSituationLetterId);
         for (HandleSituationDetailDto detailDto : dtos){
             for(Map.Entry<String, List<HandleSituationVendor>> entry : vendors.entrySet()){
-                if("PROPOSE".equals(detailDto.getCategoryCode())
+                if(HsCategoryEnum.PROPOSE.getValue().equals(detailDto.getCategoryCode())
                         && CompareUtil.compare(entry.getKey(), detailDto.getPartCode())){
                     detailDto.setVendors(entry.getValue());
                 }
