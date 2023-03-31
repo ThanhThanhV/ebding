@@ -5,9 +5,11 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.model.BidOpenRequestReport;
 import com.xdp.model.BiddingDecisionNote;
 import com.xdp.model.BiddingPackageLetter;
+import com.xdp.model.HandleSituationLetter;
 import com.xdp.repository.BiddingDecisionNoteRepository;
 import com.xdp.repository.BiddingPackageLetterRepository;
 import com.xdp.repository.BoRequestReportRepository;
+import com.xdp.repository.HandleSituationLetterRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -20,9 +22,11 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class BpUnusualSituationService implements Loggable {
+    public static final String HANDLE_SITUATION = "HANDLE_SITUATION";
     private final BoRequestReportRepository boRequestReportRepository;
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
     private final BiddingDecisionNoteRepository biddingDecisionNoteRepository;
+    private final HandleSituationLetterRepository handleSituationLetterRepository;
 
     @Transactional(readOnly = true)
     public List<BpUnusualSituationDto> filterByBiddingPackage(Long companyId, String biddingPackageCode){
@@ -83,6 +87,23 @@ public class BpUnusualSituationService implements Loggable {
                     .createBy(item.getCreateBy())
                     .modifiedDate(item.getModifiedDate())
                     .updateBy(item.getUpdateBy())
+                    .version(item.getVersion())
+                    .build();
+            result.add(dto);
+        }
+
+        List<HandleSituationLetter> handleSituationLetters =
+                handleSituationLetterRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                        (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        for(HandleSituationLetter item : handleSituationLetters){
+            BpUnusualSituationDto dto = BpUnusualSituationDto.builder()
+                    .id(item.getId())
+                    .description(item.getTitle())
+                    .state(item.getState())
+                    .type(HANDLE_SITUATION)
+                    .createBy(item.getCreateBy())
+                    .createDate(item.getCreateDate())
+                    .modifiedDate(item.getModifiedDate())
                     .version(item.getVersion())
                     .build();
             result.add(dto);
