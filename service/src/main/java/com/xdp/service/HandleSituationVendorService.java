@@ -7,6 +7,8 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.model.HandleSituationVendor;
 import com.xdp.repository.HandleSituationVendorRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.HsCategoryEnum;
+import com.xdp.utils.enums.HsMethodEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
@@ -33,7 +35,7 @@ public class HandleSituationVendorService implements Loggable {
     @Transactional(readOnly = true)
     public Map<String, List<HandleSituationVendor>> findByHsLetter(Long companyId, String handleSituationLetterId){
         List<HandleSituationVendor> vendors = handleSituationVendorRepository.findByCompanyIdAndHandleSituationLetterIdAndStatusAndCategoryCode
-                (companyId, handleSituationLetterId, Constants.ENTITY_ACTIVE, "PROPOSE");
+                (companyId, handleSituationLetterId, Constants.ENTITY_ACTIVE, HsCategoryEnum.PROPOSE.getValue());
         Map<String, List<HandleSituationVendor>> map = new HashMap<>();
         for(HandleSituationVendor item : vendors){
             if(!map.containsKey(item.getPartCode())){
@@ -50,12 +52,12 @@ public class HandleSituationVendorService implements Loggable {
         List<HandleSituationVendor> vendors = new ArrayList<>();
 
         List<HsDetailCreateUpdateCommand> validHsCommands = hsCommands.stream()
-                .filter(item -> "PROPOSE".equals(item.getCategoryCode()))
+                .filter(item -> HsCategoryEnum.PROPOSE.getValue().equals(item.getCategoryCode()))
                 .collect(Collectors.toList());
 
         for (HsDetailCreateUpdateCommand command : validHsCommands) {
-            if("INVITE_NEGOTIATE".equals(command.getHandleSituationMethod())
-                    || "RE_OFFER".equals(command.getHandleSituationMethod())){
+            if(HsMethodEnum.INVITE_NEGOTIATE.getValue().equals(command.getHandleSituationMethod())
+                    || HsMethodEnum.RE_OFFER.getValue().equals(command.getHandleSituationMethod())){
                 if(command.getVendors() == null || command.getVendors().isEmpty()){
                     throw new BusinessException("list_vendor_empty");
                 }
@@ -84,7 +86,7 @@ public class HandleSituationVendorService implements Loggable {
     private void removeAll(Long companyId, String handleSituationLetterId){
         List<HandleSituationVendor> vendors =
                 handleSituationVendorRepository.findByCompanyIdAndHandleSituationLetterIdAndStatusAndCategoryCode
-                (companyId, handleSituationLetterId, Constants.ENTITY_ACTIVE, "PROPOSE");
+                (companyId, handleSituationLetterId, Constants.ENTITY_ACTIVE, HsCategoryEnum.PROPOSE.getValue());
         if(vendors.size() > 0){
             handleSituationVendorRepository.deleteAll(vendors);
         }
