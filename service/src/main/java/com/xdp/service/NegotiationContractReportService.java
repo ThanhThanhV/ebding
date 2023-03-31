@@ -179,7 +179,7 @@ public class NegotiationContractReportService {
         }
         NegotiationContractReportDetail response = new NegotiationContractReportDetail();
         for (NegotiationContractReportDetail detail : check) {
-            if (commands.getPartCode().equals(detail.getPartCode())) {
+            if (commands.getDetails().getPartCode().equals(detail.getPartCode())) {
                 NegoDetailCreateUpdateCommand command = commands.getDetails();
 
                 detail.setCompanyId(companyId);
