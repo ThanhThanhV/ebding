@@ -32,6 +32,7 @@ public class EvaluationDocument extends PersistableEntity<String> {
     private String evaluationType; // loại đánh giá, lưu id
     @Column(columnDefinition = "nvarchar(255)")
     private String evaluationName; // tên loại đánh giá
+    @Column(columnDefinition = "nvarchar(255)")
     private String evaluationMethod; // phương pháp đánh giá
     private String result; // kết quả
     private boolean done; // hoàn thành đánh giá hay chưa

@@ -22,6 +22,8 @@ public class VendorEvaluationDto {
     private String comment;
     private String evaluationType;
     private String evaluationName;
+    private String result;
+    private String rank;
     private String id;
     private List<EvaluationDocumentDetail> details;
 }
