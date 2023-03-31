@@ -50,14 +50,4 @@ public class HandleSituationDetail extends PersistableEntity<String> {
     //    ghi chu
     @Column(columnDefinition = "nvarchar(1000)")
     private String remark;
-
-    //    moi chao lai gia
-    //    thoi diem het han chao lai gia
-    private Date reOfferExpirationTime;
-
-    //    ke hoach chao lai gia
-    //    cac field cac buoc tien hanh, thoi gian dụ kien, ngay thu
-    //    TODO xem xet nen dung bang hay json
-    @Column(columnDefinition = "nvarchar(1000)")
-    private String reOfferPlan;
 }
