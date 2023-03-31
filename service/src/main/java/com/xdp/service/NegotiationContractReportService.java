@@ -52,7 +52,8 @@ public class NegotiationContractReportService {
         }
         if (StringUtils.isEmpty(type)) {
             type = null;
-        }if (StringUtils.isEmpty(biddingPackageCode)) {
+        }
+        if (StringUtils.isEmpty(biddingPackageCode)) {
             biddingPackageCode = null;
         }
         if (state == null || state.isEmpty()) {
@@ -170,8 +171,8 @@ public class NegotiationContractReportService {
     }
 
     @Transactional
-    public NegotiationContractReportDetail updateNego(Long companyId, String actorId, String negotiationContractReportId,
-                                                      NegoUpdateCommand commands) {
+    public NegotiationContractReportDetail updateNegoPart(Long companyId, String actorId, String negotiationContractReportId,
+                                                          NegoUpdateCommand commands) {
         List<NegotiationContractReportDetail> check =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportId(negotiationContractReportId);
         if (check.isEmpty()) {
@@ -239,6 +240,23 @@ public class NegotiationContractReportService {
         return response;
     }
 
+    @Transactional
+    public NegotiationContractReport updateNego(Long companyId, String actorId, String negotiationContractReportId,
+                                                      NegoCreateUpdateCommand command) {
+        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findById(negotiationContractReportId);
+        if(check.isEmpty()){
+            throw new BsrException(400, "not found");
+        }
+        NegotiationContractReport negotiationContractReport = check.get();
+        if (command.getExpertTeam() != null) {
+            negotiationContractReport.setExpertTeam(new Gson().toJson(command.getExpertTeam()));
+        }
+        if (command.getDecision() != null) {
+            negotiationContractReport.setDecision(new Gson().toJson(command.getDecision()));
+        }
+        return negotiationContractReportRepository.save(negotiationContractReport);
+    }
+
     @Transactional(readOnly = true)
     public NegotiationContractReportDto findOneNego(Long companyId, String actorId, String negotiationContractReportId) {
         Optional<NegotiationContractReport> check =
@@ -254,9 +272,9 @@ public class NegotiationContractReportService {
                 negotiationContractReportDetailRepository.findByNegotiationContractReportId(negotiationContractReportId);
         List<NegotiationContractReportDetailDto> detailDtos = MapperUtils.map(list, NegotiationContractReportDetailDto.class);
         List<BudgetAdjustDto> detailAdjustDtos = MapperUtils.map(list, BudgetAdjustDto.class);
-        for (NegotiationContractReportDetailDto i : detailDtos){
-            for (BudgetAdjustDto j : detailAdjustDtos){
-                if (i.getPartCode().equals(j.getPartCode())){
+        for (NegotiationContractReportDetailDto i : detailDtos) {
+            for (BudgetAdjustDto j : detailAdjustDtos) {
+                if (i.getPartCode().equals(j.getPartCode())) {
                     i.setBudgetAdjust(j);
                 }
             }

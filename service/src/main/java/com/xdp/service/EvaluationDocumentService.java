@@ -126,20 +126,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             List<EvaluationDocumentCheckDto> listVendor = getByBiddingCode(cid, uid, command.getBiddingCode());
             List<EvaluationDocumentCheckDto> listVendorFilter = new ArrayList<>();
             List<String> vendorEvaluationIds = new ArrayList<>();
-            for (int i = 0; i < 2; i++) {
-                EvaluationDocumentCheckDto test = new EvaluationDocumentCheckDto();
-                if (i == 0) {
-                    test.setVendorCode("VENDOR_002");
-                    test.setStatus("PASS");
-                    test.setIsDone(true);
-                }
-                if (i == 1) {
-                    test.setVendorCode("VENDOR_006");
-                    test.setStatus("PASS");
-                    test.setIsDone(true);
-                }
-                listVendor.add(test);
-            }
+
             for (EvaluationDocumentCheckDto item : listVendor) {
                 if (item.getStatus().equals("PASS") && item.getIsDone()) {
                     listVendorFilter.add(item);
