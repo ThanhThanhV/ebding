@@ -109,7 +109,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         eventService.sendByTemplates(companyId, uid, command);
     }
 
-    public void sendEmail(Long companyId, Set<String> actions, Map<String, Object> mappers, Set<String> toEmails) {
+//    public void sendEmail(Long companyId, Set<String> actions, Map<String, Object> mappers, Set<String> toEmails) {
 //        SingleSendEmailCommand command = SingleSendEmailCommand.builder()
 //                .userId("system")
 //                .application("bsr-service")
@@ -122,9 +122,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 //                .build();
 //
 //        eventService.sendDirectEmail(companyId, "system", command);
-
-
-    }
+//    }
 
     public BiddingPackageVendor create2(BiddingPackageVendorCreateCommand payload, String userId, Long companyId) {
         try {

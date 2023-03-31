@@ -203,15 +203,22 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             createEvaluation(cid, uid, listEvaluationTech);
 
-        } else {
+        }
+        else {
             Map<String, Boolean> evaluationStatus = new HashMap<>();
             Map<String, String> evaluationName = new HashMap<>();
+            Map<String, String> evaluationMethod = new HashMap<>();
+            Map<String, String> evaluationId = new HashMap<>();
+            Map<String, String> evaluationResult = new HashMap<>();
 
             for (EvaluationDocument evaluationDocument : list) {
 
-                if (evaluationStatus.get(evaluationDocument.getEvaluationMethod()) == null) {
-                    evaluationStatus.put(evaluationDocument.getEvaluationMethod(), evaluationDocument.isDone());
-                    evaluationName.put(evaluationDocument.getEvaluationMethod(), evaluationDocument.getEvaluationName());
+                if (evaluationStatus.get(evaluationDocument.getEvaluationType()) == null) {
+                    evaluationStatus.put(evaluationDocument.getEvaluationType(), evaluationDocument.isDone());
+                    evaluationName.put(evaluationDocument.getEvaluationType(), evaluationDocument.getEvaluationName());
+                    evaluationMethod.put(evaluationDocument.getEvaluationType(), evaluationDocument.getEvaluationMethod());
+                    evaluationId.put(evaluationDocument.getEvaluationType(), evaluationDocument.getEvaluationId());
+                    evaluationResult.put(evaluationDocument.getEvaluationType(), evaluationDocument.getResult());
                 } else {
                     if (!evaluationDocument.isDone()) {
                         evaluationStatus.put(evaluationDocument.getEvaluationMethod(), evaluationDocument.isDone());
@@ -220,8 +227,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             for (String eva : evaluationStatus.keySet()) {
                 PartQuotationFinanceDto item = new PartQuotationFinanceDto();
-                item.setEvaluationMethod(eva);
+                item.setEvaluationType(eva);
                 item.setEvaluationName(evaluationName.get(eva));
+                item.setEvaluationMethod(evaluationMethod.get(eva));
+                item.setEvaluationId(evaluationId.get(eva));
+
                 if (evaluationStatus.get(eva)) {
                     item.setStatus("COMPLETE");
                     item.setState("NEW");
@@ -344,6 +354,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 item.setEvaluationMethod(evaluationMethod.get(eva));
                 item.setEvaluationName(evaluationName.get(eva));
                 item.setEvaluationId(evaluationId.get(eva));
+                item.setMaxScore(evaluationMaxScore.get(eva));
+                item.setMinScore(evaluationMinScore.get(eva));
                 item.setState("NEW");
                 if (evaluationStatus.get(eva)) {
                     item.setStatus("COMPLETE");

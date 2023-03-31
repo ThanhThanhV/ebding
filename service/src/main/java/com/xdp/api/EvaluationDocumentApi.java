@@ -130,6 +130,17 @@ public class EvaluationDocumentApi {
     }
 
 
+    @GetMapping("/final/result/{biddingCode}")
+    public ResponseEntity getResult(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @PathVariable(value = "biddingCode") String biddingCode) {
+        try {
+            return ResponseUtils.handlerSuccess(evaluationDocumentService.getByBiddingCode(cid, uid, biddingCode));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
     @PutMapping("/change-state/{id}")
     public ResponseEntity changeStateEvaluation(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,

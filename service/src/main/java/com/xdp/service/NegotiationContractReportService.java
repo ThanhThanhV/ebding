@@ -38,7 +38,7 @@ public class NegotiationContractReportService {
 
     @Transactional(readOnly = true)
     public Page<NegotiationContractReport> filter(Long companyId, String userId, String letter,
-                                                  List<String> biddingPackageCode,
+                                                  String biddingPackageCode,
                                                   List<String> state,
                                                   List<String> vendorSelectionMethod,
                                                   List<String> vendorSelectionType,
@@ -51,12 +51,11 @@ public class NegotiationContractReportService {
         }
         if (StringUtils.isEmpty(type)) {
             type = null;
+        }if (StringUtils.isEmpty(biddingPackageCode)) {
+            biddingPackageCode = null;
         }
         if (state == null || state.isEmpty()) {
             state = null;
-        }
-        if (biddingPackageCode == null || biddingPackageCode.isEmpty()) {
-            biddingPackageCode = null;
         }
         if (vendorSelectionMethod == null || vendorSelectionMethod.isEmpty()) {
             vendorSelectionMethod = null;
@@ -74,10 +73,10 @@ public class NegotiationContractReportService {
     public NegoCreateUpdateCommand createNego(Long companyId, String actorId, NegoCreateUpdateCommand commands) {
         //        TODO change Gson to Jackson
         //        TODO validate condition to create
-        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByTypeAndBiddingCode(commands.getType(), commands.getBiddingCode());
-        if (check.isPresent()) {
-            throw new BsrException(400, "cannot create");
-        }
+//        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByTypeAndBiddingCode(commands.getType(), commands.getBiddingCode());
+//        if (check.isPresent()) {
+//            throw new BsrException(400, "cannot create");
+//        }
         NegotiationContractReport report = NegotiationContractReport.builder()
                 .companyId(companyId)
                 .biddingCode(commands.getBiddingCode())

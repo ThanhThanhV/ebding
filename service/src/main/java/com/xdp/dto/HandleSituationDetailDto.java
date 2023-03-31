@@ -1,5 +1,7 @@
 package com.xdp.dto;
 
+import com.google.gson.Gson;
+import com.xdp.command.ReOfferPlanCommand;
 import com.xdp.model.HandleSituationVendor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -39,6 +41,18 @@ public class HandleSituationDetailDto {
             }
             List<String> negotiationContent = Arrays.asList(this.negotiationContent.split(",").clone());
             return negotiationContent;
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+
+    public List<ReOfferPlanDto> getReOfferPlan() {
+        try {
+            if (this.reOfferPlan == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.reOfferPlan, ReOfferPlanDto[].class));
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

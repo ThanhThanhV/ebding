@@ -1,5 +1,7 @@
 package com.xdp.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.HsDetailCreateUpdateCommand;
 import com.xdp.dto.HandleSituationDetailDto;
 import com.xdp.lib.utils.CompareUtil;
@@ -27,38 +29,15 @@ import java.util.Map;
 public class HandleSituationDetailService implements Serializable {
     private final HandleSituationDetailRepository handleSituationDetailRepository;
     private final HandleSituationVendorService handleSituationVendorService;
+    private final ObjectMapper objectMapper;
 
     @Transactional
     public void createOrUpdate(Long companyId, String actorId, String handleSituationLetterId,
-                               List<HsDetailCreateUpdateCommand> command){
-        Date now = Date.from(Instant.now());
-        List<HandleSituationDetail> handleSituationDetails = new ArrayList<>();
-        for(HsDetailCreateUpdateCommand item : command){
-            String negotiationContent = null;
-            if(item.getNegotiationContent() != null && item.getNegotiationContent().size() > 0){
-                negotiationContent  = StringUtils.join(item.getNegotiationContent(), ",");
-            }
-            HandleSituationDetail handleSituationDetail = HandleSituationDetail.builder()
-                    .companyId(companyId)
-                    .handleSituationLetterId(handleSituationLetterId)
-                    .categoryCode(item.getCategoryCode())
-                    .partCode(item.getPartCode())
-                    .evaluationResult(item.getEvaluationResult())
-                    .handleSituationMethod(item.getHandleSituationMethod())
-                    .report(item.getReport())
-                    .propose(item.getPropose())
-                    .negotiationTime(item.getNegotiationTime())
-                    .negotiationContent(negotiationContent)
-                    .remark(item.getRemark())
-                    .reOfferExpirationTime(item.getReOfferExpirationTime())
-                    .reOfferPlan(item.getReOfferPlan())
-                    .createDate(now)
-                    .createBy(actorId)
-                    .build();
-            handleSituationDetails.add(handleSituationDetail);
-        }
-        handleSituationDetailRepository.saveAll(handleSituationDetails);
+                               List<HsDetailCreateUpdateCommand> command) throws JsonProcessingException {
+//        remove all
+       removeAll(companyId, handleSituationLetterId);
 
+       create(companyId, actorId, handleSituationLetterId, command);
 //        save vendor
         handleSituationVendorService.createdOrUpdate(companyId, actorId, handleSituationLetterId, command);
     }
@@ -83,5 +62,49 @@ public class HandleSituationDetailService implements Serializable {
             }
         }
         return dtos;
+    }
+
+    private void create(Long companyId, String actorId, String handleSituationLetterId,
+                        List<HsDetailCreateUpdateCommand> command) throws JsonProcessingException {
+        Date now = Date.from(Instant.now());
+        List<HandleSituationDetail> handleSituationDetails = new ArrayList<>();
+        for(HsDetailCreateUpdateCommand item : command){
+            String negotiationContent = null;
+            String reOfferPlan = null;
+            if(item.getNegotiationContent() != null && item.getNegotiationContent().size() > 0){
+                negotiationContent  = StringUtils.join(item.getNegotiationContent(), ",");
+            }
+            if(item.getReOfferPlan() != null && item.getReOfferPlan().size() > 0){
+                reOfferPlan = objectMapper.writeValueAsString(item.getReOfferPlan());
+            }
+            HandleSituationDetail handleSituationDetail = HandleSituationDetail.builder()
+                    .companyId(companyId)
+                    .handleSituationLetterId(handleSituationLetterId)
+                    .categoryCode(item.getCategoryCode())
+                    .partCode(item.getPartCode())
+                    .evaluationResult(item.getEvaluationResult())
+                    .handleSituationMethod(item.getHandleSituationMethod())
+                    .report(item.getReport())
+                    .propose(item.getPropose())
+                    .negotiationTime(item.getNegotiationTime())
+                    .negotiationContent(negotiationContent)
+                    .remark(item.getRemark())
+                    .reOfferExpirationTime(item.getReOfferExpirationTime())
+                    .reOfferPlan(reOfferPlan)
+                    .createDate(now)
+                    .createBy(actorId)
+                    .build();
+            handleSituationDetails.add(handleSituationDetail);
+        }
+        handleSituationDetailRepository.saveAll(handleSituationDetails);
+    }
+
+    private void removeAll(Long companyId, String handleSituationLetterId){
+        List<HandleSituationDetail> handleSituationDetails =
+                handleSituationDetailRepository.findByCompanyIdAndHandleSituationLetterIdAndStatus
+                        (companyId, handleSituationLetterId, Constants.ENTITY_ACTIVE);
+        if(handleSituationDetails.size() > 0){
+            handleSituationDetailRepository.deleteAll(handleSituationDetails);
+        }
     }
 }

@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.command.HsDetailCreateUpdateCommand;
 import com.xdp.command.HsVendorCommand;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.model.HandleSituationVendor;
 import com.xdp.repository.HandleSituationVendorRepository;
@@ -24,32 +25,9 @@ public class HandleSituationVendorService implements Loggable {
     @Transactional
     public void createdOrUpdate(Long companyId, String actorId, String handleSituationLetterId,
                                 List<HsDetailCreateUpdateCommand> hsCommands) {
-        Date now = Date.from(Instant.now());
-        List<HandleSituationVendor> vendors = new ArrayList<>();
+        removeAll(companyId, handleSituationLetterId);
 
-        List<HsDetailCreateUpdateCommand> validHsCommands = hsCommands.stream()
-                .filter(item -> "PROPOSE".equals(item.getCategoryCode()))
-                .collect(Collectors.toList());
-
-        for (HsDetailCreateUpdateCommand command : validHsCommands) {
-            for (HsVendorCommand item : command.getVendors()) {
-                HandleSituationVendor vendor = HandleSituationVendor.builder()
-                        .companyId(companyId)
-                        .handleSituationLetterId(handleSituationLetterId)
-                        .categoryCode(command.getCategoryCode())
-                        .partCode(item.getPartCode())
-                        .vendorName(item.getVendorName())
-                        .email(item.getEmail())
-                        .rank(item.getRank())
-                        .bidAmount(item.getBidAmount())
-                        .negotiateInvitation(item.getNegotiateInvitation())
-                        .createBy(actorId)
-                        .createDate(now)
-                        .build();
-                vendors.add(vendor);
-            }
-        }
-        handleSituationVendorRepository.saveAll(vendors);
+        create(companyId, actorId, handleSituationLetterId, hsCommands);
     }
 
     @Transactional(readOnly = true)
@@ -64,5 +42,50 @@ public class HandleSituationVendorService implements Loggable {
             map.get(item.getPartCode()).add(item);
         }
         return map;
+    }
+
+    private void create(Long companyId, String actorId, String handleSituationLetterId,
+                        List<HsDetailCreateUpdateCommand> hsCommands){
+        Date now = Date.from(Instant.now());
+        List<HandleSituationVendor> vendors = new ArrayList<>();
+
+        List<HsDetailCreateUpdateCommand> validHsCommands = hsCommands.stream()
+                .filter(item -> "PROPOSE".equals(item.getCategoryCode()))
+                .collect(Collectors.toList());
+
+        for (HsDetailCreateUpdateCommand command : validHsCommands) {
+            if("INVITE_NEGOTIATE".equals(command.getHandleSituationMethod())
+                    || "RE_OFFER".equals(command.getHandleSituationMethod())){
+                if(command.getVendors() == null || command.getVendors().isEmpty()){
+                    throw new BusinessException("list_vendor_empty");
+                }
+                for (HsVendorCommand item : command.getVendors()) {
+                    HandleSituationVendor vendor = HandleSituationVendor.builder()
+                            .companyId(companyId)
+                            .handleSituationLetterId(handleSituationLetterId)
+                            .categoryCode(command.getCategoryCode())
+                            .partCode(item.getPartCode())
+                            .vendorName(item.getVendorName())
+                            .email(item.getEmail())
+                            .rank(item.getRank())
+                            .bidAmount(item.getBidAmount())
+                            .negotiateInvitation(item.getNegotiateInvitation())
+                            .createBy(actorId)
+                            .createDate(now)
+                            .build();
+                    vendors.add(vendor);
+                }
+                handleSituationVendorRepository.saveAll(vendors);
+            }
+        }
+    }
+
+    private void removeAll(Long companyId, String handleSituationLetterId){
+        List<HandleSituationVendor> vendors =
+                handleSituationVendorRepository.findByCompanyIdAndHandleSituationLetterIdAndStatusAndCategoryCode
+                (companyId, handleSituationLetterId, Constants.ENTITY_ACTIVE, "PROPOSE");
+        if(vendors.size() > 0){
+            handleSituationVendorRepository.deleteAll(vendors);
+        }
     }
 }
