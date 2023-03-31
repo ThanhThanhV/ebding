@@ -1,7 +1,5 @@
 package com.xdp.dto;
 
-import com.google.gson.Gson;
-import com.xdp.command.ReOfferPlanCommand;
 import com.xdp.model.HandleSituationVendor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -30,8 +28,6 @@ public class HandleSituationDetailDto {
     private Date negotiationTime;
     private String negotiationContent;
     private String remark;
-    private Date reOfferExpirationTime;
-    private String reOfferPlan;
     private List<HandleSituationVendor> vendors;
 
     public List<String> getNegotiationContent() {
@@ -47,15 +43,4 @@ public class HandleSituationDetailDto {
         }
     }
 
-    public List<ReOfferPlanDto> getReOfferPlan() {
-        try {
-            if (this.reOfferPlan == null) {
-                return null;
-            }
-            return Arrays.asList(new Gson().fromJson(this.reOfferPlan, ReOfferPlanDto[].class));
-        } catch (Exception ex) {
-            log.error(ex.getMessage());
-            return null;
-        }
-    }
 }

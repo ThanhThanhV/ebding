@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
+import java.util.Date;
 
 @Entity
 @Data
@@ -41,4 +42,14 @@ public class HandleSituationLetter extends PersistableEntity<String> {
     private String documentReleaseMethod;
 
     private String state;
+
+    //    moi chao lai gia
+    //    thoi diem het han chao lai gia
+    private Date reOfferExpirationTime;
+
+    //    ke hoach chao lai gia
+    //    cac field cac buoc tien hanh, thoi gian dụ kien, ngay thu
+    //    TODO xem xet nen dung bang hay json
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String reOfferPlan;
 }

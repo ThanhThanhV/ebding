@@ -29,7 +29,6 @@ import java.util.Map;
 public class HandleSituationDetailService implements Serializable {
     private final HandleSituationDetailRepository handleSituationDetailRepository;
     private final HandleSituationVendorService handleSituationVendorService;
-    private final ObjectMapper objectMapper;
 
     @Transactional
     public void createOrUpdate(Long companyId, String actorId, String handleSituationLetterId,
@@ -70,13 +69,10 @@ public class HandleSituationDetailService implements Serializable {
         List<HandleSituationDetail> handleSituationDetails = new ArrayList<>();
         for(HsDetailCreateUpdateCommand item : command){
             String negotiationContent = null;
-            String reOfferPlan = null;
             if(item.getNegotiationContent() != null && item.getNegotiationContent().size() > 0){
                 negotiationContent  = StringUtils.join(item.getNegotiationContent(), ",");
             }
-            if(item.getReOfferPlan() != null && item.getReOfferPlan().size() > 0){
-                reOfferPlan = objectMapper.writeValueAsString(item.getReOfferPlan());
-            }
+
             HandleSituationDetail handleSituationDetail = HandleSituationDetail.builder()
                     .companyId(companyId)
                     .handleSituationLetterId(handleSituationLetterId)
@@ -89,8 +85,6 @@ public class HandleSituationDetailService implements Serializable {
                     .negotiationTime(item.getNegotiationTime())
                     .negotiationContent(negotiationContent)
                     .remark(item.getRemark())
-                    .reOfferExpirationTime(item.getReOfferExpirationTime())
-                    .reOfferPlan(reOfferPlan)
                     .createDate(now)
                     .createBy(actorId)
                     .build();
