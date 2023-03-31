@@ -26,6 +26,8 @@ public class PartQuotationFinanceDto {
     private String result; // kết quả
     private boolean done; // hoàn thành đánh giá hay chưa
     private String rank; // xếp hạng
+    private Integer maxScore;
+    private Integer minScore;
     @Column(columnDefinition = "nvarchar(255)")
     private String comment; // ý kiến
     private String status;
