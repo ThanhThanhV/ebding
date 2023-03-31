@@ -2,9 +2,11 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.DecisionCommand;
 import com.xdp.command.HsCreateUpdateCommand;
+import com.xdp.dto.DecideDto;
 import com.xdp.dto.HandleSituationDetailDto;
 import com.xdp.dto.HandleSituationLetterDto;
 import com.xdp.dto.ReOfferPlanDto;
@@ -144,7 +146,7 @@ public class HandleSituationLetterService implements Loggable {
 
         // lấy giá trị cuối cùng
         result.put("reOfferExpirationTime", handleSituationLetters.getReOfferExpirationTime());
-        result.put("reOfferPlan", MapperUtils.map(handleSituationLetters.getReOfferPlan(), ReOfferPlanDto.class));
+        result.put("reOfferPlan", Arrays.asList(new Gson().fromJson(handleSituationLetters.getReOfferPlan(), ReOfferPlanDto[].class)));
 
         List<String> handleSituationLetterIds = List.of(handleSituationLetters.getId());
 
@@ -169,7 +171,7 @@ public class HandleSituationLetterService implements Loggable {
                 content.put("vendorCode", item.getVendorCode());
                 content.put("partCodes", List.of(item.getPartCode()));
                 content.put("bidAmount", item.getBidAmount());
-                content.put("reQuotationBidAmount", 0);
+//                content.put("reQuotationBidAmount", 0);
 
                 vendors.put(item.getVendorCode(), content);
             }
