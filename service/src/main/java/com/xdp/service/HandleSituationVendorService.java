@@ -65,6 +65,7 @@ public class HandleSituationVendorService implements Loggable {
                             .handleSituationLetterId(handleSituationLetterId)
                             .categoryCode(command.getCategoryCode())
                             .partCode(item.getPartCode())
+                            .vendorCode(item.getVendorCode())
                             .vendorName(item.getVendorName())
                             .email(item.getEmail())
                             .rank(item.getRank())
