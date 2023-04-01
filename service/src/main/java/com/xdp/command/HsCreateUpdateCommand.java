@@ -8,6 +8,7 @@ import lombok.extern.log4j.Log4j2;
 
 import javax.validation.constraints.NotNull;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -19,6 +20,25 @@ import java.util.List;
 public class HsCreateUpdateCommand implements Serializable {
     @NotNull
     private String biddingPackageCode;
+
+    private String biddingPackageName;
+
+    //    giá trị gói thầu
+    private BigDecimal totalAmount;
+
+    private String vendorSelectionMethod;
+
+    //    hinh thuc lua chon nha thau
+    private String biddingType;
+
+    private Integer partNumber;
+
+    //    nguồn vốn
+    private String fundResource;
+
+    //    gia du toan tung phan
+    private List<BigDecimal> partialEstimateAmount;
+
     //    tieu de
     private String title;
 
