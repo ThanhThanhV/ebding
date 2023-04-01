@@ -133,7 +133,7 @@ public class HandleSituationLetterService implements Loggable {
         return dto;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public HandleSituationLetterDto changState(Long companyId, String actorId, String id, HsStateCommand command){
         Optional<HandleSituationLetter> handleSituationLetterOptional = handleSituationLetterRepository
                 .findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
