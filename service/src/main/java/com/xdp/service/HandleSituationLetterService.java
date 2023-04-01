@@ -6,6 +6,7 @@ import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.DecisionCommand;
 import com.xdp.command.HsCreateUpdateCommand;
+import com.xdp.command.HsStateCommand;
 import com.xdp.dto.HandleSituationDetailDto;
 import com.xdp.dto.HandleSituationLetterDto;
 import com.xdp.dto.ReOfferPlanDto;
@@ -131,6 +132,22 @@ public class HandleSituationLetterService implements Loggable {
         }
         return dto;
     }
+
+    @Transactional(readOnly = true)
+    public HandleSituationLetterDto changState(Long companyId, String actorId, String id, HsStateCommand command){
+        Optional<HandleSituationLetter> handleSituationLetterOptional = handleSituationLetterRepository
+                .findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
+        if(handleSituationLetterOptional.isEmpty()){
+            throw new BusinessException("handle_situation_letter_not_found");
+        }
+        HandleSituationLetter handleSituationLetter = handleSituationLetterOptional.get();
+        handleSituationLetter.setState(command.getNextState());
+        handleSituationLetter.setUpdateBy(actorId);
+        handleSituationLetter.setModifiedDate(Date.from(Instant.now()));
+        handleSituationLetterRepository.save(handleSituationLetter);
+        return MapperUtils.map(handleSituationLetter, HandleSituationLetterDto.class);
+    }
+
 
     private void validateDecision(List<DecisionCommand> decisions) {
         ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
