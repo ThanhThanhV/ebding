@@ -53,6 +53,6 @@ public class HandleSituationLetter extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(1000)")
     private String reOfferPlan;
 
-    // thời gian phê duyệt
+    // thời gian phê duyệt @@@FIXME: khi phê duyệt, phải update ngày cho trường này
     private Date approvedTime;
 }
