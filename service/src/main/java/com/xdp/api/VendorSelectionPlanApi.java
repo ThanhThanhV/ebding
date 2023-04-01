@@ -49,9 +49,10 @@ public class VendorSelectionPlanApi {
     @GetMapping("/get-by-bidding/{biddingCode}")
     public ResponseEntity getDetailFromBidding(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
-                                               @PathVariable(value = "biddingCode") String biddingCode) {
+                                               @PathVariable(value = "biddingCode") String biddingCode,
+                                               @RequestParam(required = false) String level) {
         try {
-            return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getDetailFromBidding(cid, biddingCode));
+            return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getDetailFromBidding(cid, biddingCode, level));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
@@ -65,8 +66,9 @@ public class VendorSelectionPlanApi {
 
     @GetMapping("/{id}/part-items")
     public ResponseEntity getItemsByParts(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                          @PathVariable String id, @RequestParam(required = false) String query) {
-        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByParts(companyId, id, query));
+                                          @PathVariable String id, @RequestParam(required = false) String query,
+                                          @RequestParam(required = false) String level) {
+        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByParts(companyId, id, query, level));
     }
 
 
@@ -115,7 +117,7 @@ public class VendorSelectionPlanApi {
     public ResponseEntity UpdateNewPrice(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                          @PathVariable("biddingCode") String biddingCode,
                                          @RequestBody @Valid List<VspPartCreateCommand> command) {
-        return ResponseUtils.handlerSuccess(vspPartService.UpdateNewPricePerunit(companyId, actorId, biddingCode, command));
+        return ResponseUtils.handlerSuccess(vspPartService.updateNewPricePerUnit(companyId, actorId, biddingCode, command));
     }
 
     @GetMapping("bidding/{id}/part-items")
