@@ -63,7 +63,7 @@ public class VendorSelectionPlanService implements Loggable {
         return new PageImpl<>(dto, pageable, page.getTotalElements());
     }
 
-    public VendorSelectionPlanDetailDto getDetailFromBidding(Long companyId, String biddingCode) {
+    public VendorSelectionPlanDetailDto getDetailFromBidding(Long companyId, String biddingCode, String level) {
 
         Optional<VendorSelectionPlan> vendorSelectionPlanOpt = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCodeAndStatus(
                 companyId, biddingCode, Constants.ENTITY_ACTIVE);
@@ -76,11 +76,18 @@ public class VendorSelectionPlanService implements Loggable {
 
         VendorSelectionPlanDetailDto result = MapperUtils.map(vendorSelectionPlan, VendorSelectionPlanDetailDto.class);
 
-        List<VendorSelectionPlanDecision> decides = vendorSelectionPlanDecisionRepository.findByCompanyIdAndVendorSelectionPlanIdAndStatus(
-                companyId, vendorSelectionPlan.getId(), Constants.ENTITY_ACTIVE
-        );
+        if(StringUtils.isEmpty(level)){
+            List<VendorSelectionPlanDecision> decides = vendorSelectionPlanDecisionRepository.findByCompanyIdAndVendorSelectionPlanIdAndStatus(
+                    companyId, vendorSelectionPlan.getId(), Constants.ENTITY_ACTIVE
+            );
 
-        result.setDecisions(Arrays.asList(decides.toArray()));
+            result.setDecisions(Arrays.asList(decides.toArray()));
+        }
+        if(com.xdp.utils.constant.Constants.PART_LEVEL.equals(level)){
+            List<VspPartDto> partDtos = vspPartService.filterItemsByParts
+                    (companyId, vendorSelectionPlan.getId(), null, com.xdp.utils.constant.Constants.PART_LEVEL);
+            result.setVspParts(partDtos);
+        }
 
         return result;
     }
@@ -216,7 +223,7 @@ public class VendorSelectionPlanService implements Loggable {
             throw new BusinessException("vendor_selection_plan_not_found");
         }
         VendorSelectionPlan vsp = vendorSelectionPlanOptional.get();
-        return vspPartService.filterItemsByParts(companyId, vsp.getId(), null);
+        return vspPartService.filterItemsByParts(companyId, vsp.getId(), null, null);
     }
 
     @Transactional(readOnly = true)
@@ -227,7 +234,7 @@ public class VendorSelectionPlanService implements Loggable {
             return 1;
         }
         VendorSelectionPlan vsp = vendorSelectionPlanOptional.get();
-        List<VspPartDto> filterItemsByParts = vspPartService.filterItemsByParts(companyId, vsp.getId(), null);
+        List<VspPartDto> filterItemsByParts = vspPartService.filterItemsByParts(companyId, vsp.getId(), null, null);
         return filterItemsByParts.size();
     }
 
