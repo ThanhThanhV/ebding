@@ -99,4 +99,6 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String EMAILS_KEY="emails";
     public static final String CC_EMAILS_KEY="cc_emails";
     public static final String BCC_EMAILS_KEY="bcc_emails";
+
+    public static final String PART_LEVEL = "part";
 }
