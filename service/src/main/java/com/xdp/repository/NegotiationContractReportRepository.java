@@ -3,6 +3,7 @@ package com.xdp.repository;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.AppraisalBiddingDocument;
 import com.xdp.model.BiddingReport;
+import com.xdp.model.EvaluationDocument;
 import com.xdp.model.NegotiationContractReport;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.data.domain.Page;
@@ -19,7 +20,7 @@ import java.util.Set;
 
 @Repository
 public interface NegotiationContractReportRepository extends JpaRepository<NegotiationContractReport, String>, BaseRepo<NegotiationContractReport, String> {
-    Optional<NegotiationContractReport> findByTypeAndBiddingCode(String type, String biddingCode);
+    List<NegotiationContractReport> findByTypeAndBiddingCode(String type, String biddingCode);
 
     @Query(value = "select br " +
             "from NegotiationContractReport as br " +
@@ -42,4 +43,6 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
                                @Param("type") List<String> vendorSelectionMethod,
                                @Param("type") List<String> vendorSelectionType,
                                Pageable pageable);
+
+    Optional<NegotiationContractReport> findByIdAndStateIn(String id, Set<String> states);
 }

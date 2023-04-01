@@ -11,10 +11,12 @@ import com.xdp.dto.NegotiationContractReportDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingReport;
+import com.xdp.model.EvaluationDocument;
 import com.xdp.model.NegotiationContractReport;
 import com.xdp.model.NegotiationContractReportDetail;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
 import com.xdp.repository.NegotiationContractReportRepository;
+import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
@@ -27,6 +29,7 @@ import java.text.ParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Service
 @Log4j2
@@ -35,6 +38,8 @@ public class NegotiationContractReportService {
 
     private final NegotiationContractReportRepository negotiationContractReportRepository;
     private final NegotiationContractReportDetailRepository negotiationContractReportDetailRepository;
+
+    private final StateService stateService;
 
 
     @Transactional(readOnly = true)
@@ -292,9 +297,44 @@ public class NegotiationContractReportService {
     }
 
     @Transactional(readOnly = true)
-    public BiddingReport changeState(Long companyId, String actorId,
-                                     String documentAppraisalReportId, String nextState) {
-        return null;
+    public List<NegotiationContractReportDetailDto> getDetailOneNego(Long companyId, String actorId, String biddingCode) {
+        List<NegotiationContractReport> check =
+                negotiationContractReportRepository.findByTypeAndBiddingCode("BCKQDP", biddingCode);
+
+        if (check.isEmpty()) {
+            throw new BusinessException("appraisal_report_not_found");
+        }
+
+        NegotiationContractReport negotiationContractReport = check.get(0);
+
+        List<NegotiationContractReportDetail> list =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportId( check.get(0).getId());
+        List<NegotiationContractReportDetailDto> detailDtos = MapperUtils.map(list, NegotiationContractReportDetailDto.class);
+
+        List<NegotiationContractReportDetailDto> response = MapperUtils.map(detailDtos, NegotiationContractReportDetailDto.class);
+
+        return response;
+    }
+
+    @Transactional
+    public NegotiationContractReport changeState(Long cid, String uid, String id, String state) {
+
+        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByIdAndStateIn(id,
+                Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
+                        Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
+        if (check.isEmpty()) {
+            throw new BsrException("400", "final_evaluation_is_not_existed");
+        }
+        NegotiationContractReport negotiationContractReport = check.get();
+
+        boolean states = stateService.checkNextState(Constants.EVALUATION_DOCUMENT, Constants.EVALUATION_DOCUMENT, state);
+        if (states) {
+            negotiationContractReport.setState(state);
+        } else {
+            throw new BsrException("400", "final_evaluation_cannot_change_state");
+        }
+        negotiationContractReportRepository.save(negotiationContractReport);
+        return negotiationContractReport;
     }
 
 }

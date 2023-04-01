@@ -2,6 +2,7 @@ package com.xdp.api;
 
 import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.HsCreateUpdateCommand;
+import com.xdp.command.HsStateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.HandleSituationLetterService;
 import lombok.RequiredArgsConstructor;
@@ -56,6 +57,18 @@ public class HandleSituationLetterApi {
                                   @PathVariable String code) {
         try {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.getByBiddingPackageCode(companyId, actorId, code));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @PutMapping("/{id}/change-state")
+    public ResponseEntity changState(@RequestHeader("cid") Long companyId,
+                                     @RequestHeader("uid") String actorId,
+                                     @PathVariable String id,
+                                     @RequestBody HsStateCommand command){
+        try {
+            return ResponseUtils.handlerSuccess(handleSituationLetterService.changState(companyId, actorId, id, command));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }

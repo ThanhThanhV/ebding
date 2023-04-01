@@ -6,6 +6,7 @@ import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.DecisionCommand;
 import com.xdp.command.HsCreateUpdateCommand;
+import com.xdp.command.HsStateCommand;
 import com.xdp.dto.HandleSituationDetailDto;
 import com.xdp.dto.HandleSituationLetterDto;
 import com.xdp.dto.ReOfferPlanDto;
@@ -17,8 +18,10 @@ import com.xdp.model.HandleSituationLetter;
 import com.xdp.model.HandleSituationVendor;
 import com.xdp.repository.HandleSituationLetterRepository;
 import com.xdp.repository.HandleSituationVendorRepository;
+import com.xdp.utils.enums.HsStateEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -44,22 +47,34 @@ public class HandleSituationLetterService implements Loggable {
         validateDecision(command.getLegalBase());
         String legalBase = null;
         String reOfferPlan = null;
+        String partialEstimateAmount = null;
         if(command.getLegalBase() != null && command.getLegalBase().size() > 0){
             legalBase = objectMapper.writeValueAsString(command.getLegalBase());
         }
         if(command.getReOfferPlan() != null && command.getReOfferPlan().size() > 0){
             reOfferPlan = objectMapper.writeValueAsString(command.getReOfferPlan());
         }
+        if(command.getPartialEstimateAmount() != null && command.getPartialEstimateAmount().size() > 0){
+            partialEstimateAmount = StringUtils.join(command.getPartialEstimateAmount(), ";");
+        }
+
         HandleSituationLetter handleSituationLetter = HandleSituationLetter.builder()
                 .companyId(companyId)
                 .title(command.getTitle())
                 .biddingPackageCode(command.getBiddingPackageCode())
+                .biddingPackageName(command.getBiddingPackageName())
+                .vendorSelectionMethod(command.getVendorSelectionMethod())
+                .biddingType(command.getBiddingType())
+                .fundResource(command.getFundResource())
+                .totalAmount(command.getTotalAmount())
+                .partNumber(command.getPartNumber())
+                .partialEstimateAmount(partialEstimateAmount)
                 .legalBase(legalBase)
                 .additionalGrounds(command.getAdditionalGrounds())
                 .documentReleaseMethod(command.getDocumentReleaseMethod())
                 .reOfferExpirationTime(command.getReOfferExpirationTime())
                 .reOfferPlan(reOfferPlan)
-                .state("NEW")
+                .state(HsStateEnum.NEW.getValue())
                 .createBy(actorId)
                 .build();
         HandleSituationLetter hsLetter = handleSituationLetterRepository.save(handleSituationLetter);
@@ -117,6 +132,22 @@ public class HandleSituationLetterService implements Loggable {
         }
         return dto;
     }
+
+    @Transactional
+    public HandleSituationLetterDto changState(Long companyId, String actorId, String id, HsStateCommand command){
+        Optional<HandleSituationLetter> handleSituationLetterOptional = handleSituationLetterRepository
+                .findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
+        if(handleSituationLetterOptional.isEmpty()){
+            throw new BusinessException("handle_situation_letter_not_found");
+        }
+        HandleSituationLetter handleSituationLetter = handleSituationLetterOptional.get();
+        handleSituationLetter.setState(command.getNextState());
+        handleSituationLetter.setUpdateBy(actorId);
+        handleSituationLetter.setModifiedDate(Date.from(Instant.now()));
+        handleSituationLetterRepository.save(handleSituationLetter);
+        return MapperUtils.map(handleSituationLetter, HandleSituationLetterDto.class);
+    }
+
 
     private void validateDecision(List<DecisionCommand> decisions) {
         ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
