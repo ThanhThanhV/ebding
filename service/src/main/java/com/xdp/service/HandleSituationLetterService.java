@@ -160,7 +160,7 @@ public class HandleSituationLetterService implements Loggable {
         }
     }
 
-    public HashMap<String, Object> getByBiddingPackageCode(Long companyId, String userId, String biddingPackageCode) {
+    public HashMap<String, Object> getByBiddingPackageCode(Long companyId, String userId, String biddingPackageCode, String cateGory) {
         HashMap<String, Object> result = new HashMap<>();
 
         HandleSituationLetter handleSituationLetters = handleSituationLetterRepository.findTopByCompanyIdAndBiddingPackageCodeAndStatusOrderByCreateDateDesc(
@@ -170,6 +170,10 @@ public class HandleSituationLetterService implements Loggable {
             throw new BsrException(400, "handle-situation-letter-is-empty");
         }
 
+        if (Objects.equals(cateGory, "ALL") || Objects.equals(cateGory, "")) {
+            cateGory = null;
+        }
+
         // lấy giá trị cuối cùng
         result.put("reOfferExpirationTime", handleSituationLetters.getReOfferExpirationTime());
         result.put("approvedTime", handleSituationLetters.getApprovedTime());
@@ -177,12 +181,8 @@ public class HandleSituationLetterService implements Loggable {
 
         List<String> handleSituationLetterIds = List.of(handleSituationLetters.getId());
 
-//        List<HandleSituationDetail> handleSituationDetails = handleSituationDetailRepository.findByLetterAndCategoryAndMethod(companyId, handleSituationLetterIds,
-//                "PROPOSE", "RE_OFFER", Constants.ENTITY_ACTIVE);
-
-        // danh sách nhà thầu chào lại giá
-        List<HandleSituationVendor> handleSituationVendors = handleSituationVendorRepository.findByLetterAndCategory(companyId, handleSituationLetterIds,
-                "PROPOSE", Constants.ENTITY_ACTIVE);
+        List<HandleSituationVendor> handleSituationVendors = handleSituationVendorRepository.findByLetterAndCategory(
+                companyId, handleSituationLetterIds, cateGory, Constants.ENTITY_ACTIVE);
 
         HashMap<String, HashMap<String, Object>> vendors = new HashMap<>();
         HashMap<String, HashMap<String, Object>> vendorsInPart = new HashMap<>();
@@ -211,6 +211,8 @@ public class HandleSituationLetterService implements Loggable {
                 HashMap<String, Object> content = new HashMap<>();
                 content.put("vendorName", item.getVendorName());
                 content.put("vendorCode", item.getVendorCode());
+                content.put("rank", item.getRank());
+                content.put("categoryCode", item.getCategoryCode());
                 content.put("bidAmount", item.getBidAmount());
                 content.put("reQuotationBidAmount", 0); // @@@FIXME: cần lấy giá báo giá lại
                 vendorsInPart.put(partVendorKey, content);
@@ -243,4 +245,6 @@ public class HandleSituationLetterService implements Loggable {
 
         return result;
     }
+
+
 }

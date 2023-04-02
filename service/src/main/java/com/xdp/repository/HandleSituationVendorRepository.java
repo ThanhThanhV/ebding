@@ -16,7 +16,7 @@ public interface HandleSituationVendorRepository extends BaseRepo<HandleSituatio
     @Query(value = "select hsv from  HandleSituationVendor hsv " +
             "where hsv.companyId = :company " +
             "and hsv.handleSituationLetterId in (:handlerSituationLetter) " +
-            "and hsv.categoryCode = :categoryCode " +
+            "and (hsv.categoryCode = :categoryCode OR COALESCE(:categoryCode, '#') = '#') " +
             "and hsv.status = :status " +
             "order by hsv.partCode asc")
     List<HandleSituationVendor> findByLetterAndCategory(Long company, List<String> handlerSituationLetter,
