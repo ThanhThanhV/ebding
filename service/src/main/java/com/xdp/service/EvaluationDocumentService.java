@@ -126,6 +126,20 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             List<EvaluationDocumentCheckDto> listVendor = getByBiddingCode(cid, uid, command.getBiddingCode());
             List<EvaluationDocumentCheckDto> listVendorFilter = new ArrayList<>();
+            for (int i = 0; i < 2; i++) {
+                EvaluationDocumentCheckDto test = new EvaluationDocumentCheckDto();
+                if (i == 0) {
+                    test.setVendorCode("VENDOR_002");
+                    test.setStatus("PASS");
+                    test.setIsDone(true);
+                }
+                if (i == 1) {
+                    test.setVendorCode("VENDOR_006");
+                    test.setStatus("PASS");
+                    test.setIsDone(true);
+                }
+                listVendor.add(test);
+            }
             List<String> vendorEvaluationIds = new ArrayList<>();
 
             for (EvaluationDocumentCheckDto item : listVendor) {
@@ -562,6 +576,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .minScore(i.getMinScore())
                         .companyId(cid)
                         .createBy(uid)
+                        .partCode(i.getPartCode())
                         .createDate(new Date())
                         .build();
                 //check loại đánh giá là đat/không đạt
@@ -710,27 +725,41 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     }
 
     @Transactional
-    public VendorEvaluationDto getEvaluationDetailFinance(Long cid, String uid, String biddingCode, String evaluationType) {
-        VendorEvaluationDto dto = new VendorEvaluationDto();
+    public VendorEvaluationFinanceDto getEvaluationDetailFinance(Long cid, String uid, String biddingCode, String evaluationType) {
+        VendorEvaluationFinanceDto dto = new VendorEvaluationFinanceDto();
+        List<VendorEvaluationFinancePartDto> listResult = new ArrayList<>();
+
         List<EvaluationDocument> evaluationDocument = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndStatus(biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE);
 
         if (evaluationDocument.isEmpty()) {
             throw new BsrException(400, "cannot-found");
         }
         Map<String, EvaluationDocument> evaluationDocumentIds = new HashMap<>();
+        Set<String> partCodes = new HashSet<>();
         for (EvaluationDocument i : evaluationDocument) {
             evaluationDocumentIds.put(i.getId(), i);
+            partCodes.add(i.getPartCode());
         }
+        //filter by partCode
+        for (String i : partCodes){
+            VendorEvaluationFinancePartDto vendorEvaluationFinancePartDto = new VendorEvaluationFinancePartDto();
+            vendorEvaluationFinancePartDto.setPartCode(i);
+            vendorEvaluationFinancePartDto.setDetails(new ArrayList<>());
+            listResult.add(vendorEvaluationFinancePartDto);
+
+        }
+
         List<EvaluationDocumentDetail> listEvaluation = evaluationDocumentDetailRepository.findByEvaluationDocumentIdInAndStatus(evaluationDocumentIds.keySet(), Constants.ENTITY_ACTIVE);
+
         if (listEvaluation.size() == 0) {
 
             for (String evaluationId : evaluationDocumentIds.keySet()) {
                 //nếu chưa có thì tạo mới
                 // lấy hàm lấy thông tin bên chỗ a Thắng
-
                 Page<EvaluationCriteriaDto> pageDetail = evaluationCriteriaService.filterByEvaluationType(cid, evaluationDocumentIds.get(evaluationId).getEvaluationId(), Pageable.unpaged());
 
                 for (EvaluationCriteriaDto i : pageDetail.getContent()) {
+
                     EvaluationDocumentDetail evaluationDocumentDetail = EvaluationDocumentDetail.builder()
                             .evaluationDocumentId(evaluationId)
                             .evaluationId(i.getId())
@@ -749,13 +778,28 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         evaluationDocumentDetail.setKeyFinance("key" + i);
                     }
                     listEvaluation.add(evaluationDocumentDetail);
+                    for(VendorEvaluationFinancePartDto list : listResult){
+                        if (evaluationDocumentDetail.getPartCode().equals(list.getPartCode())){
+                            list.getDetails().add(evaluationDocumentDetail);
+                        }
+                    }
+
                 }
-                dto.setEvaluationType(evaluationType);
-                dto.setDetails(listEvaluation);
+
             }
-        } else {
             dto.setEvaluationType(evaluationType);
-            dto.setDetails(listEvaluation);
+            dto.setDetails(listResult);
+        } else {
+            for(EvaluationDocumentDetail i : listEvaluation){
+                for(VendorEvaluationFinancePartDto list : listResult){
+                    if (i.getPartCode().equals(list.getPartCode())){
+                        list.getDetails().add(i);
+                    }
+                }
+            }
+
+            dto.setEvaluationType(evaluationType);
+            dto.setDetails(listResult);
         }
         return dto;
     }
