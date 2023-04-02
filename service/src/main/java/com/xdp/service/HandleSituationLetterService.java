@@ -14,8 +14,10 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.HandleSituationDetail;
 import com.xdp.model.HandleSituationLetter;
 import com.xdp.model.HandleSituationVendor;
+import com.xdp.repository.HandleSituationDetailRepository;
 import com.xdp.repository.HandleSituationLetterRepository;
 import com.xdp.repository.HandleSituationVendorRepository;
 import com.xdp.utils.enums.HsStateEnum;
@@ -37,7 +39,7 @@ import java.util.*;
 @RequiredArgsConstructor
 public class HandleSituationLetterService implements Loggable {
     private final HandleSituationLetterRepository handleSituationLetterRepository;
-//    private final HandleSituationDetailRepository handleSituationDetailRepository;
+    private final HandleSituationDetailRepository handleSituationDetailRepository;
     private final HandleSituationVendorRepository handleSituationVendorRepository;
     private final HandleSituationDetailService handleSituationDetailService;
     private final ObjectMapper objectMapper;
@@ -160,7 +162,8 @@ public class HandleSituationLetterService implements Loggable {
         }
     }
 
-    public HashMap<String, Object> getByBiddingPackageCode(Long companyId, String userId, String biddingPackageCode, String cateGory) {
+    public HashMap<String, Object> getByBiddingPackageCode(Long companyId, String userId, String biddingPackageCode,
+                                                           String cateGory, String method) {
         HashMap<String, Object> result = new HashMap<>();
 
         HandleSituationLetter handleSituationLetters = handleSituationLetterRepository.findTopByCompanyIdAndBiddingPackageCodeAndStatusOrderByCreateDateDesc(
@@ -173,6 +176,9 @@ public class HandleSituationLetterService implements Loggable {
         if (Objects.equals(cateGory, "ALL") || Objects.equals(cateGory, "")) {
             cateGory = null;
         }
+        if (Objects.equals(method, "ALL") || Objects.equals(method, "")) {
+            method = null;
+        }
 
         // lấy giá trị cuối cùng
         result.put("reOfferExpirationTime", handleSituationLetters.getReOfferExpirationTime());
@@ -184,10 +190,20 @@ public class HandleSituationLetterService implements Loggable {
         List<HandleSituationVendor> handleSituationVendors = handleSituationVendorRepository.findByLetterAndCategory(
                 companyId, handleSituationLetterIds, cateGory, Constants.ENTITY_ACTIVE);
 
+        List<HandleSituationDetail> handleSituationDetails = handleSituationDetailRepository.findByLetterAndCategoryAndMethod(companyId, handleSituationLetterIds,
+                cateGory, method, Constants.ENTITY_ACTIVE);
+
         HashMap<String, HashMap<String, Object>> vendors = new HashMap<>();
         HashMap<String, HashMap<String, Object>> vendorsInPart = new HashMap<>();
+        HashMap<String, String> partTypes = new HashMap<>();
+
+        handleSituationDetails.forEach(item -> {
+            partTypes.put(item.getPartCode(), item.getHandleSituationMethod());
+        });
 
         handleSituationVendors.forEach(item -> {
+            if (! partTypes.containsKey(item.getPartCode())) return;
+
             if (vendors.containsKey(item.getVendorCode())) {
                 List<String> vendorPartCodes = MapperUtils.map(vendors.get(item.getVendorCode()).get("partCodes"), List.class);
                 if (!vendorPartCodes.contains(item.getPartCode())) {
@@ -212,9 +228,10 @@ public class HandleSituationLetterService implements Loggable {
                 content.put("vendorName", item.getVendorName());
                 content.put("vendorCode", item.getVendorCode());
                 content.put("rank", item.getRank());
-                content.put("categoryCode", item.getCategoryCode());
+                content.put("handleSituationMethod", partTypes.get(item.getPartCode()));
                 content.put("bidAmount", item.getBidAmount());
                 content.put("reQuotationBidAmount", 0); // @@@FIXME: cần lấy giá báo giá lại
+
                 vendorsInPart.put(partVendorKey, content);
             }
         });

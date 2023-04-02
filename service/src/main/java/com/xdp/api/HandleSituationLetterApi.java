@@ -55,9 +55,11 @@ public class HandleSituationLetterApi {
     public ResponseEntity getByBiddingPackageCode(@RequestHeader("cid") Long companyId,
                                                   @RequestHeader("uid") String actorId,
                                                   @PathVariable String code,
-                                                  @RequestParam(required = false, defaultValue = "PROPOSE") String cateGory) {
+                                                  @RequestParam(required = false, defaultValue = "PROPOSE") String cateGory,
+                                                  @RequestParam(required = false, defaultValue = "RE_OFFER") String method) {
         try {
-            return ResponseUtils.handlerSuccess(handleSituationLetterService.getByBiddingPackageCode(companyId, actorId, code, cateGory));
+            return ResponseUtils.handlerSuccess(handleSituationLetterService.getByBiddingPackageCode(
+                    companyId, actorId, code, cateGory, method));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
