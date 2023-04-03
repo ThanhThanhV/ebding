@@ -74,4 +74,5 @@ public class BiddingPackageDto {
     private Date modifiedDate;
     private Long version;
     private List<String> partCodeList;
+
 }

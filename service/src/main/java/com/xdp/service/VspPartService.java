@@ -80,8 +80,8 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional
-    public List<BiddingPackageItem> UpdateNewPricePerunit(Long companyId, String actor, String biddingPackageCode,
-                       List<VspPartCreateCommand> commands) { // update
+    public List<BiddingPackageItem> updateNewPricePerUnit(Long companyId, String actor, String biddingPackageCode,
+                                                          List<VspPartCreateCommand> commands) { // update
         List<BiddingPackageItem> result = new ArrayList<>();
         for (VspPartCreateCommand item : commands) {
             if (item.getItems() == null || item.getItems().isEmpty()) {
@@ -125,7 +125,7 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartDto> filterItemsByParts(Long companyId, String vendorSelectionPlanId, String query) {
+    public List<VspPartDto> filterItemsByParts(Long companyId, String vendorSelectionPlanId, String query, String level) {
         if (StringUtils.isEmpty(query)) {
             query = null;
         }
@@ -133,6 +133,9 @@ public class VspPartService implements Loggable {
                 (companyId, vendorSelectionPlanId);
         List<VspPartDto> vspPartDtos = MapperUtils.map(vspParts, VspPartDto.class);
 
+        if(Constants.PART_LEVEL.equals(level)){
+            return vspPartDtos;
+        }
         List<BiddingPackageItem> bpItems = biddingPackageItemRepository.findByCompanyIdAndVendorSelectionPlanId
                 (companyId, vendorSelectionPlanId, query);
 
@@ -309,6 +312,7 @@ public class VspPartService implements Loggable {
         for (VendorSelectionPlanPart part : vspParts) {
 
             Map<String, Long> totalPrice = new HashMap<>();
+            Map<String, String> vendorName = new HashMap<>();
             List<BiddingPackageItem> items = bpItems.stream()
                     .filter(item -> part.getPartCode().equals(item.getPartCode()))
                     .collect(Collectors.toList());
@@ -320,6 +324,7 @@ public class VspPartService implements Loggable {
                 } else {
                     for (BiddingPackageItemQuotation quo : checkQuotation) {
                         if (item.getId().equals(quo.getItemId())) {
+                            vendorName.put(quo.getVendorId(), quo.getVendorName());
                             if (!totalPrice.containsKey(quo.getVendorId())){
                                 totalPrice.put(quo.getVendorId(), quo.getPriceQuotation());
                             }
@@ -336,6 +341,7 @@ public class VspPartService implements Loggable {
                 PartQuotationDto dto = new PartQuotationDto();
                 dto.setPartCode(part.getPartCode());
                 dto.setVendorCode(vendorId);
+                dto.setVendorName(vendorName.get(vendorId));
                 dto.setTotalPrice(totalPrice.get(vendorId));
                 result.add(dto);
             }

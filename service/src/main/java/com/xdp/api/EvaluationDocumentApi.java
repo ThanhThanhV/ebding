@@ -90,6 +90,14 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.completeEvaluation(cid, uid, evaluationDocumentId));
     }
 
+    @PostMapping("/finance/complete/{biddingCode}")
+    public ResponseEntity completeEvaluationFinance(@RequestHeader("cid") Long cid,
+                                                 @RequestHeader("uid") String uid,
+                                                 @RequestParam String evaluationType,
+                                                 @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.completeEvaluationFinance(cid, uid, biddingCode, evaluationType));
+    }
+
     @PostMapping("list-bidding")
     public ResponseEntity getByBiddingCode(@RequestHeader("cid") Long cid,
                                            @RequestHeader("uid") String uid,
@@ -119,6 +127,12 @@ public class EvaluationDocumentApi {
                                                @RequestParam String type,
                                                @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, type, evaluationType));
+    }
+
+    @GetMapping("/bidding/done")
+    public ResponseEntity getAllBiddingDone(@RequestHeader("cid") Long cid,
+                                               @RequestHeader("uid") String uid) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllBiddingDone(cid, uid));
     }
 
     @GetMapping("/all-evaluation/{biddingCode}")

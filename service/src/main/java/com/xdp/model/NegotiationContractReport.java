@@ -39,5 +39,5 @@ public class NegotiationContractReport extends PersistableEntity<String> {
     private String expertTeam; // tổ chuyên gia --> lưu json
     @Column(columnDefinition = "nvarchar(500)")
     private String decision; // cơ sở pháp lý --> lưu json
-    private String state; // cơ sở pháp lý --> lưu json
+    private String state;
 }

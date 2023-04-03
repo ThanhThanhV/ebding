@@ -48,11 +48,25 @@ public class NegotiationContractReportApi {
         }
     }
 
+    //cập nhật 1 phần
+    @PutMapping("/part/{id}")
+    public ResponseEntity updatePart(@RequestHeader("cid") Long companyId,
+                                     @RequestHeader("uid") String userId,
+                                     @PathVariable String id,
+                                     @RequestBody @Valid NegoUpdateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(negotiationContractReportService.updateNegoPart(companyId, userId, id, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    //cập nhật cả biên bản
     @PutMapping("/{id}")
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable String id,
-                                 @RequestBody @Valid NegoUpdateCommand command) {
+                                 @RequestBody @Valid NegoCreateUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.updateNego(companyId, userId, id, command));
         } catch (Exception ex) {
@@ -65,6 +79,13 @@ public class NegotiationContractReportApi {
                                  @RequestHeader("uid") String userId,
                                  @PathVariable("id") String id) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.findOneNego(companyId, userId, id));
+    }
+
+    @GetMapping("/report/{biddingCode}")
+    public ResponseEntity detailReport(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.getDetailOneNego(companyId, userId, biddingCode));
     }
 
 //    @DeleteMapping("/{id}")

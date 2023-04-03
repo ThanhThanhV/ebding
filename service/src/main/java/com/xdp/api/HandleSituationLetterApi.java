@@ -2,6 +2,7 @@ package com.xdp.api;
 
 import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.HsCreateUpdateCommand;
+import com.xdp.command.HsStateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.HandleSituationLetterService;
 import lombok.RequiredArgsConstructor;
@@ -45,6 +46,32 @@ public class HandleSituationLetterApi {
                                  @RequestBody @Valid HsCreateUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.update(companyId, actorId, id, command));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/by-bidding-package/{code}")
+    public ResponseEntity getByBiddingPackageCode(@RequestHeader("cid") Long companyId,
+                                                  @RequestHeader("uid") String actorId,
+                                                  @PathVariable String code,
+                                                  @RequestParam(required = false, defaultValue = "PROPOSE") String cateGory,
+                                                  @RequestParam(required = false, defaultValue = "RE_OFFER") String method) {
+        try {
+            return ResponseUtils.handlerSuccess(handleSituationLetterService.getByBiddingPackageCode(
+                    companyId, actorId, code, cateGory, method));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @PutMapping("/{id}/change-state")
+    public ResponseEntity changState(@RequestHeader("cid") Long companyId,
+                                     @RequestHeader("uid") String actorId,
+                                     @PathVariable String id,
+                                     @RequestBody HsStateCommand command){
+        try {
+            return ResponseUtils.handlerSuccess(handleSituationLetterService.changState(companyId, actorId, id, command));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }

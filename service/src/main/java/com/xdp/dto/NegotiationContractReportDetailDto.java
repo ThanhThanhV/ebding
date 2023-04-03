@@ -35,12 +35,7 @@ public class NegotiationContractReportDetailDto {
     private String requestComment; // Ý kiến trong kiến nghị
     private String requestContent; // Nội dung Kiến nghị
     private String negoRequest; // Kiến nghị --> lưu json
-    private String budgetAdjust; // điều chỉnh dự toán --> lưu json
-    private String budgetAdjustComment; // ý kiến điều chỉnh dự toán
-    private String budgetAdjustContent; // nội dung điều chỉnh dự toán
-    private String budgetAdjustDecision; // số quyết định dự toán --> lưu json
-    private String estimateBudgetAdjustValue; // dự toán điều chỉnh
-    private String estimateBudgetAdjustUnit; // dự toán điều chỉnh
+    private BudgetAdjustDto budgetAdjust; // điều chỉnh dự toán --> lưu json
     private String teamSign; // thống nhất kí tên --> lưu json
 
     public List<NegotiationBuyerDto> getNegotiationBuyer() {
@@ -126,29 +121,7 @@ public class NegotiationContractReportDetailDto {
             return null;
         }
     }
-    public List<DecideDto> getBudgetAdjust() {
-        try {
-            if (this.budgetAdjust == null) {
-                return null;
-            }
-            return Arrays.asList(new Gson().fromJson(this.budgetAdjust, DecideDto[].class));
-        } catch (Exception ex) {
-            log.error(ex.getMessage());
-            return null;
-        }
-    }
 
-    public List<DecideDto> getBudgetAdjustDecision() {
-        try {
-            if (this.budgetAdjustDecision == null) {
-                return null;
-            }
-            return Arrays.asList(new Gson().fromJson(this.budgetAdjustDecision, DecideDto[].class));
-        } catch (Exception ex) {
-            log.error(ex.getMessage());
-            return null;
-        }
-    }
     public List<TeamDto> getTeamSign() {
         try {
             if (this.teamSign == null) {
