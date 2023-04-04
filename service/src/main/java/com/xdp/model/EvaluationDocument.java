@@ -43,9 +43,10 @@ public class EvaluationDocument extends PersistableEntity<String> {
     private String comment; // ý kiến
     private Long totalPrice; // tổng điểm
     private Long totalScore; // tổng điểm
-    private Integer maxScore; // tổng điểm
-    private Integer minScore; // tổng điểm
+    private Integer maxScore; // điểm tối thiểu
+    private Integer minScore; // điểm tối đá
     private String state; // trạng thái trình kí
+    private Long quotationPrice; // báo giá phía portal
     private Boolean finalEvaluation; // có p người đánh giá cuối k
     private String partCode;
 }
