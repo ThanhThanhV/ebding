@@ -2,6 +2,7 @@ package com.xdp.api;
 
 import com.xdp.command.NegoCreateUpdateCommand;
 import com.xdp.command.NegoReportCreateCommand;
+import com.xdp.command.NegoReportDetailCreateUpdateCommand;
 import com.xdp.command.NegoUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.NegotiationContractReportService;
@@ -68,6 +69,18 @@ public class NegotiationContractReportApi {
                                      @RequestBody @Valid NegoUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.updateNegoPart(companyId, userId, id, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PutMapping("/report/{id}")
+    public ResponseEntity updateNegoReportPart(@RequestHeader("cid") Long companyId,
+                                     @RequestHeader("uid") String userId,
+                                     @PathVariable String id,
+                                     @RequestBody @Valid NegoReportDetailCreateUpdateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(negotiationContractReportService.updateNegoReportPart(companyId, userId, id, command));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
