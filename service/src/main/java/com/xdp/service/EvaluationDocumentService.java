@@ -63,6 +63,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .createDate(new Date())
                     .finalEvaluation(i.isFinalEvaluation())
                     .partCode(i.getPartCode())
+                    .quotationPrice(i.getQuotationPrice())
                     .state("NEW")
                     .build();
             result.add(item);
@@ -170,10 +171,22 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     listFinance.add(item);
                 }
             }
+            // lấy list vendor
             for (EvaluationDocumentCheckDto vendor : listVendorFilter) {
-
+                Map<String, Long> totalPriceQuotation = new HashMap<>();
+                for (VspPartQuotationDto check : listPartAndVendor) {
+                    Long sum = 0L;
+                    for (BiddingPackageItemQuotationDto quotation : check.getItems()) {
+                        if (vendor.getVendorCode().equals(quotation.getVendorId())) {
+                            sum += quotation.getPriceQuotation() * (100 + quotation.getTax()) / 100;
+                        }
+                        String vendorPart = vendor.getVendorCode() + check.getPartCode();
+                        totalPriceQuotation.put(vendorPart, sum);
+                    }
+                }
                 //check xem part nào có vendor nào
                 for (VspPartQuotationDto check : listPartAndVendor) {
+                    String vendorPart = vendor.getVendorCode() + check.getPartCode();
 
                     Set<String> checkVendorValid = new HashSet<>();
                     for (BiddingPackageItemQuotationDto checkPart : check.getItems()) {
@@ -202,7 +215,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 .build();
                         partQuotationFinanceDto.setEvaluationDate(now);
                         partQuotationFinanceDto.setStatus(Constants.NEW);
-
+                        if (evaluationType.getEvaluationCode().equals("DGTC")) {
+                            item.setQuotationPrice(totalPriceQuotation.get(vendorPart));
+                        }
                         EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
                         listEvaluationTech.add(cmd);
                     }
@@ -773,6 +788,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
         }
         //filter by partCode
+
         for (String i : partCodes) {
             VendorEvaluationFinancePartDto vendorEvaluationFinancePartDto = new VendorEvaluationFinancePartDto();
             vendorEvaluationFinancePartDto.setPartCode(i);
@@ -784,7 +800,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<EvaluationDocumentDetail> listEvaluation = evaluationDocumentDetailRepository.findByEvaluationDocumentIdInAndStatus(evaluationDocumentIds.keySet(), Constants.ENTITY_ACTIVE);
 
         if (listEvaluation.size() == 0) {
-
+            Map<String, Boolean> checkItemDup = new HashMap<>();
             for (String evaluationId : evaluationDocumentIds.keySet()) {
                 //nếu chưa có thì tạo mới
                 // lấy hàm lấy thông tin bên chỗ a Thắng
@@ -800,6 +816,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .partCode(evaluationDocumentIds.get(evaluationId).getPartCode())
                             .keyFinance(i.getShortenCode())
                             .build();
+
+                    if (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT")){
+                        evaluationDocumentDetail.setValue(evaluationDocumentIds.get(evaluationId).getQuotationPrice());
+                    }
 
                     if (evaluationDocumentIds.get(evaluationId).getEvaluationMethod().equals("PASS_OR_FAIL")) {
                         evaluationDocumentDetail.setMaxScore(i.getScore());
@@ -817,12 +837,19 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 vendorEvaluationFinanceVendorDto.setVendor(evaluationDocumentIds.get(evaluationId).getVendorCode());
                 vendorEvaluationFinanceVendorDto.setDetails(listEvaluationResult);
 
-                for (VendorEvaluationFinancePartDto result : listResult){
-                    if (result.getPartCode().equals(evaluationDocumentIds.get(evaluationId).getPartCode())){
+
+                for (VendorEvaluationFinancePartDto result : listResult) {
+                    String itemDup = evaluationDocumentIds.get(evaluationId).getVendorCode() + "_" + result.getPartCode();
+                    if (checkItemDup.get(itemDup) != null) {
+                        continue;
+                    }
+                    if (result.getPartCode().equals(evaluationDocumentIds.get(evaluationId).getPartCode())) {
                         List<VendorEvaluationFinanceVendorDto> list = new ArrayList<>(result.getVendors());
                         list.add(vendorEvaluationFinanceVendorDto);
                         result.setVendors(list);
+                        checkItemDup.put(itemDup, true);
                     }
+
                 }
             }
             dto.setEvaluationType(evaluationType);
@@ -834,8 +861,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 vendorEvaluationFinanceVendorDto.setVendor(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode());
                 vendorEvaluationFinanceVendorDto.setDetails(listEvaluation);
 
-                for (VendorEvaluationFinancePartDto result : listResult){
-                    if (result.getPartCode().equals(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getPartCode())){
+                for (VendorEvaluationFinancePartDto result : listResult) {
+                    if (result.getPartCode().equals(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getPartCode())) {
                         List<VendorEvaluationFinanceVendorDto> list = new ArrayList<>(result.getVendors());
                         list.add(vendorEvaluationFinanceVendorDto);
                         result.setVendors(list);
@@ -1027,30 +1054,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
         return result;
     }
-
-//    public List<VendorEvaluationDto> getAllByVendor(Long cid, String uid, EvaluationDocumentCommand command, String vendorCode) {
-//        List<VendorEvaluationDto> result = new ArrayList<>();
-//        List<EvaluationDocument> evaluationDocumentList = repository.findByBiddingCodeAndEvaluationTypeAndVendorCodeAndTypeAndStatus(command.getBiddingCode(), command.getEvaluationType(), vendorCode, "KT", Constants.ENTITY_ACTIVE);
-//        if (evaluationDocumentList.size() == 0) {
-//            return new ArrayList<>();
-//        } else {
-//            Map<String, EvaluationDocument> map = new HashMap<>();
-//            for (EvaluationDocument i : evaluationDocumentList) {
-//                map.put(i.getId(), i);
-//            }
-//            for (String id : map.keySet()) {
-//                VendorEvaluationDto dto = new VendorEvaluationDto();
-//                EvaluationDocument evaluationDocument = map.get(id);
-//                dto.setComment(evaluationDocument.getComment());
-//                dto.setEmployeeId(evaluationDocument.getEmployeeId());
-//                dto.setEmployeeName(evaluationDocument.getEmployeeName());
-//                dto.setEvaluationName(evaluationDocument.getEvaluationName());
-//                dto.setEvaluation(evaluationDocumentDetailRepository.findByEvaluationDocumentIdAndStatus(id, Constants.ENTITY_ACTIVE));
-//                result.add(dto);
-//            }
-//        }
-//        return result;
-//    }
 
     @Transactional
     public EvaluationDocument changeState(Long cid, String uid, String id, String state) {
