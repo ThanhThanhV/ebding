@@ -2,9 +2,7 @@ package com.xdp.service;
 
 import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
-import com.xdp.command.BiddingReportCommand;
-import com.xdp.command.BidsOpenReportStateCommand;
-import com.xdp.command.DecisionCommand;
+import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
@@ -115,6 +113,13 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
 
         biddingReport.setCode(genericCode(companyId, command.getType()));
 
+        if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue())) {
+            BiddingReportProposeCommand[] proposes = MapperUtils.map(command.getPropose(), BiddingReportProposeCommand[].class);
+            biddingReport.setPropose(new Gson().toJson(proposes));
+
+            biddingReport.setNegotiateContract(new Gson().toJson(command.getNegotiateContracts()));
+        }
+
         if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT.getValue())) {
             if (command.getEmitDate() == null) throw new BsrException(400, "Validate error");
             validateLetter(command.getLetters());
@@ -132,8 +137,15 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
 
         biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
         biddingReport.setEmitDate(command.getEmitDate());
-        biddingReport.setPropose(command.getPropose());
+//        biddingReport.setPropose(command.getPropose());
         biddingReport.setReason(command.getReason());
+
+        if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue())) {
+            BiddingReportProposeCommand[] proposes = MapperUtils.map(command.getPropose(), BiddingReportProposeCommand[].class);
+            biddingReport.setPropose(new Gson().toJson(proposes));
+
+            biddingReport.setNegotiateContract(new Gson().toJson(command.getNegotiateContracts()));
+        }
 
         if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT.getValue())) {
             if (command.getEmitDate() == null) throw new BsrException(400, "Validate error");
