@@ -861,6 +861,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             dto.setEvaluationType(evaluationType);
             dto.setDetails(listResult);
         } else {
+            Map<String, Boolean> checkItemDup = new HashMap<>();
             for (EvaluationDocumentDetail i : listEvaluation) {
                 List<VendorEvaluationFinanceVendorDto> vendors = new ArrayList<>();
                 VendorEvaluationFinanceVendorDto vendorEvaluationFinanceVendorDto = new VendorEvaluationFinanceVendorDto();
@@ -868,11 +869,17 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 vendorEvaluationFinanceVendorDto.setDetails(listEvaluation);
 
                 for (VendorEvaluationFinancePartDto result : listResult) {
+                    String itemDup = evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode() + "_" + result.getPartCode();
+                    if (checkItemDup.get(itemDup) != null) {
+                        continue;
+                    }
                     if (result.getPartCode().equals(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getPartCode())) {
                         List<VendorEvaluationFinanceVendorDto> list = new ArrayList<>(result.getVendors());
                         list.add(vendorEvaluationFinanceVendorDto);
                         result.setVendors(list);
+                        checkItemDup.put(itemDup, true);
                     }
+
                 }
             }
 
