@@ -5,10 +5,10 @@ import lombok.Getter;
 @Getter
 public enum HsMethodEnum {
 //    phương pháp xử lý tình huống
-    INVITE_NEGOTIATE("INVITE_NEGOTIATE"),
-    RE_OFFER("RE_OFFER"),
-    ADJUST_BUDGET("ADJUST_BUDGET"),
-    OTHER("OTHER");
+    INVITE_NEGOTIATE("INVITE_NEGOTIATE"), // mời đàm phán
+    RE_OFFER("RE_OFFER"), // chào lại giá
+    ADJUST_BUDGET("ADJUST_BUDGET"), // điều chỉnh dự toán
+    OTHER("OTHER"); // lựa chọn khác --> chưa làm
 
     private final String value;
 

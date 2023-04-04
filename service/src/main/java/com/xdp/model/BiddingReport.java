@@ -53,7 +53,10 @@ public class BiddingReport extends PersistableEntity<String> {
     private String propose; // Kiến nghị/ đề xuất
 
     @Column(columnDefinition = "nvarchar(2000)", length = 2000)
-    private String reason; // Lý do hủy thầu
+    private String negotiateContract; // Đàm phán hợp đồng, là mảng theo phần
+
+    @Column(columnDefinition = "nvarchar(2000)", length = 2000)
+    private String reason; // Lý do hủy thầu, thời gian đánh giá hồ sơ dự thầu
 
     //    bao cao tham dinh HSDXKT, HSDXTC, KQ LCNT
     //    danh sach quyet dinh, cong van theo can cu quyet dinh chung
