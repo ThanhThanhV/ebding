@@ -17,6 +17,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class VendorEvaluationDto {
+    private String id;
     private String employeeId;
     private String employeeName;
     private String comment;
@@ -27,6 +28,8 @@ public class VendorEvaluationDto {
     private String partCode;
     private String result;
     private String rank;
-    private String id;
+    private String statusNegotiation;
+    private Long quotationPrice;
+    private Long totalPrice;
     private List<EvaluationDocumentDetail> details;
 }
