@@ -17,9 +17,12 @@ import java.util.List;
 @Log4j2
 public class DocumentAppraisalReportDto {
     private String id;
+
     private Long companyId;
 
     private String type;
+
+    private String state;
 
     private String biddingPackageCode;
 
@@ -27,9 +30,19 @@ public class DocumentAppraisalReportDto {
 
     private String vendorSelectionMethod;
 
-    private String baseInfoLegalInfo;
+    private String bidSolicitorPropose;
+
+    private String expertTeamPropose;
+
+    private String appraisalTeamPropose;
+
+    private String biddingType;
+
+    private String contractType;
 
     private String generalDecisionLegalInfo;
+
+    private String baseInfoLegalInfo;
 
     private String decisionAddGrounds;
 
@@ -41,15 +54,22 @@ public class DocumentAppraisalReportDto {
 
     private String vendorSelectionSummary;
 
-    private String propose;
-
+    //    ý kiến của tổ thẩm định
     private String appraisalTeamComment;
 
-    private String biddingType;
+    //    ve y kien khac biet bao luu
+    private String expertDiffOpinionComment;
 
-    private String contractType;
+    private String expertDiffAppraisalComment;
 
-    private String state;
+    private String bidDiffOpinionComment;
+
+    private String bidDiffAppraisalComment;
+
+    //    nhận xét
+    private String comment;
+
+    private String propose;
 
     private List<AppraisalContentDto> appraisalContents;
 

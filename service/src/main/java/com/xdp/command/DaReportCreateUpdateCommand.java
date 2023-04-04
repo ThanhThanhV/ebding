@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.persistence.Column;
 import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.List;
@@ -44,15 +45,37 @@ public class DaReportCreateUpdateCommand implements Serializable {
     //    Tóm tắt toàn bộ quá trình tổ chức lựa chọn nhà thầu *
     private String vendorSelectionSummary;
 
-    //   Kiến nghị của bên mời thầu về kết quả đánh giá hồ sơ đề xuất về kỹ thuật *
-    private String propose;
+    private String bidSolicitorPropose;
+
+    //    Kiến nghị của Tổ chuyên gia về kết quả lựa chọn nhà thầu *
+    private String expertTeamPropose;
+
+    //    Kiến nghị của Tổ thẩm định về kết quả lựa chọn nhà thầu *
+    private String appraisalTeamPropose;
 
     //    ý kiến của tổ thẩm định
     private String appraisalTeamComment;
 
+    //    Tổng hợp các ý kiến khác biệt, bảo lưu của các thành viên tổ chuyên gia (nếu có)
+    private String expertDiffOpinionComment;
+    //    Ý kiến thẩm định về các ý kiến khác biệt, bảo lưu của các thành viên tổ chuyên gia (nếu có)
+    private String expertDiffAppraisalComment;
+    //    Tổng hợp các ý kiến khác biệt, bảo lưu của bên mời thầu với tổ chuyên gia (nếu có)ư
+    private String bidDiffOpinionComment;
+    //    Ý kiến thẩm định về ý kiến khác biệt, bảo lưu của bên mời thầu với tổ chuyên gia (nếu có)
+    private String bidDiffAppraisalComment;
+    //    nhận xét
+    private String comment;
+
+    //    Số QĐ phê duyệt tổ thẩm định
+    private String appraisalTeamNo;
+
     private String contractType;
 
     private String biddingType;
+
+    //    kiến nghị
+    private List<AcProposeCommand> propose;
 
     private List<AcCreateUpdateCommand> appraisalContents;
 }

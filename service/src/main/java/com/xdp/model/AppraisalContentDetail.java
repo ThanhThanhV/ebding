@@ -33,9 +33,6 @@ public class AppraisalContentDetail extends PersistableEntity<String> {
     //  danh dau cac noi dung kiem tra co quan he thu bac, cha con
     private String parentNumber;
 
-    //    khoi noi dung vd tong hop ket qua tham dinh
-    private String blockContent;
-
     //    Nội dung kiểm tra
     @Column(columnDefinition = "nvarchar(255)")
     private String requireContent;

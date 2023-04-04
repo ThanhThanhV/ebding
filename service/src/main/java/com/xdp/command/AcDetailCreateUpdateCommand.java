@@ -21,8 +21,8 @@ public class AcDetailCreateUpdateCommand implements Serializable {
     //  danh dau cac noi dung kiem tra co quan he thu bac, cha con
     private String parentNumber;
 
-    //    khoi noi dung vd tong hop ket qua tham dinh
-    private String blockContent;
+//    //    khoi noi dung vd tong hop ket qua tham dinh
+//    private String blockContent;
 
     //    Nội dung kiểm tra
     private String requireContent;
