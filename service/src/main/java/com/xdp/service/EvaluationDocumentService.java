@@ -579,6 +579,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         Set<String> evaluationDocumentIds = new HashSet<>();
         for (EvaluationDocument e : check) {
+            e.setComment(command.getComment());
             evaluationDocumentIds.add(e.getId());
         }
         //kiểm tra xem có các tiêu chí k
@@ -771,10 +772,12 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
         Map<String, EvaluationDocument> evaluationDocumentIds = new HashMap<>();
         Map<String, List<EvaluationDocument>> listPart = new HashMap<>();
+        Map<String, String> comment = new HashMap<>();
         Set<String> partCodes = new HashSet<>();
         for (EvaluationDocument i : evaluationDocument) {
             evaluationDocumentIds.put(i.getId(), i);
             partCodes.add(i.getPartCode());
+            comment.put(i.getPartCode(), i.getComment());
             if (listPart.get(i.getPartCode()) == null) {
                 listPart.put(i.getPartCode(), List.of(i));
             } else {
@@ -788,6 +791,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         for (String i : partCodes) {
             VendorEvaluationFinancePartDto vendorEvaluationFinancePartDto = new VendorEvaluationFinancePartDto();
             vendorEvaluationFinancePartDto.setPartCode(i);
+            vendorEvaluationFinancePartDto.setComment(comment.get(i));
             vendorEvaluationFinancePartDto.setVendors(new ArrayList<>());
             listResult.add(vendorEvaluationFinancePartDto);
 

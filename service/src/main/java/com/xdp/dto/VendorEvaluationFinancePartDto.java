@@ -16,5 +16,6 @@ import java.util.List;
 @Log4j2
 public class VendorEvaluationFinancePartDto {
     private String partCode;
+    private String comment;
     private List<VendorEvaluationFinanceVendorDto> vendors;
 }
