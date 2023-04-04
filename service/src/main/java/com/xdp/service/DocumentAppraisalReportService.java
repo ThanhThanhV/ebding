@@ -1,18 +1,17 @@
 package com.xdp.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.google.gson.Gson;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.DaReportCreateUpdateCommand;
+import com.xdp.command.DaReportStateCommand;
 import com.xdp.command.DecisionCommand;
 import com.xdp.dto.AppraisalContentDto;
-import com.xdp.dto.BiddingReportListDto;
 import com.xdp.dto.DaReportShortlistDto;
 import com.xdp.dto.DocumentAppraisalReportDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.BiddingReport;
 import com.xdp.model.DocumentAppraisalReport;
 import com.xdp.repository.DaReportRepository;
 import com.xdp.utils.constant.Constants;
@@ -43,17 +42,18 @@ import java.util.Set;
 public class DocumentAppraisalReportService {
     private final DaReportRepository daReportRepository;
     private final AppraisalContentService appraisalContentService;
+    private final ObjectMapper objectMapper;
 
     @Transactional
-    public DocumentAppraisalReportDto create(Long companyId, String actorId, DaReportCreateUpdateCommand command) {
+    public DocumentAppraisalReportDto create(Long companyId, String actorId, DaReportCreateUpdateCommand command) throws JsonProcessingException {
         //        TODO change Gson to Jackson
        //        TODO validate condition to create
-//        boolean isExists = biddingReportRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType
-//                (companyId, command.getBiddingPackageCode(), BiddingReportStateEnum.CANCELED.getValue(),
-//                        Constants.ENTITY_ACTIVE, command.getType());
-//        if(isExists){
-//            throw new BusinessException("document_appraisal_report_exists");
-//        }
+        boolean isExists = daReportRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType
+                (companyId, command.getBiddingPackageCode(), BiddingReportStateEnum.CANCELED.getValue(),
+                        Constants.ENTITY_ACTIVE, command.getType());
+        if(isExists){
+            throw new BusinessException("document_appraisal_report_exists");
+        }
         validateDecision(command.getBaseInfoLegalInfo());
         validateDecision(command.getGeneralDecisionLegalInfo());
         DocumentAppraisalReport report  = DocumentAppraisalReport.builder()
@@ -83,10 +83,12 @@ public class DocumentAppraisalReportService {
                 .createBy(actorId)
                 .build();
         if(command.getBaseInfoLegalInfo() != null){
-            report.setBaseInfoLegalInfo(new Gson().toJson(command.getBaseInfoLegalInfo()));
+            String baseInfoLegalInfo = objectMapper.writeValueAsString(command.getBaseInfoLegalInfo());
+            report.setBaseInfoLegalInfo(baseInfoLegalInfo);
         }
         if(command.getGeneralDecisionLegalInfo() != null){
-            report.setGeneralDecisionLegalInfo(new Gson().toJson(command.getGeneralDecisionLegalInfo()));
+            String generalDecisionLegalInfo = objectMapper.writeValueAsString(command.getGeneralDecisionLegalInfo());
+            report.setGeneralDecisionLegalInfo(generalDecisionLegalInfo);
         }
         DocumentAppraisalReport biddingReport = daReportRepository.save(report);
 //        create appraisal content, appraisal content detail
@@ -102,7 +104,7 @@ public class DocumentAppraisalReportService {
 
     @Transactional
     public DocumentAppraisalReportDto update(Long companyId, String actorId, String documentAppraisalReportId,
-                                             DaReportCreateUpdateCommand command) {
+                                             DaReportCreateUpdateCommand command) throws JsonProcessingException {
         Optional<DocumentAppraisalReport> documentAppraisalReportOptional =
                 daReportRepository.findByCompanyIdAndIdAndStatus
                         (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
@@ -113,12 +115,12 @@ public class DocumentAppraisalReportService {
 //        TODO set value by type
         DocumentAppraisalReport documentAppraisalReport = documentAppraisalReportOptional.get();
         if(!CompareUtil.compare(documentAppraisalReport.getBiddingPackageCode(), command.getBiddingPackageCode())){
-//            boolean isExists = biddingReportRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType
-//                    (companyId, command.getBiddingPackageCode(), BiddingReportStateEnum.CANCELED.getValue(),
-//                            Constants.ENTITY_ACTIVE, command.getType());
-//            if(isExists){
-//                throw new BusinessException("document_appraisal_report_exists");
-//            }
+            boolean isExists = daReportRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType
+                    (companyId, command.getBiddingPackageCode(), BiddingReportStateEnum.CANCELED.getValue(),
+                            Constants.ENTITY_ACTIVE, command.getType());
+            if(isExists){
+                throw new BusinessException("document_appraisal_report_exists");
+            }
         }
         validateDecision(command.getBaseInfoLegalInfo());
         validateDecision(command.getGeneralDecisionLegalInfo());
@@ -146,10 +148,12 @@ public class DocumentAppraisalReportService {
         documentAppraisalReport.setAppraisalTeamNo(command.getAppraisalTeamNo());
         documentAppraisalReport.setUpdateBy(actorId);
         if(command.getBaseInfoLegalInfo() != null){
-            documentAppraisalReport.setBaseInfoLegalInfo(new Gson().toJson(command.getBaseInfoLegalInfo()));
+            String baseInfoLegalInfo = objectMapper.writeValueAsString(command.getBaseInfoLegalInfo());
+            documentAppraisalReport.setBaseInfoLegalInfo(baseInfoLegalInfo);
         }
         if(command.getGeneralDecisionLegalInfo() != null){
-            documentAppraisalReport.setGeneralDecisionLegalInfo(new Gson().toJson(command.getGeneralDecisionLegalInfo()));
+            String generalDecisionLegalInfo = objectMapper.writeValueAsString(command.getGeneralDecisionLegalInfo());
+            documentAppraisalReport.setGeneralDecisionLegalInfo(generalDecisionLegalInfo);
         }
         DocumentAppraisalReport savedReport = daReportRepository.save(documentAppraisalReport);
 
@@ -181,9 +185,19 @@ public class DocumentAppraisalReportService {
     }
 
     @Transactional(readOnly = true)
-    public BiddingReport changeState(Long companyId, String actorId,
-                                     String documentAppraisalReportId, String nextState) {
-        return null;
+    public DocumentAppraisalReport changeState(Long companyId, String actorId,
+                                               String documentAppraisalReportId, DaReportStateCommand command) {
+        Optional<DocumentAppraisalReport> documentAppraisalReportOptional =
+                daReportRepository.findByCompanyIdAndIdAndStatus
+                        (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
+        if (documentAppraisalReportOptional.isEmpty()) {
+            throw new BusinessException("appraisal_report_not_found");
+        }
+        DocumentAppraisalReport documentAppraisalReport = documentAppraisalReportOptional.get();
+        documentAppraisalReport.setState(command.getNextState());
+        documentAppraisalReport.setAppraisalTeamNo(actorId);
+        documentAppraisalReport.setModifiedDate(Date.from(Instant.now()));
+        return daReportRepository.save(documentAppraisalReport);
     }
 
     @Transactional(readOnly = true)

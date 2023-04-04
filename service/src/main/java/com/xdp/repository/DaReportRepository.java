@@ -44,4 +44,7 @@ public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, St
                                @Param("from") Date from,
                                @Param("to") Date to,
                                Pageable pageable);
+
+    boolean existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType
+            (Long companyId, String biddingPackageCode, String state, int status, String type);
 }
