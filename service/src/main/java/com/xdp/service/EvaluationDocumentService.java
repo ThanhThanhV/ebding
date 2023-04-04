@@ -291,6 +291,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 //                    }
 //                }
 //            }
+//            List<VspPartQuotationDto> listPartAndVendor = vspPartService.filterItemsByBiddingCodeAndVendorIds(cid, command.getBiddingCode(), vendorEvaluationIds);
+//
+//
+//            //check xem part nào có vendor nào
+//            for (VspPartQuotationDto check : listPartAndVendor) {
+//
+//            }
 
             // Thực hiện tạo đánh giá
             for (String vendorCode : listVendors.keySet()) {
@@ -741,7 +748,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             partCodes.add(i.getPartCode());
         }
         //filter by partCode
-        for (String i : partCodes){
+        for (String i : partCodes) {
             VendorEvaluationFinancePartDto vendorEvaluationFinancePartDto = new VendorEvaluationFinancePartDto();
             vendorEvaluationFinancePartDto.setPartCode(i);
             vendorEvaluationFinancePartDto.setDetails(new ArrayList<>());
@@ -778,8 +785,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         evaluationDocumentDetail.setKeyFinance("key" + i);
                     }
                     listEvaluation.add(evaluationDocumentDetail);
-                    for(VendorEvaluationFinancePartDto list : listResult){
-                        if (evaluationDocumentDetail.getPartCode().equals(list.getPartCode())){
+                    for (VendorEvaluationFinancePartDto list : listResult) {
+                        if (evaluationDocumentDetail.getPartCode().equals(list.getPartCode())) {
                             list.getDetails().add(evaluationDocumentDetail);
                         }
                     }
@@ -790,9 +797,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             dto.setEvaluationType(evaluationType);
             dto.setDetails(listResult);
         } else {
-            for(EvaluationDocumentDetail i : listEvaluation){
-                for(VendorEvaluationFinancePartDto list : listResult){
-                    if (i.getPartCode().equals(list.getPartCode())){
+            for (EvaluationDocumentDetail i : listEvaluation) {
+                for (VendorEvaluationFinancePartDto list : listResult) {
+                    if (i.getPartCode().equals(list.getPartCode())) {
                         list.getDetails().add(i);
                     }
                 }
@@ -1081,8 +1088,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     }
 
     public List<String> getAllBiddingDone(Long cid, String uid) {
-        List<EvaluationDocument> listDone = repository.findByTypeAndDoneAndStatus("TC", true,  Constants.ENTITY_ACTIVE);
-        List<EvaluationDocument> listPending = repository.findByTypeAndDoneAndStatus("TC", true,  Constants.ENTITY_ACTIVE);
+        List<EvaluationDocument> listDone = repository.findByTypeAndDoneAndStatus("TC", true, Constants.ENTITY_ACTIVE);
+        List<EvaluationDocument> listPending = repository.findByTypeAndDoneAndStatus("TC", true, Constants.ENTITY_ACTIVE);
         Set<String> biddingDone = new HashSet<>();
         Set<String> biddingPending = new HashSet<>();
         for (EvaluationDocument item : listDone) {

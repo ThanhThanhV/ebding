@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.DaReportCreateUpdateCommand;
@@ -14,6 +15,7 @@ import com.xdp.model.BiddingReport;
 import com.xdp.repository.BiddingReportRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingReportStateEnum;
+import io.vertx.core.json.Json;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
@@ -74,8 +76,12 @@ public class DocumentAppraisalReportService {
         }
         BiddingReport biddingReport = biddingReportRepository.save(report);
 //        create appraisal content, appraisal content detail
-        appraisalContentService.createOrUpdate(companyId, actorId, biddingReport.getId(),
-                command.getAppraisalContents(), Constants.CMD_CREATE);
+        try{
+            appraisalContentService.createOrUpdate(companyId, actorId, biddingReport.getId(),
+                    command.getAppraisalContents(), Constants.CMD_CREATE);
+        }catch (JsonProcessingException exception){
+            throw new BusinessException("Error convert json: " + exception.getMessage());
+        }
 
         return MapperUtils.map(report, BiddingReportDto.class);
     }
@@ -126,8 +132,13 @@ public class DocumentAppraisalReportService {
         BiddingReport savedReport = biddingReportRepository.save(documentAppraisalReport);
 
         //        create appraisal content, appraisal content detail
-        appraisalContentService.createOrUpdate(companyId, actorId, documentAppraisalReport.getId(),
-                command.getAppraisalContents(), Constants.CMD_UPDATE);
+        try{
+            appraisalContentService.createOrUpdate(companyId, actorId, documentAppraisalReport.getId(),
+                    command.getAppraisalContents(), Constants.CMD_UPDATE);
+        }catch (JsonProcessingException exception){
+            throw new BusinessException("Error convert json: " + exception.getMessage());
+        }
+
         return MapperUtils.map(savedReport, BiddingReportDto.class);
     }
 

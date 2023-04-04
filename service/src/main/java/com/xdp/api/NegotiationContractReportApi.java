@@ -1,6 +1,7 @@
 package com.xdp.api;
 
 import com.xdp.command.NegoCreateUpdateCommand;
+import com.xdp.command.NegoReportCreateCommand;
 import com.xdp.command.NegoUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.NegotiationContractReportService;
@@ -48,6 +49,17 @@ public class NegotiationContractReportApi {
         }
     }
 
+    @PostMapping("/create/report")
+    public ResponseEntity createNegoReport(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @RequestBody @Valid NegoReportCreateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(negotiationContractReportService.createNegoReport(companyId, userId, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
     //cập nhật 1 phần
     @PutMapping("/part/{id}")
     public ResponseEntity updatePart(@RequestHeader("cid") Long companyId,
@@ -79,6 +91,13 @@ public class NegotiationContractReportApi {
                                  @RequestHeader("uid") String userId,
                                  @PathVariable("id") String id) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.findOneNego(companyId, userId, id));
+    }
+
+    @GetMapping("/report-detail/{id}")
+    public ResponseEntity negoDetailReport(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @PathVariable("id") String id) {
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.findOneNegoReport(companyId, userId, id));
     }
 
     @GetMapping("/report/{biddingCode}")
