@@ -70,8 +70,9 @@ public class EvaluationDocumentApi {
                                                                   @RequestHeader("uid") String uid,
                                                                   @RequestParam() String evaluationType,
                                                                   @RequestParam() String vendorCode,
+                                                                  @RequestParam() String partCode,
                                                                   @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinal(cid, uid, biddingCode, evaluationType, vendorCode));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinal(cid, uid, biddingCode, evaluationType, vendorCode, partCode));
     }
 
     //Lấy thông tin chi tiết 1 tiêu chí đối với loại là đánh giá Tài chính
