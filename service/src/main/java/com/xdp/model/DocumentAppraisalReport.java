@@ -107,4 +107,7 @@ public class DocumentAppraisalReport extends PersistableEntity<String> {
 
     @Column(columnDefinition = "nvarchar(4000)")
     private String propose;
+
+    @Column(columnDefinition = "nvarchar(500)")
+    private String appraisalTeamNo;
 }

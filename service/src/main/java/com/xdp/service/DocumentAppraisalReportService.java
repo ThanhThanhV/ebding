@@ -79,6 +79,7 @@ public class DocumentAppraisalReportService {
                 .contractType(command.getContractType())
                 .biddingType(command.getBiddingType())
                 .comment(command.getComment())
+                .appraisalTeamNo(command.getAppraisalTeamNo())
                 .createBy(actorId)
                 .build();
         if(command.getBaseInfoLegalInfo() != null){
@@ -142,6 +143,7 @@ public class DocumentAppraisalReportService {
         documentAppraisalReport.setBidSolicitorPropose(command.getBidSolicitorPropose());
         documentAppraisalReport.setExpertTeamPropose(command.getExpertTeamPropose());
         documentAppraisalReport.setAppraisalTeamPropose(command.getAppraisalTeamPropose());
+        documentAppraisalReport.setAppraisalTeamNo(command.getAppraisalTeamNo());
         documentAppraisalReport.setUpdateBy(actorId);
         if(command.getBaseInfoLegalInfo() != null){
             documentAppraisalReport.setBaseInfoLegalInfo(new Gson().toJson(command.getBaseInfoLegalInfo()));
