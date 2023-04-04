@@ -95,7 +95,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
     @GetMapping("/get-employee")
     public ResponseEntity getEmployeeCreatePolicyAndDeploy(@RequestHeader("cid") Long cid,
                                                            @RequestHeader("uid") String uid,
-                                                           @RequestParam() String teamCode,
+                                                           @RequestParam(required = false) String teamCode,
                                                            @RequestParam() String biddingId,
                                                            @RequestParam(required = false) String biddingType
     ) {
