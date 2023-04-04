@@ -4,10 +4,13 @@ import com.xdp.command.DaReportCreateUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.DocumentAppraisalReportService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.text.ParseException;
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -43,5 +46,26 @@ public class DocumentAppraisalReportApi {
                                  @RequestHeader("uid") String userId,
                                  @PathVariable("id") String id) {
         return ResponseUtils.handlerSuccess(documentAppraisalReportService.findOne(companyId, userId, id));
+    }
+
+    @GetMapping
+    public ResponseEntity filter(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @RequestParam(required = false) String query,
+                                 @RequestParam(required = false) List<String> biddingPackageCode,
+                                 @RequestParam(required = false) List<String> state,
+                                 @RequestParam(required = false) List<String> biddingType,
+                                 @RequestParam(required = false) List<String> vendorSelectionMethod,
+                                 @RequestParam(required = false) List<String> contractType,
+                                 @RequestParam(required = false) List<String> type,
+                                 Pageable pageable) {
+        try {
+            return ResponseUtils.handlerSuccess(documentAppraisalReportService.filter
+                    (companyId, userId, query, biddingPackageCode, state, biddingType, vendorSelectionMethod,
+                            contractType, type, pageable));
+
+        } catch (ParseException parseException) {
+            return ResponseUtils.handlerException(parseException);
+        }
     }
 }
