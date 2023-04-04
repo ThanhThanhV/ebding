@@ -817,7 +817,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .keyFinance(i.getShortenCode())
                             .build();
 
-                    if (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT")){
+                    if (evaluationDocumentDetail.getKeyFinance() != null && evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT")){
                         evaluationDocumentDetail.setValue(evaluationDocumentIds.get(evaluationId).getQuotationPrice());
                     }
 
