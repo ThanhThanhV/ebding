@@ -688,19 +688,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 canSave++;
                             }
                         }
-
-                        //@TODO cần cập nhật chỗ a Thắng để tính rank
-                        if (check.get(0).getEvaluationMethod().equals("GTN") || check.get(0).getEvaluationMethod().equals("KHKTG")) {
-                            if (i.getPass() == null) {
-                                throw new BsrException(400, "pass is null");
-                            }
-                        }
                     }
 
                 }
-            }
-            if (canSave != command.getDetails().size()) {
-                throw new BsrException(400, "cannot_save");
             }
             for (EvaluationDocument i : check) {
                 i.setComment(command.getComment());
