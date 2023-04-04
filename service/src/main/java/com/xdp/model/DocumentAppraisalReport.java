@@ -37,15 +37,15 @@ public class DocumentAppraisalReport extends PersistableEntity<String> {
     private String vendorSelectionMethod; // phương thức lựa chọn: 1 túi, 2 túi
 
     //   Kiến nghị của bên mời thầu về kết quả đánh giá hồ sơ đề xuất về kỹ thuật *
-    @Column(columnDefinition = "nvarchar(2000)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String bidSolicitorPropose;
 
     //    Kiến nghị của Tổ chuyên gia về kết quả lựa chọn nhà thầu *
-    @Column(columnDefinition = "nvarchar(2000)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String expertTeamPropose;
 
     //    Kiến nghị của Tổ thẩm định về kết quả lựa chọn nhà thầu *
-    @Column(columnDefinition = "nvarchar(2000)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String appraisalTeamPropose;
 
     private String biddingType;
