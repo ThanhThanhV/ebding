@@ -17,11 +17,9 @@ import java.util.List;
 @Log4j2
 public class BiddingReportNegotiateContractCommand implements Serializable {
     @NotNull
-    private String partCode; // phần số 1-2-3-4
+    private String partCode;
+    @NotNull
+    private DecisionCommand decision; // số công văn mời đàm phán trả vè từ EO
     @NotNull
     private String propose; // Kiến nghị của phần
-    @NotNull
-    private String situationReport; // báo cáo tình huồng
-    private String situationCase; // loại tình huống: Mời đàm phán, chào lại giá, điều chỉnh dự toán --> HsMethodEnum
-    private List<String> vendorCodes; // dánh sách vendor mời đàm phán
 }
