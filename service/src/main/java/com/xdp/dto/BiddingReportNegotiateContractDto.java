@@ -16,9 +16,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class BiddingReportNegotiateContractDto {
-    private String partCode; // phần số 1-2-3-4
-    private String propose; // Kiến nghị của phần
-    private String situationReport; // báo cáo tình huồng
-    private String situationCase; // loại tình huống: Mời đàm phán, chào lại giá, điều chỉnh dự toán --> HsMethodEnum
-    private List<String> vendorCodes; // dánh sách vendor mời đàm phán
+    private String partCode;
+    private DecisionCommand decision;
+    private String propose;
 }

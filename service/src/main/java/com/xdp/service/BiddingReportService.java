@@ -117,7 +117,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
             BiddingReportProposeCommand[] proposes = MapperUtils.map(command.getPropose(), BiddingReportProposeCommand[].class);
             biddingReport.setPropose(new Gson().toJson(proposes));
 
-            biddingReport.setNegotiateContract(new Gson().toJson(command.getNegotiateContracts()));
+            biddingReport.setNegotiateContract(new Gson().toJson(command.getNegotiateContract()));
         }
 
         if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT.getValue())) {
@@ -144,7 +144,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
             BiddingReportProposeCommand[] proposes = MapperUtils.map(command.getPropose(), BiddingReportProposeCommand[].class);
             biddingReport.setPropose(new Gson().toJson(proposes));
 
-            biddingReport.setNegotiateContract(new Gson().toJson(command.getNegotiateContracts()));
+            biddingReport.setNegotiateContract(new Gson().toJson(command.getNegotiateContract()));
         }
 
         if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT.getValue())) {
