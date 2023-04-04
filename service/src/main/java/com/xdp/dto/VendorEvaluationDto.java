@@ -24,6 +24,7 @@ public class VendorEvaluationDto {
     private String vendorName;
     private String evaluationType;
     private String evaluationName;
+    private String partCode;
     private String result;
     private String rank;
     private String id;

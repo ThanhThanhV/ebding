@@ -21,5 +21,6 @@ public class EvaluationDocumentDetailCreateCommand implements Serializable {
     private String employeeId;
     private String employeeName;
     private Long totalScore;
+    private String partCode;
     List<EvaluationDocumentDetailCommand> details;
 }

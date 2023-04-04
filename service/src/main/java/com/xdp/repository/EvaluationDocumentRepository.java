@@ -23,8 +23,9 @@ public interface EvaluationDocumentRepository extends BaseRepo<EvaluationDocumen
     List<EvaluationDocument> findByBiddingCodeAndTypeAndFinalEvaluationAndStatus(String biddingCode, String type, Boolean finalEvaluation, int status);
 
     List<EvaluationDocument> findByBiddingCodeAndTypeAndEvaluationTypeAndStatus(String biddingCode, String type, String evaluationType, int status);
+//    List<EvaluationDocument> findByBiddingCodeAndTypeAndEvaluationTypeAndPartCodeAndStatus(String biddingCode, String type, String evaluationType, String p int status);
 
-    Optional<EvaluationDocument> findByBiddingCodeAndTypeAndVendorCodeAndEvaluationTypeAndStatusAndFinalEvaluation(String biddingCode, String type, String vendorCode, String evaluationType, int status, Boolean finalEvaluation);
+    Optional<EvaluationDocument> findByBiddingCodeAndTypeAndVendorCodeAndEvaluationTypeAndStatusAndFinalEvaluationAndPartCode(String biddingCode, String type, String vendorCode, String evaluationType, int status, Boolean finalEvaluation, String partCode);
 
     List<EvaluationDocument> findByEmployeeIdAndBiddingCodeAndTypeAndStatus(String employeeId, String biddingCode, String type, int status);
 

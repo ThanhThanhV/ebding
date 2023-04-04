@@ -18,6 +18,7 @@ import java.util.List;
 public class EvaluationDocumentCheckDto {
     private String biddingCode;
     private String vendorCode;
+    private String partCode;
     private String status;
     private Boolean isDone;
 }
