@@ -11,6 +11,7 @@ import com.xdp.dto.DaReportShortlistDto;
 import com.xdp.dto.DocumentAppraisalReportDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
+import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.DocumentAppraisalReport;
 import com.xdp.repository.DaReportRepository;
@@ -39,7 +40,7 @@ import java.util.Set;
 @Service
 @Log4j2
 @RequiredArgsConstructor
-public class DocumentAppraisalReportService {
+public class DocumentAppraisalReportService implements Loggable {
     private final DaReportRepository daReportRepository;
     private final AppraisalContentService appraisalContentService;
     private final ObjectMapper objectMapper;
@@ -277,6 +278,18 @@ public class DocumentAppraisalReportService {
                 Set<ConstraintViolation<DecisionCommand>> violations = validator.validate(letter);
                 if (violations.size() > 0) throw new BsrException(400, "Validate error");
             }
+        }
+    }
+//apply for convert json object to json string
+    private String convertObject(Object object){
+        try{
+            if(object == null){
+                return null;
+            }
+            return objectMapper.writeValueAsString(object);
+        }catch (JsonProcessingException exception) {
+            getLogger().error("error convert json " + exception.getMessage());
+            return null;
         }
     }
 }
