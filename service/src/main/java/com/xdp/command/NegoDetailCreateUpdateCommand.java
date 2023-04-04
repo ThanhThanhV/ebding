@@ -23,7 +23,7 @@ public class NegoDetailCreateUpdateCommand implements Serializable {
     private List<NegotiationBuyerDto> negotiationBuyer; //thành phần tham gia 2 --> lưu json
     private List<NegotiationVendorDto> negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
     private Date negotiationDate; //1 2
-    private TeamDto contact; //1
+    private List<TeamDto> contact; //1
     private String selectionPlanId; // phạm vi công việc
     private List<ReportCotentDto> reportContent; // nội dung biên bản
     private List<DecideDto> negotiationDecision; // số công văn đàm phán --> lưu json

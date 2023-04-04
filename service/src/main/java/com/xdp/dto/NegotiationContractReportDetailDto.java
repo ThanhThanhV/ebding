@@ -145,12 +145,12 @@ public class NegotiationContractReportDetailDto {
         }
     }
 
-    public TeamDto getContact() {
+    public List<TeamDto> getContact() {
         try {
             if (this.contact == null) {
                 return null;
             }
-            return new Gson().fromJson(this.contact, TeamDto.class);
+            return Arrays.asList(new Gson().fromJson(this.contact, TeamDto[].class));
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

@@ -47,6 +47,8 @@ public class EvaluationDocument extends PersistableEntity<String> {
     private Integer minScore; // điểm tối đá
     private String state; // trạng thái trình kí
     private Long quotationPrice; // báo giá phía portal
+    private Long afterPrice; // báo giá phía portal
     private Boolean finalEvaluation; // có p người đánh giá cuối k
     private String partCode;
+    private String statusNegotiation;
 }
