@@ -96,10 +96,11 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
     public ResponseEntity getEmployeeCreatePolicyAndDeploy(@RequestHeader("cid") Long cid,
                                                            @RequestHeader("uid") String uid,
                                                            @RequestParam() String teamCode,
-                                                           @RequestParam() String biddingId
+                                                           @RequestParam() String biddingId,
+                                                           @RequestParam(required = false) String biddingType
     ) {
         try {
-            return ResponseUtils.handlerSuccess(policyAndDeployService.getEmployeePolicyAndDeploy(cid, uid, biddingId, teamCode));
+            return ResponseUtils.handlerSuccess(policyAndDeployService.getEmployeePolicyAndDeploy(cid, uid, biddingId, teamCode, biddingType));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
