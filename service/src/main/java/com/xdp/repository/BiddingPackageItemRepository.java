@@ -61,4 +61,6 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
             "   ) p"
             , nativeQuery = true)
     List<Map<String, Integer>> getUnAvailablePrItemIn(@Param("companyId") Long companyId, List<String> prItemIds);
+
+    List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndPartCodeIn(Long companyId, String biddingPackageCode, List<String> partCodes);
 }

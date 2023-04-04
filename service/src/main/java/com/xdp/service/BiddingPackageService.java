@@ -702,4 +702,16 @@ public class BiddingPackageService implements Loggable {
         }
         return null;
     }
+
+    // Thực hiện hủy các phần của 1 gói thầu
+    public void cancelPartOf(Long companyId, String userId, String code, List<String> partCodes) {
+        if (partCodes.contains("ALL") || partCodes.contains("all")) {
+            changeState(companyId, userId, code, BiddingPackageEnum.CANCEL.getValue(), "cancel part");
+
+        } else {
+            // cancel each part
+            biddingPackageItemService.deleteItemsByPartCodeAndBiddingPackageCode(companyId, userId, code, partCodes);
+        }
+    }
+
 }
