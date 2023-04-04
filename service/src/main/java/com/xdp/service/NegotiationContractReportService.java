@@ -294,6 +294,40 @@ public class NegotiationContractReportService {
     }
 
     @Transactional
+    public NegotiationContractReportDetail updateNegoReportPart(Long companyId, String actorId, String negotiationContractReportId,
+                                                                NegoReportDetailCreateUpdateCommand commands) {
+        List<NegotiationContractReportDetail> check =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportId(negotiationContractReportId);
+        if (check.isEmpty()) {
+            throw new BusinessException("appraisal_report_not_found");
+        }
+        NegotiationContractReportDetail response = new NegotiationContractReportDetail();
+        for (NegotiationContractReportDetail detail : check) {
+            NegoReportDetailCreateUpdateCommand command = commands;
+
+            detail.setCompanyId(companyId);
+            detail.setNegotiationDate(command.getNegotiationDate());
+            detail.setSelectionPlanId(command.getSelectionPlanId());
+
+            if (command.getNegotiationBuyer() != null) {
+                detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
+            }
+            if (command.getNegotiationVendor() != null) {
+                detail.setNegotiationVendor(new Gson().toJson(command.getNegotiationVendor()));
+            }
+            if (command.getTotalPrice() != null) {
+                detail.setTotalPrice(new Gson().toJson(command.getTotalPrice()));
+            }
+            if (command.getReportContent() != null) {
+                detail.setReportContent(new Gson().toJson(command.getReportContent()));
+            }
+            response = detail;
+            negotiationContractReportDetailRepository.save(detail);
+        }
+        return response;
+    }
+
+    @Transactional
     public NegotiationContractReport updateNego(Long companyId, String actorId, String negotiationContractReportId,
                                                 NegoCreateUpdateCommand command) {
         Optional<NegotiationContractReport> check = negotiationContractReportRepository.findById(negotiationContractReportId);
