@@ -52,7 +52,7 @@ public class AppraisalContent extends PersistableEntity<String> {
     private String comment;
 
     //    kiến nghị
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String propose;
 
     //    Số QĐ phê duyệt tổ thẩm định
