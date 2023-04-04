@@ -64,12 +64,8 @@ public class DocumentAppraisalReportService {
                 .type(command.getType())
                 .decisionAddGrounds(command.getDecisionAddGrounds())
                 .baseInfoAddGrounds(command.getBaseInfoAddGrounds())
-                .techProEvaluationReport(command.getTechProEvaluationReport())
-                .financeProposalReport(command.getFinanceProposalReport())
                 .vendorSelectionSummary(command.getVendorSelectionSummary())
                 .state(BiddingReportStateEnum.NEW.getValue())
-                .bidSolicitorPropose(command.getBidSolicitorPropose())
-                .expertTeamPropose(command.getExpertTeamPropose())
                 .appraisalTeamPropose(command.getAppraisalTeamPropose())
                 .appraisalTeamComment(command.getAppraisalTeamComment())
                 .expertDiffOpinionComment(command.getExpertDiffOpinionComment())
@@ -79,7 +75,7 @@ public class DocumentAppraisalReportService {
                 .contractType(command.getContractType())
                 .biddingType(command.getBiddingType())
                 .comment(command.getComment())
-                .appraisalTeamNo(command.getAppraisalTeamNo())
+                .propose(command.getPropose())
                 .createBy(actorId)
                 .build();
         if(command.getBaseInfoLegalInfo() != null){
@@ -89,6 +85,26 @@ public class DocumentAppraisalReportService {
         if(command.getGeneralDecisionLegalInfo() != null){
             String generalDecisionLegalInfo = objectMapper.writeValueAsString(command.getGeneralDecisionLegalInfo());
             report.setGeneralDecisionLegalInfo(generalDecisionLegalInfo);
+        }
+        if(command.getBidSolicitorPropose() != null){
+            String bidSolicitorPropose = objectMapper.writeValueAsString(command.getBidSolicitorPropose());
+            report.setBidSolicitorPropose(bidSolicitorPropose);
+        }
+        if(command.getExpertTeamPropose() != null){
+            String expertTeamPropose = objectMapper.writeValueAsString(command.getExpertTeamPropose());
+            report.setBidSolicitorPropose(expertTeamPropose);
+        }
+        if(command.getAppraisalTeamNo() != null){
+            String appraisalTeamNo = objectMapper.writeValueAsString(command.getAppraisalTeamNo());
+            report.setAppraisalTeamNo(appraisalTeamNo);
+        }
+        if(command.getTechProEvaluationReport() != null){
+            String techProEvaluationReport = objectMapper.writeValueAsString(command.getTechProEvaluationReport());
+            report.setTechProEvaluationReport(techProEvaluationReport);
+        }
+        if(command.getFinanceProposalReport() != null){
+            String financeProposalReport = objectMapper.writeValueAsString(command.getFinanceProposalReport());
+            report.setTechProEvaluationReport(financeProposalReport);
         }
         DocumentAppraisalReport biddingReport = daReportRepository.save(report);
 //        create appraisal content, appraisal content detail
@@ -130,8 +146,6 @@ public class DocumentAppraisalReportService {
         documentAppraisalReport.setVendorSelectionMethod(command.getVendorSelectionMethod());
         documentAppraisalReport.setDecisionAddGrounds(command.getDecisionAddGrounds());
         documentAppraisalReport.setBaseInfoAddGrounds(command.getBaseInfoAddGrounds());
-        documentAppraisalReport.setTechProEvaluationReport(command.getTechProEvaluationReport());
-        documentAppraisalReport.setFinanceProposalReport(command.getFinanceProposalReport());
         documentAppraisalReport.setVendorSelectionSummary(command.getVendorSelectionSummary());
         documentAppraisalReport.setAppraisalTeamComment(command.getAppraisalTeamComment());
         documentAppraisalReport.setContractType(command.getContractType());
@@ -142,10 +156,7 @@ public class DocumentAppraisalReportService {
         documentAppraisalReport.setExpertDiffOpinionComment(command.getExpertDiffOpinionComment());
         documentAppraisalReport.setExpertDiffAppraisalComment(command.getExpertDiffAppraisalComment());
         documentAppraisalReport.setComment(command.getComment());
-        documentAppraisalReport.setBidSolicitorPropose(command.getBidSolicitorPropose());
-        documentAppraisalReport.setExpertTeamPropose(command.getExpertTeamPropose());
         documentAppraisalReport.setAppraisalTeamPropose(command.getAppraisalTeamPropose());
-        documentAppraisalReport.setAppraisalTeamNo(command.getAppraisalTeamNo());
         documentAppraisalReport.setUpdateBy(actorId);
         if(command.getBaseInfoLegalInfo() != null){
             String baseInfoLegalInfo = objectMapper.writeValueAsString(command.getBaseInfoLegalInfo());
@@ -154,6 +165,26 @@ public class DocumentAppraisalReportService {
         if(command.getGeneralDecisionLegalInfo() != null){
             String generalDecisionLegalInfo = objectMapper.writeValueAsString(command.getGeneralDecisionLegalInfo());
             documentAppraisalReport.setGeneralDecisionLegalInfo(generalDecisionLegalInfo);
+        }
+        if(command.getBidSolicitorPropose() != null){
+            String bidSolicitorPropose = objectMapper.writeValueAsString(command.getBidSolicitorPropose());
+            documentAppraisalReport.setBidSolicitorPropose(bidSolicitorPropose);
+        }
+        if(command.getExpertTeamPropose() != null){
+            String expertTeamPropose = objectMapper.writeValueAsString(command.getExpertTeamPropose());
+            documentAppraisalReport.setExpertTeamPropose(expertTeamPropose);
+        }
+        if(command.getAppraisalTeamNo() != null){
+            String appraisalTeamNo = objectMapper.writeValueAsString(command.getAppraisalTeamNo());
+            documentAppraisalReport.setAppraisalTeamNo(appraisalTeamNo);
+        }
+        if(command.getTechProEvaluationReport() != null){
+            String techProEvaluationReport = objectMapper.writeValueAsString(command.getTechProEvaluationReport());
+            documentAppraisalReport.setTechProEvaluationReport(techProEvaluationReport);
+        }
+        if(command.getFinanceProposalReport() != null){
+            String financeProposalReport = objectMapper.writeValueAsString(command.getFinanceProposalReport());
+            documentAppraisalReport.setTechProEvaluationReport(financeProposalReport);
         }
         DocumentAppraisalReport savedReport = daReportRepository.save(documentAppraisalReport);
 
