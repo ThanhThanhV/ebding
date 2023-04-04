@@ -30,7 +30,7 @@ public class AcCreateUpdateCommand implements Serializable {
     //    nhận xét
     private String comment;
     //    kiến nghị
-    private String propose;
+    private List<AcProposeCommand> propose;
     //    Số QĐ phê duyệt tổ thẩm định
     private String appraisalTeamNo;
     private String categoryCode;

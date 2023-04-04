@@ -1,5 +1,7 @@
 package com.xdp.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.AcCreateUpdateCommand;
 import com.xdp.command.AcDetailCreateUpdateCommand;
 import com.xdp.dto.AppraisalContentDto;
@@ -25,6 +27,7 @@ import java.util.*;
 public class AppraisalContentService implements Loggable {
     private final AppraisalContentRepository appraisalContentRepository;
     private final AppraisalContentDetailService appraisalContentDetailService;
+    private final ObjectMapper objectMapper;
 
     @Transactional(readOnly = true)
     public List<AppraisalContentDto> findByDocumentAppraisalReport(Long companyId, String documentAppraisalReportId){
@@ -45,7 +48,7 @@ public class AppraisalContentService implements Loggable {
 
     @Transactional
     public List<AppraisalContent> createOrUpdate(Long companyId, String actorId, String documentAppraisalReportId,
-                                                 List<AcCreateUpdateCommand> commands, String action) {
+                                                 List<AcCreateUpdateCommand> commands, String action) throws JsonProcessingException {
         List<AppraisalContent> appraisalContents;
         if (Constants.CMD_CREATE.equals(action)) {
             appraisalContents = create(companyId, actorId, documentAppraisalReportId, commands);
@@ -72,15 +75,19 @@ public class AppraisalContentService implements Loggable {
     }
 
     private List<AppraisalContent> create(Long companyId, String actorId, String documentAppraisalReportId,
-                                          List<AcCreateUpdateCommand> command) {
+                                          List<AcCreateUpdateCommand> command) throws JsonProcessingException {
         List<AppraisalContent> appraisalContents = build(companyId, actorId, documentAppraisalReportId, command);
         return appraisalContentRepository.saveAll(appraisalContents);
     }
 
     private List<AppraisalContent> build(Long companyId, String actorId, String documentAppraisalReportId,
-                                         List<AcCreateUpdateCommand> commands) {
+                                         List<AcCreateUpdateCommand> commands) throws JsonProcessingException {
         List<AppraisalContent> appraisalContents = new ArrayList<>();
         for (AcCreateUpdateCommand item : commands) {
+            String propose = null;
+            if(item.getPropose() != null && item.getPropose().size() > 0){
+                propose = objectMapper.writeValueAsString(item.getPropose());
+            }
             AppraisalContent content = AppraisalContent.builder()
                     .companyId(companyId)
                     .documentAppraisalReportId(documentAppraisalReportId)
@@ -90,7 +97,7 @@ public class AppraisalContentService implements Loggable {
                     .bidDiffOpinionComment(item.getBidDiffOpinionComment())
                     .bidDiffAppraisalComment(item.getBidDiffAppraisalComment())
                     .comment(item.getComment())
-                    .propose(item.getPropose())
+                    .propose(propose)
                     .appraisalTeamNo(item.getAppraisalTeamNo())
                     .categoryCode(item.getCategoryCode())
                     .appraisalComment(item.getAppraisalComment())
@@ -102,20 +109,24 @@ public class AppraisalContentService implements Loggable {
     }
 
     private List<AppraisalContent> update(Long companyId, String actorId, String documentAppraisalReportId,
-                                          List<AcCreateUpdateCommand> commands) {
+                                          List<AcCreateUpdateCommand> commands) throws JsonProcessingException {
         List<AppraisalContent> appraisalContents = appraisalContentRepository.findAllByCompanyIdAndDocumentAppraisalReportIdAndStatus
                 (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);
         Date now = Date.from(Instant.now());
         for (AppraisalContent item : appraisalContents) {
             for (AcCreateUpdateCommand command : commands) {
                 if (CompareUtil.compare(item.getCategoryCode(), command.getCategoryCode())) {
+                    String propose = null;
+                    if(command.getPropose() != null && command.getPropose().size() > 0){
+                        propose = objectMapper.writeValueAsString(item.getPropose());
+                    }
                     item.setLegalBasisComment(command.getLegalBasisComment());
                     item.setExpertDiffOpinionComment(command.getExpertDiffOpinionComment());
                     item.setExpertDiffAppraisalComment(command.getExpertDiffAppraisalComment());
                     item.setBidDiffOpinionComment(command.getBidDiffOpinionComment());
                     item.setBidDiffAppraisalComment(command.getBidDiffAppraisalComment());
                     item.setComment(command.getComment());
-                    item.setPropose(command.getPropose());
+                    item.setPropose(propose);
                     item.setAppraisalTeamNo(command.getAppraisalTeamNo());
                     item.setAppraisalComment(command.getAppraisalComment());
                     item.setModifiedDate(now);
