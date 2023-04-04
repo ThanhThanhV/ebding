@@ -96,4 +96,50 @@ public class DocumentAppraisalReportDto {
             return null;
         }
     }
+
+    public List<AcProposeDto> getBidSolicitorPropose() {
+        try {
+            if (this.bidSolicitorPropose == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.bidSolicitorPropose, AcProposeDto[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+
+    public List<AcProposeDto> getExpertTeamPropose() {
+        try {
+            if (this.expertTeamPropose == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.expertTeamPropose, AcProposeDto[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+     public DecideDto getTechProEvaluationReport(){
+         try {
+             if (this.techProEvaluationReport == null) {
+                 return null;
+             }
+             return new Gson().fromJson(this.techProEvaluationReport, DecideDto.class);
+         } catch (Exception ex) {
+             log.error(ex.getMessage());
+             return null;
+         }
+     }
+    public DecideDto getFinanceProposalReport(){
+        try {
+            if (this.financeProposalReport == null) {
+                return null;
+            }
+            return new Gson().fromJson(this.financeProposalReport, DecideDto.class);
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
 }
