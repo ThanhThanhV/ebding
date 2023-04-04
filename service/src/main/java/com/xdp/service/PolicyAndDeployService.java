@@ -2,6 +2,8 @@ package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsrlib.services.NotificationService;
+import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
+import com.xdp.bsrlib.utils.enums.TeamTypeEnum;
 import com.xdp.command.BiddingPackageVendorCreateCommand;
 import com.xdp.command.PolicyAndDeployCreateCommand;
 import com.xdp.command.PolicyAndDeployUpdateCommand;
@@ -516,12 +518,29 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return check;
     }
 
-    public List<PolicyDeployAndTeam> getEmployeePolicyAndDeploy(Long cid, String uid, String biddingId, String teamCode) {
+    public List<PolicyDeployAndTeam> getEmployeePolicyAndDeploy(Long cid, String uid, String biddingId, String teamCode, String biddingType) {
         List<PolicyDeployAndTeam> check = new ArrayList<>();
         List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateInOrderByCreateDateDesc(biddingId, List.of("APPROVED"));
 
         if (list.size() == 0) {
             return check;
+        }
+
+        if (Objects.equals(teamCode, "")) teamCode = null;
+
+        if (biddingType != null) {
+            if (List.of(BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()
+                    ).contains(biddingType)) {
+                teamCode = TeamTypeEnum.TEAM_TYPE_EXPERT.name();
+
+            } else {
+                teamCode = TeamTypeEnum.TEAM_TYPE_NEGOTIATE.name();
+            }
         }
 
         check = deploymentTeamRepository.findByBiddingIdAndPolicyDeployIdAndDeploymentTeamId(biddingId, list.get(0).getId(), teamCode);
