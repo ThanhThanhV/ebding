@@ -156,6 +156,13 @@ public class EvaluationDocumentApi {
         }
     }
 
+    @PostMapping("/send/{evaluationDocumentId}")
+    public ResponseEntity sendNegotiation(@RequestHeader("cid") Long cid,
+                                                 @RequestHeader("uid") String uid,
+                                                 @PathVariable("evaluationDocumentId") String evaluationDocumentId) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.sendNegotiation(cid, uid, evaluationDocumentId));
+    }
+
     @PutMapping("/change-state/{id}")
     public ResponseEntity changeStateEvaluation(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
