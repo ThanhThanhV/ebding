@@ -43,6 +43,7 @@ public class NegotiationContractReportDetail extends PersistableEntity<String> {
     private String selectionPlanId; // phạm vi công việc
     @Column(columnDefinition = "nvarchar(500)")
     private String reportContent; // nội dung biên bản
+    private String totalPrice; // nội dung biên bản
     @Column(columnDefinition = "nvarchar(500)")
     private String negotiationDecision; // số công văn đàm phán --> lưu json
     @Column(columnDefinition = "nvarchar(500)")

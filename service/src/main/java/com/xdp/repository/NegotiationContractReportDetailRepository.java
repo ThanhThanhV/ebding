@@ -6,9 +6,12 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Optional;
 
 
 @Repository
 public interface NegotiationContractReportDetailRepository extends JpaRepository<NegotiationContractReportDetail, String>, BaseRepo<NegotiationContractReportDetail, String> {
     List<NegotiationContractReportDetail> findByNegotiationContractReportId(String negotiationContractReportId);
+
+    Optional<NegotiationContractReportDetail> findByNegotiationContractReportIdAndStatus(String negotiationContractReportId, Integer status);
 }

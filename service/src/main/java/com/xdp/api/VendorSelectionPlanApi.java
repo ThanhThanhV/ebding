@@ -99,6 +99,13 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.filterPartItemsByBiddingPackage(companyId, biddingPackageCode));
     }
 
+    @GetMapping("/{biddingPackageCode}/part/items")
+    public ResponseEntity getItemsByBiddingPackage(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                                   @RequestParam(required = false) String vendorCode,
+                                                   @PathVariable String biddingPackageCode) {
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getItemsByBiddingPackage(companyId, biddingPackageCode, vendorCode));
+    }
+
     @GetMapping("/all-part/{biddingPackageCode}")
     public ResponseEntity getAllPart(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                                       @PathVariable String biddingPackageCode) {
