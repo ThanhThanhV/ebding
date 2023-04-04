@@ -17,16 +17,7 @@ import java.util.List;
 public class AppraisalContentDto {
     private String id;
     private String documentAppraisalReportId;
-    private String legalBasisComment;
-    private String expertDiffOpinionComment;
-    private String expertDiffAppraisalComment;
-    private String bidDiffOpinionComment;
-    private String bidDiffAppraisalComment;
-    private String comment;
-    private String propose;
-    private String appraisalTeamNo;
     private String categoryCode;
-    private String categoryName;
     private String appraisalComment;
     private List<AppraisalContentDetail> appraisalContentDetails;
 }

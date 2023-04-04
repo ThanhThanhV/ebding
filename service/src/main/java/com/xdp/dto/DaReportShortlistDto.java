@@ -1,0 +1,60 @@
+package com.xdp.dto;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class DaReportShortlistDto {
+    private String id;
+
+    private Long companyId;
+
+    private String type;
+
+    private String state;
+
+    private String biddingPackageCode;
+
+    private String biddingPackageName;
+
+    private String vendorSelectionMethod;
+
+    private String bidSolicitorPropose;
+
+    private String expertTeamPropose;
+
+    private String appraisalTeamPropose;
+
+    private String biddingType;
+
+    private String contractType;
+
+    private String decisionAddGrounds;
+
+    private String baseInfoAddGrounds;
+
+    private String techProEvaluationReport;
+
+    private String financeProposalReport;
+
+    private String vendorSelectionSummary;
+
+    //    ý kiến của tổ thẩm định
+    private String appraisalTeamComment;
+
+    //    ve y kien khac biet bao luu
+    private String expertDiffOpinionComment;
+
+    private String expertDiffAppraisalComment;
+
+    private String bidDiffOpinionComment;
+
+    private String bidDiffAppraisalComment;
+}

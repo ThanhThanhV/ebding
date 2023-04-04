@@ -262,4 +262,19 @@ public class BiddingPackageItemService implements Loggable {
         }
         biddingPackageItemRepository.saveAll(items);
     }
+
+    @Transactional
+    public void deleteItemsByPartCodeAndBiddingPackageCode(Long companyId, String actor, String biddingPackageCode, List<String> partCodes) {
+        List<BiddingPackageItem> items = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndPartCodeIn(
+                companyId, biddingPackageCode, partCodes);
+
+        Date now = Date.from(Instant.now());
+
+        for (BiddingPackageItem item : items) {
+            item.setStatus(Constants.ENTITY_INACTIVE);
+            item.setUpdateBy(actor);
+            item.setModifiedDate(now);
+        }
+        biddingPackageItemRepository.saveAll(items);
+    }
 }

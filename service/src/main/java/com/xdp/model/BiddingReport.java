@@ -53,44 +53,12 @@ public class BiddingReport extends PersistableEntity<String> {
     private String propose; // Kiến nghị/ đề xuất
 
     @Column(columnDefinition = "nvarchar(2000)", length = 2000)
-    private String reason; // Lý do hủy thầu
+    private String negotiateContract; // Đàm phán hợp đồng, là mảng theo phần
 
-    //    bao cao tham dinh HSDXKT, HSDXTC, KQ LCNT
-    //    danh sach quyet dinh, cong van theo can cu quyet dinh chung
+    @Column(columnDefinition = "nvarchar(2000)", length = 2000)
+    private String reason; // Lý do hủy thầu, thời gian đánh giá hồ sơ dự thầu
+
     private String biddingType;
 
     private String contractType;
-
-    @Column(columnDefinition = "nvarchar(4000)")
-    private String generalDecisionLegalInfo;
-
-    //    danh sach quyet dinh, cong van cua thong tin co ban
-    @Column(columnDefinition = "nvarchar(4000)")
-    private String baseInfoLegalInfo;
-
-    //    can cu bo sung cua quyet dinh chung
-    @Column(columnDefinition = "nvarchar(1000)")
-    private String decisionAddGrounds;
-
-    //    can cu bo sung cua thong tin co ban
-    @Column(columnDefinition = "nvarchar(1000)")
-    private String baseInfoAddGrounds;
-
-    //    Tóm tắt toàn bộ quá trình tổ chức lựa chọn nhà thầu
-    //    Báo cáo đánh giá HSĐXKT
-    @Column(columnDefinition = "nvarchar(1000)")
-    private String techProEvaluationReport;
-
-    //    bao cao  danh gia HSDXTC
-    @Column(columnDefinition = "nvarchar(1000)")
-    private String financeProposalReport;
-
-    //    Tóm tắt toàn bộ quá trình tổ chức lựa chọn nhà thầu *
-    @Column(columnDefinition = "nvarchar(1000)")
-    private String vendorSelectionSummary;
-
-    //    ý kiến của tổ thẩm định
-    @Column(columnDefinition = "nvarchar(1000)")
-    private String appraisalTeamComment;
-    //    end bao cao tham dinh HSDXKT, HSDXTC, KQ LCNT
 }

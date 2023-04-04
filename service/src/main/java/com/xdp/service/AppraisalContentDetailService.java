@@ -61,7 +61,6 @@ public class AppraisalContentDetailService implements Loggable {
                         .categoryCode(item.getCategoryCode())
                         .number(item.getNumber())
                         .parentNumber(item.getParentNumber())
-                        .blockContent(item.getBlockContent())
                         .requireContent(item.getRequireContent())
                         .actualProcessTime(item.getActualProcessTime())
                         .mediaMethod(item.getMediaMethod())

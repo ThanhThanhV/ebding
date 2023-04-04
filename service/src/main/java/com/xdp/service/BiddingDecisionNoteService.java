@@ -14,6 +14,7 @@ import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingDecisionNote;
 import com.xdp.model.BiddingReport;
 import com.xdp.repository.BiddingDecisionNoteRepository;
@@ -30,10 +31,7 @@ import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
 import java.text.ParseException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 @Service
 public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote, String, BiddingDecisionNoteRepository> implements Loggable {
@@ -133,7 +131,17 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
         //@@@FIXME: check state
         biddingDecisionNote.setState(state);
-        return repository.save(biddingDecisionNote);
+        biddingDecisionNote = repository.save(biddingDecisionNote);
+
+        // thực hiện cập nhật hủy 1 phần, 2 phần
+        if (Objects.equals(state, BiddingDecisionNoteStateEnum.APPROVED.getValue())) {
+            List<String> partCodes = Arrays.asList(biddingDecisionNote.getPartNumbers().substring(1, biddingDecisionNote.getPartNumbers().length() - 1).split(";"));
+
+            StaticContextAccessor.getBean(BiddingPackageService.class).cancelPartOf(companyId, actorId,
+                    biddingDecisionNote.getBiddingPackageCode(), partCodes);
+        }
+
+        return biddingDecisionNote;
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
@@ -141,22 +149,22 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
-            nexState = BiddingReportStateEnum.APPROVED.getValue();
+            nexState = BiddingDecisionNoteStateEnum.APPROVED.getValue();
 
         } else if (state == EOStateEnum.REJECTED) {
-            nexState = BiddingReportStateEnum.CANCELED.getValue();
+            nexState = BiddingDecisionNoteStateEnum.CANCELED.getValue();
 
         } else if (state == EOStateEnum.CANCELED) {
-            nexState = BiddingReportStateEnum.CANCELED.getValue();
+            nexState = BiddingDecisionNoteStateEnum.CANCELED.getValue();
 
         } else if (state == EOStateEnum.SIGNING) {
-            nexState = BiddingReportStateEnum.PENDING.getValue();
+            nexState = BiddingDecisionNoteStateEnum.PENDING.getValue();
 
         } else if (state == EOStateEnum.RETURNED) {
-            nexState = BiddingReportStateEnum.REJECTED.getValue();
+            nexState = BiddingDecisionNoteStateEnum.REJECTED.getValue();
 
         } else if (state == EOStateEnum.DRAFT) {
-            nexState = BiddingReportStateEnum.RECALL.getValue();
+            nexState = BiddingDecisionNoteStateEnum.RECALL.getValue();
 
         } else {
             // nexState = null;
