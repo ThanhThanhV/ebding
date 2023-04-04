@@ -32,14 +32,6 @@ public class BiddingReportDto {
     private String letters; // công văn
     private String propose;
     private String reason;
-    private String generalDecisionLegalInfo;
-    private String baseInfoLegalInfo;
-    private String decisionAddGrounds;
-    private String baseInfoAddGrounds;
-    private String techProEvaluationReport;
-    private String financeProposalReport;
-    private String vendorSelectionSummary;
-    private String appraisalTeamComment;
     private String biddingType;
     private String contractType;
 

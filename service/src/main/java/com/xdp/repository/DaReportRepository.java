@@ -1,0 +1,50 @@
+package com.xdp.repository;
+
+import com.xdp.lib.repo.BaseRepo;
+import com.xdp.model.DocumentAppraisalReport;
+import org.apache.ibatis.annotations.Param;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import java.util.Date;
+import java.util.List;
+import java.util.Optional;
+
+@Repository
+public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, String> {
+    Optional<DocumentAppraisalReport> findByCompanyIdAndIdAndStatus
+            (Long companyId, String documentAppraisalReportId, int status);
+
+    @Query(value = "select dar " +
+            "from DocumentAppraisalReport as dar " +
+            "where dar.companyId = :companyId " +
+            "  and dar.status = 1 " +
+            "  and ((lower(dar.biddingPackageCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    or (lower(dar.biddingPackageName) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    ) " +
+            "  and (dar.biddingPackageCode in (:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
+            "  and (dar.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "  and (dar.type in (:type) or COALESCE(:type, '#') = '#') " +
+            "  and (dar.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
+            "  and (dar.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
+            "  and (dar.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
+            "  and (dar.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (dar.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "order by dar.createDate desc")
+    Page<DocumentAppraisalReport> filter(@Param("companyId") Long companyId,
+                               @Param("query") String query,
+                               @Param("biddingPackageCode") List<String> biddingPackageCode,
+                               @Param("state") List<String> state,
+                               @Param("type") List<String> type,
+                               @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+                               @Param("biddingType") List<String> biddingType,
+                               @Param("contractType") List<String> contractType,
+                               @Param("from") Date from,
+                               @Param("to") Date to,
+                               Pageable pageable);
+
+    boolean existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType
+            (Long companyId, String biddingPackageCode, String state, int status, String type);
+}
