@@ -196,7 +196,6 @@ public class NegotiationContractReportService {
 
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.save(report);
 
-        List<NegotiationContractReportDetail> details = new ArrayList<>();
         NegoReportDetailCreateUpdateCommand command = commands.getDetails();
         NegotiationContractReportDetail detail = NegotiationContractReportDetail.builder()
                 .biddingCode(commands.getBiddingCode())
@@ -216,9 +215,8 @@ public class NegotiationContractReportService {
         if (command.getTotalPrice() != null) {
             detail.setTotalPrice(new Gson().toJson(command.getTotalPrice()));
         }
-        details.add(detail);
 
-        negotiationContractReportDetailRepository.saveAll(details);
+        negotiationContractReportDetailRepository.save(detail);
 
         return commands;
     }
