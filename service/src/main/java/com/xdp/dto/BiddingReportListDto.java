@@ -18,6 +18,7 @@ import java.util.List;
 @Log4j2
 public class BiddingReportListDto {
     private String id;
+    private String code;
     private String type;
     private String state;
     private String biddingPackageCode;
