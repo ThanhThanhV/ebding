@@ -885,7 +885,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         Optional<EvaluationDocument> evaluationDocument = repository.findByBiddingCodeAndTypeAndVendorCodeAndEvaluationTypeAndStatusAndFinalEvaluationAndPartCode(biddingCode, "KT", vendorCode, evaluationType, Constants.ENTITY_ACTIVE, true, partCode);
 
         if (evaluationDocument.isEmpty()) {
-            throw new BsrException(400, "cannot-found");
+            throw new BsrException(400, "bidding_donot_have_evaluation");
         }
         Map<String, EvaluationDocument> evaluationDocumentIds = new HashMap<>();
         evaluationDocumentIds.put(evaluationDocument.get().getId(), evaluationDocument.get());
