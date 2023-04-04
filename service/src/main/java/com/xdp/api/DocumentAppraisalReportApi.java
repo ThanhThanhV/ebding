@@ -1,6 +1,7 @@
 package com.xdp.api;
 
 import com.xdp.command.DaReportCreateUpdateCommand;
+import com.xdp.command.DaReportStateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.DocumentAppraisalReportService;
 import lombok.RequiredArgsConstructor;
@@ -67,5 +68,13 @@ public class DocumentAppraisalReportApi {
         } catch (ParseException parseException) {
             return ResponseUtils.handlerException(parseException);
         }
+    }
+
+    @PutMapping("/{id}/change-state")
+    public ResponseEntity changeState(@RequestHeader("cid") Long companyId,
+                                      @RequestHeader("uid") String userId,
+                                      @PathVariable("id") String id,
+                                      @RequestBody DaReportStateCommand command) {
+        return ResponseUtils.handlerSuccess(documentAppraisalReportService.changeState(companyId, userId, id, command));
     }
 }
