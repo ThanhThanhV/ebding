@@ -36,18 +36,18 @@ public class DaReportCreateUpdateCommand implements Serializable {
 
     //    Tóm tắt toàn bộ quá trình tổ chức lựa chọn nhà thầu
     //    Báo cáo đánh giá HSĐXKT
-    private String techProEvaluationReport;
+    private DecisionCommand techProEvaluationReport;
 
     //    bao cao  danh gia HSDXTC
-    private String financeProposalReport;
+    private DecisionCommand financeProposalReport;
 
     //    Tóm tắt toàn bộ quá trình tổ chức lựa chọn nhà thầu *
     private String vendorSelectionSummary;
 
-    private String bidSolicitorPropose;
+    private List<AcProposeCommand> bidSolicitorPropose;
 
     //    Kiến nghị của Tổ chuyên gia về kết quả lựa chọn nhà thầu *
-    private String expertTeamPropose;
+    private List<AcProposeCommand> expertTeamPropose;
 
     //    Kiến nghị của Tổ thẩm định về kết quả lựa chọn nhà thầu *
     private String appraisalTeamPropose;
@@ -67,14 +67,14 @@ public class DaReportCreateUpdateCommand implements Serializable {
     private String comment;
 
     //    Số QĐ phê duyệt tổ thẩm định
-    private String appraisalTeamNo;
+    private DecisionCommand appraisalTeamNo;
 
     private String contractType;
 
     private String biddingType;
 
     //    kiến nghị
-    private List<AcProposeCommand> propose;
+    private String propose;
 
     private List<AcCreateUpdateCommand> appraisalContents;
 }
