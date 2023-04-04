@@ -950,6 +950,16 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return check.get();
     }
 
+    public EvaluationDocument sendNegotiation(Long cid, String uid, String id) {
+        Optional<EvaluationDocument> check = repository.findByIdAndStatus(id, Constants.ENTITY_ACTIVE);
+        if (check.isEmpty()) {
+            throw new BsrException(400, "cannot found");
+        }
+        check.get().setStatusNegotiation("YES");
+        repository.save(check.get());
+        return check.get();
+    }
+
     public List<EvaluationDocument> completeEvaluationFinance(Long cid, String uid, String biddingCode, String evaluationType) {
         List<EvaluationDocument> check = repository.findByBiddingCodeAndEvaluationTypeAndTypeAndStatus(biddingCode, evaluationType, "TC", Constants.ENTITY_ACTIVE);
         if (check.isEmpty()) {
