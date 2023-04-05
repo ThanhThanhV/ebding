@@ -573,7 +573,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     public List createOrUpdateDetailFinance(Long cid, String uid, EvaluationDocumentDetailCreateCommand command, String biddingCode) {
         int canSave = 0;
 
-        List<EvaluationDocument> check = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndStatus(biddingCode, "TC", command.getEvaluationType(), Constants.ENTITY_ACTIVE);
+        List<EvaluationDocument> check = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndPartCodeAndStatus(biddingCode, "TC", command.getEvaluationType(), command.getPartCode(), Constants.ENTITY_ACTIVE);
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot-found");
         }
