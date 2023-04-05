@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -21,6 +22,7 @@ public class VendorEvaluationFinanceDto {
     private String vendorCode;
     private String vendorName;
     private String evaluationType;
+    private Date evaluationDate;
     private String evaluationName;
     private String result;
     private String rank;
