@@ -277,9 +277,16 @@ public class VendorSelectionPlanService implements Loggable {
                     BigDecimal priceQuotation = itemQuotation.getNewPriceQuotation() == null ?
                             BigDecimal.valueOf(itemQuotation.getPriceQuotation())
                             : itemQuotation.getNewPriceQuotation();
+
+                    BigDecimal tax = itemQuotation.getTax() == null ? BigDecimal.ZERO :
+                            BigDecimal.valueOf(itemQuotation.getTax());
+
+                    BigDecimal quantity = itemQuotation.getQuantity() == null ? BigDecimal.ZERO :
+                            BigDecimal.valueOf(itemQuotation.getQuantity());
+
                     BigDecimal tempNetPrice = priceQuotation
-                            .multiply(BigDecimal.valueOf(itemQuotation.getQuantity()));
-                    BigDecimal tempTaxAmount = (tempNetPrice.multiply(BigDecimal.valueOf(itemQuotation.getTax())))
+                            .multiply(quantity);
+                    BigDecimal tempTaxAmount = (tempNetPrice.multiply(tax))
                             .divide(BigDecimal.valueOf(100L));
                     BigDecimal tempTotalAmount = tempNetPrice.add(tempTaxAmount);
                     generalNetPrice = generalNetPrice.add(tempNetPrice);
