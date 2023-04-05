@@ -42,5 +42,6 @@ public class VspPartCreateCommand implements Serializable {
         private Long pricePerItem;
         private Long tax;
         private BigDecimal pricePerUnitNew;
+        private BigDecimal newPriceQuotation;
     }
 }

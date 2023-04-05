@@ -113,18 +113,27 @@ public class VendorSelectionPlanApi {
     }
 
     @PostMapping("/{id}/items/update")
-    public ResponseEntity UpdatePart(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+    public ResponseEntity updatePart(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                      @PathVariable String id,
                                      @RequestParam String vendorId,
                                      @RequestBody @Valid List<VspPartCreateCommand> command) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.updatePart(companyId, actorId, command, id, vendorId));
     }
 
+    @Deprecated
     @PostMapping("/{biddingCode}/items/new-price")
-    public ResponseEntity UpdateNewPrice(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+    public ResponseEntity updateNewPrice(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                          @PathVariable("biddingCode") String biddingCode,
                                          @RequestBody @Valid List<VspPartCreateCommand> command) {
         return ResponseUtils.handlerSuccess(vspPartService.updateNewPricePerUnit(companyId, actorId, biddingCode, command));
+    }
+
+    @PostMapping("/bidding-package/{biddingCode}/vendor/{vendorCode}/confirm-quotation")
+    public ResponseEntity updatePriceAfterNegotiate(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                         @PathVariable("biddingCode") String biddingCode,
+                                         @PathVariable("vendorCode") String vendorCode,
+                                         @RequestBody @Valid List<VspPartCreateCommand> command) {
+        return ResponseUtils.handlerSuccess(vspPartService.updatePriceAfterNegotiate(companyId, actorId, biddingCode, vendorCode, command));
     }
 
     @GetMapping("bidding/{id}/part-items")
