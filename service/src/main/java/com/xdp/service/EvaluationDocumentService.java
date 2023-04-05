@@ -836,6 +836,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         evaluationDocumentDetail.setValue(evaluationDocumentIds.get(evaluationId).getQuotationPrice());
                     }
 
+                    if (evaluationDocumentDetail.getKeyFinance() != null && !evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT")) {
+                        evaluationDocumentDetail.setValue(0L);
+                    }
+
                     if (evaluationDocumentIds.get(evaluationId).getEvaluationMethod().equals("PASS_OR_FAIL")) {
                         evaluationDocumentDetail.setMaxScore(i.getScore());
                         evaluationDocumentDetail.setMinScore(0);
