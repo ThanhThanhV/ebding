@@ -21,4 +21,5 @@ public class DecideDto {
     private String releaseOffice; // cấp thẩm quyền
     private String description; // trích yếu
     private String type;
+    private String ebiddingType;
 }
