@@ -20,6 +20,7 @@ public enum BiddingTypeEnum {
     DIRECT_PURCHASE("direct_purchase"), // Mua sắm trực tiếp
     SELF_ACTUALIZATION("self_actualization"), // Tự thực hiện
     DIRECT_NEGOTIATE("direct_negotiate"), // Đàm phán trực tiếp
+    DIRECT_NEGOTIATE_LESS_50("direct_negotiate_less_50"), // Đàm phán trực tiếp dưới 50tr
 //    CONTRACT_EXTENSION("contract_extension"),
 //    ADDITIONAL_CONTRACT("additional_contract"),
     EXTENSION_AND_ADDITIONAL_CONTRACT("extension_and_additional_contract"), // Gia hạn bổ sung hợp đồng

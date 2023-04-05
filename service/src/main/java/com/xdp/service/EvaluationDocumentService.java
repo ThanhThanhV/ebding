@@ -4,6 +4,7 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.EvaluationDocumentCommand;
 import com.xdp.command.EvaluationDocumentDetailCommand;
 import com.xdp.command.EvaluationDocumentDetailCreateCommand;
+import com.xdp.command.EvaluationDocumentDetailFinanceCreateCommand;
 import com.xdp.dto.*;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -232,6 +233,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Map<String, String> evaluationMethod = new HashMap<>();
             Map<String, String> evaluationId = new HashMap<>();
             Map<String, String> evaluationResult = new HashMap<>();
+            Map<String, Date> evaluationDate = new HashMap<>();
 
             for (EvaluationDocument evaluationDocument : list) {
 
@@ -241,6 +243,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     evaluationMethod.put(evaluationDocument.getEvaluationType(), evaluationDocument.getEvaluationMethod());
                     evaluationId.put(evaluationDocument.getEvaluationType(), evaluationDocument.getEvaluationId());
                     evaluationResult.put(evaluationDocument.getEvaluationType(), evaluationDocument.getResult());
+                    evaluationDate.put(evaluationDocument.getEvaluationType(), evaluationDocument.getEvaluationDate());
                 } else {
                     if (!evaluationDocument.isDone()) {
                         evaluationStatus.put(evaluationDocument.getEvaluationType(), evaluationDocument.isDone());
@@ -257,7 +260,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 if (evaluationStatus.get(eva)) {
                     item.setStatus("COMPLETE");
                     item.setState("NEW");
-                } else {
+                } else if (!evaluationStatus.get(eva) && evaluationDate.get(eva) == null){
+                    item.setStatus("NEW");
+                    item.setState("NEW");
+                }
+                else {
                     item.setStatus("PENDING");
                     item.setState("NEW");
                 }
@@ -571,10 +578,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     }
 
     @Transactional
-    public List createOrUpdateDetailFinance(Long cid, String uid, EvaluationDocumentDetailCreateCommand command, String biddingCode) {
+    public List createOrUpdateDetailFinance(Long cid, String uid, EvaluationDocumentDetailFinanceCreateCommand command, String biddingCode) {
         int canSave = 0;
 
-        List<EvaluationDocument> check = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndPartCodeAndStatus(biddingCode, "TC", command.getEvaluationType(), command.getPartCode(), Constants.ENTITY_ACTIVE);
+        List<EvaluationDocument> check = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndStatus(biddingCode, "TC", command.getEvaluationType(), Constants.ENTITY_ACTIVE);
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot-found");
         }
@@ -582,7 +589,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         Set<String> evaluationDocumentIds = new HashSet<>();
         Date now = new Date();
         for (EvaluationDocument e : check) {
-            e.setComment(command.getComment());
+            if (e.getPartCode() != null){
+                int element = Integer.parseInt(e.getPartCode());
+                e.setComment(command.getComment().get(element-1));
+            }
             evaluationDocumentIds.add(e.getId());
             if (e.getEvaluationDate() == null){
                 e.setEvaluationDate(now);
@@ -698,9 +708,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
 
                 }
-            }
-            for (EvaluationDocument i : check) {
-                i.setComment(command.getComment());
             }
 
             repository.saveAll(check);
@@ -827,6 +834,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
                     if (evaluationDocumentDetail.getKeyFinance() != null && evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT")) {
                         evaluationDocumentDetail.setValue(evaluationDocumentIds.get(evaluationId).getQuotationPrice());
+                    }
+
+                    if (evaluationDocumentDetail.getKeyFinance() != null && !evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT")) {
+                        evaluationDocumentDetail.setValue(0L);
                     }
 
                     if (evaluationDocumentIds.get(evaluationId).getEvaluationMethod().equals("PASS_OR_FAIL")) {
@@ -1078,6 +1089,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
                 }
             }
+            result.add(dto);
         }
 
         return result;
