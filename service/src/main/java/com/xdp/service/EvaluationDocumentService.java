@@ -818,7 +818,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .keyFinance(i.getShortenCode())
                             .build();
 
-                    if (evaluationDocumentDetail.getKeyFinance() != null && evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT")){
+                    if (evaluationDocumentDetail.getKeyFinance() != null && evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT")) {
                         evaluationDocumentDetail.setValue(evaluationDocumentIds.get(evaluationId).getQuotationPrice());
                     }
 
@@ -834,41 +834,64 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     listEvaluationResult.add(evaluationDocumentDetail);
                 }
 
-                VendorEvaluationFinanceVendorDto vendorEvaluationFinanceVendorDto = new VendorEvaluationFinanceVendorDto();
-                vendorEvaluationFinanceVendorDto.setVendor(evaluationDocumentIds.get(evaluationId).getVendorCode());
-                vendorEvaluationFinanceVendorDto.setDetails(listEvaluationResult);
+//                VendorEvaluationFinanceVendorDto vendorEvaluationFinanceVendorDto = new VendorEvaluationFinanceVendorDto();
+//                vendorEvaluationFinanceVendorDto.setVendor(evaluationDocumentIds.get(evaluationId).getVendorCode());
+//                vendorEvaluationFinanceVendorDto.setDetails(new ArrayList<>());
 
+                for (EvaluationDocumentDetail i : listEvaluation) {
+                    List<VendorEvaluationFinanceVendorDto> vendors = new ArrayList<>();
+                    VendorEvaluationFinanceVendorDto vendorEvaluationFinanceVendorDto = new VendorEvaluationFinanceVendorDto();
+                    vendorEvaluationFinanceVendorDto.setVendor(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode());
+                    vendorEvaluationFinanceVendorDto.setDetails(new ArrayList<>());
 
-                for (VendorEvaluationFinancePartDto result : listResult) {
-                    String itemDup = evaluationDocumentIds.get(evaluationId).getVendorCode() + "_" + result.getPartCode();
-                    if (checkItemDup.get(itemDup) != null) {
-                        continue;
+                    for (VendorEvaluationFinancePartDto result : listResult) {
+                        String itemDup = evaluationDocumentIds.get(evaluationId).getVendorCode() + "_" + result.getPartCode() + "_" + i.getEvaluationId();
+
+                        if (checkItemDup.get(itemDup) != null) {
+                            continue;
+                        }
+                        if (result.getPartCode().equals(evaluationDocumentIds.get(evaluationId).getPartCode())) {
+                            List<VendorEvaluationFinanceVendorDto> list = new ArrayList<>(result.getVendors());
+                            list.add(vendorEvaluationFinanceVendorDto);
+                            result.setVendors(list);
+                            checkItemDup.put(itemDup, true);
+                        }
                     }
-                    if (result.getPartCode().equals(evaluationDocumentIds.get(evaluationId).getPartCode())) {
-                        List<VendorEvaluationFinanceVendorDto> list = new ArrayList<>(result.getVendors());
-                        list.add(vendorEvaluationFinanceVendorDto);
-                        result.setVendors(list);
-                        checkItemDup.put(itemDup, true);
-                    }
-
                 }
             }
             dto.setEvaluationType(evaluationType);
             dto.setDetails(listResult);
         } else {
             Map<String, Boolean> checkItemDup = new HashMap<>();
+            Map<String, List<EvaluationDocumentDetail>> itemCommon = new HashMap<>();
             for (EvaluationDocumentDetail i : listEvaluation) {
                 List<VendorEvaluationFinanceVendorDto> vendors = new ArrayList<>();
                 VendorEvaluationFinanceVendorDto vendorEvaluationFinanceVendorDto = new VendorEvaluationFinanceVendorDto();
                 vendorEvaluationFinanceVendorDto.setVendor(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode());
-                vendorEvaluationFinanceVendorDto.setDetails(listEvaluation);
+                vendorEvaluationFinanceVendorDto.setDetails(new ArrayList<>());
 
                 for (VendorEvaluationFinancePartDto result : listResult) {
-                    String itemDup = evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode() + "_" + result.getPartCode();
+                    if (!Objects.equals(result.getPartCode(), i.getPartCode())) {
+                        continue;
+                    }
+                    String itemDup = evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode() + "_" + result.getPartCode() + "_" + i.getEvaluationId();
                     if (checkItemDup.get(itemDup) != null) {
                         continue;
                     }
-                    if (result.getPartCode().equals(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getPartCode())) {
+                    if (result.getPartCode().equals(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getPartCode())
+                            && i.getPartCode().equals(result.getPartCode())) {
+                        //lấy item
+                        if (itemCommon.get(itemDup) == null) {
+                            itemCommon.put(itemDup, List.of(i));
+                        } else {
+                            List<EvaluationDocumentDetail> item = new ArrayList<>(itemCommon.get(itemDup));
+                            item.add(i);
+                            itemCommon.put(itemDup, item);
+                        }
+                        //sắp xếp theo vendor
+                        List<EvaluationDocumentDetail> items = new ArrayList<>(itemCommon.get(itemDup));
+                        vendorEvaluationFinanceVendorDto.setDetails(items);
+                        //sắp xếp theo partCode
                         List<VendorEvaluationFinanceVendorDto> list = new ArrayList<>(result.getVendors());
                         list.add(vendorEvaluationFinanceVendorDto);
                         result.setVendors(list);
