@@ -78,4 +78,12 @@ public class BiddingReportApi {
                                  @PathVariable("id") String id) throws Exception {
         return ResponseUtils.handlerSuccess(biddingReportService.delete(id, userId, companyId));
     }
+
+    @GetMapping("/by-package/{code}")
+    public ResponseEntity getByPackage(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @PathVariable("code") String code,
+                                 @RequestParam(required = true) String vendorSelectionMethod) throws Exception {
+        return ResponseUtils.handlerSuccess(biddingReportService.getByPackage(companyId, userId, code, vendorSelectionMethod));
+    }
 }

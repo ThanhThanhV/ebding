@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
+import com.xdp.bsrlib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.lib.service.BaseService;
@@ -24,10 +25,7 @@ import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
 import java.text.ParseException;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 
 @Service
 public class BiddingReportService extends BaseService<BiddingReport, String, BiddingReportRepository> implements Loggable {
@@ -214,5 +212,27 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         if (nexState != null) {
             changeState(companyId, null, biddingReport.getId(), nexState);
         }
+    }
+
+    @Transactional(readOnly = true)
+    public BiddingReportDto getByPackage(Long companyId, String actorId, String biddingPackageCode, String vendorSelectionMethod) {
+        List<String> types = new ArrayList<>();
+        String state = BiddingReportStateEnum.APPROVED.getValue();
+
+        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.getValue(),
+                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.getValue()).contains(vendorSelectionMethod) ) {
+            // báo cáo hồ sơ dự thầu
+            types.add(BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue());
+
+        } else {
+            // báo cáo hồ sơ tài chính
+            types.add(BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue());
+
+        }
+        // @@@FIXME: cần lấy theo trạng thái đã được phê duyệt
+        BiddingReport biddingReport = repository.findTopByBiddingPackageCodeAndTypeIn(biddingPackageCode, types, state)
+                .orElseThrow(() -> new BsrException(400, "not-found"));
+
+        return MapperUtils.map(biddingReport, BiddingReportDto.class);
     }
 }
