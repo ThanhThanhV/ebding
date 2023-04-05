@@ -443,7 +443,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 Long totalScore = 0L;
                 Long totalMaxScore = 0L;
                 int countPass = 0;
-
+                Date now = new Date();
                 //nếu chưa có thì tạo mới
                 for (EvaluationDocumentDetailCommand i : command.getDetails()) {
                     EvaluationDocumentDetail evaluationDocumentDetail = EvaluationDocumentDetail.builder()
@@ -502,6 +502,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 evaluationDocument.setEmployeeName(command.getEmployeeName());
                 evaluationDocument.setTotalScore(command.getTotalScore());
                 evaluationDocument.setComment(command.getComment());
+                evaluationDocument.setEvaluationDate(now);
                 repository.save(evaluationDocument);
                 return evaluationDocumentDetailRepository.saveAll(result);
             } else {
@@ -579,9 +580,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
 
         Set<String> evaluationDocumentIds = new HashSet<>();
+        Date now = new Date();
         for (EvaluationDocument e : check) {
             e.setComment(command.getComment());
             evaluationDocumentIds.add(e.getId());
+            if (e.getEvaluationDate() == null){
+                e.setEvaluationDate(now);
+            }
         }
         //kiểm tra xem có các tiêu chí k
         List<EvaluationDocumentDetail> listEvaluation = evaluationDocumentDetailRepository.findByEvaluationDocumentIdInAndStatus(evaluationDocumentIds, Constants.ENTITY_ACTIVE);
