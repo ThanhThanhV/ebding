@@ -37,8 +37,9 @@ public class BiddingPackageApi {
 
     @GetMapping("/{code}")
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
-                                  @PathVariable("code") String code){
-        return ResponseUtils.handlerSuccess(biddingPackageService.findOne(companyId, code));
+                                  @PathVariable("code") String code,
+                                  @RequestParam(required = false) String props){
+        return ResponseUtils.handlerSuccess(biddingPackageService.findOneDetail(companyId, code, props));
     }
 
     @GetMapping("/{code}/items")
