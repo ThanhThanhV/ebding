@@ -667,14 +667,20 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             for (String vendorCode : vendorTotal.keySet()) {
                 int i = 1;
                 for (String item : vendorTotal.keySet()) {
-                    if (vendorTotal.get(vendorCode) > vendorTotal.get(item)) {
+                    if (vendorTotal.get(vendorCode) > vendorTotal.get(item) && vendorTotal.get(item) > 0) {
                         i++;
                     }
                 }
                 for (EvaluationDocument evaluationDocument : check) {
                     if (evaluationDocument.getVendorCode().equals(vendorCode)) {
-                        evaluationDocument.setRank(String.valueOf(i));
-                        evaluationDocument.setAfterPrice(vendorPrice.get(vendorCode));
+                        if (vendorTotal.get(vendorCode) == 0){
+                            evaluationDocument.setRank("NA");
+                            evaluationDocument.setAfterPrice(0L);
+                        } else{
+                            evaluationDocument.setRank(String.valueOf(i));
+                            evaluationDocument.setAfterPrice(vendorPrice.get(vendorCode));
+                        }
+
                     }
                 }
             }
@@ -853,7 +859,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     List<VendorEvaluationFinanceVendorDto> vendors = new ArrayList<>();
                     VendorEvaluationFinanceVendorDto vendorEvaluationFinanceVendorDto = new VendorEvaluationFinanceVendorDto();
                     vendorEvaluationFinanceVendorDto.setVendor(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode());
-                    vendorEvaluationFinanceVendorDto.setDetails(new ArrayList<>());
+                    vendorEvaluationFinanceVendorDto.setDetails(new HashSet<>());
 
                     for (VendorEvaluationFinancePartDto result : listResult) {
                         if (!Objects.equals(result.getPartCode(), i.getPartCode())) {
@@ -877,10 +883,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             for (VendorEvaluationFinancePartDto result : listResult) {
                 for (EvaluationDocumentDetail i : listEvaluation) {
                     String itemDup = evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode() + "_" + result.getPartCode() + "_" + i.getEvaluationId();
+
                     if (result.getPartCode().equals(i.getPartCode())) {
                         for (VendorEvaluationFinanceVendorDto vendorDto : result.getVendors()) {
                             if (vendorDto.getVendor().equals(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode())) {
-                                List<EvaluationDocumentDetail> details = new ArrayList<>(vendorDto.getDetails());
+                                Set<EvaluationDocumentDetail> details = new HashSet<>(vendorDto.getDetails());
                                 details.add(itemCommon.get(itemDup));
                                 vendorDto.setDetails(details);
                             }
@@ -899,7 +906,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 List<VendorEvaluationFinanceVendorDto> vendors = new ArrayList<>();
                 VendorEvaluationFinanceVendorDto vendorEvaluationFinanceVendorDto = new VendorEvaluationFinanceVendorDto();
                 vendorEvaluationFinanceVendorDto.setVendor(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode());
-                vendorEvaluationFinanceVendorDto.setDetails(new ArrayList<>());
+                vendorEvaluationFinanceVendorDto.setDetails(new HashSet<>());
 
                 for (VendorEvaluationFinancePartDto result : listResult) {
                     if (!Objects.equals(result.getPartCode(), i.getPartCode())) {
@@ -926,7 +933,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     if (result.getPartCode().equals(i.getPartCode())) {
                         for (VendorEvaluationFinanceVendorDto vendorDto : result.getVendors()) {
                             if (vendorDto.getVendor().equals(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode())) {
-                                List<EvaluationDocumentDetail> details = new ArrayList<>(vendorDto.getDetails());
+                                Set<EvaluationDocumentDetail> details = new HashSet<>(vendorDto.getDetails());
                                 details.add(itemCommon.get(itemDup));
                                 vendorDto.setDetails(details);
                             }

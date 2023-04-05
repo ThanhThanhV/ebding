@@ -33,7 +33,7 @@ public class EvaluationDocument extends PersistableEntity<String> {
     private String biddingCode; // mã gói thầu
     private String evaluationId; // loại đánh giá, lưu id
     private String evaluationType; // loại đánh giá, lưu id
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String evaluationName; // tên loại đánh giá
     @Column(columnDefinition = "nvarchar(255)")
     private String evaluationMethod; // phương pháp đánh giá
@@ -41,7 +41,7 @@ public class EvaluationDocument extends PersistableEntity<String> {
     private boolean done; // hoàn thành đánh giá hay chưa
     private Date evaluationDate; // ngày đánh giá
     private String rank; // xếp hạng
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String comment; // ý kiến
     private Long totalPrice; // tổng điểm
     private Long totalScore; // tổng điểm
