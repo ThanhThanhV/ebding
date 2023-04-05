@@ -24,7 +24,20 @@ public class NegotiationContractReportDto {
     private String priceBidding;//giá gói thầu
     private String typeContract;// loại hợp đồng
     private String timeExecute;// thời gian thực hiện hợp đồng
+    private String decision; // cơ sở pháp lý --> lưu json
     private String type;
     private String state;
     private List<NegotiationContractReportDetailDto> details;
+
+    public List<DecideDto> getDecision() {
+        try {
+            if (this.decision == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.decision, DecideDto[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
 }
