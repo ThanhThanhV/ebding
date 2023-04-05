@@ -10,11 +10,10 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.BiddingPackage;
-import com.xdp.model.BiddingPackageVendor;
-import com.xdp.model.PolicyAndDeploy;
+import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.PolicyAndDeployRepository;
+import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.*;
 import lombok.NonNull;
@@ -28,6 +27,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.lang.reflect.Array;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -73,19 +73,38 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public BiddingPackageDto findOne(Long companyId, String code){
+    public BiddingPackageDto findOneDetail(Long companyId, String code, String props){
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(companyId, code, Constants.ENTITY_ACTIVE);
         if(biddingPackageOptional.isEmpty()){
             throw new BusinessException("bidding_package_not_found");
         }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+
+        BiddingPackageDto biddingPackageDto = MapperUtils.map(biddingPackage, BiddingPackageDto.class);
+
+        List<String> propList = new ArrayList<>();
+        if (props != null) {
+            propList = Arrays.asList(props.split(","));
+        }
+
         // get partNo of package
         List<String> partCodeList = biddingPackageRepository.getPartCodeByBiddingPackageCode(code);
         Collections.sort(partCodeList);
-
-        BiddingPackageDto biddingPackageDto = MapperUtils.map(biddingPackageOptional.get(), BiddingPackageDto.class);
         biddingPackageDto.setPartCodeList(partCodeList);
 
+        if (propList.contains("plan")) {
+            Optional<VendorSelectionPlan> vendorSelectionPlan = StaticContextAccessor.getBean(VendorSelectionPlanRepository.class)
+                    .findByCompanyIdAndBiddingPackageCodeAndStatus(companyId, code, Constants.ENTITY_ACTIVE);
+            vendorSelectionPlan.ifPresent(selectionPlan -> biddingPackageDto.setVendorSelectionPlan(
+                    MapperUtils.map(selectionPlan, VendorSelectionPlanDto.class)));
+        }
+
         return biddingPackageDto;
+    }
+
+    @Transactional(readOnly = true)
+    public BiddingPackageDto findOne(Long companyId, String code){
+        return findOneDetail(companyId, code, null);
     }
 
     @Transactional
