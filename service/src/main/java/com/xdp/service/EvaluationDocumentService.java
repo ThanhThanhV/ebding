@@ -260,6 +260,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 item.setEvaluationName(evaluationName.get(eva));
                 item.setEvaluationMethod(evaluationMethod.get(eva));
                 item.setEvaluationId(evaluationId.get(eva));
+                item.setEvaluationDate(evaluationDate.get(eva));
                 item.setDone(evaluationDone.get(eva));
 
                 if (evaluationStatus.get(eva)) {
