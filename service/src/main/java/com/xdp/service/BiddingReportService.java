@@ -213,7 +213,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
     @Transactional(readOnly = true)
     public BiddingReportDto getByPackage(Long companyId, String actorId, String biddingPackageCode, String vendorSelectionMethod) {
         List<String> types = new ArrayList<>();
-        String state = BiddingReportStateEnum.APPROVED.getValue();
+//        String state = BiddingReportStateEnum.APPROVED.getValue();
 
         if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.getValue(),
                 VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.getValue()).contains(vendorSelectionMethod) ) {
@@ -226,7 +226,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
 
         }
         // @@@FIXME: cần lấy theo trạng thái đã được phê duyệt
-        BiddingReport biddingReport = repository.findTopByBiddingPackageCodeAndTypeInAndState(biddingPackageCode, types, state)
+        BiddingReport biddingReport = repository.findTopByBiddingPackageCodeAndTypeIn(biddingPackageCode, types)
                 .orElseThrow(() -> new BsrException(400, "not-found"));
 
         return MapperUtils.map(biddingReport, BiddingReportDto.class);

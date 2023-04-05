@@ -61,5 +61,5 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
     boolean existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType
             (Long companyId, String biddingPackageCode, String state, int status, String type);
 
-    Optional<BiddingReport> findTopByBiddingPackageCodeAndTypeInAndState(String biddingPackageCode, List<String> types, String state);
+    Optional<BiddingReport> findTopByBiddingPackageCodeAndTypeIn(String biddingPackageCode, List<String> types);
 }
