@@ -387,6 +387,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Map<String, String> evaluationResult = new HashMap<>();
             Map<String, Integer> evaluationMaxScore = new HashMap<>();
             Map<String, Integer> evaluationMinScore = new HashMap<>();
+            Map<String, String> evaluationState = new HashMap<>();
 
             for (EvaluationDocument evaluationDocument : list) {
 
@@ -398,6 +399,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     evaluationResult.put(evaluationDocument.getEvaluationType(), evaluationDocument.getResult());
                     evaluationMaxScore.put(evaluationDocument.getEvaluationType(), evaluationDocument.getMaxScore());
                     evaluationMinScore.put(evaluationDocument.getEvaluationType(), evaluationDocument.getMinScore());
+                    evaluationState.put(evaluationDocument.getEvaluationType(), evaluationDocument.getState());
 
                 } else {
                     if (!evaluationDocument.isDone()) {
@@ -415,7 +417,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 item.setEvaluationId(evaluationId.get(eva));
                 item.setMaxScore(evaluationMaxScore.get(eva));
                 item.setMinScore(evaluationMinScore.get(eva));
-                item.setState("NEW");
+                item.setState(evaluationState.get(eva));
                 if (evaluationStatus.get(eva)) {
                     item.setStatus("COMPLETE");
                 } else {
