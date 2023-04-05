@@ -13,6 +13,8 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 public class NegotiationBuyerDto {
     private String name;
+    private String employeeName;
+    private String employeeId;
     private String part;
     private String role; // người đại diện
     private String signName;
