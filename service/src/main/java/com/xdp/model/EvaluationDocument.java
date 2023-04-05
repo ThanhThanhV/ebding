@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
+import java.util.Date;
 
 @Entity
 @Data
@@ -38,6 +39,7 @@ public class EvaluationDocument extends PersistableEntity<String> {
     private String evaluationMethod; // phương pháp đánh giá
     private String result; // kết quả
     private boolean done; // hoàn thành đánh giá hay chưa
+    private Date evaluationDate; // ngày đánh giá
     private String rank; // xếp hạng
     @Column(columnDefinition = "nvarchar(255)")
     private String comment; // ý kiến
