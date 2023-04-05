@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.math.BigDecimal;
 
 @Entity
@@ -28,6 +25,7 @@ public class BiddingPackageItemQuotation extends PersistableEntity<String> {
     private String id;
     private String itemId;
     private String vendorId; // ~ vendorCode
+    @Column(columnDefinition = "nvarchar(255)")
     private String vendorName; // ~ vendorName
     private String producer;
     private Long pricePerItem;
@@ -35,7 +33,7 @@ public class BiddingPackageItemQuotation extends PersistableEntity<String> {
     private String biddingCode;
     private String state;
     private Long priceQuotation; //báo giá (màn phía portal)
-    private Long newPriceQuotation;
+    private BigDecimal newPriceQuotation;//cập nhật báo giá tại biên bản đàm phán
     private String partCode; //báo giá (màn phía portal)
     private Integer timeNo; //số lần báo giá lại, lần báo giá đầu = 0
 }
