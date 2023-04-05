@@ -399,6 +399,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 }
             }
 
+
             for (String eva : evaluationStatus.keySet()) {
                 PartQuotationFinanceDto item = new PartQuotationFinanceDto();
                 item.setEvaluationType(eva);
