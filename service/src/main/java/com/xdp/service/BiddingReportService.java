@@ -112,11 +112,13 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         biddingReport.setCode(genericCode(companyId, command.getType()));
 
 //        TODO set value of propose by type
-        if(command.getPropose() != null &&  command.getPropose() instanceof String){
-            biddingReport.setPropose(command.getPropose().toString());
-        }else{
-            BiddingReportProposeCommand[] proposes = MapperUtils.map(command.getPropose(), BiddingReportProposeCommand[].class);
-            biddingReport.setPropose(new Gson().toJson(proposes));
+        if(command.getPropose() != null) {
+            if (command.getPropose() instanceof String) {
+                biddingReport.setPropose(command.getPropose().toString());
+            } else {
+                BiddingReportProposeCommand[] proposes = MapperUtils.map(command.getPropose(), BiddingReportProposeCommand[].class);
+                biddingReport.setPropose(new Gson().toJson(proposes));
+            }
         }
 
         if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue())) {
@@ -143,11 +145,13 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
 //        biddingReport.setPropose(command.getPropose());
         biddingReport.setReason(command.getReason());
 
-        if(command.getPropose() != null && command.getPropose() instanceof String){
-            biddingReport.setPropose(command.getPropose().toString());
-        }else{
-            BiddingReportProposeCommand[] proposes = MapperUtils.map(command.getPropose(), BiddingReportProposeCommand[].class);
-            biddingReport.setPropose(new Gson().toJson(proposes));
+        if(command.getPropose() != null) {
+            if (command.getPropose() instanceof String) {
+                biddingReport.setPropose(command.getPropose().toString());
+            } else {
+                BiddingReportProposeCommand[] proposes = MapperUtils.map(command.getPropose(), BiddingReportProposeCommand[].class);
+                biddingReport.setPropose(new Gson().toJson(proposes));
+            }
         }
 
         if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue())) {
