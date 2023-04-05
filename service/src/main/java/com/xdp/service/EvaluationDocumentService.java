@@ -233,6 +233,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Map<String, String> evaluationMethod = new HashMap<>();
             Map<String, String> evaluationId = new HashMap<>();
             Map<String, String> evaluationResult = new HashMap<>();
+            Map<String, Date> evaluationDate = new HashMap<>();
 
             for (EvaluationDocument evaluationDocument : list) {
 
@@ -242,6 +243,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     evaluationMethod.put(evaluationDocument.getEvaluationType(), evaluationDocument.getEvaluationMethod());
                     evaluationId.put(evaluationDocument.getEvaluationType(), evaluationDocument.getEvaluationId());
                     evaluationResult.put(evaluationDocument.getEvaluationType(), evaluationDocument.getResult());
+                    evaluationDate.put(evaluationDocument.getEvaluationType(), evaluationDocument.getEvaluationDate());
                 } else {
                     if (!evaluationDocument.isDone()) {
                         evaluationStatus.put(evaluationDocument.getEvaluationType(), evaluationDocument.isDone());
@@ -258,7 +260,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 if (evaluationStatus.get(eva)) {
                     item.setStatus("COMPLETE");
                     item.setState("NEW");
-                } else {
+                } else if (!evaluationStatus.get(eva) && evaluationDate.get(eva) == null){
+                    item.setStatus("NEW");
+                    item.setState("NEW");
+                }
+                else {
                     item.setStatus("PENDING");
                     item.setState("NEW");
                 }
