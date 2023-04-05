@@ -1079,6 +1079,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
                 }
             }
+            result.add(dto);
         }
 
         return result;
