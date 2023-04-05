@@ -4,6 +4,7 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.EvaluationDocumentCommand;
 import com.xdp.command.EvaluationDocumentDetailCommand;
 import com.xdp.command.EvaluationDocumentDetailCreateCommand;
+import com.xdp.command.EvaluationDocumentDetailFinanceCreateCommand;
 import com.xdp.dto.*;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -571,10 +572,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     }
 
     @Transactional
-    public List createOrUpdateDetailFinance(Long cid, String uid, EvaluationDocumentDetailCreateCommand command, String biddingCode) {
+    public List createOrUpdateDetailFinance(Long cid, String uid, EvaluationDocumentDetailFinanceCreateCommand command, String biddingCode) {
         int canSave = 0;
 
-        List<EvaluationDocument> check = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndPartCodeAndStatus(biddingCode, "TC", command.getEvaluationType(), command.getPartCode(), Constants.ENTITY_ACTIVE);
+        List<EvaluationDocument> check = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndStatus(biddingCode, "TC", command.getEvaluationType(), Constants.ENTITY_ACTIVE);
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot-found");
         }
@@ -582,7 +583,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         Set<String> evaluationDocumentIds = new HashSet<>();
         Date now = new Date();
         for (EvaluationDocument e : check) {
-            e.setComment(command.getComment());
+            if (e.getPartCode() != null){
+                int element = Integer.parseInt(e.getPartCode());
+                e.setComment(command.getComment().get(element-1));
+            }
             evaluationDocumentIds.add(e.getId());
             if (e.getEvaluationDate() == null){
                 e.setEvaluationDate(now);
@@ -698,9 +702,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
 
                 }
-            }
-            for (EvaluationDocument i : check) {
-                i.setComment(command.getComment());
             }
 
             repository.saveAll(check);
