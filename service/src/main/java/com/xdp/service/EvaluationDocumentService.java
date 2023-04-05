@@ -574,7 +574,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     public List createOrUpdateDetailFinance(Long cid, String uid, EvaluationDocumentDetailCreateCommand command, String biddingCode) {
         int canSave = 0;
 
-        List<EvaluationDocument> check = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndPartCodeAndStatus(biddingCode, "TC", command.getEvaluationType(), command.getPartCode(), Constants.ENTITY_ACTIVE);
+        List<EvaluationDocument> check = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndStatus(biddingCode, "TC", command.getEvaluationType(), Constants.ENTITY_ACTIVE);
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot-found");
         }
@@ -807,8 +807,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         if (listEvaluation.size() == 0) {
             Map<String, Boolean> checkItemDup = new HashMap<>();
-            Map<String, EvaluationDocumentDetail> itemCommon = new HashMap<>();
-
             for (String evaluationId : evaluationDocumentIds.keySet()) {
                 //nếu chưa có thì tạo mới
                 // lấy hàm lấy thông tin bên chỗ a Thắng
@@ -841,6 +839,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     listEvaluationResult.add(evaluationDocumentDetail);
                 }
 
+//                VendorEvaluationFinanceVendorDto vendorEvaluationFinanceVendorDto = new VendorEvaluationFinanceVendorDto();
+//                vendorEvaluationFinanceVendorDto.setVendor(evaluationDocumentIds.get(evaluationId).getVendorCode());
+//                vendorEvaluationFinanceVendorDto.setDetails(new ArrayList<>());
 
                 for (EvaluationDocumentDetail i : listEvaluation) {
                     List<VendorEvaluationFinanceVendorDto> vendors = new ArrayList<>();
@@ -854,27 +855,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         if (checkItemDup.get(itemDup) != null) {
                             continue;
                         }
-                        if (result.getPartCode().equals(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getPartCode())
-                                && i.getPartCode().equals(result.getPartCode())) {
-                            itemCommon.putIfAbsent(itemDup, i);
+                        if (result.getPartCode().equals(evaluationDocumentIds.get(evaluationId).getPartCode())) {
+                            List<VendorEvaluationFinanceVendorDto> list = new ArrayList<>(result.getVendors());
+                            list.add(vendorEvaluationFinanceVendorDto);
+                            result.setVendors(list);
                             checkItemDup.put(itemDup, true);
-                        }
-                        Set<VendorEvaluationFinanceVendorDto> set = new HashSet<>(result.getVendors());
-                        set.add(vendorEvaluationFinanceVendorDto);
-                        result.setVendors(new ArrayList<>(set));
-                    }
-                }
-            }
-            for (VendorEvaluationFinancePartDto result : listResult) {
-                for (EvaluationDocumentDetail i : listEvaluation) {
-                    String itemDup = evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode() + "_" + result.getPartCode() + "_" + i.getEvaluationId();
-                    if (result.getPartCode().equals(i.getPartCode())) {
-                        for (VendorEvaluationFinanceVendorDto vendorDto : result.getVendors()) {
-                            if (vendorDto.getVendor().equals(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode())) {
-                                List<EvaluationDocumentDetail> details = new ArrayList<>(vendorDto.getDetails());
-                                details.add(itemCommon.get(itemDup));
-                                vendorDto.setDetails(details);
-                            }
                         }
                     }
                 }
@@ -883,8 +868,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             dto.setDetails(listResult);
         } else {
             Map<String, Boolean> checkItemDup = new HashMap<>();
-            Map<String, EvaluationDocumentDetail> itemCommon = new HashMap<>();
-
+            Map<String, List<EvaluationDocumentDetail>> itemCommon = new HashMap<>();
             for (EvaluationDocumentDetail i : listEvaluation) {
                 List<VendorEvaluationFinanceVendorDto> vendors = new ArrayList<>();
                 VendorEvaluationFinanceVendorDto vendorEvaluationFinanceVendorDto = new VendorEvaluationFinanceVendorDto();
@@ -901,27 +885,24 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
                     if (result.getPartCode().equals(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getPartCode())
                             && i.getPartCode().equals(result.getPartCode())) {
-                        itemCommon.putIfAbsent(itemDup, i);
+                        //lấy item
+                        if (itemCommon.get(itemDup) == null) {
+                            itemCommon.put(itemDup, List.of(i));
+                        } else {
+                            List<EvaluationDocumentDetail> item = new ArrayList<>(itemCommon.get(itemDup));
+                            item.add(i);
+                            itemCommon.put(itemDup, item);
+                        }
+                        //sắp xếp theo vendor
+                        List<EvaluationDocumentDetail> items = new ArrayList<>(itemCommon.get(itemDup));
+                        vendorEvaluationFinanceVendorDto.setDetails(items);
+                        //sắp xếp theo partCode
+                        List<VendorEvaluationFinanceVendorDto> list = new ArrayList<>(result.getVendors());
+                        list.add(vendorEvaluationFinanceVendorDto);
+                        result.setVendors(list);
                         checkItemDup.put(itemDup, true);
                     }
-                    Set<VendorEvaluationFinanceVendorDto> set = new HashSet<>(result.getVendors());
-                    set.add(vendorEvaluationFinanceVendorDto);
-                    result.setVendors(new ArrayList<>(set));
-                }
-            }
 
-            for (VendorEvaluationFinancePartDto result : listResult) {
-                for (EvaluationDocumentDetail i : listEvaluation) {
-                    String itemDup = evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode() + "_" + result.getPartCode() + "_" + i.getEvaluationId();
-                    if (result.getPartCode().equals(i.getPartCode())) {
-                        for (VendorEvaluationFinanceVendorDto vendorDto : result.getVendors()) {
-                            if (vendorDto.getVendor().equals(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode())) {
-                                List<EvaluationDocumentDetail> details = new ArrayList<>(vendorDto.getDetails());
-                                details.add(itemCommon.get(itemDup));
-                                vendorDto.setDetails(details);
-                            }
-                        }
-                    }
                 }
             }
 
