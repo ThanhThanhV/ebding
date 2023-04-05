@@ -127,20 +127,20 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             List<EvaluationDocumentCheckDto> listVendor = getByBiddingCode(cid, uid, command.getBiddingCode());
             List<EvaluationDocumentCheckDto> listVendorFilter = new ArrayList<>();
-            for (int i = 0; i < 2; i++) {
-                EvaluationDocumentCheckDto test = new EvaluationDocumentCheckDto();
-                if (i == 0) {
-                    test.setVendorCode("VENDOR_002");
-                    test.setStatus("PASS");
-                    test.setIsDone(true);
-                }
-                if (i == 1) {
-                    test.setVendorCode("VENDOR_006");
-                    test.setStatus("PASS");
-                    test.setIsDone(true);
-                }
-                listVendor.add(test);
-            }
+//            for (int i = 0; i < 2; i++) {
+//                EvaluationDocumentCheckDto test = new EvaluationDocumentCheckDto();
+//                if (i == 0) {
+//                    test.setVendorCode("VENDOR_002");
+//                    test.setStatus("PASS");
+//                    test.setIsDone(true);
+//                }
+//                if (i == 1) {
+//                    test.setVendorCode("VENDOR_006");
+//                    test.setStatus("PASS");
+//                    test.setIsDone(true);
+//                }
+//                listVendor.add(test);
+//            }
             List<String> vendorEvaluationIds = new ArrayList<>();
 
             for (EvaluationDocumentCheckDto item : listVendor) {
@@ -833,10 +833,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         evaluationDocumentDetail.setMaxScore(i.getScore());
                         evaluationDocumentDetail.setMinScore(0);
                     }
-
-                    if (evaluationDocumentIds.get(evaluationId).getEvaluationMethod().equals("PRICE")) {
-                        evaluationDocumentDetail.setKeyFinance("key" + i);
-                    }
                     listEvaluation.add(evaluationDocumentDetail);
                     listEvaluationResult.add(evaluationDocumentDetail);
                 }
@@ -849,8 +845,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     vendorEvaluationFinanceVendorDto.setDetails(new ArrayList<>());
 
                     for (VendorEvaluationFinancePartDto result : listResult) {
-                        String itemDup = evaluationDocumentIds.get(evaluationId).getVendorCode() + "_" + result.getPartCode() + "_" + i.getEvaluationId();
-
+                        if (!Objects.equals(result.getPartCode(), i.getPartCode())) {
+                            continue;
+                        }
+                        String itemDup = evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode() + "_" + result.getPartCode() + "_" + i.getEvaluationId();
                         if (checkItemDup.get(itemDup) != null) {
                             continue;
                         }
@@ -881,7 +879,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             dto.setEvaluationType(evaluationType);
             dto.setDetails(listResult);
-        } else {
+        }
+        else {
             Map<String, Boolean> checkItemDup = new HashMap<>();
             Map<String, EvaluationDocumentDetail> itemCommon = new HashMap<>();
 
