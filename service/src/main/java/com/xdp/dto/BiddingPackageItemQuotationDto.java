@@ -47,5 +47,5 @@ public class BiddingPackageItemQuotationDto {
     private Long pricePerItem;
     private String state;
     private String vendorId;
-
+    private BigDecimal netQuotationPrice;
 }
