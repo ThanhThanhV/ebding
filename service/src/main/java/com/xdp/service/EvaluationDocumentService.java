@@ -900,13 +900,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .keyFinance(i.getShortenCode())
                             .build();
 
+                    if (evaluationDocumentDetail.getKeyFinance() != null && (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT") || evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDT"))) {
+                        evaluationDocumentDetail.setValue(evaluationDocumentIds.get(evaluationId).getQuotationPrice());
+                    }
 
                     if (evaluationDocumentDetail.getKeyFinance() != null && (!evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT") || !evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDT"))) {
                         evaluationDocumentDetail.setValue(0L);
                     }
-
-                    if (evaluationDocumentDetail.getKeyFinance() != null && (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT") || evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDT"))) {
-                        evaluationDocumentDetail.setValue(evaluationDocumentIds.get(evaluationId).getQuotationPrice());
+                    if (evaluationDocumentDetail.getKeyFinance() != null && (!evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT") || !evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDT"))) {
+                        evaluationDocumentDetail.setValue(0L);
                     }
 
                     if (evaluationDocumentDetail.getKeyFinance() != null && (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDTSSL") || evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDTSSL"))) {
@@ -926,7 +928,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     List<VendorEvaluationFinanceVendorDto> vendors = new ArrayList<>();
                     VendorEvaluationFinanceVendorDto vendorEvaluationFinanceVendorDto = new VendorEvaluationFinanceVendorDto();
                     vendorEvaluationFinanceVendorDto.setVendor(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode());
-                    vendorEvaluationFinanceVendorDto.setScoreTech(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getTechScore());
                     vendorEvaluationFinanceVendorDto.setDetails(new HashSet<>());
 
                     for (VendorEvaluationFinancePartDto result : listResult) {
