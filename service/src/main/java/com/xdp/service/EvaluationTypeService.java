@@ -57,14 +57,16 @@ public class EvaluationTypeService implements Loggable {
         String evaFormId = evaluationFormOptional.get().getId();
 
         List<EvaluationType> list = evaluationTypeRepository.findByCompanyIdAndEvaluationFormIdAndStatusAndIsForBidding(companyId, evaFormId, Constants.ENTITY_ACTIVE, true);
+        String techScore = "";
         for (EvaluationType item : list) {
             if (item.getEvaluationMethod().equals("KHKTG")){
                 result = MapperUtils.map(item, EvaluationTypeDto.class);
             }
             if (item.getEvaluationCode().equals("DGKT")){
-                result.setScoreTech(item.getTotalScore().toString());
+                techScore = item.getTotalScore().toString();
             }
         }
+        result.setScoreTech(techScore);
         return result;
     }
 
