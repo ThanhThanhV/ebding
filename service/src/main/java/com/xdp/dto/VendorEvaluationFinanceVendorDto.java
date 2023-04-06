@@ -17,5 +17,6 @@ import java.util.Set;
 @Log4j2
 public class VendorEvaluationFinanceVendorDto {
     private String vendor;
+    private Long scoreTech;
     private Set<EvaluationDocumentDetail> details;
 }
