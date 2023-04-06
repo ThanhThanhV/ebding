@@ -22,6 +22,7 @@ public class NegotiationReportDetailDto {
     private String tenderNoticeContent; //nội dung thông báo nhà thầu 1
     private String negotiationBuyer; //thành phần tham gia 2 --> lưu json
     private String negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
+    private String negotiationVendorName;
     private Date negotiationDate; //1 2
     private String contact; //1
     private String selectionPlanId; // phạm vi công việc
