@@ -928,6 +928,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     List<VendorEvaluationFinanceVendorDto> vendors = new ArrayList<>();
                     VendorEvaluationFinanceVendorDto vendorEvaluationFinanceVendorDto = new VendorEvaluationFinanceVendorDto();
                     vendorEvaluationFinanceVendorDto.setVendor(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode());
+                    vendorEvaluationFinanceVendorDto.setScoreTech(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getTechScore());
                     vendorEvaluationFinanceVendorDto.setDetails(new HashSet<>());
 
                     for (VendorEvaluationFinancePartDto result : listResult) {
