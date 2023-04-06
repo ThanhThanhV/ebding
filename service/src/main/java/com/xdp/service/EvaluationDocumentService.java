@@ -857,6 +857,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         Map<String, List<EvaluationDocument>> listPart = new HashMap<>();
         Map<String, String> comment = new HashMap<>();
         Set<String> partCodes = new HashSet<>();
+        Date evaluationDate = evaluationDocument.get(0).getEvaluationDate();
+        String evaluationName = evaluationDocument.get(0).getEvaluationName();
         for (EvaluationDocument i : evaluationDocument) {
             evaluationDocumentIds.put(i.getId(), i);
             partCodes.add(i.getPartCode());
@@ -959,6 +961,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
                 }
             }
+            dto.setEvaluationDate(evaluationDate);
+            dto.setEvaluationName(evaluationName);
             dto.setEvaluationType(evaluationType);
             dto.setDetails(listResult);
         } else {
@@ -1004,7 +1008,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
                 }
             }
-
+            dto.setEvaluationDate(evaluationDate);
+            dto.setEvaluationName(evaluationName);
             dto.setEvaluationType(evaluationType);
             dto.setDetails(listResult);
         }
