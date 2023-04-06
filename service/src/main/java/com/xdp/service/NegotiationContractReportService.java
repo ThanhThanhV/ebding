@@ -202,6 +202,7 @@ public class NegotiationContractReportService {
                 .negotiationContractReportId(negotiationContractReport.getId())
                 .negotiationDate(command.getNegotiationDate())
                 .selectionPlanId(command.getSelectionPlanId())
+                .negotiationVendorName(command.getNegotiationVendorName())
                 .build();
         if (command.getNegotiationBuyer() != null) {
             detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
@@ -306,6 +307,7 @@ public class NegotiationContractReportService {
             detail.setCompanyId(companyId);
             detail.setNegotiationDate(command.getNegotiationDate());
             detail.setSelectionPlanId(command.getSelectionPlanId());
+            detail.setNegotiationVendorName(command.getNegotiationVendorName());
 
             if (command.getNegotiationBuyer() != null) {
                 detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
@@ -419,7 +421,7 @@ public class NegotiationContractReportService {
         }
         NegotiationContractReport negotiationContractReport = check.get();
 
-        boolean states = stateService.checkNextState(Constants.EVALUATION_DOCUMENT, Constants.EVALUATION_DOCUMENT, state);
+        boolean states = stateService.checkNextState(Constants.NEGOTIATION, Constants.NEGOTIATION, state);
         if (states) {
             negotiationContractReport.setState(state);
         } else {
