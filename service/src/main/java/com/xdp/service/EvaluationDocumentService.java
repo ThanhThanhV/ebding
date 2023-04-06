@@ -128,20 +128,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             List<EvaluationDocumentCheckDto> listVendor = getByBiddingCode(cid, uid, command.getBiddingCode());
             List<EvaluationDocumentCheckDto> listVendorFilter = new ArrayList<>();
-//            for (int i = 0; i < 2; i++) {
-//                EvaluationDocumentCheckDto test = new EvaluationDocumentCheckDto();
-//                if (i == 0) {
-//                    test.setVendorCode("VENDOR_002");
-//                    test.setStatus("PASS");
-//                    test.setIsDone(true);
-//                }
-//                if (i == 1) {
-//                    test.setVendorCode("VENDOR_006");
-//                    test.setStatus("PASS");
-//                    test.setIsDone(true);
-//                }
-//                listVendor.add(test);
-//            }
             List<String> vendorEvaluationIds = new ArrayList<>();
 
             for (EvaluationDocumentCheckDto item : listVendor) {
@@ -904,12 +890,19 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .keyFinance(i.getShortenCode())
                             .build();
 
-                    if (evaluationDocumentDetail.getKeyFinance() != null && evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT")) {
+                    if (evaluationDocumentDetail.getKeyFinance() != null && (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT") || evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDT"))) {
                         evaluationDocumentDetail.setValue(evaluationDocumentIds.get(evaluationId).getQuotationPrice());
                     }
 
-                    if (evaluationDocumentDetail.getKeyFinance() != null && !evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT")) {
+                    if (evaluationDocumentDetail.getKeyFinance() != null && (!evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT") || !evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDT"))) {
                         evaluationDocumentDetail.setValue(0L);
+                    }
+                    if (evaluationDocumentDetail.getKeyFinance() != null && (!evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT") || !evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDT"))) {
+                        evaluationDocumentDetail.setValue(0L);
+                    }
+
+                    if (evaluationDocumentDetail.getKeyFinance() != null && (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDTSSL") || evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDTSSL"))) {
+                        evaluationDocumentDetail.setValue(evaluationDocumentIds.get(evaluationId).getQuotationPrice());
                     }
 
                     if (evaluationDocumentIds.get(evaluationId).getEvaluationMethod().equals("PASS_OR_FAIL")) {
