@@ -61,7 +61,7 @@ public class EvaluationTypeService implements Loggable {
             if (item.getEvaluationMethod().equals("KHKTG")){
                 result = MapperUtils.map(item, EvaluationTypeDto.class);
             }
-            if (item.getEvaluationMethod().equals("DGKT")){
+            if (item.getEvaluationCode().equals("DGKT")){
                 result.setScoreTech(item.getTotalScore().toString());
             }
         }
