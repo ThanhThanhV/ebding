@@ -267,7 +267,10 @@ public class VspPartService implements Loggable {
             }
             part.getItems().addAll(list);
         }
-        return vspPartDtos;
+        List<VspPartQuotationDto> result = vspPartDtos.stream()
+                .filter(o -> !o.getItems().isEmpty())
+                .collect(Collectors.toList());
+        return result;
 
     }
 
