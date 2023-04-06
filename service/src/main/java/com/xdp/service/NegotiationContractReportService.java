@@ -391,21 +391,31 @@ public class NegotiationContractReportService {
     }
 
     @Transactional(readOnly = true)
-    public List<NegotiationContractReportDetailDto> getDetailOneNego(Long companyId, String actorId, String biddingCode) {
+    public List<NegotiationContractReportResponseDto> getDetailOneNego(Long companyId, String actorId, String biddingCode) {
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeAndBiddingCode("BCKQDP", biddingCode);
+                negotiationContractReportRepository.findByTypeAndBiddingCode("BBDPHD", biddingCode);
 
         if (check.isEmpty()) {
             throw new BusinessException("appraisal_report_not_found");
         }
-
-        NegotiationContractReport negotiationContractReport = check.get(0);
+        List<String> ids = new ArrayList<>();
+        for (NegotiationContractReport item : check) {
+            ids.add(item.getId());
+        }
 
         List<NegotiationContractReportDetail> list =
-                negotiationContractReportDetailRepository.findByNegotiationContractReportId(check.get(0).getId());
-        List<NegotiationContractReportDetailDto> detailDtos = MapperUtils.map(list, NegotiationContractReportDetailDto.class);
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatus(ids, Constants.ENTITY_ACTIVE);
+        List<NegotiationContractReportResponseDto> response = MapperUtils.map(check, NegotiationContractReportResponseDto.class);
+        for (NegotiationContractReportResponseDto item : response){
+            for (NegotiationContractReportDetail detail : list){
+                if(item.getId().equals(detail.getNegotiationContractReportId())){
+                    NegotiationContractReportDetailDto detailDtos = MapperUtils.map(detail, NegotiationContractReportDetailDto.class);
+                    item.setDetails(detailDtos);
+                }
+            }
+        }
 
-        List<NegotiationContractReportDetailDto> response = MapperUtils.map(detailDtos, NegotiationContractReportDetailDto.class);
+
 
         return response;
     }
