@@ -211,8 +211,8 @@ public class VendorSelectionPlanService implements Loggable {
         VendorSelectionPlan vsp = vspOptional.get();
         vsp.setState(nextState);
         if (List.of(VspStateEnum.REJECTED.getValue(),
-                        VspStateEnum.RECALL.getValue(),
-                        VspStateEnum.CANCEL.getValue())
+                VspStateEnum.RECALL.getValue(),
+                VspStateEnum.CANCEL.getValue())
                 .contains(nextState)) {
             vsp.setReply(reason);
         }
@@ -232,79 +232,35 @@ public class VendorSelectionPlanService implements Loggable {
 
     @Transactional(readOnly = true)
     public List<VspPartQuotationDto> getItemsByBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode) {
-        Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository.findActiveOne
-                (companyId, biddingPackageCode, VspStateEnum.CANCEL.getValue(), Constants.ENTITY_ACTIVE);
-        if (vendorSelectionPlanOptional.isEmpty()) {
-            throw new BusinessException("vendor_selection_plan_not_found");
+        List<VspPartQuotationDto> vspPartQuotationDtos = vspPartService.filterItemsByBiddingCodeAndVendorIds
+                (companyId, biddingPackageCode, List.of(vendorCode));
+        for (VspPartQuotationDto item : vspPartQuotationDtos) {
+            BigDecimal generalNetPrice = BigDecimal.ZERO;
+            BigDecimal generalTaxAmount = BigDecimal.ZERO;
+            BigDecimal generalTotalAmount = BigDecimal.ZERO;
+            for (BiddingPackageItemQuotationDto itemDto : item.getItems()) {
+                BigDecimal priceQuotation = itemDto.getNewPriceQuotation() == null ?
+                        BigDecimal.valueOf(itemDto.getPriceQuotation())
+                        : itemDto.getNewPriceQuotation();
+                BigDecimal tax = itemDto.getTax() == null ? BigDecimal.ZERO :
+                        BigDecimal.valueOf(itemDto.getTax());
+                BigDecimal quantity = itemDto.getQuantity() == null ? BigDecimal.ZERO :
+                        BigDecimal.valueOf(itemDto.getQuantity());
+
+                BigDecimal tempNetPrice = priceQuotation
+                        .multiply(quantity);
+                BigDecimal tempTaxAmount = (tempNetPrice.multiply(tax))
+                        .divide(BigDecimal.valueOf(100L));
+                BigDecimal tempTotalAmount = tempNetPrice.add(tempTaxAmount);
+                generalNetPrice = generalNetPrice.add(tempNetPrice);
+                generalTaxAmount = generalTaxAmount.add(tempTaxAmount);
+                generalTotalAmount = generalTotalAmount.add(tempTotalAmount);
+            }
+            item.setGeneralNetPrice(generalNetPrice);
+            item.setGeneralTaxAmount(generalTaxAmount);
+            item.setGeneralTotalAmount(generalTotalAmount);
         }
-        VendorSelectionPlan vsp = vendorSelectionPlanOptional.get();
-        List<VspPartDto> vspPartDtos = vspPartService.filterItemsByParts(companyId, vsp.getId(), null, null);
-        String vendorSelectionPlanId = vspPartDtos.get(0).getVendorSelectionPlanId();
-        Set<VspPartQuotationDto> result = new HashSet<>();
-        if (vendorCode == null || vendorCode.equals("")) {
-            return MapperUtils.map(vspPartDtos, VspPartQuotationDto.class);
-        } else {
-            List<String> ids = new ArrayList<>();
-            for (VspPartDto item : vspPartDtos) {
-                for (BiddingPackageItem i : item.getItems()){
-                    ids.add(i.getId());
-                }
-            }
-            List<BiddingPackageItemQuotation> listQuotation = biddingPackageItemQuotationRepository.findByItemIdInAndVendorId(ids, vendorCode);
-            if (listQuotation.size() == 0) {
-                return new ArrayList<>();
-            }
-            Map<String, List<BiddingPackageItemQuotationDto>> map = new HashMap<>();
-            for(VspPartDto part : vspPartDtos){
-                for(BiddingPackageItem item : part.getItems()){
-                    for(BiddingPackageItemQuotation itemQuotation : listQuotation){
-                        if(CompareUtil.compare(item.getId(), itemQuotation.getItemId()) && itemQuotation.getPriceQuotation() != null){
-                           if(!map.containsKey(part.getPartCode())){
-                               map.put(part.getPartCode(), new ArrayList<>());
-                           }
-                           BiddingPackageItemQuotationDto itemDto = MapperUtils.map(itemQuotation, BiddingPackageItemQuotationDto.class);
-                           itemDto.setQuantity(item.getQuantity());
-                           map.get(part.getPartCode()).add(itemDto);
-                        }
-                    }
-                }
-            }
-            for(Map.Entry<String, List<BiddingPackageItemQuotationDto>> entry : map.entrySet()){
-                BigDecimal generalNetPrice = BigDecimal.ZERO;
-                BigDecimal generalTaxAmount = BigDecimal.ZERO;
-                BigDecimal generalTotalAmount = BigDecimal.ZERO;
-                for(BiddingPackageItemQuotationDto itemQuotation : entry.getValue()){
-                    BigDecimal priceQuotation = itemQuotation.getNewPriceQuotation() == null ?
-                            BigDecimal.valueOf(itemQuotation.getPriceQuotation())
-                            : itemQuotation.getNewPriceQuotation();
-
-                    BigDecimal tax = itemQuotation.getTax() == null ? BigDecimal.ZERO :
-                            BigDecimal.valueOf(itemQuotation.getTax());
-
-                    BigDecimal quantity = itemQuotation.getQuantity() == null ? BigDecimal.ZERO :
-                            BigDecimal.valueOf(itemQuotation.getQuantity());
-
-                    BigDecimal tempNetPrice = priceQuotation
-                            .multiply(quantity);
-                    BigDecimal tempTaxAmount = (tempNetPrice.multiply(tax))
-                            .divide(BigDecimal.valueOf(100L));
-                    BigDecimal tempTotalAmount = tempNetPrice.add(tempTaxAmount);
-                    generalNetPrice = generalNetPrice.add(tempNetPrice);
-                    generalTaxAmount = generalTaxAmount.add(tempTaxAmount);
-                    generalTotalAmount = generalTotalAmount.add(tempTotalAmount);
-                }
-                VspPartQuotationDto dto = VspPartQuotationDto.builder()
-                        .vendorSelectionPlanId(vendorSelectionPlanId)
-                        .partCode(entry.getKey())
-                        .generalNetPrice(generalNetPrice)
-                        .generalTaxAmount(generalTaxAmount)
-                        .generalTotalAmount(generalTotalAmount)
-                        .items(entry.getValue())
-                        .build();
-                result.add(dto);
-            }
-            return new ArrayList<>(result);
-        }
+        return vspPartQuotationDtos;
     }
 
     @Transactional(readOnly = true)
