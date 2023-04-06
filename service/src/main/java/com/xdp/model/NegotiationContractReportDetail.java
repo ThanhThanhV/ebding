@@ -32,31 +32,31 @@ public class NegotiationContractReportDetail extends PersistableEntity<String> {
     private String relateContent; //nội dung liên quan 1
     @Column(columnDefinition = "nvarchar(500)")
     private String tenderNoticeContent; //nội dung thông báo nhà thầu 1
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "nvarchar(MAX)")
     private String negotiationBuyer; //thành phần tham gia 2 --> lưu json
     @Column(columnDefinition = "nvarchar(500)")
     private String negotiationVendorName;; // thành phần đàm phán 1 2 3 --> lưu json
-    // @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "nvarchar(MAX)")
     private String negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
     private Date negotiationDate; //1 2
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "nvarchar(MAX)")
     private String contact; //1
     @Column(columnDefinition = "nvarchar(500)")
     private String selectionPlanId; // phạm vi công việc
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "nvarchar(MAX)")
     private String reportContent; // nội dung biên bản
     private String totalPrice; // nội dung biên bản
     @Column(columnDefinition = "nvarchar(500)")
     private String negotiationDecision; // số công văn đàm phán --> lưu json
     @Column(columnDefinition = "nvarchar(500)")
     private String clarifyContent; // nội dung thương thảo làm rõ
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "nvarchar(MAX)")
     private String clarifyContentDetail; // nội dung thương thảo làm rõ ( thông tin chi tiết) --> lưu json
     @Column(columnDefinition = "nvarchar(500)")
     private String situationReport; // Báo cáo tình huống
     @Column(columnDefinition = "nvarchar(500)")
     private String requestComment; // Ý kiến trong kiến nghị
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "nvarchar(MAX)")
     private String requestContent; // Nội dung Kiến nghị
     @Column(columnDefinition = "nvarchar(500)")
     private String negoRequest; // Kiến nghị --> lưu json
