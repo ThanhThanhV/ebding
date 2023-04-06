@@ -21,6 +21,7 @@ public class EvaluationTypeDto {
     private boolean isForBidding;
     private String evaluationMethod;
     private String score;
+    private String scoreTech;
     private Integer minScore;
     private Integer percentageScoreTech;
     private Integer percentageScorePrice;
