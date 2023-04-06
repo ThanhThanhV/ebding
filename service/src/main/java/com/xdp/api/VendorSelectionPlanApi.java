@@ -99,6 +99,7 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.filterPartItemsByBiddingPackage(companyId, biddingPackageCode));
     }
 
+//    api lay danh sach hang hoa, dich vụ duoc bao gia theo nha thau de lam bien ban dam phan hop dong
     @GetMapping("/{biddingPackageCode}/part/items")
     public ResponseEntity getItemsByBiddingPackage(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                                    @RequestParam(required = false) String vendorCode,
