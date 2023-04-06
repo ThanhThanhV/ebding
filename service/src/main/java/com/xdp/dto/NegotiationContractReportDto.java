@@ -17,6 +17,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class NegotiationContractReportDto {
+    private String id;
     private String biddingCode;
     private String biddingName;
     private String vendorSelectionMethod;//phương thức lựa chọn nhà thầu
