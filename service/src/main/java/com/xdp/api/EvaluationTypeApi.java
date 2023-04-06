@@ -56,4 +56,11 @@ public class EvaluationTypeApi {
             return BsrResponse.handlerException(ex);
         }
     }
+
+    @GetMapping("/bidding/{biddingCode}")
+    public ResponseEntity filterEvaluationFormByBidding(@RequestHeader("cid") Long companyId,
+                                                 @RequestHeader("uid") String actorId,
+                                                 @PathVariable String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationTypeService.findOneByBidding(companyId, biddingCode));
+    }
 }
