@@ -900,15 +900,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .keyFinance(i.getShortenCode())
                             .build();
 
-                    if (evaluationDocumentDetail.getKeyFinance() != null && (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT") || evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDT"))) {
-                        evaluationDocumentDetail.setValue(evaluationDocumentIds.get(evaluationId).getQuotationPrice());
-                    }
 
                     if (evaluationDocumentDetail.getKeyFinance() != null && (!evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT") || !evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDT"))) {
                         evaluationDocumentDetail.setValue(0L);
                     }
-                    if (evaluationDocumentDetail.getKeyFinance() != null && (!evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT") || !evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDT"))) {
-                        evaluationDocumentDetail.setValue(0L);
+
+                    if (evaluationDocumentDetail.getKeyFinance() != null && (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT") || evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDT"))) {
+                        evaluationDocumentDetail.setValue(evaluationDocumentIds.get(evaluationId).getQuotationPrice());
                     }
 
                     if (evaluationDocumentDetail.getKeyFinance() != null && (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDTSSL") || evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDTSSL"))) {
