@@ -6,6 +6,7 @@ import com.xdp.event.VspPartCreateUpdateEvent;
 import com.xdp.event.VspPartQuotationCreateUpdateEvent;
 import com.xdp.lib.dto.PageResponse;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageItem;
@@ -19,6 +20,7 @@ import com.xdp.repository.VspPartRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.compare.ComparableUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -106,6 +108,34 @@ public class VspPartService implements Loggable {
             result = biddingPackageItemRepository.saveAll(updatedItems);
         }
         return result;
+    }
+
+    @Transactional
+    public List<BiddingPackageItemQuotation> updatePriceAfterNegotiate(Long companyId, String actor, String biddingPackageCode,
+                                                                       String vendorCode,
+                                                                       List<VspPartCreateCommand> commands) {
+        if(commands == null || commands.isEmpty()){
+            throw new BusinessException("part_vsp_empty");
+        }
+        List<BiddingPackageItemQuotation> biddingPackageItemQuotations =
+                biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCode(vendorCode, biddingPackageCode);
+
+        List<BiddingPackageItemQuotation> itemQuotations = new ArrayList<>();
+
+        for(VspPartCreateCommand item : commands){
+            if (item.getItems() == null || item.getItems().isEmpty()) {
+                throw new BusinessException("item_part_vsp_not_empty");
+            }
+            for(VspPartCreateCommand.VspItemCreateCommand itemCommand : item.getItems()){
+                for(BiddingPackageItemQuotation itemQuotation : biddingPackageItemQuotations){
+                    if(CompareUtil.compare(itemCommand.getId(), itemQuotation.getItemId())){
+                        itemQuotation.setNewPriceQuotation(itemCommand.getNewPriceQuotation());
+                        itemQuotations.add(itemQuotation);
+                    }
+                }
+            }
+        }
+        return biddingPackageItemQuotationRepository.saveAll(itemQuotations);
     }
 
     @Transactional
@@ -226,6 +256,7 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setProducer(quo.getProducer());
                             biddingPackageItemQuotationDto.setState(quo.getState());
                             biddingPackageItemQuotationDto.setVendorId(quo.getVendorId());
+                            biddingPackageItemQuotationDto.setTax(quo.getTax());
                             if(quo.getState().equals("QUOTED")){
                                 list.add(biddingPackageItemQuotationDto);
                             }

@@ -3,6 +3,7 @@ package com.xdp.api;
 import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.EvaluationDocumentCommand;
 import com.xdp.command.EvaluationDocumentDetailCreateCommand;
+import com.xdp.command.EvaluationDocumentDetailFinanceCreateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.EvaluationDocumentService;
 import lombok.RequiredArgsConstructor;
@@ -51,7 +52,7 @@ public class EvaluationDocumentApi {
     @PostMapping("/finance/{biddingCode}/create-update")
     public ResponseEntity createOrUpdateEvaluationDetailFinance(@RequestHeader("cid") Long cid,
                                                          @RequestHeader("uid") String uid,
-                                                         @RequestBody() EvaluationDocumentDetailCreateCommand command,
+                                                         @RequestBody() EvaluationDocumentDetailFinanceCreateCommand command,
                                                          @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.createOrUpdateDetailFinance(cid, uid, command, biddingCode));
     }
@@ -154,6 +155,13 @@ public class EvaluationDocumentApi {
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
+    }
+
+    @PostMapping("/send/{evaluationDocumentId}")
+    public ResponseEntity sendNegotiation(@RequestHeader("cid") Long cid,
+                                                 @RequestHeader("uid") String uid,
+                                                 @PathVariable("evaluationDocumentId") String evaluationDocumentId) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.sendNegotiation(cid, uid, evaluationDocumentId));
     }
 
     @PutMapping("/change-state/{id}")

@@ -3,10 +3,9 @@ package com.xdp.service;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.VspCreateUpdateCommand;
 import com.xdp.command.VspPartCreateCommand;
-import com.xdp.dto.VendorSelectionPlanDetailDto;
-import com.xdp.dto.VendorSelectionPlanDto;
-import com.xdp.dto.VspPartDto;
+import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -22,12 +21,14 @@ import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.VspStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.compare.ComparableUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.*;
 
@@ -230,20 +231,21 @@ public class VendorSelectionPlanService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartDto> getItemsByBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode) {
+    public List<VspPartQuotationDto> getItemsByBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode) {
         Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository.findActiveOne
                 (companyId, biddingPackageCode, VspStateEnum.CANCEL.getValue(), Constants.ENTITY_ACTIVE);
         if (vendorSelectionPlanOptional.isEmpty()) {
             throw new BusinessException("vendor_selection_plan_not_found");
         }
         VendorSelectionPlan vsp = vendorSelectionPlanOptional.get();
-        List<VspPartDto> check = vspPartService.filterItemsByParts(companyId, vsp.getId(), null, null);
-        Set<VspPartDto> result = new HashSet<>();
+        List<VspPartDto> vspPartDtos = vspPartService.filterItemsByParts(companyId, vsp.getId(), null, null);
+        String vendorSelectionPlanId = vspPartDtos.get(0).getVendorSelectionPlanId();
+        Set<VspPartQuotationDto> result = new HashSet<>();
         if (vendorCode == null || vendorCode.equals("")) {
-            return check;
+            return MapperUtils.map(vspPartDtos, VspPartQuotationDto.class);
         } else {
             List<String> ids = new ArrayList<>();
-            for (VspPartDto item : check) {
+            for (VspPartDto item : vspPartDtos) {
                 for (BiddingPackageItem i : item.getItems()){
                     ids.add(i.getId());
                 }
@@ -252,19 +254,57 @@ public class VendorSelectionPlanService implements Loggable {
             if (listQuotation.size() == 0) {
                 return new ArrayList<>();
             }
-            for (VspPartDto part : check) {
-                for (BiddingPackageItem item : part.getItems()){
-                    for (BiddingPackageItemQuotation j : listQuotation) {
-                        if (item.getId().equals(j.getItemId()) && j.getPriceQuotation() != null) {
-                            result.add(part);
+            Map<String, List<BiddingPackageItemQuotationDto>> map = new HashMap<>();
+            for(VspPartDto part : vspPartDtos){
+                for(BiddingPackageItem item : part.getItems()){
+                    for(BiddingPackageItemQuotation itemQuotation : listQuotation){
+                        if(CompareUtil.compare(item.getId(), itemQuotation.getItemId()) && itemQuotation.getPriceQuotation() != null){
+                           if(!map.containsKey(part.getPartCode())){
+                               map.put(part.getPartCode(), new ArrayList<>());
+                           }
+                           BiddingPackageItemQuotationDto itemDto = MapperUtils.map(itemQuotation, BiddingPackageItemQuotationDto.class);
+                           itemDto.setQuantity(item.getQuantity());
+                           map.get(part.getPartCode()).add(itemDto);
                         }
                     }
                 }
+            }
+            for(Map.Entry<String, List<BiddingPackageItemQuotationDto>> entry : map.entrySet()){
+                BigDecimal generalNetPrice = BigDecimal.ZERO;
+                BigDecimal generalTaxAmount = BigDecimal.ZERO;
+                BigDecimal generalTotalAmount = BigDecimal.ZERO;
+                for(BiddingPackageItemQuotationDto itemQuotation : entry.getValue()){
+                    BigDecimal priceQuotation = itemQuotation.getNewPriceQuotation() == null ?
+                            BigDecimal.valueOf(itemQuotation.getPriceQuotation())
+                            : itemQuotation.getNewPriceQuotation();
 
+                    BigDecimal tax = itemQuotation.getTax() == null ? BigDecimal.ZERO :
+                            BigDecimal.valueOf(itemQuotation.getTax());
+
+                    BigDecimal quantity = itemQuotation.getQuantity() == null ? BigDecimal.ZERO :
+                            BigDecimal.valueOf(itemQuotation.getQuantity());
+
+                    BigDecimal tempNetPrice = priceQuotation
+                            .multiply(quantity);
+                    BigDecimal tempTaxAmount = (tempNetPrice.multiply(tax))
+                            .divide(BigDecimal.valueOf(100L));
+                    BigDecimal tempTotalAmount = tempNetPrice.add(tempTaxAmount);
+                    generalNetPrice = generalNetPrice.add(tempNetPrice);
+                    generalTaxAmount = generalTaxAmount.add(tempTaxAmount);
+                    generalTotalAmount = generalTotalAmount.add(tempTotalAmount);
+                }
+                VspPartQuotationDto dto = VspPartQuotationDto.builder()
+                        .vendorSelectionPlanId(vendorSelectionPlanId)
+                        .partCode(entry.getKey())
+                        .generalNetPrice(generalNetPrice)
+                        .generalTaxAmount(generalTaxAmount)
+                        .generalTotalAmount(generalTotalAmount)
+                        .items(entry.getValue())
+                        .build();
+                result.add(dto);
             }
             return new ArrayList<>(result);
         }
-
     }
 
     @Transactional(readOnly = true)

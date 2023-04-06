@@ -17,5 +17,7 @@ import java.util.List;
 public class TotalPriceDto {
     private String partCode;
     private Date negotiationDate;
+    private String biddingPrice;
+    private String tax;
     private String totalPrice;
 }

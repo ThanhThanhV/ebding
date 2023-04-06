@@ -38,6 +38,13 @@ public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, 
     @Modifying
     void deleteByPolicyDeployForTeamId(String policyDeployForTeamId);
 
+    @Query(value = "SELECT bd " +
+            "from PolicyDeployAndTeam bd " +
+            "where bd.biddingId = :biddingId " +
+            "and (bd.policyDeployId = :policyDeployId) " +
+            "and (bd.deploymentTeamId = :deploymentTeamId or COALESCE(:deploymentTeamId, '#') = '#') " +
+            "order by bd.createDate " +
+            "DESC")
     List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployIdAndDeploymentTeamId(String biddingId, String policyDeployId, String deploymentTeamId);
     List<PolicyDeployAndTeam> findByBiddingIdAndDeploymentTeamId(String biddingId, String deploymentTeamId);
 

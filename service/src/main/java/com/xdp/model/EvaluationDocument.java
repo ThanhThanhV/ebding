@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
+import java.util.Date;
 
 @Entity
 @Data
@@ -32,20 +33,24 @@ public class EvaluationDocument extends PersistableEntity<String> {
     private String biddingCode; // mã gói thầu
     private String evaluationId; // loại đánh giá, lưu id
     private String evaluationType; // loại đánh giá, lưu id
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String evaluationName; // tên loại đánh giá
     @Column(columnDefinition = "nvarchar(255)")
     private String evaluationMethod; // phương pháp đánh giá
     private String result; // kết quả
     private boolean done; // hoàn thành đánh giá hay chưa
+    private Date evaluationDate; // ngày đánh giá
     private String rank; // xếp hạng
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String comment; // ý kiến
     private Long totalPrice; // tổng điểm
     private Long totalScore; // tổng điểm
-    private Integer maxScore; // tổng điểm
-    private Integer minScore; // tổng điểm
+    private Integer maxScore; // điểm tối thiểu
+    private Integer minScore; // điểm tối đá
     private String state; // trạng thái trình kí
+    private Long quotationPrice; // báo giá phía portal
+    private Long afterPrice; // báo giá phía portal
     private Boolean finalEvaluation; // có p người đánh giá cuối k
     private String partCode;
+    private String statusNegotiation;
 }

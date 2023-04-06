@@ -17,7 +17,8 @@ public enum BiddingFuncEnum {
     FUNCT_CLARIFY_HSMT_HSDT("bid_function_clarify_hsmt_hsdt"),
     FUNCT_EXTEND_BIDDING("bid_function_extend_bidding"),
     FUNCT_OPEN_BIDDING("bid_function_open_bidding"),
-    FUNCT_REQUEST_OPEN_BIDDING("bid_function_request_open_bidding");
+    FUNCT_REQUEST_OPEN_BIDDING("bid_function_request_open_bidding"),
+    FUNCT_EVALUATE_WHOLE_BRIEFCASE("bid_function_evaluate_whole_briefcase");
 
     private final String value;
 
