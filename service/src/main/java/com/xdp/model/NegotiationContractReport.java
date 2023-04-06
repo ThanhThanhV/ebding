@@ -35,9 +35,9 @@ public class NegotiationContractReport extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(500)")
     private String typeContract;// loại hợp đồng
     private String timeExecute;// thời gian thực hiện hợp đồng
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "nvarchar(MAX)")
     private String expertTeam; // tổ chuyên gia --> lưu json
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "nvarchar(MAX)")
     private String decision; // cơ sở pháp lý --> lưu json
     private String state;
 }
