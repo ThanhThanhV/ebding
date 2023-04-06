@@ -294,7 +294,7 @@ public class NegotiationContractReportService {
 
     @Transactional
     public NegotiationContractReportDetail updateNegoReportPart(Long companyId, String actorId, String negotiationContractReportId,
-                                                                NegoReportDetailCreateUpdateCommand commands) {
+                                                                NegoReportDetailFormUpdateCommand commands) {
         List<NegotiationContractReportDetail> check =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportId(negotiationContractReportId);
         if (check.isEmpty()) {
@@ -302,7 +302,7 @@ public class NegotiationContractReportService {
         }
         NegotiationContractReportDetail response = new NegotiationContractReportDetail();
         for (NegotiationContractReportDetail detail : check) {
-            NegoReportDetailCreateUpdateCommand command = commands;
+            NegoReportDetailCreateUpdateCommand command = commands.getDetails();
 
             detail.setCompanyId(companyId);
             detail.setNegotiationDate(command.getNegotiationDate());
