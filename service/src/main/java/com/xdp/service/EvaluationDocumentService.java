@@ -118,8 +118,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     @Transactional
     public List<PartQuotationFinanceDto> getEvaluationFinance(Long cid, String uid, EvaluationDocumentCommand command) {
-        List<EvaluationDocument> list = repository.findByEmployeeIdAndBiddingCodeAndTypeAndStatus
-                (command.getEmployeeId(), command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE);
+        List<EvaluationDocument> list = repository.findByBiddingCodeAndTypeAndStatus
+                (command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE);
 
         List<PartQuotationFinanceDto> listFinance = new ArrayList<>();
 
