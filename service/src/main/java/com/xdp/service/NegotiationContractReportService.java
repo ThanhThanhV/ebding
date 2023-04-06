@@ -419,7 +419,7 @@ public class NegotiationContractReportService {
         }
         NegotiationContractReport negotiationContractReport = check.get();
 
-        boolean states = stateService.checkNextState(Constants.EVALUATION_DOCUMENT, Constants.EVALUATION_DOCUMENT, state);
+        boolean states = stateService.checkNextState(Constants.NEGOTIATION, Constants.NEGOTIATION, state);
         if (states) {
             negotiationContractReport.setState(state);
         } else {
