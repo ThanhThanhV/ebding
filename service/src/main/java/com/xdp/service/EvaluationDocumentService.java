@@ -181,7 +181,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     Long sum = 0L;
                     for (BiddingPackageItemQuotationDto quotation : check.getItems()) {
                         if (vendor.getVendorCode().equals(quotation.getVendorId())) {
-                            sum += quotation.getPriceQuotation() * (100 + quotation.getTax()) / 100;
+                            Long tax = quotation.getTax() == null ? 0L : quotation.getTax();
+                            Long priceQuotation = quotation.getPriceQuotation() == null ? 0L : quotation.getPriceQuotation();
+                            sum += priceQuotation * (100 + tax) / 100;
                         }
                         String vendorPart = vendor.getVendorCode() + check.getPartCode();
                         totalPriceQuotation.put(vendorPart, sum);
