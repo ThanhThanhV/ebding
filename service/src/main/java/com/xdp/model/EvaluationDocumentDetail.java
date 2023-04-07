@@ -12,6 +12,7 @@ import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
 import javax.persistence.Id;
 import javax.persistence.Table;
+import java.math.BigDecimal;
 
 @Entity
 @Data
@@ -34,7 +35,7 @@ public class EvaluationDocumentDetail extends PersistableEntity<String> {
     private Integer maxScore;
     private Integer minScore;
     private String note;
-    private Long value; //lưu về giá
+    private BigDecimal value; //lưu về giá
     private String keyFinance;
     private String partCode;
 }

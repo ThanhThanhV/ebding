@@ -40,11 +40,11 @@ public class BiddingPackageItemQuotationDto {
     private String vendorSelectionPlanId; // id kế hoạch lựa chọn nhà thầu
     private String prItemId;
     private BigDecimal pricePerUnit;
-    private Long priceQuotation; //báo giá (màn phía portal)
+    private BigDecimal priceQuotation; //báo giá (màn phía portal)
     private BigDecimal newPriceQuotation;
-    private Long tax; //thuế
+    private BigDecimal tax; //thuế
     private String producer;
-    private Long pricePerItem;
+    private BigDecimal pricePerItem;
     private String state;
     private String vendorId;
     private BigDecimal netQuotationPrice;
