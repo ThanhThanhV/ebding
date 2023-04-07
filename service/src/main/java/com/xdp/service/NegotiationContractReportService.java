@@ -200,10 +200,12 @@ public class NegotiationContractReportService {
                 .negotiationContractReportId(negotiationContractReport.getId())
                 .negotiationDate(command.getNegotiationDate())
                 .selectionPlanId(command.getSelectionPlanId())
-                .negotiationVendorName(command.getNegotiationVendorName())
                 .build();
         if (command.getNegotiationBuyer() != null) {
             detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
+        }
+        if (command.getNegotiationVendorName() != null) {
+            detail.setNegotiationVendorName(new Gson().toJson(command.getNegotiationVendorName()));
         }
         if (command.getNegotiationVendor() != null) {
             detail.setNegotiationVendor(new Gson().toJson(command.getNegotiationVendor()));
@@ -303,7 +305,6 @@ public class NegotiationContractReportService {
             detail.setCompanyId(companyId);
             detail.setNegotiationDate(command.getNegotiationDate());
             detail.setSelectionPlanId(command.getSelectionPlanId());
-            detail.setNegotiationVendorName(command.getNegotiationVendorName());
 
             if (command.getNegotiationBuyer() != null) {
                 detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
