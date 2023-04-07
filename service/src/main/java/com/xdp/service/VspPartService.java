@@ -130,7 +130,7 @@ public class VspPartService implements Loggable {
                 for(BiddingPackageItemQuotation itemQuotation : biddingPackageItemQuotations){
                     if(CompareUtil.compare(itemCommand.getId(), itemQuotation.getItemId())){
                         BigDecimal newPricePerItem = itemCommand.getNewPricePerItem() == null ?
-                                BigDecimal.valueOf(itemCommand.getPricePerItem()) :
+                                itemCommand.getPricePerItem() :
                                 itemCommand.getNewPricePerItem();
                         BigDecimal newPriceQuotation = newPricePerItem.multiply(BigDecimal.valueOf(itemCommand.getQuantity()));
                         itemQuotation.setNewPricePerItem(newPricePerItem);
