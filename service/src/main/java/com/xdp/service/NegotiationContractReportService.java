@@ -97,6 +97,9 @@ public class NegotiationContractReportService {
         if (commands.getDecision() != null) {
             report.setDecision(new Gson().toJson(commands.getDecision()));
         }
+        if (commands.getTeamSign() != null) {
+            report.setTeamSign(new Gson().toJson(commands.getTeamSign()));
+        }
 
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.save(report);
 
@@ -128,7 +131,6 @@ public class NegotiationContractReportService {
                     .budgetAdjustDecision(null)
                     .estimateBudgetAdjustValue(null)
                     .estimateBudgetAdjustUnit(null)
-                    .teamSign(null)
                     .build();
             if (command.getBudgetAdjust() != null) {
                 detail.setBudgetAdjustComment(command.getBudgetAdjust().getBudgetAdjustComment());
@@ -161,10 +163,6 @@ public class NegotiationContractReportService {
             }
             if (command.getNegoRequest() != null) {
                 detail.setNegoRequest(new Gson().toJson(command.getNegoRequest()));
-            }
-
-            if (command.getTeamSign() != null) {
-                detail.setTeamSign(new Gson().toJson(command.getTeamSign()));
             }
             if (command.getReportContent() != null) {
                 detail.setReportContent(new Gson().toJson(command.getReportContent()));
@@ -277,9 +275,7 @@ public class NegotiationContractReportService {
                 if (command.getBudgetAdjust().getBudgetAdjustDecision() != null) {
                     detail.setBudgetAdjustDecision(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustDecision()));
                 }
-                if (command.getTeamSign() != null) {
-                    detail.setTeamSign(new Gson().toJson(command.getTeamSign()));
-                }
+
                 if (command.getReportContent() != null) {
                     detail.setReportContent(new Gson().toJson(command.getReportContent()));
                 }
