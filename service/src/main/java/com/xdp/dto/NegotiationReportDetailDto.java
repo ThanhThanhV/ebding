@@ -52,12 +52,12 @@ public class NegotiationReportDetailDto {
             return null;
         }
     }
-    public List<NegotiationVendorDto> getNegotiationVendorName() {
+    public NegotiationVendorDto getNegotiationVendorName() {
         try {
             if (this.negotiationVendorName == null) {
                 return null;
             }
-            return Arrays.asList(new Gson().fromJson(this.negotiationVendorName, NegotiationVendorDto[].class));
+            return new Gson().fromJson(this.negotiationVendorName, NegotiationVendorDto.class);
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
