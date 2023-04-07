@@ -18,7 +18,7 @@ import java.util.List;
 @Log4j2
 public class NegoReportDetailCreateUpdateCommand implements Serializable {
     private List<NegotiationBuyerDto> negotiationBuyer; //thành phần tham gia 2 --> lưu json
-    private String negotiationVendorName;
+    private NegotiationVendorDto negotiationVendorName;
     private List<NegotiationVendorDto> negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
     private Date negotiationDate; //1 2 //thời gian đàm phán
     private String selectionPlanId; // phạm vi công việc
