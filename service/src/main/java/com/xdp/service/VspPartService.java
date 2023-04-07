@@ -20,6 +20,7 @@ import com.xdp.repository.VspPartRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.compare.ComparableUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -168,7 +169,7 @@ public class VspPartService implements Loggable {
                 (companyId, vendorSelectionPlanId);
         List<VspPartDto> vspPartDtos = MapperUtils.map(vspParts, VspPartDto.class);
 
-        if(Constants.PART_LEVEL.equals(level)){
+        if (Constants.PART_LEVEL.equals(level)) {
             return vspPartDtos;
         }
         List<BiddingPackageItem> bpItems = biddingPackageItemRepository.findByCompanyIdAndVendorSelectionPlanId
@@ -352,7 +353,7 @@ public class VspPartService implements Loggable {
 
         for (VendorSelectionPlanPart part : vspParts) {
 
-            Map<String, Long> totalPrice = new HashMap<>();
+            Map<String, BigDecimal> totalPrice = new HashMap<>();
             Map<String, String> vendorName = new HashMap<>();
             List<BiddingPackageItem> items = bpItems.stream()
                     .filter(item -> part.getPartCode().equals(item.getPartCode()))
@@ -366,19 +367,19 @@ public class VspPartService implements Loggable {
                     for (BiddingPackageItemQuotation quo : checkQuotation) {
                         if (item.getId().equals(quo.getItemId())) {
                             vendorName.put(quo.getVendorId(), quo.getVendorName());
-                            if (!totalPrice.containsKey(quo.getVendorId())){
+                            if (!totalPrice.containsKey(quo.getVendorId())) {
                                 totalPrice.put(quo.getVendorId(), quo.getPriceQuotation());
-                            }
-                            else {
-                                Long price = totalPrice.get(quo.getVendorId());
-                                totalPrice.put(quo.getVendorId(), price + quo.getPriceQuotation());
+                            } else {
+                                BigDecimal price = totalPrice.get(quo.getVendorId());
+                                BigDecimal compute =  price.add(quo.getPriceQuotation().multiply((new BigDecimal(100).add(quo.getTax())).divide(new BigDecimal(100))));
+                                totalPrice.put(quo.getVendorId(), compute);
                             }
                         }
                     }
                 }
             }
 
-            for (String vendorId : totalPrice.keySet()){
+            for (String vendorId : totalPrice.keySet()) {
                 PartQuotationDto dto = new PartQuotationDto();
                 dto.setPartCode(part.getPartCode());
                 dto.setVendorCode(vendorId);

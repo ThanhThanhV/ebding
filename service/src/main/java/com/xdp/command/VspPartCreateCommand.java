@@ -22,7 +22,7 @@ public class VspPartCreateCommand implements Serializable {
     private BigDecimal generalNetPrice;
     private BigDecimal generalTaxAmount;
     private BigDecimal generalTotalAmount;
-    private Long tax;
+    private BigDecimal tax;
     private List<VspItemCreateCommand> items;
 
     @Data
@@ -37,10 +37,10 @@ public class VspPartCreateCommand implements Serializable {
         private String materialCode;
         private String itemNumber;
         private String vendorName;
-        private Long priceQuotation;
+        private BigDecimal priceQuotation;
         private String producer;
-        private Long pricePerItem;
-        private Long tax;
+        private BigDecimal pricePerItem;
+        private BigDecimal tax;
         private BigDecimal pricePerUnitNew;
         private Long quantity;
         private BigDecimal newPricePerItem;
