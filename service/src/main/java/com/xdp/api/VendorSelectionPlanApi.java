@@ -143,4 +143,9 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, id, vendorId));
     }
 
+    @GetMapping("/bidding-package/{biddingPackageCode}/demo")
+    public ResponseEntity findDemo(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                   @PathVariable String biddingPackageCode){
+        return ResponseUtils.handlerSuccess();
+    }
 }

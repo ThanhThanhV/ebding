@@ -40,6 +40,7 @@ public class VspPartService implements Loggable {
     private final BiddingPackageItemRepository biddingPackageItemRepository;
 
     private final BiddingPackageItemQuotationRepository biddingPackageItemQuotationRepository;
+//    private final PurchaseRequisitionService purchaseRequisitionService;
 
     @Transactional
     public void create(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode,
@@ -329,6 +330,15 @@ public class VspPartService implements Loggable {
             part.getItems().addAll(list);
         }
         return vspPartDtos;
+
+    }
+
+    @Transactional(readOnly = true)
+    public void findDemo(Long companyId, String biddingPackageCode){
+//        danh sach nha thau da nop bao gia
+        List<PartQuotationDto> partQuotationDtos = getPart(companyId, biddingPackageCode);
+
+
 
     }
 
