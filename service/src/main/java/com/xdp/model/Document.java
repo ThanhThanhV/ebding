@@ -45,9 +45,6 @@ public class Document extends PersistableEntity<String> {
     private String authorLevel; // Cấp thẩm quyền
     private Date decodeSecretDate; // ngày giải mã mật khẩu
 
-    //    @Column(nullable=false, length=30, updatable=false, insertable=false)
-    //    private Boolean hasSecret;
-
     public Boolean getHasSecret() {
         if (secret != null) return Boolean.TRUE;
         else return Boolean.FALSE;
