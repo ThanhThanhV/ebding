@@ -24,4 +24,5 @@ public class DecideCreateDto {
     private String refType;
     private String refId;
     private String biddingPackageCode;
+    private String filterOption;
 }

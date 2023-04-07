@@ -26,6 +26,7 @@ public class DocumentActionCommand implements Serializable {
     private String authorLevel; // cấp thẩm quyền
     private String biddingPackageCode; // mã gói thầu
     private List<HashMap<String, String>> additions;
+    private String filterOption; // điều kiện lọc số công văn khi cần
     @NonNull
     private List<DocumentItemCommand> documents;
 }
