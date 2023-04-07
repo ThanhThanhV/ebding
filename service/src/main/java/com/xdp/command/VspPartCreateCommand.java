@@ -7,7 +7,6 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import javax.validation.constraints.NotBlank;
-import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.List;
@@ -38,18 +37,12 @@ public class VspPartCreateCommand implements Serializable {
         private String materialCode;
         private String itemNumber;
         private String vendorName;
-        @NotNull
         private BigDecimal priceQuotation;
         private String producer;
-        @NotNull
         private BigDecimal pricePerItem;
-        @NotNull
         private BigDecimal tax;
-        @NotNull
         private BigDecimal pricePerUnitNew;
-        @NotNull
         private Long quantity;
-        @NotNull
         private BigDecimal newPricePerItem;
     }
 }
