@@ -36,4 +36,5 @@ public class BiddingPackageItemQuotation extends PersistableEntity<String> {
     private BigDecimal newPriceQuotation;//cập nhật báo giá tại biên bản đàm phán
     private String partCode; //báo giá (màn phía portal)
     private Integer timeNo; //số lần báo giá lại, lần báo giá đầu = 0
+    private BigDecimal newPricePerItem;//gia bao gia o bien ban dam phan
 }

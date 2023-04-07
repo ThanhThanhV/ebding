@@ -20,7 +20,6 @@ import com.xdp.repository.VspPartRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang3.compare.ComparableUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -28,7 +27,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -81,6 +80,7 @@ public class VspPartService implements Loggable {
         }
     }
 
+//    TODO KHONG SU DUNG
     @Transactional
     public List<BiddingPackageItem> updateNewPricePerUnit(Long companyId, String actor, String biddingPackageCode,
                                                           List<VspPartCreateCommand> commands) { // update
@@ -129,7 +129,12 @@ public class VspPartService implements Loggable {
             for(VspPartCreateCommand.VspItemCreateCommand itemCommand : item.getItems()){
                 for(BiddingPackageItemQuotation itemQuotation : biddingPackageItemQuotations){
                     if(CompareUtil.compare(itemCommand.getId(), itemQuotation.getItemId())){
-                        itemQuotation.setNewPriceQuotation(itemCommand.getNewPriceQuotation());
+                        BigDecimal newPricePerItem = itemCommand.getNewPricePerItem() == null ?
+                                BigDecimal.valueOf(itemCommand.getPricePerItem()) :
+                                itemCommand.getNewPricePerItem();
+                        BigDecimal newPriceQuotation = newPricePerItem.multiply(BigDecimal.valueOf(itemCommand.getQuantity()));
+                        itemQuotation.setNewPricePerItem(newPricePerItem);
+                        itemQuotation.setNewPriceQuotation(newPriceQuotation);
                         itemQuotations.add(itemQuotation);
                     }
                 }
@@ -258,6 +263,7 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setVendorId(quo.getVendorId());
                             biddingPackageItemQuotationDto.setTax(quo.getTax());
                             biddingPackageItemQuotationDto.setNewPriceQuotation(quo.getNewPriceQuotation());
+                            biddingPackageItemQuotationDto.setNewPricePerItem(quo.getNewPricePerItem());
                             if(quo.getState().equals("QUOTED")){
                                 list.add(biddingPackageItemQuotationDto);
                             }
