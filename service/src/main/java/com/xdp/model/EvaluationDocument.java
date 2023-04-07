@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Entity
@@ -49,8 +50,8 @@ public class EvaluationDocument extends PersistableEntity<String> {
     private Integer maxScore; // điểm tối thiểu
     private Integer minScore; // điểm tối đá
     private String state; // trạng thái trình kí
-    private Long quotationPrice; // báo giá phía portal
-    private Long afterPrice; // báo giá phía portal
+    private BigDecimal quotationPrice; // báo giá phía portal
+    private BigDecimal afterPrice; // báo giá phía portal
     private Boolean finalEvaluation; // có p người đánh giá cuối k
     private String partCode;
     private String statusNegotiation;

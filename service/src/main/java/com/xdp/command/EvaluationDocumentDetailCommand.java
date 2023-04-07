@@ -7,6 +7,7 @@ import lombok.experimental.SuperBuilder;
 import lombok.extern.log4j.Log4j2;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 @Data
 @SuperBuilder
@@ -23,7 +24,7 @@ public class EvaluationDocumentDetailCommand implements Serializable {
     private String evaluationDocumentId;
     private String evaluationId;
     private String evaluationCode;
-    private Long value;
+    private BigDecimal value;
     private String keyFinance;
     private String vendorCode;
     private String partCode;
