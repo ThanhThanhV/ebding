@@ -20,7 +20,6 @@ import com.xdp.repository.VspPartRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang3.compare.ComparableUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -28,7 +27,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -41,6 +39,26 @@ public class VspPartService implements Loggable {
     private final BiddingPackageItemRepository biddingPackageItemRepository;
 
     private final BiddingPackageItemQuotationRepository biddingPackageItemQuotationRepository;
+    private final EvaluationDocumentService evaluationDocumentService;
+
+    @Transactional(readOnly = true)
+    public void findDemo(Long companyId, String biddingPackageCode){
+//        determine vendor send quotation
+        List<VendorEvaluationDto> vendorEvaluationDtos = evaluationDocumentService.getAllResultByBiddingCode
+                (companyId, null, biddingPackageCode, "TC", "DGTC");
+        Map<String, VendorEvaluationDto> map = new HashMap<>();
+        for(VendorEvaluationDto vendor : vendorEvaluationDtos){
+            if("YES".equalsIgnoreCase(vendor.getStatusNegotiation())){
+                if(!map.containsKey(vendor.getPartCode())){
+                    map.put(vendor.getPartCode(), vendor);
+                }else{
+                    if(Integer.valueOf(vendor.getRank()) > Integer.valueOf(map.get(vendor.getPartCode()).getRank()))
+                        map.put(vendor.getVendorCode(), vendor);
+                }
+            }
+        }
+
+    }
 
     @Transactional
     public void create(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode,
@@ -365,6 +383,7 @@ public class VspPartService implements Loggable {
                             }
                             else {
                                 Long price = totalPrice.get(quo.getVendorId());
+//                               TODO use priceQuotation or newPriceQuotation
                                 totalPrice.put(quo.getVendorId(), price + quo.getPriceQuotation());
                             }
                         }
