@@ -36,7 +36,7 @@ public class NegotiationContractReportDetailDto {
     private String requestContent; // Nội dung Kiến nghị
     private String negoRequest; // Kiến nghị --> lưu json
     private BudgetAdjustDto budgetAdjust; // điều chỉnh dự toán --> lưu json
-    private String teamSign; // thống nhất kí tên --> lưu json
+//    private String teamSign; // thống nhất kí tên --> lưu json
 
     public List<NegotiationBuyerDto> getNegotiationBuyer() {
         try {
@@ -122,17 +122,7 @@ public class NegotiationContractReportDetailDto {
         }
     }
 
-    public List<TeamDto> getTeamSign() {
-        try {
-            if (this.teamSign == null) {
-                return null;
-            }
-            return Arrays.asList(new Gson().fromJson(this.teamSign, TeamDto[].class));
-        } catch (Exception ex) {
-            log.error(ex.getMessage());
-            return null;
-        }
-    }
+
     public List<ReportCotentDto> getReportContent() {
         try {
             if (this.reportContent == null) {
