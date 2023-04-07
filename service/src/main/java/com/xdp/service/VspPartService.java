@@ -27,6 +27,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -39,26 +40,6 @@ public class VspPartService implements Loggable {
     private final BiddingPackageItemRepository biddingPackageItemRepository;
 
     private final BiddingPackageItemQuotationRepository biddingPackageItemQuotationRepository;
-    private final EvaluationDocumentService evaluationDocumentService;
-
-    @Transactional(readOnly = true)
-    public void findDemo(Long companyId, String biddingPackageCode){
-//        determine vendor send quotation
-        List<VendorEvaluationDto> vendorEvaluationDtos = evaluationDocumentService.getAllResultByBiddingCode
-                (companyId, null, biddingPackageCode, "TC", "DGTC");
-        Map<String, VendorEvaluationDto> map = new HashMap<>();
-        for(VendorEvaluationDto vendor : vendorEvaluationDtos){
-            if("YES".equalsIgnoreCase(vendor.getStatusNegotiation())){
-                if(!map.containsKey(vendor.getPartCode())){
-                    map.put(vendor.getPartCode(), vendor);
-                }else{
-                    if(Integer.valueOf(vendor.getRank()) > Integer.valueOf(map.get(vendor.getPartCode()).getRank()))
-                        map.put(vendor.getVendorCode(), vendor);
-                }
-            }
-        }
-
-    }
 
     @Transactional
     public void create(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode,
@@ -99,6 +80,7 @@ public class VspPartService implements Loggable {
         }
     }
 
+//    TODO KHONG SU DUNG
     @Transactional
     public List<BiddingPackageItem> updateNewPricePerUnit(Long companyId, String actor, String biddingPackageCode,
                                                           List<VspPartCreateCommand> commands) { // update
@@ -147,7 +129,12 @@ public class VspPartService implements Loggable {
             for(VspPartCreateCommand.VspItemCreateCommand itemCommand : item.getItems()){
                 for(BiddingPackageItemQuotation itemQuotation : biddingPackageItemQuotations){
                     if(CompareUtil.compare(itemCommand.getId(), itemQuotation.getItemId())){
-                        itemQuotation.setNewPriceQuotation(itemCommand.getNewPriceQuotation());
+                        BigDecimal newPricePerItem = itemCommand.getNewPricePerItem() == null ?
+                                itemCommand.getPricePerItem() :
+                                itemCommand.getNewPricePerItem();
+                        BigDecimal newPriceQuotation = newPricePerItem.multiply(BigDecimal.valueOf(itemCommand.getQuantity()));
+                        itemQuotation.setNewPricePerItem(newPricePerItem);
+                        itemQuotation.setNewPriceQuotation(newPriceQuotation);
                         itemQuotations.add(itemQuotation);
                     }
                 }
@@ -181,7 +168,7 @@ public class VspPartService implements Loggable {
                 (companyId, vendorSelectionPlanId);
         List<VspPartDto> vspPartDtos = MapperUtils.map(vspParts, VspPartDto.class);
 
-        if(Constants.PART_LEVEL.equals(level)){
+        if (Constants.PART_LEVEL.equals(level)) {
             return vspPartDtos;
         }
         List<BiddingPackageItem> bpItems = biddingPackageItemRepository.findByCompanyIdAndVendorSelectionPlanId
@@ -276,6 +263,7 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setVendorId(quo.getVendorId());
                             biddingPackageItemQuotationDto.setTax(quo.getTax());
                             biddingPackageItemQuotationDto.setNewPriceQuotation(quo.getNewPriceQuotation());
+                            biddingPackageItemQuotationDto.setNewPricePerItem(quo.getNewPricePerItem());
                             if(quo.getState().equals("QUOTED")){
                                 list.add(biddingPackageItemQuotationDto);
                             }
@@ -364,7 +352,7 @@ public class VspPartService implements Loggable {
 
         for (VendorSelectionPlanPart part : vspParts) {
 
-            Map<String, Long> totalPrice = new HashMap<>();
+            Map<String, BigDecimal> totalPrice = new HashMap<>();
             Map<String, String> vendorName = new HashMap<>();
             List<BiddingPackageItem> items = bpItems.stream()
                     .filter(item -> part.getPartCode().equals(item.getPartCode()))
@@ -378,20 +366,19 @@ public class VspPartService implements Loggable {
                     for (BiddingPackageItemQuotation quo : checkQuotation) {
                         if (item.getId().equals(quo.getItemId())) {
                             vendorName.put(quo.getVendorId(), quo.getVendorName());
-                            if (!totalPrice.containsKey(quo.getVendorId())){
+                            if (!totalPrice.containsKey(quo.getVendorId())) {
                                 totalPrice.put(quo.getVendorId(), quo.getPriceQuotation());
-                            }
-                            else {
-                                Long price = totalPrice.get(quo.getVendorId());
-//                               TODO use priceQuotation or newPriceQuotation
-                                totalPrice.put(quo.getVendorId(), price + quo.getPriceQuotation());
+                            } else {
+                                BigDecimal price = totalPrice.get(quo.getVendorId());
+                                BigDecimal compute =  price.add(quo.getPriceQuotation().multiply((new BigDecimal(100).add(quo.getTax())).divide(new BigDecimal(100))));
+                                totalPrice.put(quo.getVendorId(), compute);
                             }
                         }
                     }
                 }
             }
 
-            for (String vendorId : totalPrice.keySet()){
+            for (String vendorId : totalPrice.keySet()) {
                 PartQuotationDto dto = new PartQuotationDto();
                 dto.setPartCode(part.getPartCode());
                 dto.setVendorCode(vendorId);

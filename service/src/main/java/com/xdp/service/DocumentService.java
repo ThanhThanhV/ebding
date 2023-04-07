@@ -504,6 +504,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 .content(eOfficePushCommand.getContent())
                 .type(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())
                 .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
+                .filterOption(documentAction.getFilterOption())
                 .requestContent(payload.toString()).build();
         StaticContextAccessor.getBean(RequestHistoryRepository.class).save(requestHistory);
 
@@ -565,6 +566,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             .refType(requestHistory.getRefType())
                             .refId(requestHistory.getRefId())
                             .biddingPackageCode(requestHistory.getBiddingPackageCode())
+                            .filterOption(requestHistory.getFilterOption())
                             .build();
                     applicationEventPublisher.publishEvent(new DecideCreateAfterSignOffEvent(companyId, dto));
                 } catch (Exception ex) {

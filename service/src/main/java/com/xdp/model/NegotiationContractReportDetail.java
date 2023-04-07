@@ -73,7 +73,7 @@ public class NegotiationContractReportDetail extends PersistableEntity<String> {
     private String estimateBudgetAdjustValue; // dự toán điều chỉnh
     @Column(columnDefinition = "nvarchar(500)")
     private String estimateBudgetAdjustUnit; // dự toán điều chỉnh
-    @Column(columnDefinition = "nvarchar(500)")
-    private String teamSign; // thống nhất kí tên --> lưu json
+//    @Column(columnDefinition = "nvarchar(500)")
+//    private String teamSign; // thống nhất kí tên --> lưu json
 
 }

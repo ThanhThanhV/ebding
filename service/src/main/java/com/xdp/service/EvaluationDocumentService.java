@@ -20,6 +20,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -61,6 +62,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .minScore(i.getMinScore())
                     .createBy(uid)
                     .done(false)
+                    .quotationPrice(i.getQuotationPrice())
                     .createDate(new Date())
                     .finalEvaluation(i.isFinalEvaluation())
                     .partCode(i.getPartCode())
@@ -162,17 +164,18 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             // lấy list vendor
             for (EvaluationDocumentCheckDto vendor : listVendorFilter) {
-                Map<String, Long> totalPriceQuotation = new HashMap<>();
+                Map<String, BigDecimal> totalPriceQuotation = new HashMap<>();
                 for (VspPartQuotationDto check : listPartAndVendor) {
-                    Long sum = 0L;
+                    BigDecimal compute = new BigDecimal(0);
                     for (BiddingPackageItemQuotationDto quotation : check.getItems()) {
                         if (vendor.getVendorCode().equals(quotation.getVendorId())) {
-                            Long tax = quotation.getTax() == null ? 0L : quotation.getTax();
-                            Long priceQuotation = quotation.getPriceQuotation() == null ? 0L : quotation.getPriceQuotation();
-                            sum += priceQuotation * (100 + tax) / 100;
+                            BigDecimal tax = quotation.getTax() == null ? new BigDecimal(0) : quotation.getTax();
+                            BigDecimal priceQuotation = quotation.getPriceQuotation() == null ? new BigDecimal(0) : quotation.getPriceQuotation();
+                            compute =  compute.add(quotation.getPriceQuotation().multiply((new BigDecimal(100).add(quotation.getTax())).divide(new BigDecimal(100))));
+
                         }
                         String vendorPart = vendor.getVendorCode() + check.getPartCode();
-                        totalPriceQuotation.put(vendorPart, sum);
+                        totalPriceQuotation.put(vendorPart, compute);
                     }
                 }
                 //check xem part nào có vendor nào
@@ -620,8 +623,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 //        EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, biddingCode);
         if (listEvaluation.size() == 0) {
             List<EvaluationDocumentDetail> result = new ArrayList<>();
-            Map<String, Long> vendorTotal = new HashMap<>(); // <vendorCode, total>
-            Map<String, Long> vendorPrice = new HashMap<>(); // <vendorCode, total>
+            Map<String, BigDecimal> vendorTotal = new HashMap<>(); // <vendorCode, total>
+            Map<String, BigDecimal> vendorPrice = new HashMap<>(); // <vendorCode, total>
             //nếu chưa có thì tạo mới
             Map<String, String> countFail = new HashMap<>();
             for (EvaluationDocumentDetailCommand i : command.getDetails()) {
@@ -677,7 +680,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             for (String vendorCode : vendorTotal.keySet()) {
                 int i = 1;
                 for (String item : vendorTotal.keySet()) {
-                    if (vendorTotal.get(vendorCode) > vendorTotal.get(item) && vendorTotal.get(item) > 0) {
+                    if (vendorTotal.get(vendorCode).compareTo(vendorTotal.get(item)) > 0 && vendorTotal.get(item).compareTo(new BigDecimal(0)) > 0) {
                         i++;
                     }
                 }
@@ -690,9 +693,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
                     countFail.put(vendorFail, "FAIL");
                     if (evaluationDocument.getVendorCode().equals(vendorCode)) {
-                        if (vendorTotal.get(vendorCode) == 0) {
+                        if (vendorTotal.get(vendorCode).compareTo(new BigDecimal(0)) == 0) {
                             evaluationDocument.setRank("NA");
-                            evaluationDocument.setAfterPrice(0L);
+                            evaluationDocument.setAfterPrice(new BigDecimal(0));
                         } else {
                             evaluationDocument.setRank(String.valueOf(i));
                             evaluationDocument.setAfterPrice(vendorPrice.get(vendorCode));
@@ -706,8 +709,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         } else {
 //            Map<String, Long> vendorTotal = new HashMap<>(); // <vendorCode, total>
             // nếu đã có thì thực hiện cập nhật lại thông tin
-            Map<String, Long> vendorTotal = new HashMap<>(); // <vendorCode, total>
-            Map<String, Long> vendorPrice = new HashMap<>();
+            Map<String, BigDecimal> vendorTotal = new HashMap<>(); // <vendorCode, total>
+            Map<String, BigDecimal> vendorPrice = new HashMap<>();
 
             for (EvaluationDocumentDetailCommand i : command.getDetails()) {
                 for (EvaluationDocumentDetail evaluationDocumentDetail : listEvaluation) {
@@ -751,7 +754,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             for (String vendorCode : vendorTotal.keySet()) {
                 int i = 1;
                 for (String item : vendorTotal.keySet()) {
-                    if (vendorTotal.get(vendorCode) > vendorTotal.get(item) && vendorTotal.get(item) > 0) {
+                    if (vendorTotal.get(vendorCode).compareTo(vendorTotal.get(item)) >0  && vendorTotal.get(item).compareTo(new BigDecimal(0)) > 0) {
                         i++;
                     }
                 }
@@ -764,9 +767,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
                     countFail.put(vendorFail, "FAIL");
                     if (evaluationDocument.getVendorCode().equals(vendorCode)) {
-                        if (vendorTotal.get(vendorCode) == 0) {
+                        if (vendorTotal.get(vendorCode).compareTo(new BigDecimal(0)) == 0) {
                             evaluationDocument.setRank("NA");
-                            evaluationDocument.setAfterPrice(0L);
+                            evaluationDocument.setAfterPrice(new BigDecimal(0));
                         } else {
                             evaluationDocument.setRank(String.valueOf(i));
                             evaluationDocument.setAfterPrice(vendorPrice.get(vendorCode));
@@ -902,7 +905,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
 
                     if (evaluationDocumentDetail.getKeyFinance() != null && (!evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT") || !evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDT"))) {
-                        evaluationDocumentDetail.setValue(0L);
+                        evaluationDocumentDetail.setValue(new BigDecimal(0));
                     }
 
                     if (evaluationDocumentDetail.getKeyFinance() != null && (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT") || evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDT"))) {
@@ -1268,7 +1271,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Set<String> ids = new HashSet<>();
             Map<String, List<EvaluationDocumentDetail>> map = new HashMap<>();
             Map<String, String> mapNegotiation = new HashMap<>();
-            Map<String, Long> mapPriceQuotation = new HashMap<>();
+            Map<String, BigDecimal> mapPriceQuotation = new HashMap<>();
             evaluationDocumentList = repository.findByBiddingCodeAndEvaluationTypeAndTypeAndStatus(biddingCode, evaluationType, type, Constants.ENTITY_ACTIVE);
             result = MapperUtils.map(evaluationDocumentList, VendorEvaluationDto.class);
 

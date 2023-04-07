@@ -1,6 +1,5 @@
 package com.xdp.dto;
 
-import com.xdp.command.VspPartCreateCommand;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -8,7 +7,6 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.math.BigDecimal;
-import java.util.List;
 
 @Data
 @Builder
@@ -40,12 +38,12 @@ public class BiddingPackageItemQuotationDto {
     private String vendorSelectionPlanId; // id kế hoạch lựa chọn nhà thầu
     private String prItemId;
     private BigDecimal pricePerUnit;
-    private Long priceQuotation; //báo giá (màn phía portal)
+    private BigDecimal priceQuotation; //báo giá (màn phía portal)
     private BigDecimal newPriceQuotation;
-    private Long tax; //thuế
+    private BigDecimal tax; //thuế
     private String producer;
-    private Long pricePerItem;
+    private BigDecimal pricePerItem;
     private String state;
     private String vendorId;
-    private BigDecimal netQuotationPrice;
+    private BigDecimal newPricePerItem;
 }

@@ -28,12 +28,13 @@ public class BiddingPackageItemQuotation extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(255)")
     private String vendorName; // ~ vendorName
     private String producer;
-    private Long pricePerItem;
-    private Long tax;
+    private BigDecimal pricePerItem;
+    private BigDecimal tax;
     private String biddingCode;
     private String state;
-    private Long priceQuotation; //báo giá (màn phía portal)
+    private BigDecimal priceQuotation; //báo giá (màn phía portal)
     private BigDecimal newPriceQuotation;//cập nhật báo giá tại biên bản đàm phán
     private String partCode; //báo giá (màn phía portal)
     private Integer timeNo; //số lần báo giá lại, lần báo giá đầu = 0
+    private BigDecimal newPricePerItem;//gia bao gia o bien ban dam phan
 }
