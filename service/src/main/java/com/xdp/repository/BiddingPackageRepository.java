@@ -127,6 +127,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "where bip.code not in ( " +
             "   select tn.biddingCode from TenderNotice tn " +
             "   where tn.status <> 0 " +
+            "   and (tn.type = :type or COALESCE(:type, '#') = '#' ) " +
             "   group by tn.biddingCode " +
             ")" +
             "and bip.companyId = :companyId " +
@@ -151,6 +152,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                                             @Param("biddingType") List<String> biddingType,
                                                             @Param("typeDocument") List<String> typeDocument,
                                                             @Param("biddingPackageType") List<String> biddingPackageType,
+                                                            @Param("type") String type,
                                                             Pageable pageable);
 
     @Query(value = "select distinct bpl.biddingPackageCode " +

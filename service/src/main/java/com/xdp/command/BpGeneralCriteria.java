@@ -22,4 +22,5 @@ public class BpGeneralCriteria {
     private List<String> biddingType;
     private List<String> typeDocument;
     private List<String> biddingPackageType;
+    private String type;
 }

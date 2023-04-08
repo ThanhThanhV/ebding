@@ -432,7 +432,7 @@ public class BiddingPackageService implements Loggable {
         if (criteria == null) {
             bpBdInterfaces = biddingPackageRepository.filterByBiddingPackageAndBiddingDocument
                     (companyId, null, null, null, null,
-                            null, null, null, null, pageable);
+                            null, null, null, null, null, pageable);
             return new PageImpl<>(bpBdInterfaces.getContent(), pageable, bpBdInterfaces.getTotalElements());
         }
         if (StringUtils.isEmpty(criteria.getQuery())) {
@@ -456,11 +456,14 @@ public class BiddingPackageService implements Loggable {
         if (criteria.getBiddingPackageType() == null || criteria.getBiddingPackageType().isEmpty()) {
             criteria.setBiddingPackageType(null);
         }
+        if(StringUtils.isEmpty(criteria.getType())){
+            criteria.setType(null);
+        }
         bpBdInterfaces = biddingPackageRepository.filterByBiddingPackageAndBiddingDocument
                 (companyId, criteria.getQuery(), criteria.getBiddingDocumentState(),
                         criteria.getBiddingPackageState(), criteria.getVendorSelectionMethod(),
                         criteria.getContractType(), criteria.getBiddingType(),
-                        criteria.getTypeDocument(), criteria.getBiddingPackageType(), pageable);
+                        criteria.getTypeDocument(), criteria.getBiddingPackageType(), criteria.getType(), pageable);
         return new PageImpl<>(bpBdInterfaces.getContent(), pageable, bpBdInterfaces.getTotalElements());
     }
 
