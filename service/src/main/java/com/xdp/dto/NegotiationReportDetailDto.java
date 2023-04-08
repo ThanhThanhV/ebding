@@ -52,6 +52,17 @@ public class NegotiationReportDetailDto {
             return null;
         }
     }
+    public NegotiationVendorDto getNegotiationVendorName() {
+        try {
+            if (this.negotiationVendorName == null) {
+                return null;
+            }
+            return new Gson().fromJson(this.negotiationVendorName, NegotiationVendorDto.class);
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
 
     public List<ReportCotentDto> getReportContent() {
         try {

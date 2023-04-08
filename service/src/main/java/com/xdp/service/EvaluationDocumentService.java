@@ -1129,8 +1129,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 //            throw new BsrException(400, "cannot-found");
 //        }
         Set<String> vendorCodes = new HashSet<>();
+        Map<String, String> vendorName = new HashMap<>();
+        Map<String, String> partCode = new HashMap<>();
+
         for (EvaluationDocument i : evaluationDocumentList) {
             vendorCodes.add(i.getVendorCode());
+            vendorName.put(i.getVendorCode(), i.getVendorName());
+            partCode.put(i.getId(), i.getPartCode());
         }
 
         for (String item : vendorCodes) {
@@ -1147,11 +1152,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             EvaluationDocumentCheckDto dto = new EvaluationDocumentCheckDto();
             dto.setVendorCode(vendorCode);
             dto.setBiddingCode(biddingCode);
+            dto.setVendorName(vendorName.get(vendorCode));
             dto.setIsDone(true);
             dto.setStatus("PASS");
             List<EvaluationDocumentDetail> checkPass = evaluationDocumentDetailRepository.findByEvaluationDocumentIdInAndVendorCodeAndStatus(idEvaluationDocuments.keySet(), vendorCode, Constants.ENTITY_ACTIVE);
 
             for (EvaluationDocumentDetail i : checkPass) {
+
                 if (i.getPass() != null && i.getPass().equals("NO")) {
                     dto.setStatus("FAIL");
                 }
@@ -1165,6 +1172,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
 
             for (EvaluationDocument i : evaluationDocumentList) {
+                dto.setPartCode(partCode.get(i.getId()));
                 for (String id : idMarks.keySet()) {
                     if (i.getId().equals(id)) {
                         Integer score = idMarks.get(id);

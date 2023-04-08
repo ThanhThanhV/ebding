@@ -19,7 +19,8 @@ public enum BiddingFuncEnum {
     FUNCT_OPEN_BIDDING("bid_function_open_bidding"),
     FUNCT_REQUEST_OPEN_BIDDING("bid_function_request_open_bidding"),
     FUNCT_EVALUATE_WHOLE_BRIEFCASE("bid_function_evaluate_whole_briefcase"),
-    FUNCT_NEGOTIATION("bid_function_negotiation");
+    FUNCT_NEGOTIATION("bid_function_negotiation"),
+    FUNCT_MAKE_REPORT("bid_function_make_report");
 
     private final String value;
 
