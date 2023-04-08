@@ -53,26 +53,30 @@ public class AppraisalContentDetailService implements Loggable {
         if(map.isEmpty()){
             return appraisalContentDetails;
         }
-        for (Map.Entry<String, List<AcDetailCreateUpdateCommand>> entry : map.entrySet()) {
-            for (AcDetailCreateUpdateCommand item : entry.getValue()) {
-                AppraisalContentDetail appraisalContentDetail = AppraisalContentDetail.builder()
-                        .companyId(companyId)
-                        .documentAppraisalReportId(documentAppraisalReportId)
-                        .categoryCode(item.getCategoryCode())
-                        .number(item.getNumber())
-                        .parentNumber(item.getParentNumber())
-                        .requireContent(item.getRequireContent())
-                        .actualProcessTime(item.getActualProcessTime())
-                        .mediaMethod(item.getMediaMethod())
-                        .mediaRefNo(item.getMediaRefNo())
-                        .result(item.getResult())
-                        .createDate(now)
-                        .createBy(actorId)
-                        .build();
-                appraisalContentDetails.add(appraisalContentDetail);
+        try{
+            for (Map.Entry<String, List<AcDetailCreateUpdateCommand>> entry : map.entrySet()) {
+                for (AcDetailCreateUpdateCommand item : entry.getValue()) {
+                    AppraisalContentDetail appraisalContentDetail = AppraisalContentDetail.builder()
+                            .companyId(companyId)
+                            .documentAppraisalReportId(documentAppraisalReportId)
+                            .categoryCode(item.getCategoryCode())
+                            .number(item.getNumber())
+                            .parentNumber(item.getParentNumber())
+                            .requireContent(item.getRequireContent())
+                            .actualProcessTime(item.getActualProcessTime())
+                            .mediaMethod(item.getMediaMethod())
+                            .mediaRefNo(item.getMediaRefNo())
+                            .result(item.getResult())
+                            .createDate(now)
+                            .createBy(actorId)
+                            .build();
+                    appraisalContentDetails.add(appraisalContentDetail);
+                }
             }
+            return appraisalContentDetailRepository.saveAll(appraisalContentDetails);
+        }catch (Exception exception){
+            throw new BusinessException("error in create appraisal content detail: '%s'", exception);
         }
-        return appraisalContentDetailRepository.saveAll(appraisalContentDetails);
     }
 
     private void removeAll(Long companyId, String documentAppraisalReportId) {
