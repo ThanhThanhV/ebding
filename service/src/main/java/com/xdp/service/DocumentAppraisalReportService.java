@@ -47,7 +47,6 @@ public class DocumentAppraisalReportService implements Loggable {
 
     @Transactional
     public DocumentAppraisalReportDto create(Long companyId, String actorId, DaReportCreateUpdateCommand command) throws JsonProcessingException {
-        //        TODO change Gson to Jackson
        //        TODO validate condition to create
         boolean isExists = daReportRepository.existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType
                 (companyId, command.getBiddingPackageCode(), BiddingReportStateEnum.CANCELED.getValue(),
@@ -80,32 +79,25 @@ public class DocumentAppraisalReportService implements Loggable {
                 .createBy(actorId)
                 .build();
         if(command.getBaseInfoLegalInfo() != null){
-            String baseInfoLegalInfo = objectMapper.writeValueAsString(command.getBaseInfoLegalInfo());
-            report.setBaseInfoLegalInfo(baseInfoLegalInfo);
+            report.setBaseInfoLegalInfo(convertObject(command.getBaseInfoLegalInfo()));
         }
         if(command.getGeneralDecisionLegalInfo() != null){
-            String generalDecisionLegalInfo = objectMapper.writeValueAsString(command.getGeneralDecisionLegalInfo());
-            report.setGeneralDecisionLegalInfo(generalDecisionLegalInfo);
+            report.setGeneralDecisionLegalInfo(convertObject(command.getGeneralDecisionLegalInfo()));
         }
         if(command.getBidSolicitorPropose() != null){
-            String bidSolicitorPropose = objectMapper.writeValueAsString(command.getBidSolicitorPropose());
-            report.setBidSolicitorPropose(bidSolicitorPropose);
+            report.setBidSolicitorPropose(convertObject(command.getBidSolicitorPropose()));
         }
         if(command.getExpertTeamPropose() != null){
-            String expertTeamPropose = objectMapper.writeValueAsString(command.getExpertTeamPropose());
-            report.setBidSolicitorPropose(expertTeamPropose);
+            report.setBidSolicitorPropose(convertObject(command.getExpertTeamPropose()));
         }
         if(command.getAppraisalTeamNo() != null){
-            String appraisalTeamNo = objectMapper.writeValueAsString(command.getAppraisalTeamNo());
-            report.setAppraisalTeamNo(appraisalTeamNo);
+            report.setAppraisalTeamNo(convertObject(command.getAppraisalTeamNo()));
         }
         if(command.getTechProEvaluationReport() != null){
-            String techProEvaluationReport = objectMapper.writeValueAsString(command.getTechProEvaluationReport());
-            report.setTechProEvaluationReport(techProEvaluationReport);
+            report.setTechProEvaluationReport(convertObject(command.getTechProEvaluationReport()));
         }
         if(command.getFinanceProposalReport() != null){
-            String financeProposalReport = objectMapper.writeValueAsString(command.getFinanceProposalReport());
-            report.setTechProEvaluationReport(financeProposalReport);
+            report.setFinanceProposalReport(convertObject(command.getFinanceProposalReport()));
         }
         DocumentAppraisalReport biddingReport = daReportRepository.save(report);
 //        create appraisal content, appraisal content detail
@@ -160,32 +152,25 @@ public class DocumentAppraisalReportService implements Loggable {
         documentAppraisalReport.setAppraisalTeamPropose(command.getAppraisalTeamPropose());
         documentAppraisalReport.setUpdateBy(actorId);
         if(command.getBaseInfoLegalInfo() != null){
-            String baseInfoLegalInfo = objectMapper.writeValueAsString(command.getBaseInfoLegalInfo());
-            documentAppraisalReport.setBaseInfoLegalInfo(baseInfoLegalInfo);
+            documentAppraisalReport.setBaseInfoLegalInfo(convertObject(command.getBaseInfoLegalInfo()));
         }
         if(command.getGeneralDecisionLegalInfo() != null){
-            String generalDecisionLegalInfo = objectMapper.writeValueAsString(command.getGeneralDecisionLegalInfo());
-            documentAppraisalReport.setGeneralDecisionLegalInfo(generalDecisionLegalInfo);
+            documentAppraisalReport.setGeneralDecisionLegalInfo(convertObject(command.getGeneralDecisionLegalInfo()));
         }
         if(command.getBidSolicitorPropose() != null){
-            String bidSolicitorPropose = objectMapper.writeValueAsString(command.getBidSolicitorPropose());
-            documentAppraisalReport.setBidSolicitorPropose(bidSolicitorPropose);
+            documentAppraisalReport.setBidSolicitorPropose(convertObject(command.getBidSolicitorPropose()));
         }
         if(command.getExpertTeamPropose() != null){
-            String expertTeamPropose = objectMapper.writeValueAsString(command.getExpertTeamPropose());
-            documentAppraisalReport.setExpertTeamPropose(expertTeamPropose);
+            documentAppraisalReport.setExpertTeamPropose(convertObject(command.getExpertTeamPropose()));
         }
         if(command.getAppraisalTeamNo() != null){
-            String appraisalTeamNo = objectMapper.writeValueAsString(command.getAppraisalTeamNo());
-            documentAppraisalReport.setAppraisalTeamNo(appraisalTeamNo);
+            documentAppraisalReport.setAppraisalTeamNo(convertObject(command.getAppraisalTeamNo()));
         }
         if(command.getTechProEvaluationReport() != null){
-            String techProEvaluationReport = objectMapper.writeValueAsString(command.getTechProEvaluationReport());
-            documentAppraisalReport.setTechProEvaluationReport(techProEvaluationReport);
+            documentAppraisalReport.setTechProEvaluationReport(convertObject(command.getTechProEvaluationReport()));
         }
         if(command.getFinanceProposalReport() != null){
-            String financeProposalReport = objectMapper.writeValueAsString(command.getFinanceProposalReport());
-            documentAppraisalReport.setTechProEvaluationReport(financeProposalReport);
+            documentAppraisalReport.setFinanceProposalReport(convertObject(command.getFinanceProposalReport()));
         }
         DocumentAppraisalReport savedReport = daReportRepository.save(documentAppraisalReport);
 
