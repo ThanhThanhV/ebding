@@ -67,6 +67,21 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
     @Transactional
     public BiddingDecisionNoteDto create(Long companyId, String actorId, BiddingDecisionNoteCommand command) throws Exception {
         BiddingDecisionNote biddingDecisionNote = MapperUtils.map(command, BiddingDecisionNote.class);
+
+        // kiểm tra, nếu đã có biên bản đang ở các trạng thái available khác thì ko cho tạo mới
+        List<String> availableStates = List.of(
+                BiddingDecisionNoteStateEnum.NEW.getValue(),
+                BiddingDecisionNoteStateEnum.RECALL.getValue(),
+                BiddingDecisionNoteStateEnum.APPROVED.getValue(),
+                BiddingDecisionNoteStateEnum.PENDING.getValue());
+
+        Boolean exist = repository.existsByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus(companyId,
+                biddingDecisionNote.getBiddingPackageCode(), biddingDecisionNote.getType(), availableStates, Constants.ENTITY_ACTIVE);
+
+        if (exist) {
+            throw new BsrException(400, "decision-note-state-not-available");
+        }
+
         biddingDecisionNote.setCode(genericCode(companyId, command.getType()));
         biddingDecisionNote.setDecisions(new Gson().toJson(command.getDecisions()));
         biddingDecisionNote.setChangeContent(new Gson().toJson(command.getChangeContent()));

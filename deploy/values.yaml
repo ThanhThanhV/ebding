@@ -4,12 +4,12 @@ appName: ebidding-bsr-service
 instance: sicix
 timezone: Asia/Ho_Chi_Minh
 dateFormat: yyyy-MM-dd'T'HH:mm:ssZ
-apiKey: test
+apiKey: qas
 
 config:
   location: /ngs/config/
 container:
-  env: dev
+  env: qas
   port: 8080
   image:
     repository: registry.xdp.vn:5000/ebidding-bsr-service
@@ -53,12 +53,12 @@ database:
   password: 6th@E13ment
   url: jdbc:sqlserver://172.16.101.45;databaseName=ebidding_service
 redis:
-  host: 172.16.101.36
+  host: 172.16.101.37
   port: 6379
 
 queue:
-  kafka: 172.16.101.36:9092
-  zookeeper: 172.16.101.36:9092
+  kafka: 172.16.101.37:9092
+  zookeeper: 172.16.101.37:9092
 
 service:
   name: tcp

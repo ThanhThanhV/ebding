@@ -4,8 +4,8 @@ questions:
   - variable: container.env
     description: "Đấu thầu điện tử BSR"
     type: enum
-    default: "dev"
-    options: ["dev","qas","prod"]
+    default: "qas"
+    options: ["qas"]
     required: true
     label: Api Version
     group: "global Settings"
