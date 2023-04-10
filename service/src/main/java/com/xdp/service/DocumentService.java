@@ -306,6 +306,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 7. Điều kiện trình ký với hình thức gia hạn HĐ - Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Gia hạn bổ sung hợp đồng". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, Báo cáo thẩm định dự toán (đã ký, nếu có).
              */
             BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(refId, Constants.ENTITY_ACTIVE).orElseThrow(() -> new BsrException(400, "not-found"));
+//            PurchaseRequisition purchaseRequisition = findTopByCompanyIdAndPrNumberInAndStatusOrderByTotalBaseAmountDesc
             if (Arrays.asList(
                     BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
                     BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),

@@ -322,4 +322,6 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     List<String> getPartCodeByBiddingPackageCode(@Param("biddingPackageCode") String biddingPackageCode);
 
     Optional<BiddingPackage> findByCode(String code);
+
+
 }
