@@ -473,6 +473,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         biddingPackageVendor.setSubmitDate(new Date());
         biddingPackageVendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
         biddingPackageVendor.setState(BpVendorStateEnum.APPROVED.getValue());
+        biddingPackageVendor.setEvaluationState(BpVendorEvaluationStateEnum.NOT_YET.getValue());
         repository.save(biddingPackageVendor);
 
         // update quotation
@@ -537,5 +538,18 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             return BpVendorMilestoneDto.convert(result);
         }
         return new ArrayList<>();
+    }
+
+    public void updateEvaluationState(Long companyId, String biddingPackageCode, String vendorCode, String evaluationState) {
+        List<BiddingPackageVendor> biddingPackageVendors = new ArrayList<>();
+        if (vendorCode != null) {
+            biddingPackageVendors = repository.findByBiddingPackageCodeAndCodeAndStatus(biddingPackageCode, vendorCode, ENTITY_ACTIVE);
+        }
+        if (biddingPackageVendors.size() > 0) {
+            for(BiddingPackageVendor biddingPackageVendor: biddingPackageVendors) {
+                biddingPackageVendor.setEvaluationState(evaluationState);
+            }
+            repository.saveAll(biddingPackageVendors);
+        }
     }
 }

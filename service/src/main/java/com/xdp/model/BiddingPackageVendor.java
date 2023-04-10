@@ -43,4 +43,5 @@ public class BiddingPackageVendor extends PersistableEntity<String> {
     // nguồn tạo
     @Column(insertable = true, updatable = false)
     private String createSource; // nguồn tạo eg: SHORT_LIST, MANUAL, REGISTRY
+    private String evaluationState; // trạng thái đánh giá -> BpVendorEvaluationStateEnum
 }
