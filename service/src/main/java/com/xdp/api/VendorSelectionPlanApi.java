@@ -148,4 +148,12 @@ public class VendorSelectionPlanApi {
                                              @PathVariable("code") String biddingPackageCode){
         return ResponseUtils.handlerSuccess(vspPartService.findQuotationInfo(companyId, biddingPackageCode));
     }
+
+    @GetMapping("/bidding-package/{code}/enquire-for-negotiation")
+    public ResponseEntity findQuotationItemsForNegotiateReport(@RequestHeader("cid") Long companyId,
+                                                               @RequestHeader("cid") String actorId,
+                                                               @PathVariable("code") String biddingPackageCode){
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getQuotationItemsForNegotiation
+                (companyId, biddingPackageCode));
+    }
 }
