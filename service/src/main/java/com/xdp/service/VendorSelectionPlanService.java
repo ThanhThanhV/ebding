@@ -42,8 +42,6 @@ public class VendorSelectionPlanService implements Loggable {
     private final VspDecisionService vspDecisionService;
     private final StateService stateService;
 
-    private final BiddingPackageItemQuotationRepository biddingPackageItemQuotationRepository;
-
     @Transactional(readOnly = true)
     public Page<VendorSelectionPlanDto> filter(Long companyId, String actor, String query, List<String> state,
                                                List<String> biddingType, List<String> vendorSelectionMethod,
