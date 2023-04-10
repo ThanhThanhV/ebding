@@ -469,9 +469,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .build();
                     //check loại đánh giá là chấm điểm
                     if (check.get().getEvaluationMethod().equals("MARK") && !evaluationDocument.getFinalEvaluation()) {
-                        if (i.getScore() == null || i.getMaxScore() == null) {
-                            throw new BsrException(400, "cannot_save_some_score_is_null");
-                        }
+//                        if (i.getScore() == null || i.getMaxScore() == null) {
+//                            throw new BsrException(400, "cannot_save_some_score_is_null");
+//                        }
                         totalScore += i.getScore();
                         totalMaxScore += i.getMaxScore();
                         canSave++;
@@ -482,9 +482,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
                     //check loại đánh giá là đat/không đạt
                     if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL") && !evaluationDocument.getFinalEvaluation()) {
-                        if (i.getPass() == null) {
-                            throw new BsrException(400, "pass is null");
-                        }
+//                        if (i.getPass() == null) {
+//                            throw new BsrException(400, "pass is null");
+//                        }
                         if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
                             countPass++;
                             canSave++;
@@ -506,9 +506,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         evaluationDocument.setResult("PASS");
                     } else evaluationDocument.setResult("FAIL");
                 }
-                if (canSave != command.getDetails().size() && !evaluationDocument.getFinalEvaluation()) {
-                    throw new BsrException(400, "cannot_save");
-                }
+//                if (canSave != command.getDetails().size() && !evaluationDocument.getFinalEvaluation()) {
+//                    throw new BsrException(400, "cannot_save");
+//                }
                 evaluationDocument.setEmployeeName(command.getEmployeeName());
                 evaluationDocument.setTotalScore(command.getTotalScore());
                 evaluationDocument.setComment(command.getComment());
@@ -533,9 +533,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             i.setPartCode(i.getPartCode());
 
                             if (check.get().getEvaluationMethod().equals("MARK")) {
-                                if (i.getScore() == null || i.getMaxScore() == null || i.getMinScore() == null) {
-                                    throw new BsrException(400, "cannot_save_some_score_is_null");
-                                }
+//                                if (i.getScore() == null || i.getMaxScore() == null || i.getMinScore() == null) {
+//                                    throw new BsrException(400, "cannot_save_some_score_is_null");
+//                                }
                                 totalScore += i.getScore();
                                 totalMaxScore += i.getMaxScore();
                                 canSave++;
@@ -545,9 +545,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             }
                             //check loại đánh giá là đat/không đạt
                             if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL")) {
-                                if (i.getPass() == null) {
-                                    throw new BsrException(400, "pass is null");
-                                }
+//                                if (i.getPass() == null) {
+//                                    throw new BsrException(400, "pass is null");
+//                                }
                                 if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
                                     countPass++;
                                     canSave++;
@@ -570,9 +570,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         evaluationDocument.setResult("PASS");
                     } else evaluationDocument.setResult("FAIL");
                 }
-                if (canSave != command.getDetails().size()) {
-                    throw new BsrException(400, "cannot_save");
-                }
+//                if (canSave != command.getDetails().size()) {
+//                    throw new BsrException(400, "cannot_save");
+//                }
                 evaluationDocument.setEmployeeName(command.getEmployeeName());
                 evaluationDocument.setComment(command.getComment());
                 evaluationDocument.setTechScore(scoreTech);
@@ -651,9 +651,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         String vendorFail = i.getVendorCode() + "_" + i.getPartCode();
                         countFail.put(vendorFail, "FAIL");
                     }
-                    if (i.getPass() == null) {
-                        throw new BsrException(400, "pass is null");
-                    }
+//                    if (i.getPass() == null) {
+//                        throw new BsrException(400, "pass is null");
+//                    }
 //                    if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
 //                        canSave++;
 //                    } else if (i.getPass().equals("NO")) {
@@ -662,14 +662,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 }
 
                 if (check.get(0).getEvaluationMethod().equals("GTN") || check.get(0).getEvaluationMethod().equals("KHKTG")) {
-                    if (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDTSSL")) {
+                    if (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDTSSL") && i.getValue() != null) {
                         vendorTotal.put(i.getVendorCode(), i.getValue());
                         vendorPrice.put(i.getVendorCode(), i.getValue());
                     }
-                    if (evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDTSSL")) {
+                    if (evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDTSSL") && i.getValue() != null) {
                         vendorPrice.put(i.getVendorCode(), i.getValue());
                     }
-                    if (evaluationDocumentDetail.getKeyFinance().equals("KHKTG_DTH")) {
+                    if (evaluationDocumentDetail.getKeyFinance().equals("KHKTG_DTH") && i.getValue() != null) {
                         vendorTotal.put(i.getVendorCode(), i.getValue());
                     }
                 }
@@ -725,9 +725,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
                         //check loại đánh giá là đat/không đạt
                         if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL")) {
-                            if (i.getPass() == null) {
-                                throw new BsrException(400, "pass is null");
-                            }
+//                            if (i.getPass() == null) {
+//                                throw new BsrException(400, "pass is null");
+//                            }
 //                            if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
 //                                canSave++;
 //                            } else if (i.getPass().equals("NO")) {
