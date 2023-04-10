@@ -254,7 +254,7 @@ public class VendorSelectionPlanService implements Loggable {
             vendorCodes.add(entry.getValue().getVendorCode());
         }
         if(vendorCodes.isEmpty()){
-            return new ArrayList<>();
+            throw new BusinessException("list_negotiation_vendors_empty");
         }
         List<VspPartQuotationDto> vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, vendorCodes);
         return vspPartQuotationDtos;
