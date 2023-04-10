@@ -258,6 +258,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         else if (Objects.equals(refType, BiddingDecisionNote.class.getSimpleName())) {
             StaticContextAccessor.getBean(BiddingDecisionNoteService.class).handleEOffice(companyId, refId, state, reason);
         }
+        else if (Objects.equals(refType, NegotiationContractReport.class.getSimpleName())) {
+            StaticContextAccessor.getBean(NegotiationContractReportService.class).handleEOffice(companyId, refId, state, reason);
+        }
         else {
             throw new BsrException(500, "refType-not-found");
         }
@@ -280,7 +283,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return false;
     }
 
-    private void validateBeforSign(String refType, String refId, List<Document> documents) {
+    private void validateBeforSign(Long companyId, String uid, String refType, String refId, List<Document> documents) {
         // plan to select the vendor need both statement and decide documents
         if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
             // @@@TODO: need to add condition for Hồ Sơ Mời Thầu
@@ -306,7 +309,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 7. Điều kiện trình ký với hình thức gia hạn HĐ - Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Gia hạn bổ sung hợp đồng". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, Báo cáo thẩm định dự toán (đã ký, nếu có).
              */
             BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(refId, Constants.ENTITY_ACTIVE).orElseThrow(() -> new BsrException(400, "not-found"));
-//            PurchaseRequisition purchaseRequisition = findTopByCompanyIdAndPrNumberInAndStatusOrderByTotalBaseAmountDesc
+            Boolean hasPrOverPriceCeiling = StaticContextAccessor.getBean(BiddingPackageService.class).hasPrOverPriceCeiling(
+                    companyId, uid, biddingPackage.getCode());
+
             if (Arrays.asList(
                     BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
                     BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
@@ -477,7 +482,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         });
 
         // Validate
-        validateBeforSign(documentAction.getRefType(), documentAction.getRefId(), documents);
+        validateBeforSign(companyId, uid, documentAction.getRefType(), documentAction.getRefId(), documents);
 
         PushEOfficeCommand eOfficePushCommand = PushEOfficeCommand.builder()
                 .transactionId(eoSession)

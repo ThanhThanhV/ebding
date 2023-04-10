@@ -6,11 +6,14 @@ import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingDecisionNote;
 import com.xdp.model.NegotiationContractReport;
 import com.xdp.model.NegotiationContractReportDetail;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
 import com.xdp.repository.NegotiationContractReportRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
+import com.xdp.utils.enums.EOStateEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
@@ -436,6 +439,37 @@ public class NegotiationContractReportService {
         }
         negotiationContractReportRepository.save(negotiationContractReport);
         return negotiationContractReport;
+    }
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+        NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.findById(id)
+                .orElseThrow(() -> new BsrException(400, "not-found"));
+
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            nexState = BiddingDecisionNoteStateEnum.APPROVED.getValue();
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = BiddingDecisionNoteStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = BiddingDecisionNoteStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = BiddingDecisionNoteStateEnum.PENDING.getValue();
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = BiddingDecisionNoteStateEnum.REJECTED.getValue();
+
+        } else if (state == EOStateEnum.DRAFT) {
+            nexState = BiddingDecisionNoteStateEnum.RECALL.getValue();
+
+        } else {
+            // nexState = null;
+        }
+        if (nexState != null) {
+            changeState(companyId, null, negotiationContractReport.getId(), nexState);
+        }
     }
 
 }
