@@ -143,4 +143,9 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, id, vendorId));
     }
 
+    @GetMapping("/bidding-package/{code}/enquire-quotation-info")
+    public ResponseEntity enquireQuotationInfo(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                             @PathVariable("code") String biddingPackageCode){
+        return ResponseUtils.handlerSuccess(vspPartService.findQuotationInfo(companyId, biddingPackageCode));
+    }
 }

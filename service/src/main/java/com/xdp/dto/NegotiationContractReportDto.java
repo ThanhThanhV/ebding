@@ -17,6 +17,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class NegotiationContractReportDto {
+    private String id;
     private String biddingCode;
     private String biddingName;
     private String vendorSelectionMethod;//phương thức lựa chọn nhà thầu
@@ -27,6 +28,7 @@ public class NegotiationContractReportDto {
     private String decision; // cơ sở pháp lý --> lưu json
     private String type;
     private String state;
+    private String teamSign;
     private List<NegotiationContractReportDetailDto> details;
 
     public List<DecideDto> getDecision() {
@@ -35,6 +37,18 @@ public class NegotiationContractReportDto {
                 return null;
             }
             return Arrays.asList(new Gson().fromJson(this.decision, DecideDto[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+
+    public List<TeamDto> getTeamSign() {
+        try {
+            if (this.teamSign == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.teamSign, TeamDto[].class));
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

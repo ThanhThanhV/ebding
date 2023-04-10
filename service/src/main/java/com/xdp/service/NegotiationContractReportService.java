@@ -97,6 +97,9 @@ public class NegotiationContractReportService {
         if (commands.getDecision() != null) {
             report.setDecision(new Gson().toJson(commands.getDecision()));
         }
+        if (commands.getTeamSign() != null) {
+            report.setTeamSign(new Gson().toJson(commands.getTeamSign()));
+        }
 
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.save(report);
 
@@ -128,7 +131,6 @@ public class NegotiationContractReportService {
                     .budgetAdjustDecision(null)
                     .estimateBudgetAdjustValue(null)
                     .estimateBudgetAdjustUnit(null)
-                    .teamSign(null)
                     .build();
             if (command.getBudgetAdjust() != null) {
                 detail.setBudgetAdjustComment(command.getBudgetAdjust().getBudgetAdjustComment());
@@ -161,10 +163,6 @@ public class NegotiationContractReportService {
             }
             if (command.getNegoRequest() != null) {
                 detail.setNegoRequest(new Gson().toJson(command.getNegoRequest()));
-            }
-
-            if (command.getTeamSign() != null) {
-                detail.setTeamSign(new Gson().toJson(command.getTeamSign()));
             }
             if (command.getReportContent() != null) {
                 detail.setReportContent(new Gson().toJson(command.getReportContent()));
@@ -202,10 +200,12 @@ public class NegotiationContractReportService {
                 .negotiationContractReportId(negotiationContractReport.getId())
                 .negotiationDate(command.getNegotiationDate())
                 .selectionPlanId(command.getSelectionPlanId())
-                .negotiationVendorName(command.getNegotiationVendorName())
                 .build();
         if (command.getNegotiationBuyer() != null) {
             detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
+        }
+        if (command.getNegotiationVendorName() != null) {
+            detail.setNegotiationVendorName(new Gson().toJson(command.getNegotiationVendorName()));
         }
         if (command.getNegotiationVendor() != null) {
             detail.setNegotiationVendor(new Gson().toJson(command.getNegotiationVendor()));
@@ -277,9 +277,7 @@ public class NegotiationContractReportService {
                 if (command.getBudgetAdjust().getBudgetAdjustDecision() != null) {
                     detail.setBudgetAdjustDecision(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustDecision()));
                 }
-                if (command.getTeamSign() != null) {
-                    detail.setTeamSign(new Gson().toJson(command.getTeamSign()));
-                }
+
                 if (command.getReportContent() != null) {
                     detail.setReportContent(new Gson().toJson(command.getReportContent()));
                 }
@@ -294,7 +292,7 @@ public class NegotiationContractReportService {
 
     @Transactional
     public NegotiationContractReportDetail updateNegoReportPart(Long companyId, String actorId, String negotiationContractReportId,
-                                                                NegoReportDetailCreateUpdateCommand commands) {
+                                                                NegoReportDetailFormUpdateCommand commands) {
         List<NegotiationContractReportDetail> check =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportId(negotiationContractReportId);
         if (check.isEmpty()) {
@@ -302,12 +300,11 @@ public class NegotiationContractReportService {
         }
         NegotiationContractReportDetail response = new NegotiationContractReportDetail();
         for (NegotiationContractReportDetail detail : check) {
-            NegoReportDetailCreateUpdateCommand command = commands;
+            NegoReportDetailCreateUpdateCommand command = commands.getDetails();
 
             detail.setCompanyId(companyId);
             detail.setNegotiationDate(command.getNegotiationDate());
             detail.setSelectionPlanId(command.getSelectionPlanId());
-            detail.setNegotiationVendorName(command.getNegotiationVendorName());
 
             if (command.getNegotiationBuyer() != null) {
                 detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
@@ -391,21 +388,31 @@ public class NegotiationContractReportService {
     }
 
     @Transactional(readOnly = true)
-    public List<NegotiationContractReportDetailDto> getDetailOneNego(Long companyId, String actorId, String biddingCode) {
+    public List<NegotiationContractReportResponseDto> getDetailOneNego(Long companyId, String actorId, String biddingCode) {
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeAndBiddingCode("BCKQDP", biddingCode);
+                negotiationContractReportRepository.findByTypeAndBiddingCode("BBDPHD", biddingCode);
 
         if (check.isEmpty()) {
             throw new BusinessException("appraisal_report_not_found");
         }
-
-        NegotiationContractReport negotiationContractReport = check.get(0);
+        List<String> ids = new ArrayList<>();
+        for (NegotiationContractReport item : check) {
+            ids.add(item.getId());
+        }
 
         List<NegotiationContractReportDetail> list =
-                negotiationContractReportDetailRepository.findByNegotiationContractReportId(check.get(0).getId());
-        List<NegotiationContractReportDetailDto> detailDtos = MapperUtils.map(list, NegotiationContractReportDetailDto.class);
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatus(ids, Constants.ENTITY_ACTIVE);
+        List<NegotiationContractReportResponseDto> response = MapperUtils.map(check, NegotiationContractReportResponseDto.class);
+        for (NegotiationContractReportResponseDto item : response){
+            for (NegotiationContractReportDetail detail : list){
+                if(item.getId().equals(detail.getNegotiationContractReportId())){
+                    NegotiationContractReportDetailDto detailDtos = MapperUtils.map(detail, NegotiationContractReportDetailDto.class);
+                    item.setDetails(detailDtos);
+                }
+            }
+        }
 
-        List<NegotiationContractReportDetailDto> response = MapperUtils.map(detailDtos, NegotiationContractReportDetailDto.class);
+
 
         return response;
     }

@@ -22,5 +22,6 @@ public class VspPartDto {
     private BigDecimal generalNetPrice;
     private BigDecimal generalTaxAmount;
     private BigDecimal generalTotalAmount;
+    private String generalTotalAmountInWord;
     private List<BiddingPackageItem> items;
 }

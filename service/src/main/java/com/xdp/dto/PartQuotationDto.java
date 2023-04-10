@@ -6,9 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.persistence.Column;
-import java.util.Date;
-import java.util.List;
+import java.math.BigDecimal;
 
 @Data
 @Builder
@@ -20,6 +18,5 @@ public class PartQuotationDto {
     private String partCode;
     private String vendorCode;
     private String vendorName;
-    private Long totalPrice;
-
+    private BigDecimal totalPrice;
 }
