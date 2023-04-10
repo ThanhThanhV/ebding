@@ -253,6 +253,9 @@ public class VendorSelectionPlanService implements Loggable {
         for(Map.Entry<String, VendorEvaluationDto> entry : negotiatingVendor.entrySet()){
             vendorCodes.add(entry.getValue().getVendorCode());
         }
+        if(vendorCodes.isEmpty()){
+            return new ArrayList<>();
+        }
         List<VspPartQuotationDto> vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, vendorCodes);
         return vspPartQuotationDtos;
     }
