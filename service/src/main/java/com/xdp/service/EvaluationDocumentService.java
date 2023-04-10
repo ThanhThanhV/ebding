@@ -1329,6 +1329,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     public EvaluationFormDto getAllEvaluation(Long cid, String uid, String biddingCode, String type) {
         EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, biddingCode);
+        if (dto.getEvaluationTypes() == null){
+            return new EvaluationFormDto();
+        }
         List<EvaluationType> list = new ArrayList<>();
         List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
         for (EvaluationType item : dto.getEvaluationTypes()) {
