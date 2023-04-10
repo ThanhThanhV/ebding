@@ -39,4 +39,7 @@ public interface BiddingDecisionNoteRepository extends BaseRepo<BiddingDecisionN
     BiddingDecisionNote findTopByCompanyIdAndTypeAndStatusOrderByCreateDateDesc(Long companyId, String type, int entityActive);
 
     List<BiddingDecisionNote> findAllByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String biddingPackageCode, int status);
+
+    boolean existsByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus
+            (Long companyId, String biddingPackageCode, String type, List<String> state, int status);
 }
