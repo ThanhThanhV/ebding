@@ -540,6 +540,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return new ArrayList<>();
     }
 
+    //@@@FIXME: cần xác định các điểm cần cập nhật trạng thái cho vendor
     public void updateEvaluationState(Long companyId, String biddingPackageCode, String vendorCode, String evaluationState) {
         List<BiddingPackageVendor> biddingPackageVendors = new ArrayList<>();
         if (vendorCode != null) {
