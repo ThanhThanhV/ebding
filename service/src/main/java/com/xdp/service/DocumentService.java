@@ -258,8 +258,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         else if (Objects.equals(refType, BiddingDecisionNote.class.getSimpleName())) {
             StaticContextAccessor.getBean(BiddingDecisionNoteService.class).handleEOffice(companyId, refId, state, reason);
         }
+        // NegotiationContractReport
         else if (Objects.equals(refType, NegotiationContractReport.class.getSimpleName())) {
             StaticContextAccessor.getBean(NegotiationContractReportService.class).handleEOffice(companyId, refId, state, reason);
+        }
+        // DocumentAppraisalReport
+        else if (Objects.equals(refType, DocumentAppraisalReport.class.getSimpleName())) {
+            StaticContextAccessor.getBean(DocumentAppraisalReportService.class).handleEOffice(companyId, refId, state, reason);
         }
         else {
             throw new BsrException(500, "refType-not-found");
@@ -309,30 +314,54 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 7. Điều kiện trình ký với hình thức gia hạn HĐ - Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Gia hạn bổ sung hợp đồng". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, Báo cáo thẩm định dự toán (đã ký, nếu có).
              */
             BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(refId, Constants.ENTITY_ACTIVE).orElseThrow(() -> new BsrException(400, "not-found"));
+            // gói thầu có đơn hàng > 5 tỉ
             Boolean hasPrOverPriceCeiling = StaticContextAccessor.getBean(BiddingPackageService.class).hasPrOverPriceCeiling(
                     companyId, uid, biddingPackage.getCode());
 
             if (Arrays.asList(
                     BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
-                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
-                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
-                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name()
+                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()
                     ).contains(biddingPackage.getBiddingType())) {
                 // KH LCNT, HSMT, báo cáo thẩm định HSMT (đã ký, nếu có), Báo cáo thẩm định dự toán (đã ký, nếu có).
+                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
+                        !checkExistDocument(BiddingDocument.class.getSimpleName(), documents) ||
+                        !(hasPrOverPriceCeiling && checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents))
+                ) {
+                    throw new BsrException(500, "not_enough_document_type");
+                }
+
+            } else if (Arrays.asList(
+                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name()
+            ).contains(biddingPackage.getBiddingType())) {
+                // KH LCNT, HSMT, báo cáo thẩm định HSMT (đã ký, nếu có), Báo cáo thẩm định dự toán (đã ký, nếu có).
+                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
+                        !checkExistDocument(BiddingDocument.class.getSimpleName(), documents) ||
+                        !checkExistDocument(BiddingPackageLetter.class.getSimpleName(), documents) ||
+                        !(hasPrOverPriceCeiling && checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents))
+                ) {
+                    throw new BsrException(500, "not_enough_document_type");
+                }
+
+            } else if (Arrays.asList(
+                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name()
+            ).contains(biddingPackage.getBiddingType())) {
+                // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
                         !checkExistDocument(BiddingDocument.class.getSimpleName(), documents)) {
                     throw new BsrException(500, "not_enough_document_type");
                 }
 
             } else if (Arrays.asList(
-                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
-                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
                     BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
                     BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name()
             ).contains(biddingPackage.getBiddingType())) {
                 // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
-                        !checkExistDocument(BiddingDocument.class.getSimpleName(), documents)) {
+                        !checkExistDocument(BiddingDocument.class.getSimpleName(), documents) ||
+                        !checkExistDocument(BiddingPackageLetter.class.getSimpleName(), documents)
+                ) {
                     throw new BsrException(500, "not_enough_document_type");
                 }
 
@@ -351,16 +380,29 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name()
             ).contains(biddingPackage.getBiddingType())) {
                 // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC, Báo cáo thẩm định dự toán (đã ký, nếu có)
+                // gói thầu có đơn hàng > 5 tỉ
+                Boolean hasPrUrgent = StaticContextAccessor.getBean(BiddingPackageService.class).hasPrByPriority(
+                        companyId, uid, biddingPackage.getCode(), List.of(PurchaseRequisitionPriorityEnum.URGENT.getValue()));
+
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
-                        !checkExistDocument(BiddingDocument.class.getSimpleName(), documents)) {
+                        !(!hasPrUrgent && checkExistDocument(BiddingDocument.class.getSimpleName(), documents)) ||
+                        !(hasPrOverPriceCeiling && checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents))
+                ) {
                     throw new BsrException(500, "not_enough_document_type");
                 }
-                // @@@TODO: fix sau do ko rõ 1 PR thượng khẩn thì Package có thượng khẩn ko ???
-                // *Nếu gói thầu có chứa đơn hàng thượng khẩn thì không cần làm HSYC
 
             } else if (Objects.equals(BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(), biddingPackage.getBiddingType())) {
                 // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, Báo cáo thẩm định dự toán (đã ký, nếu có).
-                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents)) {
+                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
+                    !(hasPrOverPriceCeiling && checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents))
+                ) {
+                    throw new BsrException(500, "not_enough_document_type");
+                }
+
+            } else if (Objects.equals(BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(), biddingPackage.getBiddingType())) {
+                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
+                        !checkExistDocument(NegotiationContractReport.class.getSimpleName(), documents)
+                ) {
                     throw new BsrException(500, "not_enough_document_type");
                 }
 

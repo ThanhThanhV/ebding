@@ -757,4 +757,13 @@ public class BiddingPackageService implements Loggable {
         }
     }
 
+    // gói thầu chưa đơn hàng thượng khẩn
+    public Boolean hasPrByPriority(Long companyId, String userId, String code, List<String> priorities) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+
+        List<String> prNumbers = List.of(biddingPackage.getPrNumbers().split(","));
+
+        return purchaseRequisitionRepository.existsByCompanyIdAndPrNumberInAndPriorityInAndStatus(
+                companyId, prNumbers, priorities, Constants.ENTITY_ACTIVE);
+    }
 }
