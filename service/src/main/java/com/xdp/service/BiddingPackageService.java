@@ -13,6 +13,7 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.PolicyAndDeployRepository;
+import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.*;
@@ -28,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.lang.reflect.Array;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -43,6 +45,8 @@ public class BiddingPackageService implements Loggable {
     private final StateService stateService;
     private final BiddingPackageItemService biddingPackageItemService;
     private final BiddingPackageVendorService biddingPackageVendorService;
+
+    private final PurchaseRequisitionRepository purchaseRequisitionRepository;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
@@ -733,6 +737,23 @@ public class BiddingPackageService implements Loggable {
         } else {
             // cancel each part
             biddingPackageItemService.deleteItemsByPartCodeAndBiddingPackageCode(companyId, userId, code, partCodes);
+        }
+    }
+
+    // Kiểm tra gói thầu có đơn hàng > 5 tỉ
+    public Boolean hasPrOverPriceCeiling(Long companyId, String userId, String code) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+
+        List<String> prNumbers = List.of(biddingPackage.getPrNumbers().split(","));
+
+        PurchaseRequisition purchaseRequisition = purchaseRequisitionRepository.findTopByCompanyIdAndPrNumberInAndStatusOrderByTotalBaseAmountDesc(
+                companyId, prNumbers, Constants.ENTITY_ACTIVE);
+
+        if (purchaseRequisition.getTotalBaseAmount().compareTo(new BigDecimal(5000000000.0)) > 0) {
+            return Boolean.TRUE;
+        }
+        else {
+            return Boolean.FALSE;
         }
     }
 

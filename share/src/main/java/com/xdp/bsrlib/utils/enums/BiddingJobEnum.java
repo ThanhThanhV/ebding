@@ -7,9 +7,14 @@ import java.util.stream.Stream;
 
 @Getter
 public enum BiddingJobEnum {
-    JOB_CREATE_POLICY("bid_job_create_policy"),
-    JOB_CHECK_TECHNIC_BRIEFCASE("bid_job_check_technic_briefcase"),
-    JOB_DOCUMENTARY("bid_job_documentary");
+//    JOB_CREATE_POLICY("bid_job_create_policy"), // lập chủ trương
+//    JOB_CHECK_TECHNIC_BRIEFCASE("bid_job_check_technic_briefcase"), // đánh giá hồ sơ kỹ thuật
+//    JOB_DOCUMENTARY("bid_job_documentary"), // công văn
+    JOB_REQUEST_OPEN_BIDDING("bid_job_request_open_bidding"), // xin mở thầu
+    JOB_REQUEST_EXTEND_BIDDING("bid_job_request_extend_bidding"), // xin gia hạn
+    JOB_REQUEST_CANCEL_BIDDING("bid_job_request_cancel_bidding"), // xin hủy thầu
+    JOB_REQUEST_CANCEL_OR_REBIDDING("bid_job_request_cancel_or_rebidding"), // xin hủy thầu hoặc đấu thầu lại
+    JOB_HANDLE_SITUATION_AFTER_EVALUATION("bid_job_handle_situation_after_evaluation"); // tình huống sau đánh giá
 
     private final String value;
 
