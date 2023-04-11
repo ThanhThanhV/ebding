@@ -8,7 +8,7 @@ import java.util.Objects;
 public enum BpVendorEvaluationStateEnum {
     NOT_YET("NOT_YET"), // chưa đánh giá
     IN_PROGRESS("IN_PROGRESS"), // đang đánh giá
-    PASS_TECHNICAL("PASS_TECHNICAL"), // Xác nhận, đã nộp xong hồ sơ
+    PASS_TECHNICAL("PASS_TECHNICAL"), // Xác nhận, đánh giá kỹ thuật thành công
     FAILED_TECHNICAL("FAILED_TECHNICAL"); // Hoàn tất đánh giá - không đạt
 
     private final String value;
