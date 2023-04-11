@@ -541,10 +541,10 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     }
 
     //@@@FIXME: cần xác định các điểm cần cập nhật trạng thái cho vendor
-    public void updateEvaluationState(Long companyId, String biddingPackageCode, String vendorCode, String evaluationState) {
+    public void updateEvaluationState(Long companyId, String biddingPackageCode, List<String> vendorCodes, String evaluationState) {
         List<BiddingPackageVendor> biddingPackageVendors = new ArrayList<>();
-        if (vendorCode != null) {
-            biddingPackageVendors = repository.findByBiddingPackageCodeAndCodeAndStatus(biddingPackageCode, vendorCode, ENTITY_ACTIVE);
+        if (vendorCodes != null) {
+            biddingPackageVendors = repository.findByBiddingPackageCodeAndCodeInAndStatus(biddingPackageCode, vendorCodes, ENTITY_ACTIVE);
         }
         if (biddingPackageVendors.size() > 0) {
             for(BiddingPackageVendor biddingPackageVendor: biddingPackageVendors) {
