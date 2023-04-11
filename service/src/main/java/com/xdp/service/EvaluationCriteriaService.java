@@ -68,6 +68,7 @@ public class EvaluationCriteriaService {
                     .shortenCode(item.getShortenCode())
                     .biddingForm(item.getBiddingForm())
                     .certificate(item.getCertificate())
+                    .number(item.getNumber())
                     .createBy(actorId)
                     .build()
         ).collect(Collectors.toList());

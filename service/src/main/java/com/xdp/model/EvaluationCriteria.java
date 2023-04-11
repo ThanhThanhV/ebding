@@ -78,4 +78,6 @@ public class EvaluationCriteria extends PersistableEntity<String> {
     //        van bang, chung chi
     @Column(columnDefinition = "nvarchar(255)")
     private String certificate;
+
+    private Integer number;
 }
