@@ -72,5 +72,7 @@ public class EvaluationTypeCreateCommand  implements Serializable {
         private String biddingForm;
 //        van bang, chung chi
         private String certificate;
+//        so thu tu
+        private Integer number;
     }
 }

@@ -42,6 +42,7 @@ public class EvaluationCriteriaDto {
     private String requirementContent;
     private String biddingForm;
     private String certificate;
+    private Integer number;
     private Integer status;
     private String createBy;
     private Date createDate;
