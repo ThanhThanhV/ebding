@@ -79,7 +79,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
                 biddingDecisionNote.getBiddingPackageCode(), biddingDecisionNote.getType(), availableStates, Constants.ENTITY_ACTIVE);
 
         if (exist) {
-            throw new BsrException(400, "decision-note-state-not-available");
+            throw new BsrException(400, "decision-note-state-not-available-or-duplicated");
         }
 
         biddingDecisionNote.setCode(genericCode(companyId, command.getType()));
