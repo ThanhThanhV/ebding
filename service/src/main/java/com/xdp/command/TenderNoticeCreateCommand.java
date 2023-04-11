@@ -34,6 +34,8 @@ public class TenderNoticeCreateCommand implements Serializable {
     private Date releaseBiddingDocumentDate; // thời gian phát hành
     private Date closeBiddingDate;
     private Date openBiddingDate;
+    private Date closeNewBiddingDate;
+    private Date openNewBiddingDate;
     private String contact;
     private String email;
     private String phone;
