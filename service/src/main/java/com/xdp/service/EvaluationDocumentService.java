@@ -1215,7 +1215,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<PartQuotationDto> listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
         int count = 0;
         for (PartQuotationDto part : listQuotation){
-            if (part.getVendorCode().equals(command.getVendorCode())){
+            if (part.getVendorCode().equals(vendorCode)){
                 count++;
             }
         }
