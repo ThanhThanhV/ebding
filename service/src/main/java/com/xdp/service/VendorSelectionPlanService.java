@@ -5,10 +5,7 @@ import com.xdp.command.VspCreateUpdateCommand;
 import com.xdp.command.VspPartCreateCommand;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.CompareUtil;
-import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
-import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.*;
 import com.xdp.model.BiddingPackageItem;
 import com.xdp.model.BiddingPackageItemQuotation;
 import com.xdp.model.VendorSelectionPlan;
@@ -230,28 +227,36 @@ public class VendorSelectionPlanService implements Loggable {
 
     @Transactional(readOnly = true)
     public List<VspPartQuotationDto> getItemsByBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode) {
-        List<VspPartQuotationDto> vspPartQuotationDtos = vspPartService.filterItemsByBiddingCodeAndVendorIds
-                (companyId, biddingPackageCode, List.of(vendorCode));
-        for (VspPartQuotationDto item : vspPartQuotationDtos) {
-            BigDecimal generalNetPrice = BigDecimal.ZERO;
-            BigDecimal generalTaxAmount = BigDecimal.ZERO;
-            BigDecimal generalTotalAmount = BigDecimal.ZERO;
-            for (BiddingPackageItemQuotationDto itemDto : item.getItems()) {
-                BigDecimal tax = itemDto.getTax() == null ? BigDecimal.ZERO :
-                        itemDto.getTax();
-                BigDecimal tempNetPrice = itemDto.getNewPriceQuotation() == null ?
-                        itemDto.getPriceQuotation()
-                        : itemDto.getNewPriceQuotation();
-                BigDecimal tempTaxAmount = (tempNetPrice.multiply(tax))
-                        .divide(BigDecimal.valueOf(100L));
-                generalNetPrice = generalNetPrice.add(tempNetPrice);
-                generalTaxAmount = generalTaxAmount.add(tempTaxAmount);
-                generalTotalAmount = generalTotalAmount.add(tempNetPrice.add(tempNetPrice));
+        List<VspPartQuotationDto> vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, List.of(vendorCode));
+        return vspPartQuotationDtos;
+    }
+
+    @Transactional(readOnly = true)
+    public List<VspPartQuotationDto> getQuotationItemsForNegotiation(Long companyId, String biddingPackageCode) {
+        List<VendorEvaluationDto> vendorEvaluationDtos = StaticContextAccessor.getBean(EvaluationDocumentService.class)
+                .getAllResultByBiddingCode(companyId, null, biddingPackageCode,
+                        com.xdp.utils.constant.Constants.FINANCE_TYPE, com.xdp.utils.constant.Constants.FINANCE_EVALUATION);
+
+        Map<String, VendorEvaluationDto> negotiatingVendor = new HashMap<>();
+        for (VendorEvaluationDto item : vendorEvaluationDtos) {
+            if ("YES".equalsIgnoreCase(item.getStatusNegotiation())) {
+                if (!negotiatingVendor.containsKey(item.getPartCode())) {
+                    negotiatingVendor.put(item.getPartCode(), item);
+                } else {
+                    if (Long.valueOf(item.getRank()) > Long.valueOf(negotiatingVendor.get(item.getPartCode()).getRank())) {
+                        negotiatingVendor.put(item.getPartCode(), item);
+                    }
+                }
             }
-            item.setGeneralNetPrice(generalNetPrice);
-            item.setGeneralTaxAmount(generalTaxAmount);
-            item.setGeneralTotalAmount(generalTotalAmount);
         }
+        List<String> vendorCodes = new ArrayList<>();
+        for(Map.Entry<String, VendorEvaluationDto> entry : negotiatingVendor.entrySet()){
+            vendorCodes.add(entry.getValue().getVendorCode());
+        }
+        if(vendorCodes.isEmpty()){
+            throw new BusinessException("list_negotiation_vendors_empty");
+        }
+        List<VspPartQuotationDto> vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, vendorCodes);
         return vspPartQuotationDtos;
     }
 
@@ -328,6 +333,34 @@ public class VendorSelectionPlanService implements Loggable {
                 .requiredProfile(command.getRequiredProfile())
                 .createBy(actor)
                 .build();
+    }
+
+
+    private List<VspPartQuotationDto> calculateQuotationItemsByPart(Long companyId, String biddingPackageCode,
+                                                                    List<String> vendorCodes){
+        List<VspPartQuotationDto> vspPartQuotationDtos = vspPartService.filterItemsByBiddingCodeAndVendorIds
+                (companyId, biddingPackageCode, vendorCodes);
+        for (VspPartQuotationDto item : vspPartQuotationDtos) {
+            BigDecimal generalNetPrice = BigDecimal.ZERO;
+            BigDecimal generalTaxAmount = BigDecimal.ZERO;
+            BigDecimal generalTotalAmount = BigDecimal.ZERO;
+            for (BiddingPackageItemQuotationDto itemDto : item.getItems()) {
+                BigDecimal tax = itemDto.getTax() == null ? BigDecimal.ZERO :
+                        itemDto.getTax();
+                BigDecimal tempNetPrice = itemDto.getNewPriceQuotation() == null ?
+                        itemDto.getPriceQuotation()
+                        : itemDto.getNewPriceQuotation();
+                BigDecimal tempTaxAmount = (tempNetPrice.multiply(tax))
+                        .divide(BigDecimal.valueOf(100L));
+                generalNetPrice = generalNetPrice.add(tempNetPrice);
+                generalTaxAmount = generalTaxAmount.add(tempTaxAmount);
+                generalTotalAmount = generalTotalAmount.add(tempNetPrice.add(tempNetPrice));
+            }
+            item.setGeneralNetPrice(generalNetPrice);
+            item.setGeneralTaxAmount(generalTaxAmount);
+            item.setGeneralTotalAmount(generalTotalAmount);
+        }
+        return vspPartQuotationDtos;
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {

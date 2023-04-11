@@ -121,7 +121,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
             }
         }
 
-        if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue())) {
+        if (List.of(BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue(), BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue()).contains(command.getType())) {
             biddingReport.setNegotiateContract(new Gson().toJson(command.getNegotiateContract()));
         }
 
@@ -154,7 +154,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
             }
         }
 
-        if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue())) {
+        if (List.of(BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue(), BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue()).contains(command.getType())) {
             biddingReport.setNegotiateContract(new Gson().toJson(command.getNegotiateContract()));
         }
 
