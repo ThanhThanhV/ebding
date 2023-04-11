@@ -46,4 +46,11 @@ public class BiddingPackageItemQuotationDto {
     private String state;
     private String vendorId;
     private BigDecimal newPricePerItem;
+    private BigDecimal newPricePerItemPortal; // ~  đơn giá mới (màn phía portal)
+    private BigDecimal quantityProducer;
+    private BigDecimal salePrice; // ~  giá giảm giá (màn phía portal)
+    private String note; // Ghi chú
+    private String currencyUnit; // Đơn vị tiền tệ
+    private BigDecimal packCost;
+    private BigDecimal otherCost;
 }

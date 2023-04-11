@@ -158,7 +158,8 @@ public class VendorSelectionPlanService implements Loggable {
         List<VspPartCreateCommand.VspItemCreateCommand> listItem = new ArrayList<>();
         for (VspPartCreateCommand item : vspCreateUpdateCommand) {
             for (VspPartCreateCommand.VspItemCreateCommand i : item.getItems()) {
-                i.setTax(item.getTax());
+                i.setPackCost(item.getPackCost());
+                i.setOtherCost(item.getOtherCost());
             }
             listItem.addAll(item.getItems());
         }
