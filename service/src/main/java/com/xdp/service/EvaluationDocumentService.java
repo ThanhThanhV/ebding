@@ -536,7 +536,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 evaluationDocument.setTechScore(scoreTech);
                 repository.save(evaluationDocument);
                 return evaluationDocumentDetailRepository.saveAll(result);
-            } else {
+            }
+            else {
                 Long totalScore = 0L;
 
                 Long totalMaxScore = 0L;
@@ -607,12 +608,17 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     @Transactional
     public List createOrUpdateDetailFinance(Long cid, String uid, EvaluationDocumentDetailFinanceCreateCommand command, String biddingCode) {
-        int canSave = 0;
-
         List<EvaluationDocument> check = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndStatus(biddingCode, "TC", command.getEvaluationType(), Constants.ENTITY_ACTIVE);
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot-found");
         }
+
+        // cập nhật trạng thái các vendor là pass khi đã có trong danh sách này, còn lại sẽ là failed kỹ thuật
+        // update state of vendor in package
+        List<String> vendorCodes = check.stream().map(EvaluationDocument::getVendorCode).collect(Collectors.toList());
+        StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
+                cid, biddingCode, vendorCodes, BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
+                BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
 
         Set<String> evaluationDocumentIds = new HashSet<>();
         Date now = new Date();
@@ -638,9 +644,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
         }
 
-        List<VspPartQuotationDto> listPartAndVendor = vspPartService.filterItemsByBiddingCodeAndVendorIds(cid, biddingCode, listVendorFilter);
-
-//        EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, biddingCode);
         if (listEvaluation.size() == 0) {
             List<EvaluationDocumentDetail> result = new ArrayList<>();
             Map<String, BigDecimal> vendorTotal = new HashMap<>(); // <vendorCode, total>
