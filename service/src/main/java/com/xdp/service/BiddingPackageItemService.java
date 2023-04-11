@@ -197,11 +197,18 @@ public class BiddingPackageItemService implements Loggable {
                             .priceQuotation(item.getPriceQuotation())
                             .producer(item.getProducer())
                             .pricePerItem(item.getPricePerItem())
-                            .tax(item.getTax())
+                            .newPricePerItemPortal(item.getNewPricePerItemPortal())
+                            .quantity(item.getQuantityProducer())
+                            .salePrice(item.getSalePrice())
+                            .tax(item.getTax() == null ? new BigDecimal(0) : item.getTax())
+                            .note(item.getNote())
+                            .currencyUnit(item.getCurrencyUnit())
                             .vendorId(vendorId)
                             .vendorName(item.getVendorName())
                             .biddingCode(biddingPackageCode)
                             .partCode(partCode)
+                            .packCost(item.getPackCost() == null ? new BigDecimal(0) : item.getPackCost())
+                            .otherCost(item.getOtherCost() == null ? new BigDecimal(0) : item.getOtherCost())
                             .state("NEW")
                             .build();
                     newList.add(newQuotation);
@@ -217,6 +224,14 @@ public class BiddingPackageItemService implements Loggable {
                         bpItem.setPricePerItem(item.getPricePerItem());
                         bpItem.setTax(item.getTax());
                         bpItem.setProducer(item.getProducer());
+
+                        bpItem.setNewPricePerItemPortal(item.getNewPricePerItemPortal());
+                        bpItem.setQuantity(item.getQuantityProducer());
+                        bpItem.setSalePrice(item.getSalePrice());
+                        bpItem.setNote(item.getNote());
+                        bpItem.setCurrencyUnit(item.getCurrencyUnit());
+                        bpItem.setPackCost(item.getPackCost());
+                        bpItem.setOtherCost(item.getOtherCost());
                     }
                 }
             }

@@ -24,7 +24,8 @@ public class VspPartCreateCommand implements Serializable {
     private BigDecimal generalTotalAmount;
     private BigDecimal tax;
     private List<VspItemCreateCommand> items;
-
+    private BigDecimal packCost;
+    private BigDecimal otherCost;
     @Data
     @Builder
     @AllArgsConstructor
@@ -39,10 +40,17 @@ public class VspPartCreateCommand implements Serializable {
         private String vendorName;
         private BigDecimal priceQuotation;
         private String producer;
-        private BigDecimal pricePerItem;
-        private BigDecimal tax;
         private BigDecimal pricePerUnitNew;
         private Long quantity;
         private BigDecimal newPricePerItem;
+        private BigDecimal pricePerItem; // ~  đơn giá
+        private BigDecimal newPricePerItemPortal; // ~  đơn giá mới (màn phía portal)
+        private BigDecimal salePrice; // ~  giá giảm giá (màn phía portal)
+        private BigDecimal tax; // ~ thuế
+        private String note; // Ghi chú
+        private String currencyUnit; // Đơn vị tiền tệ
+        private BigDecimal quantityProducer;
+        private BigDecimal packCost;
+        private BigDecimal otherCost;
     }
 }

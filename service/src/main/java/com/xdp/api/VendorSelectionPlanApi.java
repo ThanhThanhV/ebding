@@ -143,6 +143,12 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, id, vendorId));
     }
 
+    @GetMapping("bidding/{id}/calculate-price")
+    public ResponseEntity calculatePrice(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                                @PathVariable String id, @RequestParam() String vendorId) {
+        return ResponseUtils.handlerSuccess(vspPartService.calculatePrice(companyId, id, vendorId));
+    }
+
     @GetMapping("/bidding-package/{code}/enquire-quotation-info")
     public ResponseEntity enquireQuotationInfo(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                              @PathVariable("code") String biddingPackageCode){
