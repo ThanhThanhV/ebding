@@ -154,7 +154,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             for (EvaluationDocumentCheckDto item : listVendor) {
                 if (
-//                        item.getStatus().equals("PASS") &&
+                        item.getStatus().equals("PASS") &&
                         item.getIsDone()) {
                     listVendorFilter.add(item);
                     vendorEvaluationIds.add(item.getVendorCode());
