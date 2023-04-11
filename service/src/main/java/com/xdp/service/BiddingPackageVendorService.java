@@ -540,7 +540,6 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return new ArrayList<>();
     }
 
-    //@@@FIXME: cần xác định các điểm cần cập nhật trạng thái cho vendor
     public void updateEvaluationState(Long companyId, String biddingPackageCode, List<String> vendorCodes, String evaluationState) {
         List<BiddingPackageVendor> biddingPackageVendors = new ArrayList<>();
         if (vendorCodes != null) {
@@ -551,6 +550,33 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 biddingPackageVendor.setEvaluationState(evaluationState);
             }
             repository.saveAll(biddingPackageVendors);
+        }
+    }
+
+    public void updateEvaluationStateAll(Long companyId, String biddingPackageCode, List<String> vendorCodes, String evaluationState1, String evaluationState2) {
+        List<BiddingPackageVendor> biddingPackageVendors = new ArrayList<>();
+        if (vendorCodes != null) {
+            biddingPackageVendors = repository.findByBiddingPackageCodeAndStatus(biddingPackageCode, ENTITY_ACTIVE);
+        }
+
+        if (biddingPackageVendors.size() > 0) {
+            List<BiddingPackageVendor> changedBiddingPackageVendors = new ArrayList<>();
+
+            for(BiddingPackageVendor biddingPackageVendor: biddingPackageVendors) {
+                if (!Objects.equals(biddingPackageVendor.getState(), BpVendorStateEnum.APPROVED.getValue())) continue;
+
+                if (vendorCodes.contains(biddingPackageVendor.getCode())) {
+                    biddingPackageVendor.setEvaluationState(evaluationState1);
+
+                } else {
+                    biddingPackageVendor.setEvaluationState(evaluationState2);
+                }
+
+                changedBiddingPackageVendors.add(biddingPackageVendor);
+            }
+            if (changedBiddingPackageVendors.size() > 0) {
+                repository.saveAll(biddingPackageVendors);
+            }
         }
     }
 
