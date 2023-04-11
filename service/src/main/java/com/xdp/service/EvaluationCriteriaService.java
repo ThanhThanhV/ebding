@@ -13,7 +13,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -36,6 +38,20 @@ public class EvaluationCriteriaService {
             process(companyId, actorId, evaluationTypeId, command);
         }
     }
+
+    @Transactional(readOnly = true)
+    public Page<EvaluationCriteriaDto> previewEvaluationType(Long companyId, String evaluationTypeId, Pageable pageable){
+        Map<String, Object> map = new HashMap<>();
+//        danh gia nang luc va kinh nghiem
+        map.put("doanh_thu_binh_quan_hang_nam", null);
+        map.put("gia_tri_hop_dong_tuong_tu", null);
+
+//        nha thau phu dac biet
+        map.put("nguon_luc_tai_chinh", null);
+        map.put("gia_tri_hop_dong_tuong_tu", null);
+        return filterByEvaluationType(companyId, evaluationTypeId, pageable);
+    }
+
 
     private void process(Long companyId, String actorId, String evaluationTypeId,
                                            List<EvaluationTypeCreateCommand.EvaluationCriteriaCreateCommand> command){

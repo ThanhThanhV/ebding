@@ -63,4 +63,11 @@ public class EvaluationTypeApi {
                                                  @PathVariable String biddingCode) {
         return ResponseUtils.handlerSuccess(evaluationTypeService.findOneByBidding(companyId, biddingCode));
     }
+
+    @GetMapping("/{id}/preview")
+    public ResponseEntity previewEvaluationType(@RequestHeader("cid") Long companyId,
+                                                @RequestHeader("uid") String actorId,
+                                                @PathVariable("id") String evaluationTypeId){
+        return ResponseUtils.handlerSuccess();
+    }
 }
