@@ -77,6 +77,16 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     @Transactional
     public List<EvaluationDocument> getEvaluation(Long cid, String uid, EvaluationDocumentCommand command) {
+        List<PartQuotationDto> listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
+        int i = 0;
+        for (PartQuotationDto part : listQuotation){
+            if (part.getVendorCode().equals(command.getVendorCode())){
+                i++;
+            }
+        }
+        if (i == 0){
+            throw new BsrException(400, "vendor haven't sent quotation already");
+        }
         List<EvaluationDocument> list = repository.findByVendorCodeAndEmployeeIdAndBiddingCodeAndTypeAndStatus
                 (command.getVendorCode(), command.getEmployeeId(), command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE);
         if (list.size() == 0) {
@@ -485,10 +495,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 //                        if (i.getPass() == null) {
 //                            throw new BsrException(400, "pass is null");
 //                        }
-                        if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
+                        if (i.getPass() != null && (i.getPass().equals("YES") || i.getPass().equals("NA"))) {
                             countPass++;
                             canSave++;
-                        } else if (i.getPass().equals("NO")) {
+                        } else if (i.getPass() != null && (i.getPass().equals("NO"))) {
                             canSave++;
                         }
                     }
@@ -548,10 +558,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 //                                if (i.getPass() == null) {
 //                                    throw new BsrException(400, "pass is null");
 //                                }
-                                if (i.getPass().equals("YES") || i.getPass().equals("NA")) {
+                                if (i.getPass() != null && (i.getPass().equals("YES") || i.getPass().equals("NA"))) {
                                     countPass++;
                                     canSave++;
-                                } else if (i.getPass().equals("NO")) {
+                                } else if (i.getPass() != null && (i.getPass().equals("NO"))) {
                                     canSave++;
                                 }
                             }
@@ -647,7 +657,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .build();
                 //check loại đánh giá là đat/không đạt
                 if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL")) {
-                    if (i.getPass().equals("NO")) {
+                    if (i.getPass() == null || i.getPass().equals("NO")) {
                         String vendorFail = i.getVendorCode() + "_" + i.getPartCode();
                         countFail.put(vendorFail, "FAIL");
                     }
@@ -1200,7 +1210,19 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     public List<VendorEvaluationDto> getAllByVendor(Long cid, String uid, EvaluationDocumentCommand command, String vendorCode) {
         List<VendorEvaluationDto> result = new ArrayList<>();
-        List<EvaluationDocument> evaluationDocumentList = repository.findByBiddingCodeAndEvaluationTypeAndVendorCodeAndTypeAndStatus(command.getBiddingCode(), command.getEvaluationType(), vendorCode, "KT", Constants.ENTITY_ACTIVE);
+        List<EvaluationDocument> evaluationDocumentList = repository.findByBiddingCodeAndEvaluationTypeAndVendorCodeAndTypeAndStatusOrderByEvaluationDateDesc(command.getBiddingCode(), command.getEvaluationType(), vendorCode, "KT", Constants.ENTITY_ACTIVE);
+        // check existed quotation
+        List<PartQuotationDto> listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
+        int count = 0;
+        for (PartQuotationDto part : listQuotation){
+            if (part.getVendorCode().equals(command.getVendorCode())){
+                count++;
+            }
+        }
+        if (count == 0){
+            return new ArrayList<>();
+        }
+
         if (evaluationDocumentList.size() == 0) {
             return new ArrayList<>();
         } else {
