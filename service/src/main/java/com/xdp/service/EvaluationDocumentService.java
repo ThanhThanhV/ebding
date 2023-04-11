@@ -79,13 +79,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     public List<EvaluationDocument> getEvaluation(Long cid, String uid, EvaluationDocumentCommand command) {
         List<PartQuotationDto> listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
         int i = 0;
+        String vendorName = "";
         for (PartQuotationDto part : listQuotation){
             if (part.getVendorCode().equals(command.getVendorCode())){
                 i++;
+                vendorName = part.getVendorName();
             }
         }
         if (i == 0){
-            throw new BsrException(400, "vendor haven't sent quotation already");
+            return new ArrayList<>();
         }
         List<EvaluationDocument> list = repository.findByVendorCodeAndEmployeeIdAndBiddingCodeAndTypeAndStatus
                 (command.getVendorCode(), command.getEmployeeId(), command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE);
@@ -108,6 +110,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .employeeId(command.getEmployeeId())
                         .employeeName(command.getEmployeeName())
                         .vendorCode(command.getVendorCode())
+                        .vendorName(vendorName)
                         .biddingCode(command.getBiddingCode())
                         .evaluationId(evaluationType.getId())
                         .evaluationType(evaluationType.getEvaluationCode())
