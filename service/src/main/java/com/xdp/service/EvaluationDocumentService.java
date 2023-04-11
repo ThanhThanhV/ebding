@@ -9,12 +9,14 @@ import com.xdp.dto.*;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.EvaluationDocument;
 import com.xdp.model.EvaluationDocumentDetail;
 import com.xdp.model.EvaluationType;
 import com.xdp.repository.EvaluationDocumentDetailRepository;
 import com.xdp.repository.EvaluationDocumentRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.BpVendorEvaluationStateEnum;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -71,6 +73,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .build();
             result.add(item);
         }
+
+        // update state of vendor in package
+        List<String> vendorCodes = result.stream().map(EvaluationDocument::getVendorCode).collect(Collectors.toList());
+        StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationState(cid,
+                result.get(0).getBiddingCode(), vendorCodes, BpVendorEvaluationStateEnum.IN_PROGRESS.getValue());
 
         return repository.saveAll(result);
     }
