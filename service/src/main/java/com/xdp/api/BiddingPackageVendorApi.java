@@ -106,4 +106,15 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
             return ResponseUtils.handlerException(parseException);
         }
     }
+
+    @PostMapping(value = "/verify-from-sap")
+    public ResponseEntity verifyFromSAP(@RequestHeader("uid") String userId,
+                                  @RequestHeader("cid") Long companyId,
+                                  @RequestBody Object payload) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageVendorService.verifyFromSAP(companyId, userId, payload));
+        } catch (Exception var5) {
+            return ResponseUtils.handlerException(var5);
+        }
+    }
 }
