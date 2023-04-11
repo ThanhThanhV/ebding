@@ -70,4 +70,5 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
                                                  @Param("toTime") Date toTime);
 
     List<BiddingPackageVendor> findByBiddingPackageCodeAndCodeAndStatus(String biddingPackageCode, String vendorCode, int status);
+    List<BiddingPackageVendor> findByTaxIdentificationNumberAndStateInAndStatus(String taxIdentificationNumber, List<String> states, int status);
 }

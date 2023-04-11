@@ -553,4 +553,21 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             repository.saveAll(biddingPackageVendors);
         }
     }
+
+    public Boolean verifyFromSAP(Long companyId, String userId, Object payload) {
+        VendorDto vendor = MapperUtils.map(payload, VendorDto.class);
+
+        List<BiddingPackageVendor> biddingPackageVendors = repository.findByTaxIdentificationNumberAndStateInAndStatus(
+                vendor.getTaxIdentificationNumber(), List.of(BpVendorStateEnum.NO_CONTRACTOR.getValue()), ENTITY_ACTIVE);
+
+        if(biddingPackageVendors.size() > 0) {
+            for (BiddingPackageVendor biddingPackageVendor: biddingPackageVendors) {
+                biddingPackageVendor.setCode(vendor.getCode());
+                biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
+            }
+            repository.saveAll(biddingPackageVendors);
+        }
+
+        return Boolean.TRUE;
+    }
 }
