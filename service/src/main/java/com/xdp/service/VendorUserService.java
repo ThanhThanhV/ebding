@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.CreateUserCommand;
 import com.xdp.command.PortalCreateUserCommand;
 import com.xdp.command.VendorUserUpdatePassword;
@@ -57,8 +58,12 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         String uri = userUrl + "/user";
         payload.setCompanyId(portalCompanyId);
 
-        Object data = httpRequestService.postRequest(userKey, portalCompanyId, userId, uri, payload);
-        return MapperUtils.map(data, PortalUserCreateDto.class);
+        try {
+            Object data = httpRequestService.postRequest(userKey, portalCompanyId, userId, uri, payload);
+            return MapperUtils.map(data, PortalUserCreateDto.class);
+        } catch (Exception ex) {
+            throw new BsrException(400, "create-user-failed-or-existed");
+        }
     }
 
     public VendorUser updateOrCreate(String vendorCode, PortalUserCreateDto user) {
