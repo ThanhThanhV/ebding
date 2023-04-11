@@ -28,18 +28,21 @@ public class BiddingPackageItemQuotation extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(255)")
     private String vendorName; // ~ vendorName
     private String producer;
-    private BigDecimal pricePerItem;
-    private BigDecimal tax;
+    private BigDecimal pricePerItem; // ~  đơn giá
+    private BigDecimal newPricePerItemPortal; // ~  đơn giá mới (màn phía portal)
+    private BigDecimal quantity;
+    private BigDecimal salePrice; // ~  giá giảm giá (màn phía portal)
+    private BigDecimal tax; // ~ thuế
+    private String note; // Ghi chú
+    private String currencyUnit; // Đơn vị tiền tệ
+    private BigDecimal packCost;
+    private BigDecimal otherCost;
     private String biddingCode;
     private String state;
-    private BigDecimal priceQuotation; //báo giá (màn phía portal)
-    private BigDecimal newPriceQuotation;//cập nhật báo giá tại biên bản đàm phán
-    private String partCode; //báo giá (màn phía portal)
-    private Integer timeNo; //số lần báo giá lại, lần báo giá đầu = 0
-    private BigDecimal newPricePerItem;//gia bao gia o bien ban dam phan
+    private BigDecimal priceQuotation; // ~  giá tổng (màn phía portal)
+    private BigDecimal newPriceQuotation;// ~  giá tổng theo đơn giá mới bên (biên bản đàm phán)
+    private String partCode; // ~ báo giá (màn phía portal)
+    private Integer timeNo; // ~ số lần báo giá lại, lần báo giá đầu = 0
+    private BigDecimal newPricePerItem;// ~ đơn giá mới ở bên (bên bản đàm phán)
 
-//    private BigDecimal quantity;
-//    private BigDecimal quantity;
-//    private BigDecimal quantity;
-//    private BigDecimal quantity;
 }
