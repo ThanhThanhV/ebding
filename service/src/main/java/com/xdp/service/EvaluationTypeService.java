@@ -7,6 +7,7 @@ import com.xdp.dto.EvaluationTypeCreateUpdateDto;
 import com.xdp.dto.EvaluationTypeDto;
 import com.xdp.event.EvaluationTypeCreateUpdateEvent;
 import com.xdp.lib.dto.PageResponse;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -125,16 +126,26 @@ public class EvaluationTypeService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public EvaluationTypeDto previewEvaluationType(Long companyId, String evaluationFormId, String evaluationId,
+    public PageResponse<EvaluationCriteriaDto> previewEvaluationType(Long companyId, String evaluationFormId, String evaluationId,
                                                    Pageable pageable){
         EvaluationTypeDto evaluationTypeDto = findGeneralEvaluationType(companyId, evaluationFormId, evaluationId, pageable);
-        if(evaluationTypeDto == null){
-            return null;
+        if(evaluationTypeDto.getId() == null){
+            throw new BusinessException("evaluation_type_not_found");
         }
         Map<String, Object> map = new HashMap<>();
-        map.put("averageIncome", new BigDecimal("1765500"));
-        map.put("financeResource", "von mua sam");
-        map.put("equalValuation", new BigDecimal("82390000"));
+        BigDecimal evaluationAnnualRevenue = evaluationTypeDto.getAverageAnnualRevenue() == null
+                ? BigDecimal.ZERO :
+                evaluationTypeDto.getAverageAnnualRevenue();
+        BigDecimal financialResourceAmount = evaluationTypeDto.getFinancialResourceAmount() == null ?
+                BigDecimal.ZERO :
+                evaluationTypeDto.getFinancialResourceAmount();
+        BigDecimal sameContractAmount = evaluationTypeDto.getSameContractAmount() == null ?
+                BigDecimal.ZERO :
+                evaluationTypeDto.getSameContractAmount();
+
+        map.put("averageIncome", evaluationAnnualRevenue);
+        map.put("financeResource", financialResourceAmount);
+        map.put("equalValuation", sameContractAmount);
 
 //        Đánh giá nhà thầu phụ đặc biệt, Đánh giá năng lực kinh nghiệm
         List<String> previewedEvaluationType = List.of(EvaluationEnum.DGNTPDB.getValue(),
@@ -149,7 +160,7 @@ public class EvaluationTypeService implements Loggable {
                 }
             }
         }
-        return evaluationTypeDto;
+        return evaluationTypeDto.getCriteria();
     }
 
     private EvaluationTypeDto create(Long companyId, String actorId, EvaluationTypeCreateCommand command) {
@@ -338,6 +349,9 @@ public class EvaluationTypeService implements Loggable {
                 }
                 evaluationType.setForBidding(command.isForBidding());
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
+                evaluationType.setAverageAnnualRevenue(command.getAverageAnnualRevenue());
+                evaluationType.setSameContractAmount(command.getSameContractAmount());
+                evaluationType.setFinancialResourceAmount(command.getFinancialResourceAmount());
 
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNSCC.getValue())) {
                 if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
