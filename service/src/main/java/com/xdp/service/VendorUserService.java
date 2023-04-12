@@ -67,17 +67,21 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
     }
 
     public VendorUser updateOrCreate(String vendorCode, PortalUserCreateDto user) {
-        VendorUser vendorUser = repository.findByVendorCodeAndEmail(vendorCode, user.getEmail()).orElse(
-                VendorUser.builder()
-                .vendorCode(vendorCode)
-                .email(user.getEmail())
-                .phoneNumber(user.getPhone())
-                .build()
-        );
-        vendorUser.setName(user.getFullName());
-        vendorUser.setUid(user.getId());
+        try {
+            VendorUser vendorUser = repository.findByVendorCodeAndEmail(vendorCode, user.getEmail()).orElse(
+                    VendorUser.builder()
+                            .vendorCode(vendorCode)
+                            .email(user.getEmail())
+                            .phoneNumber(user.getPhone())
+                            .build()
+            );
+            vendorUser.setName(user.getFullName());
+            vendorUser.setUid(user.getId());
 
-        return repository.save(vendorUser);
+            return repository.save(vendorUser);
+        } catch (Exception ex) {
+            throw new BsrException(400, "create-user-failed-or-existed");
+        }
     }
 //    public String SplittingFullName(String fullName) {
 //        String firstName = null;
