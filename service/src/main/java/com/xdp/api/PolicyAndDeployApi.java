@@ -109,7 +109,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
     @GetMapping("/employee/code")
     public ResponseEntity getEmployeeByCodePolicyAndDeploy(@RequestHeader("cid") Long cid,
                                                            @RequestHeader("uid") String uid,
-                                                           @RequestParam() String teamCode,
+                                                           @RequestParam(required = false) String teamCode,
                                                            @RequestParam() String biddingId
     ) {
         try {

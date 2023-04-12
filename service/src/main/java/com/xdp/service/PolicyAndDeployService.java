@@ -535,7 +535,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name(),
                     BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
                     BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()
-                    ).contains(biddingType)) {
+            ).contains(biddingType)) {
                 teamCode = TeamTypeEnum.TEAM_TYPE_EXPERT.name();
 
             } else {
@@ -554,6 +554,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         if (list.size() == 0) {
             return check;
         }
+        Set<String> ids = new HashSet<>();
+        for (PolicyAndDeploy po : list) {
+            ids.add(po.getId());
+        }
 
         check = MapperUtils.map(list.get(0), PolicyAndDeployDto.class);
 
@@ -561,12 +565,52 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         if (list.get(0).getRef() != null) {
             vendorId = list.get(0).getRef();
         }
-
+        if (teamCode == null || teamCode.equals("")) {
+            teamCode = null;
+        }
         List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployId(list.get(0).getBiddingId(), vendorId);
-        List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployIdAndDeploymentTeamId(biddingId, list.get(0).getId(), teamCode);
+        List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployIdInAndDeploymentTeamId(biddingId, ids, teamCode);
+
         if (deploymentTeams.size() == 0) {
             return new PolicyAndDeployDto();
         }
+
+        Map<String, Date> compareTeam = new HashMap<>();
+        Set<String> deploymentCode = new HashSet<>();
+        Set<String> idsNewest = new HashSet<>();
+
+        for (PolicyDeployAndTeam team : deploymentTeams) {
+            compareTeam.put(team.getPolicyDeployId() + ";" + team.getDeploymentTeamId(), team.getCreateDate());
+            deploymentCode.add(team.getDeploymentTeamId());
+        }
+        for (String deployCode : deploymentCode) {
+            String idNewest = "";
+            Date dateNewest = null;
+            for (String key : compareTeam.keySet()) {
+                if (!key.contains(deployCode)){
+                    continue;
+                }
+                if (dateNewest == null) {
+                    dateNewest = compareTeam.get(key);
+                }
+                if (compareTeam.get(key).after(dateNewest) || compareTeam.get(key) == dateNewest) {
+                    idNewest = key;
+                    dateNewest = compareTeam.get(key);
+                }
+            }
+            List<String> split = List.of(idNewest.split(";"));
+            idsNewest.add(split.get(0));
+        }
+
+        List<PolicyDeployAndTeam> teamResult = new ArrayList<>();
+        for (PolicyDeployAndTeam team : deploymentTeams) {
+            for (String idNewest : idsNewest){
+                if (team.getPolicyDeployId().equals(idNewest)) {
+                    teamResult.add(team);
+                }
+            }
+        }
+
         List<VendorPolicyAndDeployDto> listVendors = new ArrayList<>();
         List<DeploymentTeamDto> listTeams = new ArrayList<>();
         for (PolicyDeployAndVendor j : vendors) {
@@ -574,7 +618,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             listVendors.add(vendor);
         }
 
-        for (PolicyDeployAndTeam j : deploymentTeams) {
+        for (PolicyDeployAndTeam j : teamResult) {
             DeploymentTeamDto team = MapperUtils.map(j, DeploymentTeamDto.class);
             if (j.getPolicyDeployForTeamId() != null) {
                 team.setInPR(true);
