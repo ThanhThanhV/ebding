@@ -374,18 +374,20 @@ public class VspPartService implements Loggable {
                             .multiply(itemDto.getQuantityProducer() == null ? new BigDecimal(1) : itemDto.getQuantityProducer()));
                     totalVAT = totalVAT.add(itemDto.getNewPricePerItemPortal()
                             .multiply(itemDto.getQuantityProducer() == null ? new BigDecimal(1) : itemDto.getQuantityProducer())
-                            .multiply(new BigDecimal(100).add(itemDto.getTax()))
+                            .multiply(new BigDecimal(100).add(itemDto.getTax() == null ? new BigDecimal(0) : itemDto.getTax()))
                             .divide(new BigDecimal(100)));
                 } else {
                     totalPriceNotVAT =  totalPriceNotVAT.add(itemDto.getPricePerItem()
                             .multiply(itemDto.getQuantityProducer() == null ? new BigDecimal(1) : itemDto.getQuantityProducer()));
                     totalVAT = totalVAT.add(itemDto.getPricePerItem()
                             .multiply(itemDto.getQuantityProducer() == null ? new BigDecimal(1) : itemDto.getQuantityProducer())
-                            .multiply(new BigDecimal(100).add(itemDto.getTax()))
+                            .multiply(new BigDecimal(100).add(itemDto.getTax() == null ? new BigDecimal(0) : itemDto.getTax()))
                             .divide(new BigDecimal(100)));
                 }
             }
-            totalPriceVAT = totalPriceNotVAT.add(totalVAT).add(packCost).add(otherCost);
+            totalPriceVAT = totalPriceNotVAT.add(totalVAT)
+                    .add(packCost == null ? new BigDecimal(0) : packCost )
+                    .add(otherCost== null ? new BigDecimal(0) : otherCost);
             calculateDto.setTotalPriceNotVAT(totalPriceNotVAT);
             calculateDto.setTotalVAT(totalVAT);
             calculateDto.setTotalPriceVAT(totalPriceVAT);
