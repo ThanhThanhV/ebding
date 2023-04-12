@@ -350,6 +350,8 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setState(nextState);
         if(BiddingPackageEnum.CANCEL.getValue().equals(nextState)){
             biddingPackage.setReason(reason);
+            // disable all item
+            biddingPackageItemService.deleteItemsByBiddingPackageCode(companyId, userId, biddingPackageCode);
         }
         return biddingPackageRepository.save(biddingPackage);
     }

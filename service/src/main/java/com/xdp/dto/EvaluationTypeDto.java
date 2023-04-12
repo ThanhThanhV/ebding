@@ -6,8 +6,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.data.domain.PageImpl;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
@@ -30,6 +30,13 @@ public class EvaluationTypeDto {
     private Integer totalScore;
     private String evaluationName;
     private String evaluationCode;
+    private BigDecimal totalBaseAmount;
+    //    doanh thu binh quan hang nam
+    private BigDecimal averageAnnualRevenue;
+    //    gia tri hop dong tuong tu
+    private BigDecimal sameContractAmount;
+    //    nguon luc tai chinh
+    private BigDecimal financialResourceAmount;
     private PageResponse<EvaluationCriteriaDto> criteria;
     private String createBy;
     private Date createDate;
