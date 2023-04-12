@@ -148,9 +148,15 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         biddingDecisionNote.setState(state);
         biddingDecisionNote = repository.save(biddingDecisionNote);
 
-        // thực hiện cập nhật hủy 1 phần, 2 phần
+        // thực hiện cập nhật hủy 1 phần, 2 phần, hủy toàn phần
         if (Objects.equals(state, BiddingDecisionNoteStateEnum.APPROVED.getValue())) {
-            List<String> partCodes = Arrays.asList(biddingDecisionNote.getPartNumbers().substring(1, biddingDecisionNote.getPartNumbers().length() - 1).split(";"));
+            List<String> partCodes = null;
+            if (Objects.equals(biddingDecisionNote.getType(), BiddingDecisionNoteTypeEnum.HARD_CANCEL.getValue())) {
+                partCodes = List.of("all");
+
+            } else {
+                partCodes = Arrays.asList(biddingDecisionNote.getPartNumbers().substring(1, biddingDecisionNote.getPartNumbers().length() - 1).split(";"));
+            }
 
             StaticContextAccessor.getBean(BiddingPackageService.class).cancelPartOf(companyId, actorId,
                     biddingDecisionNote.getBiddingPackageCode(), partCodes);
