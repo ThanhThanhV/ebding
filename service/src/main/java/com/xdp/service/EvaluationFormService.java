@@ -184,6 +184,10 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         evaluationForm.setState(nextState);
         evaluationForm.setUpdateBy(actorId);
         evaluationForm.setModifiedDate(Date.from(Instant.now()));
+
+        if(EvaluationFormStateEnum.CONFIRMED.getValue().equals(nextState)){
+            evaluationTypeService.fillDataFromApprovingForm(companyId, evaluationForm.getId());
+        }
         return MapperUtils.map(repository.save(evaluationForm), EvaluationFormDto.class);
     }
 }

@@ -323,9 +323,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()
                     ).contains(biddingPackage.getBiddingType())) {
                 // KH LCNT, HSMT, báo cáo thẩm định HSMT (đã ký, nếu có), Báo cáo thẩm định dự toán (đã ký, nếu có).
+                if (hasPrOverPriceCeiling) {
+                    if (!checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents)) {
+                        throw new BsrException(500, "not_enough_document_type");
+                    }
+                }
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
-                        !checkExistDocument(BiddingDocument.class.getSimpleName(), documents) ||
-                        !(hasPrOverPriceCeiling && checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents))
+                        !checkExistDocument(BiddingDocument.class.getSimpleName(), documents)
                 ) {
                     throw new BsrException(500, "not_enough_document_type");
                 }
@@ -335,10 +339,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name()
             ).contains(biddingPackage.getBiddingType())) {
                 // KH LCNT, HSMT, báo cáo thẩm định HSMT (đã ký, nếu có), Báo cáo thẩm định dự toán (đã ký, nếu có).
+                if (hasPrOverPriceCeiling) {
+                    if (!checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents)) {
+                        throw new BsrException(500, "not_enough_document_type");
+                    }
+                }
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
                         !checkExistDocument(BiddingDocument.class.getSimpleName(), documents) ||
-                        !checkExistDocument(BiddingPackageLetter.class.getSimpleName(), documents) ||
-                        !(hasPrOverPriceCeiling && checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents))
+                        !checkExistDocument(BiddingPackageLetter.class.getSimpleName(), documents)
                 ) {
                     throw new BsrException(500, "not_enough_document_type");
                 }
@@ -380,15 +388,23 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name()
             ).contains(biddingPackage.getBiddingType())) {
                 // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC, Báo cáo thẩm định dự toán (đã ký, nếu có)
-                // gói thầu có đơn hàng > 5 tỉ
+                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents)) {
+                    throw new BsrException(500, "not_enough_document_type");
+                }
+
+                if (hasPrOverPriceCeiling) {
+                    if (!checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents)) {
+                        throw new BsrException(500, "not_enough_document_type");
+                    }
+                }
+
                 Boolean hasPrUrgent = StaticContextAccessor.getBean(BiddingPackageService.class).hasPrByPriority(
                         companyId, uid, biddingPackage.getCode(), List.of(PurchaseRequisitionPriorityEnum.URGENT.getValue()));
 
-                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
-                        !(!hasPrUrgent && checkExistDocument(BiddingDocument.class.getSimpleName(), documents)) ||
-                        !(hasPrOverPriceCeiling && checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents))
-                ) {
-                    throw new BsrException(500, "not_enough_document_type");
+                if (hasPrUrgent) {
+                    if (!checkExistDocument(BiddingDocument.class.getSimpleName(), documents)) {
+                        throw new BsrException(500, "not_enough_document_type");
+                    }
                 }
 
             } else if (Objects.equals(BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(), biddingPackage.getBiddingType())) {
