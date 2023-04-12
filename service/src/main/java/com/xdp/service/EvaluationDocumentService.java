@@ -1295,16 +1295,26 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<EvaluationDocument> evaluationDocument = repository.findByBiddingCodeAndTypeAndFinalEvaluationAndStatus(biddingCode, "KT", true, Constants.ENTITY_ACTIVE);
 
         Map<String, String> vendorName = new HashMap<>();
+        Map<String, Set<String>> vendorPart = new HashMap<>();
         if (evaluationDocument.isEmpty()) {
             throw new BsrException(400, "cannot-found");
         }
         for (EvaluationDocument item : evaluationDocument) {
             vendorName.put(item.getVendorCode(), item.getVendorName());
+            if(vendorPart.get(item.getVendorCode()) == null){
+                vendorPart.put(item.getVendorCode(), Set.of(item.getPartCode()));
+            } else {
+                Set<String> vendorParts = new HashSet<>(vendorPart.get(item.getVendorCode()));
+                vendorParts.add(item.getPartCode());
+                vendorPart.put(item.getVendorCode(), vendorParts);
+            }
+
         }
         for (String item : vendorName.keySet()) {
             VendorInfoQuotationDto dto = new VendorInfoQuotationDto();
             dto.setVendorCode(item);
             dto.setVendorName(vendorName.get(item));
+            dto.setPartCode(vendorPart.get(item));
             result.add(dto);
         }
         return result;
