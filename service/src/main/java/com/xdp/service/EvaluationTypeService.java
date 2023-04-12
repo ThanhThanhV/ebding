@@ -181,6 +181,18 @@ public class EvaluationTypeService implements Loggable {
         return evaluationTypeDto.getCriteria();
     }
 
+    @Transactional
+    public void fillDataFromApprovingForm(Long companyId, String evaluationFormId){
+        getLogger().info("Fill data for request of criteria of form '{}'", evaluationFormId);
+        List<EvaluationType> evaluationTypes = evaluationTypeRepository
+                .findByCompanyIdAndEvaluationFormIdAndEvaluationCodeInAndStatusAndIsForBidding
+                        (companyId, evaluationFormId, List.of(EvaluationEnum.DGNTPDB.getValue(),EvaluationEnum.DGTHLNLKN.getValue()),
+                                Constants.ENTITY_ACTIVE, true);
+        if(evaluationTypes.size() > 0){
+            evaluationCriteriaService.fillDataAfterApprovingForm(companyId, evaluationTypes);
+        }
+    }
+
     private EvaluationTypeDto create(Long companyId, String actorId, EvaluationTypeCreateCommand command) {
         EvaluationType builder;
         if (command.isForBidding()) {
