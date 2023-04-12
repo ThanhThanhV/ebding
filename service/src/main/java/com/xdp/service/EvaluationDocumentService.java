@@ -73,11 +73,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .build();
             result.add(item);
         }
-        if (result.size() > 0) {
-            List<String> vendorCodes = result.stream().map(EvaluationDocument::getVendorCode).collect(Collectors.toList());
-            StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationState(cid,
-                    result.get(0).getBiddingCode(), vendorCodes, BpVendorEvaluationStateEnum.IN_PROGRESS.getValue());
-        }
         // update state of vendor in package
         return repository.saveAll(result);
     }
@@ -535,6 +530,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 evaluationDocument.setEvaluationDate(now);
                 evaluationDocument.setTechScore(scoreTech);
                 repository.save(evaluationDocument);
+
+                if (result.size() > 0) {
+                    List<String> vendorCodes = result.stream().map(EvaluationDocumentDetail::getVendorCode).collect(Collectors.toList());
+                    StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationState(cid,
+                            evaluationDocument.getBiddingCode(), vendorCodes, BpVendorEvaluationStateEnum.IN_PROGRESS.getValue());
+                }
+
                 return evaluationDocumentDetailRepository.saveAll(result);
             }
             else {
