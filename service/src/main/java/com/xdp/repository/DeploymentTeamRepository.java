@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Set;
 
 
 @Repository
@@ -55,4 +56,13 @@ public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, 
             "order by bd.createDate " +
             "DESC")
     List<PolicyDeployAndTeam> getAllWhereCreateFromPR(String policyDeployId);
+
+    @Query(value = "SELECT bd " +
+            "from PolicyDeployAndTeam bd " +
+            "where bd.biddingId = :biddingId " +
+            "and (bd.policyDeployId in (:policyDeployId)) " +
+            "and (bd.deploymentTeamId = (:deploymentTeamId) or COALESCE(:deploymentTeamId, '#') = '#') " +
+            "order by bd.createDate " +
+            "DESC")
+    List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployIdInAndDeploymentTeamId(String biddingId, Set<String> policyDeployId, String deploymentTeamId);
 }
