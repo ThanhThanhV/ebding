@@ -9,12 +9,14 @@ import com.xdp.dto.*;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.EvaluationDocument;
 import com.xdp.model.EvaluationDocumentDetail;
 import com.xdp.model.EvaluationType;
 import com.xdp.repository.EvaluationDocumentDetailRepository;
 import com.xdp.repository.EvaluationDocumentRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.BpVendorEvaluationStateEnum;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -71,7 +73,12 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .build();
             result.add(item);
         }
-
+        if (result.size() > 0) {
+            List<String> vendorCodes = result.stream().map(EvaluationDocument::getVendorCode).collect(Collectors.toList());
+            StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationState(cid,
+                    result.get(0).getBiddingCode(), vendorCodes, BpVendorEvaluationStateEnum.IN_PROGRESS.getValue());
+        }
+        // update state of vendor in package
         return repository.saveAll(result);
     }
 
@@ -80,13 +87,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<PartQuotationDto> listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
         int i = 0;
         String vendorName = "";
-        for (PartQuotationDto part : listQuotation){
-            if (part.getVendorCode().equals(command.getVendorCode())){
+        for (PartQuotationDto part : listQuotation) {
+            if (part.getVendorCode().equals(command.getVendorCode())) {
                 i++;
                 vendorName = part.getVendorName();
             }
         }
-        if (i == 0){
+        if (i == 0) {
             return new ArrayList<>();
         }
         List<EvaluationDocument> list = repository.findByVendorCodeAndEmployeeIdAndBiddingCodeAndTypeAndStatus
@@ -147,8 +154,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             for (EvaluationDocumentCheckDto item : listVendor) {
                 if (
-//                        item.getStatus().equals("PASS") &&
-                        item.getIsDone()) {
+                        item.getStatus().equals("PASS") &&
+                                item.getIsDone()) {
                     listVendorFilter.add(item);
                     vendorEvaluationIds.add(item.getVendorCode());
                 }
@@ -184,7 +191,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         if (vendor.getVendorCode().equals(quotation.getVendorId())) {
                             BigDecimal tax = quotation.getTax() == null ? new BigDecimal(0) : quotation.getTax();
                             BigDecimal priceQuotation = quotation.getPriceQuotation() == null ? new BigDecimal(0) : quotation.getPriceQuotation();
-                            compute =  compute.add(quotation.getPriceQuotation().multiply((new BigDecimal(100).add(quotation.getTax())).divide(new BigDecimal(100))));
+                            compute = compute.add(quotation.getPriceQuotation().multiply((new BigDecimal(100).add(quotation.getTax())).divide(new BigDecimal(100))));
 
                         }
                         String vendorPart = vendor.getVendorCode() + check.getPartCode();
@@ -529,7 +536,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 evaluationDocument.setTechScore(scoreTech);
                 repository.save(evaluationDocument);
                 return evaluationDocumentDetailRepository.saveAll(result);
-            } else {
+            }
+            else {
                 Long totalScore = 0L;
 
                 Long totalMaxScore = 0L;
@@ -600,12 +608,17 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     @Transactional
     public List createOrUpdateDetailFinance(Long cid, String uid, EvaluationDocumentDetailFinanceCreateCommand command, String biddingCode) {
-        int canSave = 0;
-
         List<EvaluationDocument> check = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndStatus(biddingCode, "TC", command.getEvaluationType(), Constants.ENTITY_ACTIVE);
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot-found");
         }
+
+        // cập nhật trạng thái các vendor là pass khi đã có trong danh sách này, còn lại sẽ là failed kỹ thuật
+        // update state of vendor in package
+        List<String> vendorCodes = check.stream().map(EvaluationDocument::getVendorCode).collect(Collectors.toList());
+        StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
+                cid, biddingCode, vendorCodes, BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
+                BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
 
         Set<String> evaluationDocumentIds = new HashSet<>();
         Date now = new Date();
@@ -631,9 +644,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
         }
 
-        List<VspPartQuotationDto> listPartAndVendor = vspPartService.filterItemsByBiddingCodeAndVendorIds(cid, biddingCode, listVendorFilter);
-
-//        EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, biddingCode);
         if (listEvaluation.size() == 0) {
             List<EvaluationDocumentDetail> result = new ArrayList<>();
             Map<String, BigDecimal> vendorTotal = new HashMap<>(); // <vendorCode, total>
@@ -767,7 +777,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             for (String vendorCode : vendorTotal.keySet()) {
                 int i = 1;
                 for (String item : vendorTotal.keySet()) {
-                    if (vendorTotal.get(vendorCode).compareTo(vendorTotal.get(item)) >0  && vendorTotal.get(item).compareTo(new BigDecimal(0)) > 0) {
+                    if (vendorTotal.get(vendorCode).compareTo(vendorTotal.get(item)) > 0 && vendorTotal.get(item).compareTo(new BigDecimal(0)) > 0) {
                         i++;
                     }
                 }
@@ -1217,12 +1227,12 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         // check existed quotation
         List<PartQuotationDto> listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
         int count = 0;
-        for (PartQuotationDto part : listQuotation){
-            if (part.getVendorCode().equals(vendorCode)){
+        for (PartQuotationDto part : listQuotation) {
+            if (part.getVendorCode().equals(vendorCode)) {
                 count++;
             }
         }
-        if (count == 0){
+        if (count == 0) {
             return new ArrayList<>();
         }
 
@@ -1354,7 +1364,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     public EvaluationFormDto getAllEvaluation(Long cid, String uid, String biddingCode, String type) {
         EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, biddingCode);
-        if (dto.getEvaluationTypes() == null){
+        if (dto.getEvaluationTypes() == null) {
             return new EvaluationFormDto();
         }
         List<EvaluationType> list = new ArrayList<>();

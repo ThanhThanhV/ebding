@@ -296,6 +296,8 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 .status(Constants.ENTITY_ACTIVE)
                 .type(command.getType())
                 .language(command.getLanguage())
+                .closeNewBiddingDate(command.getCloseNewBiddingDate())
+                .openNewBiddingDate(command.getOpenNewBiddingDate())
                 .build();
         return repository.save(result);
     }
