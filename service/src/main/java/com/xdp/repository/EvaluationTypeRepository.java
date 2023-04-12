@@ -16,4 +16,7 @@ public interface EvaluationTypeRepository extends BaseRepo<EvaluationType, Strin
     List<EvaluationType> findByCompanyIdAndEvaluationFormIdAndStatusAndIsForBidding
             (Long companyId, String evaluationFormId, int status, boolean isForBidding);
     Optional<EvaluationType> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
+
+    List<EvaluationType> findByCompanyIdAndEvaluationFormIdAndEvaluationCodeInAndStatusAndIsForBidding
+            (Long companyId, String evaluationFormId, List<String> evaluationCode, int status, boolean isForBidding);
 }
