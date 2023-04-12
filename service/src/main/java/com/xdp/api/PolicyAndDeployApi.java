@@ -105,19 +105,6 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
             return BsrResponse.handlerException(ex);
         }
     }
-    @GetMapping("/all-employee")
-    public ResponseEntity getAllEmployeePolicyAndDeploy(@RequestHeader("cid") Long cid,
-                                                           @RequestHeader("uid") String uid,
-                                                           @RequestParam(required = false) String teamCode,
-                                                           @RequestParam() String biddingId,
-                                                           @RequestParam(required = false) String biddingType
-    ) {
-        try {
-            return ResponseUtils.handlerSuccess(policyAndDeployService.getEmployeePolicyAndDeploy(cid, uid, biddingId, teamCode, biddingType));
-        } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
-        }
-    }
 
     @GetMapping("/employee/code")
     public ResponseEntity getEmployeeByCodePolicyAndDeploy(@RequestHeader("cid") Long cid,
