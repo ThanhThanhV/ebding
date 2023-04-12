@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
+import java.math.BigDecimal;
 
 @Entity
 @Data
@@ -35,4 +36,12 @@ public class EvaluationType extends PersistableEntity<String> {
     private String evaluationCode; //loại đánh giá
     private String partCode;
     private Integer totalScore;
+//    gia tri goi thau
+    private BigDecimal totalBaseAmount;
+//    doanh thu binh quan hang nam
+    private BigDecimal averageAnnualRevenue;
+//    gia tri hop dong tuong tu
+    private BigDecimal sameContractAmount;
+//    nguon luc tai chinh
+    private BigDecimal financialResourceAmount;
 }

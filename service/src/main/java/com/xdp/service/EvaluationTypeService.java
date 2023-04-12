@@ -7,6 +7,7 @@ import com.xdp.dto.EvaluationTypeCreateUpdateDto;
 import com.xdp.dto.EvaluationTypeDto;
 import com.xdp.event.EvaluationTypeCreateUpdateEvent;
 import com.xdp.lib.dto.PageResponse;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -25,8 +26,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Matcher;
+
+import static com.xdp.lib.utils.Constants.PATTERN_URI;
 
 @Service
 @RequiredArgsConstructor
@@ -90,6 +97,25 @@ public class EvaluationTypeService implements Loggable {
     }
 
     @Transactional(readOnly = true)
+    public EvaluationTypeDto findGeneralInfoById(Long companyId, String evaluationTypeId,
+                                                       Pageable pageable) {
+        Optional<EvaluationType> evaluationTypeOptional = evaluationTypeRepository.findByCompanyIdAndIdAndStatus
+                (companyId, evaluationTypeId, Constants.ENTITY_ACTIVE);
+        if (evaluationTypeOptional.isEmpty()) {
+            throw new BusinessException("evaluation_type_not_found");
+        }
+        EvaluationTypeDto dto = MapperUtils.map(evaluationTypeOptional.get(), EvaluationTypeDto.class);
+        if (!StringUtils.isEmpty(dto.getId())) {
+            Page<EvaluationCriteriaDto> paged = evaluationCriteriaService.filterByEvaluationType
+                    (companyId, dto.getId(), pageable);
+            Page<EvaluationCriteriaDto> criteriaDtos = new PageImpl<>(paged.getContent(), pageable, paged.getTotalElements());
+            PageResponse<EvaluationCriteriaDto> response = new PageResponse<>(criteriaDtos);
+            dto.setCriteria(response);
+        }
+        return dto;
+    }
+
+    @Transactional(readOnly = true)
     public List<EvaluationType> findByEvaluationForm(Long companyId, String evaluationFormId) {
         List<EvaluationType> evaluationTypes = evaluationTypeRepository.findByCompanyIdAndEvaluationFormIdAndStatusAndIsForBidding
                 (companyId, evaluationFormId, Constants.ENTITY_ACTIVE, true);
@@ -116,6 +142,43 @@ public class EvaluationTypeService implements Loggable {
                 .build();
         applicationEventPublisher.publishEvent(new EvaluationTypeCreateUpdateEvent(companyId, data));
         return dto;
+    }
+
+    @Transactional(readOnly = true)
+    public PageResponse<EvaluationCriteriaDto> previewEvaluationType(Long companyId, String id, Pageable pageable){
+        EvaluationTypeDto evaluationTypeDto = findGeneralInfoById(companyId, id, pageable);
+        if(evaluationTypeDto.getId() == null){
+            throw new BusinessException("evaluation_type_not_found");
+        }
+        Map<String, Object> map = new HashMap<>();
+        BigDecimal evaluationAnnualRevenue = evaluationTypeDto.getAverageAnnualRevenue() == null
+                ? BigDecimal.ZERO :
+                evaluationTypeDto.getAverageAnnualRevenue();
+        BigDecimal financialResourceAmount = evaluationTypeDto.getFinancialResourceAmount() == null ?
+                BigDecimal.ZERO :
+                evaluationTypeDto.getFinancialResourceAmount();
+        BigDecimal sameContractAmount = evaluationTypeDto.getSameContractAmount() == null ?
+                BigDecimal.ZERO :
+                evaluationTypeDto.getSameContractAmount();
+
+        map.put("averageIncome", evaluationAnnualRevenue);
+        map.put("financeResource", financialResourceAmount);
+        map.put("equalValuation", sameContractAmount);
+
+//        Đánh giá nhà thầu phụ đặc biệt, Đánh giá năng lực kinh nghiệm
+        List<String> previewedEvaluationType = List.of(EvaluationEnum.DGNTPDB.getValue(),
+                EvaluationEnum.DGTHLNLKN.getValue());
+
+        if(previewedEvaluationType.contains(evaluationTypeDto.getEvaluationCode())){
+            List<EvaluationCriteriaDto> criteriaDtos = evaluationTypeDto.getCriteria().getContent();
+            for(EvaluationCriteriaDto item : criteriaDtos){
+                if(!StringUtils.isEmpty(item.getRequest())){
+                    String request = replace(map, item.getRequest());
+                    item.setRequest(request);
+                }
+            }
+        }
+        return evaluationTypeDto.getCriteria();
     }
 
     private EvaluationTypeDto create(Long companyId, String actorId, EvaluationTypeCreateCommand command) {
@@ -150,6 +213,10 @@ public class EvaluationTypeService implements Loggable {
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
                         .evaluationCode(command.getEvaluationCode())
+                        .totalBaseAmount(command.getTotalBaseAmount())
+                        .averageAnnualRevenue(command.getAverageAnnualRevenue())
+                        .sameContractAmount(command.getSameContractAmount())
+                        .financialResourceAmount(command.getFinancialResourceAmount())
                         .createBy(actorId)
                         .build();
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNSCC.getValue())) {
@@ -300,6 +367,9 @@ public class EvaluationTypeService implements Loggable {
                 }
                 evaluationType.setForBidding(command.isForBidding());
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
+                evaluationType.setAverageAnnualRevenue(command.getAverageAnnualRevenue());
+                evaluationType.setSameContractAmount(command.getSameContractAmount());
+                evaluationType.setFinancialResourceAmount(command.getFinancialResourceAmount());
 
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNSCC.getValue())) {
                 if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
@@ -359,4 +429,26 @@ public class EvaluationTypeService implements Loggable {
         evaluationTypeRepository.save(evaluationType);
         return MapperUtils.map(evaluationType, EvaluationTypeDto.class);
     }
+
+    public static String replace(Map<String, Object> mapper, String temp) {
+        StringBuffer buffer = new StringBuffer();
+        if (temp != null && !temp.isEmpty()) {
+            Matcher matcher = PATTERN_URI.matcher(temp);
+            while (matcher.find()) {
+                String name = matcher.group("name");
+                if (mapper != null && mapper.containsKey(name)) {
+                    Object value = mapper.get(name);
+                    if (value == null) {
+                        value = "";
+                    }
+                    matcher.appendReplacement(buffer, value.toString());
+                } else {
+                    matcher.appendReplacement(buffer, "N/A");
+                }
+            }
+            matcher.appendTail(buffer);
+        }
+        return buffer.toString();
+    }
+
 }
