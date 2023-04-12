@@ -64,12 +64,11 @@ public class EvaluationTypeApi {
         return ResponseUtils.handlerSuccess(evaluationTypeService.findOneByBidding(companyId, biddingCode));
     }
 
-    @GetMapping("/form/{evaluationFormId}/type/{evaluationId}/preview")
+    @GetMapping("/{id}/preview-criteria")
     public ResponseEntity previewEvaluationType(@RequestHeader("cid") Long companyId,
                                                 @RequestHeader("uid") String actorId,
-                                                @PathVariable String evaluationFormId,
-                                                @PathVariable String evaluationId,
+                                                @PathVariable String id,
                                                 Pageable pageable){
-        return ResponseUtils.handlerSuccess(evaluationTypeService.previewEvaluationType(companyId, evaluationFormId, evaluationId, pageable));
+        return ResponseUtils.handlerSuccess(evaluationTypeService.previewEvaluationType(companyId, id, pageable));
     }
 }

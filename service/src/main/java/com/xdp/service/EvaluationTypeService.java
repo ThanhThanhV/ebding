@@ -97,6 +97,25 @@ public class EvaluationTypeService implements Loggable {
     }
 
     @Transactional(readOnly = true)
+    public EvaluationTypeDto findGeneralInfoById(Long companyId, String evaluationTypeId,
+                                                       Pageable pageable) {
+        Optional<EvaluationType> evaluationTypeOptional = evaluationTypeRepository.findByCompanyIdAndIdAndStatus
+                (companyId, evaluationTypeId, Constants.ENTITY_ACTIVE);
+        if (evaluationTypeOptional.isEmpty()) {
+            throw new BusinessException("evaluation_type_not_found");
+        }
+        EvaluationTypeDto dto = MapperUtils.map(evaluationTypeOptional.get(), EvaluationTypeDto.class);
+        if (!StringUtils.isEmpty(dto.getId())) {
+            Page<EvaluationCriteriaDto> paged = evaluationCriteriaService.filterByEvaluationType
+                    (companyId, dto.getId(), pageable);
+            Page<EvaluationCriteriaDto> criteriaDtos = new PageImpl<>(paged.getContent(), pageable, paged.getTotalElements());
+            PageResponse<EvaluationCriteriaDto> response = new PageResponse<>(criteriaDtos);
+            dto.setCriteria(response);
+        }
+        return dto;
+    }
+
+    @Transactional(readOnly = true)
     public List<EvaluationType> findByEvaluationForm(Long companyId, String evaluationFormId) {
         List<EvaluationType> evaluationTypes = evaluationTypeRepository.findByCompanyIdAndEvaluationFormIdAndStatusAndIsForBidding
                 (companyId, evaluationFormId, Constants.ENTITY_ACTIVE, true);
@@ -126,9 +145,8 @@ public class EvaluationTypeService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<EvaluationCriteriaDto> previewEvaluationType(Long companyId, String evaluationFormId, String evaluationId,
-                                                   Pageable pageable){
-        EvaluationTypeDto evaluationTypeDto = findGeneralEvaluationType(companyId, evaluationFormId, evaluationId, pageable);
+    public PageResponse<EvaluationCriteriaDto> previewEvaluationType(Long companyId, String id, Pageable pageable){
+        EvaluationTypeDto evaluationTypeDto = findGeneralInfoById(companyId, id, pageable);
         if(evaluationTypeDto.getId() == null){
             throw new BusinessException("evaluation_type_not_found");
         }
