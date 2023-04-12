@@ -268,7 +268,7 @@ public class EvaluationTypeService implements Loggable {
                         .evaluationName(command.getEvaluationName())
                         .evaluationCode(command.getEvaluationCode())
                         .percentageScorePrice(command.getPercentageScorePrice())
-                        .percentageScorePrice(command.getPercentageScoreTech())
+                        .percentageScoreTech(command.getPercentageScoreTech())
                         .createBy(actorId)
                         .build();
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHL.getValue())) {
