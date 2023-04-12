@@ -221,7 +221,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                         filter.getBiddingCode(), filter.getStatus(), pageable);
             }
         }
-
+       Set<String> statusBidding = new HashSet<>();
         for (int i = 0; i < data.getNumberOfElements(); i++) {
             TenderNoticeListDto item = MapperUtils.map(data.getContent().get(i), TenderNoticeListDto.class);
             item.setCare(false);
@@ -231,8 +231,19 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             if (item.getCloseNewBiddingDate() != null && item.getCloseNewBiddingDate().before(new Date())) {
                 item.setStatusBidding("complete");
             } else item.setStatusBidding("open");
+
+            if (item.getType().equals("TBHT")){
+                item.setStatusBidding(null);
+                statusBidding.add(item.getBiddingCode());
+            }
             result.add(item);
             ids.add(item.getBiddingCode());
+        }
+
+        for ( TenderNoticeListDto item : result){
+            if (statusBidding.contains(item.getBiddingCode()) && item.getType().equals("TBMT")){
+                item.setStatusBidding("cancel");
+            }
         }
 
         List<BiddingPackageVendor> mapping = biddingPackageVendorRepository.findByBiddingPackageCodeIn(ids);
