@@ -145,12 +145,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             List<EvaluationDocumentCheckDto> listVendor = getByBiddingCode(cid, uid, command.getBiddingCode());
             List<EvaluationDocumentCheckDto> listVendorFilter = new ArrayList<>();
+            Set<String> listVendorCode = new HashSet<>();
             List<String> vendorEvaluationIds = new ArrayList<>();
 
             for (EvaluationDocumentCheckDto item : listVendor) {
                 if (
                         item.getStatus().equals("PASS") &&
                                 item.getIsDone()) {
+                    listVendorCode.add(item.getVendorCode());
                     listVendorFilter.add(item);
                     vendorEvaluationIds.add(item.getVendorCode());
                 }
@@ -177,21 +179,24 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     listFinance.add(item);
                 }
             }
+            List<CalculateQuotationDto> listCalculate = new ArrayList<>();
+            for (String vendorCode : listVendorCode){
+                listCalculate.addAll(vspPartService.calculatePrice(cid, command.getBiddingCode(), vendorCode));
+            }
+
             // lấy list vendor
             for (EvaluationDocumentCheckDto vendor : listVendorFilter) {
                 Map<String, BigDecimal> totalPriceQuotation = new HashMap<>();
                 for (VspPartQuotationDto check : listPartAndVendor) {
                     BigDecimal compute = new BigDecimal(0);
-                    for (BiddingPackageItemQuotationDto quotation : check.getItems()) {
+                    for (CalculateQuotationDto quotation : listCalculate) {
                         if (vendor.getVendorCode().equals(quotation.getVendorId())) {
-                            BigDecimal tax = quotation.getTax() == null ? new BigDecimal(0) : quotation.getTax();
-                            BigDecimal priceQuotation = quotation.getPriceQuotation() == null ? new BigDecimal(0) : quotation.getPriceQuotation();
-                            compute = compute.add(quotation.getPriceQuotation().multiply((new BigDecimal(100).add(quotation.getTax())).divide(new BigDecimal(100))));
-
+                            compute = quotation.getTotalPriceVAT();
                         }
                         String vendorPart = vendor.getVendorCode() + check.getPartCode();
                         totalPriceQuotation.put(vendorPart, compute);
                     }
+
                 }
                 //check xem part nào có vendor nào
                 for (VspPartQuotationDto check : listPartAndVendor) {
@@ -1290,16 +1295,26 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<EvaluationDocument> evaluationDocument = repository.findByBiddingCodeAndTypeAndFinalEvaluationAndStatus(biddingCode, "KT", true, Constants.ENTITY_ACTIVE);
 
         Map<String, String> vendorName = new HashMap<>();
+        Map<String, Set<String>> vendorPart = new HashMap<>();
         if (evaluationDocument.isEmpty()) {
             throw new BsrException(400, "cannot-found");
         }
         for (EvaluationDocument item : evaluationDocument) {
             vendorName.put(item.getVendorCode(), item.getVendorName());
+            if(vendorPart.get(item.getVendorCode()) == null){
+                vendorPart.put(item.getVendorCode(), Set.of(item.getPartCode()));
+            } else {
+                Set<String> vendorParts = new HashSet<>(vendorPart.get(item.getVendorCode()));
+                vendorParts.add(item.getPartCode());
+                vendorPart.put(item.getVendorCode(), vendorParts);
+            }
+
         }
         for (String item : vendorName.keySet()) {
             VendorInfoQuotationDto dto = new VendorInfoQuotationDto();
             dto.setVendorCode(item);
             dto.setVendorName(vendorName.get(item));
+            dto.setPartCode(vendorPart.get(item));
             result.add(dto);
         }
         return result;

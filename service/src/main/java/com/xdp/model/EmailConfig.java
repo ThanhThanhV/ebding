@@ -24,7 +24,7 @@ public class EmailConfig extends PersistableEntity<String> {
     private String id;
     private String refId;
     private String refType;
-    @Column(columnDefinition = "JSON")
+    @Column(columnDefinition = "nvarchar(MAX)") // lưu n varchar như bình thường thay vì @Column(columnDefinition = "JSON")
     private String props;
     private String state;
 }

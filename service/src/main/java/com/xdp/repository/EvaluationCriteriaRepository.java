@@ -18,10 +18,11 @@ public interface EvaluationCriteriaRepository extends BaseRepo<EvaluationCriteri
     @Query(value = "select eva " +
             "from EvaluationCriteria eva " +
             "where eva.companyId = :companyId " +
-            "and eva.evaluationTypeId = :evaluationTypeId " +
+            "and eva.evaluationTypeId in (:evaluationTypeId) " +
             "and eva.status = 1")
-    Page<EvaluationCriteria> filter(@Param("companyId") Long companyId, @Param("evaluationTypeId") String evaluationTypeId,
+    Page<EvaluationCriteria> filter(@Param("companyId") Long companyId, @Param("evaluationTypeId") List<String> evaluationTypeId,
                                     Pageable pageable);
+
     @Modifying
     void deleteByCompanyIdAndEvaluationTypeIdAndEvaluationId(Long companyId, String evaluationTypeId, String evaluationId);
 }

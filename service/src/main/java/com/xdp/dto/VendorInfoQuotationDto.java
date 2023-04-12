@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.util.List;
+import java.util.Set;
 
 @Data
 @Builder
@@ -16,4 +17,5 @@ import java.util.List;
 public class VendorInfoQuotationDto {
     private String vendorCode;
     private String vendorName;
+    private Set<String> partCode;
 }

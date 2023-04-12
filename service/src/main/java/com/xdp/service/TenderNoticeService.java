@@ -221,15 +221,29 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                         filter.getBiddingCode(), filter.getStatus(), pageable);
             }
         }
-
+       Set<String> statusBidding = new HashSet<>();
         for (int i = 0; i < data.getNumberOfElements(); i++) {
             TenderNoticeListDto item = MapperUtils.map(data.getContent().get(i), TenderNoticeListDto.class);
             item.setCare(false);
             if (item.getCloseBiddingDate().before(new Date())) {
                 item.setStatusBidding("complete");
             } else item.setStatusBidding("open");
+            if (item.getCloseNewBiddingDate() != null && item.getCloseNewBiddingDate().before(new Date())) {
+                item.setStatusBidding("complete");
+            } else item.setStatusBidding("open");
+
+            if (item.getType().equals("TBHT")){
+                item.setStatusBidding(null);
+                statusBidding.add(item.getBiddingCode());
+            }
             result.add(item);
             ids.add(item.getBiddingCode());
+        }
+
+        for ( TenderNoticeListDto item : result){
+            if (statusBidding.contains(item.getBiddingCode()) && item.getType().equals("TBMT")){
+                item.setStatusBidding("cancel");
+            }
         }
 
         List<BiddingPackageVendor> mapping = biddingPackageVendorRepository.findByBiddingPackageCodeIn(ids);
@@ -250,10 +264,10 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         Optional<TenderNotice> check = repository.findByBiddingCodeAndTypeAndStatusIn(command.getBiddingCode(), command.getType(), Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
 
         if (check.isPresent()) {
-            if (command.getType().equals("TBMT")){
+            if (command.getType().equals("TBMT")) {
                 throw new BsrException(400, "cannot_create_tender_notice_new");
             }
-            if (command.getType().equals("TBHT")){
+            if (command.getType().equals("TBHT")) {
                 throw new BsrException(400, "cannot_create_tender_notice_cancel");
             }
 
@@ -307,10 +321,10 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         Optional<TenderNotice> check = repository.findByBiddingCodeAndTypeAndStatusIn(command.getBiddingCode(), command.getType(), Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
 
         if (check.isPresent()) {
-            if (command.getType().equals("TBMT")){
+            if (command.getType().equals("TBMT")) {
                 throw new BsrException(400, "cannot_update_tender_notice_new");
             }
-            if (command.getType().equals("TBHT")){
+            if (command.getType().equals("TBHT")) {
                 throw new BsrException(400, "cannot_update_tender_notice_cancel");
             }
 
@@ -340,7 +354,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     @Transactional
     public TenderNotice updateNewOpenClosed(Long cid, String uid, String biddingCode, String type, Date openNewDate, Date closeNewDate) {
-        if (biddingCode == null || biddingCode.equals("")){
+        if (biddingCode == null || biddingCode.equals("")) {
             return new TenderNotice();
         }
 
@@ -374,12 +388,11 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             lanuage = "vi";
         } else lanuage = "en";
 
-        if (tenderNotice.getBiddingDocumentFee() == null){
+        if (tenderNotice.getBiddingDocumentFee() == null) {
             tenderNotice.setBiddingDocumentFee(0L);
         }
         String numberToText = NumToViet.num2String(tenderNotice.getBiddingDocumentFee());
         //map object to json
-
 
 
         String releaseBiddingDocumentDate = DateToViet.formatDate(tenderNotice.getReleaseBiddingDocumentDate(), "MINUTE", lanuage);
@@ -432,7 +445,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         map.put("biddingDocumentFee", String.format("%,d", tenderNotice.getBiddingDocumentFee()).replace(",", "."));
         map.put("postDate", postDate);
 
-        if (tenderNotice.getTimeCoverValue() != null ) {
+        if (tenderNotice.getTimeCoverValue() != null) {
             List<String> time = List.of(tenderNotice.getTimeCoverValue().split(";"));
             String timeValue = String.valueOf(TimeUnitEnum.valueOf(time.get(1)).getValue());
             String timeConvert = MessageContext.getMessage(timeValue, LocaleUtils.toLocale(lanuage));
