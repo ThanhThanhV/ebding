@@ -39,22 +39,6 @@ public class EvaluationCriteriaService {
         }
     }
 
-    @Transactional(readOnly = true)
-    public List<EvaluationCriteriaDto> previewEvaluationType(Long companyId, String evaluationTypeId, Pageable pageable){
-        Map<String, Object> map = new HashMap<>();
-//        danh gia nang luc va kinh nghiem
-        map.put("doanh_thu_binh_quan_hang_nam", null);
-        map.put("gia_tri_hop_dong_tuong_tu", null);
-
-//        nha thau phu dac biet
-        map.put("nguon_luc_tai_chinh", null);
-        map.put("gia_tri_hop_dong_tuong_tu", null);
-        Page<EvaluationCriteriaDto> page =  filterByEvaluationType(companyId, evaluationTypeId, pageable);
-        List<EvaluationCriteriaDto> evaluationCriteriaDto = page.getContent();
-        return evaluationCriteriaDto;
-    }
-
-
     private void process(Long companyId, String actorId, String evaluationTypeId,
                                            List<EvaluationTypeCreateCommand.EvaluationCriteriaCreateCommand> command){
         List<EvaluationCriteria> builders = command.stream().map(item ->
