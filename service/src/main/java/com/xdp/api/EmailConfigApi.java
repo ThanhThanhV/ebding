@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 
 @RestController
-@RequestMapping("/email-config")
+@RequestMapping("/email-config ")
 public class EmailConfigApi extends BaseApi<EmailConfig, String> {
 
     public final EmailConfigService service;

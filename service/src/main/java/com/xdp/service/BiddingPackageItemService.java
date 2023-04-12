@@ -210,6 +210,7 @@ public class BiddingPackageItemService implements Loggable {
                             .packCost(item.getPackCost() == null ? new BigDecimal(0) : item.getPackCost())
                             .otherCost(item.getOtherCost() == null ? new BigDecimal(0) : item.getOtherCost())
                             .state("NEW")
+                            .reOffer(false)
                             .build();
                     newList.add(newQuotation);
                 }

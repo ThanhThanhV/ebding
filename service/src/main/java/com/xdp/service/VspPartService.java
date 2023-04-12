@@ -324,6 +324,9 @@ public class VspPartService implements Loggable {
                 } else {
                     for (BiddingPackageItemQuotation quo : checkQuotation) {
                         if (item.getId().equals(quo.getItemId())) {
+                            if (quo.getReOffer() == null){
+                                quo.setReOffer(false);
+                            }
                             part.setPackCost(quo.getPackCost());
                             part.setOtherCost(quo.getOtherCost());
                             biddingPackageItemQuotationDto.setPriceQuotation(quo.getPriceQuotation());
@@ -336,6 +339,7 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setNote(quo.getNote());
                             biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
                             biddingPackageItemQuotationDto.setTax(quo.getTax());
+                            biddingPackageItemQuotationDto.setReOffer(quo.getReOffer());
                         }
                     }
                 }
