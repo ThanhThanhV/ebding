@@ -40,7 +40,7 @@ public class EvaluationCriteriaService {
     }
 
     @Transactional(readOnly = true)
-    public Page<EvaluationCriteriaDto> previewEvaluationType(Long companyId, String evaluationTypeId, Pageable pageable){
+    public List<EvaluationCriteriaDto> previewEvaluationType(Long companyId, String evaluationTypeId, Pageable pageable){
         Map<String, Object> map = new HashMap<>();
 //        danh gia nang luc va kinh nghiem
         map.put("doanh_thu_binh_quan_hang_nam", null);
@@ -49,7 +49,9 @@ public class EvaluationCriteriaService {
 //        nha thau phu dac biet
         map.put("nguon_luc_tai_chinh", null);
         map.put("gia_tri_hop_dong_tuong_tu", null);
-        return filterByEvaluationType(companyId, evaluationTypeId, pageable);
+        Page<EvaluationCriteriaDto> page =  filterByEvaluationType(companyId, evaluationTypeId, pageable);
+        List<EvaluationCriteriaDto> evaluationCriteriaDto = page.getContent();
+        return evaluationCriteriaDto;
     }
 
 

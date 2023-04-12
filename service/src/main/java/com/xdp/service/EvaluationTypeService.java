@@ -25,8 +25,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Matcher;
+
+import static com.xdp.lib.utils.Constants.PATTERN_URI;
 
 @Service
 @RequiredArgsConstructor
@@ -63,7 +69,7 @@ public class EvaluationTypeService implements Loggable {
                 result = MapperUtils.map(item, EvaluationTypeDto.class);
             }
             if (item.getEvaluationCode().equals("DGKT")){
-                techScore = item.getTotalScore().toString();
+                techScore = item.getTotalScore() == null ? null : item.getTotalScore().toString();
             }
         }
         result.setScoreTech(techScore);
@@ -118,6 +124,34 @@ public class EvaluationTypeService implements Loggable {
         return dto;
     }
 
+    @Transactional(readOnly = true)
+    public EvaluationTypeDto previewEvaluationType(Long companyId, String evaluationFormId, String evaluationId,
+                                                   Pageable pageable){
+        EvaluationTypeDto evaluationTypeDto = findGeneralEvaluationType(companyId, evaluationFormId, evaluationId, pageable);
+        if(evaluationTypeDto == null){
+            return null;
+        }
+        Map<String, Object> map = new HashMap<>();
+        map.put("averageIncome", new BigDecimal("1765500"));
+        map.put("financeResource", "von mua sam");
+        map.put("equalValuation", new BigDecimal("82390000"));
+
+//        Đánh giá nhà thầu phụ đặc biệt, Đánh giá năng lực kinh nghiệm
+        List<String> previewedEvaluationType = List.of(EvaluationEnum.DGNTPDB.getValue(),
+                EvaluationEnum.DGTHLNLKN.getValue());
+
+        if(previewedEvaluationType.contains(evaluationTypeDto.getEvaluationCode())){
+            List<EvaluationCriteriaDto> criteriaDtos = evaluationTypeDto.getCriteria().getContent();
+            for(EvaluationCriteriaDto item : criteriaDtos){
+                if(!StringUtils.isEmpty(item.getRequest())){
+                    String request = replace(map, item.getRequest());
+                    item.setRequest(request);
+                }
+            }
+        }
+        return evaluationTypeDto;
+    }
+
     private EvaluationTypeDto create(Long companyId, String actorId, EvaluationTypeCreateCommand command) {
         EvaluationType builder;
         if (command.isForBidding()) {
@@ -150,6 +184,10 @@ public class EvaluationTypeService implements Loggable {
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
                         .evaluationCode(command.getEvaluationCode())
+                        .totalBaseAmount(command.getTotalBaseAmount())
+                        .averageAnnualRevenue(command.getAverageAnnualRevenue())
+                        .sameContractAmount(command.getSameContractAmount())
+                        .financialResourceAmount(command.getFinancialResourceAmount())
                         .createBy(actorId)
                         .build();
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNSCC.getValue())) {
@@ -359,4 +397,26 @@ public class EvaluationTypeService implements Loggable {
         evaluationTypeRepository.save(evaluationType);
         return MapperUtils.map(evaluationType, EvaluationTypeDto.class);
     }
+
+    public static String replace(Map<String, Object> mapper, String temp) {
+        StringBuffer buffer = new StringBuffer();
+        if (temp != null && !temp.isEmpty()) {
+            Matcher matcher = PATTERN_URI.matcher(temp);
+            while (matcher.find()) {
+                String name = matcher.group("name");
+                if (mapper != null && mapper.containsKey(name)) {
+                    Object value = mapper.get(name);
+                    if (value == null) {
+                        value = "";
+                    }
+                    matcher.appendReplacement(buffer, value.toString());
+                } else {
+                    matcher.appendReplacement(buffer, "N/A");
+                }
+            }
+            matcher.appendTail(buffer);
+        }
+        return buffer.toString();
+    }
+
 }

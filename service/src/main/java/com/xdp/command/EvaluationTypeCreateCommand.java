@@ -8,6 +8,7 @@ import lombok.extern.log4j.Log4j2;
 
 import javax.validation.constraints.NotBlank;
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.util.List;
 
 @Data
@@ -28,6 +29,10 @@ public class EvaluationTypeCreateCommand  implements Serializable {
     private String evaluationName;
     private String evaluationCode;
     private Integer totalScore;
+    private BigDecimal totalBaseAmount;
+    private BigDecimal averageAnnualRevenue;
+    private BigDecimal sameContractAmount;
+    private BigDecimal financialResourceAmount;
     private List<EvaluationCriteriaCreateCommand> criteriaList;
 
     @Data
