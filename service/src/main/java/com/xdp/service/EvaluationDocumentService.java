@@ -186,7 +186,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         if (vendor.getVendorCode().equals(quotation.getVendorId())) {
                             BigDecimal tax = quotation.getTax() == null ? new BigDecimal(0) : quotation.getTax();
                             BigDecimal priceQuotation = quotation.getPriceQuotation() == null ? new BigDecimal(0) : quotation.getPriceQuotation();
-                            compute = compute.add(quotation.getPriceQuotation().multiply((new BigDecimal(100).add(quotation.getTax())).divide(new BigDecimal(100))));
+                            compute = compute.add(quotation.getPriceQuotation().multiply((new BigDecimal(100).add(quotation.getTax() == null ? new BigDecimal(0) : quotation.getTax())).divide(new BigDecimal(100))));
 
                         }
                         String vendorPart = vendor.getVendorCode() + check.getPartCode();
