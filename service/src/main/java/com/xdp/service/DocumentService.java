@@ -691,7 +691,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             );
 
             if (actionHistories.size() == 0) return documentDtos;
-//            HashMap<String, Integer> histories = actionHistories.stream().map(HashMap<>())
+            HashMap<String, Integer> histories = (HashMap<String, Integer>) actionHistories.stream().collect(
+                    Collectors.toMap(ActionHistory::getRefId, ActionHistory::getCount));
+            for(DocumentDto item: documentDtos) {
+                if (histories.containsKey(item.getId())) {
+                    item.setDownCount(histories.get(item.getId()));
+                }
+            }
         }
 
         return documentDtos;
