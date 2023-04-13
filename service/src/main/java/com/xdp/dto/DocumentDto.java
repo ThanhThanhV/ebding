@@ -42,9 +42,10 @@ public class DocumentDto {
     private Date decodeSecretDate;
     private Integer downCount;
 
-//    public Integer getDownCount() {
-//        return 1;
-//    }
+    public Integer getDownCount() {
+        if (downCount == null) return 0;
+        return this.downCount;
+    }
     public Object getPayload() {
         try {
             if (this.payload == null) {
