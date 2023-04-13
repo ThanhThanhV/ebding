@@ -82,11 +82,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     @Transactional
     public List<EvaluationDocument> getEvaluation(Long cid, String uid, EvaluationDocumentCommand command) {
         List<PartQuotationDto> listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
+
         BiddingPackageDto checkStatusBidding = biddingPackageService.findOne(cid, command.getBiddingCode());
         List<String> validStatus =List.of("REVIEW_BIDS", "REVIEW_TECHNICAL_PROPOSAL", "REVIEW_FINANCIAL_PROPOSAL");
         if(!validStatus.contains(checkStatusBidding.getState())){
             throw new BsrException("cannot_evaluation_tech");
         }
+
         int i = 0;
         String vendorName = "";
         for (PartQuotationDto part : listQuotation) {
@@ -154,13 +156,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             List<EvaluationDocumentCheckDto> listVendorFilter = new ArrayList<>();
             Set<String> listVendorCode = new HashSet<>();
             List<String> vendorEvaluationIds = new ArrayList<>();
-
+            Map<String, String> mapper = new HashMap<>();
             for (EvaluationDocumentCheckDto item : listVendor) {
                 if (
                         item.getStatus().equals("PASS") &&
                                 item.getIsDone()) {
                     listVendorCode.add(item.getVendorCode());
                     listVendorFilter.add(item);
+                    mapper.put(item.getVendorCode(), item.getVendorName());
                     vendorEvaluationIds.add(item.getVendorCode());
                 }
             }
@@ -226,6 +229,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 .employeeId(command.getEmployeeId())
                                 .employeeName(command.getEmployeeName())
                                 .vendorCode(vendor.getVendorCode())
+                                .vendorName(mapper.get(vendor.getVendorCode()))
                                 .biddingCode(command.getBiddingCode())
                                 .evaluationId(evaluationType.getId())
                                 .evaluationType(evaluationType.getEvaluationCode())
@@ -617,7 +621,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 //                }
                 evaluationDocument.setEmployeeName(command.getEmployeeName());
                 evaluationDocument.setComment(command.getComment());
-                evaluationDocument.setTechScore(scoreTech);
+                evaluationDocument.setTechScore(totalScore);
                 evaluationDocument.setTotalScore(command.getTotalScore());
                 repository.save(evaluationDocument);
                 return evaluationDocumentDetailRepository.saveAll(listEvaluation);
