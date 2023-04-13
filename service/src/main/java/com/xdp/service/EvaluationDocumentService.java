@@ -33,14 +33,16 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     private final EvaluationDocumentDetailRepository evaluationDocumentDetailRepository;
     private final EvaluationCriteriaService evaluationCriteriaService;
     private final EvaluationFormService evaluationFormService;
+    private final BiddingPackageService biddingPackageService;
 
-    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService) {
+    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService) {
         super(repository);
         this.stateService = stateService;
         this.vspPartService = vspPartService;
         this.evaluationDocumentDetailRepository = evaluationDocumentDetailRepository;
         this.evaluationCriteriaService = evaluationCriteriaService;
         this.evaluationFormService = evaluationFormService;
+        this.biddingPackageService = biddingPackageService;
     }
 
     @Transactional
@@ -80,6 +82,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     @Transactional
     public List<EvaluationDocument> getEvaluation(Long cid, String uid, EvaluationDocumentCommand command) {
         List<PartQuotationDto> listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
+        BiddingPackageDto checkStatusBidding = biddingPackageService.findOne(cid, command.getBiddingCode());
+        List<String> validStatus =List.of("REVIEW_BIDS", "REVIEW_TECHNICAL_PROPOSAL", "REVIEW_FINANCIAL_PROPOSAL");
+        if(!validStatus.contains(checkStatusBidding.getState())){
+            throw new BsrException("cannot_evaluation_tech");
+        }
         int i = 0;
         String vendorName = "";
         for (PartQuotationDto part : listQuotation) {
@@ -294,6 +301,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     @Transactional
     public List<PartQuotationFinanceDto> getEvaluationFinal(Long cid, String uid, EvaluationDocumentCommand command) {
         List<PartQuotationFinanceDto> result = new ArrayList<>();
+        //check trạng thái của gói thầu
+        BiddingPackageDto checkStatusBidding = biddingPackageService.findOne(cid, command.getBiddingCode());
+        List<String> validStatus =List.of("REVIEW_BIDS", "REVIEW_TECHNICAL_PROPOSAL", "REVIEW_FINANCIAL_PROPOSAL");
+        if(!validStatus.contains(checkStatusBidding.getState())){
+            return new ArrayList<>();
+        }
+
         command.setType("KT");
         List<EvaluationDocument> list = repository.findByBiddingCodeAndTypeAndFinalEvaluationAndStatus
                 (command.getBiddingCode(), "KT", true, Constants.ENTITY_ACTIVE);
