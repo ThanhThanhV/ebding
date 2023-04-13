@@ -103,6 +103,18 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
     @Transactional
     public BiddingReportDto create(Long companyId, String actorId, BiddingReportCommand command) throws Exception {
         BiddingReport biddingReport = MapperUtils.map(command, BiddingReport.class);
+
+        List<String> states = List.of(
+                BiddingReportStateEnum.NEW.getValue(),
+                BiddingReportStateEnum.PENDING.getValue(),
+                BiddingReportStateEnum.APPROVED.getValue(),
+                BiddingReportStateEnum.RECALL.getValue());
+        Boolean exist = repository.existsByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus(
+                companyId, biddingReport.getBiddingPackageCode(), biddingReport.getType(), states, Constants.ENTITY_ACTIVE);
+        if (exist) {
+            throw new BsrException(400, "cannot-create-report-same-type");
+        }
+
         biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
         biddingReport.setState(BiddingReportStateEnum.NEW.getValue());
         biddingReport.setCompanyId(companyId);
@@ -230,7 +242,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
 
         }
         // @@@FIXME: cần lấy theo trạng thái đã được phê duyệt
-        BiddingReport biddingReport = repository.findTopByBiddingPackageCodeAndTypeIn(biddingPackageCode, types)
+        BiddingReport biddingReport = repository.findTopByBiddingPackageCodeAndTypeInAndStatusOrderByCreateDateDesc(biddingPackageCode, types, Constants.ENTITY_ACTIVE)
                 .orElseThrow(() -> new BsrException(400, "not-found"));
 
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
