@@ -488,7 +488,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .createDate(new Date())
                             .build();
                     //check loại đánh giá là chấm điểm
-                    if (check.get().getEvaluationMethod().equals("MARK") && !evaluationDocument.getFinalEvaluation()) {
+                    if (check.get().getEvaluationMethod().equals("MARK")) {
 //                        if (i.getScore() == null || i.getMaxScore() == null) {
 //                            throw new BsrException(400, "cannot_save_some_score_is_null");
 //                        }
@@ -497,11 +497,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         canSave++;
                     }
 
-                    if (check.get().getEvaluationMethod().equals("MARK") && check.get().getEvaluationType().equals("DGKT") && !evaluationDocument.getFinalEvaluation()) {
+                    if (check.get().getEvaluationMethod().equals("MARK") && check.get().getEvaluationType().equals("DGKT")) {
                         scoreTech += totalScore;
                     }
                     //check loại đánh giá là đat/không đạt
-                    if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL") && !evaluationDocument.getFinalEvaluation()) {
+                    if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL")) {
 //                        if (i.getPass() == null) {
 //                            throw new BsrException(400, "pass is null");
 //                        }
@@ -515,13 +515,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     result.add(evaluationDocumentDetail);
                 }
 
-                if (check.get().getEvaluationMethod().equals("MARK") && !evaluationDocument.getFinalEvaluation()) {
+                if (check.get().getEvaluationMethod().equals("MARK")) {
                     if (check.get().getMinScore() <= totalScore && totalScore <= totalMaxScore) {
                         evaluationDocument.setResult("PASS");
                     } else evaluationDocument.setResult("FAIL");
                 }
                 //check loại đánh giá là đat/không đạt
-                if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL") && !evaluationDocument.getFinalEvaluation()) {
+                if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL")) {
                     if (countPass == command.getDetails().size()) {
                         evaluationDocument.setResult("PASS");
                     } else evaluationDocument.setResult("FAIL");
@@ -1101,7 +1101,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 dto.setPartCode(evaluationDocument.get().getPartCode());
                 dto.setDetails(listEvaluation);
             }
-        } else {
+        }
+        else {
             dto.setId(evaluationDocument.get().getId());
             dto.setEvaluationType(evaluationDocument.get().getEvaluationType());
             dto.setEmployeeId(evaluationDocument.get().getEmployeeId());
