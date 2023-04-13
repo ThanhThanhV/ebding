@@ -167,4 +167,16 @@ public class BiddingPackageApi {
 
         return ResponseUtils.handlerSuccess();
     }
+
+    @GetMapping("/filter")
+    public ResponseEntity filterByCodes(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                        @RequestParam(required = false) List<String> codes,
+                                        @RequestParam(required = false) List<String> state,
+                                        @RequestParam(required = false) List<String> biddingType,
+                                        @RequestParam(required = false) List<String> vendorSelectionMethod,
+                                        @RequestParam(required = false) List<String> contractType,
+                                        @RequestParam(required = false) List<String> biddingPackageType, Pageable pageable){
+        return ResponseUtils.handlerSuccess(biddingPackageService.filterByCodes
+                (companyId, codes, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, pageable));
+    }
 }
