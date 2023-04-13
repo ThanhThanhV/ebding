@@ -878,6 +878,12 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<VendorEvaluationFinancePartDto> listResult = new ArrayList<>();
 
         List<EvaluationDocument> evaluationDocument = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndStatus(biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE);
+        List<EvaluationDocument> evaTech = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndFinalEvaluationAndStatus(biddingCode, "KT", "DGKT", true , Constants.ENTITY_ACTIVE);
+
+        Map<String, Long> techScore = new HashMap<>();
+        for (EvaluationDocument document : evaTech){
+            techScore.put(document.getVendorCode() + document.getPartCode(), document.getTechScore());
+        }
 
         if (evaluationDocument.isEmpty()) {
             throw new BsrException(400, "cannot-found");
@@ -959,7 +965,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     List<VendorEvaluationFinanceVendorDto> vendors = new ArrayList<>();
                     VendorEvaluationFinanceVendorDto vendorEvaluationFinanceVendorDto = new VendorEvaluationFinanceVendorDto();
                     vendorEvaluationFinanceVendorDto.setVendor(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode());
-                    vendorEvaluationFinanceVendorDto.setScoreTech(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getTechScore());
+                    vendorEvaluationFinanceVendorDto.setScoreTech(techScore.get(evaluationDocumentIds.get(evaluationId).getVendorCode() + evaluationDocumentIds.get(evaluationId).getPartCode()));
                     vendorEvaluationFinanceVendorDto.setDetails(new HashSet<>());
 
                     for (VendorEvaluationFinancePartDto result : listResult) {
@@ -1005,10 +1011,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Map<String, EvaluationDocumentDetail> itemCommon = new HashMap<>();
 
             for (EvaluationDocumentDetail i : listEvaluation) {
-                List<VendorEvaluationFinanceVendorDto> vendors = new ArrayList<>();
+
                 VendorEvaluationFinanceVendorDto vendorEvaluationFinanceVendorDto = new VendorEvaluationFinanceVendorDto();
                 vendorEvaluationFinanceVendorDto.setVendor(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getVendorCode());
-                vendorEvaluationFinanceVendorDto.setScoreTech(evaluationDocumentIds.get(i.getEvaluationDocumentId()).getTechScore());
+                vendorEvaluationFinanceVendorDto.setScoreTech(techScore.get(i.getVendorCode() + i.getPartCode()));
                 vendorEvaluationFinanceVendorDto.setDetails(new HashSet<>());
 
                 for (VendorEvaluationFinancePartDto result : listResult) {
