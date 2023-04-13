@@ -320,7 +320,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     public TenderNotice update(Long cid, String uid, String id, TenderNoticeUpdateCommand command) {
         Optional<TenderNotice> check = repository.findByBiddingCodeAndTypeAndStatusIn(command.getBiddingCode(), command.getType(), Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
 
-        if (check.isPresent()) {
+        if (check.isEmpty()) {
             if (command.getType().equals("TBMT")) {
                 throw new BsrException(400, "cannot_update_tender_notice_new");
             }
