@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 
+import com.xdp.bsr.exception.BsrException;
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.RegistryBiddingPackageCommand;
 import com.xdp.command.SubmitBiddingPackageDocumentCommand;
@@ -12,6 +13,7 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackageVendor;
+import com.xdp.model.Document;
 import com.xdp.model.VendorUser;
 import com.xdp.repository.TenderNoticeRepository;
 import org.springframework.data.domain.Page;
@@ -87,5 +89,11 @@ public class PortalService extends BasePortalService implements Loggable {
         Long companyId = switchCompany(cid);
 
         return MapperUtils.map(documentService.getForPortalByDocType(companyId, refType, refId, createBy, docTypes), DocumentPortalDto.class);
+    }
+
+    public DocumentPortalDto trackingDownload(Long cid, String uid, String id, Object payload) {
+        Long companyId = switchCompany(cid);
+
+        return MapperUtils.map(documentService.trackingDownload(companyId, uid, id, payload), DocumentPortalDto.class);
     }
 }

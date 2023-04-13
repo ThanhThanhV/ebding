@@ -266,6 +266,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         else if (Objects.equals(refType, DocumentAppraisalReport.class.getSimpleName())) {
             StaticContextAccessor.getBean(DocumentAppraisalReportService.class).handleEOffice(companyId, refId, state, reason);
         }
+        // EvaluationDocument
+        else if (Objects.equals(refType, EvaluationDocument.class.getSimpleName())) {
+            StaticContextAccessor.getBean(EvaluationDocumentService.class).handleEOffice(companyId, refId, state, reason);
+        }
         else {
             throw new BsrException(500, "refType-not-found");
         }
@@ -727,6 +731,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         return repository.existsByCompanyIdAndRefTypeAndRefIdAndNameAndStatus(companyId, refType, refId, cmd.getName(),
                 Constants.ENTITY_ACTIVE);
+    }
+
+    public DocumentDto trackingDownload(Long companyId, String userId, String id, Object payload) {
+        Document document = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        return MapperUtils.map(document, DocumentDto.class);
     }
 }
 

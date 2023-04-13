@@ -1,0 +1,59 @@
+package com.xdp.model;
+
+import com.xdp.lib.models.PersistableEntity;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.GenericGenerator;
+
+import javax.persistence.*;
+import java.util.Date;
+
+@Entity
+@Data
+@SuperBuilder
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = false)
+@Table(name = "document_motion_history")
+public class DocumentMotionHistory extends PersistableEntity<String> {
+    @Id
+    @GeneratedValue(generator = "uuid")
+    @GenericGenerator(name = "uuid", strategy = "uuid")
+    private String id;
+    private String application;
+    private String biddingPackageCode; // mã gói thầu
+    private String refType;
+    private String refId;
+    // ref to constant
+    private String contentType;
+    private String contentId;
+    @Column(columnDefinition = "nvarchar(255)", length = 255)
+    private String name;
+    private String state; // null, normal, signing, signed, reject, reference
+    @Column(columnDefinition = "nvarchar(1000)", length = 1000)
+    private String ref; // tham chiếu tới id của văn bản gốc
+    private String session; // session ký eoffice
+    private String type; // loại văn bản tờ trình, quyết định, báo cáo, ...
+    @Column(columnDefinition = "nvarchar(4000)", length = 4000)
+    private String payload; // ngày ký, số văn thư
+    private String notes;
+    private String code; // mã văn thư tương dương symbol
+    private String secret; // Mật khẩu
+    private String authorLevel; // Cấp thẩm quyền
+    private Date decodeSecretDate; // ngày giải mã mật khẩu
+    private Integer downCount; // số lần tải file
+
+    public Boolean getHasSecret() {
+        if (secret != null) return Boolean.TRUE;
+        else return Boolean.FALSE;
+    }
+
+    public String getSecretDisplay() {
+        if (decodeSecretDate != null) return secret;
+        else return "";
+    }
+
+}

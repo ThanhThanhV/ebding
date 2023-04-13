@@ -1,22 +1,22 @@
 package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
-import com.xdp.command.EvaluationDocumentCommand;
-import com.xdp.command.EvaluationDocumentDetailCommand;
-import com.xdp.command.EvaluationDocumentDetailCreateCommand;
-import com.xdp.command.EvaluationDocumentDetailFinanceCreateCommand;
+import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.DocumentAppraisalReport;
 import com.xdp.model.EvaluationDocument;
 import com.xdp.model.EvaluationDocumentDetail;
 import com.xdp.model.EvaluationType;
 import com.xdp.repository.EvaluationDocumentDetailRepository;
 import com.xdp.repository.EvaluationDocumentRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
 import com.xdp.utils.enums.BpVendorEvaluationStateEnum;
+import com.xdp.utils.enums.EOStateEnum;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -1426,5 +1426,35 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         EvaluationFormDto result = MapperUtils.map(dto, EvaluationFormDto.class);
         result.setEvaluationTypes(list);
         return result;
+    }
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+        EvaluationDocument evaluationDocument = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            nexState = BiddingDecisionNoteStateEnum.APPROVED.getValue();
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = BiddingDecisionNoteStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = BiddingDecisionNoteStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = BiddingDecisionNoteStateEnum.PENDING.getValue();
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = BiddingDecisionNoteStateEnum.REJECTED.getValue();
+
+        } else if (state == EOStateEnum.DRAFT) {
+            nexState = BiddingDecisionNoteStateEnum.RECALL.getValue();
+
+        } else {
+            // nexState = null;
+        }
+        if (nexState != null) {
+            changeState(companyId, null, evaluationDocument.getId(), nexState);
+        }
     }
 }
