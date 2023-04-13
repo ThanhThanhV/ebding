@@ -230,7 +230,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             } else item.setStatusBidding("open");
             if (item.getCloseNewBiddingDate() != null && item.getCloseNewBiddingDate().before(new Date())) {
                 item.setStatusBidding("complete");
-            } else item.setStatusBidding("open");
+            } else item.setStatusBidding("reopen");
 
             if (item.getType().equals("TBHT")){
                 item.setStatusBidding(null);
