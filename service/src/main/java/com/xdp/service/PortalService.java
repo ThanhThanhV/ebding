@@ -16,6 +16,7 @@ import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.Document;
 import com.xdp.model.VendorUser;
 import com.xdp.repository.TenderNoticeRepository;
+import com.xdp.utils.enums.FromSourceEnum;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -70,7 +71,7 @@ public class PortalService extends BasePortalService implements Loggable {
     public List<DocumentPortalDto> getDocuments(Long cid, String uid, String refType, String refId) {
         Long companyId = switchCompany(cid);
 
-        return MapperUtils.map(documentService.getForPortal(companyId, refType, refId), DocumentPortalDto.class);
+        return MapperUtils.map(documentService.getForPortal(companyId, uid, refType, refId), DocumentPortalDto.class);
     }
 
     @Transactional
@@ -93,7 +94,8 @@ public class PortalService extends BasePortalService implements Loggable {
 
     public DocumentPortalDto trackingDownload(Long cid, String uid, String id, Object payload) {
         Long companyId = switchCompany(cid);
+        String source = FromSourceEnum.PORTAL.getValue();
 
-        return MapperUtils.map(documentService.trackingDownload(companyId, uid, id, payload), DocumentPortalDto.class);
+        return MapperUtils.map(documentService.trackingDownload(companyId, uid, id, payload, source), DocumentPortalDto.class);
     }
 }

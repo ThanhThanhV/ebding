@@ -230,7 +230,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
 
         }
         // @@@FIXME: cần lấy theo trạng thái đã được phê duyệt
-        BiddingReport biddingReport = repository.findTopByBiddingPackageCodeAndTypeIn(biddingPackageCode, types)
+        BiddingReport biddingReport = repository.findTopByBiddingPackageCodeAndTypeInAndStatusOrderByCreateDateDesc(biddingPackageCode, types, Constants.ENTITY_ACTIVE)
                 .orElseThrow(() -> new BsrException(400, "not-found"));
 
         return MapperUtils.map(biddingReport, BiddingReportDto.class);

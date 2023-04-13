@@ -12,6 +12,7 @@ import com.xdp.model.Document;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.service.DocumentService;
 import com.xdp.service.PolicyAndDeployService;
+import com.xdp.utils.enums.FromSourceEnum;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -124,7 +125,8 @@ public class DocumentApi extends BaseApi<Document, String> {
                                        @PathVariable("id") String id,
                                        @RequestBody Object payload) {
         try {
-            return ResponseUtils.handlerSuccess(documentService.trackingDownload(cid, uid, id, payload));
+            String source = FromSourceEnum.ADMIN.getValue();
+            return ResponseUtils.handlerSuccess(documentService.trackingDownload(cid, uid, id, payload, source));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }

@@ -10,6 +10,7 @@ import com.xdp.command.*;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.DocumentDto;
 import com.xdp.event.DecideCreateAfterSignOffEvent;
+import com.xdp.extern.DecideService;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
@@ -51,17 +52,19 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final BiddingPackageRepository biddingPackageRepository;
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final ActionHistoryRepository actionHistoryRepository;
     public DocumentService(DocumentRepository repository, PushToSap _push,
                            EstimateAppraisalRepository _estimateAppraisalRepository,
                            BiddingPackageRepository biddingPackageRepository,
                            BiddingPackageLetterRepository _biddingPackageLetterRepository,
-                           ApplicationEventPublisher applicationEventPublisher) {
+                           ApplicationEventPublisher applicationEventPublisher, ActionHistoryRepository actionHistoryRepository) {
         super(repository);
         this.push = _push;
         this.estimateAppraisalRepository = _estimateAppraisalRepository;
         this.biddingPackageRepository = biddingPackageRepository;
         this.biddingPackageLetterRepository = _biddingPackageLetterRepository;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.actionHistoryRepository = actionHistoryRepository;
     }
 
     private String encodeSecret(String plainText) throws Exception {
@@ -666,10 +669,32 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return result;
     }
 
-    public List<DocumentDto> getForPortal(Long cid, String refType, String refId) {
+    public List<DocumentDto> getForPortal(Long cid, String portalUserId, String refType, String refId) {
         List<String> refTypes = Arrays.asList("BiddingPackageLetter", "BiddingDocument", "BiddingPackageQA", "BiddingPackageQA_HSDT");
         List<Document> docs = repository.findByBiddingPackageCodeAndStatusForPortal(refId, refTypes, Constants.ENTITY_ACTIVE);
-        return MapperUtils.map(docs, DocumentDto.class);
+
+        List<DocumentDto> documentDtos = MapperUtils.map(docs, DocumentDto.class);
+        if (documentDtos.size() > 0) {
+            Optional<VendorUser> vendorUser = StaticContextAccessor.getBean(VendorUserRepository.class).findByUidAndStatus(portalUserId, Constants.ENTITY_ACTIVE);
+
+            if (!vendorUser.isPresent()) return documentDtos;
+
+            List<String> documentIds = documentDtos.stream().map(DocumentDto::getId).collect(Collectors.toList());
+
+            List<ActionHistory> actionHistories = actionHistoryRepository.findByTypeAndRefTypeAndRefIdInAndContentTypeAndContentIdAndSource(
+                    ActionTypeEnum.DOWNLOAD.getValue(),
+                    Document.class.getSimpleName(),
+                    documentIds,
+                    VendorUser.class.getSimpleName(),
+                    vendorUser.get().getVendorCode(),
+                    FromSourceEnum.PORTAL.getValue()
+            );
+
+            if (actionHistories.size() == 0) return documentDtos;
+//            HashMap<String, Integer> histories = actionHistories.stream().map(HashMap<>())
+        }
+
+        return documentDtos;
     }
 
     public List<DocumentDto> submitBiddingPackageDocument(Long cid, Set<String> ids) {
@@ -733,10 +758,33 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 Constants.ENTITY_ACTIVE);
     }
 
-    public DocumentDto trackingDownload(Long companyId, String userId, String id, Object payload) {
+    public DocumentDto trackingDownload(Long companyId, String userId, String id, Object payload, String source) {
         Document document = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        ActionHistoryCommand actionHistoryCommand = MapperUtils.map(payload, ActionHistoryCommand.class);
 
-        return MapperUtils.map(document, DocumentDto.class);
+        ActionHistory actionHistory = actionHistoryRepository.findByTypeAndRefTypeAndRefIdAndContentTypeAndContentId(
+                ActionTypeEnum.DOWNLOAD.getValue(),
+                Document.class.getSimpleName(), id,
+                VendorUser.class.getSimpleName(), actionHistoryCommand.getVendorCode()
+        ).orElse(
+                ActionHistory.builder()
+                        .count(1)
+                        .type(ActionTypeEnum.DOWNLOAD.getValue())
+                        .refType(Document.class.getSimpleName())
+                        .refId(id)
+                        .contentType(VendorUser.class.getSimpleName())
+                        .contentId(actionHistoryCommand.getVendorCode())
+                        .source(source)
+                        .build()
+        );
+        if (!actionHistory.isNew()) {
+            actionHistory.setCount(actionHistory.getCount() + 1);
+        }
+        actionHistoryRepository.save(actionHistory);
+
+        DocumentDto documentDto = MapperUtils.map(document, DocumentDto.class);
+        documentDto.setDownCount(actionHistory.getCount());
+        return documentDto;
     }
 }
 
