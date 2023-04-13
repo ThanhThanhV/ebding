@@ -118,13 +118,13 @@ public class DocumentApi extends BaseApi<Document, String> {
         }
     }
 
-    @PostMapping(value = "/tracking/{type}{id}/")
+    @PostMapping(value = "/tracking/{id}")
     public ResponseEntity postTracking(@RequestHeader("cid") Long cid,
                                          @RequestHeader("uid") String uid,
                                          @PathVariable("id") String id,
-                                         @PathVariable("type") String type) {
+                                       @RequestBody Object payload) {
         try {
-            return ResponseUtils.handlerSuccess(documentService.trackingDownload(cid, uid, type, id));
+            return ResponseUtils.handlerSuccess(documentService.trackingDownload(cid, uid, id, payload));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
