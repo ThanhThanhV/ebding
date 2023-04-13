@@ -34,6 +34,22 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                 @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
                                 @Param("biddingPackageType") List<String> biddingPackageType, Pageable pageable);
 
+    @Query(value = "select pa " +
+            "from BiddingPackage pa " +
+            "where pa.companyId = :companyId " +
+            "  and pa.status = 1 " +
+            "  and (pa.code in (:code) or COALESCE(:code, '#') = '#' ) " +
+            "  and (pa.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "  and (pa.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
+            "  and (pa.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
+            "  and (pa.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
+            "  and (pa.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
+            "order by pa.createDate desc")
+    Page<BiddingPackage> filterV2(@Param("companyId") Long companyId, @Param("code") List<String> code,
+                                @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
+                                @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
+                                @Param("biddingPackageType") List<String> biddingPackageType, Pageable pageable);
+
     Optional<BiddingPackage> findByCompanyIdAndCodeAndStatus(Long companyId, String code, int status);
     Optional<BiddingPackage> findByCodeAndStatus(String code, int status);
     Optional<BiddingPackage> findByCodeAndStatusAndStateIn(String code, int status, List<String> states);

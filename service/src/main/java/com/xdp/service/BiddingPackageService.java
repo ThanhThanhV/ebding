@@ -77,6 +77,34 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional(readOnly = true)
+    public Page<BiddingPackageDto> filterByCodes(Long companyId, List<String> codes, List<String> state, List<String> biddingType,
+                                          List<String> vendorSelectionMethod,
+                                          List<String> contractType, List<String> biddingPackageType, Pageable pageable){
+        if(codes == null || codes.isEmpty()){
+            codes = null;
+        }
+        if(state == null || state.isEmpty()){
+            state = null;
+        }
+        if(biddingType == null || biddingType.isEmpty()){
+            biddingType = null;
+        }
+        if(vendorSelectionMethod == null || vendorSelectionMethod.isEmpty()){
+            vendorSelectionMethod = null;
+        }
+        if(contractType == null || contractType.isEmpty()){
+            contractType = null;
+        }
+        if(biddingPackageType == null || biddingPackageType.isEmpty()){
+            biddingPackageType = null;
+        }
+        Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filterV2
+                (companyId, codes, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, pageable);
+        List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
+        return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
+    }
+
+    @Transactional(readOnly = true)
     public BiddingPackageDto findOneDetail(Long companyId, String code, String props){
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(companyId, code, Constants.ENTITY_ACTIVE);
         if(biddingPackageOptional.isEmpty()){
