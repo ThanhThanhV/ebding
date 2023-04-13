@@ -40,7 +40,11 @@ public class DocumentDto {
     private Long version;
     private String secretDisplay;
     private Date decodeSecretDate;
+    private Integer downCount;
 
+    public Integer getDownCount() {
+        return 1;
+    }
     public Object getPayload() {
         try {
             if (this.payload == null) {

@@ -216,28 +216,39 @@ public class BiddingPackageItemService implements Loggable {
                 }
             }
             biddingPackageItemQuotationRepository.saveAll(newList);
-        } else {
-            for (VspPartCreateCommand.VspItemCreateCommand item : vspItemCreateCommand) {
-                for (BiddingPackageItemQuotation bpItem : list) {
-                    if (item.getId().equals(bpItem.getItemId()) && bpItem.getState().equals("NEW")) {
-                        bpItem.setPriceQuotation(item.getPriceQuotation());
-                        bpItem.setBiddingCode(biddingPackageCode);
-                        bpItem.setPricePerItem(item.getPricePerItem());
-                        bpItem.setTax(item.getTax());
-                        bpItem.setProducer(item.getProducer());
-
-                        bpItem.setNewPricePerItemPortal(item.getNewPricePerItemPortal());
-                        bpItem.setQuantity(item.getQuantityProducer());
-                        bpItem.setSalePrice(item.getSalePrice());
-                        bpItem.setNote(item.getNote());
-                        bpItem.setCurrencyUnit(item.getCurrencyUnit());
-                        bpItem.setPackCost(item.getPackCost());
-                        bpItem.setOtherCost(item.getOtherCost());
-                    }
-                }
-            }
         }
-        biddingPackageItemQuotationRepository.saveAll(list);
+        else {
+            List<BiddingPackageItemQuotation> newList = new ArrayList<>();
+            Set<String> itemIds = new HashSet<>();
+            for (VspPartCreateCommand.VspItemCreateCommand item : vspItemCreateCommand) {
+                itemIds.add(item.getId());
+            }
+            biddingPackageItemQuotationRepository.deleteByVendorIdAndStateAndItemIdIn(vendorId, "NEW", itemIds);
+            for (VspPartCreateCommand.VspItemCreateCommand item : vspItemCreateCommand) {
+                BiddingPackageItemQuotation newQuotation = BiddingPackageItemQuotation.builder()
+                        .itemId(item.getId())
+                        .priceQuotation(item.getPriceQuotation())
+                        .producer(item.getProducer())
+                        .pricePerItem(item.getPricePerItem())
+                        .newPricePerItemPortal(item.getNewPricePerItemPortal())
+                        .quantity(item.getQuantityProducer())
+                        .salePrice(item.getSalePrice())
+                        .tax(item.getTax() == null ? new BigDecimal(0) : item.getTax())
+                        .note(item.getNote())
+                        .currencyUnit(item.getCurrencyUnit())
+                        .vendorId(vendorId)
+                        .vendorName(item.getVendorName())
+                        .biddingCode(biddingPackageCode)
+                        .partCode(partCode)
+                        .packCost(item.getPackCost() == null ? new BigDecimal(0) : item.getPackCost())
+                        .otherCost(item.getOtherCost() == null ? new BigDecimal(0) : item.getOtherCost())
+                        .state("NEW")
+                        .reOffer(false)
+                        .build();
+                newList.add(newQuotation);
+            }
+            biddingPackageItemQuotationRepository.saveAll(newList);
+        }
     }
 
     @Transactional
@@ -255,7 +266,7 @@ public class BiddingPackageItemService implements Loggable {
 
         if (list.size() > 0) {
             for (BiddingPackageItemQuotation bpItem : list) {
-                if (bpItem.getPriceQuotation() == null){
+                if (bpItem.getPriceQuotation() == null) {
                     continue;
                 }
                 if (bpItem.getState().equals("NEW") && bpItem.getPriceQuotation() != null) {
@@ -280,7 +291,8 @@ public class BiddingPackageItemService implements Loggable {
     }
 
     @Transactional
-    public void deleteItemsByPartCodeAndBiddingPackageCode(Long companyId, String actor, String biddingPackageCode, List<String> partCodes) {
+    public void deleteItemsByPartCodeAndBiddingPackageCode(Long companyId, String actor, String
+            biddingPackageCode, List<String> partCodes) {
         List<BiddingPackageItem> items = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndPartCodeIn(
                 companyId, biddingPackageCode, partCodes);
 

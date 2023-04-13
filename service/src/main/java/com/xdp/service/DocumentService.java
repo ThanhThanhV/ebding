@@ -733,7 +733,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 Constants.ENTITY_ACTIVE);
     }
 
-    public DocumentDto trackingDownload(Long companyId, String userId, String type, String id) {
+    public DocumentDto trackingDownload(Long companyId, String userId, String id, Object payload) {
         Document document = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
 
         return MapperUtils.map(document, DocumentDto.class);

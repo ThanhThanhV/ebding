@@ -95,4 +95,16 @@ public class PortalApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @PostMapping(value = "/documents/tracking/{id}")
+    public ResponseEntity postTracking(@RequestHeader("cid") Long cid,
+                                       @RequestHeader("uid") String uid,
+                                       @PathVariable("id") String id,
+                                       @RequestBody Object payload) {
+        try {
+            return ResponseUtils.handlerSuccess(portalService.trackingDownload(cid, uid, id, payload));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }
