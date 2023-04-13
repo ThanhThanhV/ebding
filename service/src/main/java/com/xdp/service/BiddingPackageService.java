@@ -308,17 +308,20 @@ public class BiddingPackageService implements Loggable {
 
     @Transactional
     public BiddingPackage changeState(Long companyId, String userId, String biddingPackageCode, String nextState, String reason){
-        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageCode,
-                Constants.ENTITY_ACTIVE);
-        if(biddingPackageOptional.isEmpty()){
-            throw new BusinessException("bidding_package_not_found");
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(biddingPackageCode,
+                Constants.ENTITY_ACTIVE).orElseThrow(() -> new BsrException(400, "bidding_package_not_found"));
+
+        if (Objects.equals(biddingPackage.getState(), BiddingPackageEnum.CANCEL.getValue())) {
+            throw new BusinessException("bidding_package_state_invalid");
         }
+
         boolean isExistNextState = stateService.checkNextState
                 (Constants.BIDDING_PACKAGE, Constants.BIDDING_PACKAGE, nextState);
+
         if(!isExistNextState){
             throw new BusinessException("bidding_package_state_invalid");
         }
-        BiddingPackage biddingPackage = biddingPackageOptional.get();
+
 //        after tender invitation letter, price offer letter are approved, send email to shortlist vendors
 //        update state of bidding package is invitation bidding
 //        if state is already invitation bidding, no need to update
