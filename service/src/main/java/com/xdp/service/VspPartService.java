@@ -18,7 +18,6 @@ import com.xdp.repository.BiddingPackageItemQuotationRepository;
 import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.repository.VspPartRepository;
-import com.xdp.utils.NumToViet;
 import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
@@ -82,7 +81,7 @@ public class VspPartService implements Loggable {
         }
     }
 
-//    TODO KHONG SU DUNG
+    //    TODO KHONG SU DUNG
     @Transactional
     public List<BiddingPackageItem> updateNewPricePerUnit(Long companyId, String actor, String biddingPackageCode,
                                                           List<VspPartCreateCommand> commands) { // update
@@ -116,7 +115,7 @@ public class VspPartService implements Loggable {
     public List<BiddingPackageItemQuotation> updatePriceAfterNegotiate(Long companyId, String actor, String biddingPackageCode,
                                                                        String vendorCode,
                                                                        List<VspPartCreateCommand> commands) {
-        if(commands == null || commands.isEmpty()){
+        if (commands == null || commands.isEmpty()) {
             throw new BusinessException("part_vsp_empty");
         }
         List<BiddingPackageItemQuotation> biddingPackageItemQuotations =
@@ -124,13 +123,13 @@ public class VspPartService implements Loggable {
 
         List<BiddingPackageItemQuotation> itemQuotations = new ArrayList<>();
 
-        for(VspPartCreateCommand item : commands){
+        for (VspPartCreateCommand item : commands) {
             if (item.getItems() == null || item.getItems().isEmpty()) {
                 throw new BusinessException("item_part_vsp_not_empty");
             }
-            for(VspPartCreateCommand.VspItemCreateCommand itemCommand : item.getItems()){
-                for(BiddingPackageItemQuotation itemQuotation : biddingPackageItemQuotations){
-                    if(CompareUtil.compare(itemCommand.getId(), itemQuotation.getItemId())){
+            for (VspPartCreateCommand.VspItemCreateCommand itemCommand : item.getItems()) {
+                for (BiddingPackageItemQuotation itemQuotation : biddingPackageItemQuotations) {
+                    if (CompareUtil.compare(itemCommand.getId(), itemQuotation.getItemId())) {
                         BigDecimal newPricePerItem = itemCommand.getNewPricePerItem() == null ?
                                 itemCommand.getPricePerItem() :
                                 itemCommand.getNewPricePerItem();
@@ -272,7 +271,7 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setSalePrice(quo.getSalePrice());
                             biddingPackageItemQuotationDto.setNote(quo.getNote());
                             biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
-                            if(quo.getState().equals("QUOTED")){
+                            if (quo.getState().equals("QUOTED")) {
                                 list.add(biddingPackageItemQuotationDto);
                             }
                         }
@@ -313,7 +312,7 @@ public class VspPartService implements Loggable {
             List<BiddingPackageItemQuotationDto> list = new ArrayList<>();
 
             part.setItems(new ArrayList<>());
-            if (part.getReOffer() == null){
+            if (part.getReOffer() == null) {
                 part.setReOffer(false);
             }
             List<BiddingPackageItem> items = bpItems.stream()
@@ -321,13 +320,15 @@ public class VspPartService implements Loggable {
                     .collect(Collectors.toList());
 
             for (BiddingPackageItem item : items) {
-                BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
                 if (checkQuotation.size() == 0) {
+                    BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
                     biddingPackageItemQuotationDto.setPriceQuotation(null);
+                    list.add(biddingPackageItemQuotationDto);
                 } else {
                     for (BiddingPackageItemQuotation quo : checkQuotation) {
                         if (item.getId().equals(quo.getItemId())) {
-                            if (quo.getReOffer() == null){
+                            BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
+                            if (quo.getReOffer() == null) {
                                 quo.setReOffer(false);
                             }
                             part.setPackCost(quo.getPackCost());
@@ -343,10 +344,12 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
                             biddingPackageItemQuotationDto.setTax(quo.getTax());
                             biddingPackageItemQuotationDto.setReOffer(quo.getReOffer());
+                            list.add(biddingPackageItemQuotationDto);
                         }
+
                     }
                 }
-                list.add(biddingPackageItemQuotationDto);
+
             }
             part.getItems().addAll(list);
         }
@@ -357,7 +360,7 @@ public class VspPartService implements Loggable {
         List<CalculateQuotationDto> result = new ArrayList<>();
         List<VspPartQuotationDto> listItem = filterItemsByBiddingCode(companyId, biddingPackageCode, vendorCode);
 
-        for (VspPartQuotationDto dto : listItem){
+        for (VspPartQuotationDto dto : listItem) {
             CalculateQuotationDto calculateDto = new CalculateQuotationDto();
             calculateDto.setBiddingCode(biddingPackageCode);
             calculateDto.setVendorId(vendorCode);
@@ -371,16 +374,16 @@ public class VspPartService implements Loggable {
             BigDecimal packCost = dto.getPackCost();
             BigDecimal otherCost = dto.getOtherCost();
 
-            for (BiddingPackageItemQuotationDto itemDto : dto.getItems()){
-                if (itemDto.getNewPricePerItemPortal() != null){
-                    totalPriceNotVAT =  totalPriceNotVAT.add(itemDto.getNewPricePerItemPortal()
+            for (BiddingPackageItemQuotationDto itemDto : dto.getItems()) {
+                if (itemDto.getNewPricePerItemPortal() != null) {
+                    totalPriceNotVAT = totalPriceNotVAT.add(itemDto.getNewPricePerItemPortal()
                             .multiply(itemDto.getQuantityProducer() == null ? new BigDecimal(1) : itemDto.getQuantityProducer()));
                     totalVAT = totalVAT.add(itemDto.getNewPricePerItemPortal()
                             .multiply(itemDto.getQuantityProducer() == null ? new BigDecimal(1) : itemDto.getQuantityProducer())
                             .multiply(new BigDecimal(100).add(itemDto.getTax() == null ? new BigDecimal(0) : itemDto.getTax()))
                             .divide(new BigDecimal(100)));
                 } else {
-                    totalPriceNotVAT =  totalPriceNotVAT.add(itemDto.getPricePerItem()
+                    totalPriceNotVAT = totalPriceNotVAT.add(itemDto.getPricePerItem()
                             .multiply(itemDto.getQuantityProducer() == null ? new BigDecimal(1) : itemDto.getQuantityProducer()));
                     totalVAT = totalVAT.add(itemDto.getPricePerItem()
                             .multiply(itemDto.getQuantityProducer() == null ? new BigDecimal(1) : itemDto.getQuantityProducer())
@@ -389,8 +392,8 @@ public class VspPartService implements Loggable {
                 }
             }
             totalPriceVAT = totalPriceNotVAT.add(totalVAT)
-                    .add(packCost == null ? new BigDecimal(0) : packCost )
-                    .add(otherCost== null ? new BigDecimal(0) : otherCost);
+                    .add(packCost == null ? new BigDecimal(0) : packCost)
+                    .add(otherCost == null ? new BigDecimal(0) : otherCost);
             calculateDto.setTotalPriceNotVAT(totalPriceNotVAT);
             calculateDto.setTotalVAT(totalVAT);
             calculateDto.setTotalPriceVAT(totalPriceVAT);
@@ -441,19 +444,19 @@ public class VspPartService implements Loggable {
                                 totalPrice.put(quo.getVendorId(), quo.getPriceQuotation());
                             } else {
                                 BigDecimal price = totalPrice.get(quo.getVendorId());
-                                BigDecimal tempTotalPrice =  price.add(quo.getPriceQuotation()
+                                BigDecimal tempTotalPrice = price.add(quo.getPriceQuotation()
                                         .multiply((BigDecimal.valueOf(100L).add(tax))
                                                 .divide(BigDecimal.valueOf(100L))));
                                 totalPrice.put(quo.getVendorId(), tempTotalPrice);
                             }
 
 //                            calculate adjust price of item by vendor
-                            if(!adjustedEstimatePrice.containsKey(quo.getVendorId())){
+                            if (!adjustedEstimatePrice.containsKey(quo.getVendorId())) {
                                 BigDecimal newPriceQuotation = quo.getNewPriceQuotation() == null ?
                                         BigDecimal.ZERO :
                                         quo.getNewPriceQuotation();
                                 adjustedEstimatePrice.put(quo.getVendorId(), newPriceQuotation);
-                            }else{
+                            } else {
                                 BigDecimal adjustPrice = adjustedEstimatePrice.get(quo.getVendorId()) == null ?
                                         BigDecimal.ZERO
                                         : adjustedEstimatePrice.get(quo.getVendorId());
@@ -489,22 +492,22 @@ public class VspPartService implements Loggable {
                 .getAllResultByBiddingCode(companyId, null, biddingPackageCode, Constants.FINANCE_TYPE, Constants.FINANCE_EVALUATION);
 
         Map<String, VendorEvaluationDto> negotiatingVendor = new HashMap<>();
-        for(VendorEvaluationDto item :vendorEvaluationDtos){
-            if("YES".equalsIgnoreCase(item.getStatusNegotiation())){
-                if(!negotiatingVendor.containsKey(item.getPartCode())){
+        for (VendorEvaluationDto item : vendorEvaluationDtos) {
+            if ("YES".equalsIgnoreCase(item.getStatusNegotiation())) {
+                if (!negotiatingVendor.containsKey(item.getPartCode())) {
                     negotiatingVendor.put(item.getPartCode(), item);
-                }else{
-                    if(Long.valueOf(item.getRank()) > Long.valueOf(negotiatingVendor.get(item.getPartCode()).getRank())){
+                } else {
+                    if (Long.valueOf(item.getRank()) > Long.valueOf(negotiatingVendor.get(item.getPartCode()).getRank())) {
                         negotiatingVendor.put(item.getPartCode(), item);
                     }
                 }
             }
         }
 
-        for(Map.Entry<String, VendorEvaluationDto> entry : negotiatingVendor.entrySet()){
-            for(VspQuotationDto.VspPartQuotation item : vspPartQuotations){
-                if(entry.getKey().equals(item.getPartCode())
-                        && CompareUtil.compare(entry.getValue().getVendorCode(), item.getVendorCode())){
+        for (Map.Entry<String, VendorEvaluationDto> entry : negotiatingVendor.entrySet()) {
+            for (VspQuotationDto.VspPartQuotation item : vspPartQuotations) {
+                if (entry.getKey().equals(item.getPartCode())
+                        && CompareUtil.compare(entry.getValue().getVendorCode(), item.getVendorCode())) {
                     item.setIsNegotiate(true);
                 }
             }
@@ -552,9 +555,9 @@ public class VspPartService implements Loggable {
                                 totalPrice.put(quo.getVendorId(), quo.getPriceQuotation());
                             } else {
                                 BigDecimal price = totalPrice.get(quo.getVendorId());
-                                BigDecimal compute =  price.add(quo.getPriceQuotation()
+                                BigDecimal compute = price.add(quo.getPriceQuotation()
                                         .multiply((new BigDecimal(100).add(tax))
-                                        .divide(new BigDecimal(100))));
+                                                .divide(new BigDecimal(100))));
                                 totalPrice.put(quo.getVendorId(), compute);
                             }
                         }
