@@ -313,6 +313,9 @@ public class VspPartService implements Loggable {
             List<BiddingPackageItemQuotationDto> list = new ArrayList<>();
 
             part.setItems(new ArrayList<>());
+            if (part.getReOffer() == null){
+                part.setReOffer(false);
+            }
             List<BiddingPackageItem> items = bpItems.stream()
                     .filter(item -> part.getPartCode().equals(item.getPartCode()))
                     .collect(Collectors.toList());
