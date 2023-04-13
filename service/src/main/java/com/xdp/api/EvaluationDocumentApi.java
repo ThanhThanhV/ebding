@@ -133,8 +133,9 @@ public class EvaluationDocumentApi {
 
     @GetMapping("/bidding/done")
     public ResponseEntity getAllBiddingDone(@RequestHeader("cid") Long cid,
-                                               @RequestHeader("uid") String uid) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllBiddingDone(cid, uid));
+                                               @RequestHeader("uid") String uid,
+                                            @RequestParam String vendorSelectionMethod) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllBiddingDone(cid, uid, vendorSelectionMethod));
     }
 
     @GetMapping("/all-evaluation/{biddingCode}")

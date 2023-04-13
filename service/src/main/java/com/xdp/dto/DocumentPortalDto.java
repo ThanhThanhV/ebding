@@ -35,6 +35,7 @@ public class DocumentPortalDto {
     private Integer downCount;
 
     public Integer getDownCount() {
-        return 1;
+        if (downCount == null) return 0;
+        return this.downCount;
     }
 }

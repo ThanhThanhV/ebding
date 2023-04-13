@@ -154,6 +154,24 @@ public class StateService extends BaseService<State, String, StateRepository> im
         }
     }
 
+//    public boolean checkNextStateAvailable(String refId, String refType, String state) {
+//        State stateObj = repository.findByRefIdAndRefType(refId, refType).orElseThrow(
+//                () -> new BsrException(400, "State is not existed"));
+//
+//        JsonNode rootNode = null;
+//        try {
+//            rootNode = mapper.readTree(stateObj.getConfig());
+//        } catch (JsonProcessingException ex) {
+//            System.out.println(ex.getMessage());
+//        }
+//        if (rootNode.get(state) == null) {
+//            return false;
+//        } else {
+//            return true;
+//        }
+//    }
+
+
     public List getAllStates(String refId, String refType) {
         Optional<State> stateOptional = repository.findByRefIdAndRefType(refId, refType);
 
