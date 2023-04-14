@@ -15,6 +15,7 @@ import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
+import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.*;
 import lombok.NonNull;
@@ -764,13 +765,18 @@ public class BiddingPackageService implements Loggable {
 
     // Thực hiện hủy các phần của 1 gói thầu
     public void cancelPartOf(Long companyId, String userId, String code, List<String> partCodes) {
+        String currenPartCodes = null;
         if (partCodes.contains("ALL") || partCodes.contains("all")) {
             changeState(companyId, userId, code, BiddingPackageEnum.CANCEL.getValue(), "cancel part");
+            // currenPartCodes = null;
 
         } else {
             // cancel each part
             biddingPackageItemService.deleteItemsByPartCodeAndBiddingPackageCode(companyId, userId, code, partCodes);
+            currenPartCodes = StringFormat.convertToString(partCodes, ";");
         }
+        // update currentPartCodes
+        updatePartCode(code, currenPartCodes);
     }
 
     // Kiểm tra gói thầu có đơn hàng > 5 tỉ
