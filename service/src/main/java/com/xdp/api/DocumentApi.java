@@ -1,9 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.command.DocumentActionCommand;
-import com.xdp.command.DocumentCheckExistCommand;
-import com.xdp.command.EmailSendCommand;
-import com.xdp.command.ReceiveEOfficeCommand;
+import com.xdp.command.*;
 import com.xdp.dto.PolicyAndDeployNoticeDto;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
@@ -127,6 +124,17 @@ public class DocumentApi extends BaseApi<Document, String> {
         try {
             String source = FromSourceEnum.ADMIN.getValue();
             return ResponseUtils.handlerSuccess(documentService.trackingDownload(cid, uid, id, payload, source));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping(value = "/tracking/history")
+    public ResponseEntity postTracking(@RequestHeader("cid") Long cid,
+                                       @RequestHeader("uid") String uid,
+                                       @RequestBody DocumentTrackingHistoryCommand payload) {
+        try {
+            return ResponseUtils.handlerSuccess(documentService.trackingHistory(cid, uid, payload));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }

@@ -16,6 +16,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class EvaluationDocumentCheckDto {
+    private String id;
     private String biddingCode;
     private String vendorCode;
     private String vendorName;

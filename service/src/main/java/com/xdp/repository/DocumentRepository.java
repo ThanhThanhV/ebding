@@ -115,4 +115,12 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
 
     boolean existsByCompanyIdAndRefTypeAndRefIdAndNameAndStatus(Long companyId, String refType, String refId,
                                                                  String name, int status);
+
+    @Query(value = "select doc from Document doc " +
+            "where (doc.biddingPackageCode = :biddingPackageCode or COALESCE(:biddingPackageCode, '#') = '#') " +
+            "and doc.status = :status " +
+            "and (doc.refId = :refId or COALESCE(:refId, '#') = '#') " +
+            "and (doc.refType = :refType or COALESCE(:refType, '#') = '#') " +
+            "order by doc.createDate asc ")
+    List<Document> findSignedByRefTypeAndRefIdAndStatus(String biddingPackageCode, String refType, String refId, Integer status);
 }
