@@ -133,6 +133,15 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, type, evaluationType));
     }
 
+    @GetMapping("/vendor/{vendorCode}/check")
+    public ResponseEntity checkVendor(@RequestHeader("cid") Long cid,
+                                      @RequestHeader("uid") String uid,
+                                      @RequestParam String biddingCode,
+                                      @RequestParam String evaluationType,
+                                      @PathVariable("vendorCode") String vendorCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.checkVendor(cid, uid, biddingCode, vendorCode, evaluationType));
+    }
+
     @GetMapping("/bidding/done")
     public ResponseEntity getAllBiddingDone(@RequestHeader("cid") Long cid,
                                             @RequestHeader("uid") String uid,

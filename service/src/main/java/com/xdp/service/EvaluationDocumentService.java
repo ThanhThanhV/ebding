@@ -1396,6 +1396,17 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return result;
     }
 
+    public Boolean checkVendor(Long cid, String uid, String biddingCode, String vendorCode , String evaluationType) {
+        List<EvaluationDocument> evaluationDocumentList = repository.findByBiddingCodeAndStateAndEvaluationTypeAndFinalEvaluationAndVendorCodeAndStatus(biddingCode, "NEW", evaluationType, true, vendorCode, Constants.ENTITY_ACTIVE);
+
+        for (EvaluationDocument eva : evaluationDocumentList){
+            if (eva.getResult() == null){
+                return false;
+            }
+        }
+        return true;
+    }
+
     public Page getAllBiddingDone(Long cid, String uid, String vendorSelectionMethod, String type) {
         List<EvaluationDocument> listDone = new ArrayList<>();
         List<EvaluationDocument> listPending = new ArrayList<>();
