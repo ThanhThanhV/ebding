@@ -10,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/evaluation-document")
@@ -51,9 +53,9 @@ public class EvaluationDocumentApi {
 
     @PostMapping("/finance/{biddingCode}/create-update")
     public ResponseEntity createOrUpdateEvaluationDetailFinance(@RequestHeader("cid") Long cid,
-                                                         @RequestHeader("uid") String uid,
-                                                         @RequestBody() EvaluationDocumentDetailFinanceCreateCommand command,
-                                                         @PathVariable("biddingCode") String biddingCode) {
+                                                                @RequestHeader("uid") String uid,
+                                                                @RequestBody() EvaluationDocumentDetailFinanceCreateCommand command,
+                                                                @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.createOrUpdateDetailFinance(cid, uid, command, biddingCode));
     }
 
@@ -94,9 +96,9 @@ public class EvaluationDocumentApi {
 
     @PostMapping("/finance/complete/{biddingCode}")
     public ResponseEntity completeEvaluationFinance(@RequestHeader("cid") Long cid,
-                                                 @RequestHeader("uid") String uid,
-                                                 @RequestParam String evaluationType,
-                                                 @PathVariable("biddingCode") String biddingCode) {
+                                                    @RequestHeader("uid") String uid,
+                                                    @RequestParam String evaluationType,
+                                                    @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.completeEvaluationFinance(cid, uid, biddingCode, evaluationType));
     }
 
@@ -133,10 +135,11 @@ public class EvaluationDocumentApi {
 
     @GetMapping("/bidding/done")
     public ResponseEntity getAllBiddingDone(@RequestHeader("cid") Long cid,
-                                               @RequestHeader("uid") String uid,
-                                            @RequestParam String vendorSelectionMethod) {
+                                            @RequestHeader("uid") String uid,
+                                            @RequestParam String vendorSelectionMethod,
+                                            @RequestParam String type) {
         try {
-            return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllBiddingDone(cid, uid, vendorSelectionMethod));
+            return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllBiddingDone(cid, uid, vendorSelectionMethod, type));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
@@ -144,18 +147,18 @@ public class EvaluationDocumentApi {
 
     @GetMapping("/all-evaluation/{biddingCode}")
     public ResponseEntity getAllEvaluation(@RequestHeader("cid") Long cid,
-                                               @RequestHeader("uid") String uid,
-                                               @RequestParam String type,
-                                               @PathVariable("biddingCode") String biddingCode) {
+                                           @RequestHeader("uid") String uid,
+                                           @RequestParam String type,
+                                           @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllEvaluation(cid, uid, biddingCode, type));
     }
 
 
     @GetMapping("/final/result/{biddingCode}")
     public ResponseEntity getResult(@RequestHeader("cid") Long cid,
-                                                @RequestHeader("uid") String uid,
-                                                @RequestParam String partCode,
-                                                @PathVariable(value = "biddingCode") String biddingCode) {
+                                    @RequestHeader("uid") String uid,
+                                    @RequestParam String partCode,
+                                    @PathVariable(value = "biddingCode") String biddingCode) {
         try {
             return ResponseUtils.handlerSuccess(evaluationDocumentService.getByBiddingCode(cid, uid, biddingCode));
         } catch (Exception ex) {
@@ -163,10 +166,10 @@ public class EvaluationDocumentApi {
         }
     }
 
-    @PostMapping("/send/{evaluationDocumentId}")
+    @PostMapping("/send")
     public ResponseEntity sendNegotiation(@RequestHeader("cid") Long cid,
-                                                 @RequestHeader("uid") String uid,
-                                                 @PathVariable("evaluationDocumentId") String evaluationDocumentId) {
+                                          @RequestHeader("uid") String uid,
+                                          @RequestParam List<String> evaluationDocumentId) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.sendNegotiation(cid, uid, evaluationDocumentId));
     }
 
