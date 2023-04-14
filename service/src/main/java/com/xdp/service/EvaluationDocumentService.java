@@ -18,6 +18,7 @@ import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
 import com.xdp.utils.enums.BpVendorEvaluationStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -1384,7 +1385,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return result;
     }
 
-    public List<String> getAllBiddingDone(Long cid, String uid, String vendorSelectionMethod) {
+    public Page<BiddingPackageDto> getAllBiddingDone(Long cid, String uid, String vendorSelectionMethod) {
         List<EvaluationDocument> listDone = repository.findByTypeAndDoneAndStatus("TC", true, Constants.ENTITY_ACTIVE);
         List<EvaluationDocument> listPending = repository.findByTypeAndDoneAndStatus("TC", false, Constants.ENTITY_ACTIVE);
         Set<String> biddingDone = new HashSet<>();
@@ -1403,15 +1404,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 .collect(Collectors.toList());
         //vendorSelectionMethod
         if (differences.size() == 0){
-            return new ArrayList<>();
-        }
-        Page<BiddingPackageDto> filterVendorMethod = biddingPackageService.filterByCodes(cid, differences, null, null, List.of(vendorSelectionMethod), null, null , Pageable.unpaged());
-        List<String> biddingValid = new ArrayList<>();
-        for (BiddingPackageDto i : filterVendorMethod.getContent()) {
-            biddingValid.add(i.getCode());
+            return new PageImpl<>(new ArrayList<>(), Pageable.unpaged(), 0);
         }
 
-        return biddingValid;
+        Page<BiddingPackageDto> filterVendorMethod = biddingPackageService.filterByCodes(cid, differences, null, null, List.of(vendorSelectionMethod), null, null , Pageable.unpaged());
+        return filterVendorMethod;
     }
 
     public EvaluationFormDto getAllEvaluation(Long cid, String uid, String biddingCode, String type) {
