@@ -13,6 +13,7 @@ public interface EvaluationDocumentRepository extends BaseRepo<EvaluationDocumen
     Optional<EvaluationDocument> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
 
     Optional<EvaluationDocument> findByIdAndStatus(String id, int status);
+    List<EvaluationDocument> findByIdInAndStatus(List<String> ids, int status);
 
     Optional<EvaluationDocument> findByIdAndStateIn(String id, Set<String> states);
 
@@ -31,10 +32,14 @@ public interface EvaluationDocumentRepository extends BaseRepo<EvaluationDocumen
 
     List<EvaluationDocument> findByBiddingCodeAndStateAndFinalEvaluationAndStatus(String biddingCode, String state, Boolean finalEvaluation, int status);
     List<EvaluationDocument> findByBiddingCodeAndStateAndEvaluationTypeAndFinalEvaluationAndStatus(String biddingCode, String state, String evaluationType, Boolean finalEvaluation, int status);
+    List<EvaluationDocument> findByBiddingCodeAndStateAndEvaluationTypeAndFinalEvaluationAndVendorCodeAndStatus(String biddingCode, String state, String evaluationType, Boolean finalEvaluation, String vendorCode, int status);
 
     List<EvaluationDocument> findByStateAndFinalEvaluationAndStatus(String state, Boolean finalEvaluation, int status);
 
     List<EvaluationDocument> findByBiddingCodeAndEvaluationTypeAndVendorCodeAndTypeAndStatusOrderByEvaluationDateDesc(String biddingCode, String evaluationType, String vendorCode, String type, int status);
     List<EvaluationDocument> findByBiddingCodeAndEvaluationTypeAndTypeAndStatus(String biddingCode, String evaluationType, String type, int status);
     List<EvaluationDocument> findByTypeAndDoneAndStatus(String type, Boolean done, int status);
+
+    List<EvaluationDocument> findByTypeAndFinalEvaluationAndStateAndStatus(String type, Boolean finalEvaluation, String state, int status);
+    List<EvaluationDocument> findByTypeAndFinalEvaluationAndStateNotAndStatus(String type, Boolean finalEvaluation, String state, int status);
 }

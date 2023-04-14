@@ -554,7 +554,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 evaluationDocument.setTotalScore(command.getTotalScore());
                 evaluationDocument.setComment(command.getComment());
                 evaluationDocument.setEvaluationDate(now);
-                evaluationDocument.setTechScore(scoreTech);
+                evaluationDocument.setTechScore(totalScore);
                 repository.save(evaluationDocument);
 
                 if (result.size() > 0) {
@@ -1150,14 +1150,17 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return check.get();
     }
 
-    public EvaluationDocument sendNegotiation(Long cid, String uid, String id) {
-        Optional<EvaluationDocument> check = repository.findByIdAndStatus(id, Constants.ENTITY_ACTIVE);
+    public List<EvaluationDocument> sendNegotiation(Long cid, String uid, List<String> ids) {
+        List<EvaluationDocument> check = repository.findByIdInAndStatus(ids, Constants.ENTITY_ACTIVE);
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot found");
         }
-        check.get().setStatusNegotiation("YES");
-        repository.save(check.get());
-        return check.get();
+        for(EvaluationDocument eva : check){
+            eva.setStatusNegotiation("YES");
+        }
+
+        repository.saveAll(check);
+        return check;
     }
 
     public List<EvaluationDocument> completeEvaluationFinance(Long cid, String uid, String biddingCode, String evaluationType) {
@@ -1393,9 +1396,28 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return result;
     }
 
-    public Page getAllBiddingDone(Long cid, String uid, String vendorSelectionMethod) {
-        List<EvaluationDocument> listDone = repository.findByTypeAndDoneAndStatus("TC", true, Constants.ENTITY_ACTIVE);
-        List<EvaluationDocument> listPending = repository.findByTypeAndDoneAndStatus("TC", false, Constants.ENTITY_ACTIVE);
+    public Boolean checkVendor(Long cid, String uid, String biddingCode, String vendorCode , String evaluationType) {
+        List<EvaluationDocument> evaluationDocumentList = repository.findByBiddingCodeAndStateAndEvaluationTypeAndFinalEvaluationAndVendorCodeAndStatus(biddingCode, "NEW", evaluationType, true, vendorCode, Constants.ENTITY_ACTIVE);
+
+        for (EvaluationDocument eva : evaluationDocumentList){
+            if (eva.getResult() == null){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public Page getAllBiddingDone(Long cid, String uid, String vendorSelectionMethod, String type) {
+        List<EvaluationDocument> listDone = new ArrayList<>();
+        List<EvaluationDocument> listPending = new ArrayList<>();
+        if (type.equals("TC")) {
+            listDone = repository.findByTypeAndDoneAndStatus("TC", true, Constants.ENTITY_ACTIVE);
+            listPending = repository.findByTypeAndDoneAndStatus("TC", false, Constants.ENTITY_ACTIVE);
+        } else {
+            listDone = repository.findByTypeAndFinalEvaluationAndStateAndStatus("KT", true, "APPROVED", Constants.ENTITY_ACTIVE);
+            listPending = repository.findByTypeAndFinalEvaluationAndStateNotAndStatus("KT", true, "APPROVED", Constants.ENTITY_ACTIVE);
+        }
+
         Set<String> biddingDone = new HashSet<>();
         Set<String> biddingPending = new HashSet<>();
         for (EvaluationDocument item : listDone) {

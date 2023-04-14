@@ -15,6 +15,7 @@ import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
+import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.*;
 import lombok.NonNull;
@@ -766,11 +767,16 @@ public class BiddingPackageService implements Loggable {
     public void cancelPartOf(Long companyId, String userId, String code, List<String> partCodes) {
         if (partCodes.contains("ALL") || partCodes.contains("all")) {
             changeState(companyId, userId, code, BiddingPackageEnum.CANCEL.getValue(), "cancel part");
+            // update currentCode
+            updatePartCode(code, null);
 
         } else {
             // cancel each part
             biddingPackageItemService.deleteItemsByPartCodeAndBiddingPackageCode(companyId, userId, code, partCodes);
+            // update currentPartCodes
+            updateCurrentPartCodeAfterCancel(code, partCodes);
         }
+
     }
 
     // Kiểm tra gói thầu có đơn hàng > 5 tỉ
@@ -800,10 +806,25 @@ public class BiddingPackageService implements Loggable {
                 companyId, prNumbers, priorities, Constants.ENTITY_ACTIVE);
     }
 
-    public void updatePartCode(String code, String currentPartCodes) {
+    public void updatePartCode(String code, List<String> partCodes) {
+        String currentPartCodes = StringFormat.convertToString(partCodes, ";");
+
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
         biddingPackage.setCurrentPartCodes(currentPartCodes);
         if (biddingPackage.getPartCodes() == null) biddingPackage.setPartCodes(currentPartCodes);
         biddingPackageRepository.save(biddingPackage);
+    }
+    public void updateCurrentPartCodeAfterCancel(String code, List<String> canceledPartCodes) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+
+        if (biddingPackage.getCurrentPartCodes() != null) {
+            List<String> currentPartCodes = StringFormat.parsToList(biddingPackage.getCurrentPartCodes(), ";");
+            currentPartCodes.removeAll(canceledPartCodes);
+
+            if (currentPartCodes.isEmpty()) biddingPackage.setCurrentPartCodes(null);
+            else biddingPackage.setCurrentPartCodes(StringFormat.convertToString(currentPartCodes, ";"));
+
+            biddingPackageRepository.save(biddingPackage);
+        }
     }
 }
