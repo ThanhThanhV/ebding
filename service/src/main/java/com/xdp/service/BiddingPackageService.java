@@ -799,4 +799,11 @@ public class BiddingPackageService implements Loggable {
         return purchaseRequisitionRepository.existsByCompanyIdAndPrNumberInAndPriorityInAndStatus(
                 companyId, prNumbers, priorities, Constants.ENTITY_ACTIVE);
     }
+
+    public void updatePartCode(String code, String currentPartCodes) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+        biddingPackage.setCurrentPartCodes(currentPartCodes);
+        if (biddingPackage.getPartCodes() == null) biddingPackage.setPartCodes(currentPartCodes);
+        biddingPackageRepository.save(biddingPackage);
+    }
 }

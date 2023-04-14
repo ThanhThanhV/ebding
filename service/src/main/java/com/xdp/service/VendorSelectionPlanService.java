@@ -4,21 +4,19 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.VspCreateUpdateCommand;
 import com.xdp.command.VspPartCreateCommand;
 import com.xdp.dto.*;
+import com.xdp.extern.DecideService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
-import com.xdp.model.BiddingPackageItem;
-import com.xdp.model.BiddingPackageItemQuotation;
 import com.xdp.model.VendorSelectionPlan;
 import com.xdp.model.VendorSelectionPlanDecision;
-import com.xdp.repository.BiddingPackageItemQuotationRepository;
 import com.xdp.repository.VendorSelectionPlanDecisionRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.DateFormatter;
+import com.xdp.utils.StringFormat;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.VspStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang3.compare.ComparableUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +26,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 
 @Service
@@ -213,7 +213,19 @@ public class VendorSelectionPlanService implements Loggable {
                 .contains(nextState)) {
             vsp.setReply(reason);
         }
-        return vendorSelectionPlanRepository.save(vsp);
+        vsp = vendorSelectionPlanRepository.save(vsp);
+
+        // save part to package
+        if (Objects.equals(vsp.getState(), VspStateEnum.APPROVED.getValue())) {
+            Integer partTotal = Integer.valueOf(vsp.getPartNumber());
+            List<Integer> partCodes = IntStream.range(1, partTotal + 1).boxed().collect(Collectors.toList());
+            List<String> strPartCodes = partCodes.stream().map(Object::toString).collect(Collectors.toList());
+            // save to package
+            StaticContextAccessor.getBean(BiddingPackageService.class).updatePartCode(
+                    vsp.getBiddingPackageCode(), StringFormat.convertToString(strPartCodes, ";"));
+        }
+
+        return vsp;
     }
 
     @Transactional(readOnly = true)

@@ -19,6 +19,7 @@ import com.xdp.model.BiddingDecisionNote;
 import com.xdp.model.BiddingReport;
 import com.xdp.repository.BiddingDecisionNoteRepository;
 import com.xdp.repository.BiddingReportRepository;
+import com.xdp.utils.StringFormat;
 import com.xdp.utils.enums.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -91,7 +92,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         biddingDecisionNote.setUpdateBy(actorId);
 
         if (command.getPartNumbers() != null) {
-            String partNumbers = ";" + String.join(";", command.getPartNumbers()) + ";";
+            String partNumbers = StringFormat.convertToString(command.getPartNumbers(), ";");
             biddingDecisionNote.setPartNumbers(partNumbers);
         }
 
@@ -118,7 +119,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         biddingDecisionNote.setSuggest(command.getSuggest());
 
         if (command.getPartNumbers() != null) {
-            String partNumbers = ";" + String.join(";", command.getPartNumbers()) + ";";
+            String partNumbers = StringFormat.convertToString(command.getPartNumbers(), ";");
             biddingDecisionNote.setPartNumbers(partNumbers);
 
         } else {
@@ -150,7 +151,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
 
         // thực hiện cập nhật hủy 1 phần, 2 phần, hủy toàn phần
         if (Objects.equals(state, BiddingDecisionNoteStateEnum.APPROVED.getValue())) {
-            List<String> partCodes = Arrays.asList(biddingDecisionNote.getPartNumbers().substring(1, biddingDecisionNote.getPartNumbers().length() - 1).split(";"));
+            List<String> partCodes = StringFormat.parsToList(biddingDecisionNote.getPartNumbers(), ";");
 
             StaticContextAccessor.getBean(BiddingPackageService.class).cancelPartOf(companyId, actorId,
                     biddingDecisionNote.getBiddingPackageCode(), partCodes);
@@ -194,7 +195,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
 
         if (command.getSentEmailVendors() != null) {
-            String sentEmailVendors = ";" + String.join(";", command.getSentEmailVendors()) + ";";
+            String sentEmailVendors = StringFormat.convertToString(command.getSentEmailVendors(), ";");
             biddingDecisionNote.setSentEmailVendors(sentEmailVendors);
 
         } else {

@@ -158,4 +158,9 @@ public class BiddingPackage extends PersistableEntity<String> {
 
     private Long bidEffectiveCoverTime; // hiệu lực của đảm bảo, bảo lãnh
     private String bidEffectiveCoverUnit;
+
+    // chia phần và thành phần hủy
+    private String partCodes; // toàn bộ phần: lưu dạng ;1;2;3;4;
+    private String currentPartCodes; // số phần còn lại ;1;2;3;4;
+
 }
