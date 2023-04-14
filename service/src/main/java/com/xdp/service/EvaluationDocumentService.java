@@ -1386,7 +1386,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     public List<String> getAllBiddingDone(Long cid, String uid, String vendorSelectionMethod) {
         List<EvaluationDocument> listDone = repository.findByTypeAndDoneAndStatus("TC", true, Constants.ENTITY_ACTIVE);
-        List<EvaluationDocument> listPending = repository.findByTypeAndDoneAndStatus("TC", true, Constants.ENTITY_ACTIVE);
+        List<EvaluationDocument> listPending = repository.findByTypeAndDoneAndStatus("TC", false, Constants.ENTITY_ACTIVE);
         Set<String> biddingDone = new HashSet<>();
         Set<String> biddingPending = new HashSet<>();
         for (EvaluationDocument item : listDone) {
@@ -1402,6 +1402,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 .filter(element -> !biddingPending.contains(element))
                 .collect(Collectors.toList());
         //vendorSelectionMethod
+        if (differences.size() == 0){
+            return new ArrayList<>();
+        }
         Page<BiddingPackageDto> filterVendorMethod = biddingPackageService.filterByCodes(cid, differences, null, null, List.of(vendorSelectionMethod), null, null , Pageable.unpaged());
         List<String> biddingValid = new ArrayList<>();
         for (BiddingPackageDto i : filterVendorMethod.getContent()) {
