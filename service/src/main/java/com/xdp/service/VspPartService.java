@@ -376,16 +376,16 @@ public class VspPartService implements Loggable {
 
             for (BiddingPackageItemQuotationDto itemDto : dto.getItems()) {
                 if (itemDto.getNewPricePerItemPortal() != null) {
-                    totalPriceNotVAT = totalPriceNotVAT.add(itemDto.getNewPricePerItemPortal()
+                    totalPriceNotVAT = totalPriceNotVAT.add((itemDto.getNewPricePerItemPortal() == null ? new BigDecimal(1) : itemDto.getNewPricePerItemPortal())
                             .multiply(itemDto.getQuantityProducer() == null ? new BigDecimal(1) : itemDto.getQuantityProducer()));
-                    totalVAT = totalVAT.add(itemDto.getNewPricePerItemPortal()
+                    totalVAT = totalVAT.add((itemDto.getNewPricePerItemPortal() == null ? new BigDecimal(1) : itemDto.getNewPricePerItemPortal())
                             .multiply(itemDto.getQuantityProducer() == null ? new BigDecimal(1) : itemDto.getQuantityProducer())
                             .multiply(new BigDecimal(100).add(itemDto.getTax() == null ? new BigDecimal(0) : itemDto.getTax()))
                             .divide(new BigDecimal(100)));
                 } else {
-                    totalPriceNotVAT = totalPriceNotVAT.add(itemDto.getPricePerItem()
+                    totalPriceNotVAT = totalPriceNotVAT.add((itemDto.getPricePerItem() == null ? new BigDecimal(1) : itemDto.getPricePerItem())
                             .multiply(itemDto.getQuantityProducer() == null ? new BigDecimal(1) : itemDto.getQuantityProducer()));
-                    totalVAT = totalVAT.add(itemDto.getPricePerItem()
+                    totalVAT = totalVAT.add((itemDto.getPricePerItem() == null ? new BigDecimal(1) : itemDto.getPricePerItem())
                             .multiply(itemDto.getQuantityProducer() == null ? new BigDecimal(1) : itemDto.getQuantityProducer())
                             .multiply(new BigDecimal(100).add(itemDto.getTax() == null ? new BigDecimal(0) : itemDto.getTax()))
                             .divide(new BigDecimal(100)));
