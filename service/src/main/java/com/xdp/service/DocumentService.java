@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
+import javax.print.Doc;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -669,6 +670,16 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return result;
     }
 
+    private HashMap<String, Integer> trackingAction(String type, String refType, List<String> refIds, String contentType, String contentId, String source) {
+        List<ActionHistory> actionHistories = actionHistoryRepository.findByTypeAndRefTypeAndRefIdInAndContentTypeAndContentIdAndSource(
+                type, refType, refIds, contentType, contentId, source);
+
+        if (actionHistories.size() == 0) return new HashMap<>();
+        return (HashMap<String, Integer>) actionHistories.stream().collect(
+                Collectors.toMap(ActionHistory::getRefId, ActionHistory::getCount));
+
+    }
+
     public List<DocumentDto> getForPortal(Long cid, String portalUserId, String refType, String refId) {
         List<String> refTypes = Arrays.asList("BiddingPackageLetter", "BiddingDocument", "BiddingPackageQA", "BiddingPackageQA_HSDT");
         List<Document> docs = repository.findByBiddingPackageCodeAndStatusForPortal(refId, refTypes, Constants.ENTITY_ACTIVE);
@@ -681,18 +692,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             List<String> documentIds = documentDtos.stream().map(DocumentDto::getId).collect(Collectors.toList());
 
-            List<ActionHistory> actionHistories = actionHistoryRepository.findByTypeAndRefTypeAndRefIdInAndContentTypeAndContentIdAndSource(
-                    ActionTypeEnum.DOWNLOAD.getValue(),
-                    Document.class.getSimpleName(),
-                    documentIds,
-                    VendorUser.class.getSimpleName(),
-                    vendorUser.get().getVendorCode(),
-                    FromSourceEnum.PORTAL.getValue()
-            );
+            HashMap<String, Integer> histories = trackingAction(ActionTypeEnum.DOWNLOAD.getValue(),
+                    Document.class.getSimpleName(), documentIds, VendorUser.class.getSimpleName(),
+                    vendorUser.get().getVendorCode(), FromSourceEnum.PORTAL.getValue());
 
-            if (actionHistories.size() == 0) return documentDtos;
-            HashMap<String, Integer> histories = (HashMap<String, Integer>) actionHistories.stream().collect(
-                    Collectors.toMap(ActionHistory::getRefId, ActionHistory::getCount));
+            if (histories.isEmpty()) return documentDtos;
+
             for(DocumentDto item: documentDtos) {
                 if (histories.containsKey(item.getId())) {
                     item.setDownCount(histories.get(item.getId()));
@@ -791,6 +796,29 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         DocumentDto documentDto = MapperUtils.map(document, DocumentDto.class);
         documentDto.setDownCount(actionHistory.getCount());
         return documentDto;
+    }
+
+    public List<DocumentDto> trackingHistory(Long cid, String uid, DocumentTrackingHistoryCommand payload) {
+        List<Document> documents = repository.findSignedByRefTypeAndRefIdAndStatus(
+                payload.getBiddingPackageCode(), payload.getRefType(), payload.getRefId(), Constants.ENTITY_ACTIVE);
+
+        List<DocumentDto> documentDtos = MapperUtils.map(documents, DocumentDto.class);
+
+        List<String> documentIds = documentDtos.stream().map(DocumentDto::getId).collect(Collectors.toList());
+
+        HashMap<String, Integer> histories = trackingAction(ActionTypeEnum.DOWNLOAD.getValue(),
+                Document.class.getSimpleName(), documentIds, VendorUser.class.getSimpleName(),
+                payload.getVendorCode(), FromSourceEnum.PORTAL.getValue());
+
+        if (histories.isEmpty()) return documentDtos;
+
+        for(DocumentDto item: documentDtos) {
+            if (histories.containsKey(item.getId())) {
+                item.setDownCount(histories.get(item.getId()));
+            }
+        }
+
+        return documentDtos;
     }
 }
 
