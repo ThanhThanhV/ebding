@@ -73,17 +73,22 @@ public class EvaluationCriteriaService {
         for(Map.Entry<String, List<EvaluationCriteria>> entry : map.entrySet()){
             for(EvaluationType item : evaluationType){
                 if(entry.getKey().equals(item.getId())){
+                    // @@@FIXME: kiểm tra lại với số không lẻ, lấy sau dấu ","
                     BigDecimal evaluationAnnualRevenue = item.getAverageAnnualRevenue() == null
                             ? BigDecimal.ZERO :
-                            item.getAverageAnnualRevenue().setScale(0);
+                            item.getAverageAnnualRevenue();
+
                     BigDecimal financialResourceAmount = item.getFinancialResourceAmount() == null ?
                             BigDecimal.ZERO :
-                            item.getFinancialResourceAmount().setScale(0);
+                            item.getFinancialResourceAmount();
+
                     BigDecimal sameContractAmount = item.getSameContractAmount() == null ?
                             BigDecimal.ZERO :
-                            item.getSameContractAmount().setScale(0);
+                            item.getSameContractAmount();
+
                     List<EvaluationCriteria> criteria = processFillData(evaluationAnnualRevenue, financialResourceAmount,
                             sameContractAmount, entry.getValue());
+
                     modifiedCriteria.addAll(criteria);
                 }
             }

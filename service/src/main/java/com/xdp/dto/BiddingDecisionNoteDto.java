@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
 import com.google.gson.Gson;
+import com.xdp.utils.StringFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -65,7 +66,7 @@ public class BiddingDecisionNoteDto {
                 return null;
             }
             // split có thể có nhiều --> ;ALL;1;2;3; --> remove first and last character of string
-            return Arrays.asList(this.partNumbers.substring(1, this.partNumbers.length() - 1).split(";"));
+            return StringFormat.parsToList(this.partNumbers, ";");
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
@@ -77,7 +78,7 @@ public class BiddingDecisionNoteDto {
             if (this.sentEmailVendors == null) {
                 return new ArrayList<>();
             }
-            return Arrays.asList(this.sentEmailVendors.substring(1, this.sentEmailVendors.length() - 1).split(";"));
+            return StringFormat.parsToList(this.sentEmailVendors, ";");
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return new ArrayList<>();
