@@ -77,7 +77,7 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public Page<BiddingPackageDto> filterByCodes(Long companyId, List<String> codes, List<String> state, List<String> biddingType,
+    public Page filterByCodes(Long companyId, List<String> codes, List<String> state, List<String> biddingType,
                                           List<String> vendorSelectionMethod,
                                           List<String> contractType, List<String> biddingPackageType, Pageable pageable){
         if(codes == null || codes.isEmpty()){

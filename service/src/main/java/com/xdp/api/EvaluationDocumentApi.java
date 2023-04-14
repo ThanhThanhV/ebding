@@ -135,7 +135,11 @@ public class EvaluationDocumentApi {
     public ResponseEntity getAllBiddingDone(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
                                             @RequestParam String vendorSelectionMethod) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllBiddingDone(cid, uid, vendorSelectionMethod));
+        try {
+            return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllBiddingDone(cid, uid, vendorSelectionMethod));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
     }
 
     @GetMapping("/all-evaluation/{biddingCode}")
@@ -150,6 +154,7 @@ public class EvaluationDocumentApi {
     @GetMapping("/final/result/{biddingCode}")
     public ResponseEntity getResult(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
+                                                @RequestParam String partCode,
                                                 @PathVariable(value = "biddingCode") String biddingCode) {
         try {
             return ResponseUtils.handlerSuccess(evaluationDocumentService.getByBiddingCode(cid, uid, biddingCode));
