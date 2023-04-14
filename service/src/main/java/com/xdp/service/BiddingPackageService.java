@@ -765,18 +765,18 @@ public class BiddingPackageService implements Loggable {
 
     // Thực hiện hủy các phần của 1 gói thầu
     public void cancelPartOf(Long companyId, String userId, String code, List<String> partCodes) {
-        String currenPartCodes = null;
         if (partCodes.contains("ALL") || partCodes.contains("all")) {
             changeState(companyId, userId, code, BiddingPackageEnum.CANCEL.getValue(), "cancel part");
-            // currenPartCodes = null;
+            // update currentCode
+            updatePartCode(code, null);
 
         } else {
             // cancel each part
             biddingPackageItemService.deleteItemsByPartCodeAndBiddingPackageCode(companyId, userId, code, partCodes);
-            currenPartCodes = StringFormat.convertToString(partCodes, ";");
+            // update currentPartCodes
+            updateCurrentPartCodeAfterCancel(code, partCodes);
         }
-        // update currentPartCodes
-        updatePartCode(code, currenPartCodes);
+
     }
 
     // Kiểm tra gói thầu có đơn hàng > 5 tỉ
@@ -806,10 +806,25 @@ public class BiddingPackageService implements Loggable {
                 companyId, prNumbers, priorities, Constants.ENTITY_ACTIVE);
     }
 
-    public void updatePartCode(String code, String currentPartCodes) {
+    public void updatePartCode(String code, List<String> partCodes) {
+        String currentPartCodes = StringFormat.convertToString(partCodes, ";");
+
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
         biddingPackage.setCurrentPartCodes(currentPartCodes);
         if (biddingPackage.getPartCodes() == null) biddingPackage.setPartCodes(currentPartCodes);
         biddingPackageRepository.save(biddingPackage);
+    }
+    public void updateCurrentPartCodeAfterCancel(String code, List<String> canceledPartCodes) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+
+        if (biddingPackage.getCurrentPartCodes() != null) {
+            List<String> currentPartCodes = StringFormat.parsToList(biddingPackage.getCurrentPartCodes(), ";");
+            currentPartCodes.removeAll(canceledPartCodes);
+
+            if (currentPartCodes.isEmpty()) biddingPackage.setCurrentPartCodes(null);
+            else biddingPackage.setCurrentPartCodes(StringFormat.convertToString(currentPartCodes, ";"));
+
+            biddingPackageRepository.save(biddingPackage);
+        }
     }
 }
