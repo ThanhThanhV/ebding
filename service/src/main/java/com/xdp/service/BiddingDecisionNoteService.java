@@ -67,7 +67,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(companyId,
                 command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE).orElseThrow(() -> new BsrException(400, "not-found"));
 
-        if ( biddingPackage.getCurrentPartCodes() == null) {
+        if (biddingPackage.getCurrentPartCodes() == null) {
             throw new BsrException(400, "package-not-part-for-cancel");
         }
 
@@ -78,9 +78,9 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
                 BiddingDecisionNoteStateEnum.PENDING.getValue()));
 
         // nếu là hủy toàn bộ: thì chỉ đc tạo 1 lần
-        if (command.isCancelFull()) {
-            availableStates.add(BiddingDecisionNoteStateEnum.APPROVED.getValue());
-        }
+//        if (command.isCancelFull()) {
+//            availableStates.add(BiddingDecisionNoteStateEnum.APPROVED.getValue());
+//        }
 
         // nếu là hủy 1 phần: cho phép tạo nhiều lần, dựa vào số phần còn lại
 
