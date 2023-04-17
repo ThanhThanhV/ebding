@@ -6,7 +6,6 @@ import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.BiddingDecisionNote;
 import com.xdp.model.NegotiationContractReport;
 import com.xdp.model.NegotiationContractReportDetail;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
@@ -406,9 +405,9 @@ public class NegotiationContractReportService {
         List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatus(ids, Constants.ENTITY_ACTIVE);
         List<NegotiationContractReportResponseDto> response = MapperUtils.map(check, NegotiationContractReportResponseDto.class);
-        for (NegotiationContractReportResponseDto item : response){
-            for (NegotiationContractReportDetail detail : list){
-                if(item.getId().equals(detail.getNegotiationContractReportId())){
+        for (NegotiationContractReportResponseDto item : response) {
+            for (NegotiationContractReportDetail detail : list) {
+                if (item.getId().equals(detail.getNegotiationContractReportId())) {
                     NegotiationContractReportDetailDto detailDtos = MapperUtils.map(detail, NegotiationContractReportDetailDto.class);
                     item.setDetails(detailDtos);
                 }
@@ -416,8 +415,38 @@ public class NegotiationContractReportService {
         }
 
 
-
         return response;
+    }
+
+    @Transactional(readOnly = true)
+    public List<NegotiationDateDto> getNewestNegoDate(Long cid, String uid, String biddingCode, String vendorCode) {
+        List<NegotiationContractReport> check =
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateOrderByCreateDateDesc("CVDP", biddingCode, "APPROVED");
+
+        if (check.isEmpty()) {
+            throw new BusinessException("appraisal_report_not_found");
+        }
+        String id = null;
+        for (NegotiationContractReport report : check){
+            if (report.getVendorCode().equals(vendorCode)){
+                id = report.getId();
+                break;
+            }
+        }
+        if (id == null || id.equals("")){
+            return new ArrayList<>();
+        }
+
+        NegotiationContractReportDto dto = findOneNego(cid, uid, id);
+        List<NegotiationDateDto> result = new ArrayList<>();
+        for (NegotiationContractReportDetailDto item : dto.getDetails()) {
+            NegotiationDateDto i = new NegotiationDateDto();
+            i.setPartCode(item.getPartCode());
+            i.setNegotiationDate(item.getNegotiationDate());
+            result.add(i);
+        }
+
+        return result;
     }
 
     @Transactional
