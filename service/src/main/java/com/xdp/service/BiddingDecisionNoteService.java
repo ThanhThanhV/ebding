@@ -155,6 +155,10 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
 
             StaticContextAccessor.getBean(BiddingPackageService.class).cancelPartOf(companyId, actorId,
                     biddingDecisionNote.getBiddingPackageCode(), partCodes);
+
+            // thực hiện hủy toàn bộ các tài liệu liên quan gói thầu
+            StaticContextAccessor.getBean(BiddingPackageService.class).cancelObjectRelationNotCompletedYet(companyId,
+                    biddingDecisionNote.getBiddingPackageCode());
         }
 
         return biddingDecisionNote;

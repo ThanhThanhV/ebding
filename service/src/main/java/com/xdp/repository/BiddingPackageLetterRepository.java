@@ -70,4 +70,10 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
 
     List<BiddingPackageLetter> findByCompanyIdAndBiddingPackageCodeAndStateAndTypeAndStatusOrderByCreateDateAsc
             (Long companyId, String biddingPackageCode, String state, String type, int status);
+
+    List<BiddingPackageLetter> findAllByCompanyIdAndBiddingPackageCodeAndStateInAndStatus(
+            Long companyId, String biddingPackageCode, List<String> states, int status);
+
+    List<BiddingPackageLetter> findAllByCompanyIdAndBiddingPackageCodeAndStateNotInAndStatus(
+            Long companyId, String biddingPackageCode, List<String> states, int status);
 }
