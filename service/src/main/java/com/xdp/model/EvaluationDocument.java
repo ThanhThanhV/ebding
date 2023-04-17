@@ -55,4 +55,5 @@ public class EvaluationDocument extends PersistableEntity<String> {
     private Boolean finalEvaluation; // có p người đánh giá cuối k
     private String partCode;
     private String statusNegotiation;
+    private String groupEvaluation;
 }

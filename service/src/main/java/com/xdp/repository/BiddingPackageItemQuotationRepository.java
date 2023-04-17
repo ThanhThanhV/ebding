@@ -13,6 +13,7 @@ import java.util.Set;
 @Repository
 public interface BiddingPackageItemQuotationRepository extends BaseRepo<BiddingPackageItemQuotation, String> {
     List<BiddingPackageItemQuotation> findByItemIdInAndVendorId(List<String> itemId, String vendorId);
+    List<BiddingPackageItemQuotation> findByItemIdIn(List<String> itemId);
 
     List<BiddingPackageItemQuotation> findByVendorIdAndBiddingCode(String vendorId, String biddingId);
     List<BiddingPackageItemQuotation> findByVendorIdInAndBiddingCode(List<String> vendorId, String biddingId);

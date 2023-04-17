@@ -259,18 +259,26 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         try {
             //@@@TODO: nếu userId != null, tức user đã đăng nhập, thì tiến hành tạo vendor-user gắn với user.
             BiddingPackageVendor entity = MapperUtils.map(payload, BiddingPackageVendor.class);
+
+            // entity.setUserId(userId);
+            if (userId != null || payload.getUserId() != null) {
+                entity.setState(BpVendorStateEnum.PENDING.getValue());
+
+            } else {
+                // chưa đăng nhập, nếu email tồn tại trong vendor_user, cảnh báo:
+                boolean emailExist = vendorUserRepository.existsByCompanyIdAndEmail(companyId, entity.getEmail());
+                if (emailExist) {
+                    throw new BsrException(400, "email-existed");
+                }
+
+                entity.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
+            }
+
             entity.setCreateBy(userId);
             entity.setUpdateBy(userId);
             entity.setCompanyId(companyId);
             entity.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
             entity.setCreateSource(CreateSourceEnum.VENDOR_REGISTRY.getValue());
-
-//            entity.setUserId(userId);
-            if (userId != null || payload.getUserId() != null) {
-                entity.setState(BpVendorStateEnum.PENDING.getValue());
-            } else {
-                entity.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
-            }
 
             // check exits
             Boolean existVendor = repository.existsByBiddingPackageCodeAndTaxIdentificationNumberAndStatus(
@@ -477,8 +485,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         repository.save(biddingPackageVendor);
 
         // update quotation
-        StaticContextAccessor.getBean(BiddingPackageItemService.class).changeStateQuotationByVendorSelectionPlan(
-                companyId, biddingPackageVendor.getCode(), biddingPackageCode);
+//        StaticContextAccessor.getBean(BiddingPackageItemService.class).changeStateQuotationByVendorSelectionPlan(
+//                companyId, biddingPackageVendor.getCode(), biddingPackageCode);
 
         //update number of vendor sent bidding document
 //        StaticContextAccessor.getBean(BiddingPackageService.class).updateDocumentSentVendor(companyId, biddingPackageCode);
