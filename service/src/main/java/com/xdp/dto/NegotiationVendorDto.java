@@ -12,6 +12,7 @@ import lombok.extern.log4j.Log4j2;
 @NoArgsConstructor
 @Log4j2
 public class NegotiationVendorDto {
+    private String vendorCode;
     private String vendorName;
     private String email;
     private String representName; // người đại diện
