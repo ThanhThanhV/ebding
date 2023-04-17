@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.xdp.utils.StringFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -77,4 +78,30 @@ public class BiddingPackageDto {
     private List<String> partCodeList;
     private Object vendorSelectionPlan;
 
+    private String partCodes;
+    private String currentPartCodes;
+
+    public List<String> getPartCodes() {
+        try {
+            if (this.partCodes == null) {
+                return null;
+            }
+            return StringFormat.parsToList(this.partCodes, ";");
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+
+    public List<String> getCurrentPartCodes() {
+        try {
+            if (this.currentPartCodes == null) {
+                return null;
+            }
+            return StringFormat.parsToList(this.currentPartCodes, ";");
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
 }

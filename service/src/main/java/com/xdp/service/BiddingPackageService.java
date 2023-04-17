@@ -51,8 +51,8 @@ public class BiddingPackageService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
-                                          List<String> vendorSelectionMethod,
-                                          List<String> contractType, List<String> biddingPackageType, Pageable pageable){
+                                          List<String> vendorSelectionMethod, List<String> contractType,
+                                          List<String> biddingPackageType, Integer isCanceled, Pageable pageable){
         if(StringUtils.isEmpty(query)){
             query = "#";
         }
@@ -71,8 +71,11 @@ public class BiddingPackageService implements Loggable {
         if(biddingPackageType == null || biddingPackageType.isEmpty()){
             biddingPackageType = null;
         }
-        Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filter
-                (companyId, query, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, pageable);
+        if (isCanceled != null && isCanceled != 1) isCanceled = null;
+
+        Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filter(companyId, query, state, biddingType,
+                vendorSelectionMethod, contractType, biddingPackageType, isCanceled, pageable);
+
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
         return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
     }
@@ -768,7 +771,7 @@ public class BiddingPackageService implements Loggable {
         if (partCodes.contains("ALL") || partCodes.contains("all")) {
             changeState(companyId, userId, code, BiddingPackageEnum.CANCEL.getValue(), "cancel part");
             // update currentCode
-            updatePartCode(code, null);
+            updatePartCode(code, new ArrayList<>());
 
         } else {
             // cancel each part
@@ -818,7 +821,7 @@ public class BiddingPackageService implements Loggable {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
 
         if (biddingPackage.getCurrentPartCodes() != null) {
-            List<String> currentPartCodes = StringFormat.parsToList(biddingPackage.getCurrentPartCodes(), ";");
+            List<String> currentPartCodes = new ArrayList<>(StringFormat.parsToList(biddingPackage.getCurrentPartCodes(), ";"));
             currentPartCodes.removeAll(canceledPartCodes);
 
             if (currentPartCodes.isEmpty()) biddingPackage.setCurrentPartCodes(null);

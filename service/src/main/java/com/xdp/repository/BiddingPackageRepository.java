@@ -28,11 +28,13 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (pa.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and (pa.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
+            "  and ((pa.partCodes <> pa.currentPartCodes) or COALESCE(:isCanceled, 0) = 0) " +
             "order by pa.createDate desc")
     Page<BiddingPackage> filter(@Param("companyId") Long companyId, @Param("query") String query,
                                 @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
                                 @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
-                                @Param("biddingPackageType") List<String> biddingPackageType, Pageable pageable);
+                                @Param("biddingPackageType") List<String> biddingPackageType, Integer isCanceled,
+                                Pageable pageable);
 
     @Query(value = "select pa " +
             "from BiddingPackage pa " +
