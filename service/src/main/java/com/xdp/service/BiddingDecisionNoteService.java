@@ -4,21 +4,17 @@ import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BiddingDecisionNoteCommand;
 import com.xdp.command.BiddingDecisionNotePatchUpdateCommand;
-import com.xdp.command.BiddingReportCommand;
-import com.xdp.command.DecisionCommand;
 import com.xdp.dto.BiddingDecisionNoteDto;
 import com.xdp.dto.BiddingDecisionNoteListDto;
-import com.xdp.dto.BiddingReportDto;
-import com.xdp.dto.BiddingReportListDto;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingDecisionNote;
-import com.xdp.model.BiddingReport;
+import com.xdp.model.BiddingPackage;
 import com.xdp.repository.BiddingDecisionNoteRepository;
-import com.xdp.repository.BiddingReportRepository;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.enums.*;
 import org.springframework.data.domain.Page;
@@ -27,23 +23,22 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
 import java.text.ParseException;
 import java.util.*;
 
 @Service
 public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote, String, BiddingDecisionNoteRepository> implements Loggable {
+    private final BiddingPackageRepository biddingPackageRepository;
 
     final HashMap<String, String> CODE_PREFIX = new HashMap<String, String>(){{
         put("HARD_CANCEL", "QĐHUYTHAU_");
         put("SOFT_CANCEL", "QĐĐTL_");
     }};
 
-    public BiddingDecisionNoteService(BiddingDecisionNoteRepository repository) {
+    public BiddingDecisionNoteService(BiddingDecisionNoteRepository repository,
+                                      BiddingPackageRepository biddingPackageRepository) {
         super(repository);
+        this.biddingPackageRepository = biddingPackageRepository;
     }
 
     @Transactional(readOnly = true)
@@ -69,12 +64,25 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
     public BiddingDecisionNoteDto create(Long companyId, String actorId, BiddingDecisionNoteCommand command) throws Exception {
         BiddingDecisionNote biddingDecisionNote = MapperUtils.map(command, BiddingDecisionNote.class);
 
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(companyId,
+                command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        if ( biddingPackage.getCurrentPartCodes() == null) {
+            throw new BsrException(400, "package-not-part-for-cancel");
+        }
+
         // kiểm tra, nếu đã có biên bản đang ở các trạng thái available khác thì ko cho tạo mới
-        List<String> availableStates = List.of(
+        List<String> availableStates = new ArrayList<>(List.of(
                 BiddingDecisionNoteStateEnum.NEW.getValue(),
                 BiddingDecisionNoteStateEnum.RECALL.getValue(),
-                BiddingDecisionNoteStateEnum.APPROVED.getValue(),
-                BiddingDecisionNoteStateEnum.PENDING.getValue());
+                BiddingDecisionNoteStateEnum.PENDING.getValue()));
+
+        // nếu là hủy toàn bộ: thì chỉ đc tạo 1 lần
+        if (command.isCancelFull()) {
+            availableStates.add(BiddingDecisionNoteStateEnum.APPROVED.getValue());
+        }
+
+        // nếu là hủy 1 phần: cho phép tạo nhiều lần, dựa vào số phần còn lại
 
         Boolean exist = repository.existsByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus(companyId,
                 biddingDecisionNote.getBiddingPackageCode(), biddingDecisionNote.getType(), availableStates, Constants.ENTITY_ACTIVE);
@@ -95,10 +103,6 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
             String partNumbers = StringFormat.convertToString(command.getPartNumbers(), ";");
             biddingDecisionNote.setPartNumbers(partNumbers);
         }
-
-//        if (Objects.equals(command.getType(), BiddingDecisionNoteTypeEnum.HARD_CANCEL.getValue())) {
-//            //
-//        }
 
         biddingDecisionNote = repository.save(biddingDecisionNote);
 
@@ -125,10 +129,6 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         } else {
             biddingDecisionNote.setPartNumbers(null);
         }
-
-//        if (Objects.equals(command.getType(), BiddingDecisionNoteTypeEnum.HARD_CANCEL.getValue())) {
-//            //
-//        }
 
         biddingDecisionNote = repository.save(biddingDecisionNote);
 
