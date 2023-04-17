@@ -518,4 +518,23 @@ public class BiddingPackageLetterService {
 
         }
     }
+
+    public void cancelIfNotCompleteYetByPackage(Long companyId, String biddingPackageCode) {
+        List<String> states = List.of(
+                    BpLetterStateEnum.NEW.getValue(),
+                    BpLetterStateEnum.PENDING.getValue(),
+                    BpLetterStateEnum.RECALL.getValue()
+                );
+        List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository
+                .findAllByCompanyIdAndBiddingPackageCodeAndStateInAndStatus(companyId, biddingPackageCode, states,
+                        Constants.ENTITY_ACTIVE);
+
+        if (biddingPackageLetters.size() > 0) {
+            BpLetterStateCommand eaState = BpLetterStateCommand.builder().nextState(BpLetterStateEnum.CANCELED.getValue()).build();
+
+            for(BiddingPackageLetter biddingPackageLetter: biddingPackageLetters) {
+                changeState(companyId, null, biddingPackageLetter.getId(), eaState);
+            }
+        }
+    }
 }

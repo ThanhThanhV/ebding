@@ -784,6 +784,13 @@ public class BiddingPackageService implements Loggable {
 
     }
 
+    // hủy toàn bộ các đối tượng liên quan gói thầu
+    public void cancelObjectRelationNotCompletedYet(Long companyId, String code) {
+        //TODO: liệt kê tất cả các đối tượng thuộc gói thầu
+        // BiddingPackageLetterService
+        StaticContextAccessor.getBean(BiddingPackageLetterService.class).cancelIfNotCompleteYetByPackage(companyId, code);
+    }
+
     // Kiểm tra gói thầu có đơn hàng > 5 tỉ
     public Boolean hasPrOverPriceCeiling(Long companyId, String userId, String code) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
