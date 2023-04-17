@@ -375,6 +375,7 @@ public class BiddingPackageService implements Loggable {
 
         if(BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(nextState)){
 //            update evaluation
+            biddingPackageItemService.changeStateQuotationByVendorSelectionPlan(companyId, null, biddingPackageCode);
             List<Long> numbersRelatedVendors = findNumbersRelatedVendor(companyId, biddingPackageCode, biddingPackage.getDocumentSentVendor());
             Long totalDocumentSentVendor = numbersRelatedVendors.get(0);
             Long totalVendorInShortlist = numbersRelatedVendors.get(1);

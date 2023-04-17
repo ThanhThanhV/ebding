@@ -262,7 +262,7 @@ public class BiddingPackageItemService implements Loggable {
         for (BiddingPackageItem bpItem : biddingPackageItems) {
             idItems.add(bpItem.getId());
         }
-        List<BiddingPackageItemQuotation> list = biddingPackageItemQuotationRepository.findByItemIdInAndVendorId(idItems, vendorId);
+        List<BiddingPackageItemQuotation> list = biddingPackageItemQuotationRepository.findByItemIdIn(idItems);
 
         if (list.size() > 0) {
             for (BiddingPackageItemQuotation bpItem : list) {

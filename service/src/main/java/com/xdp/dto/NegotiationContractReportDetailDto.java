@@ -36,6 +36,8 @@ public class NegotiationContractReportDetailDto {
     private String requestContent; // Nội dung Kiến nghị
     private String negoRequest; // Kiến nghị --> lưu json
     private BudgetAdjustDto budgetAdjust; // điều chỉnh dự toán --> lưu json
+    private String vendorCode; // mã nhà thầu
+    private String evaluationId; // mã nhà thầu
 //    private String teamSign; // thống nhất kí tên --> lưu json
 
     public List<NegotiationBuyerDto> getNegotiationBuyer() {
