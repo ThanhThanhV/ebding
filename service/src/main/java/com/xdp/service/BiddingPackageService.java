@@ -257,8 +257,9 @@ public class BiddingPackageService implements Loggable {
                 Stream.of(createCommand.getPrNumbers().split(",")).collect(Collectors.toList());
         originalPrNumberList.addAll(modifiedPrNumberList);
         Set<String> changedPrNumbers = new HashSet<>(originalPrNumberList);
+        String name = createCommand.getName().replace("\n", " ");
 
-        biddingPackage.setName(createCommand.getName());
+        biddingPackage.setName(name);
         biddingPackage.setBiddingType(createCommand.getBiddingType());
         biddingPackage.setBiddingPackageType(createCommand.getBiddingPackageType());
         biddingPackage.setVendorSelectionMethod(createCommand.getVendorSelectionMethod());
@@ -303,10 +304,11 @@ public class BiddingPackageService implements Loggable {
     }
 
     private BiddingPackage build(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
+        String name = createCommand.getName().replace("\n", " ");
         return BiddingPackage.builder()
                 .companyId(companyId)
                 .code(generateCode())
-                .name(createCommand.getName())
+                .name(name)
                 .biddingType(createCommand.getBiddingType())
                 .vendorSelectionMethod(createCommand.getVendorSelectionMethod())
                 .biddingPackageType(createCommand.getBiddingPackageType())
