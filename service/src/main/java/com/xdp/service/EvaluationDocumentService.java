@@ -38,8 +38,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     private final EvaluationCriteriaService evaluationCriteriaService;
     private final EvaluationFormService evaluationFormService;
     private final BiddingPackageService biddingPackageService;
+    private final VendorSelectionPlanService vendorSelectionPlanService;
 
-    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService) {
+    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService, VendorSelectionPlanService vendorSelectionPlanService) {
         super(repository);
         this.stateService = stateService;
         this.vspPartService = vspPartService;
@@ -47,6 +48,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         this.evaluationCriteriaService = evaluationCriteriaService;
         this.evaluationFormService = evaluationFormService;
         this.biddingPackageService = biddingPackageService;
+        this.vendorSelectionPlanService = vendorSelectionPlanService;
     }
 
     @Transactional
@@ -1315,27 +1317,28 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     }
 
     @Transactional
-    public EvaluationDocument changeState(Long cid, String uid, String id, String state) {
+    public List<EvaluationDocument> changeState(Long cid, String uid, String groupEvaluation, String state) {
 
-        Optional<EvaluationDocument> check = repository.findByIdAndStateIn(id,
+        List<EvaluationDocument> check = repository.findByGroupEvaluationAndStateIn(groupEvaluation,
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
                         Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
         if (check.isEmpty()) {
             throw new BsrException("400", "final_evaluation_is_not_existed");
         }
-        if (!check.get().getFinalEvaluation()) {
+        if (!check.get(0).getFinalEvaluation()) {
             throw new BsrException("400", "cannot_change_state");
         }
-        EvaluationDocument evaluationDocument = check.get();
 
         boolean states = stateService.checkNextState(Constants.EVALUATION_DOCUMENT, Constants.EVALUATION_DOCUMENT, state);
         if (states) {
-            evaluationDocument.setState(state);
+            for (EvaluationDocument evaluationDocument : check) {
+                evaluationDocument.setState(state);
+            }
         } else {
             throw new BsrException("400", "final_evaluation_cannot_change_state");
         }
-        repository.save(evaluationDocument);
-        return evaluationDocument;
+        repository.saveAll(check);
+        return check;
     }
 
     public List<VendorInfoQuotationDto> getAllVendor(Long cid, String uid, String biddingCode) {
@@ -1370,10 +1373,30 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     public List<VendorEvaluationDto> getAllResultByBiddingCode(Long cid, String uid, String biddingCode, String type, String evaluationType) {
         List<VendorEvaluationDto> result = new ArrayList<>();
-        List<EvaluationDocument> evaluationDocumentList = new ArrayList<>();
+        List<EvaluationDocument> evaluationDocumentList;
+        Integer count = vendorSelectionPlanService.getAllPart(cid, biddingCode);
+        List<String> partAll = new ArrayList<>();
+        for (int i = 1; i < count + 1;i++){
+            partAll.add(String.valueOf(i));
+        }
+
         if (type.equals("KT")) {
             evaluationDocumentList = repository.findByBiddingCodeAndStateAndEvaluationTypeAndFinalEvaluationAndStatus(biddingCode, "APPROVED", evaluationType, true, Constants.ENTITY_ACTIVE);
             result = MapperUtils.map(evaluationDocumentList, VendorEvaluationDto.class);
+            for (String part : partAll){
+                int countLoop = 0;
+                for (EvaluationDocument eva : evaluationDocumentList){
+                    if (eva.getPartCode().equals(part)){
+                        countLoop++;
+                    }
+                }
+
+                if (countLoop == 0){
+                    VendorEvaluationDto add = new VendorEvaluationDto();
+                    add.setPartCode(part);
+                    result.add(add);
+                }
+            }
         }
         if (type.equals("TC")) {
             Set<String> ids = new HashSet<>();
@@ -1400,6 +1423,21 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 dto.setDetails(map.get(dto.getId()));
                 mapNegotiation.putIfAbsent(dto.getId(), "NO");
                 dto.setStatusNegotiation(mapNegotiation.get(dto.getId()));
+            }
+
+            for (String part : partAll){
+                int countLoop = 0;
+                for (EvaluationDocument eva : evaluationDocumentList){
+                    if (eva.getPartCode().equals(part)){
+                        countLoop++;
+                    }
+                }
+
+                if (countLoop == 0){
+                    VendorEvaluationDto add = new VendorEvaluationDto();
+                    add.setPartCode(part);
+                    result.add(add);
+                }
             }
 
         }
@@ -1482,8 +1520,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        EvaluationDocument evaluationDocument = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        List<EvaluationDocument> evaluationDocument = repository.findByGroupEvaluation(id);
 
+        if (evaluationDocument.isEmpty()) {
+            throw new BsrException(400, "not-found");
+        }
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
             nexState = BiddingDecisionNoteStateEnum.APPROVED.getValue();
@@ -1507,7 +1548,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             // nexState = null;
         }
         if (nexState != null) {
-            changeState(companyId, null, evaluationDocument.getId(), nexState);
+            changeState(companyId, null, evaluationDocument.get(0).getGroupEvaluation(), nexState);
         }
     }
 }
