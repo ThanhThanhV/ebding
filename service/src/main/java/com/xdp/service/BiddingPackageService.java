@@ -257,8 +257,9 @@ public class BiddingPackageService implements Loggable {
                 Stream.of(createCommand.getPrNumbers().split(",")).collect(Collectors.toList());
         originalPrNumberList.addAll(modifiedPrNumberList);
         Set<String> changedPrNumbers = new HashSet<>(originalPrNumberList);
+        String name = createCommand.getName().replace("\n", " ");
 
-        biddingPackage.setName(createCommand.getName());
+        biddingPackage.setName(name);
         biddingPackage.setBiddingType(createCommand.getBiddingType());
         biddingPackage.setBiddingPackageType(createCommand.getBiddingPackageType());
         biddingPackage.setVendorSelectionMethod(createCommand.getVendorSelectionMethod());
@@ -303,10 +304,11 @@ public class BiddingPackageService implements Loggable {
     }
 
     private BiddingPackage build(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
+        String name = createCommand.getName().replace("\n", " ");
         return BiddingPackage.builder()
                 .companyId(companyId)
                 .code(generateCode())
-                .name(createCommand.getName())
+                .name(name)
                 .biddingType(createCommand.getBiddingType())
                 .vendorSelectionMethod(createCommand.getVendorSelectionMethod())
                 .biddingPackageType(createCommand.getBiddingPackageType())
@@ -783,6 +785,13 @@ public class BiddingPackageService implements Loggable {
             updateCurrentPartCodeAfterCancel(code, partCodes);
         }
 
+    }
+
+    // hủy toàn bộ các đối tượng liên quan gói thầu
+    public void cancelObjectRelationNotCompletedYet(Long companyId, String code) {
+        //TODO: liệt kê tất cả các đối tượng thuộc gói thầu
+        // BiddingPackageLetterService
+        StaticContextAccessor.getBean(BiddingPackageLetterService.class).cancelIfNotCompleteYetByPackage(companyId, code);
     }
 
     // Kiểm tra gói thầu có đơn hàng > 5 tỉ
