@@ -2,6 +2,7 @@ package com.xdp.model;
 
 
 import com.xdp.lib.models.PersistableEntity;
+import com.xdp.utils.StringFormat;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -11,6 +12,7 @@ import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Data
@@ -64,4 +66,15 @@ public class BiddingDecisionNote extends PersistableEntity<String> {
     private String changeContent; // thay đổi --> là 1 list
 
     private String sentEmailVendors; // danh sách vendor được gửi mail
+
+    private Boolean isCancelFull() {
+        if (this.partNumbers == null) return false;
+
+        List<String> partCodes = StringFormat.parsToList(this.partNumbers, ";");
+
+        if (partCodes.contains("ALL") || partCodes.contains("all")) {
+            return true;
+        }
+        return false;
+    }
 }
