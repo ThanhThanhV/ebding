@@ -22,10 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 @Service
 @Log4j2
@@ -34,6 +31,7 @@ public class NegotiationContractReportService {
 
     private final NegotiationContractReportRepository negotiationContractReportRepository;
     private final NegotiationContractReportDetailRepository negotiationContractReportDetailRepository;
+    private final EvaluationDocumentService evaluationDocumentService;
 
     private final StateService stateService;
 
@@ -427,13 +425,13 @@ public class NegotiationContractReportService {
             throw new BusinessException("appraisal_report_not_found");
         }
         String id = null;
-        for (NegotiationContractReport report : check){
-            if (report.getVendorCode().equals(vendorCode)){
-                id = report.getId();
-                break;
-            }
-        }
-        if (id == null || id.equals("")){
+//        for (NegotiationContractReport report : check){
+//            if (report.getVendorCode().equals(vendorCode)){
+//                id = report.getId();
+//                break;
+//            }
+//        }
+        if (id == null || id.equals("")) {
             return new ArrayList<>();
         }
 
@@ -460,8 +458,19 @@ public class NegotiationContractReportService {
         }
         NegotiationContractReport negotiationContractReport = check.get();
 
+        NegotiationContractReportDto dto = findOneNego(cid, uid, negotiationContractReport.getId());
+
+        Set<String> ids = new HashSet<>();
+        for (NegotiationContractReportDetailDto detailDto : dto.getDetails()) {
+            ids.add(detailDto.getEvaluationId());
+        }
+
         boolean states = stateService.checkNextState(Constants.NEGOTIATION, Constants.NEGOTIATION, state);
         if (states) {
+            if (state.equals("APPROVED") && (negotiationContractReport.getType().equals("CVDP") || negotiationContractReport.getType().equals("BCKQDP"))) {
+
+                evaluationDocumentService.sendNegotiation(cid, uid, new ArrayList<>(ids));
+            }
             negotiationContractReport.setState(state);
         } else {
             throw new BsrException("400", "final_evaluation_cannot_change_state");

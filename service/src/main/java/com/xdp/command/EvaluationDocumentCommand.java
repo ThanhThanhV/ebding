@@ -35,5 +35,6 @@ public class EvaluationDocumentCommand implements Serializable {
     private String type; // TC/KT
     private boolean finalEvaluation;
     private String partCode;
+    private String groupEvaluation;
     private BigDecimal quotationPrice;
 }

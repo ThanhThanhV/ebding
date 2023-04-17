@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -75,6 +76,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .partCode(i.getPartCode())
                     .quotationPrice(i.getQuotationPrice())
                     .state("NEW")
+                    .groupEvaluation(i.getGroupEvaluation())
                     .build();
             result.add(item);
         }
@@ -326,6 +328,12 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             if (dto.getEvaluationTypes() == null || dto.getEvaluationTypes().size() == 0) {
                 return new ArrayList<>();
             }
+            // tạo groupId
+            Map<String, String> groupEva = new HashMap<>();
+            for (EvaluationType type : dto.getEvaluationTypes()) {
+                Date now = Date.from(Instant.now());
+                groupEva.put(type.getEvaluationCode(), type.getEvaluationCode() + "-" + now.getTime());
+            }
             // lấy danh sách nhà thầu đã gửi báo giá
             List<PartQuotationDto> listQuotation;
             Map<String, String> listVendors = new HashMap<>();
@@ -407,6 +415,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 .state("NEW")
                                 .partCode(partCode)
                                 .finalEvaluation(true)
+                                .groupEvaluation(groupEva.get(evaluationType.getEvaluationCode()))
                                 .build();
                         EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
                         listEvaluationTech.add(cmd);
@@ -1125,6 +1134,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 dto.setEmployeeName(evaluationDocument.get().getEmployeeName());
                 dto.setEvaluationName(evaluationDocument.get().getEvaluationName());
                 dto.setPartCode(evaluationDocument.get().getPartCode());
+                dto.setGroupEvaluation(evaluationDocument.get().getGroupEvaluation());
                 dto.setDetails(listEvaluation);
             }
         } else {
@@ -1135,6 +1145,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             dto.setEvaluationName(evaluationDocument.get().getEvaluationName());
             dto.setComment(evaluationDocument.get().getComment());
             dto.setPartCode(evaluationDocument.get().getPartCode());
+            dto.setGroupEvaluation(evaluationDocument.get().getGroupEvaluation());
             dto.setDetails(listEvaluation);
         }
         return dto;
@@ -1155,7 +1166,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot found");
         }
-        for(EvaluationDocument eva : check){
+        for (EvaluationDocument eva : check) {
             eva.setStatusNegotiation("YES");
         }
 
@@ -1396,11 +1407,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return result;
     }
 
-    public Boolean checkVendor(Long cid, String uid, String biddingCode, String vendorCode , String evaluationType) {
+    public Boolean checkVendor(Long cid, String uid, String biddingCode, String vendorCode, String evaluationType) {
         List<EvaluationDocument> evaluationDocumentList = repository.findByBiddingCodeAndStateAndEvaluationTypeAndFinalEvaluationAndVendorCodeAndStatus(biddingCode, "NEW", evaluationType, true, vendorCode, Constants.ENTITY_ACTIVE);
 
-        for (EvaluationDocument eva : evaluationDocumentList){
-            if (eva.getResult() == null){
+        for (EvaluationDocument eva : evaluationDocumentList) {
+            if (eva.getResult() == null) {
                 return false;
             }
         }
