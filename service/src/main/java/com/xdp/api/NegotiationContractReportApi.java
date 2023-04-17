@@ -1,6 +1,9 @@
 package com.xdp.api;
 
-import com.xdp.command.*;
+import com.xdp.command.NegoCreateUpdateCommand;
+import com.xdp.command.NegoReportCreateCommand;
+import com.xdp.command.NegoReportDetailFormUpdateCommand;
+import com.xdp.command.NegoUpdateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.NegotiationContractReportService;
 import lombok.RequiredArgsConstructor;
@@ -110,11 +113,18 @@ public class NegotiationContractReportApi {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.findOneNegoReport(companyId, userId, id));
     }
 
+//    @GetMapping("/report/{biddingCode}")
+//    public ResponseEntity detailReport(@RequestHeader("cid") Long companyId,
+//                                 @RequestHeader("uid") String userId,
+//                                 @PathVariable("biddingCode") String biddingCode) {
+//        return ResponseUtils.handlerSuccess(negotiationContractReportService.getDetailOneNego(companyId, userId, biddingCode));
+//    }
     @GetMapping("/report/{biddingCode}")
     public ResponseEntity detailReport(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
+                                 @RequestParam String vendorCode,
                                  @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(negotiationContractReportService.getDetailOneNego(companyId, userId, biddingCode));
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.getNewestNegoDate(companyId, userId, biddingCode, vendorCode));
     }
 
 //    @DeleteMapping("/{id}")
