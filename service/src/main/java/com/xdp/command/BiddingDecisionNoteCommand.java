@@ -39,4 +39,11 @@ public class BiddingDecisionNoteCommand implements Serializable {
     private String basedOn; // căn cứ
     @Valid
     private ValidList<ChangeContentCommand> changeContent; // danh sách thay đổi
+
+    public Boolean isCancelFull() {
+        if (partNumbers.contains("ALL") || partNumbers.contains("all")) {
+            return true;
+        }
+        return false;
+    }
 }

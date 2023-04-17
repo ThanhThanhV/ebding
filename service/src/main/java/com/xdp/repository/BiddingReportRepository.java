@@ -22,6 +22,7 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
             "  and br.status = 1 " +
             "  and ((lower(br.biddingPackageCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    or (lower(br.biddingPackageName) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    or (lower(br.code) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    ) " +
             "  and (br.biddingPackageCode in (:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
             "  and (br.state in (:state) or COALESCE(:state, '#') = '#') " +

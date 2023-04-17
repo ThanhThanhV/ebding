@@ -32,9 +32,10 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) List<String> contractType,
                                  @RequestParam(required = false) List<String> biddingPackageType,
                                  @RequestParam(required = false) Integer canceled,
+                                 @RequestParam(required = false) Integer canCancel,
                                  Pageable pageable){
         return ResponseUtils.handlerSuccess(biddingPackageService.filter(companyId, query, state, biddingType,
-                vendorSelectionMethod, contractType, biddingPackageType, canceled, pageable));
+                vendorSelectionMethod, contractType, biddingPackageType, canceled, canCancel, pageable));
     }
 
     @GetMapping("/{code}")
