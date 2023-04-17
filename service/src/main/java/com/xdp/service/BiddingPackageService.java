@@ -73,7 +73,7 @@ public class BiddingPackageService implements Loggable {
             biddingPackageType = null;
         }
         if (isCanceled != null && isCanceled != 1) isCanceled = null;
-        if (isCanceled != null && canCancel != 1) canCancel = null;
+        if (canCancel != null && canCancel != 1) canCancel = null;
 
         Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filter(companyId, query, state, biddingType,
                 vendorSelectionMethod, contractType, biddingPackageType, isCanceled, canCancel, pageable);
