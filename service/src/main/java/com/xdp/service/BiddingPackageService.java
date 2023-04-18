@@ -391,7 +391,8 @@ public class BiddingPackageService implements Loggable {
         if(BiddingPackageEnum.CANCEL.getValue().equals(nextState)){
             biddingPackage.setReason(reason);
             // disable all item
-            biddingPackageItemService.deleteItemsByBiddingPackageCode(companyId, userId, biddingPackageCode);
+            biddingPackageItemService.changeStateByBiddingPackageCode(companyId, userId, biddingPackageCode,
+                    BiddingPackageItemEnum.CANCELED.getValue());
         }
         return biddingPackageRepository.save(biddingPackage);
     }
@@ -780,7 +781,8 @@ public class BiddingPackageService implements Loggable {
 
         } else {
             // cancel each part
-            biddingPackageItemService.deleteItemsByPartCodeAndBiddingPackageCode(companyId, userId, code, partCodes);
+            biddingPackageItemService.changeStateByPartCodeAndBiddingPackageCode(companyId, userId, code, partCodes,
+                    BiddingPackageItemEnum.CANCELED.getValue());
             // update currentPartCodes
             updateCurrentPartCodeAfterCancel(code, partCodes);
         }
