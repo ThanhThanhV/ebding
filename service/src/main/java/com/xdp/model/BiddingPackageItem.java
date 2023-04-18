@@ -50,4 +50,5 @@ public class BiddingPackageItem extends PersistableEntity<String> {
     private String prItemId;
     private BigDecimal pricePerUnit;
     private BigDecimal pricePerUnitNew;
+    private String state; // trạng thái, mặc định các trạng thái null: BiddingPackageItemEnum
 }
