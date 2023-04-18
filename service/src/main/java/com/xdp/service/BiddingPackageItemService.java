@@ -271,7 +271,7 @@ public class BiddingPackageItemService implements Loggable {
                 if (bpItem.getPriceQuotation() == null) {
                     continue;
                 }
-                if (bpItem.getState().equals("NEW") && bpItem.getPriceQuotation() != null) {
+                if (bpItem.getState().equals("NEW")) {
                     bpItem.setState("QUOTED");
                 }
             }
