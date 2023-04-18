@@ -530,7 +530,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
 
                     if (check.get().getEvaluationMethod().equals("MARK") && check.get().getEvaluationType().equals("DGKT")) {
-                        scoreTech += totalScore;
+                        scoreTech = totalScore;
                     }
                     //check loại đánh giá là đat/không đạt
                     if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL")) {
@@ -562,7 +562,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 //                    throw new BsrException(400, "cannot_save");
 //                }
                 evaluationDocument.setEmployeeName(command.getEmployeeName());
-                evaluationDocument.setTotalScore(command.getTotalScore());
+                evaluationDocument.setTotalScore(totalScore);
                 evaluationDocument.setComment(command.getComment());
                 evaluationDocument.setEvaluationDate(now);
                 evaluationDocument.setTechScore(totalScore);
@@ -600,7 +600,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 canSave++;
                             }
                             if (check.get().getEvaluationMethod().equals("MARK") && check.get().getEvaluationType().equals("DGKT") && !evaluationDocument.getFinalEvaluation()) {
-                                scoreTech += totalScore;
+                                scoreTech = totalScore;
                             }
                             //check loại đánh giá là đat/không đạt
                             if (check.get().getEvaluationMethod().equals("PASS_OR_FAIL")) {
@@ -635,7 +635,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 evaluationDocument.setEmployeeName(command.getEmployeeName());
                 evaluationDocument.setComment(command.getComment());
                 evaluationDocument.setTechScore(totalScore);
-                evaluationDocument.setTotalScore(command.getTotalScore());
+                evaluationDocument.setTotalScore(totalScore);
                 repository.save(evaluationDocument);
                 return evaluationDocumentDetailRepository.saveAll(listEvaluation);
             }
@@ -1217,9 +1217,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
         for (EvaluationDocument item : evaluationDocumentList) {
             idEvaluationDocuments.put(item.getId(), item.getEvaluationMethod());
-            if (item.getEvaluationMethod().equals("MARK")) {
-                idMarks.put(item.getId(), 0);
-            }
         }
 
         for (String vendorCode : vendorCodes) {
@@ -1235,32 +1232,16 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 dto.setId(partIds.get(part));
                 dto.setIsDone(true);
                 dto.setStatus("PASS");
-                List<EvaluationDocumentDetail> checkPass = evaluationDocumentDetailRepository.findByEvaluationDocumentIdInAndVendorCodeAndStatus(idEvaluationDocuments.keySet(), vendorCode, Constants.ENTITY_ACTIVE);
-
-                for (EvaluationDocumentDetail i : checkPass) {
-
-                    if (i.getPass() != null && i.getPass().equals("NO")) {
-                        dto.setStatus("FAIL");
-                    }
-                    for (String id : idMarks.keySet()) {
-                        if (i.getEvaluationDocumentId().equals(id)) {
-                            Integer score = idMarks.get(id);
-                            score += i.getScore();
-                            idMarks.put(id, score);
-                        }
-                    }
-                }
 
                 for (EvaluationDocument i : evaluationDocumentList) {
-                    for (String id : idMarks.keySet()) {
-                        if (i.getId().equals(id)) {
-                            Integer score = idMarks.get(id);
-                            if (score < i.getMinScore() || score > i.getMaxScore()) {
-                                dto.setStatus("FAIL");
-                            }
+//                    for (String id : idMarks.keySet()) {
+                    if (vendorCode.equals(i.getVendorCode()) && part.equals(i.getVendorCode() + i.getPartCode())) {
+                        if (i.getResult().equals("FAIL")) {
+                            dto.setStatus("FAIL");
                         }
                     }
                 }
+//                }
                 result.add(dto);
             }
         }
@@ -1376,22 +1357,22 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<EvaluationDocument> evaluationDocumentList;
         Integer count = vendorSelectionPlanService.getAllPart(cid, biddingCode);
         List<String> partAll = new ArrayList<>();
-        for (int i = 1; i < count + 1;i++){
+        for (int i = 1; i < count + 1; i++) {
             partAll.add(String.valueOf(i));
         }
 
         if (type.equals("KT")) {
             evaluationDocumentList = repository.findByBiddingCodeAndStateAndEvaluationTypeAndFinalEvaluationAndStatus(biddingCode, "APPROVED", evaluationType, true, Constants.ENTITY_ACTIVE);
             result = MapperUtils.map(evaluationDocumentList, VendorEvaluationDto.class);
-            for (String part : partAll){
+            for (String part : partAll) {
                 int countLoop = 0;
-                for (EvaluationDocument eva : evaluationDocumentList){
-                    if (eva.getPartCode().equals(part)){
+                for (EvaluationDocument eva : evaluationDocumentList) {
+                    if (eva.getPartCode().equals(part)) {
                         countLoop++;
                     }
                 }
 
-                if (countLoop == 0){
+                if (countLoop == 0) {
                     VendorEvaluationDto add = new VendorEvaluationDto();
                     add.setPartCode(part);
                     result.add(add);
@@ -1425,15 +1406,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 dto.setStatusNegotiation(mapNegotiation.get(dto.getId()));
             }
 
-            for (String part : partAll){
+            for (String part : partAll) {
                 int countLoop = 0;
-                for (EvaluationDocument eva : evaluationDocumentList){
-                    if (eva.getPartCode().equals(part)){
+                for (EvaluationDocument eva : evaluationDocumentList) {
+                    if (eva.getPartCode().equals(part)) {
                         countLoop++;
                     }
                 }
 
-                if (countLoop == 0){
+                if (countLoop == 0) {
                     VendorEvaluationDto add = new VendorEvaluationDto();
                     add.setPartCode(part);
                     result.add(add);
@@ -1523,7 +1504,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<EvaluationDocument> evaluationDocument = repository.findByGroupEvaluation(id);
 
         if (evaluationDocument.isEmpty()) {
-            throw new BsrException(400, "not-found");
+            throw new BsrException(400, "Evaluation: not-found");
         }
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
