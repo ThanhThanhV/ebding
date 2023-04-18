@@ -51,6 +51,12 @@ public class BiddingPackageApi {
         return ResponseUtils.handlerSuccess(biddingPackageItemService.findByBiddingPackage(companyId, code, pageable));
     }
 
+    @GetMapping("/{code}/test")
+    public ResponseEntity test(@RequestHeader("cid") Long companyId,
+                                                      @PathVariable("code") String code, Pageable pageable){
+        return ResponseUtils.handlerSuccess(biddingPackageItemService.test(code));
+    }
+
     @GetMapping("/{code}/documents")
     public ResponseEntity filterDocumentsByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                           @PathVariable("code") String code, Pageable pageable){

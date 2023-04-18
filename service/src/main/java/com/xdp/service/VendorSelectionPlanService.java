@@ -35,6 +35,7 @@ import java.util.stream.IntStream;
 public class VendorSelectionPlanService implements Loggable {
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private final VendorSelectionPlanDecisionRepository vendorSelectionPlanDecisionRepository;
+    private final BiddingPackageService biddingPackageService;
     private final VspPartService vspPartService;
     private final VspDecisionService vspDecisionService;
     private final StateService stateService;
@@ -141,6 +142,10 @@ public class VendorSelectionPlanService implements Loggable {
     public VendorSelectionPlanDto updatePart(Long companyId, String actor, List<VspPartCreateCommand> vspCreateUpdateCommand, String biddingId, String vendorId) {
         getLogger().info("Create or update vendor selection plan");
         Optional<VendorSelectionPlan> vendorSelectionPlan;
+        BiddingPackageDto checkBidding = biddingPackageService.findOne(companyId, biddingId);
+        if (!(checkBidding.getState().equals("INVITATION_BIDDING") || checkBidding.getState().equals("EXTEND"))){
+            throw new BsrException(400, "cannot_update_because_vendor_cannot_quoted");
+        }
         if (StringUtils.isEmpty(biddingId)) {
             throw new BsrException(400, "cannot_update_because_vendor_selection_not_existed");
         } else {

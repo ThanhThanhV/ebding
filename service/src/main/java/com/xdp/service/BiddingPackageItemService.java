@@ -253,6 +253,11 @@ public class BiddingPackageItemService implements Loggable {
         }
     }
 
+    public String test(String biddingCode){
+        changeStateQuotationByVendorSelectionPlan(null, null, biddingCode);
+        return "yes";
+    }
+
     @Transactional
     public void changeStateQuotationByVendorSelectionPlan(Long companyId,
                                                           String vendorId,
@@ -268,10 +273,10 @@ public class BiddingPackageItemService implements Loggable {
 
         if (list.size() > 0) {
             for (BiddingPackageItemQuotation bpItem : list) {
-                if (bpItem.getPriceQuotation() == null) {
+                if (bpItem.getPricePerItem() == null) {
                     continue;
                 }
-                if (bpItem.getState().equals("NEW") && bpItem.getPriceQuotation() != null) {
+                if (bpItem.getState().equals("NEW")) {
                     bpItem.setState("QUOTED");
                 }
             }
