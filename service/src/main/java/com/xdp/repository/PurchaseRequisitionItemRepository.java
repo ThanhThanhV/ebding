@@ -104,6 +104,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "       join ebidding_bsr_service.purchase_requisition_item pri " +
                     "       on bpi.pr_item_id = pri.id " +
                     "       where bpi.status = 1 " +
+                    "       and (bpi.state = 'NORMAL' or bpi.state is null ) " +
                     "       and pri.id in (:prItemIds) " +
                     "       group by pri.id, pri.quantity " +
                     "   ) p " +
