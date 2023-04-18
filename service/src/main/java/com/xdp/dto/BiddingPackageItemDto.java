@@ -46,4 +46,5 @@ public class BiddingPackageItemDto {
     private String updateBy;
     private Date modifiedDate;
     private Long version;
+    private String state;
 }
