@@ -66,10 +66,12 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         }
     }
 
-    public VendorUser updateOrCreate(String vendorCode, PortalUserCreateDto user) {
+    public VendorUser updateOrCreate(Long cid, String uid, String vendorCode, PortalUserCreateDto user) {
         try {
             VendorUser vendorUser = repository.findByVendorCodeAndEmail(vendorCode, user.getEmail()).orElse(
                     VendorUser.builder()
+                            .companyId(cid)
+                            .createBy(uid)
                             .vendorCode(vendorCode)
                             .email(user.getEmail())
                             .phoneNumber(user.getPhone())
@@ -115,7 +117,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
 
         PortalUserCreateDto user = createUserLogin(cid, uid, userCommand);
         // create
-        VendorUser vendorUser = updateOrCreate(cmd.getVendorCode(), user);
+        VendorUser vendorUser = updateOrCreate(cid, uid, cmd.getVendorCode(), user);
         // if has packageCode --> update
         if (cmd.getBpVendorId() != null) {
             BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.updateUser(cid,
