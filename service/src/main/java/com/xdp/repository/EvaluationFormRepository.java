@@ -39,7 +39,7 @@ public interface EvaluationFormRepository extends BaseRepo<EvaluationForm, Strin
 
     boolean existsByBiddingCode(String biddingCode);
 
-    @Query(value = "select bp.currencyCode " +
+    @Query(value = "select bp.currencyCode as currencyCode " +
             "from EvaluationForm ef join BiddingPackage bp " +
             "on ef.biddingCode = bp.code " +
             "where ef.companyId = :companyId " +
