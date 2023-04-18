@@ -1,16 +1,15 @@
 package com.xdp.repository;
 
+import com.xdp.dto.BiddingFormInterface;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.EvaluationForm;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.Date;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -39,4 +38,13 @@ public interface EvaluationFormRepository extends BaseRepo<EvaluationForm, Strin
     Optional<EvaluationForm> findByCompanyIdAndBiddingCodeAndStatus(Long companyId, String biddingCode, int status);
 
     boolean existsByBiddingCode(String biddingCode);
+
+    @Query(value = "select bp.currencyCode " +
+            "from EvaluationForm ef join BiddingPackage bp " +
+            "on ef.biddingCode = bp.code " +
+            "where ef.companyId = :companyId " +
+            "and ef.status  = 1 " +
+            "and bp.status = 1 " +
+            "and ef.id = :id ")
+    Optional<BiddingFormInterface> findInfoByBiddingPackage(@Param("companyId") Long companyId, @Param("id") String id);
 }

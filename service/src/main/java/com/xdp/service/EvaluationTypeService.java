@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.EvaluationTypeCreateCommand;
+import com.xdp.dto.BiddingFormInterface;
 import com.xdp.dto.EvaluationCriteriaDto;
 import com.xdp.dto.EvaluationTypeCreateUpdateDto;
 import com.xdp.dto.EvaluationTypeDto;
@@ -11,10 +12,13 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.EvaluationForm;
 import com.xdp.model.EvaluationType;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.EvaluationFormRepository;
 import com.xdp.repository.EvaluationTypeRepository;
+import com.xdp.utils.NumToViet;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.EvaluationEnum;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +31,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.text.NumberFormat;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -150,20 +156,17 @@ public class EvaluationTypeService implements Loggable {
         if(evaluationTypeDto.getId() == null){
             throw new BusinessException("evaluation_type_not_found");
         }
-        Map<String, Object> map = new HashMap<>();
-        BigDecimal evaluationAnnualRevenue = evaluationTypeDto.getAverageAnnualRevenue() == null
-                ? BigDecimal.ZERO :
-                evaluationTypeDto.getAverageAnnualRevenue();
-        BigDecimal financialResourceAmount = evaluationTypeDto.getFinancialResourceAmount() == null ?
-                BigDecimal.ZERO :
-                evaluationTypeDto.getFinancialResourceAmount();
-        BigDecimal sameContractAmount = evaluationTypeDto.getSameContractAmount() == null ?
-                BigDecimal.ZERO :
-                evaluationTypeDto.getSameContractAmount();
 
-        map.put("averageIncome", evaluationAnnualRevenue);
-        map.put("financeResource", financialResourceAmount);
-        map.put("equalValuation", sameContractAmount);
+        Optional<BiddingFormInterface> biddingFormInterface = evaluationFormRepository.findInfoByBiddingPackage
+                (companyId, evaluationTypeDto.getEvaluationFormId());
+        String currencyCode = "VND";
+        if(biddingFormInterface.isPresent()){
+            currencyCode = biddingFormInterface.get().getCurrencyCode();
+        }
+
+        Map<String, Object> map = formatCurrencyInCriteria(evaluationTypeDto.getAverageAnnualRevenue(),
+                evaluationTypeDto.getFinancialResourceAmount(),
+                evaluationTypeDto.getSameContractAmount(), currencyCode);
 
 //        Đánh giá nhà thầu phụ đặc biệt, Đánh giá năng lực kinh nghiệm
         List<String> previewedEvaluationType = List.of(EvaluationEnum.DGNTPDB.getValue(),
@@ -188,8 +191,13 @@ public class EvaluationTypeService implements Loggable {
                 .findByCompanyIdAndEvaluationFormIdAndEvaluationCodeInAndStatusAndIsForBidding
                         (companyId, evaluationFormId, List.of(EvaluationEnum.DGNTPDB.getValue(),EvaluationEnum.DGTHLNLKN.getValue()),
                                 Constants.ENTITY_ACTIVE, true);
+        String currencyCode = "VND";
+        Optional<BiddingFormInterface> biddingFormInterface = evaluationFormRepository.findInfoByBiddingPackage(companyId, evaluationFormId);
+        if(biddingFormInterface.isPresent()){
+            currencyCode = biddingFormInterface.get().getCurrencyCode();
+        }
         if(evaluationTypes.size() > 0){
-            evaluationCriteriaService.fillDataAfterApprovingForm(companyId, evaluationTypes);
+            evaluationCriteriaService.fillDataAfterApprovingForm(companyId, evaluationTypes, currencyCode);
         }
     }
 
@@ -440,6 +448,46 @@ public class EvaluationTypeService implements Loggable {
 
         evaluationTypeRepository.save(evaluationType);
         return MapperUtils.map(evaluationType, EvaluationTypeDto.class);
+    }
+
+    private Map<String, Object> formatCurrencyInCriteria(BigDecimal averageAnnualRevenue, BigDecimal financialResource,
+                                                         BigDecimal sameContractPrice, String currencyCode){
+        try{
+            Map<String, Object> map = new HashMap<>();
+            BigDecimal evaluationAnnualRevenue = averageAnnualRevenue == null
+                    ? BigDecimal.ZERO:
+                    averageAnnualRevenue;
+            BigDecimal financialResourceAmount = financialResource == null ?
+                    BigDecimal.ZERO :
+                    financialResource;
+            BigDecimal sameContractAmount = sameContractPrice == null ?
+                    BigDecimal.ZERO :
+                    sameContractPrice;
+
+            String evaluationAnnualRevenueInVie = NumToViet.num2String(Long.valueOf(new DecimalFormat("#").format(evaluationAnnualRevenue)));
+            String financialResourceAmountInVie = NumToViet.num2String(Long.valueOf(new DecimalFormat("#").format(financialResourceAmount)));
+            String sameContractAmountInVie = NumToViet.num2String(Long.valueOf(new DecimalFormat("#").format(financialResourceAmount)));
+
+            NumberFormat numberFormat = NumberFormat.getCurrencyInstance();
+            String formattedEvaluationAnnualRevenue = numberFormat.format(evaluationAnnualRevenue)
+                    .replace("$", "")
+                    .replace(".00", "");
+
+            String formatFinancialResourceAmount = numberFormat.format(financialResourceAmount)
+                    .replace("$", "")
+                    .replace(".00", "");
+
+            String formatSameContractAmount = numberFormat.format(sameContractAmount)
+                    .replace("$", "")
+                    .replace(".00", "");
+
+            map.put("averageIncome", formattedEvaluationAnnualRevenue + " " + currencyCode + " (" + evaluationAnnualRevenueInVie + ") ");
+            map.put("financeResource", formatFinancialResourceAmount + " " + currencyCode  + " (" + financialResourceAmountInVie + ") ");
+            map.put("equalValuation", formatSameContractAmount + " " + currencyCode  + " (" + sameContractAmountInVie + ") ");
+            return map;
+        }catch (Exception exception){
+            throw new BusinessException("Error in format currency " + exception.getMessage());
+        }
     }
 
     public static String replace(Map<String, Object> mapper, String temp) {
