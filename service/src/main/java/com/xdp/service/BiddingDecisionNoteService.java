@@ -71,6 +71,14 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
             throw new BsrException(400, "package-not-part-for-cancel");
         }
 
+        // nếu số phần hủy ko nằm trong số phần còn lại
+        if (!command.isCancelFull()) {
+            List<String> currentPartCodes = StringFormat.parsToList(biddingPackage.getCurrentPartCodes(), ";");
+            if (! new HashSet<>(currentPartCodes).containsAll(command.getPartNumbers())) {
+                throw new BsrException(400, "part-not-exist-in-package-or-duplicate-cancel");
+            }
+        }
+
         // kiểm tra, nếu đã có biên bản đang ở các trạng thái available khác thì ko cho tạo mới
         List<String> availableStates = new ArrayList<>(List.of(
                 BiddingDecisionNoteStateEnum.NEW.getValue(),
@@ -112,6 +120,17 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
     @Transactional
     public BiddingDecisionNoteDto update(Long companyId, String actorId, String id, BiddingDecisionNoteCommand command) {
         BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(companyId,
+                command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        // nếu số phần hủy ko nằm trong số phần còn lại
+        if (!command.isCancelFull()) {
+            List<String> currentPartCodes = StringFormat.parsToList(biddingPackage.getCurrentPartCodes(), ";");
+            if (! new HashSet<>(currentPartCodes).containsAll(command.getPartNumbers())) {
+                throw new BsrException(400, "part-not-exist-in-package-or-duplicate-cancel");
+            }
+        }
 
         biddingDecisionNote.setDecisions(new Gson().toJson(command.getDecisions()));
         biddingDecisionNote.setChangeContent(new Gson().toJson(command.getChangeContent()));
