@@ -14,6 +14,7 @@ import com.xdp.model.BiddingPackageItemQuotation;
 import com.xdp.repository.BiddingPackageItemQuotationRepository;
 import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.PurchaseRequisitionItemRepository;
+import com.xdp.utils.enums.BiddingPackageItemEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
@@ -139,6 +140,7 @@ public class BiddingPackageItemService implements Loggable {
                             .createBy(actor)
                             .updateBy(actor)
                             .createDate(now)
+                            .state(BiddingPackageItemEnum.NORMAL.getValue())
                             .build();
                 }
         ).collect(Collectors.toList());
@@ -251,6 +253,11 @@ public class BiddingPackageItemService implements Loggable {
         }
     }
 
+    public String test(String biddingCode){
+        changeStateQuotationByVendorSelectionPlan(null, null, biddingCode);
+        return "yes";
+    }
+
     @Transactional
     public void changeStateQuotationByVendorSelectionPlan(Long companyId,
                                                           String vendorId,
@@ -266,10 +273,10 @@ public class BiddingPackageItemService implements Loggable {
 
         if (list.size() > 0) {
             for (BiddingPackageItemQuotation bpItem : list) {
-                if (bpItem.getPriceQuotation() == null) {
+                if (bpItem.getPricePerItem() == null) {
                     continue;
                 }
-                if (bpItem.getState().equals("NEW") && bpItem.getPriceQuotation() != null) {
+                if (bpItem.getState().equals("NEW")) {
                     bpItem.setState("QUOTED");
                 }
             }
@@ -291,8 +298,8 @@ public class BiddingPackageItemService implements Loggable {
     }
 
     @Transactional
-    public void deleteItemsByPartCodeAndBiddingPackageCode(Long companyId, String actor, String
-            biddingPackageCode, List<String> partCodes) {
+    public void deleteItemsByPartCodeAndBiddingPackageCode(Long companyId, String actor, String biddingPackageCode,
+                                                           List<String> partCodes) {
         List<BiddingPackageItem> items = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndPartCodeIn(
                 companyId, biddingPackageCode, partCodes);
 
@@ -304,5 +311,29 @@ public class BiddingPackageItemService implements Loggable {
             item.setModifiedDate(now);
         }
         biddingPackageItemRepository.saveAll(items);
+    }
+
+    @Transactional
+    public void changeStateByList(Long companyId, String actor, List<BiddingPackageItem> items, String state) {
+        for (BiddingPackageItem item : items) {
+            item.setState(state);
+        }
+        biddingPackageItemRepository.saveAll(items);
+    }
+
+    @Transactional
+    public void changeStateByPartCodeAndBiddingPackageCode(Long companyId, String actor, String biddingPackageCode,
+                                                List<String> partCodes, String state) {
+        List<BiddingPackageItem> items = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndPartCodeIn(
+                companyId, biddingPackageCode, partCodes);
+
+        changeStateByList(companyId, actor, items, state);
+    }
+
+    @Transactional
+    public void changeStateByBiddingPackageCode(Long companyId, String actor, String biddingPackageCode, String state) {
+        List<BiddingPackageItem> items = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        changeStateByList(companyId, actor, items, state);
     }
 }
