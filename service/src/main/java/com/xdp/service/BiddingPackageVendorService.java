@@ -138,13 +138,11 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 entity.setCreateSource(CreateSourceEnum.VENDOR_MANUAL.getValue());
 
             // check exits
-            Boolean existVendor = repository.existsByBiddingPackageCodeAndCodeAndStatus(entity.getBiddingPackageCode(),
-                    entity.getCode(), Constants.ENTITY_ACTIVE);
+            Boolean existVendor = repository.existsByBiddingPackageCodeAndEmailAndStatus(entity.getBiddingPackageCode(),
+                    entity.getEmail(), Constants.ENTITY_ACTIVE);
 
             if (existVendor) {
-                Object[] data = {entity.getTaxIdentificationNumber()};
-                String errorMsg = MessageContext.getMessage("vendor_is_duplicated" , data);
-                throw new BsrException("400", errorMsg);
+                throw new BsrException(400, "email-existed");
             }
 
             return this.repository.save(entity);
@@ -158,13 +156,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
 
             // check email in list
-            Boolean existEmail = this.repository.existsByBiddingPackageCodeAndEmailAndStatus(vendor.getBiddingPackageCode(),
+            Optional<BiddingPackageVendor> existVendor = this.repository.findByBiddingPackageCodeAndEmailAndStatus(vendor.getBiddingPackageCode(),
                     payload.getEmail(), Constants.ENTITY_ACTIVE);
 
-            if (existEmail) {
-                Object[] data = {payload.getEmail()};
-                String errorMsg = MessageContext.getMessage("vendor_is_duplicated" , data);
-                throw new BsrException("400", errorMsg);
+            if (existVendor.isPresent()) {
+                if (!Objects.equals(existVendor.get().getId(), vendor.getId())) {
+                    throw new BsrException(400, "email-existed");
+                }
             }
 
             vendor.setEmail(payload.getEmail());
@@ -199,10 +197,11 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             final Set<String> realVendors = new HashSet<>();
 
             for (BiddingPackageVendorCreateCommand item : payloads) {
-                if (!realVendors.add(item.getTaxIdentificationNumber())) {
-                    Object[] data = {item.getTaxIdentificationNumber()};
-                    String errorMsg = MessageContext.getMessage("vendor_is_duplicated" , data);
-                    throw new BsrException("400", errorMsg);
+                if (item.getEmail() != null && !realVendors.add(item.getEmail())) {
+//                    Object[] data = {item.getTaxIdentificationNumber()};
+//                    String errorMsg = MessageContext.getMessage("vendor_is_duplicated" , data);
+//                    throw new BsrException("400", errorMsg);
+                    throw new BsrException(400, "email-existed");
                 }
 
                 BiddingPackageVendor vendor = this.repository.findByBiddingPackageCodeAndCodeAndState(
@@ -260,6 +259,14 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             //@@@TODO: nếu userId != null, tức user đã đăng nhập, thì tiến hành tạo vendor-user gắn với user.
             BiddingPackageVendor entity = MapperUtils.map(payload, BiddingPackageVendor.class);
 
+            // check exits
+            boolean existVendor = repository.existsByBiddingPackageCodeAndEmailAndStatus(
+                    entity.getBiddingPackageCode(), entity.getEmail(), Constants.ENTITY_ACTIVE);
+
+            if (existVendor) {
+                throw new BsrException(400, "email-existed");
+            }
+
             // entity.setUserId(userId);
             if (userId != null || payload.getUserId() != null) {
                 entity.setState(BpVendorStateEnum.PENDING.getValue());
@@ -279,16 +286,6 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setCompanyId(companyId);
             entity.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
             entity.setCreateSource(CreateSourceEnum.VENDOR_REGISTRY.getValue());
-
-            // check exits
-            Boolean existVendor = repository.existsByBiddingPackageCodeAndTaxIdentificationNumberAndStatus(
-                    entity.getBiddingPackageCode(), entity.getTaxIdentificationNumber(), Constants.ENTITY_ACTIVE);
-
-            if (existVendor) {
-                Object[] data = {entity.getTaxIdentificationNumber()};
-                String errorMsg = MessageContext.getMessage("vendor_is_duplicated" , data);
-                throw new BsrException("400", errorMsg);
-            }
 
             entity = this.repository.save(entity);
 
@@ -318,13 +315,23 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     }
 
     public BiddingPackageVendor changeState(Long companyId, String userId, String id, BpVendorChangeStateCommand cmd) {
-        Optional<BiddingPackageVendor> vendorOptional = this.repository.findById(id);
-        if (vendorOptional.isEmpty()) {
-            throw new BsrException(400, "find-not-found");
-        }
-        BiddingPackageVendor vendor = vendorOptional.get();
+        BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new BsrException(400, "find-not-found"));
         // check BpVendorEnum
         if (Objects.equals(cmd.getState(), "Confirmed")) {
+            // kiểm tra, nếu đã có đại diện trùng trong gói thầu, yêu cầu hủy
+            List<BiddingPackageVendor> existVendors = this.repository.findByBiddingPackageCodeAndTaxIdentificationNumberAndStateInAndStatus(
+                    vendor.getBiddingPackageCode(), vendor.getTaxIdentificationNumber(), BpVendorStateEnum.available(), Constants.ENTITY_ACTIVE);
+
+            if (existVendors.size() > 0) {
+                for (BiddingPackageVendor checkVendor: existVendors) {
+                    if (!Objects.equals(checkVendor.getId(), vendor.getId())) {
+                        Object[] data = {vendor.getBiddingPackageCode(), vendor.getTaxIdentificationNumber(), checkVendor.getEmail()};
+                        String errorMsg = MessageContext.getMessage("package-has-vendor-duplicate" , data);
+                        throw new BsrException("400", errorMsg);
+                    }
+                }
+            }
+
             if (Objects.equals(vendor.getState(), BpVendorStateEnum.PENDING.getValue())) {
                 vendor.setState(BpVendorStateEnum.IN_PROGRESS.getValue());
                 vendor.setBoughtDate(Date.from(Instant.now()));

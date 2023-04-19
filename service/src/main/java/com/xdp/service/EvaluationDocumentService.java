@@ -198,7 +198,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             List<CalculateQuotationDto> listCalculate = new ArrayList<>();
             for (String vendorCode : listVendorCode) {
-                listCalculate.addAll(vspPartService.calculatePrice(cid, command.getBiddingCode(), vendorCode));
+                //TODO check type
+                listCalculate.addAll(vspPartService.calculatePrice(cid, command.getBiddingCode(), vendorCode, false));
             }
 
             // lấy list vendor
@@ -1237,7 +1238,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 for (EvaluationDocument i : evaluationDocumentList) {
 //                    for (String id : idMarks.keySet()) {
                     if (vendorCode.equals(i.getVendorCode()) && part.equals(i.getVendorCode() + i.getPartCode())) {
-                        if (i.getResult().equals("FAIL")) {
+                        if (i.getResult() == null || i.getResult().equals("FAIL")) {
                             dto.setStatus("FAIL");
                         }
                     }
@@ -1300,7 +1301,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     @Transactional
     public List<EvaluationDocument> changeState(Long cid, String uid, String groupEvaluation, String state) {
-
         List<EvaluationDocument> check = repository.findByGroupEvaluationAndStateIn(groupEvaluation,
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
                         Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
@@ -1311,15 +1311,30 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             throw new BsrException("400", "cannot_change_state");
         }
 
+        List<String> evaluationPassVendors = new ArrayList<>();
         boolean states = stateService.checkNextState(Constants.EVALUATION_DOCUMENT, Constants.EVALUATION_DOCUMENT, state);
         if (states) {
             for (EvaluationDocument evaluationDocument : check) {
                 evaluationDocument.setState(state);
+
+                if (Objects.equals(evaluationDocument.getResult(), "PASS")) {
+                    evaluationPassVendors.add(evaluationDocument.getVendorCode());
+                }
             }
         } else {
             throw new BsrException("400", "final_evaluation_cannot_change_state");
         }
+
         repository.saveAll(check);
+
+        if (Objects.equals(state, Constants.APPROVED) && evaluationPassVendors.size() > 0) {
+            // check is approval --> update evaluation state of vendor in package
+            StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
+                    cid, check.get(0).getBiddingCode(), evaluationPassVendors,
+                    BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
+                    BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
+        }
+
         return check;
     }
 
@@ -1530,7 +1545,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             // nexState = null;
         }
         if (nexState != null) {
-            changeState(companyId, null, evaluationDocument.get(0).getGroupEvaluation(), nexState);
+            changeState(companyId, null, id, nexState);
         }
     }
 }
