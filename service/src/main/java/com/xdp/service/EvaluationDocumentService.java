@@ -258,7 +258,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             createEvaluation(cid, uid, listEvaluationTech);
 
-        } else {
+        }
+        else {
             Map<String, Boolean> evaluationStatus = new HashMap<>();
             Map<String, String> evaluationName = new HashMap<>();
             Map<String, String> evaluationMethod = new HashMap<>();
@@ -1426,8 +1427,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return result;
     }
 
-    public Boolean checkVendor(Long cid, String uid, String biddingCode, String vendorCode, String evaluationType) {
-        List<EvaluationDocument> evaluationDocumentList = repository.findByBiddingCodeAndStateAndEvaluationTypeAndFinalEvaluationAndVendorCodeAndStatus(biddingCode, "NEW", evaluationType, true, vendorCode, Constants.ENTITY_ACTIVE);
+    public Boolean checkVendor(Long cid, String uid, String biddingCode, String evaluationType) {
+        List<EvaluationDocument> evaluationDocumentList = repository.findByBiddingCodeAndStateAndEvaluationTypeAndFinalEvaluationAndStatus(biddingCode, "NEW", evaluationType, true, Constants.ENTITY_ACTIVE);
 
         for (EvaluationDocument eva : evaluationDocumentList) {
             if (eva.getResult() == null) {
