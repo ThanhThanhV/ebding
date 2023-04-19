@@ -127,6 +127,14 @@ public class NegotiationContractReportApi {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.getNewestNegoDate(companyId, userId, biddingCode, vendorCode));
     }
 
+    @GetMapping("/test/{biddingCode}")
+    public ResponseEntity test(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @RequestParam String vendorCode,
+                                 @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.changeState(companyId, userId, vendorCode, "APPROVED"));
+    }
+
 //    @DeleteMapping("/{id}")
 //    public ResponseEntity delete(@RequestHeader("cid") Long companyId,
 //                                 @RequestHeader("uid") String userId,

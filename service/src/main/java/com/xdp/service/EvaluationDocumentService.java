@@ -258,7 +258,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             createEvaluation(cid, uid, listEvaluationTech);
 
-        } else {
+        }
+        else {
             Map<String, Boolean> evaluationStatus = new HashMap<>();
             Map<String, String> evaluationName = new HashMap<>();
             Map<String, String> evaluationMethod = new HashMap<>();
