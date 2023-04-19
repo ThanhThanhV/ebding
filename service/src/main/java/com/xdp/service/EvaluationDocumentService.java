@@ -1300,7 +1300,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     @Transactional
     public List<EvaluationDocument> changeState(Long cid, String uid, String groupEvaluation, String state) {
-
         List<EvaluationDocument> check = repository.findByGroupEvaluationAndStateIn(groupEvaluation,
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
                         Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
@@ -1311,15 +1310,30 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             throw new BsrException("400", "cannot_change_state");
         }
 
+        List<String> evaluationPassVendors = new ArrayList<>();
         boolean states = stateService.checkNextState(Constants.EVALUATION_DOCUMENT, Constants.EVALUATION_DOCUMENT, state);
         if (states) {
             for (EvaluationDocument evaluationDocument : check) {
                 evaluationDocument.setState(state);
+
+                if (Objects.equals(evaluationDocument.getResult(), "PASS")) {
+                    evaluationPassVendors.add(evaluationDocument.getVendorCode());
+                }
             }
         } else {
             throw new BsrException("400", "final_evaluation_cannot_change_state");
         }
+
         repository.saveAll(check);
+
+        if (Objects.equals(state, Constants.APPROVED) && evaluationPassVendors.size() > 0) {
+            // check is approval --> update evaluation state of vendor in package
+            StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
+                    cid, check.get(0).getBiddingCode(), evaluationPassVendors,
+                    BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
+                    BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
+        }
+
         return check;
     }
 
