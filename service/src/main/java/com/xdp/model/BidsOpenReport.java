@@ -38,7 +38,7 @@ public class BidsOpenReport extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(255)")
     private String openAddress;
 
-    //    hinh thu mo thau: truc tuyen ONLINE, truc tiep LIVE
+    //    hinh thu mo thau: truc tuyen online, truc tiep direct
     @Column(columnDefinition = "nvarchar(255)")
     private String openMethod;
 
