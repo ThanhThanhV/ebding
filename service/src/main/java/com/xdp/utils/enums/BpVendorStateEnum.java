@@ -2,6 +2,7 @@ package com.xdp.utils.enums;
 
 import lombok.Getter;
 
+import java.util.List;
 import java.util.Objects;
 
 @Getter
@@ -27,5 +28,15 @@ public enum BpVendorStateEnum {
             }
         }
         return null;
+    }
+
+    public static List<String> available () {
+        return List.of(
+                DRAFT.getValue(),
+                NO_CONTRACTOR.getValue(),
+                NO_ACCOUNT.getValue(),
+                PENDING.getValue(),
+                IN_PROGRESS.getValue(),
+                APPROVED.getValue());
     }
 }
