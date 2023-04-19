@@ -146,7 +146,7 @@ public class EvaluationDocumentApi {
                                       @RequestParam String biddingCode,
                                       @RequestParam String evaluationType,
                                       @PathVariable("vendorCode") String vendorCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.checkVendor(cid, uid, biddingCode, vendorCode, evaluationType));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.checkVendor(cid, uid, biddingCode, evaluationType));
     }
 
     @GetMapping("/bidding/done")
