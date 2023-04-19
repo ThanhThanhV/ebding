@@ -144,8 +144,7 @@ public class EvaluationDocumentApi {
     public ResponseEntity checkVendor(@RequestHeader("cid") Long cid,
                                       @RequestHeader("uid") String uid,
                                       @RequestParam String biddingCode,
-                                      @RequestParam String evaluationType,
-                                      @PathVariable("vendorCode") String vendorCode) {
+                                      @RequestParam String evaluationType) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.checkVendor(cid, uid, biddingCode, evaluationType));
     }
 
