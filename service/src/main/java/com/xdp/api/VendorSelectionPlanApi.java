@@ -99,7 +99,7 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.filterPartItemsByBiddingPackage(companyId, biddingPackageCode));
     }
 
-//    api lay danh sach hang hoa, dich vụ duoc bao gia theo nha thau de lam bien ban dam phan hop dong
+    //    api lay danh sach hang hoa, dich vụ duoc bao gia theo nha thau de lam bien ban dam phan hop dong
     @GetMapping("/{biddingPackageCode}/part/items")
     public ResponseEntity getItemsByBiddingPackage(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                                    @RequestParam(required = false) String vendorCode,
@@ -109,16 +109,24 @@ public class VendorSelectionPlanApi {
 
     @GetMapping("/all-part/{biddingPackageCode}")
     public ResponseEntity getAllPart(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                                      @PathVariable String biddingPackageCode) {
+                                     @PathVariable String biddingPackageCode) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getAllPart(companyId, biddingPackageCode));
+    }
+
+    @GetMapping("bidding/{id}/part-items")
+    public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                                @PathVariable String id, @RequestParam() String vendorId,
+                                                @RequestParam() Boolean reOffer) {
+        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, id, vendorId, reOffer));
     }
 
     @PostMapping("/{id}/items/update")
     public ResponseEntity updatePart(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                      @PathVariable String id,
                                      @RequestParam String vendorId,
+                                     @RequestParam Boolean reOffer,
                                      @RequestBody @Valid List<VspPartCreateCommand> command) {
-        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.updatePart(companyId, actorId, command, id, vendorId));
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.updatePart(companyId, actorId, command, id, vendorId, reOffer));
     }
 
     @Deprecated
@@ -131,34 +139,32 @@ public class VendorSelectionPlanApi {
 
     @PostMapping("/bidding-package/{biddingCode}/vendor/{vendorCode}/confirm-quotation")
     public ResponseEntity updatePriceAfterNegotiate(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                         @PathVariable("biddingCode") String biddingCode,
-                                         @PathVariable("vendorCode") String vendorCode,
-                                         @RequestBody @Valid List<VspPartCreateCommand> command) {
+                                                    @PathVariable("biddingCode") String biddingCode,
+                                                    @PathVariable("vendorCode") String vendorCode,
+                                                    @RequestBody @Valid List<VspPartCreateCommand> command) {
         return ResponseUtils.handlerSuccess(vspPartService.updatePriceAfterNegotiate(companyId, actorId, biddingCode, vendorCode, command));
     }
 
-    @GetMapping("bidding/{id}/part-items")
-    public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                                @PathVariable String id, @RequestParam() String vendorId) {
-        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, id, vendorId));
-    }
 
     @GetMapping("bidding/{id}/calculate-price")
     public ResponseEntity calculatePrice(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                                @PathVariable String id, @RequestParam() String vendorId) {
-        return ResponseUtils.handlerSuccess(vspPartService.calculatePrice(companyId, id, vendorId));
+                                         @PathVariable String id,
+                                         @RequestParam() String vendorId,
+                                         @RequestParam() Boolean reOffer
+    ) {
+        return ResponseUtils.handlerSuccess(vspPartService.calculatePrice(companyId, id, vendorId, reOffer));
     }
 
     @GetMapping("/bidding-package/{code}/enquire-quotation-info")
     public ResponseEntity enquireQuotationInfo(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                             @PathVariable("code") String biddingPackageCode){
+                                               @PathVariable("code") String biddingPackageCode) {
         return ResponseUtils.handlerSuccess(vspPartService.findQuotationInfo(companyId, biddingPackageCode));
     }
 
     @GetMapping("/bidding-package/{code}/enquire-for-negotiation")
     public ResponseEntity findQuotationItemsForNegotiateReport(@RequestHeader("cid") Long companyId,
                                                                @RequestHeader("cid") String actorId,
-                                                               @PathVariable("code") String biddingPackageCode){
+                                                               @PathVariable("code") String biddingPackageCode) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getQuotationItemsForNegotiation
                 (companyId, biddingPackageCode));
     }

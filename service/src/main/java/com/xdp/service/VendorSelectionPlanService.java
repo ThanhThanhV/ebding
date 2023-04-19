@@ -139,7 +139,7 @@ public class VendorSelectionPlanService implements Loggable {
     }
 
     @Transactional
-    public VendorSelectionPlanDto updatePart(Long companyId, String actor, List<VspPartCreateCommand> vspCreateUpdateCommand, String biddingId, String vendorId) {
+    public VendorSelectionPlanDto updatePart(Long companyId, String actor, List<VspPartCreateCommand> vspCreateUpdateCommand, String biddingId, String vendorId, Boolean reOffer) {
         getLogger().info("Create or update vendor selection plan");
         Optional<VendorSelectionPlan> vendorSelectionPlan;
         BiddingPackageDto checkBidding = biddingPackageService.findOne(companyId, biddingId);
@@ -169,7 +169,7 @@ public class VendorSelectionPlanService implements Loggable {
             }
             listItem.addAll(item.getItems());
         }
-        vspPartService.createQuotation(companyId, actor, vendorSelectionPlan.get().getId(), vendorSelectionPlan.get().getBiddingPackageCode(), listItem, vendorId);
+        vspPartService.createQuotation(companyId, actor, vendorSelectionPlan.get().getId(), vendorSelectionPlan.get().getBiddingPackageCode(), listItem, vendorId, reOffer);
 
         return MapperUtils.map(vendorSelectionPlan, VendorSelectionPlanDto.class);
     }
