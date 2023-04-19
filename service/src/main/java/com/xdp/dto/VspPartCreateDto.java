@@ -21,5 +21,6 @@ public class VspPartCreateDto {
     private String biddingPackageCode;
     private String vendorId;
     private Long tax;
+    private Boolean reOffer;
     private List<VspPartCreateCommand.VspItemCreateCommand> items;
 }
