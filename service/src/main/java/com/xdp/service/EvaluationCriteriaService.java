@@ -8,6 +8,7 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EvaluationCriteria;
 import com.xdp.model.EvaluationType;
 import com.xdp.repository.EvaluationCriteriaRepository;
+import com.xdp.utils.NumToViet;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.data.domain.Page;
@@ -18,6 +19,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.text.DecimalFormat;
+import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -49,7 +52,7 @@ public class EvaluationCriteriaService {
     }
 
     @Transactional
-    public void fillDataAfterApprovingForm(Long companyId, List<EvaluationType> evaluationType){
+    public void fillDataAfterApprovingForm(Long companyId, List<EvaluationType> evaluationType, String currencyCode){
         List<String> evaluationTypeIds = evaluationType.stream().map(EvaluationType::getId).collect(Collectors.toList());
         Pageable page = PageRequest.of(0, 1000);
         Page evaluationCriteria = evaluationCriteriaRepository.filter(companyId, evaluationTypeIds, page);
@@ -73,22 +76,8 @@ public class EvaluationCriteriaService {
         for(Map.Entry<String, List<EvaluationCriteria>> entry : map.entrySet()){
             for(EvaluationType item : evaluationType){
                 if(entry.getKey().equals(item.getId())){
-                    // @@@FIXME: kiểm tra lại với số không lẻ, lấy sau dấu ","
-                    BigDecimal evaluationAnnualRevenue = item.getAverageAnnualRevenue() == null
-                            ? BigDecimal.ZERO :
-                            item.getAverageAnnualRevenue();
-
-                    BigDecimal financialResourceAmount = item.getFinancialResourceAmount() == null ?
-                            BigDecimal.ZERO :
-                            item.getFinancialResourceAmount();
-
-                    BigDecimal sameContractAmount = item.getSameContractAmount() == null ?
-                            BigDecimal.ZERO :
-                            item.getSameContractAmount();
-
-                    List<EvaluationCriteria> criteria = processFillData(evaluationAnnualRevenue, financialResourceAmount,
-                            sameContractAmount, entry.getValue());
-
+                    List<EvaluationCriteria> criteria = processFillData(item.getAverageAnnualRevenue(), item.getFinancialResourceAmount(),
+                            item.getSameContractAmount() , entry.getValue(), currencyCode);
                     modifiedCriteria.addAll(criteria);
                 }
             }
@@ -96,13 +85,40 @@ public class EvaluationCriteriaService {
         evaluationCriteriaRepository.saveAll(modifiedCriteria);
     }
 
-    private List<EvaluationCriteria> processFillData(BigDecimal evaluationAnnualRevenue, BigDecimal financialResourceAmount,
-                                              BigDecimal sameContractAmount, List<EvaluationCriteria> evaluationCriteria) {
+    private List<EvaluationCriteria> processFillData(BigDecimal evaluationAnnualRevenueItem, BigDecimal financialResourceAmountItem,
+                                              BigDecimal sameContractAmountItem, List<EvaluationCriteria> evaluationCriteria,
+                                                     String currencyCode) {
+        BigDecimal evaluationAnnualRevenue = evaluationAnnualRevenueItem == null
+                ? BigDecimal.ZERO :
+                evaluationAnnualRevenueItem;
+
+        BigDecimal financialResourceAmount = financialResourceAmountItem == null ?
+                BigDecimal.ZERO :
+                financialResourceAmountItem;
+
+        BigDecimal sameContractAmount = sameContractAmountItem == null ?
+                BigDecimal.ZERO :
+                sameContractAmountItem;
 
         Map<String, Object> map = new HashMap<>();
-        map.put("averageIncome", evaluationAnnualRevenue);
-        map.put("financeResource", financialResourceAmount);
-        map.put("equalValuation", sameContractAmount);
+        String evaluationAnnualRevenueInVie = NumToViet.num2String(Long.valueOf(new DecimalFormat("#").format(evaluationAnnualRevenue)));
+        String financialResourceAmountInVie = NumToViet.num2String(Long.valueOf(new DecimalFormat("#").format(financialResourceAmount)));
+        String sameContractAmountInVie = NumToViet.num2String(Long.valueOf(new DecimalFormat("#").format(financialResourceAmount)));
+
+        NumberFormat numberFormat = NumberFormat.getCurrencyInstance();
+        String formattedEvaluationAnnualRevenue = numberFormat.format(evaluationAnnualRevenue)
+                .replace("$", "")
+                .replace(".00", "");
+        String formatFinancialResourceAmount = numberFormat.format(financialResourceAmount)
+                .replace("$", "")
+                .replace(".00", "");
+        String formatSameContractAmount = numberFormat.format(sameContractAmount)
+                .replace("$", "")
+                .replace(".00", "");
+
+        map.put("averageIncome", formattedEvaluationAnnualRevenue + " " + currencyCode + " (" + evaluationAnnualRevenueInVie + ") ");
+        map.put("financeResource", formatFinancialResourceAmount + " " + currencyCode  + " (" + financialResourceAmountInVie + ") ");
+        map.put("equalValuation", formatSameContractAmount + " " + currencyCode  + " (" + sameContractAmountInVie + ") ");
         for (EvaluationCriteria item : evaluationCriteria) {
             if (!StringUtils.isEmpty(item.getRequest())) {
                 String request = replace(map, item.getRequest());
