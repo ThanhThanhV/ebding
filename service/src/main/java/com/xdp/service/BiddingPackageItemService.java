@@ -180,7 +180,8 @@ public class BiddingPackageItemService implements Loggable {
                                                      String biddingPackageCode,
                                                      Long tax,
                                                      String partCode,
-                                                     List<VspPartCreateCommand.VspItemCreateCommand> vspItemCreateCommand) {
+                                                     List<VspPartCreateCommand.VspItemCreateCommand> vspItemCreateCommand,
+                                                     Boolean reOffer) {
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
 
@@ -188,18 +189,20 @@ public class BiddingPackageItemService implements Loggable {
         for (BiddingPackageItem bpItem : biddingPackageItems) {
             idItems.add(bpItem.getId());
         }
-        List<BiddingPackageItemQuotation> list = biddingPackageItemQuotationRepository.findByItemIdInAndVendorId(idItems, vendorId);
+        List<BiddingPackageItemQuotation> list = biddingPackageItemQuotationRepository.findByItemIdInAndVendorIdAndReOffer(idItems, vendorId, reOffer);
 
         if (list.size() == 0) {
             List<BiddingPackageItemQuotation> newList = new ArrayList<>();
             for (VspPartCreateCommand.VspItemCreateCommand item : vspItemCreateCommand) {
                 if (idItems.contains(item.getId())) {
+                    if (item.getPricePerItem() == null) {
+                        throw new BsrException(400, "price_per_item_is_empty");
+                    }
                     BiddingPackageItemQuotation newQuotation = BiddingPackageItemQuotation.builder()
                             .itemId(item.getId())
                             .priceQuotation(item.getPriceQuotation())
                             .producer(item.getProducer())
                             .pricePerItem(item.getPricePerItem())
-                            .newPricePerItemPortal(item.getNewPricePerItemPortal())
                             .quantity(item.getQuantityProducer())
                             .salePrice(item.getSalePrice())
                             .tax(item.getTax() == null ? new BigDecimal(0) : item.getTax())
@@ -212,20 +215,25 @@ public class BiddingPackageItemService implements Loggable {
                             .packCost(item.getPackCost() == null ? new BigDecimal(0) : item.getPackCost())
                             .otherCost(item.getOtherCost() == null ? new BigDecimal(0) : item.getOtherCost())
                             .state("NEW")
-                            .reOffer(false)
+                            .reOffer(reOffer)
                             .build();
+                    if (reOffer) {
+                        if (item.getNewPricePerItemPortal() == null) {
+                            throw new BsrException(400, "new_price_per_item_is_empty");
+                        }
+                        newQuotation.setNewPricePerItemPortal(item.getNewPricePerItemPortal());
+                    }
                     newList.add(newQuotation);
                 }
             }
             biddingPackageItemQuotationRepository.saveAll(newList);
-        }
-        else {
+        } else {
             List<BiddingPackageItemQuotation> newList = new ArrayList<>();
             Set<String> itemIds = new HashSet<>();
             for (VspPartCreateCommand.VspItemCreateCommand item : vspItemCreateCommand) {
                 itemIds.add(item.getId());
             }
-            biddingPackageItemQuotationRepository.deleteByVendorIdAndStateAndItemIdIn(vendorId, "NEW", itemIds);
+            biddingPackageItemQuotationRepository.deleteByVendorIdAndStateAndItemIdInAndReOffer(vendorId, "NEW", itemIds, reOffer);
             for (VspPartCreateCommand.VspItemCreateCommand item : vspItemCreateCommand) {
                 BiddingPackageItemQuotation newQuotation = BiddingPackageItemQuotation.builder()
                         .itemId(item.getId())
@@ -245,7 +253,7 @@ public class BiddingPackageItemService implements Loggable {
                         .packCost(item.getPackCost() == null ? new BigDecimal(0) : item.getPackCost())
                         .otherCost(item.getOtherCost() == null ? new BigDecimal(0) : item.getOtherCost())
                         .state("NEW")
-                        .reOffer(false)
+                        .reOffer(reOffer)
                         .build();
                 newList.add(newQuotation);
             }
@@ -253,7 +261,7 @@ public class BiddingPackageItemService implements Loggable {
         }
     }
 
-    public String test(String biddingCode){
+    public String test(String biddingCode) {
         changeStateQuotationByVendorSelectionPlan(null, null, biddingCode);
         return "yes";
     }
@@ -323,7 +331,7 @@ public class BiddingPackageItemService implements Loggable {
 
     @Transactional
     public void changeStateByPartCodeAndBiddingPackageCode(Long companyId, String actor, String biddingPackageCode,
-                                                List<String> partCodes, String state) {
+                                                           List<String> partCodes, String state) {
         List<BiddingPackageItem> items = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndPartCodeIn(
                 companyId, biddingPackageCode, partCodes);
 

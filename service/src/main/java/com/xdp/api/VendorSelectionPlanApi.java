@@ -113,12 +113,19 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getAllPart(companyId, biddingPackageCode));
     }
 
+    @GetMapping("bidding/{id}/part-items")
+    public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                                @PathVariable String id, @RequestParam() String vendorId) {
+        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, id, vendorId));
+    }
+
     @PostMapping("/{id}/items/update")
     public ResponseEntity updatePart(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                      @PathVariable String id,
                                      @RequestParam String vendorId,
+                                     @RequestParam Boolean reOffer,
                                      @RequestBody @Valid List<VspPartCreateCommand> command) {
-        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.updatePart(companyId, actorId, command, id, vendorId));
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.updatePart(companyId, actorId, command, id, vendorId, reOffer));
     }
 
     @Deprecated
@@ -137,11 +144,6 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vspPartService.updatePriceAfterNegotiate(companyId, actorId, biddingCode, vendorCode, command));
     }
 
-    @GetMapping("bidding/{id}/part-items")
-    public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                                @PathVariable String id, @RequestParam() String vendorId) {
-        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, id, vendorId));
-    }
 
     @GetMapping("bidding/{id}/calculate-price")
     public ResponseEntity calculatePrice(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,

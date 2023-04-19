@@ -146,7 +146,7 @@ public class VspPartService implements Loggable {
 
     @Transactional
     public void createQuotation(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode,
-                                List<VspPartCreateCommand.VspItemCreateCommand> commands, String vendorId) { // create or update
+                                List<VspPartCreateCommand.VspItemCreateCommand> commands, String vendorId,  Boolean reOffer) { // create or update
 //        update vendor selection plan info for bidding package item
         for (VspPartCreateCommand.VspItemCreateCommand item : commands) {
             VspPartCreateDto createDto = VspPartCreateDto.builder()
@@ -155,6 +155,7 @@ public class VspPartService implements Loggable {
                     .biddingPackageCode(biddingPackageCode)
                     .items(commands)
                     .vendorId(vendorId)
+                    .reOffer(reOffer)
                     .build();
             applicationEventPublisher.publishEvent(new VspPartQuotationCreateUpdateEvent(companyId, createDto));
         }
@@ -376,7 +377,7 @@ public class VspPartService implements Loggable {
 
             for (BiddingPackageItemQuotationDto itemDto : dto.getItems()) {
                 if (itemDto.getNewPricePerItemPortal() != null) {
-                    totalPriceNotVAT = totalPriceNotVAT.add((itemDto.getNewPricePerItemPortal() == null ? new BigDecimal(1) : itemDto.getNewPricePerItemPortal())
+                    totalPriceNotVAT = totalPriceNotVAT.add((itemDto.getNewPricePerItemPortal())
                             .multiply(itemDto.getQuantityProducer() == null ? new BigDecimal(1) : itemDto.getQuantityProducer()));
                     totalVAT = totalVAT.add((itemDto.getNewPricePerItemPortal() == null ? new BigDecimal(1) : itemDto.getNewPricePerItemPortal())
                             .multiply(itemDto.getQuantityProducer() == null ? new BigDecimal(1) : itemDto.getQuantityProducer())
