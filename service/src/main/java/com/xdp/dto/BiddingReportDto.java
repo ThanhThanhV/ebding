@@ -34,6 +34,7 @@ public class BiddingReportDto {
     private String reason;
     private String biddingType;
     private String contractType;
+    private String evaluationResult; // kết quả đánh giá
 
     public List<DecideDto> getDecisions() {
         try {
@@ -83,6 +84,18 @@ public class BiddingReportDto {
                 return null;
             }
             return Arrays.asList(new Gson().fromJson(this.negotiateContract, BiddingReportNegotiateContractDto[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+
+    public Object getEvaluationResult() {
+        try {
+            if (this.evaluationResult == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.evaluationResult, BiddingReportEvaluationResultDto[].class));
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
