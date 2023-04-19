@@ -56,6 +56,8 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
 
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndUserId(String biddingPackageCode, String userId);
 
+    Optional<BiddingPackageVendor> findByBiddingPackageCodeAndEmailAndStatus(String biddingPackageCode, String email, int Status);
+
     @Query(value = "select distinct bpv " +
             "from BiddingPackageVendor bpv " +
             "where bpv.companyId = :companyId " +
@@ -72,4 +74,5 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
     List<BiddingPackageVendor> findByBiddingPackageCodeAndCodeInAndStatus(String biddingPackageCode, List<String> vendorCodes, int status);
     List<BiddingPackageVendor> findByBiddingPackageCodeAndStatus(String biddingPackageCode, int status);
     List<BiddingPackageVendor> findByTaxIdentificationNumberAndStateInAndStatus(String taxIdentificationNumber, List<String> states, int status);
+    List<BiddingPackageVendor> findByBiddingPackageCodeAndTaxIdentificationNumberAndStateInAndStatus(String biddingPackageCode, String taxIdentificationNumber, List<String> states, int status);
 }
