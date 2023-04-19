@@ -382,14 +382,14 @@ public class VspPartService implements Loggable {
                             .multiply(itemDto.getQuantity() == null ? new BigDecimal(1) :itemDto.getQuantity()));
                     totalVAT = totalVAT.add((itemDto.getNewPricePerItemPortal() == null ? new BigDecimal(1) : itemDto.getNewPricePerItemPortal())
                             .multiply(itemDto.getQuantity() == null ? new BigDecimal(1) : itemDto.getQuantity())
-                            .multiply(new BigDecimal(100).add(itemDto.getTax() == null ? new BigDecimal(0) : itemDto.getTax()))
+                            .multiply(itemDto.getTax() == null ? new BigDecimal(0) : itemDto.getTax())
                             .divide(new BigDecimal(100)));
                 } else {
                     totalPriceNotVAT = totalPriceNotVAT.add((itemDto.getPricePerItem() == null ? new BigDecimal(1) : itemDto.getPricePerItem())
                             .multiply(itemDto.getQuantity() == null ? new BigDecimal(1) : itemDto.getQuantity()));
                     totalVAT = totalVAT.add((itemDto.getPricePerItem() == null ? new BigDecimal(1) : itemDto.getPricePerItem())
                             .multiply(itemDto.getQuantity() == null ? new BigDecimal(1) : itemDto.getQuantity())
-                            .multiply(new BigDecimal(100).add(itemDto.getTax() == null ? new BigDecimal(0) : itemDto.getTax()))
+                            .multiply(itemDto.getTax() == null ? new BigDecimal(0) : itemDto.getTax())
                             .divide(new BigDecimal(100)));
                 }
             }
