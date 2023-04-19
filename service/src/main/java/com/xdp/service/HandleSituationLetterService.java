@@ -11,6 +11,7 @@ import com.xdp.dto.HandleSituationDetailDto;
 import com.xdp.dto.HandleSituationLetterDto;
 import com.xdp.dto.ReOfferPlanDto;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -33,6 +34,7 @@ import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
 import java.time.Instant;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Log4j2
@@ -131,6 +133,40 @@ public class HandleSituationLetterService implements Loggable {
         List<HandleSituationDetailDto> detailDtos = handleSituationDetailService.findByHsLetter(companyId, handleSituationLetter.getId());
         if(detailDtos.size() > 0){
             dto.setHsDetails(detailDtos);
+        }
+        return dto;
+    }
+
+    @Transactional(readOnly = true)
+    public List<HandleSituationLetterDto> filterByBiddingPackageV2(Long companyId, String biddingPackageCode,
+                                                                 String method, String categoryCode, Boolean negotiateInvitation, String state){
+        if (StringUtils.isEmpty(state)) {
+            state = null;
+        }
+        List<HandleSituationLetter> handleSituationLetters = handleSituationLetterRepository.filter
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, state);
+        if(handleSituationLetters.isEmpty()){
+            throw new BusinessException("handle_situation_letter_not_found");
+        }
+        if(StringUtils.isEmpty(method)){
+            method = null;
+        }
+        if(StringUtils.isEmpty(categoryCode)){
+            categoryCode = null;
+        }
+        if(negotiateInvitation == null){
+            negotiateInvitation = true;
+        }
+        List<String> ids = handleSituationLetters.stream().map(HandleSituationLetter::getId).collect(Collectors.toList());
+        List<HandleSituationLetterDto> dto = MapperUtils.map(handleSituationLetters, HandleSituationLetterDto.class);
+        Map<String, List<HandleSituationDetailDto>> details = handleSituationDetailService.findByHsLetterV2
+                (companyId, ids, categoryCode, method, negotiateInvitation);
+        for(HandleSituationLetterDto item : dto){
+            for(Map.Entry<String, List<HandleSituationDetailDto>> detailItem :  details.entrySet()){
+                if(CompareUtil.compare(item.getId(), detailItem.getKey())){
+                    item.setHsDetails(detailItem.getValue());
+                }
+            }
         }
         return dto;
     }

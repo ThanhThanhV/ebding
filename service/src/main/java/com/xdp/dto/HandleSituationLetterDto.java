@@ -60,6 +60,8 @@ public class HandleSituationLetterDto {
 
     private List<HandleSituationDetailDto> hsDetails;
 
+    private Integer number;
+
     public List<DecideDto> getLegalBase() {
         try {
             if (this.legalBase == null) {

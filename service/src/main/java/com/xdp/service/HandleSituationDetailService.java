@@ -18,10 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.io.Serializable;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 @Log4j2
@@ -61,6 +58,42 @@ public class HandleSituationDetailService implements Serializable {
             }
         }
         return dtos;
+    }
+
+    @Transactional(readOnly = true)
+    public Map<String, List<HandleSituationDetailDto>> findByHsLetterV2(Long companyId, List<String> handleSituationLetterIds,
+                                                                        String categoryCode, String method, Boolean negotiateInvitation) {
+        List<HandleSituationDetail> handleSituationDetails =
+                handleSituationDetailRepository.findByLetterAndCategoryAndMethod
+                        (companyId, handleSituationLetterIds, categoryCode, method, Constants.ENTITY_ACTIVE);
+        if (handleSituationDetails.isEmpty()) {
+            return new HashMap<>();
+        }
+        List<HandleSituationDetailDto> dtos = MapperUtils.map(handleSituationDetails, HandleSituationDetailDto.class);
+        Map<String, List<HandleSituationDetailDto>> map = new HashMap<>();
+        Map<String, Map<String, List<HandleSituationVendor>>> vendors = handleSituationVendorService.findByHsLetterV2
+                (companyId, handleSituationLetterIds, negotiateInvitation);
+        if(vendors.isEmpty()){
+            return new HashMap<>();
+        }
+        for (HandleSituationDetailDto detailDto : dtos) {
+            for (Map.Entry<String, Map<String, List<HandleSituationVendor>>> entry : vendors.entrySet()) {
+                if (HsCategoryEnum.PROPOSE.getValue().equals(detailDto.getCategoryCode())
+                        && CompareUtil.compare(entry.getKey(), detailDto.getHandleSituationLetterId())) {
+                    if (!map.containsKey(detailDto.getHandleSituationLetterId())) {
+                        map.put(detailDto.getHandleSituationLetterId(), new ArrayList<>());
+                    }
+                    for (Map.Entry<String, List<HandleSituationVendor>> entryItem : entry.getValue().entrySet()) {
+                        if (CompareUtil.compare(entryItem.getKey(), detailDto.getPartCode())) {
+                            detailDto.setVendors(entryItem.getValue());
+                            map.get(detailDto.getHandleSituationLetterId()).add(detailDto);
+                        }
+                    }
+                }
+            }
+        }
+
+        return map;
     }
 
     private void create(Long companyId, String actorId, String handleSituationLetterId,
