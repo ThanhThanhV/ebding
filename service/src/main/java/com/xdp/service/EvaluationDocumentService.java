@@ -198,7 +198,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             List<CalculateQuotationDto> listCalculate = new ArrayList<>();
             for (String vendorCode : listVendorCode) {
-                listCalculate.addAll(vspPartService.calculatePrice(cid, command.getBiddingCode(), vendorCode));
+                //TODO check type
+                listCalculate.addAll(vspPartService.calculatePrice(cid, command.getBiddingCode(), vendorCode, false));
             }
 
             // lấy list vendor
@@ -1237,7 +1238,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 for (EvaluationDocument i : evaluationDocumentList) {
 //                    for (String id : idMarks.keySet()) {
                     if (vendorCode.equals(i.getVendorCode()) && part.equals(i.getVendorCode() + i.getPartCode())) {
-                        if (i.getResult().equals("FAIL")) {
+                        if (i.getResult() == null || i.getResult().equals("FAIL")) {
                             dto.setStatus("FAIL");
                         }
                     }
@@ -1530,7 +1531,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             // nexState = null;
         }
         if (nexState != null) {
-            changeState(companyId, null, evaluationDocument.get(0).getGroupEvaluation(), nexState);
+            changeState(companyId, null, id, nexState);
         }
     }
 }

@@ -22,7 +22,7 @@ public class BiddingPackageItemQuotationDto {
     private String partNo;
     private String manufacturer;
     private String equivalentManufacturer;
-    private Integer quantity;
+    private BigDecimal quantity;
     private String unit;
     private BigDecimal valuationPrice;
     private String currencyCode;
@@ -47,7 +47,6 @@ public class BiddingPackageItemQuotationDto {
     private String vendorId;
     private BigDecimal newPricePerItem;
     private BigDecimal newPricePerItemPortal; // ~  đơn giá mới (màn phía portal)
-    private BigDecimal quantityProducer;
     private BigDecimal salePrice; // ~  giá giảm giá (màn phía portal)
     private String note; // Ghi chú
     private String currencyUnit; // Đơn vị tiền tệ

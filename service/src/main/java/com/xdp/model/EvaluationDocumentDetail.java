@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.math.BigDecimal;
 
 @Entity
@@ -34,6 +31,7 @@ public class EvaluationDocumentDetail extends PersistableEntity<String> {
     private Integer score;
     private Integer maxScore;
     private Integer minScore;
+    @Column(columnDefinition = "nvarchar(255)")
     private String note;
     private BigDecimal value; //lưu về giá
     private String keyFinance;

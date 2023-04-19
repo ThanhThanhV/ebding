@@ -16,6 +16,7 @@ public interface BiddingPackageItemQuotationRepository extends BaseRepo<BiddingP
     List<BiddingPackageItemQuotation> findByItemIdIn(List<String> itemId);
 
     List<BiddingPackageItemQuotation> findByVendorIdAndBiddingCode(String vendorId, String biddingId);
+    List<BiddingPackageItemQuotation> findByVendorIdAndBiddingCodeAndReOffer(String vendorId, String biddingId, Boolean reOffer);
     List<BiddingPackageItemQuotation> findByVendorIdInAndBiddingCode(List<String> vendorId, String biddingId);
     List<BiddingPackageItemQuotation> findByStateAndBiddingCode(String state, String biddingId);
     @Modifying
