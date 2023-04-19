@@ -36,6 +36,7 @@ public class BiddingReportCommand implements Serializable {
 //    @NotNull
     private Object propose; // kiến nghị, có thể là string hoặc json
     private List<BiddingReportNegotiateContractCommand> negotiateContract; // Đàm phán hợp đồng
+    private List<BiddingReportEvaluationResultCommand> evaluationResult; // kết quả đánh giá
 //    @NotNull
     private String reason; // lý do
 }

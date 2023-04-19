@@ -138,9 +138,12 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         }
 
         if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT.getValue())) {
-//            if (command.getEmitDate() == null) throw new BsrException(400, "Validate error");
             validateLetter(command.getLetters());
             biddingReport.setLetters(new Gson().toJson(command.getLetters()));
+        }
+
+        if(command.getEvaluationResult() != null) {
+            biddingReport.setEvaluationResult(new Gson().toJson(command.getEvaluationResult()));
         }
 
         biddingReport = repository.save(biddingReport);
@@ -153,8 +156,6 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
 
         biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
-//        biddingReport.setEmitDate(command.getEmitDate());
-//        biddingReport.setPropose(command.getPropose());
         biddingReport.setReason(command.getReason());
 
         if(command.getPropose() != null) {
@@ -171,9 +172,12 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         }
 
         if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT.getValue())) {
-//            if (command.getEmitDate() == null) throw new BsrException(400, "Validate error");
             validateLetter(command.getLetters());
             biddingReport.setLetters(new Gson().toJson(command.getLetters()));
+        }
+
+        if(command.getEvaluationResult() != null) {
+            biddingReport.setEvaluationResult(new Gson().toJson(command.getEvaluationResult()));
         }
 
         biddingReport = repository.save(biddingReport);
