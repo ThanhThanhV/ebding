@@ -19,7 +19,6 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
 import com.xdp.utils.enums.BpVendorEvaluationStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
-import org.camunda.feel.syntaxtree.In;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -263,6 +262,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 }
 
             }
+            //@@@FIXME danh sách các vendor đã đặt kỹ thuật
+
             createEvaluation(cid, uid, listEvaluationTech);
 
         } else if (list.size() == 0 && command.getReOffer() > 0) {
@@ -276,7 +277,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Date now = new Date();
             EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, command.getBiddingCode());
 
-            for (int i = 0; i < 3; i ++){
+            for (int i = 0; i < 3; i++) {
                 EvaluationDocumentCheckDto fake = new EvaluationDocumentCheckDto();
                 fake.setVendorCode("vendor_00" + i);
                 fake.setVendorName("name_00" + i);
@@ -332,7 +333,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     partQuotationFinanceDto.setEvaluationDate(now);
                     partQuotationFinanceDto.setStatus(Constants.NEW);
                     if (evaluationType.getEvaluationCode().equals("DGTC")) {
-                        item.setQuotationPrice(totalPriceQuotation.get(vendor.getVendorCode()+vendor.getPartCode()));
+                        item.setQuotationPrice(totalPriceQuotation.get(vendor.getVendorCode() + vendor.getPartCode()));
                     }
                     EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
                     listEvaluationTech.add(cmd);
@@ -340,8 +341,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             }
             createEvaluation(cid, uid, listEvaluationTech);
-        }
-        else {
+        } else {
             Map<String, Boolean> evaluationStatus = new HashMap<>();
             Map<String, String> evaluationName = new HashMap<>();
             Map<String, String> evaluationMethod = new HashMap<>();
@@ -1410,6 +1410,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         repository.saveAll(check);
 
         if (Objects.equals(state, Constants.APPROVED) && evaluationPassVendors.size() > 0) {
+            if (!isApprovedAll(check.get(0).getBiddingCode())) return check;
             // check is approval --> update evaluation state of vendor in package
             StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
                     cid, check.get(0).getBiddingCode(), evaluationPassVendors,
@@ -1418,6 +1419,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
 
         return check;
+    }
+
+    public Boolean isApprovedAll(String biddingCode) {
+        List<EvaluationDocument> evaPending = repository.findByBiddingCodeAndStateNotAndFinalEvaluationAndStatus(biddingCode, "APPROVED", true, Constants.ENTITY_ACTIVE);
+        if (evaPending.size() == 0) {
+            return true;
+        } else return false;
     }
 
     public List<VendorInfoQuotationDto> getAllVendor(Long cid, String uid, String biddingCode) {
