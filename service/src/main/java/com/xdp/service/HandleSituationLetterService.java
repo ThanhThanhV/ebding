@@ -9,6 +9,7 @@ import com.xdp.command.HsCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.dto.HandleSituationDetailDto;
 import com.xdp.dto.HandleSituationLetterDto;
+import com.xdp.dto.HsLetterShortDto;
 import com.xdp.dto.ReOfferPlanDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
@@ -175,23 +176,55 @@ public class HandleSituationLetterService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<HandleSituationVendor> filterVendorsByBiddingPackage(Long companyId, String biddingPackageCode,
-                                                                   String method, String categoryCode, Boolean negotiateInvitation, String state){
+    public List<HsLetterShortDto> filterVendorsByBiddingPackage(Long companyId, String biddingPackageCode,
+                                                                String method, String categoryCode, Boolean negotiateInvitation,
+                                                                String state, String order, String groupVersion) {
+        if(StringUtils.isEmpty(order)){
+            order = "desc";
+        }
+        if(StringUtils.isEmpty(groupVersion)){
+            groupVersion = null;
+        }
         List<HandleSituationLetterDto> dto = filterByBiddingPackageV2
                 (companyId, biddingPackageCode, method, categoryCode, negotiateInvitation, state);
         List<HandleSituationVendor> vendors = new ArrayList<>();
-        for(HandleSituationLetterDto item : dto){
-            if(item.getHsDetails() == null || item.getHsDetails().isEmpty()){
+        for (HandleSituationLetterDto item : dto) {
+            if (item.getHsDetails() == null || item.getHsDetails().isEmpty()) {
                 break;
             }
-            for(HandleSituationDetailDto detailItem : item.getHsDetails()){
-                if(detailItem.getVendors() == null || detailItem.getVendors().isEmpty()){
+            for (HandleSituationDetailDto detailItem : item.getHsDetails()) {
+                if (detailItem.getVendors() == null || detailItem.getVendors().isEmpty()) {
                     break;
                 }
                 vendors.addAll(detailItem.getVendors());
             }
         }
-        return vendors;
+        Map<String, List<HandleSituationVendor>> map = new HashMap<>();
+        for(HandleSituationVendor item : vendors){
+            if(item.getGroupVersion() == null){
+                break;
+            }
+            if(!map.containsKey(item.getGroupVersion())){
+                map.put(item.getGroupVersion(), new ArrayList<>());
+            }
+            map.get(item.getGroupVersion()).add(item);
+        }
+        List<HsLetterShortDto> shortDtos = new ArrayList<>();
+        for(Map.Entry<String, List<HandleSituationVendor>> item : map.entrySet()){
+            HsLetterShortDto shortDto = HsLetterShortDto.builder()
+                    .groupVersion(item.getKey())
+                    .vendors(item.getValue())
+                    .build();
+            shortDtos.add(shortDto);
+        }
+        if("asc".equalsIgnoreCase(order)){
+            Collections.reverse(shortDtos);
+        }
+        if(!StringUtils.isEmpty(groupVersion)){
+            String finalGroupVersion = groupVersion;
+            return shortDtos.stream().filter(o -> o.getGroupVersion().equals(finalGroupVersion)).collect(Collectors.toList());
+        }
+        return shortDtos;
     }
 
     @Transactional

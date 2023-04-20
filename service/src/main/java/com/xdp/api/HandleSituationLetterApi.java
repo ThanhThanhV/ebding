@@ -100,10 +100,12 @@ public class HandleSituationLetterApi {
                                                  @RequestParam(required = false) String state,
                                                  @RequestParam(required = false, defaultValue = "PROPOSE") String categoryCode,
                                                  @RequestParam(required = false, defaultValue = "RE_OFFER") String method,
-                                                 @RequestParam(required = false) Boolean negotiateInvitation){
+                                                 @RequestParam(required = false) Boolean negotiateInvitation,
+                                                 @RequestParam(required = false) String order,
+                                                 @RequestParam(required = false) String groupVersion){
         try {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.filterVendorsByBiddingPackage
-                    (companyId, code,  method, categoryCode, negotiateInvitation, state));
+                    (companyId, code,  method, categoryCode, negotiateInvitation, state, order, groupVersion));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
