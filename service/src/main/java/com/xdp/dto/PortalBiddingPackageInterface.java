@@ -20,4 +20,5 @@ public interface PortalBiddingPackageInterface {
     Long getBiddingDocumentFee();
     String getVendorSelectionMethod();
     String getBiddingDocumentFeeUnit();
+    String getCurrencyCode();
 }
