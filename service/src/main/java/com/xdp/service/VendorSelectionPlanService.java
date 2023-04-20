@@ -139,7 +139,7 @@ public class VendorSelectionPlanService implements Loggable {
     }
 
     @Transactional
-    public VendorSelectionPlanDto updatePart(Long companyId, String actor, List<VspPartCreateCommand> vspCreateUpdateCommand, String biddingId, String vendorId, Boolean reOffer) {
+    public VendorSelectionPlanDto updatePart(Long companyId, String actor, List<VspPartCreateCommand> vspCreateUpdateCommand, String biddingId, String vendorId, Integer reOffer) {
         getLogger().info("Create or update vendor selection plan");
         Optional<VendorSelectionPlan> vendorSelectionPlan;
         BiddingPackageDto checkBidding = biddingPackageService.findOne(companyId, biddingId);

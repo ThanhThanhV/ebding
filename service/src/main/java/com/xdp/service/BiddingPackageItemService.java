@@ -181,7 +181,7 @@ public class BiddingPackageItemService implements Loggable {
                                                      Long tax,
                                                      String partCode,
                                                      List<VspPartCreateCommand.VspItemCreateCommand> vspItemCreateCommand,
-                                                     Boolean reOffer) {
+                                                     Integer reOffer) {
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
 
@@ -217,7 +217,7 @@ public class BiddingPackageItemService implements Loggable {
                             .state("NEW")
                             .reOffer(reOffer)
                             .build();
-                    if (reOffer) {
+                    if (reOffer > 0) {
                         if (item.getNewPricePerItemPortal() == null) {
                             throw new BsrException(400, "new_price_per_item_is_empty");
                         }
