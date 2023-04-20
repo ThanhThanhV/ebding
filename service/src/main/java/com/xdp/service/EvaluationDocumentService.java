@@ -263,6 +263,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 }
 
             }
+            //@@@FIXME danh sách các vendor đã đặt kỹ thuật
+
             createEvaluation(cid, uid, listEvaluationTech);
 
         } else if (list.size() == 0 && command.getReOffer() > 0) {
@@ -1409,13 +1411,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         repository.saveAll(check);
 
-        if (Objects.equals(state, Constants.APPROVED) && evaluationPassVendors.size() > 0) {
-            // check is approval --> update evaluation state of vendor in package
-            StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
-                    cid, check.get(0).getBiddingCode(), evaluationPassVendors,
-                    BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
-                    BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
-        }
+//        if (Objects.equals(state, Constants.APPROVED) && evaluationPassVendors.size() > 0) {
+//            // check is approval --> update evaluation state of vendor in package
+//            StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
+//                    cid, check.get(0).getBiddingCode(), evaluationPassVendors,
+//                    BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
+//                    BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
+//        }
 
         return check;
     }
