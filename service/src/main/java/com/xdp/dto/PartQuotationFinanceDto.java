@@ -33,5 +33,5 @@ public class PartQuotationFinanceDto {
     private String comment; // ý kiến
     private String status;
     private String state;
-    private Integer reOffer;
+    private String reOffer;
 }
