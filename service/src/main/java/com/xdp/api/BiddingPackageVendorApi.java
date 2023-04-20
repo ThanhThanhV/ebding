@@ -70,9 +70,13 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
                                                        @RequestParam(required = false) List<String> state,
                                                        @RequestParam(required = false) String toTime,
                                                        @RequestParam(required = false) String statusEvaluation,
+                                                       @RequestParam(required = false) String situation,
+                                                       @RequestParam(required = false) List<String> situationState,
+                                                       @RequestParam(required = false) Integer hasFeedBack,
                                                        Pageable pageable){
         return ResponseUtils.handlerSuccess(
-                biddingPackageVendorService.findByBiddingPackage(companyId, biddingPackageCode, state, toTime, statusEvaluation, pageable)
+                biddingPackageVendorService.findByBiddingPackage(companyId, biddingPackageCode, state, toTime,
+                        statusEvaluation, situation, situationState, hasFeedBack, pageable)
         );
     }
 
