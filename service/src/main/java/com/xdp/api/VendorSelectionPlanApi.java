@@ -158,7 +158,7 @@ public class VendorSelectionPlanApi {
 
     @GetMapping("/bidding-package/{code}/enquire-quotation-info")
     public ResponseEntity enquireQuotationInfo(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                               @RequestParam(required = false) Integer reOffer,
+                                               @RequestParam(required = false, defaultValue = "0") Integer reOffer,
                                                @PathVariable("code") String biddingPackageCode) {
         return ResponseUtils.handlerSuccess(vspPartService.findQuotationInfo(companyId, biddingPackageCode, reOffer));
     }
@@ -166,7 +166,7 @@ public class VendorSelectionPlanApi {
     @GetMapping("/bidding-package/{code}/enquire-for-negotiation")
     public ResponseEntity findQuotationItemsForNegotiateReport(@RequestHeader("cid") Long companyId,
                                                                @RequestHeader("cid") String actorId,
-                                                               @RequestParam(required = false) Integer reOffer,
+                                                               @RequestParam(required = false, defaultValue = "0") Integer reOffer,
                                                                @PathVariable("code") String biddingPackageCode) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getQuotationItemsForNegotiation
                 (companyId, biddingPackageCode, reOffer));
