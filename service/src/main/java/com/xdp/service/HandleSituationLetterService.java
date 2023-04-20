@@ -170,6 +170,7 @@ public class HandleSituationLetterService implements Loggable {
                     item.setHsDetails(detailItem.getValue());
                 }
             }
+            item.setNumber(dto.size() - dto.indexOf(item));
         }
         return dto;
     }

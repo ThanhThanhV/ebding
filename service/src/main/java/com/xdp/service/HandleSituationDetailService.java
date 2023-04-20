@@ -97,7 +97,7 @@ public class HandleSituationDetailService implements Serializable {
     }
 
     private void create(Long companyId, String actorId, String handleSituationLetterId,
-                        List<HsDetailCreateUpdateCommand> command) throws JsonProcessingException {
+                        List<HsDetailCreateUpdateCommand> command) {
         Date now = Date.from(Instant.now());
         List<HandleSituationDetail> handleSituationDetails = new ArrayList<>();
         for(HsDetailCreateUpdateCommand item : command){
