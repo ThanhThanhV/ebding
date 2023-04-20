@@ -71,7 +71,7 @@ public class HandleSituationLetterApi {
                                      @PathVariable String id,
                                      @RequestBody HsStateCommand command){
         try {
-            return ResponseUtils.handlerSuccess(handleSituationLetterService.changState(companyId, actorId, id, command));
+            return ResponseUtils.handlerSuccess(handleSituationLetterService.changeState(companyId, actorId, id, command));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }

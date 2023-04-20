@@ -241,8 +241,8 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
             types.add(BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue());
 
         } else {
-            // báo cáo hồ sơ tài chính
-            types.add(BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue());
+            // báo cáo hồ sơ kỹ thuật
+            types.add(BiddingReportTypeEnum.EVALUATE_TECHNICAL_REPORT.getValue());
 
         }
         // @@@FIXME: cần lấy theo trạng thái đã được phê duyệt
