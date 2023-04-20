@@ -176,7 +176,7 @@ public class HandleSituationLetterService implements Loggable {
     }
 
     @Transactional
-    public HandleSituationLetterDto changState(Long companyId, String actorId, String id, HsStateCommand command){
+    public HandleSituationLetterDto changeState(Long companyId, String actorId, String id, HsStateCommand command){
         Optional<HandleSituationLetter> handleSituationLetterOptional = handleSituationLetterRepository
                 .findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
         if(handleSituationLetterOptional.isEmpty()){
