@@ -153,10 +153,10 @@ public class HandleSituationLetterService implements Loggable {
             throw new BusinessException("handle_situation_letter_not_found");
         }
         if(StringUtils.isEmpty(method)){
-            method = null;
+            method = "RE_OFFER";
         }
         if(StringUtils.isEmpty(categoryCode)){
-            categoryCode = null;
+            categoryCode = "PROPOSE";
         }
         if(negotiateInvitation == null){
             negotiateInvitation = true;
