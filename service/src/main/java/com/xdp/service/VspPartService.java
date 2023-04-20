@@ -405,7 +405,7 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public VspQuotationDto findQuotationInfo(Long companyId, String biddingPackageCode) {
+    public VspQuotationDto findQuotationInfo(Long companyId, String biddingPackageCode, Integer reOffer) {
         Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository
                 .findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
 
@@ -491,7 +491,7 @@ public class VspPartService implements Loggable {
 
         //        determine vendor is negotiating with company in each part of bidding package
         List<VendorEvaluationDto> vendorEvaluationDtos = StaticContextAccessor.getBean(EvaluationDocumentService.class)
-                .getAllResultByBiddingCode(companyId, null, biddingPackageCode, Constants.FINANCE_TYPE, Constants.FINANCE_EVALUATION);
+                .getAllResultByBiddingCode(companyId, null, biddingPackageCode, Constants.FINANCE_TYPE, Constants.FINANCE_EVALUATION, reOffer);
 
         Map<String, VendorEvaluationDto> negotiatingVendor = new HashMap<>();
         for (VendorEvaluationDto item : vendorEvaluationDtos) {

@@ -9,6 +9,7 @@ import com.xdp.bsrlib.utils.enums.TimeUnitEnum;
 import com.xdp.bsrlib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.command.TenderNoticeCreateCommand;
 import com.xdp.command.TenderNoticeUpdateCommand;
+import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.FilterTenderNoticeDto;
 import com.xdp.dto.TenderNoticeListDto;
 import com.xdp.lib.exceptions.BusinessException;
@@ -51,15 +52,17 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     private final BiddingDocumentService biddingDocumentService;
 
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
+    private final BiddingPackageService biddingPackageService;
     private final BiddingPackageRepository biddingPackageRepository;
 
-    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, ServletRequest servletRequest, BiddingDocumentService biddingDocumentService, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageRepository biddingPackageRepository) {
+    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, ServletRequest servletRequest, BiddingDocumentService biddingDocumentService, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository) {
         super(repository);
         this.stateService = stateService;
         this.mapper = mapper;
         this.servletRequest = servletRequest;
         this.biddingDocumentService = biddingDocumentService;
         this.biddingPackageVendorRepository = biddingPackageVendorRepository;
+        this.biddingPackageService = biddingPackageService;
         this.biddingPackageRepository = biddingPackageRepository;
     }
 
@@ -131,13 +134,22 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             ids.add(item.getBiddingCode());
         }
 
+        Page biddingInfo = biddingPackageService.filterByCodes(cid, new ArrayList<>(ids), null,null,null,null, null, pageable);
+        List<BiddingPackageDto> content = biddingInfo.getContent();
+        Map<String, String> biddingMap = new HashMap<>();
+        for (BiddingPackageDto i : content){
+            biddingMap.put(i.getCode(), i.getState());
+        }
+
         List<BiddingPackageVendor> mapping = biddingPackageVendorRepository.findByBiddingPackageCodeIn(ids);
 
         for (int i = 0; i < result.size(); i++) {
             for (int j = 0; j < mapping.size(); j++) {
                 if (mapping.get(j).getBiddingPackageCode().equals(result.get(i).getBiddingCode())) {
+                    result.get(i).setState(biddingMap.get(result.get(i).getBiddingCode()));
                     if (mapping.get(j).getUserId() != null && mapping.get(j).getUserId().equals(uid)) {
                         result.get(i).setCare(true);
+
                     }
                 }
             }
