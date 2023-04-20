@@ -1409,18 +1409,19 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         repository.saveAll(check);
 
-//        if (Objects.equals(state, Constants.APPROVED) && evaluationPassVendors.size() > 0) {
-//            // check is approval --> update evaluation state of vendor in package
-//            StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
-//                    cid, check.get(0).getBiddingCode(), evaluationPassVendors,
-//                    BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
-//                    BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
-//        }
+        if (Objects.equals(state, Constants.APPROVED) && evaluationPassVendors.size() > 0) {
+            if (!isApprovedAll(check.get(0).getBiddingCode())) return check;
+            // check is approval --> update evaluation state of vendor in package
+            StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
+                    cid, check.get(0).getBiddingCode(), evaluationPassVendors,
+                    BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
+                    BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
+        }
 
         return check;
     }
 
-    public Boolean checkLastEvaluation(String biddingCode) {
+    public Boolean isApprovedAll(String biddingCode) {
         List<EvaluationDocument> evaPending = repository.findByBiddingCodeAndStateNotAndFinalEvaluationAndStatus(biddingCode, "APPROVED", true, Constants.ENTITY_ACTIVE);
         if (evaPending.size() == 0) {
             return true;
