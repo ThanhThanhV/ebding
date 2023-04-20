@@ -38,5 +38,5 @@ public class EvaluationDocumentCommand implements Serializable {
     private String groupEvaluation;
     private BigDecimal quotationPrice;
     //TODO check reOffer
-    private Integer reOffer = 0; // tổng điểm
+    private String reOffer; // tổng điểm
 }
