@@ -270,6 +270,7 @@ public class HandleSituationLetterService implements Loggable {
                 content.put("handleSituationMethod", partTypes.get(item.getPartCode()));
                 content.put("bidAmount", item.getBidAmount());
                 content.put("reQuotationBidAmount", 0); // @@@FIXME: cần lấy giá báo giá lại
+                content.put("groupVersion", item.getGroupVersion());
 
                 vendorsInPart.put(partVendorKey, content);
             }
