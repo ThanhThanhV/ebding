@@ -44,4 +44,6 @@ public class EvaluationType extends PersistableEntity<String> {
     private BigDecimal sameContractAmount;
 //    nguon luc tai chinh
     private BigDecimal financialResourceAmount;
+//    so thu tu
+    private Integer number;
 }
