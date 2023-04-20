@@ -70,7 +70,7 @@ public class EvaluationDocumentApi {
     public ResponseEntity getByEvaluationFormIdByBiddingCodeFinance(@RequestHeader("cid") Long cid,
                                                                     @RequestHeader("uid") String uid,
                                                                     @RequestParam() String evaluationType,
-                                                                    @RequestParam() Integer reOffer,
+                                                                    @RequestParam(required = false) Integer reOffer,
                                                                     @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinance(cid, uid, biddingCode, evaluationType, reOffer));
     }
@@ -78,8 +78,8 @@ public class EvaluationDocumentApi {
     @PostMapping("/finance/complete/{biddingCode}")
     public ResponseEntity completeEvaluationFinance(@RequestHeader("cid") Long cid,
                                                     @RequestHeader("uid") String uid,
-                                                    @RequestParam(required = false) String evaluationType,
-                                                    @RequestParam Integer reOffer,
+                                                    @RequestParam() String evaluationType,
+                                                    @RequestParam(required = false) Integer reOffer,
                                                     @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.completeEvaluationFinance(cid, uid, biddingCode, evaluationType, reOffer));
     }
