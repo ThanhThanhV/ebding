@@ -80,6 +80,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .quotationPrice(i.getQuotationPrice())
                     .state("NEW")
                     .groupEvaluation(i.getGroupEvaluation())
+                    .reOffer(i.getReOffer())
                     .build();
             result.add(item);
         }
@@ -203,7 +204,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             List<CalculateQuotationDto> listCalculate = new ArrayList<>();
             for (String vendorCode : listVendorCode) {
-                listCalculate.addAll(vspPartService.calculatePrice(cid, command.getBiddingCode(), vendorCode, false));
+                listCalculate.addAll(vspPartService.calculatePrice(cid, command.getBiddingCode(), vendorCode, 0));
             }
 
             // lấy list vendor
@@ -290,7 +291,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             List<CalculateQuotationDto> listCalculate = new ArrayList<>();
             for (String vendorCode : listVendorCode) {
                 //TODO check type
-                listCalculate.addAll(vspPartService.calculatePrice(cid, command.getBiddingCode(), vendorCode, false));
+                listCalculate.addAll(vspPartService.calculatePrice(cid, command.getBiddingCode(), vendorCode, 0));
             }
 
 
