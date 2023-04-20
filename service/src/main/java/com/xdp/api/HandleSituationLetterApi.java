@@ -71,7 +71,23 @@ public class HandleSituationLetterApi {
                                      @PathVariable String id,
                                      @RequestBody HsStateCommand command){
         try {
-            return ResponseUtils.handlerSuccess(handleSituationLetterService.changState(companyId, actorId, id, command));
+            return ResponseUtils.handlerSuccess(handleSituationLetterService.changeState(companyId, actorId, id, command));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/bidding-package/{code}/filter")
+    public ResponseEntity filterByBiddingPackage(@RequestHeader("cid") Long companyId,
+                                                 @RequestHeader("uid") String actorId,
+                                                 @PathVariable String code,
+                                                 @RequestParam(required = false) String state,
+                                                 @RequestParam(required = false, defaultValue = "PROPOSE") String categoryCode,
+                                                 @RequestParam(required = false, defaultValue = "RE_OFFER") String method,
+                                                 @RequestParam(required = false) Boolean negotiateInvitation){
+        try {
+            return ResponseUtils.handlerSuccess(handleSituationLetterService.filterByBiddingPackageV2
+                    (companyId, code,  method, categoryCode, negotiateInvitation, state));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }

@@ -8,6 +8,7 @@ import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.VendorSelectionPlanService;
 import com.xdp.service.VspPartService;
 import lombok.RequiredArgsConstructor;
+import org.camunda.feel.syntaxtree.In;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -116,7 +117,7 @@ public class VendorSelectionPlanApi {
     @GetMapping("bidding/{id}/part-items")
     public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                                 @PathVariable String id, @RequestParam() String vendorId,
-                                                @RequestParam() Boolean reOffer) {
+                                                @RequestParam(required = false) Boolean reOffer) {
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, id, vendorId, reOffer));
     }
 
@@ -124,7 +125,7 @@ public class VendorSelectionPlanApi {
     public ResponseEntity updatePart(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                      @PathVariable String id,
                                      @RequestParam String vendorId,
-                                     @RequestParam Boolean reOffer,
+                                     @RequestParam(required = false) Boolean reOffer,
                                      @RequestBody @Valid List<VspPartCreateCommand> command) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.updatePart(companyId, actorId, command, id, vendorId, reOffer));
     }
@@ -150,22 +151,24 @@ public class VendorSelectionPlanApi {
     public ResponseEntity calculatePrice(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                          @PathVariable String id,
                                          @RequestParam() String vendorId,
-                                         @RequestParam() Boolean reOffer
+                                         @RequestParam(required = false) Boolean reOffer
     ) {
         return ResponseUtils.handlerSuccess(vspPartService.calculatePrice(companyId, id, vendorId, reOffer));
     }
 
     @GetMapping("/bidding-package/{code}/enquire-quotation-info")
     public ResponseEntity enquireQuotationInfo(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+                                               @RequestParam(required = false) Integer reOffer,
                                                @PathVariable("code") String biddingPackageCode) {
-        return ResponseUtils.handlerSuccess(vspPartService.findQuotationInfo(companyId, biddingPackageCode));
+        return ResponseUtils.handlerSuccess(vspPartService.findQuotationInfo(companyId, biddingPackageCode, reOffer));
     }
 
     @GetMapping("/bidding-package/{code}/enquire-for-negotiation")
     public ResponseEntity findQuotationItemsForNegotiateReport(@RequestHeader("cid") Long companyId,
                                                                @RequestHeader("cid") String actorId,
+                                                               @RequestParam Integer reOffer,
                                                                @PathVariable("code") String biddingPackageCode) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getQuotationItemsForNegotiation
-                (companyId, biddingPackageCode));
+                (companyId, biddingPackageCode, reOffer));
     }
 }

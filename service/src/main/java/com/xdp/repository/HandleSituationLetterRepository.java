@@ -17,4 +17,15 @@ public interface HandleSituationLetterRepository  extends BaseRepo<HandleSituati
 
     HandleSituationLetter findTopByCompanyIdAndBiddingPackageCodeAndStatusOrderByCreateDateDesc(Long companyId, String biddingPackageCode, int status);
 
+    List<HandleSituationLetter> findByCompanyIdAndBiddingPackageCodeAndStatusOrderByCreateDateDesc
+            (Long companyId, String biddingPackageCode, int status);
+
+    @Query(value = "select hsl " +
+            "from HandleSituationLetter hsl " +
+            "where hsl.companyId = :companyId " +
+            "and hsl.biddingPackageCode = :biddingPackageCode " +
+            "and hsl.status = :status " +
+            "and ( hsl.state = :state or coalesce(:state, '#') = '#') " +
+            "order by hsl.createDate desc")
+    List<HandleSituationLetter> filter(Long companyId, String biddingPackageCode, int status, String state);
 }

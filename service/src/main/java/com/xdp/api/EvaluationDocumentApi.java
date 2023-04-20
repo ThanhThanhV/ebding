@@ -7,6 +7,7 @@ import com.xdp.command.EvaluationDocumentDetailFinanceCreateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.EvaluationDocumentService;
 import lombok.RequiredArgsConstructor;
+import org.camunda.feel.syntaxtree.In;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -69,16 +70,18 @@ public class EvaluationDocumentApi {
     public ResponseEntity getByEvaluationFormIdByBiddingCodeFinance(@RequestHeader("cid") Long cid,
                                                                     @RequestHeader("uid") String uid,
                                                                     @RequestParam() String evaluationType,
+                                                                    @RequestParam() Integer reOffer,
                                                                     @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinance(cid, uid, biddingCode, evaluationType));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinance(cid, uid, biddingCode, evaluationType, reOffer));
     }
 
     @PostMapping("/finance/complete/{biddingCode}")
     public ResponseEntity completeEvaluationFinance(@RequestHeader("cid") Long cid,
                                                     @RequestHeader("uid") String uid,
-                                                    @RequestParam String evaluationType,
+                                                    @RequestParam(required = false) String evaluationType,
+                                                    @RequestParam Integer reOffer,
                                                     @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.completeEvaluationFinance(cid, uid, biddingCode, evaluationType));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.completeEvaluationFinance(cid, uid, biddingCode, evaluationType, reOffer));
     }
 
     //Lấy thông tin chi tiết 1 tiêu chí đối với loại là đánh giá Kĩ thuật
@@ -136,8 +139,9 @@ public class EvaluationDocumentApi {
                                                @RequestHeader("uid") String uid,
                                                @RequestParam String evaluationType,
                                                @RequestParam String type,
+                                               @RequestParam(required = false) Integer reOffer,
                                                @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, type, evaluationType));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, type, evaluationType, reOffer));
     }
 
     @GetMapping("/check")
@@ -152,9 +156,10 @@ public class EvaluationDocumentApi {
     public ResponseEntity getAllBiddingDone(@RequestHeader("cid") Long cid,
                                             @RequestHeader("uid") String uid,
                                             @RequestParam String vendorSelectionMethod,
+                                            @RequestParam(required = false) Integer reOffer,
                                             @RequestParam String type) {
         try {
-            return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllBiddingDone(cid, uid, vendorSelectionMethod, type));
+            return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllBiddingDone(cid, uid, vendorSelectionMethod, type, reOffer));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }

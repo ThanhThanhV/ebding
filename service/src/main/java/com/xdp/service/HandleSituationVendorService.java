@@ -46,6 +46,24 @@ public class HandleSituationVendorService implements Loggable {
         return map;
     }
 
+    @Transactional(readOnly = true)
+    public Map<String, Map<String, List<HandleSituationVendor>>> findByHsLetterV2(Long companyId, List<String> handleSituationLetterIds,
+                                                                                  Boolean negotiateInvitation){
+        List<HandleSituationVendor> vendors = handleSituationVendorRepository.findByLetterIdsAndCategory
+                (companyId, handleSituationLetterIds, HsCategoryEnum.PROPOSE.getValue(), Constants.ENTITY_ACTIVE, negotiateInvitation);
+        Map<String, Map<String, List<HandleSituationVendor>>> map = new HashMap<>();
+        for(HandleSituationVendor item : vendors){
+            if(!map.containsKey(item.getHandleSituationLetterId())){
+                map.put(item.getHandleSituationLetterId(), new HashMap<>());
+            }
+            if(!map.get(item.getHandleSituationLetterId()).containsKey(item.getPartCode())){
+                map.get(item.getHandleSituationLetterId()).put(item.getPartCode(), new ArrayList<>());
+            }
+            map.get(item.getHandleSituationLetterId()).get(item.getPartCode()).add(item);
+        }
+        return map;
+    }
+
     private void create(Long companyId, String actorId, String handleSituationLetterId,
                         List<HsDetailCreateUpdateCommand> hsCommands){
         Date now = Date.from(Instant.now());
