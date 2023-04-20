@@ -729,6 +729,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     @Transactional
     public List createOrUpdateDetailFinance(Long cid, String uid, EvaluationDocumentDetailFinanceCreateCommand command, String biddingCode) {
+        command.setReOffer(0);
         List<EvaluationDocument> check = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOffer(biddingCode, "TC", command.getEvaluationType(), Constants.ENTITY_ACTIVE, command.getReOffer());
         if (check.isEmpty()) {
             throw new BsrException(400, "cannot-found");

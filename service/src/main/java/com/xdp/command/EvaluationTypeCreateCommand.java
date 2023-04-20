@@ -33,6 +33,7 @@ public class EvaluationTypeCreateCommand  implements Serializable {
     private BigDecimal averageAnnualRevenue;
     private BigDecimal sameContractAmount;
     private BigDecimal financialResourceAmount;
+    private Integer number;
     private List<EvaluationCriteriaCreateCommand> criteriaList;
 
     @Data

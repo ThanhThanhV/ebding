@@ -110,6 +110,7 @@ public class HandleSituationDetailService implements Serializable {
                     .companyId(companyId)
                     .handleSituationLetterId(handleSituationLetterId)
                     .categoryCode(item.getCategoryCode())
+                    .categoryName(item.getCategoryName())
                     .partCode(item.getPartCode())
                     .evaluationResult(item.getEvaluationResult())
                     .handleSituationMethod(item.getHandleSituationMethod())
