@@ -166,7 +166,7 @@ public class VendorSelectionPlanApi {
     @GetMapping("/bidding-package/{code}/enquire-for-negotiation")
     public ResponseEntity findQuotationItemsForNegotiateReport(@RequestHeader("cid") Long companyId,
                                                                @RequestHeader("cid") String actorId,
-                                                               @RequestParam Integer reOffer,
+                                                               @RequestParam(required = false) Integer reOffer,
                                                                @PathVariable("code") String biddingPackageCode) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getQuotationItemsForNegotiation
                 (companyId, biddingPackageCode, reOffer));
