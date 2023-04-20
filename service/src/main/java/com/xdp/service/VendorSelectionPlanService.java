@@ -250,10 +250,10 @@ public class VendorSelectionPlanService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartQuotationDto> getQuotationItemsForNegotiation(Long companyId, String biddingPackageCode) {
+    public List<VspPartQuotationDto> getQuotationItemsForNegotiation(Long companyId, String biddingPackageCode, Integer reOffer) {
         List<VendorEvaluationDto> vendorEvaluationDtos = StaticContextAccessor.getBean(EvaluationDocumentService.class)
                 .getAllResultByBiddingCode(companyId, null, biddingPackageCode,
-                        com.xdp.utils.constant.Constants.FINANCE_TYPE, com.xdp.utils.constant.Constants.FINANCE_EVALUATION);
+                        com.xdp.utils.constant.Constants.FINANCE_TYPE, com.xdp.utils.constant.Constants.FINANCE_EVALUATION, reOffer);
 
         Map<String, VendorEvaluationDto> negotiatingVendor = new HashMap<>();
         for (VendorEvaluationDto item : vendorEvaluationDtos) {
