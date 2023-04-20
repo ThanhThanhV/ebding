@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
 import com.xdp.utils.StringFormat;
+import com.xdp.utils.enums.SituationStateEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -41,6 +42,7 @@ public class BiddingPackageVendorDto {
     private String situation; // tình huống, null là thông thường: mời đàm phán, chào lại giá: HsMethodEnum
     private String situationState; // trạng thái tình huống: SituationStateEnum
     private String partCodes; // Số phần dạng ;1;2;3;4 là số phần theo xử lý tình huống
+    private String hasFeedBack; // đã nộp hồ sơ
 
     public List<String> getPartCodes() {
         try {
@@ -52,5 +54,12 @@ public class BiddingPackageVendorDto {
             log.error(ex.getMessage());
             return null;
         }
+    }
+    public Integer getHasFeedBack() {
+        if (this.situationState == null) return 0;
+        if (SituationStateEnum.getFeedBack().contains(this.situationState)) {
+            return 1;
+        }
+        return 0;
     }
 }
