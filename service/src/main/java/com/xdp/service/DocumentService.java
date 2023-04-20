@@ -274,6 +274,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         else if (Objects.equals(refType, EvaluationDocument.class.getSimpleName())) {
             StaticContextAccessor.getBean(EvaluationDocumentService.class).handleEOffice(companyId, refId, state, reason);
         }
+        // EvaluationDocument
+        else if (Objects.equals(refType, HandleSituationLetter.class.getSimpleName())) {
+            StaticContextAccessor.getBean(HandleSituationLetterService.class).handleEOffice(companyId, refId, state, reason);
+        }
         else {
             throw new BsrException(500, "refType-not-found");
         }
