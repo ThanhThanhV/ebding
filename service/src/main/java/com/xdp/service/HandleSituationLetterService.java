@@ -309,29 +309,29 @@ public class HandleSituationLetterService implements Loggable {
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
-            nexState = BiddingDecisionNoteStateEnum.APPROVED.getValue();
+            nexState = HsStateEnum.APPROVED.getValue();
 
         } else if (state == EOStateEnum.REJECTED) {
-            nexState = BiddingDecisionNoteStateEnum.CANCELED.getValue();
+            nexState = HsStateEnum.CANCELED.getValue();
 
         } else if (state == EOStateEnum.CANCELED) {
-            nexState = BiddingDecisionNoteStateEnum.CANCELED.getValue();
+            nexState = HsStateEnum.CANCELED.getValue();
 
         } else if (state == EOStateEnum.SIGNING) {
-            nexState = BiddingDecisionNoteStateEnum.PENDING.getValue();
+            nexState = HsStateEnum.PENDING.getValue();
 
         } else if (state == EOStateEnum.RETURNED) {
-            nexState = BiddingDecisionNoteStateEnum.REJECTED.getValue();
+            nexState = HsStateEnum.REJECTED.getValue();
 
         } else if (state == EOStateEnum.DRAFT) {
-            nexState = BiddingDecisionNoteStateEnum.RECALL.getValue();
+            nexState = HsStateEnum.RECALL.getValue();
 
         } else {
             // nexState = null;
         }
         if (nexState != null) {
-            //@@@FIXME: chuyển trạng thái
-//            changeState(companyId, null, id, nexState);
+            HsStateCommand nextState = HsStateCommand.builder().nextState(nexState).build();
+            changeState(companyId, null, id, nextState);
         }
     }
 
