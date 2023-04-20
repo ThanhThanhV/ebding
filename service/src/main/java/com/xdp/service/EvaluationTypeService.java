@@ -388,7 +388,7 @@ public class EvaluationTypeService implements Loggable {
                 if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
                     throw new BsrException("Evaluation method is not valid");
                 }
-
+                evaluationType.setNumber(command.getNumber());
                 evaluationType.setForBidding(command.isForBidding());
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLNLKN.getValue()) ||
@@ -396,6 +396,7 @@ public class EvaluationTypeService implements Loggable {
                 if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
                     throw new BsrException("Evaluation method is not valid");
                 }
+                evaluationType.setNumber(command.getNumber());
                 evaluationType.setForBidding(command.isForBidding());
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
                 evaluationType.setAverageAnnualRevenue(command.getAverageAnnualRevenue());
@@ -406,6 +407,7 @@ public class EvaluationTypeService implements Loggable {
                 if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
                     throw new BsrException("Evaluation method is not valid");
                 }
+                evaluationType.setNumber(command.getNumber());
                 evaluationType.setForBidding(command.isForBidding());
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKT.getValue()) ||
@@ -413,6 +415,7 @@ public class EvaluationTypeService implements Loggable {
                 if (!(CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL") || CompareUtil.compare(command.getEvaluationMethod(), "MARK"))) {
                     throw new BsrException("Evaluation method is not valid");
                 }
+                evaluationType.setNumber(command.getNumber());
                 evaluationType.setForBidding(command.isForBidding());
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
                 evaluationType.setScore(command.getScore());
@@ -426,6 +429,7 @@ public class EvaluationTypeService implements Loggable {
 //                        || CompareUtil.compare(command.getEvaluationMethod(), "COMBINATION_TECH_PRICE"))){
 //                    throw new BsrException("Evaluation method is not valid");
 //                }
+                evaluationType.setNumber(command.getNumber());
                 evaluationType.setForBidding(command.isForBidding());
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
                 evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
@@ -443,6 +447,7 @@ public class EvaluationTypeService implements Loggable {
             }
 //                throw new BsrException(400, "evaluation type is not valid");
         } else {
+            evaluationType.setNumber(command.getNumber());
             evaluationType.setEvaluationFormId(command.getEvaluationFormId());
             evaluationType.setForBidding(command.isForBidding());
             evaluationType.setEvaluationMethod(command.getEvaluationMethod());
