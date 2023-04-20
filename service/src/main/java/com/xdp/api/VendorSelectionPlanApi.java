@@ -117,7 +117,7 @@ public class VendorSelectionPlanApi {
     @GetMapping("bidding/{id}/part-items")
     public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                                 @PathVariable String id, @RequestParam() String vendorId,
-                                                @RequestParam(required = false, defaultValue = "0") Boolean reOffer) {
+                                                @RequestParam(required = false, defaultValue = "0") Integer reOffer) {
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, id, vendorId, reOffer));
     }
 
@@ -125,7 +125,7 @@ public class VendorSelectionPlanApi {
     public ResponseEntity updatePart(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                      @PathVariable String id,
                                      @RequestParam String vendorId,
-                                     @RequestParam(required = false, defaultValue = "0") Boolean reOffer,
+                                     @RequestParam(required = false, defaultValue = "0") Integer reOffer,
                                      @RequestBody @Valid List<VspPartCreateCommand> command) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.updatePart(companyId, actorId, command, id, vendorId, reOffer));
     }
@@ -151,7 +151,7 @@ public class VendorSelectionPlanApi {
     public ResponseEntity calculatePrice(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                          @PathVariable String id,
                                          @RequestParam() String vendorId,
-                                         @RequestParam(required = false, defaultValue = "0") Boolean reOffer
+                                         @RequestParam(required = false, defaultValue = "0") Integer reOffer
     ) {
         return ResponseUtils.handlerSuccess(vspPartService.calculatePrice(companyId, id, vendorId, reOffer));
     }

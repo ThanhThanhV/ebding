@@ -146,7 +146,7 @@ public class VspPartService implements Loggable {
 
     @Transactional
     public void createQuotation(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode,
-                                List<VspPartCreateCommand.VspItemCreateCommand> commands, String vendorId,  Boolean reOffer) { // create or update
+                                List<VspPartCreateCommand.VspItemCreateCommand> commands, String vendorId,  Integer reOffer) { // create or update
 //        update vendor selection plan info for bidding package item
         for (VspPartCreateCommand.VspItemCreateCommand item : commands) {
             VspPartCreateDto createDto = VspPartCreateDto.builder()
@@ -290,7 +290,7 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartQuotationDto> filterItemsByBiddingCode(Long companyId, String biddingPackageCode, String vendorId, Boolean reOffer) {
+    public List<VspPartQuotationDto> filterItemsByBiddingCode(Long companyId, String biddingPackageCode, String vendorId, Integer reOffer) {
 
         List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer(vendorId, biddingPackageCode, reOffer);
 
@@ -330,7 +330,7 @@ public class VspPartService implements Loggable {
                         if (item.getId().equals(quo.getItemId())) {
                             BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
                             if (quo.getReOffer() == null) {
-                                quo.setReOffer(false);
+                                quo.setReOffer(0);
                             }
                             part.setPackCost(quo.getPackCost());
                             part.setOtherCost(quo.getOtherCost());
@@ -358,7 +358,7 @@ public class VspPartService implements Loggable {
         return vspPartDtos;
     }
 
-    public List<CalculateQuotationDto> calculatePrice(Long companyId, String biddingPackageCode, String vendorCode, Boolean reOffer) {
+    public List<CalculateQuotationDto> calculatePrice(Long companyId, String biddingPackageCode, String vendorCode, Integer reOffer) {
         List<CalculateQuotationDto> result = new ArrayList<>();
         List<VspPartQuotationDto> listItem = filterItemsByBiddingCode(companyId, biddingPackageCode, vendorCode, reOffer);
 
@@ -377,7 +377,7 @@ public class VspPartService implements Loggable {
             BigDecimal otherCost = dto.getOtherCost();
 
             for (BiddingPackageItemQuotationDto itemDto : dto.getItems()) {
-                if (itemDto.getNewPricePerItemPortal() != null && reOffer) {
+                if (itemDto.getNewPricePerItemPortal() != null && reOffer == 0) {
                     totalPriceNotVAT = totalPriceNotVAT.add((itemDto.getNewPricePerItemPortal())
                             .multiply(itemDto.getQuantity() == null ? new BigDecimal(1) :itemDto.getQuantity()));
                     totalVAT = totalVAT.add((itemDto.getNewPricePerItemPortal() == null ? new BigDecimal(1) : itemDto.getNewPricePerItemPortal())

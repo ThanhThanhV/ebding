@@ -241,13 +241,13 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
             types.add(BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue());
 
         } else {
-            // báo cáo hồ sơ kỹ thuật
+            // báo cáo hồ sơ tài chính
             types.add(BiddingReportTypeEnum.EVALUATE_TECHNICAL_REPORT.getValue());
 
         }
         // @@@FIXME: cần lấy theo trạng thái đã được phê duyệt
-        BiddingReport biddingReport = repository.findTopByBiddingPackageCodeAndTypeInAndStatusOrderByCreateDateDesc(biddingPackageCode, types, Constants.ENTITY_ACTIVE)
-                .orElseThrow(() -> new BsrException(400, "not-found"));
+        BiddingReport biddingReport = repository.findTopByBiddingPackageCodeAndTypeInAndStatusOrderByCreateDateDesc(
+                biddingPackageCode, types, Constants.ENTITY_ACTIVE).orElseThrow(() -> new BsrException(400, "not-found"));
 
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
     }
