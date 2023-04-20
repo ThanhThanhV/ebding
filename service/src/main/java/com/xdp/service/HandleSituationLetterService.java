@@ -174,6 +174,26 @@ public class HandleSituationLetterService implements Loggable {
         return dto;
     }
 
+    @Transactional(readOnly = true)
+    public List<HandleSituationVendor> filterVendorsByBiddingPackage(Long companyId, String biddingPackageCode,
+                                                                   String method, String categoryCode, Boolean negotiateInvitation, String state){
+        List<HandleSituationLetterDto> dto = filterByBiddingPackageV2
+                (companyId, biddingPackageCode, method, categoryCode, negotiateInvitation, state);
+        List<HandleSituationVendor> vendors = new ArrayList<>();
+        for(HandleSituationLetterDto item : dto){
+            if(item.getHsDetails() == null || item.getHsDetails().isEmpty()){
+                break;
+            }
+            for(HandleSituationDetailDto detailItem : item.getHsDetails()){
+                if(detailItem.getVendors() == null || detailItem.getVendors().isEmpty()){
+                    break;
+                }
+                vendors.addAll(detailItem.getVendors());
+            }
+        }
+        return vendors;
+    }
+
     @Transactional
     public HandleSituationLetterDto changeState(Long companyId, String actorId, String id, HsStateCommand command){
         Optional<HandleSituationLetter> handleSituationLetterOptional = handleSituationLetterRepository
