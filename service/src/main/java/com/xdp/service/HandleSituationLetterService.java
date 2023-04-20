@@ -170,7 +170,6 @@ public class HandleSituationLetterService implements Loggable {
                     item.setHsDetails(detailItem.getValue());
                 }
             }
-            item.setNumber(dto.size() - dto.indexOf(item));
         }
         return dto;
     }
@@ -271,6 +270,7 @@ public class HandleSituationLetterService implements Loggable {
                 content.put("handleSituationMethod", partTypes.get(item.getPartCode()));
                 content.put("bidAmount", item.getBidAmount());
                 content.put("reQuotationBidAmount", 0); // @@@FIXME: cần lấy giá báo giá lại
+                content.put("groupVersion", item.getGroupVersion());
 
                 vendorsInPart.put(partVendorKey, content);
             }

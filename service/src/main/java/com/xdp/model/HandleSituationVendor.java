@@ -36,4 +36,5 @@ public class HandleSituationVendor extends PersistableEntity<String> {
     private BigDecimal bidAmount;
     private Boolean negotiateInvitation;
     private String state;
+    private String groupVersion;
 }
