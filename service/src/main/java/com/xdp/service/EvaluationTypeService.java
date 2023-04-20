@@ -218,6 +218,7 @@ public class EvaluationTypeService implements Loggable {
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
                         .evaluationCode(command.getEvaluationCode())
+                        .number(command.getNumber())
                         .createBy(actorId)
                         .build();
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLNLKN.getValue()) ||
@@ -237,6 +238,7 @@ public class EvaluationTypeService implements Loggable {
                         .averageAnnualRevenue(command.getAverageAnnualRevenue())
                         .sameContractAmount(command.getSameContractAmount())
                         .financialResourceAmount(command.getFinancialResourceAmount())
+                        .number(command.getNumber())
                         .createBy(actorId)
                         .build();
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNSCC.getValue())) {
@@ -251,6 +253,7 @@ public class EvaluationTypeService implements Loggable {
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
                         .evaluationCode(command.getEvaluationCode())
+                        .number(command.getNumber())
                         .createBy(actorId)
                         .build();
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKT.getValue()) ||
@@ -271,6 +274,7 @@ public class EvaluationTypeService implements Loggable {
                         .evaluationName(command.getEvaluationName())
                         .evaluationCode(command.getEvaluationCode())
                         .totalScore(command.getTotalScore())
+                        .number(command.getNumber())
                         .createBy(actorId)
                         .build();
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTC.getValue())) {
@@ -289,6 +293,7 @@ public class EvaluationTypeService implements Loggable {
                         .evaluationCode(command.getEvaluationCode())
                         .percentageScorePrice(command.getPercentageScorePrice())
                         .percentageScoreTech(command.getPercentageScoreTech())
+                        .number(command.getNumber())
                         .createBy(actorId)
                         .build();
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHL.getValue())) {
@@ -300,6 +305,7 @@ public class EvaluationTypeService implements Loggable {
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
                         .evaluationCode(command.getEvaluationCode())
+                        .number(command.getNumber())
                         .createBy(actorId)
                         .build();
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXKT.getValue())) {
@@ -311,6 +317,7 @@ public class EvaluationTypeService implements Loggable {
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
                         .evaluationCode(command.getEvaluationCode())
+                        .number(command.getNumber())
                         .createBy(actorId)
                         .build();
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXTC.getValue())) {
@@ -322,6 +329,7 @@ public class EvaluationTypeService implements Loggable {
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
                         .evaluationCode(command.getEvaluationCode())
+                        .number(command.getNumber())
                         .createBy(actorId)
                         .build();
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTCHLCNTVHSDX.getValue())) {
@@ -333,6 +341,7 @@ public class EvaluationTypeService implements Loggable {
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
                         .evaluationCode(command.getEvaluationCode())
+                        .number(command.getNumber())
                         .createBy(actorId)
                         .build();
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHL.getValue())) {
@@ -344,6 +353,7 @@ public class EvaluationTypeService implements Loggable {
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
                         .evaluationCode(command.getEvaluationCode())
+                        .number(command.getNumber())
                         .createBy(actorId)
                         .build();
             } else
@@ -362,6 +372,7 @@ public class EvaluationTypeService implements Loggable {
                     .minScore(command.getMinScore())
                     .totalScore(command.getTotalScore())
                     .score(command.getScore())
+                    .number(command.getNumber())
                     .createBy(actorId)
                     .build();
         }

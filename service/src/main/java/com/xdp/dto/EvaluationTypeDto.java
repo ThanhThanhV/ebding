@@ -37,6 +37,7 @@ public class EvaluationTypeDto {
     private BigDecimal sameContractAmount;
     //    nguon luc tai chinh
     private BigDecimal financialResourceAmount;
+    private Integer number;
     private PageResponse<EvaluationCriteriaDto> criteria;
     private String createBy;
     private Date createDate;

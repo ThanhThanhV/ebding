@@ -17,6 +17,7 @@ import java.util.List;
 @Log4j2
 public class HsDetailCreateUpdateCommand implements Serializable {
     private String categoryCode;
+    private String categoryName;
     private String partCode;
     //    ket qua danh gia
     private String evaluationResult;
