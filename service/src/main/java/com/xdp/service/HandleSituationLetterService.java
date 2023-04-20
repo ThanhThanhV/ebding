@@ -15,12 +15,15 @@ import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.EvaluationDocument;
 import com.xdp.model.HandleSituationDetail;
 import com.xdp.model.HandleSituationLetter;
 import com.xdp.model.HandleSituationVendor;
 import com.xdp.repository.HandleSituationDetailRepository;
 import com.xdp.repository.HandleSituationLetterRepository;
 import com.xdp.repository.HandleSituationVendorRepository;
+import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
+import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.HsStateEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -299,5 +302,36 @@ public class HandleSituationLetterService implements Loggable {
         return result;
     }
 
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+        HandleSituationLetter handleSituationLetter = handleSituationLetterRepository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            nexState = BiddingDecisionNoteStateEnum.APPROVED.getValue();
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = BiddingDecisionNoteStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = BiddingDecisionNoteStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = BiddingDecisionNoteStateEnum.PENDING.getValue();
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = BiddingDecisionNoteStateEnum.REJECTED.getValue();
+
+        } else if (state == EOStateEnum.DRAFT) {
+            nexState = BiddingDecisionNoteStateEnum.RECALL.getValue();
+
+        } else {
+            // nexState = null;
+        }
+        if (nexState != null) {
+            //@@@FIXME: chuyển trạng thái
+//            changeState(companyId, null, id, nexState);
+        }
+    }
 
 }
