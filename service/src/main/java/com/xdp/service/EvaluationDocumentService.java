@@ -415,16 +415,19 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     public List<PartQuotationFinanceDto> getEvaluationFinal(Long cid, String uid, EvaluationDocumentCommand command) {
         List<PartQuotationFinanceDto> result = new ArrayList<>();
         //check trạng thái của gói thầu
-        BiddingPackageDto checkStatusBidding = biddingPackageService.findOne(cid, command.getBiddingCode());
-        List<String> validStatus = List.of("REVIEW_BIDS", "REVIEW_TECHNICAL_PROPOSAL", "REVIEW_FINANCIAL_PROPOSAL");
-        if (!validStatus.contains(checkStatusBidding.getState())) {
-            return new ArrayList<>();
-        }
+
 
         command.setType("KT");
         List<EvaluationDocument> list = repository.findByBiddingCodeAndTypeAndFinalEvaluationAndStatus
                 (command.getBiddingCode(), "KT", true, Constants.ENTITY_ACTIVE);
         if (list.size() == 0) {
+
+            BiddingPackageDto checkStatusBidding = biddingPackageService.findOne(cid, command.getBiddingCode());
+            List<String> validStatus = List.of("REVIEW_BIDS", "REVIEW_TECHNICAL_PROPOSAL", "REVIEW_FINANCIAL_PROPOSAL");
+            if (!validStatus.contains(checkStatusBidding.getState())) {
+                return new ArrayList<>();
+            }
+
             List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
 
             // lấy thông tin bộ tiêu chí bên chỗ a Thắng
