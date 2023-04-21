@@ -317,7 +317,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "       bp.id as biddingPackageId, " +
             "       ten.biddingDocumentFee as biddingDocumentFee, " +
             "       bp.vendorSelectionMethod as vendorSelectionMethod, " +
-            "       ten.biddingDocumentFeeUnit as biddingDocumentFeeUnit " +
+            "       ten.biddingDocumentFeeUnit as biddingDocumentFeeUnit, " +
+            "       bp.currencyCode as currencyCode " +
             "from BiddingPackage bp " +
             "         join TenderNotice ten " +
             "              on bp.code = ten.biddingCode " +
