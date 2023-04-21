@@ -9,6 +9,7 @@ import com.xdp.command.HsCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.dto.HandleSituationDetailDto;
 import com.xdp.dto.HandleSituationLetterDto;
+import com.xdp.dto.HsLetterShortDto;
 import com.xdp.dto.ReOfferPlanDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
@@ -152,10 +153,10 @@ public class HandleSituationLetterService implements Loggable {
             throw new BusinessException("handle_situation_letter_not_found");
         }
         if(StringUtils.isEmpty(method)){
-            method = null;
+            method = "RE_OFFER";
         }
         if(StringUtils.isEmpty(categoryCode)){
-            categoryCode = null;
+            categoryCode = "PROPOSE";
         }
         if(negotiateInvitation == null){
             negotiateInvitation = true;
@@ -170,9 +171,60 @@ public class HandleSituationLetterService implements Loggable {
                     item.setHsDetails(detailItem.getValue());
                 }
             }
-            item.setNumber(dto.size() - dto.indexOf(item));
         }
         return dto;
+    }
+
+    @Transactional(readOnly = true)
+    public List<HsLetterShortDto> filterVendorsByBiddingPackage(Long companyId, String biddingPackageCode,
+                                                                String method, String categoryCode, Boolean negotiateInvitation,
+                                                                String state, String order, String groupVersion) {
+        if(StringUtils.isEmpty(order)){
+            order = "desc";
+        }
+        if(StringUtils.isEmpty(groupVersion)){
+            groupVersion = null;
+        }
+        List<HandleSituationLetterDto> dto = filterByBiddingPackageV2
+                (companyId, biddingPackageCode, method, categoryCode, negotiateInvitation, state);
+        List<HandleSituationVendor> vendors = new ArrayList<>();
+        for (HandleSituationLetterDto item : dto) {
+            if (item.getHsDetails() == null || item.getHsDetails().isEmpty()) {
+                break;
+            }
+            for (HandleSituationDetailDto detailItem : item.getHsDetails()) {
+                if (detailItem.getVendors() == null || detailItem.getVendors().isEmpty()) {
+                    break;
+                }
+                vendors.addAll(detailItem.getVendors());
+            }
+        }
+        Map<String, List<HandleSituationVendor>> map = new HashMap<>();
+        for(HandleSituationVendor item : vendors){
+            if(item.getGroupVersion() == null){
+                break;
+            }
+            if(!map.containsKey(item.getGroupVersion())){
+                map.put(item.getGroupVersion(), new ArrayList<>());
+            }
+            map.get(item.getGroupVersion()).add(item);
+        }
+        List<HsLetterShortDto> shortDtos = new ArrayList<>();
+        for(Map.Entry<String, List<HandleSituationVendor>> item : map.entrySet()){
+            HsLetterShortDto shortDto = HsLetterShortDto.builder()
+                    .groupVersion(item.getKey())
+                    .vendors(item.getValue())
+                    .build();
+            shortDtos.add(shortDto);
+        }
+        if("asc".equalsIgnoreCase(order)){
+            Collections.reverse(shortDtos);
+        }
+        if(!StringUtils.isEmpty(groupVersion)){
+            String finalGroupVersion = groupVersion;
+            return shortDtos.stream().filter(o -> o.getGroupVersion().equals(finalGroupVersion)).collect(Collectors.toList());
+        }
+        return shortDtos;
     }
 
     @Transactional
@@ -271,6 +323,7 @@ public class HandleSituationLetterService implements Loggable {
                 content.put("handleSituationMethod", partTypes.get(item.getPartCode()));
                 content.put("bidAmount", item.getBidAmount());
                 content.put("reQuotationBidAmount", 0); // @@@FIXME: cần lấy giá báo giá lại
+                content.put("groupVersion", item.getGroupVersion());
 
                 vendorsInPart.put(partVendorKey, content);
             }
