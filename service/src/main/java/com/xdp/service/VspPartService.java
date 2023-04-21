@@ -368,6 +368,7 @@ public class VspPartService implements Loggable {
             calculateDto.setVendorId(vendorCode);
             calculateDto.setPartCode(dto.getPartCode());
             calculateDto.setPackCost(dto.getPackCost());
+
             calculateDto.setOtherCost(dto.getOtherCost());
 
             BigDecimal totalPriceNotVAT = new BigDecimal(0);
@@ -377,6 +378,7 @@ public class VspPartService implements Loggable {
             BigDecimal otherCost = dto.getOtherCost();
 
             for (BiddingPackageItemQuotationDto itemDto : dto.getItems()) {
+                calculateDto.setSalePrice(itemDto.getSalePrice());
                 if (itemDto.getNewPricePerItemPortal() != null && reOffer.equals("0")) {
                     totalPriceNotVAT = totalPriceNotVAT.add((itemDto.getNewPricePerItemPortal())
                             .multiply(itemDto.getQuantity() == null ? new BigDecimal(1) :itemDto.getQuantity()));
