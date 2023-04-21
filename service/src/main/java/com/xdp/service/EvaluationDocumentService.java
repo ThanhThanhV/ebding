@@ -218,7 +218,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 for (VspPartQuotationDto check : listPartAndVendor) {
                     BigDecimal compute = new BigDecimal(0);
                     for (CalculateQuotationDto quotation : listCalculate) {
-                        if (vendor.getVendorCode().equals(quotation.getVendorId())) {
+                        if (vendor.getVendorCode().equals(quotation.getVendorId())
+                                && vendor.getPartCode().equals(quotation.getPartCode())) {
                             compute = quotation.getTotalPriceVAT();
                         }
                         String vendorPart = vendor.getVendorCode() + check.getPartCode();
