@@ -7,6 +7,7 @@ import com.xdp.command.EvaluationDocumentDetailCreateCommand;
 import com.xdp.command.EvaluationDocumentDetailFinanceCreateCommand;
 import com.xdp.dto.*;
 import com.xdp.lib.service.BaseService;
+import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
@@ -18,6 +19,7 @@ import com.xdp.repository.EvaluationDocumentDetailRepository;
 import com.xdp.repository.EvaluationDocumentRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
+import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BpVendorEvaluationStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import org.springframework.data.domain.Page;
@@ -1366,13 +1368,23 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         repository.saveAll(check);
 
-        if (Objects.equals(state, Constants.APPROVED) && evaluationPassVendors.size() > 0) {
-            if (!isApprovedAll(check.get(0).getBiddingCode())) return check;
-            // check is approval --> update evaluation state of vendor in package
-            StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
-                    cid, check.get(0).getBiddingCode(), evaluationPassVendors,
-                    BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
-                    BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
+        if (Objects.equals(state, Constants.APPROVED)) {
+            if(evaluationPassVendors.size() > 0){
+                if (!isApprovedAll(check.get(0).getBiddingCode())) return check;
+                // check is approval --> update evaluation state of vendor in package
+                StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
+                        cid, check.get(0).getBiddingCode(), evaluationPassVendors,
+                        BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
+                        BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
+            }
+            if(CompareUtil.compare(check.get(0).getType(), "KT") && check.get(0).getFinalEvaluation()){
+                biddingPackageService.changeState(cid, uid , check.get(0).getBiddingCode(),
+                        BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue(), null);
+            }
+            if(CompareUtil.compare(check.get(0).getType(), "TC")){
+                biddingPackageService.changeState(cid, uid , check.get(0).getBiddingCode(),
+                        BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue(), null);
+            }
         }
 
         return check;
