@@ -17,6 +17,7 @@ import com.xdp.utils.enums.BidsOpenReportStateEnum;
 import com.xdp.utils.enums.BidsOpenReportTypeEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -176,9 +177,12 @@ public class BidsOpenReportService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<BidsOpenReportDto> filterByBiddingPackage(Long companyId, String actorId, String biddingPackageCode){
-        List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.findAllByCompanyIdAndBiddingPackageCodeAndStatus
-                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+    public List<BidsOpenReportDto> filterByBiddingPackage(Long companyId, String actorId, String biddingPackageCode, String type){
+        if(StringUtils.isEmpty(type)){
+            type = null;
+        }
+        List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.filterByBiddingPackageAndType
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, type);
         return MapperUtils.map(bidsOpenReports, BidsOpenReportDto.class);
     }
 

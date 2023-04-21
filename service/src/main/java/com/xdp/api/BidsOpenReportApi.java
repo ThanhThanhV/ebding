@@ -61,8 +61,9 @@ public class BidsOpenReportApi {
     @GetMapping("/bidding-package/{biddingPackageCode}")
     public ResponseEntity filterByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                  @RequestHeader("uid") String userId,
-                                                 @PathVariable String biddingPackageCode){
+                                                 @PathVariable String biddingPackageCode,
+                                                 @RequestParam(required = false) String type){
         return ResponseUtils.handlerSuccess(bidsOpenReportService.filterByBiddingPackage
-                (companyId, userId, biddingPackageCode));
+                (companyId, userId, biddingPackageCode, type));
     }
 }
