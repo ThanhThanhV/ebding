@@ -235,8 +235,8 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         List<String> types = new ArrayList<>();
 //        String state = BiddingReportStateEnum.APPROVED.getValue();
 
-        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.getValue(),
-                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.getValue()).contains(vendorSelectionMethod) ) {
+        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
+                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()).contains(vendorSelectionMethod) ) {
             // báo cáo hồ sơ dự thầu
             types.add(BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue());
 

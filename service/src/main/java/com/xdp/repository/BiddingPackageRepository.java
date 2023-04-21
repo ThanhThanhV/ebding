@@ -301,8 +301,12 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                                         @Param("typeLetter") String typeLetter,
                                                         Pageable pageable);
 
-    @Query(value = "select ten.releaseBiddingDocumentDate as releaseBiddingDocumentDate, " +
+    @Query(value = "select " +
+            "       ten.releaseBiddingDocumentDate as releaseBiddingDocumentDate, " +
             "       ten.closeBiddingDate as closeBiddingDate, " +
+            "       ten.biddingDocumentFee as biddingDocumentFee, " +
+            "       ten.biddingDocumentFeeUnit as biddingDocumentFeeUnit, " +
+            "       ten.id as tenderNoticeId, " +
             "       bp.code as biddingPackageCode, " +
             "       bp.name as biddingPackageName, " +
             "       bpv.code as biddingPackageVendorCode, " +
@@ -313,17 +317,14 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "       bpv.phoneNumber as phoneNumber, " +
             "       bpv.state as biddingPackageVendorState, " +
             "       bpv.userId as userId, " +
-            "       ten.id as tenderNoticeId, " +
             "       bp.id as biddingPackageId, " +
-            "       ten.biddingDocumentFee as biddingDocumentFee, " +
             "       bp.vendorSelectionMethod as vendorSelectionMethod, " +
-            "       ten.biddingDocumentFeeUnit as biddingDocumentFeeUnit, " +
             "       bp.currencyCode as currencyCode " +
             "from BiddingPackage bp " +
-            "         join TenderNotice ten " +
-            "              on bp.code = ten.biddingCode " +
-            "join BiddingPackageVendor bpv " +
-            "on bp.code = bpv.biddingPackageCode " +
+            "   inner join BiddingPackageVendor bpv " +
+            "       on bp.code = bpv.biddingPackageCode " +
+            "   left join TenderNotice ten " +
+            "       on bp.code = ten.biddingCode " +
             "where bp.status = 1 " +
             "  and bpv.status = 1 " +
             "  and bp.code = :biddingPackageCode " +
