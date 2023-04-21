@@ -1233,6 +1233,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             evaluationDocument.setDone(true);
         }
         repository.saveAll(check);
+
+        if (isDoneFinance(biddingCode)) {
+            biddingPackageService.changeState(cid, uid, biddingCode,
+                    BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue(), null);
+        }
         return check;
     }
 
