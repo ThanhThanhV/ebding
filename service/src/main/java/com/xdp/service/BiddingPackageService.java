@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
+import com.xdp.bsrlib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.event.BpCreateOrUpdateEvent;
@@ -387,6 +388,14 @@ public class BiddingPackageService implements Loggable {
                 biddingPackage.setEvaluate(evaluation);
             }
         }
+//      if vendor selection method is one briefcase, approve general technical evaluation
+//      then update state is NEGOTIATE_CONTRACTOR_SELECTION
+        if(BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue().equals(nextState)
+                && List.of(VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.getValue(),
+                VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.getValue()).contains(biddingPackage.getVendorSelectionMethod())){
+            nextState = BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue();
+        }
+
         biddingPackage.setState(nextState);
         if(BiddingPackageEnum.CANCEL.getValue().equals(nextState)){
             biddingPackage.setReason(reason);

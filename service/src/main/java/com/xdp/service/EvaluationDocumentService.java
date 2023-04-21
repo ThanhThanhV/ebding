@@ -1236,7 +1236,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         if (isDoneFinance(biddingCode)) {
             biddingPackageService.changeState(cid, uid, biddingCode,
-                    BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue(), null);
+                    BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue(), null);
         }
         return check;
     }
@@ -1390,10 +1390,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             if(CompareUtil.compare(check.get(0).getType(), "KT") && check.get(0).getFinalEvaluation()){
                 biddingPackageService.changeState(cid, uid , check.get(0).getBiddingCode(),
                         BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue(), null);
-            }
-            if(CompareUtil.compare(check.get(0).getType(), "TC")){
-                biddingPackageService.changeState(cid, uid , check.get(0).getBiddingCode(),
-                        BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue(), null);
             }
         }
 
