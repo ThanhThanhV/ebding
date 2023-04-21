@@ -1389,6 +1389,12 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             return true;
         } else return false;
     }
+    public Boolean isDoneFinance(String biddingCode) {
+        List<EvaluationDocument> evaPending = repository.findByBiddingCodeAndTypeAndDoneAndStatus(biddingCode, "TC", true, Constants.ENTITY_ACTIVE);
+        if (evaPending.size() == 0) {
+            return true;
+        } else return false;
+    }
 
     public List<VendorInfoQuotationDto> getAllVendor(Long cid, String uid, String biddingCode) {
         List<VendorInfoQuotationDto> result = new ArrayList<>();
@@ -1470,6 +1476,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             for (VendorEvaluationDto dto : result) {
                 dto.setDetails(map.get(dto.getId()));
+                dto.setResult("PASS");
                 mapNegotiation.putIfAbsent(dto.getId(), "NO");
                 dto.setStatusNegotiation(mapNegotiation.get(dto.getId()));
             }
