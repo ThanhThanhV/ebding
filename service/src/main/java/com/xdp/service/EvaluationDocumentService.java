@@ -216,14 +216,17 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             for (EvaluationDocumentCheckDto vendor : listVendorFilter) {
                 Map<String, BigDecimal> totalPriceQuotation = new HashMap<>();
                 for (VspPartQuotationDto check : listPartAndVendor) {
-                    BigDecimal compute = new BigDecimal(0);
+
                     for (CalculateQuotationDto quotation : listCalculate) {
+                        BigDecimal compute = new BigDecimal(0);
                         if (vendor.getVendorCode().equals(quotation.getVendorId())
                                 && vendor.getPartCode().equals(quotation.getPartCode())) {
                             compute = quotation.getTotalPriceVAT();
                         }
-                        String vendorPart = vendor.getVendorCode() + check.getPartCode();
-                        totalPriceQuotation.put(vendorPart, compute);
+                        if (compute.compareTo(new BigDecimal(0)) > 0){
+                            String vendorPart = vendor.getVendorCode() + quotation.getPartCode();
+                            totalPriceQuotation.put(vendorPart, compute);
+                        }
                     }
 
                 }
@@ -264,7 +267,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             item.setQuotationPrice(totalPriceQuotation.get(vendorPart));
                         }
                         EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
-                        listEvaluationTech.add(cmd);
+                        if (item.getQuotationPrice() != null){
+                            listEvaluationTech.add(cmd);
+                        }
                     }
                 }
 
