@@ -321,7 +321,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         if (vendor.getVendorCode().equals(quotation.getVendorId())) {
                             compute = quotation.getTotalPriceVAT();
                         }
-                        String vendorPart = vendor.getVendorCode() + check.getPartCode();
+                        String vendorPart = vendor.getVendorCode() + quotation.getPartCode();
                         totalPriceQuotation.put(vendorPart, compute);
                     }
 
@@ -1390,7 +1390,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         } else return false;
     }
     public Boolean isDoneFinance(String biddingCode) {
-        List<EvaluationDocument> evaPending = repository.findByBiddingCodeAndTypeAndDoneAndStatus(biddingCode, "TC", true, Constants.ENTITY_ACTIVE);
+        List<EvaluationDocument> evaPending = repository.findByBiddingCodeAndTypeAndDoneAndStatus(biddingCode, "TC", false, Constants.ENTITY_ACTIVE);
         if (evaPending.size() == 0) {
             return true;
         } else return false;
