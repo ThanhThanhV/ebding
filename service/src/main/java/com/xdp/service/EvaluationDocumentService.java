@@ -602,13 +602,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             HashMap<String, EvaluationDocumentDetail> ItemIndexMapper = new HashMap<>();
             if (!hasNotItem) {
                 ItemIndexMapper = (HashMap<String, EvaluationDocumentDetail>) result.stream().collect(
-                        Collectors.toMap(EvaluationDocumentDetail::getEvaluationCode, item -> item));
+                        Collectors.toMap(EvaluationDocumentDetail::getEvaluationId, item -> item));
             }
 
             //nếu chưa có thì tạo mới
             for (EvaluationDocumentDetailCommand i : command.getDetails()) {
-                if (ItemIndexMapper.containsKey(i.getEvaluationCode())) {
-                    EvaluationDocumentDetail evaluationDocumentDetail = ItemIndexMapper.get(i.getEvaluationCode());
+                if (ItemIndexMapper.containsKey(i.getEvaluationId())) {
+                    EvaluationDocumentDetail evaluationDocumentDetail = ItemIndexMapper.get(i.getEvaluationId());
                     evaluationDocumentDetail.setNote(i.getNote());
                     evaluationDocumentDetail.setPass(i.getPass());
                     evaluationDocumentDetail.setScore(i.getScore());
