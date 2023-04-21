@@ -96,11 +96,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     public List<EvaluationDocument> getEvaluation(Long cid, String uid, EvaluationDocumentCommand command) {
         List<PartQuotationDto> listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
 
-        BiddingPackageDto checkStatusBidding = biddingPackageService.findOne(cid, command.getBiddingCode());
-        List<String> validStatus = List.of("REVIEW_BIDS", "REVIEW_TECHNICAL_PROPOSAL", "REVIEW_FINANCIAL_PROPOSAL");
-        if (!validStatus.contains(checkStatusBidding.getState())) {
-            throw new BsrException("cannot_evaluation_tech");
-        }
+
 
         int i = 0;
         String vendorName = "";
@@ -116,6 +112,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<EvaluationDocument> list = repository.findByVendorCodeAndEmployeeIdAndBiddingCodeAndTypeAndStatus
                 (command.getVendorCode(), command.getEmployeeId(), command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE);
         if (list.size() == 0) {
+            BiddingPackageDto checkStatusBidding = biddingPackageService.findOne(cid, command.getBiddingCode());
+            List<String> validStatus = List.of("REVIEW_BIDS", "REVIEW_TECHNICAL_PROPOSAL", "REVIEW_FINANCIAL_PROPOSAL");
+            if (!validStatus.contains(checkStatusBidding.getState())) {
+                throw new BsrException("cannot_evaluation_tech");
+            }
             // hàm gọi bộ tiêu chí đánh giá theo phương thức lựa chọn nhà thầu
             // lấy hàm lấy thông tin bên chỗ a Thắng
 
