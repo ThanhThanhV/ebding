@@ -56,5 +56,5 @@ public class EvaluationDocument extends PersistableEntity<String> {
     private String partCode;
     private String statusNegotiation;
     private String groupEvaluation;
-    private Integer reOffer;
+    private String reOffer;
 }

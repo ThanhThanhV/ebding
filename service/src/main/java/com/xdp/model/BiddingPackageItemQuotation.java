@@ -44,5 +44,5 @@ public class BiddingPackageItemQuotation extends PersistableEntity<String> {
     private String partCode; // ~ báo giá (màn phía portal)
     private Integer timeNo; // ~ số lần báo giá lại, lần báo giá đầu = 0
     private BigDecimal newPricePerItem;// ~ đơn giá mới ở bên (bên bản đàm phán)
-    private Boolean reOffer;
+    private String reOffer;
 }

@@ -20,6 +20,7 @@ public class HandleSituationDetailDto {
     private String id;
     private String handleSituationLetterId;
     private String categoryCode;
+    private String categoryName;
     private String partCode;
     private String evaluationResult;
     private String handleSituationMethod;

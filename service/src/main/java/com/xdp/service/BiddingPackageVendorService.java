@@ -2,10 +2,7 @@ package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.*;
-import com.xdp.dto.BiddingPackageDto;
-import com.xdp.dto.BiddingPackageLetterDto;
-import com.xdp.dto.BpVendorMilestoneDto;
-import com.xdp.dto.VendorDto;
+import com.xdp.dto.*;
 import com.xdp.event.VerifyVendorEvent;
 import com.xdp.extern.DecideService;
 import com.xdp.extern.HttpRequestService;
@@ -30,8 +27,10 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -73,11 +72,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return systemConfigService.getSystemConfig(companyId, "system");
     }
 
-    public Page<BiddingPackageVendor> findByBiddingPackage(Long cid, String biddingPackageCode, List<String> state,
-                                                           String toTime, String statusEvaluation, Pageable pageable) {
+    public Page<BiddingPackageVendorDto> findByBiddingPackage(Long cid, String biddingPackageCode, List<String> state,
+                                                           String toTime, String statusEvaluation, String situation,
+                                                           List<String> situationState, Integer hasFeedBack, Pageable pageable) {
         if(state == null || state.isEmpty()){
             state = null;
         }
+
         Date toSubmitDate = null;
         try{
             if(!StringUtils.isEmpty(toTime)){
@@ -87,7 +88,15 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             throw new BusinessException("invalid_format_date");
         }
 
-        return repository.filterByBiddingPackage(biddingPackageCode, Constants.ENTITY_ACTIVE, state, toSubmitDate, pageable);
+        if (Objects.equals(hasFeedBack, 1)) {
+            situationState = SituationStateEnum.getFeedBack();
+        }
+
+        Page<BiddingPackageVendor> paged= repository.filterByBiddingPackage(biddingPackageCode, Constants.ENTITY_ACTIVE, state, toSubmitDate,
+                situation, situationState, pageable);
+
+        List<BiddingPackageVendorDto> dto = MapperUtils.map(paged.getContent(), BiddingPackageVendorDto.class);
+        return new PageImpl<>(dto, pageable, paged.getTotalElements());
     }
 
     private void sendNotificationToVendor(Long companyId, String uid, Map<String, Object> mappers, Set<String> actions,
@@ -108,21 +117,6 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         eventService.sendByTemplates(companyId, uid, command);
     }
-
-//    public void sendEmail(Long companyId, Set<String> actions, Map<String, Object> mappers, Set<String> toEmails) {
-//        SingleSendEmailCommand command = SingleSendEmailCommand.builder()
-//                .userId("system")
-//                .application("bsr-service")
-//                .code(EventCodeEnum.VENDOR_ACTION.getValue())
-//                .locale("vi")
-//                .actions(actions)
-//                .channels(Set.of(Constants.EMAIL))
-//                .mappers(mappers)
-//                .toEmails(toEmails)
-//                .build();
-//
-//        eventService.sendDirectEmail(companyId, "system", command);
-//    }
 
     public BiddingPackageVendor create2(BiddingPackageVendorCreateCommand payload, String userId, Long companyId) {
         try {
@@ -508,6 +502,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     Constants.ENTITY_ACTIVE,
                     List.of(BpVendorStateEnum.APPROVED.getValue(), BpVendorStateEnum.IN_PROGRESS.getValue()),
                     null,
+                    null,
+                    null,
                     pageable);
             if (vendors.hasContent()) {
                 Map<Long, List<BiddingPackageVendor>> map = new HashMap<>();
@@ -610,5 +606,41 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         }
 
         return Boolean.TRUE;
+    }
+
+
+    // HashMap<String, List<String>> partCodes: eg: {vendor1: [1,2], vendor2: [3], ..}
+    public List<BiddingPackageVendor> updateSituation(String biddingPackageCode, List<String> vendorCodes,
+                                                      String situation, String situationState, HashMap<String, List<String>> partCodes) {
+        List<BiddingPackageVendor> biddingPackageVendors = repository.findByBiddingPackageCodeAndCodeInAndStatus(
+                biddingPackageCode, vendorCodes, ENTITY_ACTIVE);
+
+        if (biddingPackageVendors.size() == 0) return null;
+
+        for(BiddingPackageVendor vendor: biddingPackageVendors) {
+            vendor.setSituation(situation);
+            vendor.setSituationState(situationState);
+            if (partCodes != null) {
+                List<String> vendorPartCodes = partCodes.getOrDefault(vendor.getCode(), new ArrayList<>());
+                vendor.setPartCodes(StringFormat.convertToString(vendorPartCodes, ";"));
+            }
+        }
+        return repository.saveAll(biddingPackageVendors);
+    }
+
+    public List<BiddingPackageVendorDto> filter2(Long companyId, String userId, Map<String, Object> filter) {
+
+        String biddingPackageCode = (String) filter.get("biddingPackageCode");
+        String situation = (String) filter.getOrDefault("situation", null);
+        List<String> situationState = (List<String>) filter.getOrDefault("situationState",  new ArrayList<String>());
+        Integer hasFeedBack = (Integer) filter.getOrDefault("hasFeedBack", null);
+        if (hasFeedBack == 1) {
+            situationState = SituationStateEnum.getFeedBack();
+        }
+
+        List<BiddingPackageVendor> vendors = repository.filterByBiddingPackage2(biddingPackageCode, ENTITY_ACTIVE,
+                null, situation, situationState, null);
+
+        return MapperUtils.map(vendors, BiddingPackageVendorDto.class);
     }
 }

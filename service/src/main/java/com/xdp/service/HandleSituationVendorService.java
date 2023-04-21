@@ -79,6 +79,7 @@ public class HandleSituationVendorService implements Loggable {
                 if(command.getVendors() == null || command.getVendors().isEmpty()){
                     throw new BusinessException("list_vendor_empty");
                 }
+                String groupVersion = generateGroup();
                 for (HsVendorCommand item : command.getVendors()) {
                     HandleSituationVendor vendor = HandleSituationVendor.builder()
                             .companyId(companyId)
@@ -91,6 +92,7 @@ public class HandleSituationVendorService implements Loggable {
                             .rank(item.getRank())
                             .bidAmount(item.getBidAmount())
                             .negotiateInvitation(item.getNegotiateInvitation())
+                            .groupVersion(groupVersion)
                             .createBy(actorId)
                             .createDate(now)
                             .build();
@@ -99,6 +101,10 @@ public class HandleSituationVendorService implements Loggable {
                 handleSituationVendorRepository.saveAll(vendors);
             }
         }
+    }
+
+    private String generateGroup(){
+        return UUID.randomUUID().toString();
     }
 
     private void removeAll(Long companyId, String handleSituationLetterId){

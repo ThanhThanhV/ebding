@@ -29,11 +29,15 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
             "where bpv.biddingPackageCode = :biddingPackageCode " +
             "and bpv.status = :status " +
             "and ( bpv.state in (:state) or coalesce(:state, '#') = '#') " +
+            "and ( bpv.situation =:situation or coalesce(:situation, '#') = '#') " +
+            "and ( bpv.situationState in (:situationState) or coalesce(:situationState, '#') = '#') " +
             "and ( bpv.submitDate <= :toTime or coalesce(:toTime, '1970-01-01 17:01:14.0000000')  = '1970-01-01 17:01:14.0000000') ")
     Page<BiddingPackageVendor> filterByBiddingPackage(@Param("biddingPackageCode") String biddingPackageCode,
                                                       @Param("status") int status,
                                                       @Param("state") List<String> state,
                                                       @Param("toTime") Date toTime,
+                                                      @Param("situation") String situation,
+                                                      @Param("situationState") List<String> situationState,
                                                       Pageable pageable);
 
     @Query(value = "select bpv " +
@@ -75,4 +79,19 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
     List<BiddingPackageVendor> findByBiddingPackageCodeAndStatus(String biddingPackageCode, int status);
     List<BiddingPackageVendor> findByTaxIdentificationNumberAndStateInAndStatus(String taxIdentificationNumber, List<String> states, int status);
     List<BiddingPackageVendor> findByBiddingPackageCodeAndTaxIdentificationNumberAndStateInAndStatus(String biddingPackageCode, String taxIdentificationNumber, List<String> states, int status);
+
+    @Query(value = "select bpv " +
+            "from BiddingPackageVendor bpv " +
+            "where bpv.biddingPackageCode = :biddingPackageCode " +
+            "and bpv.status = :status " +
+            "and ( bpv.state in (:state) or coalesce(:state, '#') = '#') " +
+            "and ( bpv.situation =:situation or coalesce(:situation, '#') = '#') " +
+            "and ( bpv.situationState in (:situationState) or coalesce(:situationState, '#') = '#') " +
+            "and ( bpv.submitDate <= :toTime or coalesce(:toTime, '1970-01-01 17:01:14.0000000')  = '1970-01-01 17:01:14.0000000') ")
+    List<BiddingPackageVendor> filterByBiddingPackage2(@Param("biddingPackageCode") String biddingPackageCode,
+                                                      @Param("status") int status,
+                                                      @Param("state") List<String> state,
+                                                      @Param("situation") String situation,
+                                                      @Param("situationState") List<String> situationState,
+                                                      @Param("toTime") Date toTime);
 }

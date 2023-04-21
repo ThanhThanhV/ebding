@@ -231,7 +231,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
     }
 
     @Transactional(readOnly = true)
-    public BiddingReportDto getByPackage(Long companyId, String actorId, String biddingPackageCode, String vendorSelectionMethod) {
+    public List<BiddingReportDto> getByPackage(Long companyId, String actorId, String biddingPackageCode, String vendorSelectionMethod) {
         List<String> types = new ArrayList<>();
 //        String state = BiddingReportStateEnum.APPROVED.getValue();
 
@@ -243,11 +243,12 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         } else {
             // báo cáo hồ sơ tài chính
             types.add(BiddingReportTypeEnum.EVALUATE_TECHNICAL_REPORT.getValue());
+            types.add(BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue());
 
         }
         // @@@FIXME: cần lấy theo trạng thái đã được phê duyệt
-        BiddingReport biddingReport = repository.findTopByBiddingPackageCodeAndTypeInAndStatusOrderByCreateDateDesc(
-                biddingPackageCode, types, Constants.ENTITY_ACTIVE).orElseThrow(() -> new BsrException(400, "not-found"));
+        List<BiddingReport> biddingReport = repository.findByBiddingPackageCodeAndTypeInAndStatusOrderByCreateDateDesc(
+                biddingPackageCode, types, Constants.ENTITY_ACTIVE);
 
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
     }

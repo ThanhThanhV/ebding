@@ -26,6 +26,9 @@ public class HandleSituationDetail extends PersistableEntity<String> {
     private String handleSituationLetterId;
 //    ma danh sach cac tab
     private String categoryCode;
+//    ten cua cac tab
+   @Column(columnDefinition = "nvarchar(500)")
+    private String categoryName;
 //    ma cua tung phan cua goi thau
     private String partCode;
     //    ket qua danh gia
