@@ -21,6 +21,7 @@ public class CalculateQuotationDto {
     private BigDecimal otherCost;
     private BigDecimal totalPriceNotVAT; //tiền chưa gồm VAT
     private BigDecimal totalVAT; // tiền VAT
+    private BigDecimal salePrice; // tiền VAT
     private BigDecimal totalPriceVAT; // bao gồm: tiền chưa gồm VAT + tiền VAT + các chi phí khác
 
 }

@@ -77,6 +77,6 @@ public class NegotiationContractReportDetail extends PersistableEntity<String> {
     //    @Column(columnDefinition = "nvarchar(500)")
 //    private String teamSign; // thống nhất kí tên --> lưu json
     private String vendorCode; // mã nhà thầu
-    private String evaluationId; // mã nhà thầu
+    private String evaluationId; // id đánh giá tài chính
 
 }
