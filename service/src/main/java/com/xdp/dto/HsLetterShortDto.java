@@ -17,4 +17,5 @@ import java.util.List;
 public class HsLetterShortDto {
     private String groupVersion;
     private List<HandleSituationVendor> vendors;
+    private List<BiddingPackageVendorDto> reOfferVendors;
 }
