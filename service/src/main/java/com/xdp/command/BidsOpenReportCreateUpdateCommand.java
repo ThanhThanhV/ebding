@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.xdp.dto.BiddingPackageVendorDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -37,6 +38,7 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
     private String authorizationLevel;
     private List<BidsVendorCreateCommand> bidsVendors;
     private List<BidsBaseInfoCreateUpdateCommand> bidsBaseInfos;
+    private List<ReOfferVendors> reOfferVendors;
 
     @Data
     @Builder
@@ -78,5 +80,38 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
         private String qualifiedTechnicalScore;
         private String bidFormUnderFp;
         private String extensionLetter;
+    }
+
+    @Data
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    @Log4j2
+    public static class ReOfferVendors implements Serializable {
+        private String id;
+        private String biddingPackageCode;
+        private String code;
+        private String formalName;
+        private String taxIdentificationNumber;
+        private String representative;
+        private String email;
+        private String phoneNumber;
+        private String state;
+        private String userId;
+
+        private String policyDeployId;
+        private Date submitDate;
+        private String submitMethod;
+        private String pushLetterState;
+        private Date boughtDate;
+
+        private String createSource;
+        private String evaluationState;
+
+        private String situation;
+        private String situationState;
+        private List<String> partCodes;
+        private Integer hasFeedBack;
+        private String groupVersion;
     }
 }

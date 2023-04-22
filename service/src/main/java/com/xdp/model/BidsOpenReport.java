@@ -70,4 +70,8 @@ public class BidsOpenReport extends PersistableEntity<String> {
 
     //    Cấp thẩm quyền phê duyệt
     private String authorizationLevel;
+
+//    danh sach nha thau nop ho so chao lai gia
+    @Column(columnDefinition = "nvarchar(MAX)")
+    private String reOfferVendors;
 }
