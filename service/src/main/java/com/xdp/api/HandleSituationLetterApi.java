@@ -110,4 +110,15 @@ public class HandleSituationLetterApi {
             return BsrResponse.handlerException(ex);
         }
     }
+
+    @GetMapping("/bidding-package/{code}/submit-vendors")
+    public ResponseEntity filterSubmitVendors(@RequestHeader("cid") Long companyId,
+                                                @RequestHeader("uid") String actorId,
+                                                @PathVariable String code){
+        try {
+            return ResponseUtils.handlerSuccess(handleSituationLetterService.filterSubmitVendors(companyId, actorId, code));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+    }
 }

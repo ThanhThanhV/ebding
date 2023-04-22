@@ -630,7 +630,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return repository.saveAll(biddingPackageVendors);
     }
 
-    public List<BiddingPackageVendorDto> filter2(Long companyId, String userId, Map<String, Object> filter) {
+    public List<BiddingPackageVendorDto> filterRelateQuotationDoc(Long companyId, String userId, Map<String, Object> filter) {
 
         String biddingPackageCode = (String) filter.get("biddingPackageCode");
         String situation = (String) filter.getOrDefault("situation", null);
