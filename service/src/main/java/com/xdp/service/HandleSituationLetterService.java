@@ -377,6 +377,45 @@ public class HandleSituationLetterService implements Loggable {
         return result;
     }
 
+    @Transactional(readOnly = true)
+    public List<HsLetterShortDto> filterSubmitVendorHistory(Long companyId, String userId, String biddingPackageCode, String groupVersion){
+        if(StringUtils.isEmpty(groupVersion)){
+            groupVersion = null;
+        }
+        Map<String, Object> map = new HashMap<>();
+        map.put("biddingPackageCode", biddingPackageCode);
+        map.put("situation", "RE_OFFER");
+        map.put("situationState", List.of("FEED_BACK"));
+        map.put("hasFeedBack", 1);
+        List<BiddingPackageVendorDto> vendorDtos = biddingPackageVendorService.filterRelateQuotationDoc(companyId, userId, map);
+        if(vendorDtos.isEmpty()){
+            throw new BusinessException("vendor_submit_quotation_doc_empty");
+        }
+        List<HsLetterShortDto> shortDtos = filterVendorsByBiddingPackage
+                (companyId, biddingPackageCode, "RE_OFFER",
+                        "PROPOSE", null, "APPROVED", "asc", groupVersion);
+        if(shortDtos.isEmpty()){
+            throw new BusinessException("negotate_vendor_empty");
+        }
+        if(vendorDtos.isEmpty() || shortDtos.isEmpty()){
+            return new ArrayList<>();
+        }
+        List<HsLetterShortDto> finalResult = shortDtos;
+        for(HsLetterShortDto item : finalResult){
+            item.setReOfferVendors(new ArrayList<>());
+        }
+        for(BiddingPackageVendorDto item : vendorDtos){
+            for(HsLetterShortDto shortItem : shortDtos){
+                if(CompareUtil.compare(item.getGroupVersion(), shortItem.getGroupVersion())){
+                    shortItem.getReOfferVendors().add(item);
+                }
+            }
+        }
+        return finalResult.stream()
+                .filter(o -> o.getReOfferVendors().size() > 0)
+                .collect(Collectors.toList());
+    }
+
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         HandleSituationLetter handleSituationLetter = handleSituationLetterRepository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
 
