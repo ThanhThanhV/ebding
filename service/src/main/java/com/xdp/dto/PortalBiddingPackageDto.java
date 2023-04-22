@@ -39,12 +39,12 @@ public class PortalBiddingPackageDto {
     private String situation;
     private String situationState;
     private String partCodes;
-    private String quoteSession;
+    private String groupVersion;
 
     public Integer getAllowQuotion() {
         // nếu xử lý tình huống là chào giá lại, hoăc ko có xử lý tình huống
-        // khi báo giá lần đầu, thì situation = NORMAL mặc định, quoteSession != null, = uuid
-        if ((situation == null || Objects.equals(situation, HsMethodEnum.NORMAL.getValue())) && quoteSession == null) {
+        // khi báo giá lần đầu, thì situation = NORMAL mặc định, groupVersion != null, = uuid
+        if ((situation == null || Objects.equals(situation, HsMethodEnum.NORMAL.getValue())) && groupVersion == null) {
             return 1;
 
         } else if (Objects.equals(situation, HsMethodEnum.RE_OFFER.getValue())) {

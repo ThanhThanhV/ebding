@@ -325,7 +325,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "       bpv.situation as situation, " +
             "       bpv.situationState as situationState, " +
             "       bpv.partCodes as partCodes, " +
-            "       bpv.quoteSession as quoteSession " +
+            "       bpv.groupVersion as groupVersion " +
             "from BiddingPackage bp " +
             "   inner join BiddingPackageVendor bpv " +
             "       on bp.code = bpv.biddingPackageCode " +

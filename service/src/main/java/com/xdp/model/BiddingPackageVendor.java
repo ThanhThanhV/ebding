@@ -49,9 +49,5 @@ public class BiddingPackageVendor extends PersistableEntity<String> {
     private String situation; // tình huống, null là thông thường: mời đàm phán, chào lại giá: HsMethodEnum
     private String situationState; // trạng thái tình huống: SituationStateEnum
     private String partCodes; // Số phần dạng ;1;2;3;4 là số phần theo xử lý tình huống
-<<<<<<< HEAD
-    private String quoteSession; // phiên báo giá, số lượt báo giá
-=======
-    private String groupVersion;
->>>>>>> e52bad0290466544103d56196dc92a6907deae53
+    private String groupVersion; // phiên báo giá, số lượt báo giá
 }

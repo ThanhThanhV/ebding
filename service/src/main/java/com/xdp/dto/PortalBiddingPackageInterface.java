@@ -26,5 +26,5 @@ public interface PortalBiddingPackageInterface {
     String getSituation();
     String getSituationState();
     String getPartCodes();
-    String getQuoteSession();
+    String getGroupVersion();
 }
