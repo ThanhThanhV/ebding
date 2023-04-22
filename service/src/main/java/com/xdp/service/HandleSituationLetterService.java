@@ -7,23 +7,16 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.DecisionCommand;
 import com.xdp.command.HsCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
-import com.xdp.dto.HandleSituationDetailDto;
-import com.xdp.dto.HandleSituationLetterDto;
-import com.xdp.dto.HsLetterShortDto;
-import com.xdp.dto.ReOfferPlanDto;
+import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.EvaluationDocument;
-import com.xdp.model.HandleSituationDetail;
-import com.xdp.model.HandleSituationLetter;
-import com.xdp.model.HandleSituationVendor;
+import com.xdp.model.*;
 import com.xdp.repository.HandleSituationDetailRepository;
 import com.xdp.repository.HandleSituationLetterRepository;
 import com.xdp.repository.HandleSituationVendorRepository;
-import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.HsStateEnum;
 import lombok.RequiredArgsConstructor;
@@ -49,6 +42,7 @@ public class HandleSituationLetterService implements Loggable {
     private final HandleSituationVendorRepository handleSituationVendorRepository;
     private final HandleSituationDetailService handleSituationDetailService;
     private final ObjectMapper objectMapper;
+    private final BiddingPackageVendorService biddingPackageVendorService;
 
     @Transactional
     public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
@@ -356,6 +350,32 @@ public class HandleSituationLetterService implements Loggable {
         return result;
     }
 
+    @Transactional(readOnly = true)
+    public List<BiddingPackageVendorDto> filterSubmitVendors(Long companyId, String userId, String biddingPackageCode){
+        Map<String, Object> map = new HashMap<>();
+        map.put("biddingPackageCode", biddingPackageCode);
+        map.put("situation", "RE_OFFER");
+        map.put("situationState", List.of("FEED_BACK"));
+        map.put("hasFeedBack", 1);
+        List<BiddingPackageVendorDto> vendorDtos = biddingPackageVendorService.filterRelateQuotationDoc(companyId, userId, map );
+        if(vendorDtos.isEmpty()){
+            throw new BusinessException("vendor_submit_quotation_doc_empty");
+        }
+        List<HsLetterShortDto> shortDtos = filterVendorsByBiddingPackage
+                (companyId, biddingPackageCode, "RE_OFFER",
+                        "PROPOSE", null, "APPROVED", null, null);
+        if(shortDtos.isEmpty()){
+            throw new BusinessException("negotate_vendor_empty");
+        }
+        List<BiddingPackageVendorDto> result = new ArrayList<>();
+        String latestGroupVersion = shortDtos.get(0).getGroupVersion();
+        for(BiddingPackageVendorDto item : vendorDtos){
+            if(CompareUtil.compare(latestGroupVersion, item.getGroupVersion())){
+                result.add(item);
+            }
+        }
+        return result;
+    }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         HandleSituationLetter handleSituationLetter = handleSituationLetterRepository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));

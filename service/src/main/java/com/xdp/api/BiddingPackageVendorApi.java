@@ -121,4 +121,5 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
             return ResponseUtils.handlerException(var5);
         }
     }
+
 }
