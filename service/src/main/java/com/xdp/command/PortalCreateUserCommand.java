@@ -19,7 +19,7 @@ public class PortalCreateUserCommand implements Serializable {
     private String bpVendorId; // bidding package vendor
     @NotNull
     private String vendorCode;
-    @NotNull
+//    @NotNull
     private Long companyId;
     @NotNull
     private String password;

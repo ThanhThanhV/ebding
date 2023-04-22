@@ -16,7 +16,7 @@ import java.util.Date;
 @NoArgsConstructor
 @Log4j2
 public class CreateUserCommand implements Serializable {
-    @NotNull
+//    @NotNull
     private Long companyId;
     @NotNull
     private String password;

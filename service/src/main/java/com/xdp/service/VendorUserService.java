@@ -85,27 +85,15 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
             throw new BsrException(400, "create-user-failed-or-existed");
         }
     }
-//    public String SplittingFullName(String fullName) {
-//        String firstName = null;
-//        String lastName = null;
-//        String middleName = null;
-//        //String fullName = "John Erich Daws Black";
-//        int idx = fullName.lastIndexOf(' ');
-//        if (idx == -1)
-//            lastName = fullName;
-//        else {
-//            firstName = fullName.substring(0, idx);
-//            lastName  = fullName.substring(idx + 1);
-//        }
-//    }
 
 //    @Transactional
     public Object createUser(Long cid, String uid, PortalCreateUserCommand cmd) {
         CreateUserCommand userCommand = MapperUtils.copy(cmd, new CreateUserCommand());
         userCommand.setPhone(cmd.getPhoneNumber());
         userCommand.setPassword(StringFormat.randomPassword());
-        // map fullName to firstName, lastName, middleName
-//        FIXME no check null for fullName
+
+//        if (userCommand.getCompanyId() == null) userCommand.setCompanyId(cid);
+
         String fullName = cmd.getFullName();
         int idx = fullName.lastIndexOf(' ');
         if (idx == -1)
