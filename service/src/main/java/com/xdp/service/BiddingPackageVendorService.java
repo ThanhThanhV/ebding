@@ -124,6 +124,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setCreateBy(userId);
             entity.setUpdateBy(userId);
             entity.setCompanyId(companyId);
+            entity.setSituation(HsMethodEnum.NORMAL.getValue());
             entity.setSubmitMethod(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue());
             entity.setPushLetterState(BpVendorPushStateEnum.WAITING.getValue());
             if (payload.getCreateSource() != null)
@@ -213,6 +214,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     vendor.setCompanyId(companyId);
                     vendor.setCreateBy(userId);
                     vendor.setCreateSource(item.getCreateSource());
+                    vendor.setSituation(HsMethodEnum.NORMAL.getValue());
                     vendor.setPushLetterState(BpVendorPushStateEnum.WAITING.getValue());
                 }
                 if (vendor.getState() == null) {

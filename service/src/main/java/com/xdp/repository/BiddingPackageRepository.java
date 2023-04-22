@@ -1,6 +1,7 @@
 package com.xdp.repository;
 
 import com.xdp.dto.BpBdInterface;
+import com.xdp.dto.PortalBiddingPackageDto;
 import com.xdp.dto.PortalBiddingPackageInterface;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingPackage;
@@ -10,8 +11,9 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.math.BigDecimal;
-import java.util.Date;
+import javax.persistence.ColumnResult;
+import javax.persistence.ConstructorResult;
+import javax.persistence.SqlResultSetMapping;
 import java.util.List;
 import java.util.Optional;
 
@@ -309,6 +311,9 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "       ten.id as tenderNoticeId, " +
             "       bp.code as biddingPackageCode, " +
             "       bp.name as biddingPackageName, " +
+            "       bp.id as biddingPackageId, " +
+            "       bp.vendorSelectionMethod as vendorSelectionMethod, " +
+            "       bp.currencyCode as currencyCode, " +
             "       bpv.code as biddingPackageVendorCode, " +
             "       bpv.formalName as formalName, " +
             "       bpv.taxIdentificationNumber as taxIdentificationNumber, " +
@@ -317,9 +322,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "       bpv.phoneNumber as phoneNumber, " +
             "       bpv.state as biddingPackageVendorState, " +
             "       bpv.userId as userId, " +
-            "       bp.id as biddingPackageId, " +
-            "       bp.vendorSelectionMethod as vendorSelectionMethod, " +
-            "       bp.currencyCode as currencyCode " +
+            "       bpv.situation as situation, " +
+            "       bpv.situationState as situationState, " +
+            "       bpv.partCodes as partCodes, " +
+            "       bpv.quoteSession as quoteSession " +
             "from BiddingPackage bp " +
             "   inner join BiddingPackageVendor bpv " +
             "       on bp.code = bpv.biddingPackageCode " +
@@ -329,9 +335,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and bpv.status = 1 " +
             "  and bp.code = :biddingPackageCode " +
             "  and bpv.code = :vendorCode " +
-            "order by bp.createDate desc ")
-    List<PortalBiddingPackageInterface> filterPortalBiddingPackage
-            (@Param("biddingPackageCode") String biddingPackageCode, @Param("vendorCode") String vendorCode);
+            "order by bp.createDate desc")
+    List<PortalBiddingPackageInterface> filterPortalBiddingPackage(@Param("biddingPackageCode") String biddingPackageCode,
+                                                            @Param("vendorCode") String vendorCode,
+                                                            Pageable pageable);
 
 
     @Query(value = "select bpi.partCode from BiddingPackageItem bpi " +
