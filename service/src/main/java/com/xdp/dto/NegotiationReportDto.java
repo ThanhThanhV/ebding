@@ -23,5 +23,6 @@ public class NegotiationReportDto {
     private String timeExecute;// thời gian thực hiện hợp đồng
     private String type;
     private String state;
-    private NegotiationReportDetailDto details;
+    private List<NegotiationReportDetailDto> details;
+    private Boolean accept;
 }

@@ -50,16 +50,7 @@ public class NegotiationContractReportApi {
         }
     }
 
-    @PostMapping("/create/report")
-    public ResponseEntity createNegoReport(@RequestHeader("cid") Long companyId,
-                                 @RequestHeader("uid") String userId,
-                                 @RequestBody @Valid NegoReportCreateCommand command) {
-        try {
-            return ResponseUtils.handlerSuccess(negotiationContractReportService.createNegoReport(companyId, userId, command));
-        } catch (Exception ex) {
-            return ResponseUtils.handlerException(ex);
-        }
-    }
+
 
     //cập nhật 1 phần
     @PutMapping("/part/{id}")
@@ -74,11 +65,30 @@ public class NegotiationContractReportApi {
         }
     }
 
+
+
+    @PostMapping("/create/report")
+    public ResponseEntity createNegoReport(@RequestHeader("cid") Long companyId,
+                                           @RequestHeader("uid") String userId,
+                                           @RequestBody @Valid NegoReportCreateCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(negotiationContractReportService.createNegoReport(companyId, userId, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+    @GetMapping("/report-detail/{id}")
+    public ResponseEntity negoDetailReport(@RequestHeader("cid") Long companyId,
+                                           @RequestHeader("uid") String userId,
+                                           @PathVariable("id") String id) {
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.findOneNegoReport(companyId, userId, id));
+    }
+
     @PutMapping("/report/{id}")
     public ResponseEntity updateNegoReportPart(@RequestHeader("cid") Long companyId,
-                                     @RequestHeader("uid") String userId,
-                                     @PathVariable String id,
-                                     @RequestBody @Valid NegoReportDetailFormUpdateCommand command) {
+                                               @RequestHeader("uid") String userId,
+                                               @PathVariable String id,
+                                               @RequestBody @Valid NegoReportDetailFormUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.updateNegoReportPart(companyId, userId, id, command));
         } catch (Exception ex) {
@@ -106,12 +116,7 @@ public class NegotiationContractReportApi {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.findOneNego(companyId, userId, id));
     }
 
-    @GetMapping("/report-detail/{id}")
-    public ResponseEntity negoDetailReport(@RequestHeader("cid") Long companyId,
-                                 @RequestHeader("uid") String userId,
-                                 @PathVariable("id") String id) {
-        return ResponseUtils.handlerSuccess(negotiationContractReportService.findOneNegoReport(companyId, userId, id));
-    }
+
 
 //    @GetMapping("/report/{biddingCode}")
 //    public ResponseEntity detailReport(@RequestHeader("cid") Long companyId,
@@ -133,6 +138,12 @@ public class NegotiationContractReportApi {
                                  @RequestParam String vendorCode,
                                  @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.changeState(companyId, userId, vendorCode, "APPROVED"));
+    }
+    @GetMapping("/check-part/{biddingCode}")
+    public ResponseEntity checkPart(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.checkPartSuccess(companyId, userId, biddingCode));
     }
 
 //    @DeleteMapping("/{id}")

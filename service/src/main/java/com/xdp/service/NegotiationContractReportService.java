@@ -195,30 +195,36 @@ public class NegotiationContractReportService {
 
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.save(report);
 
-        NegoReportDetailCreateUpdateCommand command = commands.getDetails();
-        NegotiationContractReportDetail detail = NegotiationContractReportDetail.builder()
-                .biddingCode(commands.getBiddingCode())
-                .negotiationContractReportId(negotiationContractReport.getId())
-                .negotiationDate(command.getNegotiationDate())
-                .selectionPlanId(command.getSelectionPlanId())
-                .build();
-        if (command.getNegotiationBuyer() != null) {
-            detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
-        }
-        if (command.getNegotiationVendorName() != null) {
-            detail.setNegotiationVendorName(new Gson().toJson(command.getNegotiationVendorName()));
-        }
-        if (command.getNegotiationVendor() != null) {
-            detail.setNegotiationVendor(new Gson().toJson(command.getNegotiationVendor()));
-        }
-        if (command.getReportContent() != null) {
-            detail.setReportContent(new Gson().toJson(command.getReportContent()));
-        }
-        if (command.getTotalPrice() != null) {
-            detail.setTotalPrice(new Gson().toJson(command.getTotalPrice()));
+        List<NegotiationContractReportDetail> details = new ArrayList<>();
+        for (NegoReportDetailCreateUpdateCommand item : commands.getDetails()) {
+
+            NegotiationContractReportDetail detail = NegotiationContractReportDetail.builder()
+                    .biddingCode(commands.getBiddingCode())
+                    .negotiationContractReportId(negotiationContractReport.getId())
+                    .negotiationDate(item.getNegotiationDate())
+                    .selectionPlanId(item.getSelectionPlanId())
+                    .partCode(item.getPartCode())
+                    .accept(item.getAccept())
+                    .build();
+            if (item.getNegotiationBuyer() != null) {
+                detail.setNegotiationBuyer(new Gson().toJson(item.getNegotiationBuyer()));
+            }
+            if (item.getNegotiationVendorName() != null) {
+                detail.setNegotiationVendorName(new Gson().toJson(item.getNegotiationVendorName()));
+            }
+            if (item.getNegotiationVendor() != null) {
+                detail.setNegotiationVendor(new Gson().toJson(item.getNegotiationVendor()));
+            }
+            if (item.getReportContent() != null) {
+                detail.setReportContent(new Gson().toJson(item.getReportContent()));
+            }
+            if (item.getTotalPrice() != null) {
+                detail.setTotalPrice(new Gson().toJson(item.getTotalPrice()));
+            }
+            details.add(detail);
         }
 
-        negotiationContractReportDetailRepository.save(detail);
+        negotiationContractReportDetailRepository.saveAll(details);
 
         return commands;
     }
@@ -380,9 +386,9 @@ public class NegotiationContractReportService {
 
         NegotiationContractReport negotiationContractReport = check.get();
         NegotiationReportDto response = MapperUtils.map(negotiationContractReport, NegotiationReportDto.class);
-        Optional<NegotiationContractReportDetail> list =
+        List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdAndStatus(negotiationContractReportId, Constants.ENTITY_ACTIVE);
-        NegotiationReportDetailDto detailDtos = MapperUtils.map(list.get(), NegotiationReportDetailDto.class);
+        List<NegotiationReportDetailDto> detailDtos = MapperUtils.map(list, NegotiationReportDetailDto.class);
         response.setDetails(detailDtos);
 
         return response;
@@ -509,6 +515,52 @@ public class NegotiationContractReportService {
         if (nexState != null) {
             changeState(companyId, null, negotiationContractReport.getId(), nexState);
         }
+    }
+
+    public List<PartNegoDto> checkPartSuccess(Long cid, String uid, String biddingCode) {
+        List<NegotiationContractReport> check =
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
+//        if (check.size() == 0) {
+//            return new ArrayList<>();
+//        }
+        Set<String> ids = new HashSet<>();
+        for (NegotiationContractReport partDone : check) {
+            ids.add(partDone.getId());
+        }
+
+        List<NegotiationContractReportDetail> list =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, true, Constants.ENTITY_ACTIVE);
+
+        List<VendorEvaluationDto> biddingPass = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", "0");
+
+        List<PartNegoDto> result = new ArrayList<>();
+        Set<String> partCheck = new HashSet<>();
+        for (VendorEvaluationDto vendorDone : biddingPass) {
+            int count = 0;
+            for (NegotiationContractReportDetail partDone : list) {
+                if (partDone.getPartCode().equals(vendorDone.getPartCode()) && partDone.getAccept()) {
+                    count++;
+                }
+            }
+            //check xem đã check part này chưa
+            if (partCheck.contains(vendorDone.getPartCode())) {
+                continue;
+            } else partCheck.add(vendorDone.getPartCode());
+
+            //check xem đã thành công chưa
+            PartNegoDto resultItem = new PartNegoDto();
+            resultItem.setPartCode(vendorDone.getPartCode());
+            if (count == 0) {
+                resultItem.setAccept(false);
+            }
+            if (count > 0) {
+                resultItem.setAccept(true);
+            }
+            result.add(resultItem);
+        }
+
+
+        return result;
     }
 
 }
