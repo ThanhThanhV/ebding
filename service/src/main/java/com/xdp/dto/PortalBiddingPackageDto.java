@@ -48,7 +48,7 @@ public class PortalBiddingPackageDto {
             return 1;
 
         } else if (Objects.equals(situation, HsMethodEnum.RE_OFFER.getValue())) {
-            if (Objects.equals(situationState, SituationStateEnum.REQUEST)) {
+            if (Objects.equals(situationState, SituationStateEnum.REQUEST.getValue())) {
                 return 1;
             }
         }
