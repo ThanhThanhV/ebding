@@ -795,19 +795,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
                 }
                 for (EvaluationDocument evaluationDocument : check) {
-                    String vendorFail = evaluationDocument.getVendorCode() + "_" + evaluationDocument.getPartCode();
-                    if (countFail.get(vendorFail) != null) {
-                        evaluationDocument.setResult("FAIL");
-                    } else {
-                        evaluationDocument.setResult("PASS");
-                    }
-                    countFail.put(vendorFail, "FAIL");
                     if (evaluationDocument.getVendorCode().equals(vendorCode)) {
                         if (vendorTotal.get(vendorCode).compareTo(new BigDecimal(0)) == 0) {
                             evaluationDocument.setRank("NA");
+                            evaluationDocument.setResult("FAIL");
                             evaluationDocument.setAfterPrice(new BigDecimal(0));
                         } else {
                             evaluationDocument.setRank(String.valueOf(i));
+                            evaluationDocument.setResult("PASS");
                             evaluationDocument.setAfterPrice(vendorPrice.get(vendorCode));
                         }
 
@@ -1491,7 +1486,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             for (VendorEvaluationDto dto : result) {
                 dto.setDetails(map.get(dto.getId()));
-                dto.setResult("PASS");
+//                dto.setResult("PASS");
                 mapNegotiation.putIfAbsent(dto.getId(), "NO");
                 dto.setStatusNegotiation(mapNegotiation.get(dto.getId()));
             }
