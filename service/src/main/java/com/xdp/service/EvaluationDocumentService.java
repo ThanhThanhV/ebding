@@ -22,6 +22,7 @@ import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BpVendorEvaluationStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -1589,9 +1590,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return true;
     }
 
-    public Page getAllBiddingDone(Long cid, String uid, String vendorSelectionMethod, String type, String reOffer) {
-        List<EvaluationDocument> listDone = new ArrayList<>();
-        List<EvaluationDocument> listPending = new ArrayList<>();
+    public Page getAllBiddingDone(Long cid, String uid, String vendorSelectionMethod, String type, String reOffer, String query) {
+        List<EvaluationDocument> listDone;
+        List<EvaluationDocument> listPending;
         if (type.equals("TC")) {
             listDone = repository.findByTypeAndDoneAndStatusAndReOffer("TC", true, Constants.ENTITY_ACTIVE, reOffer);
             listPending = repository.findByTypeAndDoneAndStatusAndReOffer("TC", false, Constants.ENTITY_ACTIVE, reOffer);
@@ -1610,7 +1611,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             biddingPending.add(item.getBiddingCode());
         }
-
         List<String> differences = new ArrayList<>(biddingDone.stream()
                 .filter(element -> !biddingPending.contains(element))
                 .collect(Collectors.toList()));
@@ -1621,7 +1621,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         Pageable pageable = PageRequest.of(0, 10000000);
 
-        return biddingPackageService.filterByCodes(cid, differences, new ArrayList<>(), new ArrayList<>(), List.of(vendorSelectionMethod), new ArrayList<>(), new ArrayList<>(), pageable);
+        return biddingPackageService.filterByCodes(cid, differences, new ArrayList<>(), new ArrayList<>(),
+                List.of(vendorSelectionMethod), new ArrayList<>(), new ArrayList<>(), query, pageable);
     }
 
     public EvaluationFormDto getAllEvaluation(Long cid, String uid, String biddingCode, String type) {
