@@ -24,5 +24,4 @@ public class NegotiationReportDto {
     private String type;
     private String state;
     private List<NegotiationReportDetailDto> details;
-    private Boolean accept;
 }

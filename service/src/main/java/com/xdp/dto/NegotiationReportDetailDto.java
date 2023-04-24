@@ -17,7 +17,9 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class NegotiationReportDetailDto {
+    private String id;
     private String partCode; //phần công việc 1 2
+    private String accept;
     private String relateContent; //nội dung liên quan 1
     private String tenderNoticeContent; //nội dung thông báo nhà thầu 1
     private String negotiationBuyer; //thành phần tham gia 2 --> lưu json
