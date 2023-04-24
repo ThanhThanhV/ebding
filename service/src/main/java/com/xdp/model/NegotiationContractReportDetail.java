@@ -78,5 +78,5 @@ public class NegotiationContractReportDetail extends PersistableEntity<String> {
 //    private String teamSign; // thống nhất kí tên --> lưu json
     private String vendorCode; // mã nhà thầu
     private String evaluationId; // id đánh giá tài chính
-    private Boolean accept;
+    private String accept;
 }

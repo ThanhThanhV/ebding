@@ -51,7 +51,6 @@ public class NegotiationContractReportApi {
     }
 
 
-
     //cập nhật 1 phần
     @PutMapping("/part/{id}")
     public ResponseEntity updatePart(@RequestHeader("cid") Long companyId,
@@ -66,7 +65,6 @@ public class NegotiationContractReportApi {
     }
 
 
-
     @PostMapping("/create/report")
     public ResponseEntity createNegoReport(@RequestHeader("cid") Long companyId,
                                            @RequestHeader("uid") String userId,
@@ -77,6 +75,7 @@ public class NegotiationContractReportApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
     @GetMapping("/report-detail/{id}")
     public ResponseEntity negoDetailReport(@RequestHeader("cid") Long companyId,
                                            @RequestHeader("uid") String userId,
@@ -117,8 +116,7 @@ public class NegotiationContractReportApi {
     }
 
 
-
-//    @GetMapping("/report/{biddingCode}")
+    //    @GetMapping("/report/{biddingCode}")
 //    public ResponseEntity detailReport(@RequestHeader("cid") Long companyId,
 //                                 @RequestHeader("uid") String userId,
 //                                 @PathVariable("biddingCode") String biddingCode) {
@@ -126,24 +124,34 @@ public class NegotiationContractReportApi {
 //    }
     @GetMapping("/report/{biddingCode}")
     public ResponseEntity detailReport(@RequestHeader("cid") Long companyId,
-                                 @RequestHeader("uid") String userId,
-                                 @RequestParam String vendorCode,
-                                 @PathVariable("biddingCode") String biddingCode) {
+                                       @RequestHeader("uid") String userId,
+                                       @RequestParam String vendorCode,
+                                       @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.getNewestNegoDate(companyId, userId, biddingCode, vendorCode));
     }
 
     @GetMapping("/test/{biddingCode}")
     public ResponseEntity test(@RequestHeader("cid") Long companyId,
-                                 @RequestHeader("uid") String userId,
-                                 @RequestParam String vendorCode,
-                                 @PathVariable("biddingCode") String biddingCode) {
+                               @RequestHeader("uid") String userId,
+                               @RequestParam String vendorCode,
+                               @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.changeState(companyId, userId, vendorCode, "APPROVED"));
     }
+
     @GetMapping("/check-part/{biddingCode}")
     public ResponseEntity checkPart(@RequestHeader("cid") Long companyId,
-                                 @RequestHeader("uid") String userId,
-                                 @PathVariable("biddingCode") String biddingCode) {
+                                    @RequestHeader("uid") String userId,
+                                    @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.checkPartSuccess(companyId, userId, biddingCode));
+    }
+
+    @GetMapping("/part/vendor/{biddingCode}")
+    public ResponseEntity getListVendor(@RequestHeader("cid") Long companyId,
+                                        @RequestHeader("uid") String userId,
+                                        @RequestParam() String partCode,
+                                        @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                        @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendor(companyId, userId, biddingCode, reOffer, partCode));
     }
 
 //    @DeleteMapping("/{id}")
