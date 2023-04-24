@@ -37,6 +37,8 @@ public class BiddingPackageItemQuotation extends PersistableEntity<String> {
     private String currencyUnit; // Đơn vị tiền tệ
     private BigDecimal packCost;
     private BigDecimal otherCost;
+    private BigDecimal newPackCost;
+    private BigDecimal newOtherCost;
     private String biddingCode;
     private String state;
     private BigDecimal priceQuotation; // ~  giá tổng (màn phía portal)

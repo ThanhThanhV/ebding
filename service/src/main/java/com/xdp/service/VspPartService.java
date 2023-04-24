@@ -139,6 +139,8 @@ public class VspPartService implements Loggable {
                         BigDecimal newPriceQuotation = newPricePerItem.multiply(quantity);
                         itemQuotation.setNewPricePerItem(newPricePerItem);
                         itemQuotation.setNewPriceQuotation(newPriceQuotation);
+                        itemQuotation.setNewPackCost(item.getNewPackCost());
+                        itemQuotation.setNewOtherCost(item.getNewOtherCost());
                         itemQuotations.add(itemQuotation);
                     }
                 }
