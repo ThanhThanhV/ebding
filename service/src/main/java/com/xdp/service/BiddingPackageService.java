@@ -396,7 +396,7 @@ public class BiddingPackageService implements Loggable {
         if(BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue().equals(nextState)
                 && List.of(VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name(),
                 VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name()).contains(biddingPackage.getVendorSelectionMethod())){
-            nextState = BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue();
+            nextState = BiddingPackageEnum.REVIEW_FINANCIAL_PROPOSAL.getValue();
         }
 
         biddingPackage.setState(nextState);
