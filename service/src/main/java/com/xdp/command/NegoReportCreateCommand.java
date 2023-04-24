@@ -23,6 +23,6 @@ public class NegoReportCreateCommand implements Serializable {
     private String vendorSelectionType;// hình thức lựa chọn nhà thầu
     private String priceBidding;//giá gói thầu
     private String typeContract;// loại hợp đồng
-    private NegoReportDetailCreateUpdateCommand details;
+    private List<NegoReportDetailCreateUpdateCommand> details;
 
 }

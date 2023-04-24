@@ -595,12 +595,13 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public PortalBiddingPackageInterface filterInterestedBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode){
-        List<PortalBiddingPackageInterface> dto = biddingPackageRepository.filterPortalBiddingPackage(biddingPackageCode, vendorCode);
+    public PortalBiddingPackageDto filterInterestedBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode){
+        List<PortalBiddingPackageInterface> dto = biddingPackageRepository.filterPortalBiddingPackage(biddingPackageCode, vendorCode, PageRequest.of(0,1));
         if(dto.isEmpty()){
             throw new BusinessException("bidding_package_not_found");
         }
-        return dto.get(0);
+        PortalBiddingPackageDto portalBiddingPackageDto = MapperUtils.map(dto.get(0), PortalBiddingPackageDto.class);
+        return portalBiddingPackageDto;
     }
 
     public void reminderClosePackage(Long companyId, String biddingPackageCode, Date closeBiddingDate) {

@@ -1,7 +1,6 @@
 package com.xdp.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.AcCreateUpdateCommand;
 import com.xdp.command.AcDetailCreateUpdateCommand;
 import com.xdp.dto.AppraisalContentDto;
@@ -27,7 +26,6 @@ import java.util.*;
 public class AppraisalContentService implements Loggable {
     private final AppraisalContentRepository appraisalContentRepository;
     private final AppraisalContentDetailService appraisalContentDetailService;
-    private final ObjectMapper objectMapper;
 
     @Transactional(readOnly = true)
     public List<AppraisalContentDto> findByDocumentAppraisalReport(Long companyId, String documentAppraisalReportId){

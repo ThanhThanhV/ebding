@@ -1,11 +1,14 @@
 package com.xdp.dto;
 
+import com.google.gson.Gson;
+import com.xdp.command.BidsOpenReportCreateUpdateCommand;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -33,10 +36,23 @@ public class BidsOpenReportDto {
     private String authorizationLevel;
     private List<BidsVendorDto> bidsVendors;
     private List<BidsBaseInfoDto> bidsBaseInfos;
+    private String reOfferVendors;
     private Integer status;
     private String createBy;
     private Date createDate;
     private String updateBy;
     private Date modifiedDate;
     private Long version;
+
+    public List<BidsOpenReportCreateUpdateCommand.ReOfferVendors> getReOfferVendors() {
+        try {
+            if (this.reOfferVendors == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.reOfferVendors, BidsOpenReportCreateUpdateCommand.ReOfferVendors[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
 }

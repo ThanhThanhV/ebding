@@ -7,11 +7,14 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 
 @Repository
 public interface NegotiationContractReportDetailRepository extends JpaRepository<NegotiationContractReportDetail, String>, BaseRepo<NegotiationContractReportDetail, String> {
     List<NegotiationContractReportDetail> findByNegotiationContractReportId(String negotiationContractReportId);
-    Optional<NegotiationContractReportDetail> findByNegotiationContractReportIdAndStatus(String negotiationContractReportId, Integer status);
+    List<NegotiationContractReportDetail> findByNegotiationContractReportIdAndStatus(String negotiationContractReportId, Integer status);
+    List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndStatus(Set<String> negotiationContractReportId, Integer status);
+    List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndAcceptAndStatus(Set<String> negotiationContractReportId, Boolean accept, Integer status);
     List<NegotiationContractReportDetail> findByNegotiationContractReportIdInAndStatus(List<String> negotiationContractReportId, Integer status);
 }

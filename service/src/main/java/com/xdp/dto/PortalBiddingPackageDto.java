@@ -1,0 +1,57 @@
+package com.xdp.dto;
+
+import com.xdp.utils.enums.HsMethodEnum;
+import com.xdp.utils.enums.SituationStateEnum;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import java.util.Date;
+import java.util.Objects;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class PortalBiddingPackageDto {
+    private String releaseBiddingDocumentDate;
+    private Date closeBiddingDate; // thời gian phát hành
+    private String biddingPackageCode;
+    private String biddingPackageName;
+    private String biddingPackageVendorCode;
+    private String formalName;
+    private String taxIdentificationNumber;
+    private String representative;
+    private String phoneNumber;
+    private String biddingPackageVendorState;
+    private String userId;
+    private String tenderNoticeId;
+    private String biddingPackageId;
+    private String email;
+    private Long biddingDocumentFee;
+    private String vendorSelectionMethod;
+    private String biddingDocumentFeeUnit;
+    private String currencyCode;
+    // for situation
+    private String situation;
+    private String situationState;
+    private String partCodes;
+    private String groupVersion;
+
+    public Integer getAllowQuotion() {
+        // nếu xử lý tình huống là chào giá lại, hoăc ko có xử lý tình huống
+        // khi báo giá lần đầu, thì situation = NORMAL mặc định, groupVersion != null, = uuid
+        if ((situation == null || Objects.equals(situation, HsMethodEnum.NORMAL.getValue())) && groupVersion == null) {
+            return 1;
+
+        } else if (Objects.equals(situation, HsMethodEnum.RE_OFFER.getValue())) {
+            if (Objects.equals(situationState, SituationStateEnum.REQUEST.getValue())) {
+                return 1;
+            }
+        }
+        return 0;
+    }
+}

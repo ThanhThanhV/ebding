@@ -43,6 +43,8 @@ public class BiddingPackageVendorDto {
     private String situationState; // trạng thái tình huống: SituationStateEnum
     private String partCodes; // Số phần dạng ;1;2;3;4 là số phần theo xử lý tình huống
     private String hasFeedBack; // đã nộp hồ sơ
+    private String groupVersion;
+    private String vendorCode;
 
     public List<String> getPartCodes() {
         try {
@@ -61,5 +63,8 @@ public class BiddingPackageVendorDto {
             return 1;
         }
         return 0;
+    }
+    public String getVendorCode(){
+        return this.code;
     }
 }

@@ -97,7 +97,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<PartQuotationDto> listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
 
 
-
         int i = 0;
         String vendorName = "";
         for (PartQuotationDto part : listQuotation) {
@@ -161,7 +160,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         //reoffer = 0 là đánh giá tài chính bình thường
         //reoffer = 1,2,3 là đánh giá lại tài chính
-        if (command.getReOffer() == null){
+        if (command.getReOffer() == null) {
             command.setReOffer("0");
         }
         List<EvaluationDocument> list = repository.findByBiddingCodeAndTypeAndStatusAndReOffer
@@ -226,7 +225,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 && vendor.getPartCode().equals(quotation.getPartCode())) {
                             compute = quotation.getTotalPriceVAT();
                         }
-                        if (compute.compareTo(new BigDecimal(0)) > 0){
+                        if (compute.compareTo(new BigDecimal(0)) > 0) {
                             String vendorPart = vendor.getVendorCode() + quotation.getPartCode();
                             totalPriceQuotation.put(vendorPart, compute);
                         }
@@ -270,7 +269,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             item.setQuotationPrice(totalPriceQuotation.get(vendorPart));
                         }
                         EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
-                        if (item.getQuotationPrice() != null){
+                        if (item.getQuotationPrice() != null) {
                             listEvaluationTech.add(cmd);
                         }
                     }
@@ -292,10 +291,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Date now = new Date();
             EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, command.getBiddingCode());
 
-            List<HsLetterShortDto> shortDto = handleSituationLetterService.filterVendorsByBiddingPackage(cid, null, "RE_OFFER", "PROPOSE", null,"APPROVED", null, command.getReOffer());
+            List<HsLetterShortDto> shortDto = handleSituationLetterService.filterSubmitVendorHistory(cid, uid, command.getBiddingCode(), command.getReOffer());
 
-            for (HsLetterShortDto vendorOffer : shortDto){
-                for (HandleSituationVendor vendor : vendorOffer.getVendors()){
+            for (HsLetterShortDto vendorOffer : shortDto) {
+                for (HandleSituationVendor vendor : vendorOffer.getVendors()) {
                     EvaluationDocumentCheckDto dto1 = new EvaluationDocumentCheckDto();
                     dto1.setVendorName(vendor.getVendorName());
                     dto1.setVendorCode(vendor.getVendorCode());
@@ -627,8 +626,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     evaluationDocumentDetail.setModifiedDate(new Date());
                     evaluationDocumentDetail.setUpdateBy(uid);
                     evaluationDocumentDetail.setPartCode(i.getPartCode());
-                }
-                else {
+                } else {
                     EvaluationDocumentDetail evaluationDocumentDetail = EvaluationDocumentDetail.builder()
                             .evaluationDocumentId(evaluationDocumentId)
                             .pass(i.getPass())
@@ -655,7 +653,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 } else { //if (evaluationMethod.equals("PASS_OR_FAIL")) {
                     // check loại đánh giá là đat/không đạt
                     if (i.getPass() == null) continue;
-                    if (List.of("YES", "NA").contains (i.getPass().toUpperCase())) {
+                    if (List.of("YES", "NA").contains(i.getPass().toUpperCase())) {
                         countPass++;
                     }
                 }
@@ -666,8 +664,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 if (evaluationDocument.getMinScore() <= totalScore && totalScore <= totalMaxScore) {
                     evaluationDocument.setResult("PASS");
                 } else evaluationDocument.setResult("FAIL");
-            }
-            else {//{ (evaluationMethod.equals("PASS_OR_FAIL")) {
+            } else {//{ (evaluationMethod.equals("PASS_OR_FAIL")) {
                 if (countPass == command.getDetails().size()) {
                     evaluationDocument.setResult("PASS");
                 } else evaluationDocument.setResult("FAIL");
@@ -798,19 +795,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
                 }
                 for (EvaluationDocument evaluationDocument : check) {
-                    String vendorFail = evaluationDocument.getVendorCode() + "_" + evaluationDocument.getPartCode();
-                    if (countFail.get(vendorFail) != null) {
-                        evaluationDocument.setResult("FAIL");
-                    } else {
-                        evaluationDocument.setResult("PASS");
-                    }
-                    countFail.put(vendorFail, "FAIL");
                     if (evaluationDocument.getVendorCode().equals(vendorCode)) {
                         if (vendorTotal.get(vendorCode).compareTo(new BigDecimal(0)) == 0) {
                             evaluationDocument.setRank("NA");
+                            evaluationDocument.setResult("FAIL");
                             evaluationDocument.setAfterPrice(new BigDecimal(0));
                         } else {
                             evaluationDocument.setRank(String.valueOf(i));
+                            evaluationDocument.setResult("PASS");
                             evaluationDocument.setAfterPrice(vendorPrice.get(vendorCode));
                         }
 
@@ -1383,7 +1375,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         repository.saveAll(check);
 
         if (Objects.equals(state, Constants.APPROVED)) {
-            if(evaluationPassVendors.size() > 0){
+            if (evaluationPassVendors.size() > 0) {
                 if (!isApprovedAll(check.get(0).getBiddingCode())) return check;
                 // check is approval --> update evaluation state of vendor in package
                 StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
@@ -1391,8 +1383,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
                         BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
             }
-            if(CompareUtil.compare(check.get(0).getType(), "KT") && check.get(0).getFinalEvaluation()){
-                biddingPackageService.changeState(cid, uid , check.get(0).getBiddingCode(),
+            if (CompareUtil.compare(check.get(0).getType(), "KT") && check.get(0).getFinalEvaluation()) {
+                biddingPackageService.changeState(cid, uid, check.get(0).getBiddingCode(),
                         BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue(), null);
             }
         }
@@ -1406,6 +1398,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             return true;
         } else return false;
     }
+
     public Boolean isDoneFinance(String biddingCode) {
         List<EvaluationDocument> evaPending = repository.findByBiddingCodeAndTypeAndDoneAndStatus(biddingCode, "TC", false, Constants.ENTITY_ACTIVE);
         if (evaPending.size() == 0) {
@@ -1493,7 +1486,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             for (VendorEvaluationDto dto : result) {
                 dto.setDetails(map.get(dto.getId()));
-                dto.setResult("PASS");
+//                dto.setResult("PASS");
                 mapNegotiation.putIfAbsent(dto.getId(), "NO");
                 dto.setStatusNegotiation(mapNegotiation.get(dto.getId()));
             }

@@ -1,5 +1,7 @@
 package com.xdp.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BidsOpenReportCreateUpdateCommand;
 import com.xdp.command.BidsOpenReportStateCommand;
@@ -9,7 +11,6 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BidsOpenReport;
 import com.xdp.repository.BidsOpenReportRepository;
 import com.xdp.utils.enums.BiddingPackageEnum;
@@ -36,6 +37,7 @@ public class BidsOpenReportService implements Loggable {
     private final ApplicationEventPublisher applicationEventPublisher;
     private final StateService stateService;
     private final BiddingPackageService biddingPackageService;
+    private final ObjectMapper objectMapper;
 
     @Transactional(readOnly = true)
     public BidsOpenReportDto findOne(Long companyId, String actorId, String id) {
@@ -53,7 +55,7 @@ public class BidsOpenReportService implements Loggable {
     }
 
     @Transactional
-    public BidsOpenReportDto create(Long companyId, String actorId, BidsOpenReportCreateUpdateCommand command) {
+    public BidsOpenReportDto create(Long companyId, String actorId, BidsOpenReportCreateUpdateCommand command) throws JsonProcessingException {
 //        TODO set value of field by type
         boolean isExist = bidsOpenReportRepository.existsByCompanyIdAndBiddingPackageCodeAndTypeAndStatusAndStateNot
                 (companyId, command.getBiddingPackageCode(), command.getType(), Constants.ENTITY_ACTIVE,
@@ -78,6 +80,11 @@ public class BidsOpenReportService implements Loggable {
                 throw new BusinessException("bidding_package_state_not_invalid");
             }
         }
+        String reOfferVendors = null;
+        if(BidsOpenReportTypeEnum.PRICE_RE_OFFER_REPORT.getValue().equals(command.getType()) && command.getReOfferVendors() != null
+                && command.getReOfferVendors().size() > 0){
+            reOfferVendors = objectMapper.writeValueAsString(command.getReOfferVendors());
+        }
         BidsOpenReport bidsOpenReport = BidsOpenReport.builder()
                 .companyId(companyId)
                 .biddingPackageCode(command.getBiddingPackageCode())
@@ -95,6 +102,7 @@ public class BidsOpenReportService implements Loggable {
                 .decisionRefNo(command.getDecisionRefNo())
                 .approvedDate(command.getApprovedDate())
                 .authorizationLevel(command.getAuthorizationLevel())
+                .reOfferVendors(reOfferVendors)
                 .createBy(actorId)
                 .build();
         BidsOpenReport savedBidsOpenReport = bidsOpenReportRepository.save(bidsOpenReport);
@@ -112,7 +120,7 @@ public class BidsOpenReportService implements Loggable {
     }
 
     @Transactional
-    public BidsOpenReportDto update(Long companyId, String actorId, String id, BidsOpenReportCreateUpdateCommand command) {
+    public BidsOpenReportDto update(Long companyId, String actorId, String id, BidsOpenReportCreateUpdateCommand command) throws JsonProcessingException {
         //        TODO set value of field by type
         Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
