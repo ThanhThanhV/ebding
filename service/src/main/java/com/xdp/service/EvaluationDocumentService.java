@@ -755,7 +755,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .createDate(new Date())
                         .build();
                 //check loại đánh giá là đat/không đạt
-                if (check.get(0).equals("PASS_OR_FAIL") && check.get(0).getEvaluationType().contains("KTTHL")) {
+                if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL") && check.get(0).getEvaluationType().contains("KTTHL")) {
                     if (countPass.get(i.getEvaluationDocumentId()) == null) {
                         countPass.put(i.getEvaluationDocumentId(), 0);
                     } else {
@@ -763,7 +763,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         count++;
                         countPass.put(i.getEvaluationDocumentId(), count);
                     }
-                } else { //if (evaluationMethod.equals("PASS_OR_FAIL")) {
+                } else if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL")){ //if (evaluationMethod.equals("PASS_OR_FAIL")) {
                     // check loại đánh giá là đat/không đạt
                     if (i.getPass() == null) continue;
                     if (List.of("YES", "NA").contains(i.getPass().toUpperCase())) {
@@ -854,7 +854,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         evaluationDocumentDetail.setUpdateBy(uid);
 
                         //check loại đánh giá là đat/không đạt
-                        if (check.get(0).equals("PASS_OR_FAIL") && check.get(0).getEvaluationType().contains("KTTHL")) {
+                        if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL") && check.get(0).getEvaluationType().contains("KTTHL")) {
                             if (countPass.get(i.getEvaluationDocumentId()) == null) {
                                 countPass.put(i.getEvaluationDocumentId(), 0);
                             } else {
@@ -862,7 +862,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 count++;
                                 countPass.put(i.getEvaluationDocumentId(), count);
                             }
-                        } else { //if (evaluationMethod.equals("PASS_OR_FAIL")) {
+                        } else if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL")) { //if (evaluationMethod.equals("PASS_OR_FAIL")) {
                             // check loại đánh giá là đat/không đạt
                             if (i.getPass() == null) continue;
                             if (List.of("YES", "NA").contains(i.getPass().toUpperCase())) {
@@ -1288,6 +1288,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return check;
     }
 
+    @Transactional
     public List<EvaluationDocument> completeEvaluationFinance(Long cid, String uid, String biddingCode, String evaluationType, String reOffer) {
         List<EvaluationDocument> check = repository.findByBiddingCodeAndEvaluationTypeAndTypeAndStatusAndReOffer(biddingCode, evaluationType, "TC", Constants.ENTITY_ACTIVE, reOffer);
         if (check.isEmpty()) {
