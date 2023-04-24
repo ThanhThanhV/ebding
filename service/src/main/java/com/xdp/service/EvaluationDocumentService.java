@@ -299,6 +299,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     dto1.setVendorName(vendor.getVendorName());
                     dto1.setVendorCode(vendor.getVendorCode());
                     dto1.setPartCode(vendor.getPartCode());
+                    listVendorFilter.add(dto1);
                 }
             }
 
@@ -773,14 +774,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
                 if (check.get(0).getEvaluationMethod().equals("GTN") || check.get(0).getEvaluationMethod().equals("KHKTG")) {
                     if (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDTSSL") && i.getValue() != null) {
-                        vendorTotal.put(i.getVendorCode(), i.getValue());
-                        vendorPrice.put(i.getVendorCode(), i.getValue());
+                        vendorTotal.put(i.getVendorCode() + i.getPartCode(), i.getValue());
+                        vendorPrice.put(i.getVendorCode() + i.getPartCode(), i.getValue());
                     }
                     if (evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDTSSL") && i.getValue() != null) {
-                        vendorPrice.put(i.getVendorCode(), i.getValue());
+                        vendorPrice.put(i.getVendorCode() + i.getPartCode(), i.getValue());
                     }
                     if (evaluationDocumentDetail.getKeyFinance().equals("KHKTG_DTH") && i.getValue() != null) {
-                        vendorTotal.put(i.getVendorCode(), i.getValue());
+                        vendorTotal.put(i.getVendorCode() + i.getPartCode(), i.getValue());
                     }
                 }
                 result.add(evaluationDocumentDetail);
@@ -790,12 +791,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             for (String vendorCode : vendorTotal.keySet()) {
                 int i = 1;
                 for (String item : vendorTotal.keySet()) {
-                    if (vendorTotal.get(vendorCode).compareTo(vendorTotal.get(item)) > 0 && vendorTotal.get(item).compareTo(new BigDecimal(0)) > 0) {
+                    if (vendorTotal.get(vendorCode).compareTo(vendorTotal.get(item)) > 0 && vendorTotal.get(item).compareTo(new BigDecimal(0)) > 0
+                            && vendorCode.substring(vendorCode.length() - 1).equals(item.substring(item.length() - 1))) {
                         i++;
                     }
                 }
                 for (EvaluationDocument evaluationDocument : check) {
-                    if (evaluationDocument.getVendorCode().equals(vendorCode)) {
+                    if (vendorCode.equals(evaluationDocument.getVendorCode() + evaluationDocument.getPartCode())) {
                         if (vendorTotal.get(vendorCode).compareTo(new BigDecimal(0)) == 0) {
                             evaluationDocument.setRank("NA");
                             evaluationDocument.setResult("FAIL");
@@ -841,14 +843,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         }
                         if (check.get(0).getEvaluationMethod().equals("GTN") || check.get(0).getEvaluationMethod().equals("KHKTG")) {
                             if (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDTSSL")) {
-                                vendorTotal.put(i.getVendorCode(), i.getValue());
-                                vendorPrice.put(i.getVendorCode(), i.getValue());
+                                vendorTotal.put(i.getVendorCode() + i.getPartCode(), i.getValue());
+                                vendorPrice.put(i.getVendorCode() + i.getPartCode(), i.getValue());
                             }
                             if (evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDTSSL")) {
-                                vendorPrice.put(i.getVendorCode(), i.getValue());
+                                vendorPrice.put(i.getVendorCode() + i.getPartCode(), i.getValue());
                             }
                             if (evaluationDocumentDetail.getKeyFinance().equals("KHKTG_DTH")) {
-                                vendorTotal.put(i.getVendorCode(), i.getValue());
+                                vendorTotal.put(i.getVendorCode() + i.getPartCode(), i.getValue());
                             }
                         }
                     }
@@ -859,24 +861,20 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             for (String vendorCode : vendorTotal.keySet()) {
                 int i = 1;
                 for (String item : vendorTotal.keySet()) {
-                    if (vendorTotal.get(vendorCode).compareTo(vendorTotal.get(item)) > 0 && vendorTotal.get(item).compareTo(new BigDecimal(0)) > 0) {
+                    if (vendorTotal.get(vendorCode).compareTo(vendorTotal.get(item)) > 0 && vendorTotal.get(item).compareTo(new BigDecimal(0)) > 0
+                            && vendorCode.substring(vendorCode.length() - 1).equals(item.substring(item.length() - 1))) {
                         i++;
                     }
                 }
                 for (EvaluationDocument evaluationDocument : check) {
-                    String vendorFail = evaluationDocument.getVendorCode() + "_" + evaluationDocument.getPartCode();
-                    if (countFail.get(vendorFail) != null) {
-                        evaluationDocument.setResult("FAIL");
-                    } else {
-                        evaluationDocument.setResult("PASS");
-                    }
-                    countFail.put(vendorFail, "FAIL");
-                    if (evaluationDocument.getVendorCode().equals(vendorCode)) {
+                    if (vendorCode.equals(evaluationDocument.getVendorCode() + evaluationDocument.getPartCode())) {
                         if (vendorTotal.get(vendorCode).compareTo(new BigDecimal(0)) == 0) {
                             evaluationDocument.setRank("NA");
+                            evaluationDocument.setResult("FAIL");
                             evaluationDocument.setAfterPrice(new BigDecimal(0));
                         } else {
                             evaluationDocument.setRank(String.valueOf(i));
+                            evaluationDocument.setResult("PASS");
                             evaluationDocument.setAfterPrice(vendorPrice.get(vendorCode));
                         }
 
