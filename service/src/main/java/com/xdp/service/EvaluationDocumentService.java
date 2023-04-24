@@ -1024,7 +1024,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<EvaluationDocument> checkDGTHL = checkPassDGTHL(cid, biddingCode, reOffer);
         List<EvaluationDocument> evaluationDocumentFilter = new ArrayList<>();
 
-        if (evaluationType.equals("DGTC")) {
+        if (evaluationType.equals("DGTC") && checkDGTHL.size() > 0) {
             for (EvaluationDocument i : evaluationDocument) {
                 for (EvaluationDocument j : checkDGTHL) {
                     if (j.getResult().equals("PASS") && i.getVendorCode().equals(j.getVendorCode()) && i.getPartCode().equals(j.getPartCode())) {
