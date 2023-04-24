@@ -212,7 +212,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             List<CalculateQuotationDto> listCalculate = new ArrayList<>();
             for (String vendorCode : listVendorCode) {
-                listCalculate.addAll(vspPartService.calculatePrice(cid, command.getBiddingCode(), vendorCode, "0"));
+                listCalculate.addAll(vspPartService.calculatePrice(cid, uid, command.getBiddingCode(), vendorCode, "0"));
             }
 
             // lấy list vendor
@@ -313,7 +313,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             List<CalculateQuotationDto> listCalculate = new ArrayList<>();
             for (String vendorCode : listVendorCode) {
                 //TODO check type
-                listCalculate.addAll(vspPartService.calculatePrice(cid, command.getBiddingCode(), vendorCode, command.getReOffer()));
+                listCalculate.addAll(vspPartService.calculatePrice(cid, uid, command.getBiddingCode(), vendorCode, command.getReOffer()));
             }
 
 
