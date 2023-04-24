@@ -394,8 +394,8 @@ public class BiddingPackageService implements Loggable {
 //      if vendor selection method is one briefcase, approve general technical evaluation
 //      then update state is NEGOTIATE_CONTRACTOR_SELECTION
         if(BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue().equals(nextState)
-                && List.of(VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.getValue(),
-                VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.getValue()).contains(biddingPackage.getVendorSelectionMethod())){
+                && List.of(VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name(),
+                VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name()).contains(biddingPackage.getVendorSelectionMethod())){
             nextState = BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue();
         }
 
