@@ -8,17 +8,17 @@ import com.xdp.command.DecisionCommand;
 import com.xdp.command.HsCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.dto.*;
+import com.xdp.extern.DecideService;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.CompareUtil;
-import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
-import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.*;
 import com.xdp.model.*;
 import com.xdp.repository.HandleSituationDetailRepository;
 import com.xdp.repository.HandleSituationLetterRepository;
 import com.xdp.repository.HandleSituationVendorRepository;
 import com.xdp.utils.enums.EOStateEnum;
+import com.xdp.utils.enums.HsMethodEnum;
 import com.xdp.utils.enums.HsStateEnum;
+import com.xdp.utils.enums.SituationStateEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
@@ -223,17 +223,44 @@ public class HandleSituationLetterService implements Loggable {
 
     @Transactional
     public HandleSituationLetterDto changeState(Long companyId, String actorId, String id, HsStateCommand command){
-        Optional<HandleSituationLetter> handleSituationLetterOptional = handleSituationLetterRepository
-                .findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
-        if(handleSituationLetterOptional.isEmpty()){
-            throw new BusinessException("handle_situation_letter_not_found");
-        }
-        HandleSituationLetter handleSituationLetter = handleSituationLetterOptional.get();
+        HandleSituationLetter handleSituationLetter = handleSituationLetterRepository.findByCompanyIdAndIdAndStatus(
+                companyId, id, Constants.ENTITY_ACTIVE)
+                .orElseThrow(() -> new BusinessException("handle_situation_letter_not_found"));
+
         handleSituationLetter.setState(command.getNextState());
         handleSituationLetter.setUpdateBy(actorId);
         handleSituationLetter.setModifiedDate(Date.from(Instant.now()));
         handleSituationLetterRepository.save(handleSituationLetter);
-        return MapperUtils.map(handleSituationLetter, HandleSituationLetterDto.class);
+        HandleSituationLetterDto handleSituationLetterDto = MapperUtils.map(handleSituationLetter, HandleSituationLetterDto.class);
+
+        // update to package-vendor
+        if (Objects.equals(command.getNextState(), HsStateEnum.APPROVED.getValue())) {
+            String biddingPackageCode = handleSituationLetter.getBiddingPackageCode();
+            List<HsLetterShortDto> shortDtos = filterVendorsByBiddingPackage(companyId, biddingPackageCode,
+                    HsMethodEnum.RE_OFFER.getValue(), "PROPOSE", null, "APPROVED",
+                    null, null);
+            if (shortDtos.isEmpty()) {
+                return handleSituationLetterDto;
+            }
+
+            HsLetterShortDto lastShortDto = shortDtos.get(0);
+            List<String> vendorCodes = new ArrayList<>();
+            HashMap<String, List<String>> partCodes = new HashMap<>();
+            for (HandleSituationVendor vendor: lastShortDto.getVendors()) {
+                if (!Objects.equals(lastShortDto.getGroupVersion(), vendor.getGroupVersion())) continue;
+                if (!partCodes.containsKey(vendor.getVendorCode())) {
+                    partCodes.put(vendor.getVendorCode(), List.of(vendor.getPartCode()));
+                    vendorCodes.add(vendor.getVendorCode());
+                } else {
+                    partCodes.get(vendor.getVendorCode()).add(vendor.getPartCode());
+                }
+            }
+            StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateSituation(biddingPackageCode,
+                    vendorCodes, lastShortDto.getGroupVersion(), HsMethodEnum.RE_OFFER.getValue(),
+                    SituationStateEnum.REQUEST.getValue(), partCodes);
+        }
+
+        return handleSituationLetterDto;
     }
 
 

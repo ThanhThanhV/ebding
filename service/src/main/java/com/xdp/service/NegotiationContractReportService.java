@@ -538,7 +538,7 @@ public class NegotiationContractReportService {
         for (VendorEvaluationDto vendorDone : biddingPass) {
             int count = 0;
             for (NegotiationContractReportDetail partDone : list) {
-                if (partDone.getPartCode().equals(vendorDone.getPartCode()) && partDone.getAccept()) {
+                if (partDone.getPartCode().equals(vendorDone.getPartCode()) && partDone.getAccept().equals("SUCCESS")) {
                     count++;
                 }
             }
@@ -562,5 +562,34 @@ public class NegotiationContractReportService {
 
         return result;
     }
+
+    public List<VendorEvaluationDto> getListVendor(Long cid, String uid, String biddingCode, String reOffer, String partCode) {
+        List<VendorEvaluationDto> result = new ArrayList<>();
+
+        List<NegotiationContractReport> check =
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
+
+        Set<String> ids = new HashSet<>();
+        for (NegotiationContractReport partDone : check) {
+            ids.add(partDone.getId());
+        }
+
+        List<NegotiationContractReportDetail> list =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, true, Constants.ENTITY_ACTIVE);
+
+        //@@TODO cần check xem reOffer
+        List<VendorEvaluationDto> evaDto = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", "0");
+
+        for (VendorEvaluationDto vendorDone : evaDto) {
+            for (NegotiationContractReportDetail partDone : list) {
+                if (partDone.getAccept() == null && partDone.getPartCode().equals(vendorDone.getPartCode()) && partDone.getPartCode().equals(partCode)) {
+                    result.add(vendorDone);
+                }
+            }
+        }
+
+        return result;
+    }
+
 
 }

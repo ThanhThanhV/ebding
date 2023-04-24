@@ -612,7 +612,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
 
     // HashMap<String, List<String>> partCodes: eg: {vendor1: [1,2], vendor2: [3], ..}
-    public List<BiddingPackageVendor> updateSituation(String biddingPackageCode, List<String> vendorCodes,
+    public List<BiddingPackageVendor> updateSituation(String biddingPackageCode, List<String> vendorCodes, String groupVersion,
                                                       String situation, String situationState, HashMap<String, List<String>> partCodes) {
         List<BiddingPackageVendor> biddingPackageVendors = repository.findByBiddingPackageCodeAndCodeInAndStatus(
                 biddingPackageCode, vendorCodes, ENTITY_ACTIVE);
@@ -625,6 +625,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             if (partCodes != null) {
                 List<String> vendorPartCodes = partCodes.getOrDefault(vendor.getCode(), new ArrayList<>());
                 vendor.setPartCodes(StringFormat.convertToString(vendorPartCodes, ";"));
+                vendor.setGroupVersion(groupVersion);
             }
         }
         return repository.saveAll(biddingPackageVendors);
