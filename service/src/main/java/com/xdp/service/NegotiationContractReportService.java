@@ -529,7 +529,7 @@ public class NegotiationContractReportService {
         }
 
         List<NegotiationContractReportDetail> list =
-                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, true, Constants.ENTITY_ACTIVE);
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
 
         List<VendorEvaluationDto> biddingPass = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", "0");
 
@@ -564,6 +564,7 @@ public class NegotiationContractReportService {
     }
 
     public List<VendorEvaluationDto> getListVendor(Long cid, String uid, String biddingCode, String reOffer, String partCode) {
+
         List<VendorEvaluationDto> result = new ArrayList<>();
 
         List<NegotiationContractReport> check =
@@ -575,7 +576,7 @@ public class NegotiationContractReportService {
         }
 
         List<NegotiationContractReportDetail> list =
-                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, true, Constants.ENTITY_ACTIVE);
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
 
         //@@TODO cần check xem reOffer
         List<VendorEvaluationDto> evaDto = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", "0");
