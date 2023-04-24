@@ -139,6 +139,8 @@ public class VspPartService implements Loggable {
                         BigDecimal newPriceQuotation = newPricePerItem.multiply(quantity);
                         itemQuotation.setNewPricePerItem(newPricePerItem);
                         itemQuotation.setNewPriceQuotation(newPriceQuotation);
+                        itemQuotation.setNewPackCost(item.getNewPackCost());
+                        itemQuotation.setNewOtherCost(item.getNewOtherCost());
                         itemQuotations.add(itemQuotation);
                     }
                 }
@@ -329,7 +331,7 @@ public class VspPartService implements Loggable {
 
                     //return thông tin mặc định của báo giá ban đầu
                     if (!reOffer.equals("0")){
-                        List<BiddingPackageItemQuotation> checkQuotationRoot = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer(vendorId, biddingPackageCode, reOffer);
+                        List<BiddingPackageItemQuotation> checkQuotationRoot = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer(vendorId, biddingPackageCode, "0");
                         for (BiddingPackageItemQuotation quo : checkQuotationRoot) {
                             if (item.getId().equals(quo.getItemId())) {
                                 BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);

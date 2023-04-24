@@ -22,5 +22,4 @@ import java.util.List;
 public class NegoReportDetailFormUpdateCommand implements Serializable {
     private String id;
     private NegoReportDetailCreateUpdateCommand details;
-
 }

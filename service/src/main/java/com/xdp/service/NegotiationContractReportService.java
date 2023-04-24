@@ -205,6 +205,7 @@ public class NegotiationContractReportService {
                     .selectionPlanId(item.getSelectionPlanId())
                     .partCode(item.getPartCode())
                     .accept(item.getAccept())
+                    .vendorCode(item.getVendorCode())
                     .build();
             if (item.getNegotiationBuyer() != null) {
                 detail.setNegotiationBuyer(new Gson().toJson(item.getNegotiationBuyer()));
@@ -307,26 +308,31 @@ public class NegotiationContractReportService {
         }
         NegotiationContractReportDetail response = new NegotiationContractReportDetail();
         for (NegotiationContractReportDetail detail : check) {
-            NegoReportDetailCreateUpdateCommand command = commands.getDetails();
+            if (commands.getId().equals(detail.getId())) {
+                NegoReportDetailCreateUpdateCommand command = commands.getDetails();
 
-            detail.setCompanyId(companyId);
-            detail.setNegotiationDate(command.getNegotiationDate());
-            detail.setSelectionPlanId(command.getSelectionPlanId());
+                detail.setCompanyId(companyId);
+                detail.setPartCode(command.getPartCode());
+                detail.setAccept(command.getAccept());
+                detail.setVendorCode(command.getVendorCode());
+                detail.setNegotiationDate(command.getNegotiationDate());
+                detail.setSelectionPlanId(command.getSelectionPlanId());
 
-            if (command.getNegotiationBuyer() != null) {
-                detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
+                if (command.getNegotiationBuyer() != null) {
+                    detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
+                }
+                if (command.getNegotiationVendor() != null) {
+                    detail.setNegotiationVendor(new Gson().toJson(command.getNegotiationVendor()));
+                }
+                if (command.getTotalPrice() != null) {
+                    detail.setTotalPrice(new Gson().toJson(command.getTotalPrice()));
+                }
+                if (command.getReportContent() != null) {
+                    detail.setReportContent(new Gson().toJson(command.getReportContent()));
+                }
+                response = detail;
+                negotiationContractReportDetailRepository.save(detail);
             }
-            if (command.getNegotiationVendor() != null) {
-                detail.setNegotiationVendor(new Gson().toJson(command.getNegotiationVendor()));
-            }
-            if (command.getTotalPrice() != null) {
-                detail.setTotalPrice(new Gson().toJson(command.getTotalPrice()));
-            }
-            if (command.getReportContent() != null) {
-                detail.setReportContent(new Gson().toJson(command.getReportContent()));
-            }
-            response = detail;
-            negotiationContractReportDetailRepository.save(detail);
         }
         return response;
     }
@@ -520,9 +526,7 @@ public class NegotiationContractReportService {
     public List<PartNegoDto> checkPartSuccess(Long cid, String uid, String biddingCode) {
         List<NegotiationContractReport> check =
                 negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
-//        if (check.size() == 0) {
-//            return new ArrayList<>();
-//        }
+
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : check) {
             ids.add(partDone.getId());
@@ -576,16 +580,20 @@ public class NegotiationContractReportService {
         }
 
         List<NegotiationContractReportDetail> list =
-                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndPartCodeAndStatus(ids, "FAIL", partCode, Constants.ENTITY_ACTIVE);
 
         //@@TODO cần check xem reOffer
         List<VendorEvaluationDto> evaDto = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", "0");
 
         for (VendorEvaluationDto vendorDone : evaDto) {
+            int i = 0;
             for (NegotiationContractReportDetail partDone : list) {
-                if (partDone.getAccept() == null && partDone.getPartCode().equals(vendorDone.getPartCode()) && partDone.getPartCode().equals(partCode)) {
-                    result.add(vendorDone);
+                if (!partDone.getPartCode().equals(vendorDone.getPartCode())) {
+                    i++;
                 }
+            }
+            if (i == list.size()) {
+                result.add(vendorDone);
             }
         }
 

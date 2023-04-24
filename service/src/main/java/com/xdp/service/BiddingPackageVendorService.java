@@ -481,18 +481,22 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     public void submitBiddingPackageDocument(Long companyId, String biddingPackageCode, String userId) {
         BiddingPackageVendor biddingPackageVendor = repository.findByBiddingPackageCodeAndUserId(biddingPackageCode, userId)
                 .orElseThrow(() -> new BsrException(400, "not-found"));
-        biddingPackageVendor.setSubmitDate(new Date());
-        biddingPackageVendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
-        biddingPackageVendor.setState(BpVendorStateEnum.APPROVED.getValue());
-        biddingPackageVendor.setEvaluationState(BpVendorEvaluationStateEnum.NOT_YET.getValue());
+
+        if (biddingPackageVendor.getSituation() == null) {
+            biddingPackageVendor.setSubmitDate(new Date());
+            biddingPackageVendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
+            biddingPackageVendor.setState(BpVendorStateEnum.APPROVED.getValue());
+
+        } else if (Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.RE_OFFER.getValue())) {
+            biddingPackageVendor.setSituationState(SituationStateEnum.FEED_BACK.getValue());
+            biddingPackageVendor.setSituationSubmitDate(new Date());
+        }
+
+        if (biddingPackageVendor.getEvaluationState() == null) {
+            biddingPackageVendor.setEvaluationState(BpVendorEvaluationStateEnum.NOT_YET.getValue());
+        }
+
         repository.save(biddingPackageVendor);
-
-        // update quotation
-//        StaticContextAccessor.getBean(BiddingPackageItemService.class).changeStateQuotationByVendorSelectionPlan(
-//                companyId, biddingPackageVendor.getCode(), biddingPackageCode);
-
-        //update number of vendor sent bidding document
-//        StaticContextAccessor.getBean(BiddingPackageService.class).updateDocumentSentVendor(companyId, biddingPackageCode);
     }
 
     @Transactional(readOnly = true)

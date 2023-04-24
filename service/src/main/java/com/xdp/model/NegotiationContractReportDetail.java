@@ -28,6 +28,8 @@ public class NegotiationContractReportDetail extends PersistableEntity<String> {
     private String negotiationContractReportId;
     @Column(columnDefinition = "nvarchar(500)")
     private String partCode; //phần công việc 1 2
+    private String accept;
+    private String vendorCode;
     @Column(columnDefinition = "nvarchar(500)")
     private String relateContent; //nội dung liên quan 1
     @Column(columnDefinition = "nvarchar(500)")
@@ -76,7 +78,5 @@ public class NegotiationContractReportDetail extends PersistableEntity<String> {
     private String estimateBudgetAdjustUnit; // dự toán điều chỉnh
     //    @Column(columnDefinition = "nvarchar(500)")
 //    private String teamSign; // thống nhất kí tên --> lưu json
-    private String vendorCode; // mã nhà thầu
     private String evaluationId; // id đánh giá tài chính
-    private String accept;
 }
