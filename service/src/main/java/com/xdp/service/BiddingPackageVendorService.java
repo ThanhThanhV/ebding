@@ -567,10 +567,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     }
 
     public void updateEvaluationStateAll(Long companyId, String biddingPackageCode, List<String> vendorCodes, String evaluationState1, String evaluationState2) {
-        List<BiddingPackageVendor> biddingPackageVendors = new ArrayList<>();
-        if (vendorCodes != null) {
-            biddingPackageVendors = repository.findByBiddingPackageCodeAndStatus(biddingPackageCode, ENTITY_ACTIVE);
-        }
+        List<BiddingPackageVendor> biddingPackageVendors = repository.findByBiddingPackageCodeAndStatus(biddingPackageCode, ENTITY_ACTIVE);
 
         if (biddingPackageVendors.size() > 0) {
             List<BiddingPackageVendor> changedBiddingPackageVendors = new ArrayList<>();

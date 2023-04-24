@@ -1373,14 +1373,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         repository.saveAll(check);
 
         if (Objects.equals(state, Constants.APPROVED)) {
-            if (evaluationPassVendors.size() > 0) {
-                if (!isApprovedAll(check.get(0).getBiddingCode())) return check;
-                // check is approval --> update evaluation state of vendor in package
-                StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
-                        cid, check.get(0).getBiddingCode(), evaluationPassVendors,
-                        BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
-                        BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
-            }
+            if (!isApprovedAll(check.get(0).getBiddingCode())) return check;
+            // check is approval --> update evaluation state of vendor in package
+            StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
+                    cid, check.get(0).getBiddingCode(), evaluationPassVendors,
+                    BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
+                    BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
+
             if (CompareUtil.compare(check.get(0).getType(), "KT") && check.get(0).getFinalEvaluation()) {
                 biddingPackageService.changeState(cid, uid, check.get(0).getBiddingCode(),
                         BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue(), null);
