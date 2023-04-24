@@ -563,4 +563,26 @@ public class NegotiationContractReportService {
         return result;
     }
 
+    public List<PartNegoDto> getListVendor(Long cid, String uid, String biddingCode) {
+        List<NegotiationContractReport> check =
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
+//        if (check.size() == 0) {
+//            return new ArrayList<>();
+//        }
+        Set<String> ids = new HashSet<>();
+        for (NegotiationContractReport partDone : check) {
+            ids.add(partDone.getId());
+        }
+
+        List<NegotiationContractReportDetail> list =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, true, Constants.ENTITY_ACTIVE);
+
+        //@@TODO cần check xem reOffer
+        evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", "0");
+
+
+        return new ArrayList<>();
+    }
+
+
 }
