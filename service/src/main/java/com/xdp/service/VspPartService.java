@@ -322,10 +322,42 @@ public class VspPartService implements Loggable {
 
             for (BiddingPackageItem item : items) {
                 if (checkQuotation.size() == 0) {
-                    BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
-                    biddingPackageItemQuotationDto.setPriceQuotation(null);
-                    list.add(biddingPackageItemQuotationDto);
+
+                    //return thông tin mặc định của báo giá ban đầu
+                    if (!reOffer.equals("0")){
+                        List<BiddingPackageItemQuotation> checkQuotationRoot = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer(vendorId, biddingPackageCode, reOffer);
+                        for (BiddingPackageItemQuotation quo : checkQuotationRoot) {
+                            if (item.getId().equals(quo.getItemId())) {
+                                BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
+                                if (quo.getReOffer() == null) {
+                                    quo.setReOffer("0");
+                                }
+                                part.setPackCost(quo.getPackCost());
+                                part.setOtherCost(quo.getOtherCost());
+                                biddingPackageItemQuotationDto.setPriceQuotation(quo.getPriceQuotation());
+                                biddingPackageItemQuotationDto.setPricePerItem(quo.getPricePerItem());
+                                biddingPackageItemQuotationDto.setProducer(quo.getProducer());
+                                biddingPackageItemQuotationDto.setState(quo.getState());
+                                biddingPackageItemQuotationDto.setNewPricePerItemPortal(quo.getNewPricePerItemPortal());
+                                biddingPackageItemQuotationDto.setQuantity(quo.getQuantity());
+                                biddingPackageItemQuotationDto.setPartCode(quo.getPartCode());
+                                biddingPackageItemQuotationDto.setSalePrice(quo.getSalePrice());
+                                biddingPackageItemQuotationDto.setNote(quo.getNote());
+                                biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
+                                biddingPackageItemQuotationDto.setTax(quo.getTax());
+                                biddingPackageItemQuotationDto.setReOffer(quo.getReOffer());
+                                list.add(biddingPackageItemQuotationDto);
+                            }
+                        }
+                        //return thông tin mặc định
+                    } else {
+                        BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
+                        biddingPackageItemQuotationDto.setPriceQuotation(null);
+                        list.add(biddingPackageItemQuotationDto);
+                    }
+
                 } else {
+                    //return thông tin mặc định của báo giá ban đầu
                     for (BiddingPackageItemQuotation quo : checkQuotation) {
                         if (item.getId().equals(quo.getItemId())) {
                             BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
