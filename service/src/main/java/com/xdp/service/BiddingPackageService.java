@@ -86,7 +86,7 @@ public class BiddingPackageService implements Loggable {
     @Transactional(readOnly = true)
     public Page filterByCodes(Long companyId, List<String> codes, List<String> state, List<String> biddingType,
                                           List<String> vendorSelectionMethod,
-                                          List<String> contractType, List<String> biddingPackageType, Pageable pageable){
+                                          List<String> contractType, List<String> biddingPackageType, String query, Pageable pageable){
         if(codes == null || codes.isEmpty()){
             codes = null;
         }
@@ -105,8 +105,11 @@ public class BiddingPackageService implements Loggable {
         if(biddingPackageType == null || biddingPackageType.isEmpty()){
             biddingPackageType = null;
         }
+        if(org.apache.commons.lang3.StringUtils.isEmpty(query)){
+            query = null;
+        }
         Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filterV2
-                (companyId, codes, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, pageable);
+                (companyId, codes, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, query, pageable);
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
         return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
     }

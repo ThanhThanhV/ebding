@@ -133,7 +133,10 @@ public class VspPartService implements Loggable {
                         BigDecimal newPricePerItem = itemCommand.getNewPricePerItem() == null ?
                                 itemCommand.getPricePerItem() :
                                 itemCommand.getNewPricePerItem();
-                        BigDecimal newPriceQuotation = newPricePerItem.multiply(BigDecimal.valueOf(itemCommand.getQuantity()));
+                        BigDecimal quantity = itemCommand.getQuantity() != null ?
+                                BigDecimal.valueOf(itemCommand.getQuantity()) :
+                                BigDecimal.ZERO;
+                        BigDecimal newPriceQuotation = newPricePerItem.multiply(quantity);
                         itemQuotation.setNewPricePerItem(newPricePerItem);
                         itemQuotation.setNewPriceQuotation(newPriceQuotation);
                         itemQuotations.add(itemQuotation);
@@ -272,6 +275,7 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setSalePrice(quo.getSalePrice());
                             biddingPackageItemQuotationDto.setNote(quo.getNote());
                             biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
+                            biddingPackageItemQuotationDto.setQuantity(item.getQuantity() != null ? BigDecimal.valueOf(item.getQuantity()) :  BigDecimal.ZERO);
                             if (quo.getState().equals("QUOTED")) {
                                 list.add(biddingPackageItemQuotationDto);
                             }

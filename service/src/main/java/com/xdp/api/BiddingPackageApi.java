@@ -184,8 +184,10 @@ public class BiddingPackageApi {
                                         @RequestParam(required = false) List<String> biddingType,
                                         @RequestParam(required = false) List<String> vendorSelectionMethod,
                                         @RequestParam(required = false) List<String> contractType,
-                                        @RequestParam(required = false) List<String> biddingPackageType, Pageable pageable){
+                                        @RequestParam(required = false) List<String> biddingPackageType,
+                                        @RequestParam(required = false) String query,
+                                        Pageable pageable){
         return ResponseUtils.handlerSuccess(biddingPackageService.filterByCodes
-                (companyId, codes, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, pageable));
+                (companyId, codes, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, query, pageable));
     }
 }

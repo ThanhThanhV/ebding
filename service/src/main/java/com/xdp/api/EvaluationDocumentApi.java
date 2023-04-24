@@ -157,9 +157,10 @@ public class EvaluationDocumentApi {
                                             @RequestHeader("uid") String uid,
                                             @RequestParam String vendorSelectionMethod,
                                             @RequestParam(required = false, defaultValue = "0") String reOffer,
-                                            @RequestParam String type) {
+                                            @RequestParam String type,
+                                            @RequestParam(required = false) String query) {
         try {
-            return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllBiddingDone(cid, uid, vendorSelectionMethod, type, reOffer));
+            return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllBiddingDone(cid, uid, vendorSelectionMethod, type, reOffer, query));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }

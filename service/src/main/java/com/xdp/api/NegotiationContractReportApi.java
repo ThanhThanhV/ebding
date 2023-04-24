@@ -148,7 +148,7 @@ public class NegotiationContractReportApi {
     @GetMapping("/part/vendor/{biddingCode}")
     public ResponseEntity getListVendor(@RequestHeader("cid") Long companyId,
                                         @RequestHeader("uid") String userId,
-                                        @RequestParam() String partCode,
+                                        @RequestParam String partCode,
                                         @RequestParam(required = false, defaultValue = "0") String reOffer,
                                         @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendor(companyId, userId, biddingCode, reOffer, partCode));
