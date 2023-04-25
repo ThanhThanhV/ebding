@@ -482,7 +482,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         BiddingPackageVendor biddingPackageVendor = repository.findByBiddingPackageCodeAndUserId(biddingPackageCode, userId)
                 .orElseThrow(() -> new BsrException(400, "not-found"));
 
-        if (biddingPackageVendor.getSituation() == null) {
+        if (biddingPackageVendor.getSituation() == null || Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.NORMAL.getValue())) {
             biddingPackageVendor.setSubmitDate(new Date());
             biddingPackageVendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
             biddingPackageVendor.setState(BpVendorStateEnum.APPROVED.getValue());
