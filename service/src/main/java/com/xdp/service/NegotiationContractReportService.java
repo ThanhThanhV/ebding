@@ -308,7 +308,7 @@ public class NegotiationContractReportService {
         }
         NegotiationContractReportDetail response = new NegotiationContractReportDetail();
         for (NegotiationContractReportDetail detail : check) {
-            if (commands.getId().equals(detail.getId())) {
+            if (commands.getIdPart().equals(detail.getId())) {
                 NegoReportDetailCreateUpdateCommand command = commands.getDetails();
 
                 detail.setCompanyId(companyId);
