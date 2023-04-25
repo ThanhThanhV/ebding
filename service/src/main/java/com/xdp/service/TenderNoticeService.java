@@ -147,7 +147,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         for (int i = 0; i < result.size(); i++) {
             for (int j = 0; j < mapping.size(); j++) {
                 if (mapping.get(j).getBiddingPackageCode().equals(result.get(i).getBiddingCode())) {
-                    result.get(i).setState(biddingMap.get(result.get(i).getBiddingCode()));
+//                    result.get(i).setState(biddingMap.get(result.get(i).getBiddingCode()));
                     if (mapping.get(j).getUserId() != null && mapping.get(j).getUserId().equals(uid)) {
                         result.get(i).setCare(true);
 
@@ -155,6 +155,11 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 }
             }
         }
+
+        for (TenderNoticeListDto i : result){
+            i.setState(biddingMap.get(i.getBiddingCode()));
+        }
+
         return new PageImpl(result, pageable, data.getTotalElements());
     }
 

@@ -187,6 +187,7 @@ public class NegotiationContractReportService {
                 .companyId(companyId)
                 .biddingCode(commands.getBiddingCode())
                 .biddingName(commands.getBiddingName())
+                .priceBidding(commands.getPriceBidding())
                 .vendorSelectionType(commands.getVendorSelectionType()) //hình thức lựa chọn nhà thầu
                 .vendorSelectionMethod(commands.getVendorSelectionMethod()) // phương thức lựa chọn nhà thầu
                 .typeContract(commands.getTypeContract())
