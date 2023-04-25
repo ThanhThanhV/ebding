@@ -70,5 +70,11 @@ public class BookingRoomApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+    @GetMapping("/get-last-by-package/{code}")
+    public ResponseEntity getLastByPackage(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @PathVariable("code") String code) {
+        return ResponseUtils.handlerSuccess(bookingRoomService.getLastByPackage(companyId, userId, code));
+    }
 }
 

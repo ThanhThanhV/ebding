@@ -28,7 +28,7 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
     @Transactional
     public BookingRoomDto create(Long companyId, String actorId, BookingRoomCreateOrUpdateCommand command){
         BookingRoom bookingRoom = MapperUtils.map(command, BookingRoom.class);
-
+        bookingRoom.setCompanyId(companyId);
         if (command.getMeetingVisitorEmails() != null) {
             bookingRoom.setMeetingVisitorEmails(StringFormat.convertToString(command.getMeetingVisitorEmails(), ";"));
             bookingRoom.setState(BookingRoomStateEnum.DRAFT.getValue());
@@ -54,14 +54,14 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
         return MapperUtils.map(bookingRoom, BookingRoomDto.class);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public BookingRoomDto detail(Long companyId, String actorId, String id) {
         BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
 
         return MapperUtils.map(bookingRoom, BookingRoomDto.class);
     }
 
-    @Transactional
+    @Transactional(readOnly = true)
     public BookingRoomDto requestToEOffice(Long companyId, String actorId, String id) {
         BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
 
@@ -69,6 +69,14 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
         BookingRoomEOfficeDto bookingRoomEOfficeDto = MapperUtils.map(bookingRoom, BookingRoomEOfficeDto.class);
 
         Object res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeDto);
+
+        return MapperUtils.map(bookingRoom, BookingRoomDto.class);
+    }
+
+    @Transactional
+    public BookingRoomDto getLastByPackage(Long companyId, String uid, String biddingPackageCode) {
+        BookingRoom bookingRoom = repository.findTopByCompanyIdAndBiddingPackageCodeOrderByCreateDateDesc(companyId,
+                biddingPackageCode).orElseThrow(() -> new BsrException(400, "not-found"));
 
         return MapperUtils.map(bookingRoom, BookingRoomDto.class);
     }
