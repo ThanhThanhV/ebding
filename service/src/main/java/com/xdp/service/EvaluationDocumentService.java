@@ -295,12 +295,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             List<HsLetterShortDto> shortDto = handleSituationLetterService.filterSubmitVendorHistory(cid, uid, command.getBiddingCode(), command.getReOffer());
 
             for (HsLetterShortDto vendorOffer : shortDto) {
-                for (HandleSituationVendor vendor : vendorOffer.getVendors()) {
-                    EvaluationDocumentCheckDto dto1 = new EvaluationDocumentCheckDto();
-                    dto1.setVendorName(vendor.getVendorName());
-                    dto1.setVendorCode(vendor.getVendorCode());
-                    dto1.setPartCode(vendor.getPartCode());
-                    listVendorFilter.add(dto1);
+                for (BiddingPackageVendorDto vendor : vendorOffer.getReOfferVendors()) {
+                    for (String partCode : vendor.getPartCodes()){
+                        EvaluationDocumentCheckDto dto1 = new EvaluationDocumentCheckDto();
+                        dto1.setVendorName(vendor.getFormalName());
+                        dto1.setVendorCode(vendor.getVendorCode());
+                        dto1.setPartCode(partCode);
+                        listVendorFilter.add(dto1);
+                    }
                 }
             }
 
