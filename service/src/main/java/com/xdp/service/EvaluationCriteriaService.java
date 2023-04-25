@@ -108,13 +108,16 @@ public class EvaluationCriteriaService {
         NumberFormat numberFormat = NumberFormat.getCurrencyInstance();
         String formattedEvaluationAnnualRevenue = numberFormat.format(evaluationAnnualRevenue)
                 .replace("$", "")
-                .replace(".00", "");
+                .replace(".00", "")
+                .replace(",", ".");
         String formatFinancialResourceAmount = numberFormat.format(financialResourceAmount)
                 .replace("$", "")
-                .replace(".00", "");
+                .replace(".00", "")
+                .replace(",", ".");
         String formatSameContractAmount = numberFormat.format(sameContractAmount)
                 .replace("$", "")
-                .replace(".00", "");
+                .replace(".00", "")
+                .replace(",", ".");
 
         map.put("averageIncome", formattedEvaluationAnnualRevenue + " " + currencyCode + " (" + evaluationAnnualRevenueInVie + ") ");
         map.put("financeResource", formatFinancialResourceAmount + " " + currencyCode  + " (" + financialResourceAmountInVie + ") ");
