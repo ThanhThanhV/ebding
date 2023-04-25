@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BookingRoomCreateOrUpdateCommand;
 import com.xdp.dto.BookingRoomDto;
+import com.xdp.dto.BookingRoomEOfficeDto;
 import com.xdp.extern.EofficeService;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -24,10 +25,6 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
         this.eofficeService = eofficeService;
     }
 
-    private void requestToEO(Long companyId) {
-//        eofficeService.postRequestBookingRoom(companyId, null);
-    }
-
     @Transactional
     public BookingRoomDto create(Long companyId, String actorId, BookingRoomCreateOrUpdateCommand command){
         BookingRoom bookingRoom = MapperUtils.map(command, BookingRoom.class);
@@ -38,9 +35,6 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
         }
 
         bookingRoom = repository.save(bookingRoom);
-
-        // send the request to eoffice
-//        requestToEO(companyId);
 
         return MapperUtils.map(bookingRoom, BookingRoomDto.class);
     }
@@ -67,12 +61,15 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
         return MapperUtils.map(bookingRoom, BookingRoomDto.class);
     }
 
-//    @Transactional
-//    public BiddingReport changeState(Long companyId, String actorId, String id, String state) {
-//        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
-//        //@@@FIXME: check state
-//        biddingReport.setState(state);
-//        return repository.save(biddingReport);
-//    }
+    @Transactional
+    public BookingRoomDto requestToEOffice(Long companyId, String actorId, String id) {
+        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
 
+        // send the request to eoffice
+        BookingRoomEOfficeDto bookingRoomEOfficeDto = MapperUtils.map(bookingRoom, BookingRoomEOfficeDto.class);
+
+        Object res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeDto);
+
+        return MapperUtils.map(bookingRoom, BookingRoomDto.class);
+    }
 }

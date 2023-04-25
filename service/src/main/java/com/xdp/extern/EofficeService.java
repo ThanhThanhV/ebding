@@ -1,5 +1,6 @@
 package com.xdp.extern;
 
+import com.xdp.dto.BookingRoomEOfficeDto;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.lib.utils.Loggable;
 import lombok.RequiredArgsConstructor;
@@ -18,9 +19,9 @@ public class EofficeService implements Loggable {
 
     private final HttpRequestService httpRequestService;
 
-    public Object postRequestBookingRoom(long companyId, DecideCreateDto decide) {
+    public Object postRequestBookingRoom(long companyId, BookingRoomEOfficeDto requestData) {
         String uri = remoteURL + "/eoffice/request-booking-room";
-        Object data = httpRequestService.postRequest(remoteKey, companyId, "system", uri, decide);
+        Object data = httpRequestService.postRequest(remoteKey, companyId, "system", uri, requestData);
         return data;
     }
 }

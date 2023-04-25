@@ -60,12 +60,15 @@ public class BookingRoomApi {
         return ResponseUtils.handlerSuccess(bookingRoomService.delete(id, userId, companyId));
     }
 
-//    @GetMapping("/by-package/{code}")
-//    public ResponseEntity getByPackage(@RequestHeader("cid") Long companyId,
-//                                       @RequestHeader("uid") String userId,
-//                                       @PathVariable("code") String code,
-//                                       @RequestParam(required = true) String vendorSelectionMethod) throws Exception {
-//        return ResponseUtils.handlerSuccess(biddingReportService.getByPackage(companyId, userId, code, vendorSelectionMethod));
-//    }
+    @PostMapping("/{id}/request")
+    public ResponseEntity requestToEOffice(@RequestHeader("cid") Long companyId,
+                                           @RequestHeader("uid") String userId,
+                                           @PathVariable("id") String id) {
+        try {
+            return ResponseUtils.handlerSuccess(bookingRoomService.requestToEOffice(companyId, userId, id));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }
 
