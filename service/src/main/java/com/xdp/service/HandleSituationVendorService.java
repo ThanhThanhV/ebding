@@ -1,14 +1,22 @@
 package com.xdp.service;
 
+import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.HsDetailCreateUpdateCommand;
+import com.xdp.command.HsStateCommand;
 import com.xdp.command.HsVendorCommand;
+import com.xdp.dto.HandleSituationVendorDto;
+import com.xdp.kafka.service.EventPublish;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.HandleSituationLetter;
 import com.xdp.model.HandleSituationVendor;
 import com.xdp.repository.HandleSituationVendorRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.HsCategoryEnum;
 import com.xdp.utils.enums.HsMethodEnum;
+import com.xdp.utils.enums.HsStateEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
@@ -114,5 +122,20 @@ public class HandleSituationVendorService implements Loggable {
         if(vendors.size() > 0){
             handleSituationVendorRepository.deleteAll(vendors);
         }
+    }
+
+    public HandleSituationVendorDto updateSendState(Long companyId, String uid, String id, String state){
+        HandleSituationVendor handleSituationVendor = handleSituationVendorRepository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        if (handleSituationVendor.getState() == null) {
+            handleSituationVendor.setState(state);
+            handleSituationVendorRepository.save(handleSituationVendor);
+
+            if (state.equals(HsStateEnum.SENT.getValue())) {
+                HsStateCommand nextState = HsStateCommand.builder().nextState(HsStateEnum.SENT.getValue()).build();
+                StaticContextAccessor.getBean(HandleSituationLetterService.class).changeState(companyId, uid,
+                        handleSituationVendor.getHandleSituationLetterId(), nextState);
+            }
+        }
+        return MapperUtils.map(handleSituationVendor, HandleSituationVendorDto.class);
     }
 }
