@@ -270,9 +270,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             item.setQuotationPrice(totalPriceQuotation.get(vendorPart));
                         }
                         EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
-                        if (item.getQuotationPrice() != null) {
+//                        if (item.getQuotationPrice() != null) {
                             listEvaluationTech.add(cmd);
-                        }
+//                        }
                     }
                 }
 
@@ -769,9 +769,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     // check loại đánh giá là đat/không đạt
                     if (i.getPass() == null) continue;
                     if (List.of("YES", "NA").contains(i.getPass().toUpperCase())) {
-                        Integer count = countPass.get(i.getEvaluationDocumentId());
-                        count++;
-                        countPass.put(i.getEvaluationDocumentId(), count);
+                        if (countPass.get(i.getEvaluationDocumentId()) == null) {
+                            countPass.put(i.getEvaluationDocumentId(), 0);
+                        } else {
+                            Integer count = countPass.get(i.getEvaluationDocumentId());
+                            count++;
+                            countPass.put(i.getEvaluationDocumentId(), count);
+                        }
                     }
                 }
 
@@ -868,9 +872,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             // check loại đánh giá là đat/không đạt
                             if (i.getPass() == null) continue;
                             if (List.of("YES", "NA").contains(i.getPass().toUpperCase())) {
-                                Integer count = countPass.get(i.getEvaluationDocumentId());
-                                count++;
-                                countPass.put(i.getEvaluationDocumentId(), count);
+                                if (countPass.get(i.getEvaluationDocumentId()) == null) {
+                                    countPass.put(i.getEvaluationDocumentId(), 0);
+                                } else {
+                                    Integer count = countPass.get(i.getEvaluationDocumentId());
+                                    count++;
+                                    countPass.put(i.getEvaluationDocumentId(), count);
+                                }
                             }
                         }
 
