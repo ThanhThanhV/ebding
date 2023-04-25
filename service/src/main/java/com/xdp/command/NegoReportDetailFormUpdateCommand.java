@@ -20,6 +20,6 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class NegoReportDetailFormUpdateCommand implements Serializable {
-    private String id;
+    private String idPart;
     private NegoReportDetailCreateUpdateCommand details;
 }
