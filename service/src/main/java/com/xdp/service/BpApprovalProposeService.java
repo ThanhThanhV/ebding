@@ -8,6 +8,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Date;
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -23,6 +25,7 @@ public class BpApprovalProposeService implements Loggable {
             return;
         }
         List<BpApprovalPropose> result = new ArrayList<>();
+        Date now = Date.from(Instant.now());
         for (BpApprovalCreateUpdateCommand.BpApprovalProposeCommand item : command) {
             BpApprovalPropose propose = BpApprovalPropose.builder()
                     .companyId(companyId)
@@ -32,6 +35,9 @@ public class BpApprovalProposeService implements Loggable {
                     .remark(item.getRemark())
                     .financeResource(item.getFinanceResource())
                     .changeEstimate(item.getChangeEstimate())
+                    .estimateRemark(item.getEstimateRemark())
+                    .warrantyTime(item.getWarrantyTime())
+                    .createDate(now)
                     .build();
             result.add(propose);
         }
