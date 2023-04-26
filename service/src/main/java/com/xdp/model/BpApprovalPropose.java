@@ -28,7 +28,12 @@ public class BpApprovalPropose extends PersistableEntity<String> {
     //    Nguồn vốn sử dụng cho giá trị vượt dự toán *
     @Column(columnDefinition = "nvarchar(500)")
     private String financeResource;
-//    Ghi chú
+    //    Ghi chú
     @Column(columnDefinition = "nvarchar(500)")
     private String remark;
+    //    thoi han bao hanh
+    @Column(columnDefinition = "nvarchar(255)")
+    private String warrantyTime;
+    @Column(columnDefinition = "nvarchar(500)")
+    private String estimateRemark;
 }
