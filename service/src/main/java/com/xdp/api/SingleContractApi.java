@@ -1,0 +1,70 @@
+package com.xdp.api;
+
+import com.xdp.command.*;
+import com.xdp.lib.api.BaseApi;
+import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.model.Document;
+import com.xdp.service.DocumentService;
+import com.xdp.service.PolicyAndDeployService;
+import com.xdp.service.SingleContractService;
+import com.xdp.utils.enums.FromSourceEnum;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/single-contract")
+public class SingleContractApi extends BaseApi<Document, String> {
+    private final SingleContractService service;
+
+    public SingleContractApi(SingleContractService service, PolicyAndDeployService _policyAndDeployService) {
+        super(service);
+        this.service = service;
+    }
+
+    @PostMapping(value = "/create")
+    public ResponseEntity createContract(@RequestHeader("uid") String userId,
+                                      @RequestHeader("cid") Long companyId,
+                                      @RequestBody SingleContractCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(service.createContract(companyId, userId, command));
+        } catch (Exception var5) {
+            return ResponseUtils.handlerException(var5);
+        }
+    }
+
+    @PutMapping(value = "/update/{contractId}")
+    public ResponseEntity updateContract(@RequestHeader("uid") String userId,
+                                         @RequestHeader("cid") Long companyId,
+                                         @PathVariable("contractId") String contractId,
+                                         @RequestBody SingleContractCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(service.updateContract(companyId, userId, contractId,  command));
+        } catch (Exception var5) {
+            return ResponseUtils.handlerException(var5);
+        }
+    }
+
+    @GetMapping(value = "/filter")
+    public ResponseEntity findOne(@RequestHeader("uid") String userId,
+                                     @RequestHeader("cid") Long companyId,
+                                     @RequestBody SingleContractFilterCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(service.findAll(companyId, userId, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping(value = "/{contractId}/find")
+    public ResponseEntity filter(@RequestHeader("uid") String userId,
+                                     @RequestHeader("cid") Long companyId,
+                                 @PathVariable("contractId") String contractId) {
+        try {
+            return ResponseUtils.handlerSuccess(service.findById(companyId, userId, contractId));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+}
+

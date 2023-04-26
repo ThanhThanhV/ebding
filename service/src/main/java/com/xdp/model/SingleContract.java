@@ -25,79 +25,117 @@ public class SingleContract extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String contractNumber;
+    @Column(columnDefinition = "nvarchar(500)")
     private String contractName;
     private String biddingCode;
+    @Column(columnDefinition = "nvarchar(500)")
     private String biddingName;
     private BigDecimal biddingPrice;
     private String biddingCurrency;
+    @Column(columnDefinition = "nvarchar(500)")
     private String orderType; // loại đơn hàng
+    @Column(columnDefinition = "nvarchar(500)")
     private String contractType; // loại hợp đồng
 //    private String contractProcess; // thời gian thực hiện hợp đồng
 //    private String contractProcessUnit; // đơn vị thời gian
 //    private String deliveryTime; // thời hạn giao hàng
 //    private String deliveryTimeUnit; // đơn vị thời hạn giao hàng
     private Integer warrantyPeriod; // thời hạn bảo hành
+    @Column(columnDefinition = "nvarchar(500)")
     private String warrantyPeriodUnit; // đơn vị thời hạn bảo hành
+    @Column(columnDefinition = "nvarchar(1000)")
     private String note;
 
     private String partCode;
     //bên A
+    @Column(columnDefinition = "nvarchar(500)")
     private String companyNameA;
+    @Column(columnDefinition = "nvarchar(500)")
     private String addressA;
+    @Column(columnDefinition = "nvarchar(500)")
     private String pronounceA; // danh xưng
+    @Column(columnDefinition = "nvarchar(500)")
     private String representA; // đại diện
+    @Column(columnDefinition = "nvarchar(500)")
     private String roleA;
+    @Column(columnDefinition = "nvarchar(500)")
     private String authorNumberA; // Theo ủy quyền số
     private Date authorDateA; // ngày ủy quyền
     private String phoneNumberA;
     private String faxA;
     private String bankNumberA;
+    @Column(columnDefinition = "nvarchar(500)")
     private String bankA;
+    @Column(columnDefinition = "nvarchar(500)")
     private String bankBranchA;
     private String taxCodeA;
     //bên B
+    @Column(columnDefinition = "nvarchar(500)")
     private String companyNameB;
+    @Column(columnDefinition = "nvarchar(500)")
     private String addressB;
+    @Column(columnDefinition = "nvarchar(500)")
     private String representB; // đại diện
     private String phoneNumberB;
+    @Column(columnDefinition = "nvarchar(500)")
     private String roleB;
     private String faxB;
+    @Column(columnDefinition = "nvarchar(500)")
     private String bankNumberB;
+    @Column(columnDefinition = "nvarchar(500)")
     private String bankB;
+    @Column(columnDefinition = "nvarchar(500)")
     private String bankBranchB;
+    @Column(columnDefinition = "nvarchar(500)")
     private String bankAddressB;
     private String taxCodeB;
     // liên danh
+    @Column(columnDefinition = "nvarchar(500)")
     private Boolean jointName; // có liên danh hay k
+    @Column(columnDefinition = "nvarchar(500)")
     private String companyNameJoint;
+    @Column(columnDefinition = "nvarchar(500)")
     private String addressJoint;
+    @Column(columnDefinition = "nvarchar(500)")
     private String representJoint; // đại diện
     private String phoneNumberJoint;
+    @Column(columnDefinition = "nvarchar(500)")
     private String roleJoint;
     private String faxJoint;
     private String bankNumberJoint;
+    @Column(columnDefinition = "nvarchar(500)")
     private String bankJoint;
+    @Column(columnDefinition = "nvarchar(500)")
     private String bankBranchJoint;
+    @Column(columnDefinition = "nvarchar(500)")
     private String bankAddressJoint;
     private String taxCodeJoint;
 
     //Thông tin thanh toán
+    @Column(columnDefinition = "nvarchar(500)")
     private String guaranteeValidity; // hiệu lực bảo lãnh
     private String bidCoverValue; // giá trị đảm bảo dự thầu
-    private String provisionalValue; //Giá trị tạm tính
-    private String processTime; // thời gian đảm bảo thực hiện hợp đồng
+    private BigDecimal provisionalValue; //Giá trị tạm tính
+    private Integer processTime; // thời gian đảm bảo thực hiện hợp đồng
+    @Column(columnDefinition = "nvarchar(500)")
     private String processTimeUnit; //
     private String currencyPay; // đồng tiền thanh toán
+    @Column(columnDefinition = "nvarchar(500)")
     private String paymentMethod;
-    private String deliveryTime; // thời hạn giao hàng
+    private Integer deliveryTime; // thời hạn giao hàng
+    @Column(columnDefinition = "nvarchar(500)")
     private String deliveryUnit; // thời hạn giao hàng
+    @Column(columnDefinition = "nvarchar(500)")
     private String mileStone; // mốc thời gian
-    private String validContract;
+    private Integer validContract;
+    @Column(columnDefinition = "nvarchar(500)")
     private String validContractUnit;
-    private String paymentTime; // số lần thanh toán
-    private String warehouse; // kho nhập
+    private Integer paymentTime; // số lần thanh toán
+    private Integer warehouse; // kho nhập
+    @Column(columnDefinition = "nvarchar(500)")
     private String needDocument;
 
     //chi tiết điều khoản thanh toán
+    @Column(columnDefinition = "nvarchar(500)")
     private String paymentDetail;
 }
