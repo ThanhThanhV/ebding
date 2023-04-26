@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
+import com.xdp.bsrlib.utils.enums.NoticeFuncCodeEnum;
 import com.xdp.command.NoticeConfigCreateOrUpdateCommand;
 import com.xdp.command.NoticeConfigItemCreateOrUpdateCommand;
 import com.xdp.dto.NoticeConfigDto;
@@ -16,9 +17,11 @@ import com.xdp.repository.NoticeConfigItemRepository;
 import com.xdp.repository.NoticeConfigRepository;
 import io.netty.util.Constant;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -31,6 +34,13 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
         this.noticeConfigItemRepository = noticeConfigItemRepository;
     }
 
+    @Transactional(readOnly = true)
+    public List<NoticeConfigDto> filter(Long companyId, String uid) {
+        List<NoticeConfig> noticeConfigs = repository.filter(companyId);
+
+        return MapperUtils.map(noticeConfigs, NoticeConfigDto.class);
+    }
+
     @Transactional
     public NoticeConfigDto create(Long companyId, String uid, NoticeConfigCreateOrUpdateCommand command) {
         NoticeConfig noticeConfig = MapperUtils.map(command, NoticeConfig.class);
@@ -38,6 +48,20 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
         noticeConfig.setRefType(BiddingPackage.class.getSimpleName());
 
         noticeConfig = repository.save(noticeConfig);
+
+        // make default items
+        List<NoticeConfigItem> noticeConfigs = new ArrayList<>();
+        for(String funcCode: NoticeFuncCodeEnum.getNames()) {
+            noticeConfigs.add(
+                    NoticeConfigItem.builder()
+                            .noticeConfig(noticeConfig.getId())
+                            .funcCode(funcCode)
+                            .templateCode(null)
+                            .times(null)
+                            .build()
+            );
+        }
+        noticeConfigItemRepository.saveAll(noticeConfigs);
 
         return MapperUtils.map(noticeConfig, NoticeConfigDto.class);
     }

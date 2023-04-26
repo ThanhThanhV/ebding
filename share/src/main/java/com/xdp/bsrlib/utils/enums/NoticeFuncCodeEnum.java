@@ -37,7 +37,7 @@ public enum NoticeFuncCodeEnum {
         return res;
     }
 
-    public static List<String> getNameList() {
+    public static List<String> getNames() {
         List<String> res = new ArrayList<>();
         for(NoticeFuncCodeEnum s : values()){
             res.add(s.name());

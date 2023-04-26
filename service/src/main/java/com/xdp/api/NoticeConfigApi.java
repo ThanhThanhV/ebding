@@ -20,6 +20,12 @@ public class NoticeConfigApi {
         this.noticeConfigService = noticeConfigService;
     }
 
+    @GetMapping("")
+    public ResponseEntity list(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId) {
+        return ResponseUtils.handlerSuccess(noticeConfigService.filter(companyId, userId));
+    }
+
     @PostMapping
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
