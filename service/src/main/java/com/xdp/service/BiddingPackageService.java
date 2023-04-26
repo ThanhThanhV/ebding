@@ -641,7 +641,9 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setOpenTime(openBiddingDate);
         biddingPackage.setCloseTime(closeBiddingDate);
         if(!StringUtils.isEmpty(nextState)){
-            biddingPackage.setState(nextState);
+            if(!BiddingPackageEnum.EXTEND.getValue().equals(biddingPackage.getState())){
+                biddingPackage.setState(nextState);
+            }
 //            set default value for 2 field after changing state of bidding package is INVITATION BIDDING
             if(BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(nextState)){
                 biddingPackage.setEvaluate(BpEvaluateEnum.ALLOW_EXTEND.getValue());
