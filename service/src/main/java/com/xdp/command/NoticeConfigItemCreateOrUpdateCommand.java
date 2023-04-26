@@ -18,6 +18,6 @@ public class NoticeConfigItemCreateOrUpdateCommand implements Serializable {
     private String id;
     private String noticeConfig; // thuộc cấu hình
     private String funcCode; // mã chức năng : dự toán, .. lấy từ list chức năng: NoticeFuncCodeEnum.getNameList(), not value
-    private String templateCode; // mã mẫu mail, notice: {"email": 123, "noty": 456}
+    private List<NoticeTemplateCodeCommand> templateCode; // mã mẫu mail, notice: {"email": 123, "noty": 456}
     private List<String> times; // các lần lặp: ;21;22;3;
 }

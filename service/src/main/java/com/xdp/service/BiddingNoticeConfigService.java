@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsrlib.utils.enums.NoticeFuncCodeEnum;
 import com.xdp.command.NoticeConfigCreateOrUpdateCommand;
@@ -94,16 +95,27 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
         List<NoticeConfigItem> olderNoticeConfigItems = noticeConfigItemRepository.findAllByCompanyIdAndNoticeConfigAndStatus(
                 companyId, configId, Constants.ENTITY_ACTIVE);
 
-        Map<String, NoticeConfigItem> updateItems = command.stream().collect(
+        Map<String, NoticeConfigItemCreateOrUpdateCommand> updateItems = command.stream().collect(
                 Collectors.toMap(NoticeConfigItemCreateOrUpdateCommand::getFuncCode,
-                        item->MapperUtils.map(item, NoticeConfigItem.class)));
+                        item->item));
 
         for (NoticeConfigItem noticeConfigItem : olderNoticeConfigItems) {
             if (updateItems.containsKey(noticeConfigItem.getFuncCode())) {
-                noticeConfigItem.setTemplateCode(null);
-                noticeConfigItem.setTimes(
-                        StringFormat.convertToString(Collections.singletonList(updateItems.get(noticeConfigItem.getFuncCode()).getTimes()), ";")
-                );
+                if (updateItems.get(noticeConfigItem.getFuncCode()).getTemplateCode() != null) {
+                    noticeConfigItem.setTemplateCode(
+                            new Gson().toJson(updateItems.get(noticeConfigItem.getFuncCode()).getTemplateCode())
+                    );
+                } else {
+                    noticeConfigItem.setTemplateCode(null);
+                }
+
+                if (updateItems.get(noticeConfigItem.getFuncCode()).getTimes() != null) {
+                    noticeConfigItem.setTimes(
+                            StringFormat.convertToString(updateItems.get(noticeConfigItem.getFuncCode()).getTimes(), ";")
+                    );
+                } else {
+                    noticeConfigItem.setTimes(null);
+                }
             }
         }
         olderNoticeConfigItems = noticeConfigItemRepository.saveAll(olderNoticeConfigItems);
