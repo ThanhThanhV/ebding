@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.xdp.dto.PaymentTermDetail;
 import com.xdp.model.SingleContractItem;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,10 +28,6 @@ public class SingleContractCommand implements Serializable {
     private String biddingCurrency;
     private String orderType; // loại đơn hàng
     private String contractType; // loại hợp đồng
-    //    private String contractProcess; // thời gian thực hiện hợp đồng
-//    private String contractProcessUnit; // đơn vị thời gian
-//    private String deliveryTime; // thời hạn giao hàng
-//    private String deliveryTimeUnit; // đơn vị thời hạn giao hàng
     private Integer warrantyPeriod; // thời hạn bảo hành
     private String warrantyPeriodUnit; // đơn vị thời hạn bảo hành
     private String note;
@@ -94,7 +91,7 @@ public class SingleContractCommand implements Serializable {
     private String needDocument;
 
     //chi tiết điều khoản thanh toán
-    private String paymentDetail;
+    private List<PaymentTermDetail> paymentDetail;
     private List<SingleContractItem> items;
 
 

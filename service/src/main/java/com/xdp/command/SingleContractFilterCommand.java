@@ -9,6 +9,7 @@ import lombok.extern.log4j.Log4j2;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
+import java.util.Set;
 
 @Data
 @SuperBuilder
@@ -18,7 +19,7 @@ import java.util.List;
 public class SingleContractFilterCommand implements Serializable {
     private String biddingCode;
     private String biddingName;
-    private String state;
+    private Set<String> state;
     private Date start;
     private Date end;
 }

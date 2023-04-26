@@ -1,13 +1,12 @@
 package com.xdp.api;
 
-import com.xdp.command.*;
+import com.xdp.command.SingleContractCommand;
+import com.xdp.command.SingleContractFilterCommand;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.Document;
-import com.xdp.service.DocumentService;
 import com.xdp.service.PolicyAndDeployService;
 import com.xdp.service.SingleContractService;
-import com.xdp.utils.enums.FromSourceEnum;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -24,8 +23,8 @@ public class SingleContractApi extends BaseApi<Document, String> {
 
     @PostMapping(value = "/create")
     public ResponseEntity createContract(@RequestHeader("uid") String userId,
-                                      @RequestHeader("cid") Long companyId,
-                                      @RequestBody SingleContractCommand command) {
+                                         @RequestHeader("cid") Long companyId,
+                                         @RequestBody SingleContractCommand command) {
         try {
             return ResponseUtils.handlerSuccess(service.createContract(companyId, userId, command));
         } catch (Exception var5) {
@@ -39,26 +38,27 @@ public class SingleContractApi extends BaseApi<Document, String> {
                                          @PathVariable("contractId") String contractId,
                                          @RequestBody SingleContractCommand command) {
         try {
-            return ResponseUtils.handlerSuccess(service.updateContract(companyId, userId, contractId,  command));
+            return ResponseUtils.handlerSuccess(service.updateContract(companyId, userId, contractId, command));
         } catch (Exception var5) {
             return ResponseUtils.handlerException(var5);
         }
     }
 
-    @GetMapping(value = "/filter")
+    @PostMapping(value = "/filter")
     public ResponseEntity findOne(@RequestHeader("uid") String userId,
-                                     @RequestHeader("cid") Long companyId,
-                                     @RequestBody SingleContractFilterCommand command) {
+                                  @RequestHeader("cid") Long companyId,
+                                  @RequestBody SingleContractFilterCommand command,
+                                  Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(service.findAll(companyId, userId, command));
+            return ResponseUtils.handlerSuccess(service.findAll(companyId, userId, command, pageable));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
     }
 
-    @PostMapping(value = "/{contractId}/find")
+    @GetMapping(value = "/{contractId}/find")
     public ResponseEntity filter(@RequestHeader("uid") String userId,
-                                     @RequestHeader("cid") Long companyId,
+                                 @RequestHeader("cid") Long companyId,
                                  @PathVariable("contractId") String contractId) {
         try {
             return ResponseUtils.handlerSuccess(service.findById(companyId, userId, contractId));

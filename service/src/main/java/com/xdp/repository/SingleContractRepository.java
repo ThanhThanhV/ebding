@@ -23,19 +23,16 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
             "and (lower(doc.partCode) like concat('%', lower(:partCode), '%') or COALESCE(:partCode, '#') = '#') ")
     List<SingleContract> findByBiddingCodeAndPartCode(String biddingCode, String partCode, Integer status);
 
-//    @Query(value = "SELECT d " +
-//            "from SingleContract d " +
-//            "where ((lower(d.biddingCode) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
-//            "and ((d.createDate BETWEEN :start AND :end)) " +
-//            "and (d.biddingId IN :biddingIds OR COALESCE(:biddingIds, '#') = '#') " +
-//            "and (d.typeDocument = :typeDocument OR COALESCE(:typeDocument, '#') = '#') " +
-//            "and (d.createBy IN :users OR COALESCE(:users, '#') = '#') " +
-//            "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
-//            "and (d.biddingType IN :biddingType OR COALESCE(:biddingType, '#') = '#') " +
-//            "and (d.biddingMethod IN :biddingMethod OR COALESCE(:biddingMethod, '#') = '#') " +
-//            "order by d.createDate desc " +
-//            "")
-//    Page filterAndFind(String letter, Date start, Date end, Set<String> biddingIds ,
-//                       String typeDocument, Set<String> users, Set<String> state,
-//                       Set<String> biddingType, Set<String> biddingMethod, Pageable pageable);
+    List<SingleContract> findByBiddingCodeAndOrderTypeAndContractType(String biddingCode, String orderType, String contractType);
+    List<SingleContract> findByBiddingCodeAndStatus(String biddingCode, Integer status);
+
+    @Query(value = "SELECT d " +
+            "from SingleContract d " +
+            "where ((lower(d.biddingCode) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
+            "   OR (lower(d.biddingName) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "and ((d.createDate BETWEEN :start AND :end)) " +
+            "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
+            "order by d.createDate desc " +
+            "")
+    Page filterAndFind(String letter, Date start, Date end, Set<String> state, Pageable pageable);
 }

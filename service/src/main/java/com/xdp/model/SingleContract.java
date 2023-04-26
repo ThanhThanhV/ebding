@@ -36,10 +36,6 @@ public class SingleContract extends PersistableEntity<String> {
     private String orderType; // loại đơn hàng
     @Column(columnDefinition = "nvarchar(500)")
     private String contractType; // loại hợp đồng
-//    private String contractProcess; // thời gian thực hiện hợp đồng
-//    private String contractProcessUnit; // đơn vị thời gian
-//    private String deliveryTime; // thời hạn giao hàng
-//    private String deliveryTimeUnit; // đơn vị thời hạn giao hàng
     private Integer warrantyPeriod; // thời hạn bảo hành
     @Column(columnDefinition = "nvarchar(500)")
     private String warrantyPeriodUnit; // đơn vị thời hạn bảo hành
@@ -138,4 +134,5 @@ public class SingleContract extends PersistableEntity<String> {
     //chi tiết điều khoản thanh toán
     @Column(columnDefinition = "nvarchar(500)")
     private String paymentDetail;
+    private String state;
 }
