@@ -3,15 +3,24 @@ package com.xdp.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.BpApprovalCreateUpdateCommand;
+import com.xdp.dto.BpApprovalDto;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageApproval;
+import com.xdp.model.BpApprovalPropose;
+import com.xdp.model.BpApprovalVendor;
 import com.xdp.repository.BiddingPackageApprovalRepository;
+import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BpApprovalStateEnum;
 import com.xdp.utils.enums.BpApprovalTypeEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -58,5 +67,38 @@ public class BiddingPackageApprovalService implements Loggable {
         }
         bpApprovalVendorService.createOrUpdate(companyId, actorId, id, command.getVendors());
         return savedApproval;
+    }
+
+    @Transactional(readOnly = true)
+    public BpApprovalDto findOne(Long companyId, String actorId, String id) {
+        Optional<BiddingPackageApproval> biddingPackageApproval = approvalRepository.findByCompanyIdAndIdAndStatus
+                (companyId, id, Constants.ENTITY_ACTIVE);
+        if (biddingPackageApproval.isEmpty()) {
+            throw new BusinessException("bidding_package_approval_not_found");
+        }
+        BpApprovalDto dto = MapperUtils.map(biddingPackageApproval, BpApprovalDto.class);
+        List<BpApprovalVendor> vendors = bpApprovalVendorService.findByBpApproval(companyId, id);
+        List<BpApprovalPropose> proposes = bpApprovalProposeService.findByBpApproval(companyId, id);
+        if (vendors != null && vendors.size() > 0){
+            dto.setVendors(vendors);
+        }
+        if (proposes != null && proposes.size() > 0){
+            dto.setProposes(proposes);
+        }
+        return dto;
+    }
+
+    @Transactional(readOnly = true)
+    public List<BpApprovalDto> findByBiddingPackage(Long companyId, String actorId, String biddingPackageCode, String type) {
+        if(StringUtils.isEmpty(type)){
+            type = null;
+        }
+        List<BiddingPackageApproval> biddingPackageApprovals = approvalRepository.filter
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, null, type);
+        if (biddingPackageApprovals.isEmpty()) {
+            throw new BusinessException("bidding_package_approval_not_found");
+        }
+        List<BpApprovalDto> dto = MapperUtils.map(biddingPackageApprovals, BpApprovalDto.class);
+        return dto;
     }
 }
