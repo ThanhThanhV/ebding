@@ -1,0 +1,50 @@
+package com.xdp.model;
+
+import com.xdp.lib.models.PersistableEntity;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.GenericGenerator;
+
+import javax.persistence.*;
+import java.math.BigDecimal;
+import java.util.Date;
+
+@Entity
+@Data
+@SuperBuilder
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = false)
+@Table(name = "single_contract_item")
+public class SingleContractItem extends PersistableEntity<String> {
+    @Id
+    @GeneratedValue(generator = "uuid")
+    @GenericGenerator(name = "uuid", strategy = "uuid")
+    private String id;
+    private String singleContractId;
+    private String biddingCode;
+    private String partCode;
+    private String itemId;
+    @Column(columnDefinition = "nvarchar(500)")
+    private String supplyCode; // mã vật tư
+    @Column(columnDefinition = "nvarchar(500)")
+    private String description;
+    @Column(columnDefinition = "nvarchar(500)")
+    private String producer; // nhà cung cấp
+    @Column(columnDefinition = "nvarchar(500)")
+    private String baseUnit; // đơn vị tính
+    private BigDecimal quantity;
+    private BigDecimal pricePerItem;
+    private BigDecimal salePrice;
+    private BigDecimal tax;
+    private BigDecimal totalPricePerItem;
+    private String equipmentCode;
+    private String tagCode;
+    private String WOCode;
+    private String WOdescription;
+    private BigDecimal otherCost;
+    private BigDecimal packCost;
+}

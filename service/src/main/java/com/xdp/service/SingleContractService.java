@@ -1,0 +1,316 @@
+package com.xdp.service;
+
+import com.google.gson.Gson;
+import com.xdp.bsr.exception.BsrException;
+import com.xdp.command.RfqIntegrateCommand;
+import com.xdp.command.SingleContractCommand;
+import com.xdp.command.SingleContractFilterCommand;
+import com.xdp.dto.SingleContractCheckBiddingDto;
+import com.xdp.dto.SingleContractDto;
+import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.service.BaseService;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.SingleContract;
+import com.xdp.model.SingleContractItem;
+import com.xdp.repository.SingleContractItemRepository;
+import com.xdp.repository.SingleContractRepository;
+import com.xdp.utils.constant.Constants;
+import io.vertx.core.json.JsonObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+import java.util.*;
+
+@Service
+public class SingleContractService extends BaseService<SingleContract, String, SingleContractRepository> implements Loggable {
+    private final PushToSap push;
+    private final SingleContractItemRepository singleContractItemRepository;
+    private final StateService stateService;
+
+    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService) {
+        super(repository);
+        this.push = push;
+        this.singleContractItemRepository = singleContractItemRepository;
+        this.stateService = stateService;
+    }
+
+
+    public SingleContract createContract(Long cid, String uid, SingleContractCommand command) {
+
+        List<SingleContract> check = repository.findByBiddingCodeAndStatus(command.getBiddingCode(), Constants.ENTITY_ACTIVE);
+
+        if (check.size() > 0) {
+            if (!check.get(0).getOrderType().equals(command.getOrderType()) && !check.get(0).getContractType().equals(command.getContractType())) {
+                throw new BsrException(400, "order_type_or_contract_type_not_valid");
+            }
+        }
+
+        StringBuilder partCode = new StringBuilder();
+        if (!(command.getPartCode() == null || command.getPartCode().size() == 0)) {
+            for (String a : command.getPartCode()) {
+                partCode.append(a).append(";");
+            }
+        }
+
+        SingleContract singleContract = SingleContract.builder()
+                .companyId(cid)
+                .createBy(uid)
+                .contractNumber(command.getContractNumber())
+                .contractName(command.getContractName())
+                .biddingCode(command.getBiddingCode())
+                .biddingName(command.getBiddingName())
+                .biddingPrice(command.getBiddingPrice())
+                .biddingCurrency(command.getBiddingCurrency())
+                .orderType(command.getOrderType())
+                .contractType(command.getContractType())
+                .warrantyPeriod(command.getWarrantyPeriod())
+                .warrantyPeriodUnit(command.getWarrantyPeriodUnit())
+                .note(command.getNote())
+
+                .partCode(String.valueOf(partCode))
+                .companyNameA(command.getCompanyNameA())
+                .addressA(command.getAddressA())
+                .pronounceA(command.getPronounceA())
+                .representA(command.getRepresentA())
+                .roleA(command.getRoleA())
+                .authorNumberA(command.getAuthorNumberA())
+                .authorDateA(command.getAuthorDateA())
+                .phoneNumberA(command.getPhoneNumberA())
+                .faxA(command.getFaxA())
+                .bankNumberA(command.getBankNumberA())
+                .bankA(command.getBankA())
+                .bankBranchA(command.getBankBranchA())
+                .taxCodeA(command.getTaxCodeA())
+
+                .companyNameB(command.getCompanyNameB())
+                .addressB(command.getAddressB())
+                .representB(command.getRepresentB())
+                .roleB(command.getRoleB())
+                .phoneNumberB(command.getPhoneNumberB())
+                .faxB(command.getFaxB())
+                .bankNumberB(command.getBankNumberB())
+                .bankB(command.getBankB())
+                .bankBranchB(command.getBankBranchB())
+                .taxCodeB(command.getTaxCodeB())
+
+                .jointName(command.getJointName())
+                .companyNameJoint(command.getCompanyNameJoint())
+                .addressJoint(command.getAddressJoint())
+                .representJoint(command.getRepresentJoint())
+                .roleJoint(command.getRoleJoint())
+                .phoneNumberJoint(command.getPhoneNumberJoint())
+                .faxJoint(command.getFaxJoint())
+                .bankNumberJoint(command.getBankNumberJoint())
+                .bankJoint(command.getBankJoint())
+                .bankBranchJoint(command.getBankBranchJoint())
+                .taxCodeJoint(command.getTaxCodeJoint())
+
+                .guaranteeValidity(command.getGuaranteeValidity())
+                .bidCoverValue(command.getBidCoverValue())
+                .provisionalValue(command.getProvisionalValue())
+                .processTime(command.getProcessTime())
+                .processTimeUnit(command.getProcessTimeUnit())
+                .currencyPay(command.getCurrencyPay())
+                .paymentMethod(command.getPaymentMethod())
+                .deliveryTime(command.getDeliveryTime())
+                .deliveryUnit(command.getDeliveryUnit())
+                .mileStone(command.getMileStone())
+                .validContract(command.getValidContract())
+                .validContractUnit(command.getValidContractUnit())
+                .paymentTime(command.getPaymentTime())
+                .warehouse(command.getWarehouse())
+                .needDocument(command.getNeedDocument())
+
+                .build();
+        if (command.getPaymentDetail() != null) {
+            singleContract.setPaymentDetail(new Gson().toJson(command.getPaymentDetail()));
+        }
+        SingleContract result = repository.save(singleContract);
+
+        List<SingleContractItem> itemList = new ArrayList<>();
+        for (SingleContractItem detail : command.getItems()) {
+            SingleContractItem itemSave = MapperUtils.map(detail, SingleContractItem.class);
+            itemSave.setWOdescription(detail.getWOdescription());
+            itemSave.setWOCode(detail.getWOCode());
+            itemSave.setSingleContractId(result.getId());
+            itemList.add(itemSave);
+        }
+
+        singleContractItemRepository.saveAll(itemList);
+
+        return result;
+    }
+
+    public SingleContract updateContract(Long cid, String uid, String id, SingleContractCommand command) {
+
+        Optional<SingleContract> check = repository.findById(id);
+        SingleContract singleContract = check.get();
+
+        StringBuilder partCode = new StringBuilder();
+        if (!(command.getPartCode() == null || command.getPartCode().size() == 0)) {
+            for (String a : command.getPartCode()) {
+                partCode.append(a).append(";");
+            }
+        }
+
+        singleContract.setContractNumber(command.getContractNumber());
+        singleContract.setContractName(command.getContractName());
+        singleContract.setBiddingCode(command.getBiddingCode());
+        singleContract.setBiddingName(command.getBiddingName());
+        singleContract.setBiddingPrice(command.getBiddingPrice());
+        singleContract.setWarrantyPeriod(command.getWarrantyPeriod());
+        singleContract.setWarrantyPeriodUnit(command.getWarrantyPeriodUnit());
+        singleContract.setNote(command.getNote());
+
+        singleContract.setPartCode(String.valueOf(partCode));
+        singleContract.setCompanyNameA(command.getCompanyNameA());
+        singleContract.setAddressA(command.getAddressA());
+        singleContract.setPronounceA(command.getPronounceA());
+        singleContract.setRepresentA(command.getRepresentA());
+        singleContract.setRoleA(command.getRoleA());
+        singleContract.setAuthorNumberA(command.getAuthorNumberA());
+        singleContract.setAuthorDateA(command.getAuthorDateA());
+        singleContract.setPhoneNumberA(command.getPhoneNumberA());
+        singleContract.setFaxA(command.getFaxA());
+        singleContract.setBankNumberA(command.getBankNumberA());
+        singleContract.setBankA(command.getBankA());
+        singleContract.setBankBranchA(command.getBankBranchA());
+        singleContract.setTaxCodeA(command.getTaxCodeA());
+
+        singleContract.setCompanyNameB(command.getCompanyNameB());
+        singleContract.setAddressB(command.getAddressB());
+        singleContract.setRepresentB(command.getRepresentB());
+        singleContract.setRoleB(command.getRoleB());
+        singleContract.setPhoneNumberB(command.getPhoneNumberB());
+        singleContract.setFaxB(command.getFaxB());
+        singleContract.setBankNumberB(command.getBankNumberB());
+        singleContract.setBankB(command.getBankB());
+        singleContract.setBankBranchB(command.getBankBranchB());
+        singleContract.setTaxCodeB(command.getTaxCodeB());
+
+        singleContract.setJointName(command.getJointName());
+        singleContract.setCompanyNameJoint(command.getCompanyNameJoint());
+        singleContract.setAddressJoint(command.getAddressJoint());
+        singleContract.setRepresentJoint(command.getRepresentJoint());
+        singleContract.setRoleJoint(command.getRoleJoint());
+        singleContract.setPhoneNumberJoint(command.getPhoneNumberJoint());
+        singleContract.setFaxJoint(command.getFaxJoint());
+        singleContract.setBankNumberJoint(command.getBankNumberJoint());
+        singleContract.setBankJoint(command.getBankJoint());
+        singleContract.setBankBranchJoint(command.getBankBranchJoint());
+        singleContract.setTaxCodeJoint(command.getTaxCodeJoint());
+
+        singleContract.setGuaranteeValidity(command.getGuaranteeValidity());
+        singleContract.setBidCoverValue(command.getBidCoverValue());
+        singleContract.setProvisionalValue(command.getProvisionalValue());
+        singleContract.setProcessTime(command.getProcessTime());
+        singleContract.setProcessTimeUnit(command.getProcessTimeUnit());
+        singleContract.setCurrencyPay(command.getCurrencyPay());
+        singleContract.setPaymentMethod(command.getPaymentMethod());
+        singleContract.setDeliveryTime(command.getDeliveryTime());
+        singleContract.setDeliveryUnit(command.getDeliveryUnit());
+        singleContract.setMileStone(command.getMileStone());
+        singleContract.setValidContract(command.getValidContract());
+        singleContract.setValidContractUnit(command.getValidContractUnit());
+        singleContract.setPaymentTime(command.getPaymentTime());
+        singleContract.setWarehouse(command.getWarehouse());
+        singleContract.setNeedDocument(command.getNeedDocument());
+        if (command.getPaymentDetail() != null) {
+            singleContract.setPaymentDetail(new Gson().toJson(command.getPaymentDetail()));
+        }
+
+        repository.save(singleContract);
+
+        List<SingleContractItem> listItem = singleContractItemRepository.findBySingleContractIdAndStatus(id, Constants.ENTITY_ACTIVE);
+
+        for (SingleContractItem detail : command.getItems()) {
+            for (SingleContractItem item : listItem) {
+                if (detail.getId().equals(item.getId())) {
+                    item.setProducer(detail.getProducer());
+                    item.setEquipmentCode(detail.getEquipmentCode());
+                    item.setTagCode(item.getTagCode());
+                    item.setWOCode(item.getWOCode());
+                    item.setWOdescription(item.getWOdescription());
+                }
+            }
+        }
+
+        singleContractItemRepository.saveAll(listItem);
+
+        return singleContract;
+    }
+
+    public SingleContractCheckBiddingDto checkBiddingDto(Long cid, String uid, String biddingCode) {
+        return new SingleContractCheckBiddingDto();
+    }
+
+    public Page findAll(Long cid, String uid, SingleContractFilterCommand command, Pageable pageable) {
+
+        if (command.getBiddingCode() == null) {
+            command.setBiddingCode("");
+        }
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+        Date start;
+        Date end;
+        try {
+            if (command.getStart() == null) {
+                start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
+            } else {
+                start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(command.getStart()));
+            }
+            if (command.getEnd() == null) {
+                end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
+            } else {
+                Calendar c = Calendar.getInstance();
+                c.setTime(command.getEnd());
+                c.add(Calendar.DATE, 1);
+                command.setEnd(c.getTime());
+                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(command.getEnd()));
+            }
+        } catch (ParseException ex) {
+            throw new BusinessException(ex.getMessage());
+        }
+
+        Page list = repository.filterAndFind(command.getBiddingCode(), start, end, command.getState(), pageable);
+        return list;
+    }
+
+    public SingleContractDto findById(Long cid, String uid, String id) {
+        Optional<SingleContract> list = repository.findById(id);
+        SingleContractDto result = MapperUtils.map(list.get(), SingleContractDto.class);
+        List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatus(id, Constants.ENTITY_ACTIVE);
+        result.setItems(items);
+        return result;
+    }
+
+    // push PO to SAP
+    @Transactional
+    public void integratePO(Long cid, String uid, RfqIntegrateCommand command) {
+
+        JsonObject payload = JsonObject.mapFrom(command);
+
+        push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-rfq");
+    }
+
+    @Transactional
+    public SingleContract changeState(Long companyId, String actorId, String id, String nextState) {
+        Optional<SingleContract> singleContract = repository.findById(id);
+        if (singleContract.isEmpty()) {
+            throw new BusinessException("bo_request_report_not_found");
+        }
+        boolean isExistNextState = stateService.checkNextState
+                (com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT,
+                        com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT, nextState);
+        if (!isExistNextState) {
+            throw new BusinessException("bo_request_report_state_invalid");
+        }
+        singleContract.get().setState(nextState);
+        return repository.save(singleContract.get());
+    }
+
+}

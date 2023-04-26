@@ -14,7 +14,6 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.EvaluationDocument;
 import com.xdp.model.EvaluationDocumentDetail;
 import com.xdp.model.EvaluationType;
-import com.xdp.model.HandleSituationVendor;
 import com.xdp.repository.EvaluationDocumentDetailRepository;
 import com.xdp.repository.EvaluationDocumentRepository;
 import com.xdp.utils.constant.Constants;
@@ -22,7 +21,6 @@ import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BpVendorEvaluationStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
-import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -216,6 +214,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
 
             // lấy list vendor
+            Set<String> checkVendorDup = new HashSet<>();
             for (EvaluationDocumentCheckDto vendor : listVendorFilter) {
                 Map<String, BigDecimal> totalPriceQuotation = new HashMap<>();
                 for (VspPartQuotationDto check : listPartAndVendor) {
@@ -244,6 +243,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     if (!checkVendorValid.contains(vendor.getVendorCode())) {
                         continue;
                     }
+                    if (checkVendorDup.contains(vendorPart)){
+                        continue;
+                    }
+                    checkVendorDup.add(vendorPart);
                     for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
                         List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
                         if (!listCheck.contains(evaluationType.getEvaluationCode())) {
@@ -270,9 +273,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             item.setQuotationPrice(totalPriceQuotation.get(vendorPart));
                         }
                         EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
-//                        if (item.getQuotationPrice() != null) {
-                            listEvaluationTech.add(cmd);
-//                        }
+                        listEvaluationTech.add(cmd);
                     }
                 }
 
@@ -296,7 +297,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             for (HsLetterShortDto vendorOffer : shortDto) {
                 for (BiddingPackageVendorDto vendor : vendorOffer.getReOfferVendors()) {
-                    for (String partCode : vendor.getPartCodes()){
+                    for (String partCode : vendor.getPartCodes()) {
                         EvaluationDocumentCheckDto dto1 = new EvaluationDocumentCheckDto();
                         dto1.setVendorName(vendor.getFormalName());
                         dto1.setVendorCode(vendor.getVendorCode());
@@ -765,7 +766,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         count++;
                         countPass.put(i.getEvaluationDocumentId(), count);
                     }
-                } else if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL")){ //if (evaluationMethod.equals("PASS_OR_FAIL")) {
+                } else if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL")) { //if (evaluationMethod.equals("PASS_OR_FAIL")) {
                     // check loại đánh giá là đat/không đạt
                     if (i.getPass() == null) continue;
                     if (List.of("YES", "NA").contains(i.getPass().toUpperCase())) {
@@ -1437,15 +1438,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             throw new BsrException("400", "cannot_change_state");
         }
 
-        List<String> evaluationPassVendors = new ArrayList<>();
         boolean states = stateService.checkNextState(Constants.EVALUATION_DOCUMENT, Constants.EVALUATION_DOCUMENT, state);
         if (states) {
             for (EvaluationDocument evaluationDocument : check) {
                 evaluationDocument.setState(state);
-
-                if (Objects.equals(evaluationDocument.getResult(), "PASS")) {
-                    evaluationPassVendors.add(evaluationDocument.getVendorCode());
-                }
             }
         } else {
             throw new BsrException("400", "final_evaluation_cannot_change_state");
@@ -1454,15 +1450,25 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         repository.saveAll(check);
 
         if (Objects.equals(state, Constants.APPROVED)) {
-            if (!isApprovedAll(check.get(0).getBiddingCode())) return check;
+            String biddingPackageCode = check.get(0).getBiddingCode();
+            if (!isApprovedAll(biddingPackageCode)) return check;
+
             // check is approval --> update evaluation state of vendor in package
+            List<String> evaluationPassVendors = new ArrayList<>();
+            List<EvaluationDocumentCheckDto> listVendors = getByBiddingCode(cid, uid, biddingPackageCode);
+            for (EvaluationDocumentCheckDto item : listVendors) {
+                if (item.getStatus().equals("PASS") && item.getIsDone()) {
+                    evaluationPassVendors.add(item.getVendorCode());
+                }
+            }
+
             StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
-                    cid, check.get(0).getBiddingCode(), evaluationPassVendors,
+                    cid, biddingPackageCode, evaluationPassVendors,
                     BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
                     BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
 
             if (CompareUtil.compare(check.get(0).getType(), "KT") && check.get(0).getFinalEvaluation()) {
-                biddingPackageService.changeState(cid, uid, check.get(0).getBiddingCode(),
+                biddingPackageService.changeState(cid, uid, biddingPackageCode,
                         BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue(), null);
             }
         }
