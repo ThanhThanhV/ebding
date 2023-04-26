@@ -4,6 +4,7 @@ import com.xdp.command.BpApprovalCreateUpdateCommand;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.model.BpApprovalPropose;
 import com.xdp.repository.BpApprovalProposeRepository;
+import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,5 +43,11 @@ public class BpApprovalProposeService implements Loggable {
             result.add(propose);
         }
         bpApprovalProposeRepository.saveAll(result);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BpApprovalPropose> findByBpApproval(Long companyId, String bpApprovalId){
+        return bpApprovalProposeRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus
+                (companyId, bpApprovalId, Constants.ENTITY_ACTIVE);
     }
 }

@@ -1,6 +1,8 @@
 package com.xdp.dto;
 
 import com.google.gson.Gson;
+import com.xdp.model.BpApprovalPropose;
+import com.xdp.model.BpApprovalVendor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -53,6 +55,10 @@ public class BpApprovalDto {
     private String evaluationTime;
 
     private String type;
+
+    private List<BpApprovalVendor> vendors;
+
+    private List<BpApprovalPropose> proposes;
 
     public List<DecideDto> getLegalBase() {
         try {
