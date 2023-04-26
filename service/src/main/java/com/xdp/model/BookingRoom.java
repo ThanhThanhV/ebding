@@ -42,5 +42,5 @@ public class BookingRoom extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(500)")
     private String reason; // nội dung, lý do
     private String state; // trạng thái : BookingRoomStateEnum
-
+    private String sessionCode; // mã phòng trả về từ EO
 }
