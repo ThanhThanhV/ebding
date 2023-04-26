@@ -1438,15 +1438,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             throw new BsrException("400", "cannot_change_state");
         }
 
-        List<String> evaluationPassVendors = new ArrayList<>();
         boolean states = stateService.checkNextState(Constants.EVALUATION_DOCUMENT, Constants.EVALUATION_DOCUMENT, state);
         if (states) {
             for (EvaluationDocument evaluationDocument : check) {
                 evaluationDocument.setState(state);
-
-                if (Objects.equals(evaluationDocument.getResult(), "PASS")) {
-                    evaluationPassVendors.add(evaluationDocument.getVendorCode());
-                }
             }
         } else {
             throw new BsrException("400", "final_evaluation_cannot_change_state");
@@ -1455,15 +1450,25 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         repository.saveAll(check);
 
         if (Objects.equals(state, Constants.APPROVED)) {
-            if (!isApprovedAll(check.get(0).getBiddingCode())) return check;
+            String biddingPackageCode = check.get(0).getBiddingCode();
+            if (!isApprovedAll(biddingPackageCode)) return check;
+
             // check is approval --> update evaluation state of vendor in package
+            List<String> evaluationPassVendors = new ArrayList<>();
+            List<EvaluationDocumentCheckDto> listVendors = getByBiddingCode(cid, uid, biddingPackageCode);
+            for (EvaluationDocumentCheckDto item : listVendors) {
+                if (item.getStatus().equals("PASS") && item.getIsDone()) {
+                    evaluationPassVendors.add(item.getVendorCode());
+                }
+            }
+
             StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
-                    cid, check.get(0).getBiddingCode(), evaluationPassVendors,
+                    cid, biddingPackageCode, evaluationPassVendors,
                     BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
                     BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
 
             if (CompareUtil.compare(check.get(0).getType(), "KT") && check.get(0).getFinalEvaluation()) {
-                biddingPackageService.changeState(cid, uid, check.get(0).getBiddingCode(),
+                biddingPackageService.changeState(cid, uid, biddingPackageCode,
                         BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue(), null);
             }
         }
