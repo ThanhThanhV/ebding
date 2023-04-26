@@ -51,9 +51,11 @@ public class BiddingPackageApprovalApi {
     @GetMapping("/bidding-package/{code}")
     public ResponseEntity findByBiddingPackage(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String actorId,
-                                 @PathVariable String code){
+                                 @PathVariable String code,
+                                 @RequestParam(required = false) String type){
         try {
-            return ResponseUtils.handlerSuccess(biddingPackageApprovalService.findByBiddingPackage(companyId, actorId, code));
+            return ResponseUtils.handlerSuccess(biddingPackageApprovalService.findByBiddingPackage
+                    (companyId, actorId, code, type));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
         }

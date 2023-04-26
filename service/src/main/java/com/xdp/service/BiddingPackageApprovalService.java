@@ -89,13 +89,16 @@ public class BiddingPackageApprovalService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<BpApprovalDto> findByBiddingPackage(Long companyId, String actorId, String biddingPackageCode) {
-        List<BiddingPackageApproval> biddingPackageApproval = approvalRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
-                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
-        if (biddingPackageApproval.isEmpty()) {
+    public List<BpApprovalDto> findByBiddingPackage(Long companyId, String actorId, String biddingPackageCode, String type) {
+        if(StringUtils.isEmpty(type)){
+            type = null;
+        }
+        List<BiddingPackageApproval> biddingPackageApprovals = approvalRepository.filter
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, null, type);
+        if (biddingPackageApprovals.isEmpty()) {
             throw new BusinessException("bidding_package_approval_not_found");
         }
-        List<BpApprovalDto> dto = MapperUtils.map(biddingPackageApproval, BpApprovalDto.class);
+        List<BpApprovalDto> dto = MapperUtils.map(biddingPackageApprovals, BpApprovalDto.class);
         return dto;
     }
 }
