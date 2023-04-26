@@ -101,12 +101,21 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
 
         for (NoticeConfigItem noticeConfigItem : olderNoticeConfigItems) {
             if (updateItems.containsKey(noticeConfigItem.getFuncCode())) {
-                noticeConfigItem.setTemplateCode(
-                        new Gson().toJson(updateItems.get(noticeConfigItem.getFuncCode()).getTemplateCode())
-                );
-                noticeConfigItem.setTimes(
-                        StringFormat.convertToString(updateItems.get(noticeConfigItem.getFuncCode()).getTimes(), ";")
-                );
+                if (updateItems.get(noticeConfigItem.getFuncCode()).getTemplateCode() != null) {
+                    noticeConfigItem.setTemplateCode(
+                            new Gson().toJson(updateItems.get(noticeConfigItem.getFuncCode()).getTemplateCode())
+                    );
+                } else {
+                    noticeConfigItem.setTemplateCode(null);
+                }
+
+                if (updateItems.get(noticeConfigItem.getFuncCode()).getTimes() != null) {
+                    noticeConfigItem.setTimes(
+                            StringFormat.convertToString(updateItems.get(noticeConfigItem.getFuncCode()).getTimes(), ";")
+                    );
+                } else {
+                    noticeConfigItem.setTimes(null);
+                }
             }
         }
         olderNoticeConfigItems = noticeConfigItemRepository.saveAll(olderNoticeConfigItems);
