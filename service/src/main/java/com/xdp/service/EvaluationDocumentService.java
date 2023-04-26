@@ -216,6 +216,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
 
             // lấy list vendor
+            Set<String> checkVendorDup = new HashSet<>();
             for (EvaluationDocumentCheckDto vendor : listVendorFilter) {
                 Map<String, BigDecimal> totalPriceQuotation = new HashMap<>();
                 for (VspPartQuotationDto check : listPartAndVendor) {
@@ -244,6 +245,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     if (!checkVendorValid.contains(vendor.getVendorCode())) {
                         continue;
                     }
+                    if (checkVendorDup.contains(vendorPart)){
+                        continue;
+                    }
+                    checkVendorDup.add(vendorPart);
                     for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
                         List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
                         if (!listCheck.contains(evaluationType.getEvaluationCode())) {
