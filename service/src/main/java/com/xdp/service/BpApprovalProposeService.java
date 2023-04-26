@@ -1,0 +1,40 @@
+package com.xdp.service;
+
+import com.xdp.command.BpApprovalCreateUpdateCommand;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.model.BpApprovalPropose;
+import com.xdp.repository.BpApprovalProposeRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class BpApprovalProposeService implements Loggable {
+    private final BpApprovalProposeRepository bpApprovalProposeRepository;
+
+    @Transactional
+    public void createOrUpdate(Long companyId, String actorId, String bpApprovalId,
+                               List<BpApprovalCreateUpdateCommand.BpApprovalProposeCommand> command) {
+        if (command == null || command.isEmpty()) {
+            return;
+        }
+        List<BpApprovalPropose> result = new ArrayList<>();
+        for (BpApprovalCreateUpdateCommand.BpApprovalProposeCommand item : command) {
+            BpApprovalPropose propose = BpApprovalPropose.builder()
+                    .companyId(companyId)
+                    .createBy(actorId)
+                    .biddingPackageApprovalId(bpApprovalId)
+                    .partCode(item.getPartCode())
+                    .remark(item.getRemark())
+                    .financeResource(item.getFinanceResource())
+                    .changeEstimate(item.getChangeEstimate())
+                    .build();
+            result.add(propose);
+        }
+        bpApprovalProposeRepository.saveAll(result);
+    }
+}
