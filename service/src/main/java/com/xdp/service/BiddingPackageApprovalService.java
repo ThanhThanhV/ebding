@@ -39,6 +39,6 @@ public class BiddingPackageApprovalService implements Loggable {
             bpApprovalProposeService.createOrUpdate(companyId, actorId, id, command.getProposes());
         }
         bpApprovalVendorService.createOrUpdate(companyId, actorId, id, command.getVendors());
-        return null;
+        return savedApproval;
     }
 }
