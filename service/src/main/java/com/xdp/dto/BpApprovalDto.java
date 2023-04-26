@@ -1,0 +1,82 @@
+package com.xdp.dto;
+
+import com.google.gson.Gson;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import java.math.BigDecimal;
+import java.util.Arrays;
+import java.util.List;
+import java.util.stream.Collectors;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class BpApprovalDto {
+    private String id;
+    private String biddingPackageCode;
+
+    private String biddingPackageName;
+
+    //    giá trị gói thầu
+    private BigDecimal totalAmount;
+
+    private String vendorSelectionMethod;
+
+    //    hinh thuc lua chon nha thau
+    private String biddingType;
+
+    private Integer partNumber;
+
+    //    nguồn vốn
+    private String fundResource;
+
+    //    gia du toan tung phan
+    private String partialEstimateAmount;
+
+    //    tieu de
+    private String title;
+
+    //    can cu phap ly
+    private String legalBase;
+
+    //    can cu bo sung
+    private String additionalGrounds;
+
+    private String state;
+
+    private String evaluationTime;
+
+    private String type;
+
+    public List<DecideDto> getLegalBase() {
+        try {
+            if (this.legalBase == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.legalBase, DecideDto[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+
+    public List<BigDecimal> getPartialEstimateAmount(){
+        try{
+            if(this.partialEstimateAmount == null){
+                return null;
+            }
+            String[] partEstimateAmounts = this.partialEstimateAmount.split(";");
+            List<BigDecimal> result = Arrays.stream(partEstimateAmounts).map(BigDecimal::new).collect(Collectors.toList());
+            return result;
+        }catch (Exception ex){
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+}

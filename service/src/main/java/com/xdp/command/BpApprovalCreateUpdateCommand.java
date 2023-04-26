@@ -26,11 +26,10 @@ public class BpApprovalCreateUpdateCommand implements Serializable {
     private String biddingType;
     private Integer partNumber;
     private String fundResource;
-    private String partialEstimateAmount;
+    private List<BigDecimal> partialEstimateAmount;
     private String title;
-    private String legalBase;
+    private List<DecisionCommand> legalBase;
     private String additionalGrounds;
-    private String state;
     private String evaluationTime;
     private String type;
     private List<BpApprovalProposeCommand> proposes;
@@ -48,7 +47,6 @@ public class BpApprovalCreateUpdateCommand implements Serializable {
         private String partCode;
         private Boolean negotiatingStatus;
         private Boolean approveStatus;
-        private String state;
         private String workContent;
         private String executionTime;
         private String evaluationResult;

@@ -22,6 +22,7 @@ public class BpApprovalVendorService implements Loggable {
     public void createOrUpdate(Long companyId, String actorId, String biddingPackageApprovalId,
                                List<BpApprovalCreateUpdateCommand.BpApprovalVendorCommand> command) {
         if (command == null || command.isEmpty()) {
+            getLogger().info("vendor in bidding package approval submission is empty");
             return;
         }
         Date now = Date.from(Instant.now());
