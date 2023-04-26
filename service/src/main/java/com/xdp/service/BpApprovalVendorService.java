@@ -1,0 +1,54 @@
+package com.xdp.service;
+
+import com.xdp.command.BpApprovalCreateUpdateCommand;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.model.BpApprovalVendor;
+import com.xdp.repository.BpApprovalVendorRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Date;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class BpApprovalVendorService implements Loggable {
+    private final BpApprovalVendorRepository bpApprovalVendorRepository;
+
+    @Transactional
+    public void createOrUpdate(Long companyId, String actorId, String biddingPackageApprovalId,
+                               List<BpApprovalCreateUpdateCommand.BpApprovalVendorCommand> command) {
+        if (command == null || command.isEmpty()) {
+            getLogger().info("vendor in bidding package approval submission is empty");
+            return;
+        }
+        Date now = Date.from(Instant.now());
+        List<BpApprovalVendor> result = new ArrayList<>();
+        for (BpApprovalCreateUpdateCommand.BpApprovalVendorCommand item : command) {
+            BpApprovalVendor vendor = BpApprovalVendor.builder()
+                    .companyId(companyId)
+                    .biddingPackageApprovalId(biddingPackageApprovalId)
+                    .vendorCode(item.getVendorCode())
+                    .vendorName(item.getVendorName())
+                    .rank(item.getRank())
+                    .partCode(item.getPartCode())
+                    .biddingPackageApprovalId(biddingPackageApprovalId)
+                    .negotiatingStatus(item.getNegotiatingStatus())
+                    .approveStatus(item.getApproveStatus())
+                    .workContent(item.getWorkContent())
+                    .executionTime(item.getExecutionTime())
+                    .evaluationResult(item.getEvaluationResult())
+                    .remark(item.getRemark())
+                    .summary(item.getSummary())
+                    .techEvaluationStatus(item.getTechEvaluationStatus())
+                    .createDate(now)
+                    .createBy(actorId)
+                    .build();
+            result.add(vendor);
+        }
+        bpApprovalVendorRepository.saveAll(result);
+    }
+}
