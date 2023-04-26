@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.bsr.exception.BsrException;
+import com.xdp.bsrlib.utils.enums.NoticeFuncCodeEnum;
 import com.xdp.command.NoticeConfigCreateOrUpdateCommand;
 import com.xdp.command.NoticeConfigItemCreateOrUpdateCommand;
 import com.xdp.dto.NoticeConfigDto;
@@ -14,12 +15,15 @@ import com.xdp.model.NoticeConfig;
 import com.xdp.model.NoticeConfigItem;
 import com.xdp.repository.NoticeConfigItemRepository;
 import com.xdp.repository.NoticeConfigRepository;
+import com.xdp.utils.StringFormat;
 import io.netty.util.Constant;
 import org.springframework.beans.BeanUtils;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String, NoticeConfigRepository> implements Loggable {
@@ -31,6 +35,13 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
         this.noticeConfigItemRepository = noticeConfigItemRepository;
     }
 
+    @Transactional(readOnly = true)
+    public List<NoticeConfigDto> filter(Long companyId, String uid) {
+        List<NoticeConfig> noticeConfigs = repository.filter(companyId);
+
+        return MapperUtils.map(noticeConfigs, NoticeConfigDto.class);
+    }
+
     @Transactional
     public NoticeConfigDto create(Long companyId, String uid, NoticeConfigCreateOrUpdateCommand command) {
         NoticeConfig noticeConfig = MapperUtils.map(command, NoticeConfig.class);
@@ -38,6 +49,20 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
         noticeConfig.setRefType(BiddingPackage.class.getSimpleName());
 
         noticeConfig = repository.save(noticeConfig);
+
+        // make default items
+        List<NoticeConfigItem> noticeConfigs = new ArrayList<>();
+        for(String funcCode: NoticeFuncCodeEnum.getNames()) {
+            noticeConfigs.add(
+                    NoticeConfigItem.builder()
+                            .noticeConfig(noticeConfig.getId())
+                            .funcCode(funcCode)
+                            .templateCode(null)
+                            .times(null)
+                            .build()
+            );
+        }
+        noticeConfigItemRepository.saveAll(noticeConfigs);
 
         return MapperUtils.map(noticeConfig, NoticeConfigDto.class);
     }
@@ -69,14 +94,21 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
         List<NoticeConfigItem> olderNoticeConfigItems = noticeConfigItemRepository.findAllByCompanyIdAndNoticeConfigAndStatus(
                 companyId, configId, Constants.ENTITY_ACTIVE);
 
-        List<NoticeConfigItem> noticeConfigItems = MapperUtils.map(command, NoticeConfigItem.class);
-        for (NoticeConfigItem noticeConfigItem : noticeConfigItems) {
-            noticeConfigItem.setNoticeConfig(configId);
-            noticeConfigItem.setCompanyId(companyId);
-        }
-        noticeConfigItems = noticeConfigItemRepository.saveAll(noticeConfigItems);
+        Map<String, NoticeConfigItem> updateItems = command.stream().collect(
+                Collectors.toMap(NoticeConfigItemCreateOrUpdateCommand::getFuncCode,
+                        item->MapperUtils.map(item, NoticeConfigItem.class)));
 
-        return MapperUtils.map(noticeConfigItems, NoticeConfigItemDto.class);
+        for (NoticeConfigItem noticeConfigItem : olderNoticeConfigItems) {
+            if (updateItems.containsKey(noticeConfigItem.getFuncCode())) {
+                noticeConfigItem.setTemplateCode(null);
+                noticeConfigItem.setTimes(
+                        StringFormat.convertToString(Collections.singletonList(updateItems.get(noticeConfigItem.getFuncCode()).getTimes()), ";")
+                );
+            }
+        }
+        olderNoticeConfigItems = noticeConfigItemRepository.saveAll(olderNoticeConfigItems);
+
+        return MapperUtils.map(olderNoticeConfigItems, NoticeConfigItemDto.class);
     }
 
     @Transactional

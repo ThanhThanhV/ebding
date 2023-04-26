@@ -17,5 +17,8 @@ import java.util.List;
 @Log4j2
 public class NoticeConfigDto {
     private String id;
-    private String application;
+    private String refType; // mặc định cấu hình cho gói thầu BiddingPackage
+    private String condition; // loại hình thức lựa chọn nhà thầu
+    private String code; // Mã cấu hình
+    private String state; // trạng thái: CommonStateEnum: YES - active/ NO - disable
 }
