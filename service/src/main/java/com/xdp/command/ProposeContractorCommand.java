@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 @AllArgsConstructor
 @NoArgsConstructor
 @Log4j2
-public class ProposeContract implements Serializable {
+public class ProposeContractorCommand implements Serializable {
     private String vendorCode;
     private String vendorName;
     private String partCode;

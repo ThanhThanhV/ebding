@@ -101,8 +101,8 @@ public class DocumentAppraisalReportService implements Loggable {
         if(command.getFinanceProposalReport() != null){
             report.setFinanceProposalReport(convertObject(command.getFinanceProposalReport()));
         }
-        if(command.getProposeContract() != null){
-            report.setProposeContractor(convertObject(command.getProposeContract()));
+        if(command.getProposeContractor() != null){
+            report.setProposeContractor(convertObject(command.getProposeContractor()));
         }
         DocumentAppraisalReport biddingReport = daReportRepository.save(report);
 //        create appraisal content, appraisal content detail
@@ -177,8 +177,8 @@ public class DocumentAppraisalReportService implements Loggable {
         if(command.getFinanceProposalReport() != null){
             documentAppraisalReport.setFinanceProposalReport(convertObject(command.getFinanceProposalReport()));
         }
-        if(command.getProposeContract() != null){
-            documentAppraisalReport.setProposeContractor(convertObject(command.getProposeContract()));
+        if(command.getProposeContractor() != null){
+            documentAppraisalReport.setProposeContractor(convertObject(command.getProposeContractor()));
         }
         DocumentAppraisalReport savedReport = daReportRepository.save(documentAppraisalReport);
 
