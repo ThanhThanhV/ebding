@@ -45,7 +45,7 @@ public class SingleContractApi extends BaseApi<Document, String> {
     }
 
     @PostMapping(value = "/filter")
-    public ResponseEntity findOne(@RequestHeader("uid") String userId,
+    public ResponseEntity filter(@RequestHeader("uid") String userId,
                                   @RequestHeader("cid") Long companyId,
                                   @RequestBody SingleContractFilterCommand command,
                                   Pageable pageable) {
@@ -57,7 +57,7 @@ public class SingleContractApi extends BaseApi<Document, String> {
     }
 
     @GetMapping(value = "/{contractId}/find")
-    public ResponseEntity filter(@RequestHeader("uid") String userId,
+    public ResponseEntity findOne(@RequestHeader("uid") String userId,
                                  @RequestHeader("cid") Long companyId,
                                  @PathVariable("contractId") String contractId) {
         try {
