@@ -15,4 +15,6 @@ import java.util.Optional;
 public interface NoticeConfigRepository extends BaseRepo<NoticeConfig, String> {
     @Query(value = "select nc from NoticeConfig nc where nc.companyId = :companyId")
     List<NoticeConfig> filter(Long companyId);
+
+    boolean existsByCompanyIdAndConditionAndStatus(Long companyId, String condition, Integer status);
 }

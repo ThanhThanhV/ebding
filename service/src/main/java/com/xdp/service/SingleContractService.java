@@ -5,8 +5,10 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.RfqIntegrateCommand;
 import com.xdp.command.SingleContractCommand;
 import com.xdp.command.SingleContractFilterCommand;
+import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.SingleContractCheckBiddingDto;
 import com.xdp.dto.SingleContractDto;
+import com.xdp.dto.VendorSelectionPlanDetailDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -31,12 +33,16 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     private final PushToSap push;
     private final SingleContractItemRepository singleContractItemRepository;
     private final StateService stateService;
+    private final BiddingPackageService biddingPackageService;
+    private final VendorSelectionPlanService vendorSelectionPlanService;
 
-    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService) {
+    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService, BiddingPackageService biddingPackageService, VendorSelectionPlanService vendorSelectionPlanService) {
         super(repository);
         this.push = push;
         this.singleContractItemRepository = singleContractItemRepository;
         this.stateService = stateService;
+        this.biddingPackageService = biddingPackageService;
+        this.vendorSelectionPlanService = vendorSelectionPlanService;
     }
 
 
@@ -64,6 +70,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .contractName(command.getContractName())
                 .biddingCode(command.getBiddingCode())
                 .biddingName(command.getBiddingName())
+                .biddingType(command.getBiddingType())
+                .vendorSelectionMethod(command.getVendorSelectionMethod())
                 .biddingPrice(command.getBiddingPrice())
                 .biddingCurrency(command.getBiddingCurrency())
                 .orderType(command.getOrderType())
@@ -125,6 +133,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .paymentTime(command.getPaymentTime())
                 .warehouse(command.getWarehouse())
                 .needDocument(command.getNeedDocument())
+
+                .state("NEW")
 
                 .build();
         if (command.getPaymentDetail() != null) {
@@ -246,6 +256,16 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     public SingleContractCheckBiddingDto checkBiddingDto(Long cid, String uid, String biddingCode) {
+        List<SingleContract> list = repository.findByBiddingCodeAndState(biddingCode, "APPROVED");
+        SingleContractCheckBiddingDto dto = new SingleContractCheckBiddingDto();
+        for (SingleContract item : list) {
+            dto.setBiddingCode(biddingCode);
+            dto.setContractType(item.getContractType());
+            dto.setContractType(item.getOrderType());
+        }
+        VendorSelectionPlanDetailDto vendorSelectionPlanDetailDto = vendorSelectionPlanService.getDetailFromBidding(cid, biddingCode, null);
+
+        dto.setPartAll(vendorSelectionPlanDetailDto.getVspParts().size());
         return new SingleContractCheckBiddingDto();
     }
 
@@ -294,7 +314,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
         JsonObject payload = JsonObject.mapFrom(command);
 
-        push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-rfq");
+        push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/po");
     }
 
     @Transactional
@@ -304,8 +324,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             throw new BusinessException("bo_request_report_not_found");
         }
         boolean isExistNextState = stateService.checkNextState
-                (com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT,
-                        com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT, nextState);
+                (com.xdp.utils.constant.Constants.SINGLE_CONTRACT,
+                        com.xdp.utils.constant.Constants.SINGLE_CONTRACT, nextState);
         if (!isExistNextState) {
             throw new BusinessException("bo_request_report_state_invalid");
         }

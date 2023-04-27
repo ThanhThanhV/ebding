@@ -17,6 +17,6 @@ public class SingleContractCheckBiddingDto {
     private String biddingCode;
     private String orderType;
     private String contractType;
-    private String partAll;
+    private Integer partAll;
     private String partRemain;
 }

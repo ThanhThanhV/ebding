@@ -154,6 +154,15 @@ public class NegotiationContractReportApi {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendor(companyId, userId, biddingCode, reOffer, partCode));
     }
 
+    @GetMapping("/success/{biddingCode}")
+    public ResponseEntity getListVendorSuccessInPart(@RequestHeader("cid") Long companyId,
+                                        @RequestHeader("uid") String userId,
+                                        @RequestParam String partCode,
+                                        @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                        @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendorSuccessInPart(companyId, userId, biddingCode, reOffer, partCode));
+    }
+
 //    @DeleteMapping("/{id}")
 //    public ResponseEntity delete(@RequestHeader("cid") Long companyId,
 //                                 @RequestHeader("uid") String userId,

@@ -46,6 +46,13 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
     @Transactional
     public NoticeConfigDto create(Long companyId, String uid, NoticeConfigCreateOrUpdateCommand command) {
         NoticeConfig noticeConfig = MapperUtils.map(command, NoticeConfig.class);
+
+        // not allow dumplicate condition
+        boolean conditionExist = repository.existsByCompanyIdAndConditionAndStatus(companyId, noticeConfig.getCondition(), Constants.ENTITY_ACTIVE);
+        if (conditionExist) {
+            throw new BsrException(400, "selection-vendor-method-existed");
+        }
+
         noticeConfig.setCompanyId(companyId);
         noticeConfig.setRefType(BiddingPackage.class.getSimpleName());
 
