@@ -601,5 +601,20 @@ public class NegotiationContractReportService {
         return result;
     }
 
+    public List<NegotiationContractReportDetail> getListVendorSuccessInPart(Long cid, String uid, String biddingCode, String reOffer, String partCode) {
+
+        List<NegotiationContractReport> check =
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
+
+        Set<String> ids = new HashSet<>();
+        for (NegotiationContractReport partDone : check) {
+            ids.add(partDone.getId());
+        }
+
+        List<NegotiationContractReportDetail> list =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+
+        return list;
+    }
 
 }

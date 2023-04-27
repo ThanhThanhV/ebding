@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.google.gson.Gson;
 import com.xdp.model.SingleContractItem;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -9,6 +10,7 @@ import lombok.extern.log4j.Log4j2;
 
 import javax.persistence.Column;
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -93,4 +95,16 @@ public class SingleContractDto {
     private String paymentDetail;
     private String state;
     private List<SingleContractItem> items;
+
+    public List<PaymentTermDetail> getPaymentDetail() {
+        try {
+            if (this.paymentDetail == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.paymentDetail, PaymentTermDetail[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
 }
