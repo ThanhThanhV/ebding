@@ -1,0 +1,63 @@
+package com.xdp.api;
+
+import com.xdp.command.BpApprovalCreateUpdateCommand;
+import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.service.BiddingPackageApprovalService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/bidding-package-approval")
+public class BiddingPackageApprovalApi {
+    private final BiddingPackageApprovalService biddingPackageApprovalService;
+
+    @GetMapping("/{id}")
+    public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String actorId,
+                                 @PathVariable String id){
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageApprovalService.findOne(companyId, actorId, id));
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
+        }
+    }
+
+    @PostMapping
+    public ResponseEntity create(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String actorId,
+                                 @RequestBody BpApprovalCreateUpdateCommand command){
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageApprovalService.create(companyId, actorId, command));
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
+        }
+    }
+
+
+    @PutMapping("/{id}")
+    public ResponseEntity update(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String actorId,
+                                 @PathVariable String id,
+                                 @RequestBody BpApprovalCreateUpdateCommand command){
+        try {
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
+        }
+    }
+
+    @GetMapping("/bidding-package/{code}")
+    public ResponseEntity findByBiddingPackage(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String actorId,
+                                 @PathVariable String code,
+                                 @RequestParam(required = false) String type){
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageApprovalService.findByBiddingPackage
+                    (companyId, actorId, code, type));
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
+        }
+    }
+}
