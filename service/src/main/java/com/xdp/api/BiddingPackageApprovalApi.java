@@ -42,7 +42,7 @@ public class BiddingPackageApprovalApi {
                                  @PathVariable String id,
                                  @RequestBody BpApprovalCreateUpdateCommand command){
         try {
-            return ResponseUtils.handlerSuccess();
+            return ResponseUtils.handlerSuccess(biddingPackageApprovalService.update(companyId, actorId, id, command));
         } catch (Exception exception) {
             return ResponseUtils.handlerException(exception);
         }
