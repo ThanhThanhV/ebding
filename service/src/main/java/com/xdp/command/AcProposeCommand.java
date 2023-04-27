@@ -16,4 +16,5 @@ import java.io.Serializable;
 public class AcProposeCommand implements Serializable {
     private String partCode;
     private String content;
+    private String otherContent;
 }
