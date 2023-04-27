@@ -19,6 +19,8 @@ import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -63,9 +65,9 @@ public class BiddingPackageApprovalService implements Loggable {
         BiddingPackageApproval savedApproval = approvalRepository.save(biddingPackageApproval);
         String id = savedApproval.getId();
         if (BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(command.getType())) {
-            bpApprovalProposeService.createOrUpdate(companyId, actorId, id, command.getProposes());
+            bpApprovalProposeService.createOrUpdate(companyId, actorId, id, command.getProposes(), Constants.CMD_CREATE);
         }
-        bpApprovalVendorService.createOrUpdate(companyId, actorId, id, command.getVendors());
+        bpApprovalVendorService.createOrUpdate(companyId, actorId, id, command.getVendors(), Constants.CMD_CREATE);
         return savedApproval;
     }
 
@@ -100,5 +102,36 @@ public class BiddingPackageApprovalService implements Loggable {
         }
         List<BpApprovalDto> dto = MapperUtils.map(biddingPackageApprovals, BpApprovalDto.class);
         return dto;
+    }
+
+    @Transactional
+    public BiddingPackageApproval update(Long companyId, String actorId, String id, BpApprovalCreateUpdateCommand command) throws JsonProcessingException {
+        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndIdAndStatus
+                (companyId, id, Constants.ENTITY_ACTIVE);
+        if (biddingPackageApprovalOptional.isEmpty()) {
+            throw new BusinessException("bidding_package_approval_not_found");
+        }
+        if(command.getVendors() == null || command.getVendors().isEmpty()){
+            throw new BusinessException("bidding_package_approval_vendor_empty");
+        }
+        String legalBase = null;
+        if (command.getLegalBase() != null && command.getLegalBase().size() > 0) {
+            legalBase = objectMapper.writeValueAsString(command.getLegalBase());
+        }
+        BiddingPackageApproval biddingPackageApproval = biddingPackageApprovalOptional.get();
+//        set value of field by type
+        biddingPackageApproval.setTitle(command.getTitle());
+        biddingPackageApproval.setEvaluationTime(command.getEvaluationTime());
+        biddingPackageApproval.setLegalBase(legalBase);
+        biddingPackageApproval.setUpdateBy(actorId);
+        biddingPackageApproval.setModifiedDate(Date.from(Instant.now()));
+        approvalRepository.save(biddingPackageApproval);
+
+        bpApprovalVendorService.createOrUpdate(companyId, actorId, id, command.getVendors(), Constants.CMD_UPDATE);
+
+        if (BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(biddingPackageApproval.getType())) {
+            bpApprovalProposeService.createOrUpdate(companyId, actorId, id, command.getProposes(), Constants.CMD_UPDATE);
+        }
+        return biddingPackageApproval;
     }
 }
