@@ -66,5 +66,16 @@ public class SingleContractApi extends BaseApi<Document, String> {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @GetMapping(value = "/{biddingCode}/contract-type")
+    public ResponseEntity getListContractType(@RequestHeader("uid") String userId,
+                                 @RequestHeader("cid") Long companyId,
+                                 @PathVariable("biddingCode") String biddingCode) {
+        try {
+            return ResponseUtils.handlerSuccess(service.getListContractType(companyId, userId, biddingCode));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }
 
