@@ -1,14 +1,15 @@
 package com.xdp.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectWriter;
 import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.RfqIntegrateCommand;
 import com.xdp.command.SingleContractCommand;
 import com.xdp.command.SingleContractFilterCommand;
-import com.xdp.dto.BiddingPackageDto;
-import com.xdp.dto.SingleContractCheckBiddingDto;
-import com.xdp.dto.SingleContractDto;
-import com.xdp.dto.VendorSelectionPlanDetailDto;
+import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -36,13 +37,16 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     private final BiddingPackageService biddingPackageService;
     private final VendorSelectionPlanService vendorSelectionPlanService;
 
-    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService, BiddingPackageService biddingPackageService, VendorSelectionPlanService vendorSelectionPlanService) {
+    private final ObjectMapper mapper;
+
+    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService, BiddingPackageService biddingPackageService, VendorSelectionPlanService vendorSelectionPlanService, ObjectMapper mapper) {
         super(repository);
         this.push = push;
         this.singleContractItemRepository = singleContractItemRepository;
         this.stateService = stateService;
         this.biddingPackageService = biddingPackageService;
         this.vendorSelectionPlanService = vendorSelectionPlanService;
+        this.mapper = mapper;
     }
 
 
@@ -105,6 +109,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .bankB(command.getBankB())
                 .bankBranchB(command.getBankBranchB())
                 .taxCodeB(command.getTaxCodeB())
+                .bankAddressB(command.getBankAddressB())
 
                 .jointName(command.getJointName())
                 .companyNameJoint(command.getCompanyNameJoint())
@@ -117,6 +122,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .bankJoint(command.getBankJoint())
                 .bankBranchJoint(command.getBankBranchJoint())
                 .taxCodeJoint(command.getTaxCodeJoint())
+                .bankAddressJoint(command.getBankAddressJoint())
 
                 .guaranteeValidity(command.getGuaranteeValidity())
                 .bidCoverValue(command.getBidCoverValue())
@@ -306,6 +312,27 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatus(id, Constants.ENTITY_ACTIVE);
         result.setItems(items);
         return result;
+    }
+
+    public List<JsonNode> getListContractType(Long cid, String uid, String biddingCode) {
+        BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
+        List<SingleContract> singleContract = repository.findByBiddingCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
+        if (singleContract.size() == 0) {
+            String orderType = biddingPackageDto.getBiddingPackageType();
+            return stateService.getNextState(Constants.ORDER_TYPE, Constants.ORDER_TYPE, orderType);
+        } else {
+
+            JsonNode rootNode = null;
+
+            try {
+                rootNode = mapper.readTree(singleContract.get(0).getContractType());
+            } catch (JsonProcessingException ex) {
+                System.out.println(ex.getMessage());
+            }
+
+            return List.of(rootNode);
+        }
+
     }
 
     // push PO to SAP
