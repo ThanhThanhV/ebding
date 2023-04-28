@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.BpApprovalCreateUpdateCommand;
 import com.xdp.dto.BpApprovalDto;
+import com.xdp.dto.BpApprovalVendorReportDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -19,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -58,6 +60,7 @@ public class BiddingPackageApprovalService implements Loggable {
                 .additionalGrounds(command.getAdditionalGrounds())
                 .state(BpApprovalStateEnum.NEW.getValue())
                 .evaluationTime(command.getEvaluationTime())
+                .partNumber(command.getPartNumber())
                 .type(command.getType())
                 .createBy(actorId)
                 .build();
@@ -77,11 +80,13 @@ public class BiddingPackageApprovalService implements Loggable {
         if (biddingPackageApproval.isEmpty()) {
             throw new BusinessException("bidding_package_approval_not_found");
         }
-        BpApprovalDto dto = MapperUtils.map(biddingPackageApproval, BpApprovalDto.class);
+        BpApprovalDto dto = MapperUtils.map(biddingPackageApproval.get(), BpApprovalDto.class);
         List<BpApprovalPropose> proposes = bpApprovalProposeService.findByBpApproval(companyId, id);
         if (proposes != null && proposes.size() > 0){
             dto.setProposes(proposes);
         }
+        List<BpApprovalVendorReportDto> vendorReportDtos = bpApprovalVendorReportService.filterByBpApproval(companyId, id);
+        dto.setVendorReports(vendorReportDtos);
         return dto;
     }
 
@@ -93,7 +98,7 @@ public class BiddingPackageApprovalService implements Loggable {
         List<BiddingPackageApproval> biddingPackageApprovals = approvalRepository.filter
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, null, type);
         if (biddingPackageApprovals.isEmpty()) {
-            throw new BusinessException("bidding_package_approval_not_found");
+            return new ArrayList<>();
         }
         List<BpApprovalDto> dto = MapperUtils.map(biddingPackageApprovals, BpApprovalDto.class);
         return dto;
@@ -115,6 +120,7 @@ public class BiddingPackageApprovalService implements Loggable {
         biddingPackageApproval.setTitle(command.getTitle());
         biddingPackageApproval.setEvaluationTime(command.getEvaluationTime());
         biddingPackageApproval.setLegalBase(legalBase);
+        biddingPackageApproval.setAdditionalGrounds(command.getAdditionalGrounds());
         biddingPackageApproval.setUpdateBy(actorId);
         biddingPackageApproval.setModifiedDate(Date.from(Instant.now()));
         approvalRepository.save(biddingPackageApproval);
@@ -122,6 +128,7 @@ public class BiddingPackageApprovalService implements Loggable {
         if (BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(biddingPackageApproval.getType())) {
             bpApprovalProposeService.createOrUpdate(companyId, actorId, id, command.getProposes(), Constants.CMD_UPDATE);
         }
+        bpApprovalVendorReportService.createOrUpdate(companyId, actorId, id, command.getVendorReports(), Constants.CMD_UPDATE);
         return biddingPackageApproval;
     }
 }

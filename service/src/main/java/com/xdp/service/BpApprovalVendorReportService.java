@@ -2,8 +2,11 @@ package com.xdp.service;
 
 import com.xdp.command.BpApprovalVendorCommand;
 import com.xdp.command.BpVendorReportCommand;
+import com.xdp.dto.BpApprovalVendorReportDto;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BpApprovalVendor;
 import com.xdp.model.BpApprovalVendorReport;
 import com.xdp.repository.BpApprovalVendorReportRepository;
 import com.xdp.utils.constant.Constants;
@@ -12,9 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -34,7 +35,29 @@ public class BpApprovalVendorReportService implements Loggable {
         } else {
             update(companyId, actorId, bpApprovalId, commands);
         }
+    }
 
+    @Transactional(readOnly = true)
+    public List<BpApprovalVendorReportDto> filterByBpApproval(Long companyId, String bpApprovalId){
+        List<BpApprovalVendorReport> reports = bpApprovalVendorReportRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus
+                (companyId, bpApprovalId, Constants.ENTITY_ACTIVE);
+        List<BpApprovalVendorReportDto> dto = MapperUtils.map(reports, BpApprovalVendorReportDto.class);
+        List<BpApprovalVendor> vendors = bpApprovalVendorService.findByBpApproval(companyId, bpApprovalId);
+        Map<String, List<BpApprovalVendor>> map = new HashMap<>();
+        for(BpApprovalVendor item : vendors){
+            if(!map.containsKey(item.getPartCode())){
+                map.put(item.getPartCode(), new ArrayList<>());
+            }
+            map.get(item.getPartCode()).add(item);
+        }
+        for(BpApprovalVendorReportDto item : dto){
+            for(Map.Entry<String, List<BpApprovalVendor>> entry : map.entrySet()){
+                if(CompareUtil.compare(entry.getKey(), item.getPartCode())){
+                    item.setVendors(entry.getValue());
+                }
+            }
+        }
+        return dto;
     }
 
     private void create(Long companyId, String actorId, String bpApprovalId,

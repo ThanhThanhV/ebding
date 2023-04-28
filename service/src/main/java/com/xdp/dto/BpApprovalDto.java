@@ -57,7 +57,7 @@ public class BpApprovalDto {
 
     private String type;
 
-    private List<BpApprovalVendor> vendors;
+    private List<BpApprovalVendorReportDto> vendorReports;
 
     private List<BpApprovalPropose> proposes;
 

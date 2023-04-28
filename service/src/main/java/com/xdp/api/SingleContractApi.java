@@ -81,20 +81,33 @@ public class SingleContractApi extends BaseApi<Document, String> {
     @GetMapping(value = "/{biddingCode}/part-remain")
     public ResponseEntity checkBiddingDto(@RequestHeader("uid") String userId,
                                           @RequestHeader("cid") Long companyId,
+                                          @RequestParam(required = false, defaultValue = "0") String vendorCode,
                                           @PathVariable("biddingCode") String biddingCode) {
         try {
-            return ResponseUtils.handlerSuccess(service.checkBiddingDto(companyId, userId, biddingCode));
+            return ResponseUtils.handlerSuccess(service.checkBiddingDto(companyId, userId, biddingCode, vendorCode));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
     }
 
-    @PostMapping(value = "/{id}/sync")
+    @PostMapping(value = "/{id}/sync-po")
     public ResponseEntity sync(@RequestHeader("uid") String userId,
                                @RequestHeader("cid") Long companyId,
                                @PathVariable("id") String id) {
         try {
             service.integratePO(companyId, userId, id);
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @DeleteMapping(value = "/{id}/delete")
+    public ResponseEntity delete(@RequestHeader("uid") String userId,
+                               @RequestHeader("cid") Long companyId,
+                               @PathVariable("id") String id) {
+        try {
+            service.delete(companyId, userId, id);
             return ResponseUtils.handlerSuccess();
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
