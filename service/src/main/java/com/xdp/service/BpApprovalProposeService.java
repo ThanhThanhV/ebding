@@ -48,6 +48,7 @@ public class BpApprovalProposeService implements Loggable {
                     .changeEstimate(item.getChangeEstimate())
                     .estimateRemark(item.getEstimateRemark())
                     .warrantyTime(item.getWarrantyTime())
+                    .executionTime(item.getExecutionTime())
                     .createDate(now)
                     .build();
             result.add(propose);
@@ -68,6 +69,7 @@ public class BpApprovalProposeService implements Loggable {
                     item.setChangeEstimate(proposeCommand.getChangeEstimate());
                     item.setEstimateRemark(proposeCommand.getEstimateRemark());
                     item.setWarrantyTime(proposeCommand.getWarrantyTime());
+                    item.setExecutionTime(proposeCommand.getExecutionTime());
                     item.setUpdateBy(actorId);
                     item.setModifiedDate(now);
                 }
