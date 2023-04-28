@@ -20,6 +20,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -97,7 +98,7 @@ public class BiddingPackageApprovalService implements Loggable {
         List<BiddingPackageApproval> biddingPackageApprovals = approvalRepository.filter
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, null, type);
         if (biddingPackageApprovals.isEmpty()) {
-            throw new BusinessException("bidding_package_approval_not_found");
+            return new ArrayList<>();
         }
         List<BpApprovalDto> dto = MapperUtils.map(biddingPackageApprovals, BpApprovalDto.class);
         return dto;
