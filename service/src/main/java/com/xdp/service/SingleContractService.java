@@ -10,7 +10,6 @@ import com.xdp.command.SingleContractFilterCommand;
 import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.SingleContractCheckBiddingDto;
 import com.xdp.dto.SingleContractDto;
-import com.xdp.dto.VendorSelectionPlanDetailDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -271,12 +270,12 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             dto.setBiddingCode(biddingCode);
             dto.setContractType(item.getContractType());
             dto.setContractType(item.getOrderType());
-            partRemain.addAll(Arrays.asList(item.getPartCode().split(",")));
+            partRemain.addAll(Arrays.asList(item.getPartCode().split(";")));
         }
-        VendorSelectionPlanDetailDto vendorSelectionPlanDetailDto = vendorSelectionPlanService.getDetailFromBidding(cid, biddingCode, null);
+        Integer vendorSelectionPlanDetailDto = vendorSelectionPlanService.getAllPart(cid, biddingCode);
 
         Set<String> partAll = new HashSet<>();
-        for (int i = 0; i < vendorSelectionPlanDetailDto.getVspParts().size(); i++) {
+        for (int i = 1; i < vendorSelectionPlanDetailDto; i++) {
             partAll.add(String.valueOf(i));
         }
         dto.setPartAll(partAll);
