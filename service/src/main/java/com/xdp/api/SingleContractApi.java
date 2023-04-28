@@ -77,5 +77,28 @@ public class SingleContractApi extends BaseApi<Document, String> {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @GetMapping(value = "/{biddingCode}/part-remain")
+    public ResponseEntity checkBiddingDto(@RequestHeader("uid") String userId,
+                                 @RequestHeader("cid") Long companyId,
+                                 @PathVariable("biddingCode") String biddingCode) {
+        try {
+            return ResponseUtils.handlerSuccess(service.checkBiddingDto(companyId, userId, biddingCode));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping(value = "/{id}/sync")
+    public ResponseEntity sync(@RequestHeader("uid") String userId,
+                                 @RequestHeader("cid") Long companyId,
+                                 @PathVariable("id") String id) {
+        try {
+            service.integratePO(companyId, userId, id);
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }
 
