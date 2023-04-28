@@ -1,5 +1,7 @@
 package com.xdp.utils;
 
+import camundajar.impl.scala.Int;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -22,5 +24,11 @@ public class StringFormat {
         if (partCodes.size() == 0) return null;
 //        return regex + String.join(regex, partCodes) + regex;
         return String.format("%s%s%s", regex, String.join(regex, partCodes), regex);
+    }
+
+    public static String converToString2(List<Integer> partCodes, String regex) {
+        if (partCodes.size() == 0) return null;
+//        return regex + String.join(regex, partCodes) + regex;
+        return String.format("%s%s%s", regex, String.join(regex, partCodes.toString()), regex);
     }
 }

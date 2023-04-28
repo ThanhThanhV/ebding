@@ -1,0 +1,104 @@
+package com.xdp.api;
+
+import com.xdp.command.SingleContractCommand;
+import com.xdp.command.SingleContractFilterCommand;
+import com.xdp.lib.api.BaseApi;
+import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.model.Document;
+import com.xdp.service.PolicyAndDeployService;
+import com.xdp.service.SingleContractService;
+import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/single-contract")
+public class SingleContractApi extends BaseApi<Document, String> {
+    private final SingleContractService service;
+
+    public SingleContractApi(SingleContractService service, PolicyAndDeployService _policyAndDeployService) {
+        super(service);
+        this.service = service;
+    }
+
+    @PostMapping(value = "/create")
+    public ResponseEntity createContract(@RequestHeader("uid") String userId,
+                                         @RequestHeader("cid") Long companyId,
+                                         @RequestBody SingleContractCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(service.createContract(companyId, userId, command));
+        } catch (Exception var5) {
+            return ResponseUtils.handlerException(var5);
+        }
+    }
+
+    @PutMapping(value = "/update/{contractId}")
+    public ResponseEntity updateContract(@RequestHeader("uid") String userId,
+                                         @RequestHeader("cid") Long companyId,
+                                         @PathVariable("contractId") String contractId,
+                                         @RequestBody SingleContractCommand command) {
+        try {
+            return ResponseUtils.handlerSuccess(service.updateContract(companyId, userId, contractId, command));
+        } catch (Exception var5) {
+            return ResponseUtils.handlerException(var5);
+        }
+    }
+
+    @PostMapping(value = "/filter")
+    public ResponseEntity filter(@RequestHeader("uid") String userId,
+                                 @RequestHeader("cid") Long companyId,
+                                 @RequestBody SingleContractFilterCommand command,
+                                 Pageable pageable) {
+        try {
+            return ResponseUtils.handlerSuccess(service.findAll(companyId, userId, command, pageable));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @GetMapping(value = "/{contractId}/find")
+    public ResponseEntity findOne(@RequestHeader("uid") String userId,
+                                  @RequestHeader("cid") Long companyId,
+                                  @PathVariable("contractId") String contractId) {
+        try {
+            return ResponseUtils.handlerSuccess(service.findById(companyId, userId, contractId));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @GetMapping(value = "/{biddingCode}/contract-type")
+    public ResponseEntity getListContractType(@RequestHeader("uid") String userId,
+                                              @RequestHeader("cid") Long companyId,
+                                              @PathVariable("biddingCode") String biddingCode) {
+        try {
+            return ResponseUtils.handlerSuccess(service.getListContractType(companyId, userId, biddingCode));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @GetMapping(value = "/{biddingCode}/part-remain")
+    public ResponseEntity checkBiddingDto(@RequestHeader("uid") String userId,
+                                          @RequestHeader("cid") Long companyId,
+                                          @PathVariable("biddingCode") String biddingCode) {
+        try {
+            return ResponseUtils.handlerSuccess(service.checkBiddingDto(companyId, userId, biddingCode));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping(value = "/{id}/sync")
+    public ResponseEntity sync(@RequestHeader("uid") String userId,
+                               @RequestHeader("cid") Long companyId,
+                               @PathVariable("id") String id) {
+        try {
+            service.integratePO(companyId, userId, id);
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+}
+

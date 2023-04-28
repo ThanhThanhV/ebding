@@ -1,0 +1,47 @@
+package com.xdp.command;
+
+import camundajar.impl.scala.collection.mutable.HashMap;
+import com.xdp.utils.ValidList;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+
+import javax.persistence.Column;
+import javax.validation.Valid;
+import javax.validation.constraints.NotNull;
+import java.io.Serializable;
+import java.util.Date;
+import java.util.List;
+
+@Data
+@Builder
+@AllArgsConstructor
+@NoArgsConstructor
+@Log4j2
+public class BookingRoomCreateOrUpdateCommand implements Serializable {
+    private String id;
+    @NotNull
+    private String biddingPackageCode; // mã gói thầus
+    @NotNull
+    private String biddingPackageState; // trạng thái
+    @NotNull
+    private String userName; // tài khoản đăng ký (ko chứa email)
+    private String ownerUserName; // username người chủ trì
+    @NotNull
+    private String roomCode; // mã phòng
+    @NotNull
+    private String summary; // tiêu đề
+    @NotNull
+    private Date fromDate; // từ ngày giờ
+    @NotNull
+    private Date toDate; // tới ngày giờ
+    private Integer totalMembers; // tổng số ng tham dự
+    private String note; // ghi chú
+    private String externalUrl; // link cuộc họp online
+    private String externalUrlType; // loại: Khác, MSTeam, CMS : BookingRoomUrlTypeEnum
+    private String reason; // nội dung, lý do
+//    private String state; // trạng thái : BookingRoomStateEnum
+    private List<String> meetingVisitorEmails;// danh sách email tham dự
+}

@@ -255,6 +255,7 @@ public class RequestForQuotationService implements Loggable {
         return MapperUtils.map(requestForQuotationRepository.save(rfq), RequestForQuotationDto.class);
     }
 
+    // push RFQ to SAP
     @Transactional
     public void integrateQuotation(Long companyId, String actor, RfqIntegrateCommand command) {
         getLogger().info("Integrate rfq information to SAP");

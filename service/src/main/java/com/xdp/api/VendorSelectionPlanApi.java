@@ -115,10 +115,10 @@ public class VendorSelectionPlanApi {
     }
 
     @GetMapping("bidding/{id}/part-items")
-    public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+    public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actorId,
                                                 @PathVariable String id, @RequestParam() String vendorId,
                                                 @RequestParam(required = false, defaultValue = "0") String reOffer) {
-        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, id, vendorId, reOffer));
+        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, actorId, id, vendorId, reOffer));
     }
 
     @PostMapping("/{id}/items/update")
@@ -153,7 +153,7 @@ public class VendorSelectionPlanApi {
                                          @RequestParam() String vendorId,
                                          @RequestParam(required = false, defaultValue = "0") String reOffer
     ) {
-        return ResponseUtils.handlerSuccess(vspPartService.calculatePrice(companyId, id, vendorId, reOffer));
+        return ResponseUtils.handlerSuccess(vspPartService.calculatePrice(companyId, actorId, id, vendorId, reOffer));
     }
 
     @GetMapping("/bidding-package/{code}/enquire-quotation-info")

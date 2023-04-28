@@ -159,7 +159,6 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         for (TenderNoticeListDto i : result){
             i.setState(biddingMap.get(i.getBiddingCode()));
         }
-
         return new PageImpl(result, pageable, data.getTotalElements());
     }
 

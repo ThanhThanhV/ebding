@@ -1,0 +1,48 @@
+package com.xdp.model;
+
+import com.xdp.lib.models.PersistableEntity;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+import lombok.experimental.SuperBuilder;
+import org.hibernate.annotations.GenericGenerator;
+
+import javax.persistence.*;
+
+@Entity
+@Data
+@SuperBuilder
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = false)
+@Table(name = "bp_approval_propose")
+public class BpApprovalPropose extends PersistableEntity<String> {
+    @Id
+    @GeneratedValue(generator = "uuid")
+    @GenericGenerator(name = "uuid", strategy = "uuid")
+    private String id;
+    private String biddingPackageApprovalId;
+    private String partCode;
+//    co dieu chinh du toan hay khong
+    private Boolean changeEstimate;
+
+    //    Nguồn vốn sử dụng cho giá trị vượt dự toán *
+    @Column(columnDefinition = "nvarchar(500)")
+    private String financeResource;
+
+    //    Ghi chú
+    @Column(columnDefinition = "nvarchar(500)")
+    private String remark;
+
+    //    thoi han bao hanh
+    @Column(columnDefinition = "nvarchar(255)")
+    private String warrantyTime;
+
+//    ghi chu theo dieu chinh du toan
+    @Column(columnDefinition = "nvarchar(500)")
+    private String estimateRemark;
+
+    @Column(columnDefinition = "nvarchar(500)")
+    private String executionTime;
+}

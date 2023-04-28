@@ -14,7 +14,6 @@ import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.DocumentAppraisalReport;
-import com.xdp.model.NegotiationContractReport;
 import com.xdp.repository.DaReportRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
@@ -102,6 +101,9 @@ public class DocumentAppraisalReportService implements Loggable {
         if(command.getFinanceProposalReport() != null){
             report.setFinanceProposalReport(convertObject(command.getFinanceProposalReport()));
         }
+        if(command.getProposeContractor() != null){
+            report.setProposeContractor(convertObject(command.getProposeContractor()));
+        }
         DocumentAppraisalReport biddingReport = daReportRepository.save(report);
 //        create appraisal content, appraisal content detail
         try{
@@ -174,6 +176,9 @@ public class DocumentAppraisalReportService implements Loggable {
         }
         if(command.getFinanceProposalReport() != null){
             documentAppraisalReport.setFinanceProposalReport(convertObject(command.getFinanceProposalReport()));
+        }
+        if(command.getProposeContractor() != null){
+            documentAppraisalReport.setProposeContractor(convertObject(command.getProposeContractor()));
         }
         DocumentAppraisalReport savedReport = daReportRepository.save(documentAppraisalReport);
 
