@@ -4,6 +4,7 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.BpApprovalCreateUpdateCommand;
 import com.xdp.dto.BpApprovalDto;
+import com.xdp.dto.BpApprovalVendorReportDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -82,6 +83,8 @@ public class BiddingPackageApprovalService implements Loggable {
         if (proposes != null && proposes.size() > 0){
             dto.setProposes(proposes);
         }
+        List<BpApprovalVendorReportDto> vendorReportDtos = bpApprovalVendorReportService.filterByBpApproval(companyId, id);
+        dto.setVendorReports(vendorReportDtos);
         return dto;
     }
 
@@ -122,6 +125,7 @@ public class BiddingPackageApprovalService implements Loggable {
         if (BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(biddingPackageApproval.getType())) {
             bpApprovalProposeService.createOrUpdate(companyId, actorId, id, command.getProposes(), Constants.CMD_UPDATE);
         }
+        bpApprovalVendorReportService.createOrUpdate(companyId, actorId, id, command.getVendorReports(), Constants.CMD_CREATE);
         return biddingPackageApproval;
     }
 }
