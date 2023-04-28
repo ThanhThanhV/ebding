@@ -243,7 +243,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     if (!checkVendorValid.contains(vendor.getVendorCode())) {
                         continue;
                     }
-                    if (checkVendorDup.contains(vendorPart)){
+                    if (checkVendorDup.contains(vendorPart)) {
                         continue;
                     }
                     checkVendorDup.add(vendorPart);
@@ -273,7 +273,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             item.setQuotationPrice(totalPriceQuotation.get(vendorPart));
                         }
                         EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
-                        listEvaluationTech.add(cmd);
+//                        if (item.getQuotationPrice() != null) {
+                            listEvaluationTech.add(cmd);
+//                        }
                     }
                 }
 
@@ -737,6 +739,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Map<String, BigDecimal> vendorPrice = new HashMap<>(); // <vendorCode, total>
             String checkPriceOrMark = "";
             Map<String, Integer> countPass = new HashMap<>();
+            Map<String, Integer> countPassTotal = new HashMap<>();
 
             //nếu chưa có thì tạo mới
             for (EvaluationDocumentDetailCommand i : command.getDetails()) {
@@ -759,6 +762,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .build();
                 //check loại đánh giá là đat/không đạt
                 if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL") && check.get(0).getEvaluationType().contains("KTTHL")) {
+                    if (countPassTotal.get(i.getEvaluationDocumentId()) == null) {
+                        countPassTotal.put(i.getEvaluationDocumentId(), 0);
+                    } else {
+                        Integer count = countPassTotal.get(i.getEvaluationDocumentId());
+                        count++;
+                        countPassTotal.put(i.getEvaluationDocumentId(), count);
+                    }
+
                     if (countPass.get(i.getEvaluationDocumentId()) == null) {
                         countPass.put(i.getEvaluationDocumentId(), 0);
                     } else {
@@ -768,6 +779,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
                 } else if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL")) { //if (evaluationMethod.equals("PASS_OR_FAIL")) {
                     // check loại đánh giá là đat/không đạt
+
+                    if (countPassTotal.get(i.getEvaluationDocumentId()) == null) {
+                        countPassTotal.put(i.getEvaluationDocumentId(), 0);
+                    } else {
+                        Integer count = countPassTotal.get(i.getEvaluationDocumentId());
+                        count++;
+                        countPassTotal.put(i.getEvaluationDocumentId(), count);
+                    }
+
                     if (i.getPass() == null) continue;
                     if (List.of("YES", "NA").contains(i.getPass().toUpperCase())) {
                         if (countPass.get(i.getEvaluationDocumentId()) == null) {
@@ -799,7 +819,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             for (EvaluationDocument evaluationDocument : check) {
                 if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL")) {
-                    if (countPass.get(evaluationDocument.getId()) == command.getDetails().size()) {
+                    if (countPass.get(evaluationDocument.getId()) == countPassTotal.get(evaluationDocument.getId())) {
                         evaluationDocument.setResult("PASS");
                     } else evaluationDocument.setResult("FAIL");
                 }
@@ -848,6 +868,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Map<String, BigDecimal> vendorPrice = new HashMap<>();
             String checkPriceOrMark = "";
             Map<String, Integer> countPass = new HashMap<>();
+            Map<String, Integer> countPassTotal = new HashMap<>();
 
             for (EvaluationDocumentDetailCommand i : command.getDetails()) {
                 for (EvaluationDocumentDetail evaluationDocumentDetail : listEvaluation) {
@@ -862,6 +883,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
                         //check loại đánh giá là đat/không đạt
                         if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL") && check.get(0).getEvaluationType().contains("KTTHL")) {
+
+                            if (countPassTotal.get(i.getEvaluationDocumentId()) == null) {
+                                countPassTotal.put(i.getEvaluationDocumentId(), 0);
+                            } else {
+                                Integer count = countPassTotal.get(i.getEvaluationDocumentId());
+                                count++;
+                                countPassTotal.put(i.getEvaluationDocumentId(), count);
+                            }
+
                             if (countPass.get(i.getEvaluationDocumentId()) == null) {
                                 countPass.put(i.getEvaluationDocumentId(), 0);
                             } else {
@@ -871,6 +901,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             }
                         } else if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL")) { //if (evaluationMethod.equals("PASS_OR_FAIL")) {
                             // check loại đánh giá là đat/không đạt
+
+                            if (countPassTotal.get(i.getEvaluationDocumentId()) == null) {
+                                countPassTotal.put(i.getEvaluationDocumentId(), 0);
+                            } else {
+                                Integer count = countPassTotal.get(i.getEvaluationDocumentId());
+                                count++;
+                                countPassTotal.put(i.getEvaluationDocumentId(), count);
+                            }
+
                             if (i.getPass() == null) continue;
                             if (List.of("YES", "NA").contains(i.getPass().toUpperCase())) {
                                 if (countPass.get(i.getEvaluationDocumentId()) == null) {
@@ -903,7 +942,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             for (EvaluationDocument evaluationDocument : check) {
                 if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL")) {
-                    if (countPass.get(evaluationDocument.getId()) == command.getDetails().size()) {
+                    if (countPass.get(evaluationDocument.getId()) == countPassTotal.get(evaluationDocument.getId())) {
                         evaluationDocument.setResult("PASS");
                     } else evaluationDocument.setResult("FAIL");
                 }
