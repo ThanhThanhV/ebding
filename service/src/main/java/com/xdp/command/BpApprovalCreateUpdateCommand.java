@@ -34,27 +34,7 @@ public class BpApprovalCreateUpdateCommand implements Serializable {
     private String evaluationTime;
     private String type;
     private List<BpApprovalProposeCommand> proposes;
-    private List<BpApprovalVendorCommand> vendors;
-
-    @Data
-    @Builder
-    @AllArgsConstructor
-    @NoArgsConstructor
-    @Log4j2
-    public static class BpApprovalVendorCommand implements Serializable {
-        private String vendorCode;
-        private String vendorName;
-        private String rank;
-        private String partCode;
-        private Boolean negotiatingStatus;
-        private Boolean approveStatus;
-        private String workContent;
-        private String executionTime;
-        private String evaluationResult;
-        private String remark;
-        private String summary;
-        private String techEvaluationStatus;
-    }
+    private List<BpVendorReportCommand> vendorReports;
 
     @Data
     @Builder
@@ -68,5 +48,6 @@ public class BpApprovalCreateUpdateCommand implements Serializable {
         private String remark;
         private String warrantyTime;
         private String estimateRemark;
+        private String executionTime;
     }
 }

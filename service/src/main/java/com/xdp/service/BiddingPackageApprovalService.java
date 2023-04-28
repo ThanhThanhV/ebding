@@ -9,7 +9,6 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageApproval;
 import com.xdp.model.BpApprovalPropose;
-import com.xdp.model.BpApprovalVendor;
 import com.xdp.repository.BiddingPackageApprovalRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BpApprovalStateEnum;
@@ -29,8 +28,8 @@ import java.util.Optional;
 public class BiddingPackageApprovalService implements Loggable {
     private final BiddingPackageApprovalRepository approvalRepository;
     private final BpApprovalProposeService bpApprovalProposeService;
-    private final BpApprovalVendorService bpApprovalVendorService;
     private final ObjectMapper objectMapper;
+    private final BpApprovalVendorReportService bpApprovalVendorReportService;
 
     @Transactional
     public BiddingPackageApproval create(Long companyId, String actorId, BpApprovalCreateUpdateCommand command)
@@ -67,7 +66,7 @@ public class BiddingPackageApprovalService implements Loggable {
         if (BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(command.getType())) {
             bpApprovalProposeService.createOrUpdate(companyId, actorId, id, command.getProposes(), Constants.CMD_CREATE);
         }
-        bpApprovalVendorService.createOrUpdate(companyId, actorId, id, command.getVendors(), Constants.CMD_CREATE);
+        bpApprovalVendorReportService.createOrUpdate(companyId, actorId, id, command.getVendorReports(), Constants.CMD_CREATE);
         return savedApproval;
     }
 
@@ -79,11 +78,7 @@ public class BiddingPackageApprovalService implements Loggable {
             throw new BusinessException("bidding_package_approval_not_found");
         }
         BpApprovalDto dto = MapperUtils.map(biddingPackageApproval, BpApprovalDto.class);
-        List<BpApprovalVendor> vendors = bpApprovalVendorService.findByBpApproval(companyId, id);
         List<BpApprovalPropose> proposes = bpApprovalProposeService.findByBpApproval(companyId, id);
-        if (vendors != null && vendors.size() > 0){
-            dto.setVendors(vendors);
-        }
         if (proposes != null && proposes.size() > 0){
             dto.setProposes(proposes);
         }
@@ -111,9 +106,6 @@ public class BiddingPackageApprovalService implements Loggable {
         if (biddingPackageApprovalOptional.isEmpty()) {
             throw new BusinessException("bidding_package_approval_not_found");
         }
-        if(command.getVendors() == null || command.getVendors().isEmpty()){
-            throw new BusinessException("bidding_package_approval_vendor_empty");
-        }
         String legalBase = null;
         if (command.getLegalBase() != null && command.getLegalBase().size() > 0) {
             legalBase = objectMapper.writeValueAsString(command.getLegalBase());
@@ -126,8 +118,6 @@ public class BiddingPackageApprovalService implements Loggable {
         biddingPackageApproval.setUpdateBy(actorId);
         biddingPackageApproval.setModifiedDate(Date.from(Instant.now()));
         approvalRepository.save(biddingPackageApproval);
-
-        bpApprovalVendorService.createOrUpdate(companyId, actorId, id, command.getVendors(), Constants.CMD_UPDATE);
 
         if (BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(biddingPackageApproval.getType())) {
             bpApprovalProposeService.createOrUpdate(companyId, actorId, id, command.getProposes(), Constants.CMD_UPDATE);
