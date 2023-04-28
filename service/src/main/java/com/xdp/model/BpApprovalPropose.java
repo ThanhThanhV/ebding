@@ -43,6 +43,7 @@ public class BpApprovalPropose extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(500)")
     private String estimateRemark;
 
+//    thoi gian thuc hien hop dong
     @Column(columnDefinition = "nvarchar(500)")
     private String executionTime;
 }
