@@ -59,6 +59,7 @@ public class BiddingPackageApprovalService implements Loggable {
                 .additionalGrounds(command.getAdditionalGrounds())
                 .state(BpApprovalStateEnum.NEW.getValue())
                 .evaluationTime(command.getEvaluationTime())
+                .partNumber(command.getPartNumber())
                 .type(command.getType())
                 .createBy(actorId)
                 .build();

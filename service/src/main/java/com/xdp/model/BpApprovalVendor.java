@@ -55,14 +55,6 @@ public class BpApprovalVendor extends PersistableEntity<String> {
     //    ket qua danh gia pham vi cong viec
     private String evaluationResult;
 
-    //    ghi chu
-    @Column(columnDefinition = "nvarchar(1000)")
-    private String remark;
-
-    //    ket luan
-    @Column(columnDefinition = "nvarchar(1000)")
-    private String summary;
-
     //    trang thai danh gia ky thuat
     private String techEvaluationStatus;
 }
