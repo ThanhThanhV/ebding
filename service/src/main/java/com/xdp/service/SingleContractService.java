@@ -359,14 +359,22 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             throw new BsrException(400, "cannot_sync_because_po_not_approved");
         }
 
-
-
-
         POPushCommand pushCommand = new POPushCommand();
 
         JsonObject payload = JsonObject.mapFrom(pushCommand);
 
         push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/po");
+    }
+
+    @Transactional
+    public void delete(Long cid, String uid, String id) {
+        Optional<SingleContract> singleContract = repository.findById(id);
+        if (singleContract.isEmpty()) {
+            throw new BusinessException("bo_request_report_not_found");
+        }
+        if (singleContract.get().getState().equals("NEW")){
+            repository.deleteById(id);
+        }
     }
 
     @Transactional
