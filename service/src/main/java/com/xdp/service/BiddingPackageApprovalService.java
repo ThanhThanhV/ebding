@@ -119,6 +119,7 @@ public class BiddingPackageApprovalService implements Loggable {
         biddingPackageApproval.setTitle(command.getTitle());
         biddingPackageApproval.setEvaluationTime(command.getEvaluationTime());
         biddingPackageApproval.setLegalBase(legalBase);
+        biddingPackageApproval.setAdditionalGrounds(command.getAdditionalGrounds());
         biddingPackageApproval.setUpdateBy(actorId);
         biddingPackageApproval.setModifiedDate(Date.from(Instant.now()));
         approvalRepository.save(biddingPackageApproval);
