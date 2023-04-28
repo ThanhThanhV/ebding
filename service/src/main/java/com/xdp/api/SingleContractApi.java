@@ -46,9 +46,9 @@ public class SingleContractApi extends BaseApi<Document, String> {
 
     @PostMapping(value = "/filter")
     public ResponseEntity filter(@RequestHeader("uid") String userId,
-                                  @RequestHeader("cid") Long companyId,
-                                  @RequestBody SingleContractFilterCommand command,
-                                  Pageable pageable) {
+                                 @RequestHeader("cid") Long companyId,
+                                 @RequestBody SingleContractFilterCommand command,
+                                 Pageable pageable) {
         try {
             return ResponseUtils.handlerSuccess(service.findAll(companyId, userId, command, pageable));
         } catch (Exception ex) {
@@ -58,8 +58,8 @@ public class SingleContractApi extends BaseApi<Document, String> {
 
     @GetMapping(value = "/{contractId}/find")
     public ResponseEntity findOne(@RequestHeader("uid") String userId,
-                                 @RequestHeader("cid") Long companyId,
-                                 @PathVariable("contractId") String contractId) {
+                                  @RequestHeader("cid") Long companyId,
+                                  @PathVariable("contractId") String contractId) {
         try {
             return ResponseUtils.handlerSuccess(service.findById(companyId, userId, contractId));
         } catch (Exception ex) {
@@ -69,8 +69,8 @@ public class SingleContractApi extends BaseApi<Document, String> {
 
     @GetMapping(value = "/{biddingCode}/contract-type")
     public ResponseEntity getListContractType(@RequestHeader("uid") String userId,
-                                 @RequestHeader("cid") Long companyId,
-                                 @PathVariable("biddingCode") String biddingCode) {
+                                              @RequestHeader("cid") Long companyId,
+                                              @PathVariable("biddingCode") String biddingCode) {
         try {
             return ResponseUtils.handlerSuccess(service.getListContractType(companyId, userId, biddingCode));
         } catch (Exception ex) {
@@ -80,8 +80,8 @@ public class SingleContractApi extends BaseApi<Document, String> {
 
     @GetMapping(value = "/{biddingCode}/part-remain")
     public ResponseEntity checkBiddingDto(@RequestHeader("uid") String userId,
-                                 @RequestHeader("cid") Long companyId,
-                                 @PathVariable("biddingCode") String biddingCode) {
+                                          @RequestHeader("cid") Long companyId,
+                                          @PathVariable("biddingCode") String biddingCode) {
         try {
             return ResponseUtils.handlerSuccess(service.checkBiddingDto(companyId, userId, biddingCode));
         } catch (Exception ex) {
@@ -91,8 +91,8 @@ public class SingleContractApi extends BaseApi<Document, String> {
 
     @PostMapping(value = "/{id}/sync")
     public ResponseEntity sync(@RequestHeader("uid") String userId,
-                                 @RequestHeader("cid") Long companyId,
-                                 @PathVariable("id") String id) {
+                               @RequestHeader("cid") Long companyId,
+                               @PathVariable("id") String id) {
         try {
             service.integratePO(companyId, userId, id);
             return ResponseUtils.handlerSuccess();

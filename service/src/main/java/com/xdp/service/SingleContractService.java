@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
+import com.xdp.command.POPushCommand;
 import com.xdp.command.SingleContractCommand;
 import com.xdp.command.SingleContractFilterCommand;
 import com.xdp.dto.BiddingPackageDto;
@@ -353,7 +354,17 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     @Transactional
     public void integratePO(Long cid, String uid, String id) {
         Optional<SingleContract> singleContract = repository.findById(id);
-        JsonObject payload = JsonObject.mapFrom(singleContract);
+
+        if (!singleContract.get().getState().equals("APPROVED")){
+            throw new BsrException(400, "cannot_sync_because_po_not_approved");
+        }
+
+
+
+
+        POPushCommand pushCommand = new POPushCommand();
+
+        JsonObject payload = JsonObject.mapFrom(pushCommand);
 
         push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/po");
     }
