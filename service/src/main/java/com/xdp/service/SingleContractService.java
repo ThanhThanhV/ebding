@@ -3,13 +3,14 @@ package com.xdp.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectWriter;
 import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
-import com.xdp.command.RfqIntegrateCommand;
 import com.xdp.command.SingleContractCommand;
 import com.xdp.command.SingleContractFilterCommand;
-import com.xdp.dto.*;
+import com.xdp.dto.BiddingPackageDto;
+import com.xdp.dto.SingleContractCheckBiddingDto;
+import com.xdp.dto.SingleContractDto;
+import com.xdp.dto.VendorSelectionPlanDetailDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -28,6 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class SingleContractService extends BaseService<SingleContract, String, SingleContractRepository> implements Loggable {
@@ -262,17 +264,30 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     public SingleContractCheckBiddingDto checkBiddingDto(Long cid, String uid, String biddingCode) {
-        List<SingleContract> list = repository.findByBiddingCodeAndState(biddingCode, "APPROVED");
+        List<SingleContract> list = repository.findByBiddingCodeAndStateIn(biddingCode, Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE"));
         SingleContractCheckBiddingDto dto = new SingleContractCheckBiddingDto();
+        Set<String> partRemain = new HashSet<>();
         for (SingleContract item : list) {
             dto.setBiddingCode(biddingCode);
             dto.setContractType(item.getContractType());
             dto.setContractType(item.getOrderType());
+            partRemain.addAll(Arrays.asList(item.getPartCode().split(",")));
         }
         VendorSelectionPlanDetailDto vendorSelectionPlanDetailDto = vendorSelectionPlanService.getDetailFromBidding(cid, biddingCode, null);
 
-        dto.setPartAll(vendorSelectionPlanDetailDto.getVspParts().size());
-        return new SingleContractCheckBiddingDto();
+        Set<String> partAll = new HashSet<>();
+        for (int i = 0; i < vendorSelectionPlanDetailDto.getVspParts().size(); i++) {
+            partAll.add(String.valueOf(i));
+        }
+        dto.setPartAll(partAll);
+
+        Set<String> differences = new HashSet<>(partAll.stream()
+                .filter(element -> !partRemain.contains(element))
+                .collect(Collectors.toList()));
+
+        dto.setPartRemain(differences);
+
+        return dto;
     }
 
     public Page findAll(Long cid, String uid, SingleContractFilterCommand command, Pageable pageable) {
@@ -337,9 +352,9 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
     // push PO to SAP
     @Transactional
-    public void integratePO(Long cid, String uid, RfqIntegrateCommand command) {
-
-        JsonObject payload = JsonObject.mapFrom(command);
+    public void integratePO(Long cid, String uid, String id) {
+        Optional<SingleContract> singleContract = repository.findById(id);
+        JsonObject payload = JsonObject.mapFrom(singleContract);
 
         push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/po");
     }
