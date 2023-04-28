@@ -78,7 +78,7 @@ public class BiddingPackageApprovalService implements Loggable {
         if (biddingPackageApproval.isEmpty()) {
             throw new BusinessException("bidding_package_approval_not_found");
         }
-        BpApprovalDto dto = MapperUtils.map(biddingPackageApproval, BpApprovalDto.class);
+        BpApprovalDto dto = MapperUtils.map(biddingPackageApproval.get(), BpApprovalDto.class);
         List<BpApprovalPropose> proposes = bpApprovalProposeService.findByBpApproval(companyId, id);
         if (proposes != null && proposes.size() > 0){
             dto.setProposes(proposes);
