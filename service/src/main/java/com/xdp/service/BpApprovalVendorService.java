@@ -30,7 +30,7 @@ public class BpApprovalVendorService implements Loggable {
         if (Constants.CMD_CREATE.equals(action)) {
             create(companyId, actorId, biddingPackageApprovalId, command);
         } else {
-            update(companyId, actorId, biddingPackageApprovalId, command, action);
+            update(companyId, actorId, biddingPackageApprovalId, command);
         }
     }
 
@@ -41,7 +41,7 @@ public class BpApprovalVendorService implements Loggable {
     }
 
     private void update(Long companyId, String actorId, String biddingPackageApprovalId,
-                        List<BpApprovalVendorCommand> commands, String action) {
+                        List<BpApprovalVendorCommand> commands) {
 //        TODO set value of field by type
         List<BpApprovalVendor> vendors = bpApprovalVendorRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus
                 (companyId, biddingPackageApprovalId, Constants.ENTITY_ACTIVE);

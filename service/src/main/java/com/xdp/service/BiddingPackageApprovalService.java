@@ -127,7 +127,7 @@ public class BiddingPackageApprovalService implements Loggable {
         if (BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(biddingPackageApproval.getType())) {
             bpApprovalProposeService.createOrUpdate(companyId, actorId, id, command.getProposes(), Constants.CMD_UPDATE);
         }
-        bpApprovalVendorReportService.createOrUpdate(companyId, actorId, id, command.getVendorReports(), Constants.CMD_CREATE);
+        bpApprovalVendorReportService.createOrUpdate(companyId, actorId, id, command.getVendorReports(), Constants.CMD_UPDATE);
         return biddingPackageApproval;
     }
 }
