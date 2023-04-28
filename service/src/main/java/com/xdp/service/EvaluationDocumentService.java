@@ -273,7 +273,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             item.setQuotationPrice(totalPriceQuotation.get(vendorPart));
                         }
                         EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
-                        listEvaluationTech.add(cmd);
+//                        if (item.getQuotationPrice() != null) {
+                            listEvaluationTech.add(cmd);
+//                        }
                     }
                 }
 
