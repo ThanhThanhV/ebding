@@ -92,6 +92,9 @@ public class SingleContractCommand implements Serializable {
     private String validContractUnit;
     private Integer paymentTime; // số lần thanh toán
     private Integer warehouse; // kho nhập
+    private String incontermType; // kho nhập
+    private String incontermVersion; // kho nhập
+    private String locationRecieve; // kho nhập
     private String needDocument;
 
     //chi tiết điều khoản thanh toán

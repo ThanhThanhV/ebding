@@ -17,6 +17,7 @@ public class SingleContractCheckBiddingDto {
     private String biddingCode;
     private String orderType;
     private String contractType;
+    private String vendorCode;
     private Set<String> partAll;
     private Set<String> partRemain;
 }
