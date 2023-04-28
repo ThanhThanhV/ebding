@@ -27,6 +27,7 @@ public class SingleContract extends PersistableEntity<String> {
     private String contractNumber;
     @Column(columnDefinition = "nvarchar(500)")
     private String contractName;
+    private String vendorCode;
     private String biddingCode;
     @Column(columnDefinition = "nvarchar(500)")
     private String biddingName;
@@ -137,6 +138,9 @@ public class SingleContract extends PersistableEntity<String> {
     private String validContractUnit;
     private Integer paymentTime; // số lần thanh toán
     private Integer warehouse; // kho nhập
+    private String incontermType; // kho nhập
+    private String incontermVersion; // kho nhập
+    private String locationRecieve; // kho nhập
     @Column(columnDefinition = "nvarchar(500)")
     private String needDocument;
 

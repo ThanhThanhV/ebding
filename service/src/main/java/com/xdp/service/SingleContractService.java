@@ -5,9 +5,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
-import com.xdp.command.POPushCommand;
-import com.xdp.command.SingleContractCommand;
-import com.xdp.command.SingleContractFilterCommand;
+import com.xdp.command.*;
 import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.SingleContractCheckBiddingDto;
 import com.xdp.dto.SingleContractDto;
@@ -140,6 +138,9 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .validContractUnit(command.getValidContractUnit())
                 .paymentTime(command.getPaymentTime())
                 .warehouse(command.getWarehouse())
+                .incontermType(command.getIncontermType())
+                .incontermVersion(command.getIncontermVersion())
+                .locationRecieve(command.getLocationRecieve())
                 .needDocument(command.getNeedDocument())
 
                 .state("NEW")
@@ -237,6 +238,9 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         singleContract.setValidContractUnit(command.getValidContractUnit());
         singleContract.setPaymentTime(command.getPaymentTime());
         singleContract.setWarehouse(command.getWarehouse());
+        singleContract.setIncontermType(command.getIncontermType());
+        singleContract.setIncontermVersion(command.getIncontermVersion());
+        singleContract.setLocationRecieve(command.getLocationRecieve());
         singleContract.setNeedDocument(command.getNeedDocument());
         if (command.getPaymentDetail() != null) {
             singleContract.setPaymentDetail(new Gson().toJson(command.getPaymentDetail()));
@@ -263,14 +267,15 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         return singleContract;
     }
 
-    public SingleContractCheckBiddingDto checkBiddingDto(Long cid, String uid, String biddingCode) {
-        List<SingleContract> list = repository.findByBiddingCodeAndStateIn(biddingCode, Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE"));
+    public SingleContractCheckBiddingDto checkBiddingDto(Long cid, String uid, String biddingCode, String vendorCode) {
+        List<SingleContract> list = repository.findByBiddingCodeAndStateInAndVendorCode(biddingCode, Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE"), vendorCode);
         SingleContractCheckBiddingDto dto = new SingleContractCheckBiddingDto();
         Set<String> partRemain = new HashSet<>();
         for (SingleContract item : list) {
             dto.setBiddingCode(biddingCode);
             dto.setContractType(item.getContractType());
             dto.setContractType(item.getOrderType());
+            dto.setVendorCode(item.getVendorCode());
             partRemain.addAll(Arrays.asList(item.getPartCode().split(";")));
         }
         Integer vendorSelectionPlanDetailDto = vendorSelectionPlanService.getAllPart(cid, biddingCode);
@@ -329,12 +334,12 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         return result;
     }
 
-    public List<JsonNode> getListContractType(Long cid, String uid, String biddingCode) {
+    public JsonNode getListContractType(Long cid, String uid, String biddingCode) {
         BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
         List<SingleContract> singleContract = repository.findByBiddingCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
         if (singleContract.size() == 0) {
             String orderType = biddingPackageDto.getBiddingPackageType();
-            return stateService.getNextState(Constants.ORDER_TYPE, Constants.ORDER_TYPE, orderType);
+            return stateService.getNextOrder(Constants.ORDER_TYPE, Constants.ORDER_TYPE, orderType);
         } else {
 
             JsonNode rootNode = null;
@@ -345,7 +350,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 System.out.println(ex.getMessage());
             }
 
-            return List.of(rootNode);
+            return rootNode;
         }
 
     }
@@ -353,14 +358,56 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     // push PO to SAP
     @Transactional
     public void integratePO(Long cid, String uid, String id) {
+        POPushCommand pushCommand = new POPushCommand();
+        POHeaderCommand poHeader = new POHeaderCommand();
+        List<POItemCommand> poItems = new ArrayList<>();
+
         Optional<SingleContract> singleContract = repository.findById(id);
+
+        List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatus(id, Constants.ENTITY_ACTIVE);
 
         if (!singleContract.get().getState().equals("APPROVED")){
             throw new BsrException(400, "cannot_sync_because_po_not_approved");
         }
 
-        POPushCommand pushCommand = new POPushCommand();
+//        poHeader = POHeaderCommand.builder()
+//                .contractType()
+//                .paymentType()
+//                .vendorCode()
+//                .createDate()
+//                .POCode()
+//                .ZPGORG()
+//                .officeCode()
+//                .description()
+//                .letterNumber()
+//                .signDay()
+//                .requestBy()
+//                .officeRequest()
+//                .incontermType()
+//                .incontermVersion()
+//                .location1()
+//                .location2()
+//                .surchargeHeader1()
+//                .priceCondition1()
+//                .surchargeHeader2()
+//                .priceCondition2()
+//                .surchargeHeader3()
+//                .priceCondition3()
+//                .surchargeHeader4()
+//                .priceCondition4()
+//                .currencyHeader()
+//                .lineNumber()
+//                .attachments(new ArrayList<>())
+//                .build();
 
+        for (SingleContractItem item : items){
+            POItemCommand itemCommand = new POItemCommand();
+
+            poItems.add(itemCommand);
+        }
+
+        pushCommand.setPoHeader(poHeader);
+        pushCommand.setPoItems(poItems);
         JsonObject payload = JsonObject.mapFrom(pushCommand);
 
         push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/po");

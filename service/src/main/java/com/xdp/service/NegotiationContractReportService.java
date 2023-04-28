@@ -601,7 +601,7 @@ public class NegotiationContractReportService {
         return result;
     }
 
-    public List<NegotiationContractReportDetail> getListVendorSuccessInPart(Long cid, String uid, String biddingCode, String reOffer, String partCode) {
+    public List<NegotiationContractReportDetail> getListVendorSuccessInPart(Long cid, String uid, String biddingCode, String reOffer) {
 
         List<NegotiationContractReport> check =
                 negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
