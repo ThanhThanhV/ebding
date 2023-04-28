@@ -100,5 +100,17 @@ public class SingleContractApi extends BaseApi<Document, String> {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @DeleteMapping(value = "/{id}/delete")
+    public ResponseEntity delete(@RequestHeader("uid") String userId,
+                               @RequestHeader("cid") Long companyId,
+                               @PathVariable("id") String id) {
+        try {
+            service.delete(companyId, userId, id);
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }
 
