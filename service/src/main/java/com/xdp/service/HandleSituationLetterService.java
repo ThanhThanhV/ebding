@@ -43,6 +43,7 @@ public class HandleSituationLetterService implements Loggable {
     private final HandleSituationDetailService handleSituationDetailService;
     private final ObjectMapper objectMapper;
     private final BiddingPackageVendorService biddingPackageVendorService;
+    private final BiddingPackageService biddingPackageService;
 
     @Transactional
     public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
@@ -261,6 +262,11 @@ public class HandleSituationLetterService implements Loggable {
         }
 
         return handleSituationLetterDto;
+    }
+
+    private String determineBiddingPackageState(Long companyId, String biddingPackageCode){
+
+        return null;
     }
 
 

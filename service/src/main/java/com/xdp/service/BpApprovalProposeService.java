@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.command.BpApprovalCreateUpdateCommand;
+import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.model.BpApprovalPropose;
 import com.xdp.repository.BpApprovalProposeRepository;
@@ -21,10 +22,19 @@ public class BpApprovalProposeService implements Loggable {
 
     @Transactional
     public void createOrUpdate(Long companyId, String actorId, String bpApprovalId,
-                               List<BpApprovalCreateUpdateCommand.BpApprovalProposeCommand> command) {
+                               List<BpApprovalCreateUpdateCommand.BpApprovalProposeCommand> command, String action) {
         if (command == null || command.isEmpty()) {
             return;
         }
+        if (Constants.CMD_CREATE.equals(action)) {
+            create(companyId, actorId, bpApprovalId, command);
+        }else{
+            update(companyId, actorId, bpApprovalId, command);
+        }
+    }
+
+    private void create(Long companyId, String actorId, String bpApprovalId,
+                        List<BpApprovalCreateUpdateCommand.BpApprovalProposeCommand> command) {
         List<BpApprovalPropose> result = new ArrayList<>();
         Date now = Date.from(Instant.now());
         for (BpApprovalCreateUpdateCommand.BpApprovalProposeCommand item : command) {
@@ -45,8 +55,29 @@ public class BpApprovalProposeService implements Loggable {
         bpApprovalProposeRepository.saveAll(result);
     }
 
+    private void update(Long companyId, String actorId, String bpApprovalId,
+                        List<BpApprovalCreateUpdateCommand.BpApprovalProposeCommand> command) {
+        List<BpApprovalPropose> bpApprovalProposes = bpApprovalProposeRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus
+                (companyId, bpApprovalId, Constants.ENTITY_ACTIVE);
+        Date now = Date.from(Instant.now());
+        for (BpApprovalPropose item : bpApprovalProposes) {
+            for (BpApprovalCreateUpdateCommand.BpApprovalProposeCommand proposeCommand : command) {
+                if (CompareUtil.compare(item.getPartCode(), proposeCommand.getPartCode())) {
+                    item.setRemark(proposeCommand.getRemark());
+                    item.setFinanceResource(proposeCommand.getFinanceResource());
+                    item.setChangeEstimate(proposeCommand.getChangeEstimate());
+                    item.setEstimateRemark(proposeCommand.getEstimateRemark());
+                    item.setWarrantyTime(proposeCommand.getWarrantyTime());
+                    item.setUpdateBy(actorId);
+                    item.setModifiedDate(now);
+                }
+            }
+        }
+        bpApprovalProposeRepository.saveAll(bpApprovalProposes);
+    }
+
     @Transactional(readOnly = true)
-    public List<BpApprovalPropose> findByBpApproval(Long companyId, String bpApprovalId){
+    public List<BpApprovalPropose> findByBpApproval(Long companyId, String bpApprovalId) {
         return bpApprovalProposeRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus
                 (companyId, bpApprovalId, Constants.ENTITY_ACTIVE);
     }
