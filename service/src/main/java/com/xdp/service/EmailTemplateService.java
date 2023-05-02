@@ -1,0 +1,126 @@
+package com.xdp.service;
+
+import com.xdp.bsr.exception.BsrException;
+import com.xdp.bsrlib.services.EmailService;
+import com.xdp.bsrlib.services.dto.MailTemplateDto;
+import com.xdp.command.EmailTemplateCommand;
+import com.xdp.dto.EmailTemplateDto;
+import com.xdp.lib.service.BaseService;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.EmailTemplate;
+import com.xdp.repository.EmailTemplateRepository;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+
+@Service
+@Log4j2
+public class EmailTemplateService extends BaseService<EmailTemplate, String, EmailTemplateRepository> implements Loggable {
+
+    private final EmailService _emailService;
+
+    public EmailTemplateService(EmailTemplateRepository repository, EmailService emailService) {
+        super(repository);
+        _emailService = emailService;
+    }
+
+    @Transactional
+    public EmailTemplate createEmailTemplate(Long cid, String uid, EmailTemplateCommand command) {
+        command.setApplication("bsr-service-test");
+        MailTemplateDto config = _emailService.createMailContent(cid, uid, command);
+        if (config.getId() == null) {
+            throw new BsrException(400, "cannot_create");
+        } else {
+            EmailTemplate result = EmailTemplate.builder()
+                    .templateCode(genCode())
+                    .title(command.getTitle())
+                    .noticeConfigId(config.getId())
+                    .typeMail(command.getType())
+                    .emailGroup(command.getEmailGroup())
+                    .impact(command.getImpact())
+                    .build();
+            return repository.save(result);
+        }
+    }
+
+    @Transactional
+    public EmailTemplate updateEmailTemplate(Long cid, String uid, String emailTemplateId, EmailTemplateCommand command) {
+        command.setApplication("bsr-service");
+        Optional<EmailTemplate> check = repository.findById(emailTemplateId);
+
+        if (check.isEmpty()) {
+            throw new BsrException(400, "cannot_found");
+        }
+
+        EmailTemplate emailTemplate = check.get();
+
+        MailTemplateDto config = _emailService.updateMailContent(cid, uid, emailTemplate.getNoticeConfigId(), command);
+        emailTemplate.setTitle(command.getTitle());
+        emailTemplate.setEmailGroup(command.getEmailGroup());
+        emailTemplate.setImpact(command.getImpact());
+        return repository.save(emailTemplate);
+    }
+
+    public EmailTemplateDto getEmailTemplate(Long cid, String uid, String emailTemplateId) {
+        EmailTemplateDto result = new EmailTemplateDto();
+        Optional<EmailTemplate> check = repository.findById(emailTemplateId);
+
+        if (check.isEmpty()) {
+            throw new BsrException(400, "cannot_found");
+        }
+
+        EmailTemplate emailTemplate = check.get();
+        result = MapperUtils.map(emailTemplate, EmailTemplateDto.class);
+
+        MailTemplateDto config = _emailService.getTemplateById(cid, uid, emailTemplate.getNoticeConfigId());
+
+        result.setApplication(config.getApplication());
+        result.setCode(config.getCode());
+        result.setLocale(config.getLocale());
+        result.setAction(config.getAction());
+        result.setChannel(config.getChannel());
+        result.setTitle(config.getTitle());
+        result.setContent(config.getContent());
+        result.setStatus(config.getStatus());
+
+        return result;
+    }
+
+    public List<EmailTemplate> getAllEmailTemplate(Long cid, String uid) {
+        return repository.findAll();
+    }
+
+    @Transactional
+    public EmailTemplate deleteEmailTemplate(Long cid, String uid, String emailTemplateId, Integer status) {
+        Optional<EmailTemplate> check = repository.findById(emailTemplateId);
+
+        if (check.isEmpty()) {
+            throw new BsrException(400, "cannot_found");
+        }
+        EmailTemplate emailTemplate = check.get();
+
+//        MailTemplateDto config = _emailService.deleteMailContent(cid, uid, emailTemplate.getNoticeConfigId());
+
+        emailTemplate.setStatus(status);
+        return repository.save(emailTemplate);
+    }
+
+    private String genCode() {
+        List<EmailTemplate> check = repository.findByType();
+
+        if (check.size() == 0) {
+            return "TEMPLATE_000001";
+        }
+        String count[] = check.get(0).getTemplateCode().split("_");
+        Integer number = Integer.valueOf(count[1]);
+
+        int dem = 6;
+        String format = "%0" + dem + "d";
+
+        return "TEMPLATE_" + String.format(format, Integer.parseInt(count[1]) + 1);
+    }
+}

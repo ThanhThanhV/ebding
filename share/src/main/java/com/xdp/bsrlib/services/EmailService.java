@@ -1,20 +1,16 @@
 package com.xdp.bsrlib.services;
 
-import java.net.URI;
-import java.util.Date;
-import java.util.List;
-import java.util.Properties;
-
 import com.xdp.bsrlib.command.MailTemplateCommand;
 import com.xdp.bsrlib.command.SendEmailCommand;
 import com.xdp.bsrlib.services.dto.MailTemplateDto;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 
 import javax.mail.*;
@@ -22,6 +18,10 @@ import javax.mail.internet.InternetAddress;
 import javax.mail.internet.MimeBodyPart;
 import javax.mail.internet.MimeMessage;
 import javax.mail.internet.MimeMultipart;
+import java.net.URI;
+import java.util.Date;
+import java.util.List;
+import java.util.Properties;
 
 @Service
 @Log4j2
@@ -129,12 +129,13 @@ public class EmailService {
         headers.set("key", ConfigKey);
         headers.set("uid", requestUserId);
         headers.set("cid", String.valueOf(companyId));
-        headers.set("Content-Type","application/json;charset=UTF-8");
+        headers.set("Content-Type", "application/json;charset=UTF-8");
         return headers;
     }
 
     /**
      * get Template
+     *
      * @param userId
      * @param companyId
      * @param channel
@@ -149,17 +150,126 @@ public class EmailService {
         String uri = ConfigURL + "/notice-config/byCodeAction?code=" + code +
                 "&action=" + action + "&application=" + application + "&channel=" + channel;
 
-        ParameterizedTypeReference<BaseResponse<List<MailTemplateDto>>> responseType = new ParameterizedTypeReference<BaseResponse<List<MailTemplateDto>>>(){};
+        ParameterizedTypeReference<BaseResponse<List<MailTemplateDto>>> responseType = new ParameterizedTypeReference<BaseResponse<List<MailTemplateDto>>>() {
+        };
 
         try {
             ResponseEntity res = restTemplate.exchange(new URI(uri), HttpMethod.GET, request, responseType);
             BaseResponse<List<MailTemplateDto>> response = (BaseResponse<List<MailTemplateDto>>) res.getBody();
             if (response.getData().size() > 0) {
-                return (MailTemplateDto)response.getData().get(0);
+                return (MailTemplateDto) response.getData().get(0);
             }
             throw new RuntimeException("template not found");
         } catch (Exception e) {
             throw new RuntimeException(e.getMessage());
+        }
+    }
+
+    public MailTemplateDto getTemplateById(Long companyId, String userId, String id) {
+        RestTemplate restTemplate = new RestTemplate();
+        HttpHeaders headers = getRequest(userId, companyId);
+        HttpEntity<ResponseEntity> request = new HttpEntity<>(headers);
+        String uri = ConfigURL + "/notice-config/" + id;
+
+        ParameterizedTypeReference<BaseResponse<MailTemplateDto>> responseType = new ParameterizedTypeReference<BaseResponse<MailTemplateDto>>() {
+        };
+
+        try {
+            ResponseEntity res = restTemplate.exchange(new URI(uri), HttpMethod.GET, request, responseType);
+            BaseResponse<MailTemplateDto> response = (BaseResponse<MailTemplateDto>) res.getBody();
+            return (MailTemplateDto) response.getData();
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
+    public MailTemplateDto getAllTemplateBy(Long companyId, String userId, String id) {
+        RestTemplate restTemplate = new RestTemplate();
+        HttpHeaders headers = getRequest(userId, companyId);
+        HttpEntity<ResponseEntity> request = new HttpEntity<>(headers);
+        String uri = ConfigURL + "/notice-config/" + id;
+
+        ParameterizedTypeReference<BaseResponse<List<MailTemplateDto>>> responseType = new ParameterizedTypeReference<BaseResponse<List<MailTemplateDto>>>() {
+        };
+
+        try {
+            ResponseEntity res = restTemplate.exchange(new URI(uri), HttpMethod.GET, request, responseType);
+            BaseResponse<List<MailTemplateDto>> response = (BaseResponse<List<MailTemplateDto>>) res.getBody();
+            if (response.getData().size() > 0) {
+                return (MailTemplateDto) response.getData().get(0);
+            }
+            throw new RuntimeException("template not found");
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
+    @Transactional
+    public MailTemplateDto createMailContent(Long companyId, String userId, Object payload) {
+
+        RestTemplate restTemplate = new RestTemplate();
+        HttpHeaders headers = getRequest(userId, companyId);
+        HttpEntity request = new HttpEntity<>(payload, headers);
+
+        String uri = ConfigURL + "/notice-config";
+        ParameterizedTypeReference<BaseResponse<MailTemplateDto>> responseType = new ParameterizedTypeReference<BaseResponse<MailTemplateDto>>() {
+        };
+        try {
+            ResponseEntity res = restTemplate.exchange(new URI(uri), HttpMethod.POST, request, responseType);
+            BaseResponse<MailTemplateDto> response = (BaseResponse<MailTemplateDto>) res.getBody();
+            if (!response.getCode().equals("0")) {
+                throw new BusinessException(response.getCode(), "request error");
+            }
+            return (MailTemplateDto) response.getData();
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            throw new BusinessException("500", e.getMessage());
+        }
+    }
+
+    @Transactional
+    public MailTemplateDto updateMailContent(Long companyId, String userId, String id, Object payload) {
+
+        RestTemplate restTemplate = new RestTemplate();
+        HttpHeaders headers = getRequest(userId, companyId);
+        HttpEntity request = new HttpEntity<>(payload, headers);
+
+        String uri = ConfigURL + "/notice-config/" + id;
+        ParameterizedTypeReference<BaseResponse<MailTemplateDto>> responseType = new ParameterizedTypeReference<BaseResponse<MailTemplateDto>>() {
+        };
+        try {
+            ResponseEntity res = restTemplate.exchange(new URI(uri), HttpMethod.PUT, request, responseType);
+            BaseResponse<MailTemplateDto> response = (BaseResponse<MailTemplateDto>) res.getBody();
+            if (!(res.getStatusCode() == HttpStatus.OK)) {
+                throw new BusinessException(response.getCode(), "request error");
+            }
+            return new MailTemplateDto();
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            throw new BusinessException("500", e.getMessage());
+        }
+    }
+
+    @Transactional
+    public MailTemplateDto deleteMailContent(Long companyId, String userId, String id) {
+
+        RestTemplate restTemplate = new RestTemplate();
+        HttpHeaders headers = getRequest(userId, companyId);
+        HttpEntity request = new HttpEntity<>(headers);
+
+        String uri = ConfigURL + "/notice-config/" + id;
+        ParameterizedTypeReference<BaseResponse<MailTemplateDto>> responseType = new ParameterizedTypeReference<BaseResponse<MailTemplateDto>>() {
+        };
+        try {
+            ResponseEntity res = restTemplate.exchange(new URI(uri), HttpMethod.DELETE, request, responseType);
+            BaseResponse<MailTemplateDto> response = (BaseResponse<MailTemplateDto>) res.getBody();
+            if (!(res.getStatusCode() == HttpStatus.OK)) {
+                throw new BusinessException(response.getCode(), "request error");
+            }
+            return new MailTemplateDto();
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            throw new BusinessException("500", e.getMessage());
         }
     }
 
