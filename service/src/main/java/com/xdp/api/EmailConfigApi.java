@@ -2,6 +2,7 @@ package com.xdp.api;
 
 import com.xdp.bsr.response.BsrResponse;
 import com.xdp.command.EmailConfigCreateCommand;
+import com.xdp.dto.EvaluationFormDto;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.EmailConfig;
@@ -26,7 +27,7 @@ public class EmailConfigApi extends BaseApi<EmailConfig, String> {
                                             @RequestHeader("uid") String uid,
                                             @RequestBody EmailConfigCreateCommand cmd) {
         try {
-            return ResponseUtils.handlerSuccess(service.createNextState(cmd));
+            return ResponseUtils.handlerSuccess(service.creatEmailConfig(cmd));
         } catch (Exception ex) {
             return BsrResponse.handlerException(ex);
         }
@@ -40,13 +41,34 @@ public class EmailConfigApi extends BaseApi<EmailConfig, String> {
         return ResponseUtils.handlerSuccess(service.updateNextState(command));
     }
 
-    @GetMapping("/update")
+    @GetMapping("/get")
     public ResponseEntity getALlProps(@RequestHeader("cid") Long cid,
                                       @RequestHeader("uid") String uid,
+                                      @RequestParam String type,
                                       @RequestParam String refId,
-                                      @RequestParam String refType,
-                                      @RequestBody EmailConfigCreateCommand command) {
-        return ResponseUtils.handlerSuccess(service.getALlProps(refId, refType));
+                                      @RequestParam String refType) {
+        return ResponseUtils.handlerSuccess(service.getALlProps(refId, refType, type));
+    }
+
+    @GetMapping("/test")
+    public ResponseEntity test(@RequestHeader("cid") Long cid,
+                               @RequestHeader("uid") String uid,
+                               @RequestParam String type,
+                               @RequestParam String refId,
+                               @RequestParam String refType) {
+        return ResponseUtils.handlerSuccess(service.getPropsById(refId, refType, type));
+    }
+
+    @GetMapping("/test1")
+    public ResponseEntity test1(@RequestHeader("cid") Long cid,
+                                @RequestHeader("uid") String uid,
+                                @RequestParam String refId,
+                                @RequestParam String refType) {
+        EvaluationFormDto dto = new EvaluationFormDto();
+        dto.setBiddingCode("GT-123");
+        dto.setBiddingName("Goi thau 123");
+        String template = "code: ${biddingCode} and name : ${biddingName}";
+        return ResponseUtils.handlerSuccess(service.fillDataIntoTemplate(refId, refType, dto, template));
     }
 
 

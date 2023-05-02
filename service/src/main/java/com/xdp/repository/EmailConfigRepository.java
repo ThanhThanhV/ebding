@@ -9,5 +9,5 @@ import java.util.Optional;
 @Repository
 public interface EmailConfigRepository extends BaseRepo<EmailConfig, String> {
 
-    Optional<EmailConfig> findByRefIdAndRefType(String refId, String refType);
+    Optional<EmailConfig> findByRefIdAndRefTypeAndType(String refId, String refType, String type);
 }

@@ -1,0 +1,78 @@
+package com.xdp.api;
+
+import com.xdp.bsr.response.BsrResponse;
+import com.xdp.command.EmailConfigCreateCommand;
+import com.xdp.command.EmailTemplateCommand;
+import com.xdp.dto.EvaluationFormDto;
+import com.xdp.lib.api.BaseApi;
+import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.model.EmailConfig;
+import com.xdp.model.EmailTemplate;
+import com.xdp.service.EmailConfigService;
+import com.xdp.service.EmailTemplateService;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+
+@RestController
+@RequestMapping("/email-template")
+public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
+
+    public final EmailTemplateService service;
+
+    public EmailTemplateApi(EmailTemplateService service) {
+        super(service);
+        this.service = service;
+    }
+
+    @PostMapping("/create")
+    public ResponseEntity createEmailConfig(@RequestHeader("cid") Long cid,
+                                            @RequestHeader("uid") String uid,
+                                            @RequestBody EmailTemplateCommand cmd) {
+        try {
+            return ResponseUtils.handlerSuccess(service.createEmailTemplate(cid, uid, cmd));
+        } catch (Exception ex) {
+            return BsrResponse.handlerException(ex);
+        }
+
+    }
+
+    @PutMapping("/update/{id}")
+    public ResponseEntity updateEmailConfig(@RequestHeader("cid") Long cid,
+                                            @RequestHeader("uid") String uid,
+                                            @PathVariable("id") String id,
+                                            @RequestBody EmailTemplateCommand command) {
+        return ResponseUtils.handlerSuccess(service.updateEmailTemplate(cid, uid, id, command));
+    }
+
+    @GetMapping("/get-by-id/{id}")
+    public ResponseEntity getALlProps(@RequestHeader("cid") Long cid,
+                                      @RequestHeader("uid") String uid,
+                                      @PathVariable("id") String id) {
+        return ResponseUtils.handlerSuccess(service.getEmailTemplate(cid, uid, id));
+    }
+
+    @GetMapping("/all-template")
+    public ResponseEntity test(@RequestHeader("cid") Long cid,
+                               @RequestHeader("uid") String uid) {
+        return ResponseUtils.handlerSuccess(service.getAllEmailTemplate(cid, uid));
+    }
+
+    @PutMapping("/change-status/{id}")
+    public ResponseEntity test1(@RequestHeader("cid") Long cid,
+                                @RequestHeader("uid") String uid,
+                                @PathVariable("id") String id,
+                                @RequestParam Integer status) {
+        return ResponseUtils.handlerSuccess(service.deleteEmailTemplate(cid, uid, id, status));
+    }
+
+
+//    @DeleteMapping("/delete/{id}")
+//    public ResponseEntity deleteUnit(@RequestHeader("cid") Long cid,
+//                                     @RequestHeader("uid") String uid,
+//                                     @PathVariable("id") String id) {
+//        return ResponseUtils.handlerSuccess(service.deleteUnit(cid, uid, id));
+//    }
+
+
+}
