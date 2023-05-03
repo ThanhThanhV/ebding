@@ -54,8 +54,9 @@ public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
 
     @GetMapping("/all-template")
     public ResponseEntity test(@RequestHeader("cid") Long cid,
-                               @RequestHeader("uid") String uid) {
-        return ResponseUtils.handlerSuccess(service.getAllEmailTemplate(cid, uid));
+                               @RequestHeader("uid") String uid,
+                               @RequestParam(required = false) Integer status) {
+        return ResponseUtils.handlerSuccess(service.getAllEmailTemplate(cid, uid, status));
     }
 
     @PutMapping("/change-status/{id}")

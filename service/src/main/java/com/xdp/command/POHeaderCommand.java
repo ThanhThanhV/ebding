@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.xdp.dto.AttachmentsDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -21,7 +22,9 @@ public class POHeaderCommand implements Serializable {
     private String paymentType;
     private String vendorCode;
     private Date createDate;
+    @JsonProperty("POCode")
     private String POCode ;
+    @JsonProperty("ZPGORG")
     private String ZPGORG;
     private String officeCode;
     private String description;
