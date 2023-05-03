@@ -17,4 +17,6 @@ public interface EmailTemplateRepository extends BaseRepo<EmailTemplate, String>
             "order by bd.createDate " +
             "DESC")
     List<EmailTemplate> findByType();
+
+    List<EmailTemplate> findByStatus(Integer status);
 }

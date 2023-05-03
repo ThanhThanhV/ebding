@@ -90,8 +90,13 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         return result;
     }
 
-    public List<EmailTemplate> getAllEmailTemplate(Long cid, String uid) {
-        return repository.findAll();
+    public List<EmailTemplate> getAllEmailTemplate(Long cid, String uid, Integer status) {
+        if (status == null){
+            return repository.findAll();
+        } else {
+            return repository.findByStatus(status);
+        }
+
     }
 
     @Transactional

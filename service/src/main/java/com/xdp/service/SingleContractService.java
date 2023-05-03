@@ -6,9 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.*;
-import com.xdp.dto.BiddingPackageDto;
-import com.xdp.dto.SingleContractCheckBiddingDto;
-import com.xdp.dto.SingleContractDto;
+import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -24,8 +22,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -248,7 +248,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
         repository.save(singleContract);
 
-        List<SingleContractItem> listItem = singleContractItemRepository.findBySingleContractIdAndStatus(id, Constants.ENTITY_ACTIVE);
+        List<SingleContractItem> listItem = singleContractItemRepository.findBySingleContractIdAndStatusOrderByPartCode(id, Constants.ENTITY_ACTIVE);
 
         for (SingleContractItem detail : command.getItems()) {
             for (SingleContractItem item : listItem) {
@@ -329,7 +329,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     public SingleContractDto findById(Long cid, String uid, String id) {
         Optional<SingleContract> list = repository.findById(id);
         SingleContractDto result = MapperUtils.map(list.get(), SingleContractDto.class);
-        List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatus(id, Constants.ENTITY_ACTIVE);
+        List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatusOrderByPartCode(id, Constants.ENTITY_ACTIVE);
         result.setItems(items);
         return result;
     }
@@ -361,53 +361,111 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         POPushCommand pushCommand = new POPushCommand();
         POHeaderCommand poHeader = new POHeaderCommand();
         List<POItemCommand> poItems = new ArrayList<>();
+        List<AttachmentsDto> poAttachment = new ArrayList<>();
+        List<ErrorDto> poError = new ArrayList<>();
 
-        Optional<SingleContract> singleContract = repository.findById(id);
-
-        List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatus(id, Constants.ENTITY_ACTIVE);
-
-        if (!singleContract.get().getState().equals("APPROVED")){
+        Optional<SingleContract> singleContractOptional = repository.findById(id);
+        if (singleContractOptional.isEmpty()) {
+            throw new BsrException(400, "not_found");
+        }
+        if (!singleContractOptional.get().getState().equals("APPROVED")) {
             throw new BsrException(400, "cannot_sync_because_po_not_approved");
         }
+        SingleContract singleContract = singleContractOptional.get();
 
-//        poHeader = POHeaderCommand.builder()
-//                .contractType()
-//                .paymentType()
-//                .vendorCode()
-//                .createDate()
-//                .POCode()
-//                .ZPGORG()
-//                .officeCode()
-//                .description()
-//                .letterNumber()
-//                .signDay()
-//                .requestBy()
-//                .officeRequest()
-//                .incontermType()
-//                .incontermVersion()
-//                .location1()
-//                .location2()
-//                .surchargeHeader1()
-//                .priceCondition1()
-//                .surchargeHeader2()
-//                .priceCondition2()
-//                .surchargeHeader3()
-//                .priceCondition3()
-//                .surchargeHeader4()
-//                .priceCondition4()
-//                .currencyHeader()
-//                .lineNumber()
-//                .attachments(new ArrayList<>())
-//                .build();
+        List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatusOrderByPartCode(id, Constants.ENTITY_ACTIVE);
 
-        for (SingleContractItem item : items){
-            POItemCommand itemCommand = new POItemCommand();
+        Date now = Date.from(Instant.now());
+        String POCode = "PO/CODE-" + now.getTime();
+        BigDecimal totalCost = new BigDecimal(0);
+        BigDecimal totalPrice = new BigDecimal(0);
+        Integer countLine = 0;
+        Integer number = 1;
+
+        // ITEMS
+        for (SingleContractItem item : items) {
+            POItemCommand itemCommand = POItemCommand.builder()
+                    .collectiveNumber(POCode)
+                    .collectiveNumberItem(String.valueOf(number))
+                    .requistion("người yêu cầu item") // cần hỏi lại
+                    .supplyCode(item.getSupplyCode())
+                    .quantity(String.valueOf(item.getQuantity()))
+                    .unit(item.getBaseUnit())
+                    .requestDate(singleContract.getCreateDate())
+                    .price(String.valueOf(item.getPricePerItem()))
+                    .currency(singleContract.getBiddingCurrency())
+                    .orderUnit("Mã đơn vị đặt hàng") // cần hỏi lại
+                    .ZPLANT("1200")
+                    .wareHouseInput(String.valueOf(singleContract.getWarehouse()))
+                    .equipmentCode(item.getEquipmentCode())
+                    .tagCode(item.getTagCode())
+                    .WOCode(item.getWOCode())
+                    .WODescription(item.getWOdescription())
+                    .refPR("lay tu PR") // cần hỏi lại
+                    .refPRLine("line item PR được nhận từ SAP ( 10/20/30/40,..)") // cần hỏi lại
+                    .taxCode(String.valueOf(item.getTax()))
+                    .ZDEL(null)
+                    .conditionCode1(String.valueOf(item.getTax()))
+                    .priceConditionCode1(String.valueOf(item.getSalePrice()))
+
+                    .itemCurrency(singleContract.getBiddingCurrency())
+                    .note1(item.getDescription()) // caàn hỏi lại
+                    .note1(item.getDescription())
+                    .build();
+
 
             poItems.add(itemCommand);
+            // tính toán các phí cho HEADER
+            totalCost = totalCost.add(item.getOtherCost()).add(item.getPackCost());
+            countLine++;
+            number++;
         }
 
+        //@@TODO cần hỏi lại BA và DEV những comment "cần hỏi lại"
+        // HEADER
+        poHeader = POHeaderCommand.builder()
+                .contractType(singleContract.getContractType())
+                .paymentType(singleContract.getPaymentMethod())
+                .vendorCode(singleContract.getVendorCode())
+                .createDate(singleContract.getCreateDate())
+                .POCode(POCode)
+                .ZPGORG("1000")
+                .officeCode(" mã bộ phận") // cần hỏi lại
+                .description(singleContract.getNote())
+                .letterNumber("lấy từ eoffice") // cần hỏi lại
+                .signDay("lấy từ eoffice") // cần hỏi lại
+                .requestBy("lấy từ PR") // cần hỏi lại
+                .officeRequest("Lấy từ GT") // cần hỏi lại
+                .incontermType(singleContract.getIncontermType())
+                .incontermVersion(singleContract.getIncontermVersion())
+
+                .surchargeHeader1(String.valueOf(totalCost)) // cần hỏi lại
+                .priceCondition1(String.valueOf(totalCost)) // cần hỏi lại
+                .surchargeHeader2(null)
+                .priceCondition2(null)
+                .surchargeHeader3(null)
+                .priceCondition3(null)
+                .surchargeHeader4(null)
+                .priceCondition4(null)
+                .currencyHeader(singleContract.getBiddingCurrency())
+                .lineNumber(String.valueOf(countLine))
+                .attachments(new ArrayList<>())
+                .build();
+        int locationLength = singleContract.getLocationRecieve().length() - 1;
+        if (locationLength < 70) {
+            poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, locationLength));
+            poHeader.setLocation2(null);
+        } else {
+            poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, 69));
+            poHeader.setLocation2(singleContract.getLocationRecieve().substring(79));
+        }
+
+
         pushCommand.setPoHeader(poHeader);
-        pushCommand.setPoItems(poItems);
+        pushCommand.setItems(poItems);
+        pushCommand.setFiles(poAttachment);
+        pushCommand.setError(poError);
+
         JsonObject payload = JsonObject.mapFrom(pushCommand);
 
         push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/po");
@@ -419,7 +477,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (singleContract.isEmpty()) {
             throw new BusinessException("bo_request_report_not_found");
         }
-        if (singleContract.get().getState().equals("NEW")){
+        if (singleContract.get().getState().equals("NEW")) {
             repository.deleteById(id);
         }
     }
