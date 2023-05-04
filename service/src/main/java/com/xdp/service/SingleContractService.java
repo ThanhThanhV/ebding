@@ -11,8 +11,10 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackageItem;
 import com.xdp.model.SingleContract;
 import com.xdp.model.SingleContractItem;
+import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.SingleContractItemRepository;
 import com.xdp.repository.SingleContractRepository;
 import com.xdp.utils.constant.Constants;
@@ -38,10 +40,11 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     private final BiddingPackageService biddingPackageService;
     private final PurchaseRequisitionService pr;
     private final VendorSelectionPlanService vendorSelectionPlanService;
+    private final BiddingPackageItemRepository biddingPackageItemRepository;
 
     private final ObjectMapper mapper;
 
-    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService, BiddingPackageService biddingPackageService, PurchaseRequisitionService pr, VendorSelectionPlanService vendorSelectionPlanService, ObjectMapper mapper) {
+    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService, BiddingPackageService biddingPackageService, PurchaseRequisitionService pr, VendorSelectionPlanService vendorSelectionPlanService, BiddingPackageItemRepository biddingPackageItemRepository, ObjectMapper mapper) {
         super(repository);
         this.push = push;
         this.singleContractItemRepository = singleContractItemRepository;
@@ -49,6 +52,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         this.biddingPackageService = biddingPackageService;
         this.pr = pr;
         this.vendorSelectionPlanService = vendorSelectionPlanService;
+        this.biddingPackageItemRepository = biddingPackageItemRepository;
         this.mapper = mapper;
     }
 
@@ -380,7 +384,26 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, singleContract.getBiddingCode());
         List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatusOrderByPartCode(id, Constants.ENTITY_ACTIVE);
 
+        Set<String> ids = new HashSet<>();
+        Map<String, String> mappingRequester = new HashMap<>();
+        Map<String, String> mappingRequesterUnit = new HashMap<>();
+        Map<String, String> mappingPR = new HashMap<>();
+        for (SingleContractItem item : items){
+            ids.add(item.getItemId());
+        }
+
         List<PurchaseRequisitionDto> prs = pr.filterByPrNumbers(cid, new HashSet<>(Arrays.asList(biddingPackage.getPrNumbers().split(","))));
+
+        for (PurchaseRequisitionDto i : prs){
+            mappingRequester.put(i.getPrNumber(), i.getRequester());
+            mappingRequesterUnit.put(i.getPrNumber(), i.getRequesterUnit());
+        }
+
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndIdInAndStatus(cid, ids, Constants.ENTITY_ACTIVE);
+
+        for (BiddingPackageItem biddingPackageItem : biddingPackageItems){
+            mappingRequester.put(biddingPackageItem.getId(), biddingPackageItem.getPrNumber());
+        }
 
         StringBuilder requester = new StringBuilder();
         StringBuilder requestUnit = new StringBuilder();
@@ -392,7 +415,6 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         Date now = Date.from(Instant.now());
         String POCode = "PO/CODE-" + now.getTime();
         BigDecimal totalCost = new BigDecimal(0);
-        BigDecimal totalPrice = new BigDecimal(0);
         Integer countLine = 0;
         Integer number = 1;
 
@@ -401,14 +423,14 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             POItemCommand itemCommand = POItemCommand.builder()
                     .collectiveNumber(POCode)
                     .collectiveNumberItem(String.valueOf(number))
-                    .requistion("người yêu cầu item") // cần hỏi lại
+                    .requistion(mappingRequester.get(mappingPR.get(item.getItemId())))
                     .supplyCode(item.getSupplyCode())
                     .quantity(String.valueOf(item.getQuantity()))
                     .unit(item.getBaseUnit())
                     .requestDate(singleContract.getCreateDate())
                     .price(String.valueOf(item.getPricePerItem()))
                     .currency(singleContract.getBiddingCurrency())
-                    .orderUnit("Mã đơn vị đặt hàng") // cần hỏi lại
+                    .orderUnit(mappingRequesterUnit.get(mappingPR.get(item.getItemId())))
                     .ZPLANT("1200")
                     .wareHouseInput(String.valueOf(singleContract.getWarehouse()))
                     .equipmentCode(item.getEquipmentCode())
@@ -423,8 +445,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     .priceConditionCode1(String.valueOf(item.getSalePrice()))
 
                     .itemCurrency(singleContract.getBiddingCurrency())
-                    .note1(item.getDescription()) // caàn hỏi lại
                     .note1(item.getDescription())
+                    .note2(null)
                     .build();
 
 
@@ -444,7 +466,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .createDate(singleContract.getCreateDate())
                 .POCode(POCode)
                 .ZPGORG("1000")
-                .officeCode("mã bộ phận") // cần hỏi lại
+                .officeCode(biddingPackage.getBuyer())
                 .description(singleContract.getNote())
                 .letterNumber(singleContract.getLetterNumber())
                 .signDay(singleContract.getSignDay())
@@ -453,8 +475,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .incontermType(singleContract.getIncontermType())
                 .incontermVersion(singleContract.getIncontermVersion())
 
-                .surchargeHeader1(String.valueOf(totalCost)) // cần hỏi lại
-                .priceCondition1(String.valueOf(totalCost)) // cần hỏi lại
+                .surchargeHeader1("item") // luôn trả về string = "item"
+                .priceCondition1(String.valueOf(totalCost))
                 .surchargeHeader2(null)
                 .priceCondition2(null)
                 .surchargeHeader3(null)
@@ -482,7 +504,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
         JsonObject payload = JsonObject.mapFrom(pushCommand);
 
-        push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/po");
+        push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-po");
     }
 
     @Transactional
