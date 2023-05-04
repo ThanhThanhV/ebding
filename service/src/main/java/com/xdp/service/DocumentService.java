@@ -196,7 +196,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
     }
 
-    private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state, String reason, List<Document> docs) {
+    private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state, String reason,
+                                List<Document> docs, ReceiveEOfficeCommand documentAction) {
         // chủ trương & tổ triển khai
         // PolicyAndDeploy
         if (Objects.equals(refType, PolicyAndDeploy.class.getSimpleName())) {
@@ -242,7 +243,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             // vòng loop
             for (String _refType : refObjects.keySet()) {
-                updateRefState(companyId, _refType, refObjects.get(_refType), state, docs);
+                updateRefState(companyId, _refType, refObjects.get(_refType), state, docs, documentAction);
             }
         }
         // BiddingPackage QA
@@ -277,6 +278,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         // EvaluationDocument
         else if (Objects.equals(refType, HandleSituationLetter.class.getSimpleName())) {
             StaticContextAccessor.getBean(HandleSituationLetterService.class).handleEOffice(companyId, refId, state, reason);
+        }
+        // SingleContract
+        else if (Objects.equals(refType, SingleContract.class.getSimpleName())) {
+            StaticContextAccessor.getBean(SingleContractService.class).handleEOffice(companyId, refId, state, reason, documentAction);
         }
         else {
             throw new BsrException(500, "refType-not-found");
@@ -440,8 +445,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
     }
 
-    private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state, List<Document> docs) {
-        this.updateRefState(companyId, refType, refId, state, null, docs);
+    private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state, List<Document> docs
+            , ReceiveEOfficeCommand documentAction) {
+        this.updateRefState(companyId, refType, refId, state, null, docs, documentAction);
     }
 
     private void updateDocumentState(List<Document> docs, EOStateEnum state, ReceiveEOfficeCommand documentAction){
@@ -586,7 +592,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         try {
             push.pushData(companyId, uid, "vi", payload, "/eprocure-to-sap/push-eoffice");
-            updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING, documents);
+            updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING, documents, null);
 
         } catch (Exception ex) {
             throw new BsrException(400, ex.getMessage());
@@ -628,7 +634,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     if (docs.size() != documentAction.getFiles().size()) {
                         throw new BsrException(400, "count_of_files_not_enough");
                     }
-                    this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs);
+                    this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs, documentAction);
                     this.updateDocumentState(docs, state, documentAction);
 
                     // Tạo số quyết định trong bảng Decide trong master data, gắn với refType, refId
@@ -655,7 +661,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             case CANCELED:
             case DRAFT:
                 log.info("[Debug - other] =" + state);
-                this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, documentAction.getReason(), docs);
+                this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, documentAction.getReason(), docs, documentAction);
                 this.updateDocumentState(docs, state, documentAction);
                 break;
             case SIGNING:

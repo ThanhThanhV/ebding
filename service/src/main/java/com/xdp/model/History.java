@@ -31,4 +31,5 @@ public class History extends PersistableEntity<String> {
     private String content;
     @NotNull
     private String action;
+    private String parentRef; // link tới parent
 }
