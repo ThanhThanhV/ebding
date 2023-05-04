@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsrlib.services.EmailService;
 import com.xdp.bsrlib.services.dto.MailTemplateDto;
+import com.xdp.bsrlib.utils.enums.MailTemplateEnum;
 import com.xdp.command.EmailTemplateCommand;
 import com.xdp.dto.EmailTemplateDto;
 import com.xdp.lib.service.BaseService;
@@ -14,8 +15,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @Log4j2
@@ -97,6 +97,25 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
             return repository.findByStatus(status);
         }
 
+    }
+
+    @Transactional(readOnly = true)
+    public List<HashMap<String, String>> defaultContent(Long companyId, String uid, String code) {
+        List<HashMap<String, String>> codes = new ArrayList<>();
+        HashMap<String, String> mapcheck = new HashMap<>();
+
+        for (Map.Entry<String, List<HashMap<String, HashMap<String, String>>>> item : MailTemplateEnum.mapGroup().entrySet()) {
+            if (item.getValue().get(0).containsKey(code)) {
+                if (mapcheck.equals(item.getValue().get(0).get(code))){
+                    continue;
+                }
+                mapcheck = item.getValue().get(0).get(code);
+
+                codes.add(item.getValue().get(0).get(code));
+            }
+        }
+
+        return codes;
     }
 
     @Transactional

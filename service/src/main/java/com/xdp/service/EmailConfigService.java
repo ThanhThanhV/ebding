@@ -84,7 +84,6 @@ public class EmailConfigService extends BaseService<EmailConfig, String, EmailCo
 
         emailConfig.setRefId(command.getRefId());
         emailConfig.setRefType(command.getRefType());
-        emailConfig.setState(String.valueOf(states));
         String json;
         try {
             ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
