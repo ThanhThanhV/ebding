@@ -22,4 +22,5 @@ public class DecideDto {
     private String description; // trích yếu
     private String type;
     private String ebiddingType;
+    private String refType;
 }
