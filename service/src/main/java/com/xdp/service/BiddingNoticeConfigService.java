@@ -18,6 +18,7 @@ import com.xdp.repository.NoticeConfigItemRepository;
 import com.xdp.repository.NoticeConfigRepository;
 import com.xdp.utils.StringFormat;
 import io.netty.util.Constant;
+import org.apache.commons.collections.map.DefaultedMap;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -41,6 +42,26 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
         List<NoticeConfig> noticeConfigs = repository.filter(companyId);
 
         return MapperUtils.map(noticeConfigs, NoticeConfigDto.class);
+    }
+
+    @Transactional(readOnly = true)
+    public List<NoticeConfigDto> defaultContent(Long companyId, String uid) {
+//        List<NoticeConfig> noticeConfigs = repository.filter(companyId);
+        HashMap<String, String> selectionVendorForms = new HashMap<String, String>() {{
+            put("key1", "value1");  // Trình phê duyệt các Tổ triển khai
+//            put("key2", "value2");  // Thẩm định dự toán
+//            put("key2", "value2");  // Soạn thảo HSMT/HSYC
+//            put("key2", "value2");  // Thẩm định HSMT
+//            put("key2", "value2");  // Trình phê duyệt KHLCNT
+//            put("key2", "value2");  // Phê duyệt KHLCNT
+//            put("key2", "value2");  // Đăng báo
+//            put("key2", "value2");  // Gửi công văn
+//            put("key2", "value2");  // Đánh giá HSDT
+//            put("key2", "value2");  // Phê duyệt kết quả LCNT
+        }};
+
+//        return MapperUtils.map(noticeConfigs, NoticeConfigDto.class);
+        return null;
     }
 
     @Transactional

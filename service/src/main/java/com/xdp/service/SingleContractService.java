@@ -19,6 +19,7 @@ import com.xdp.repository.SingleContractItemRepository;
 import com.xdp.repository.SingleContractRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.SingleContractStateEnum;
+import com.xdp.utils.enums.EOStateEnum;
 import io.vertx.core.json.JsonObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -517,21 +518,63 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             repository.deleteById(id);
         }
     }
-
     @Transactional
-    public SingleContract changeState(Long companyId, String actorId, String id, String nextState) {
-        Optional<SingleContract> singleContract = repository.findById(id);
-        if (singleContract.isEmpty()) {
-            throw new BusinessException("bo_request_report_not_found");
-        }
-        boolean isExistNextState = stateService.checkNextState
-                (com.xdp.utils.constant.Constants.SINGLE_CONTRACT,
-                        com.xdp.utils.constant.Constants.SINGLE_CONTRACT, nextState);
+    public SingleContract changeState(Long companyId, String actorId, String id, String nextState,
+                                      ReceiveEOfficeCommand documentAction) {
+        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new BsrException(400, "bo_request_report_not_found"));
+
+        boolean isExistNextState = stateService.checkNextState(com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT,
+                com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT, nextState);
+
         if (!isExistNextState) {
             throw new BusinessException("bo_request_report_state_invalid");
         }
-        singleContract.get().setState(nextState);
-        return repository.save(singleContract.get());
+
+        singleContract.setState(nextState);
+
+        // decide date from eoffice
+        if (nextState.equals(SingleContractStateEnum.APPROVED.getValue()) && documentAction != null) {
+            singleContract.setLetterNumber(documentAction.getSymbol());
+            singleContract.setSignDay(documentAction.getApprovedDate());
+        }
+
+        singleContract = repository.save(singleContract);
+        return singleContract;
+    }
+
+    @Transactional
+    public SingleContract changeState(Long companyId, String actorId, String id, String nextState) {
+        return changeState(companyId, actorId, id, nextState, null);
+    }
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason, ReceiveEOfficeCommand documentAction) {
+        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            nexState = SingleContractStateEnum.APPROVED.getValue();
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = SingleContractStateEnum.CANCELED_EOFFICE.getValue();
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = SingleContractStateEnum.CANCELED_EOFFICE.getValue();
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = SingleContractStateEnum.PENDING.getValue();
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = SingleContractStateEnum.REJECT.getValue();
+
+        } else if (state == EOStateEnum.DRAFT) {
+            nexState = SingleContractStateEnum.RETRIEVE.getValue();
+
+        } else {
+            // nexState = null;
+        }
+        if (nexState != null) {
+            changeState(companyId, null, singleContract.getId(), nexState);
+        }
     }
 
 }
