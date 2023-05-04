@@ -372,7 +372,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             throw new BsrException(400, "cannot_sync_because_po_not_approved");
         }
         SingleContract singleContract = singleContractOptional.get();
-
+        BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, singleContract.getBiddingCode());
         List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatusOrderByPartCode(id, Constants.ENTITY_ACTIVE);
 
         Date now = Date.from(Instant.now());
@@ -401,8 +401,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     .tagCode(item.getTagCode())
                     .WOCode(item.getWOCode())
                     .WODescription(item.getWOdescription())
-                    .refPR("lay tu PR") // cần hỏi lại
-                    .refPRLine("line item PR được nhận từ SAP ( 10/20/30/40,..)") // cần hỏi lại
+                    .refPR(biddingPackage.getDivisionRefNos())
+                    .refPRLine(biddingPackage.getPrNumbers())
                     .taxCode(String.valueOf(item.getTax()))
                     .ZDEL(null)
                     .conditionCode1(String.valueOf(item.getTax()))

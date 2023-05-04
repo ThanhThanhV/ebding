@@ -15,7 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class ReportCotentDto {
-    private String partCode ;
+//    private String partCode ;
     private String reportContent;
     private String reportResult;
 }

@@ -601,7 +601,7 @@ public class NegotiationContractReportService {
         return result;
     }
 
-    public List<NegotiationContractReportDetail> getListVendorSuccessInPart(Long cid, String uid, String biddingCode, String reOffer) {
+    public List<NegotiationContractReportDetailDto> getListVendorSuccessInPart(Long cid, String uid, String biddingCode, String reOffer) {
 
         List<NegotiationContractReport> check =
                 negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
@@ -610,11 +610,14 @@ public class NegotiationContractReportService {
         for (NegotiationContractReport partDone : check) {
             ids.add(partDone.getId());
         }
-
+        List<NegotiationContractReportDetailDto> result = new ArrayList<>();
         List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
-
-        return list;
+        for (NegotiationContractReportDetail detail : list) {
+            NegotiationContractReportDetailDto detailDtos = MapperUtils.map(detail, NegotiationContractReportDetailDto.class);
+            result.add(detailDtos);
+        }
+        return result;
     }
 
 }
