@@ -36,6 +36,7 @@ public class NegotiationContractReportService {
     private final EvaluationDocumentService evaluationDocumentService;
 
     private final StateService stateService;
+    private final VendorSelectionPlanService vendorSelectionPlanService;
 
 
     @Transactional(readOnly = true)
@@ -644,13 +645,15 @@ public class NegotiationContractReportService {
         return eva;
     }
 
-    public List<VendorEvaluationDto> findListVendorPassByPart(Long cid, String uid, String biddingCode, String reOffer, String partCode) {
+    public List<VendorEvaluationVSPDto> findListVendorPassByPart(Long cid, String uid, String biddingCode, String reOffer, String partCode) {
         List<VendorEvaluationDto> eva = evaluationDocumentService.getAllResultByBiddingCode
                 (cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS");
 
         List<VendorEvaluationDto> evaluationDtos = eva.stream()
                 .filter(o -> CompareUtil.compare(o.getPartCode(), partCode))
                 .collect(Collectors.toList());
+
+        List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(evaluationDtos, VendorEvaluationVSPDto.class);
 
         List<NegotiationContractReport> check =
                 negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
@@ -662,14 +665,18 @@ public class NegotiationContractReportService {
         List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatusAndPartCode
                         (ids, "SUCCESS", Constants.ENTITY_ACTIVE, partCode);
-        for (VendorEvaluationDto evaluation : evaluationDtos){
+        for (VendorEvaluationVSPDto evaluation : mappedVendor){
             evaluation.setNegotiationPass("FAIL");
             for (NegotiationContractReportDetail detail : list) {
                 if (detail.getPartCode().equals(evaluation.getPartCode()) && evaluation.getVendorCode().equals(detail.getVendorCode())){
                     evaluation.setNegotiationPass(detail.getAccept());
+                    List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
+                            (cid, biddingCode, detail.getVendorCode(), partCode);
+                    evaluation.setVspItems(vspPartQuotationDtos);
                 }
             }
         }
-        return evaluationDtos;
+
+        return mappedVendor;
     }
 }
