@@ -91,6 +91,8 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String BIDS_OPEN_LETTER = "bids_open_report";
 
     public static final String BID_OPEN_REQUEST_REPORT = "bid_open_request_report";
+    public static final String SINGLE_CONTRACT = "single_contract";
+    public static final String ORDER_TYPE = "order_type";
 
     public static final Long INIT_EXTENSION_NUMBER = Long.valueOf("0");
 

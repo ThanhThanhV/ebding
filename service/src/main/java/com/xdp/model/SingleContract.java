@@ -27,11 +27,21 @@ public class SingleContract extends PersistableEntity<String> {
     private String contractNumber;
     @Column(columnDefinition = "nvarchar(500)")
     private String contractName;
+    private String vendorCode;
     private String biddingCode;
     @Column(columnDefinition = "nvarchar(500)")
     private String biddingName;
     private BigDecimal biddingPrice;
     private String biddingCurrency;
+
+    //    hình thức lựa chọn nhà thầu
+    @Column(columnDefinition = "nvarchar(500)")
+    private String biddingType;
+
+    //    phương thức lựa chọn nhà thầu
+    @Column(columnDefinition = "nvarchar(500)")
+    private String vendorSelectionMethod;
+
     @Column(columnDefinition = "nvarchar(500)")
     private String orderType; // loại đơn hàng
     @Column(columnDefinition = "nvarchar(500)")
@@ -128,11 +138,18 @@ public class SingleContract extends PersistableEntity<String> {
     private String validContractUnit;
     private Integer paymentTime; // số lần thanh toán
     private Integer warehouse; // kho nhập
+    private String incontermType; // kho nhập
+    private String incontermVersion; // kho nhập
+    private String locationRecieve; // kho nhập
+    @Column(columnDefinition = "nvarchar(500)")
+    private String contactWareHouse; // kho nhập
     @Column(columnDefinition = "nvarchar(500)")
     private String needDocument;
 
     //chi tiết điều khoản thanh toán
     @Column(columnDefinition = "nvarchar(500)")
     private String paymentDetail;
+    private Date signDay;
+    private String letterNumber;
     private String state;
 }

@@ -58,10 +58,13 @@ public class BiddingPackageApproval extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(500)")
     private String additionalGrounds;
 
+//    trang thai
     private String state;
 
+//    thoi gian danh gia
     @Column(columnDefinition = "nvarchar(4000)")
     private String evaluationTime;
 
+//    loai
     private String type;
 }

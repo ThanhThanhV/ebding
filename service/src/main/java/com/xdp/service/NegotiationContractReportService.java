@@ -536,7 +536,7 @@ public class NegotiationContractReportService {
         List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
 
-        List<VendorEvaluationDto> biddingPass = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", "0");
+        List<VendorEvaluationDto> biddingPass = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", "0", "PASS");
 
         List<PartNegoDto> result = new ArrayList<>();
         Set<String> partCheck = new HashSet<>();
@@ -584,7 +584,7 @@ public class NegotiationContractReportService {
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndPartCodeAndStatus(ids, "FAIL", partCode, Constants.ENTITY_ACTIVE);
 
         //@@TODO cần check xem reOffer
-        List<VendorEvaluationDto> evaDto = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", "0");
+        List<VendorEvaluationDto> evaDto = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", "0", "PASS");
 
         for (VendorEvaluationDto vendorDone : evaDto) {
             int i = 0;
@@ -601,5 +601,46 @@ public class NegotiationContractReportService {
         return result;
     }
 
+    public List<NegotiationContractReportDetailDto> getListVendorSuccessInPart(Long cid, String uid, String biddingCode, String reOffer) {
+
+        List<NegotiationContractReport> check =
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
+
+        Set<String> ids = new HashSet<>();
+        for (NegotiationContractReport partDone : check) {
+            ids.add(partDone.getId());
+        }
+        List<NegotiationContractReportDetailDto> result = new ArrayList<>();
+        List<NegotiationContractReportDetail> list =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+        for (NegotiationContractReportDetail detail : list) {
+            NegotiationContractReportDetailDto detailDtos = MapperUtils.map(detail, NegotiationContractReportDetailDto.class);
+            result.add(detailDtos);
+        }
+        return result;
+    }
+
+    public List<VendorEvaluationDto> getListVendorPass(Long cid, String uid, String biddingCode, String reOffer) {
+        List<VendorEvaluationDto> eva = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS");
+        List<NegotiationContractReport> check =
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
+
+        Set<String> ids = new HashSet<>();
+        for (NegotiationContractReport partDone : check) {
+            ids.add(partDone.getId());
+        }
+        List<NegotiationContractReportDetailDto> result = new ArrayList<>();
+        List<NegotiationContractReportDetail> list =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+        for (VendorEvaluationDto evaluation : eva){
+            evaluation.setNegotiationPass("FAIL");
+            for (NegotiationContractReportDetail detail : list) {
+                if (detail.getPartCode().equals(evaluation.getPartCode()) && evaluation.getVendorCode().equals(detail.getVendorCode())){
+                    evaluation.setNegotiationPass(detail.getAccept());
+                }
+            }
+        }
+        return eva;
+    }
 
 }

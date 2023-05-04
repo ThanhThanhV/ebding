@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import java.util.Date;
+import java.util.Set;
 
 @Data
 @Builder
@@ -17,6 +17,7 @@ public class SingleContractCheckBiddingDto {
     private String biddingCode;
     private String orderType;
     private String contractType;
-    private String partAll;
-    private String partRemain;
+    private String vendorCode;
+    private Set<String> partAll;
+    private Set<String> partRemain;
 }

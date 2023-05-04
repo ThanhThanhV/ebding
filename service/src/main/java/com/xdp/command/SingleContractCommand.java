@@ -31,7 +31,11 @@ public class SingleContractCommand implements Serializable {
     private Integer warrantyPeriod; // thời hạn bảo hành
     private String warrantyPeriodUnit; // đơn vị thời hạn bảo hành
     private String note;
+    //    hình thức lựa chọn nhà thầu
+    private String biddingType;
 
+    //    phương thức lựa chọn nhà thầu
+    private String vendorSelectionMethod;
     private List<String> partCode;
     //bên A
     private String companyNameA;
@@ -88,6 +92,10 @@ public class SingleContractCommand implements Serializable {
     private String validContractUnit;
     private Integer paymentTime; // số lần thanh toán
     private Integer warehouse; // kho nhập
+    private String incontermType; // kho nhập
+    private String incontermVersion; // kho nhập
+    private String locationRecieve; // kho nhập
+    private String contactWareHouse; // kho nhập
     private String needDocument;
 
     //chi tiết điều khoản thanh toán

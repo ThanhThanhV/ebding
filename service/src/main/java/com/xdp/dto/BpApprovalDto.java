@@ -11,6 +11,7 @@ import lombok.extern.log4j.Log4j2;
 
 import java.math.BigDecimal;
 import java.util.Arrays;
+import java.util.Date;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -56,9 +57,19 @@ public class BpApprovalDto {
 
     private String type;
 
-    private List<BpApprovalVendor> vendors;
+    private List<BpApprovalVendorReportDto> vendorReports;
 
     private List<BpApprovalPropose> proposes;
+
+    private String createBy;
+
+    private Date createDate;
+
+    private String updateBy;
+
+    private Date modifiedDate;
+
+    private Long version;
 
     public List<DecideDto> getLegalBase() {
         try {

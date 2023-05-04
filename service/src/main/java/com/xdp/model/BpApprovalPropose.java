@@ -24,16 +24,26 @@ public class BpApprovalPropose extends PersistableEntity<String> {
     private String id;
     private String biddingPackageApprovalId;
     private String partCode;
+//    co dieu chinh du toan hay khong
     private Boolean changeEstimate;
+
     //    Nguồn vốn sử dụng cho giá trị vượt dự toán *
     @Column(columnDefinition = "nvarchar(500)")
     private String financeResource;
+
     //    Ghi chú
     @Column(columnDefinition = "nvarchar(500)")
     private String remark;
+
     //    thoi han bao hanh
     @Column(columnDefinition = "nvarchar(255)")
     private String warrantyTime;
+
+//    ghi chu theo dieu chinh du toan
     @Column(columnDefinition = "nvarchar(500)")
     private String estimateRemark;
+
+//    thoi gian thuc hien hop dong
+    @Column(columnDefinition = "nvarchar(500)")
+    private String executionTime;
 }

@@ -15,6 +15,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class EmailConfigCreateCommand implements Serializable {
+    private String type;
     private String refId;
     private String refType;
     private Object config;
