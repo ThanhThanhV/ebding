@@ -623,8 +623,9 @@ public class NegotiationContractReportService {
         return result;
     }
 
-    public List<VendorEvaluationDto> getListVendorPass(Long cid, String uid, String biddingCode, String reOffer) {
+    public List<VendorEvaluationVSPDto> getListVendorPass(Long cid, String uid, String biddingCode, String reOffer) {
         List<VendorEvaluationDto> eva = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS");
+        List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(eva, VendorEvaluationVSPDto.class);
         List<NegotiationContractReport> check =
                 negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
 
@@ -634,15 +635,18 @@ public class NegotiationContractReportService {
         }
         List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
-        for (VendorEvaluationDto evaluation : eva){
+        for (VendorEvaluationVSPDto evaluation : mappedVendor){
             evaluation.setNegotiationPass("FAIL");
             for (NegotiationContractReportDetail detail : list) {
                 if (detail.getPartCode().equals(evaluation.getPartCode()) && evaluation.getVendorCode().equals(detail.getVendorCode())){
                     evaluation.setNegotiationPass(detail.getAccept());
+                    List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
+                            (cid, biddingCode, detail.getVendorCode(), evaluation.getPartCode());
+                    evaluation.setVspItems(vspPartQuotationDtos);
                 }
             }
         }
-        return eva;
+        return mappedVendor;
     }
 
     public List<VendorEvaluationVSPDto> findListVendorPassByPart(Long cid, String uid, String biddingCode, String reOffer, String partCode) {
