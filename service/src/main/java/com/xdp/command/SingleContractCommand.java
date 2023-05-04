@@ -95,6 +95,7 @@ public class SingleContractCommand implements Serializable {
     private String incontermType; // kho nhập
     private String incontermVersion; // kho nhập
     private String locationRecieve; // kho nhập
+    private String contactWareHouse; // kho nhập
     private String needDocument;
 
     //chi tiết điều khoản thanh toán
