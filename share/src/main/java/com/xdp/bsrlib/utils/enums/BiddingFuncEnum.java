@@ -22,7 +22,8 @@ public enum BiddingFuncEnum {
     FUNCT_NEGOTIATION("bid_function_negotiation"),
     FUNCT_MAKE_REPORT("bid_function_make_report"),
     FUNCT_HANDLE_SITUATION("bid_function_handle_situation"),
-    FUNCT_NOTICE("bid_function_notice");
+    FUNCT_NOTICE("bid_function_notice"),
+    FUNCT_CONTRACT("bid_function_contract");
 
     private final String value;
 

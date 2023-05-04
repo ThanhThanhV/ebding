@@ -8,9 +8,9 @@ import java.util.stream.Stream;
 @Getter
 public enum BiddingTypeEnum {
     DOMESTIC_OPEN_BIDDING("domestic_open_bidding"),  // Đấu thầu rộng rãi trong nước
-    INTERNATIONAL_OPEN_BIDDING("international_open_bidding"), //Đấu thầu rộng rãi quốc tế
-    DOMESTIC_LIMITED_BIDDING("domestic_limited_bidding"), //Đấu thầu hạn chế trong nước
-    INTERNATIONAL_LIMITED_BIDDING("international_limited_bidding"),//Đấu thầu hạn chế quốc tế
+    INTERNATIONAL_OPEN_BIDDING("international_open_bidding"), // Đấu thầu rộng rãi quốc tế
+    DOMESTIC_LIMITED_BIDDING("domestic_limited_bidding"), // Đấu thầu hạn chế trong nước
+    INTERNATIONAL_LIMITED_BIDDING("international_limited_bidding"),// Đấu thầu hạn chế quốc tế
     APPOINTING_DOMESTIC_CONTRACTOR("appointing_domestic_contractor"), // Chỉ định nhà thầu trong nước
     APPOINTING_FOREIGN_CONTRACTOR("appointing_foreign_contractor"), // Chỉ định nhà thầu quốc tế
     DOMESTIC_NORMAL_COMPETITIVE_OFFER("domestic_normal_competitive_offer"), // Chào hàng cạnh tranh thông thường trong nước
