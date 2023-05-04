@@ -670,7 +670,8 @@ public class NegotiationContractReportService {
             for (NegotiationContractReportDetail detail : list) {
                 if (detail.getPartCode().equals(evaluation.getPartCode()) && evaluation.getVendorCode().equals(detail.getVendorCode())){
                     evaluation.setNegotiationPass(detail.getAccept());
-                    List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage(cid, biddingCode, detail.getVendorCode());
+                    List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
+                            (cid, biddingCode, detail.getVendorCode(), partCode);
                     evaluation.setVspItems(vspPartQuotationDtos);
                 }
             }
