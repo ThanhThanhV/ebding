@@ -217,7 +217,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Set<String> checkVendorDup = new HashSet<>();
             for (EvaluationDocumentCheckDto vendor : listVendorFilter) {
                 Map<String, BigDecimal> totalPriceQuotation = new HashMap<>();
-
+                // để tính giá báo giá với mỗi phần và vendor
                 for (VspPartQuotationDto check : listPartAndVendor) {
                     for (CalculateQuotationDto quotation : listCalculate) {
                         BigDecimal compute = new BigDecimal(0);
@@ -236,16 +236,19 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 for (VspPartQuotationDto check : listPartAndVendor) {
                     String vendorPart = vendor.getVendorCode() + check.getPartCode();
 
-                    Set<String> checkVendorValid = new HashSet<>();
-                    for (BiddingPackageItemQuotationDto checkPart : check.getItems()) {
-                        checkVendorValid.add(checkPart.getVendorId());
-                    }
-                    if (!checkVendorValid.contains(vendor.getVendorCode())) {
+//                    Set<String> checkVendorValid = new HashSet<>();
+//                    for (BiddingPackageItemQuotationDto checkPart : check.getItems()) {
+//                        checkVendorValid.add(checkPart.getVendorId());
+//                    }
+//                    if (!checkVendorValid.contains(vendor.getVendorCode())) {
+//                        continue;
+//                    }
+                    if (!(vendor.getVendorCode() + vendor.getPartCode()).equals(vendorPart)) {
                         continue;
                     }
-                    if (checkVendorDup.contains(vendorPart)) {
-                        continue;
-                    }
+//                    if (checkVendorDup.contains(vendorPart)) {
+//                        continue;
+//                    }
                     checkVendorDup.add(vendorPart);
                     for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
                         List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
@@ -280,7 +283,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 }
 
             }
-            //@@@FIXME danh sách các vendor đã đặt kỹ thuật
 
             createEvaluation(cid, uid, listEvaluationTech);
 
@@ -1630,10 +1632,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
 
         }
-        List<VendorEvaluationDto> resultPass= new ArrayList<>();
-        if (resultEvaluation.equals("PASS")){
-            for (VendorEvaluationDto check : result){
-                if (check.getResult().equals("PASS")){
+        List<VendorEvaluationDto> resultPass = new ArrayList<>();
+        if (resultEvaluation.equals("PASS")) {
+            for (VendorEvaluationDto check : result) {
+                if (check.getResult().equals("PASS")) {
                     resultPass.add(check);
                 }
             }

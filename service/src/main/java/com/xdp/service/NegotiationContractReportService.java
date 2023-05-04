@@ -5,6 +5,7 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.NegotiationContractReport;
 import com.xdp.model.NegotiationContractReportDetail;
@@ -23,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @Log4j2
@@ -629,7 +631,6 @@ public class NegotiationContractReportService {
         for (NegotiationContractReport partDone : check) {
             ids.add(partDone.getId());
         }
-        List<NegotiationContractReportDetailDto> result = new ArrayList<>();
         List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
         for (VendorEvaluationDto evaluation : eva){
@@ -643,4 +644,32 @@ public class NegotiationContractReportService {
         return eva;
     }
 
+    public List<VendorEvaluationDto> findListVendorPassByPart(Long cid, String uid, String biddingCode, String reOffer, String partCode) {
+        List<VendorEvaluationDto> eva = evaluationDocumentService.getAllResultByBiddingCode
+                (cid, uid, biddingCode, "TC", "DGTC", reOffer);
+
+        List<VendorEvaluationDto> evaluationDtos = eva.stream()
+                .filter(o -> CompareUtil.compare(o.getPartCode(), partCode))
+                .collect(Collectors.toList());
+
+        List<NegotiationContractReport> check =
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
+
+        Set<String> ids = new HashSet<>();
+        for (NegotiationContractReport partDone : check) {
+            ids.add(partDone.getId());
+        }
+        List<NegotiationContractReportDetail> list =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatusAndPartCode
+                        (ids, "SUCCESS", Constants.ENTITY_ACTIVE, partCode);
+        for (VendorEvaluationDto evaluation : evaluationDtos){
+            evaluation.setNegotiationPass("FAIL");
+            for (NegotiationContractReportDetail detail : list) {
+                if (detail.getPartCode().equals(evaluation.getPartCode()) && evaluation.getVendorCode().equals(detail.getVendorCode())){
+                    evaluation.setNegotiationPass(detail.getAccept());
+                }
+            }
+        }
+        return evaluationDtos;
+    }
 }
