@@ -646,7 +646,7 @@ public class NegotiationContractReportService {
 
     public List<VendorEvaluationDto> findListVendorPassByPart(Long cid, String uid, String biddingCode, String reOffer, String partCode) {
         List<VendorEvaluationDto> eva = evaluationDocumentService.getAllResultByBiddingCode
-                (cid, uid, biddingCode, "TC", "DGTC", reOffer);
+                (cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS");
 
         List<VendorEvaluationDto> evaluationDtos = eva.stream()
                 .filter(o -> CompareUtil.compare(o.getPartCode(), partCode))
