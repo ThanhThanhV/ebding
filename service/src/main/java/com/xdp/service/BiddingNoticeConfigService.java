@@ -46,18 +46,17 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
 
     @Transactional(readOnly = true)
     public List<NoticeConfigDto> defaultContent(Long companyId, String uid) {
-//        List<NoticeConfig> noticeConfigs = repository.filter(companyId);
-        HashMap<String, String> selectionVendorForms = new HashMap<String, String>() {{
-            put("key1", "value1");  // Trình phê duyệt các Tổ triển khai
-//            put("key2", "value2");  // Thẩm định dự toán
-//            put("key2", "value2");  // Soạn thảo HSMT/HSYC
-//            put("key2", "value2");  // Thẩm định HSMT
-//            put("key2", "value2");  // Trình phê duyệt KHLCNT
-//            put("key2", "value2");  // Phê duyệt KHLCNT
-//            put("key2", "value2");  // Đăng báo
-//            put("key2", "value2");  // Gửi công văn
-//            put("key2", "value2");  // Đánh giá HSDT
-//            put("key2", "value2");  // Phê duyệt kết quả LCNT
+        HashMap<String, List<String>> selectionVendorForms = new HashMap<String, List<String>>() {{
+            put("key1", List.of("value1"));  // Trình phê duyệt các Tổ triển khai
+            put("key2", List.of("value1"));  // Thẩm định dự toán
+            put("key2", List.of("value1"));  // Soạn thảo HSMT/HSYC
+            put("key2", List.of("value1"));  // Thẩm định HSMT
+            put("key2", List.of("value1"));  // Trình phê duyệt KHLCNT
+            put("key2", List.of("value1"));  // Phê duyệt KHLCNT
+            put("key2", List.of("value1"));  // Đăng báo
+            put("key2", List.of("value1"));  // Gửi công văn
+            put("key2", List.of("value1"));  // Đánh giá HSDT
+            put("key2", List.of("value1"));  // Phê duyệt kết quả LCNT
         }};
 
 //        return MapperUtils.map(noticeConfigs, NoticeConfigDto.class);
