@@ -640,6 +640,7 @@ public class NegotiationContractReportService {
             for (NegotiationContractReportDetail detail : list) {
                 if (detail.getPartCode().equals(evaluation.getPartCode()) && evaluation.getVendorCode().equals(detail.getVendorCode())){
                     evaluation.setNegotiationPass(detail.getAccept());
+//                    TODO refactor function to filter by list part code
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
                             (cid, biddingCode, detail.getVendorCode(), evaluation.getPartCode());
                     evaluation.setVspItems(vspPartQuotationDtos);
