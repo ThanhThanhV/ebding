@@ -26,6 +26,12 @@ public class NoticeConfigApi {
         return ResponseUtils.handlerSuccess(noticeConfigService.filter(companyId, userId));
     }
 
+    @GetMapping("/default")
+    public ResponseEntity defaultContent(@RequestHeader("cid") Long companyId,
+                               @RequestHeader("uid") String userId) {
+        return ResponseUtils.handlerSuccess(noticeConfigService.defaultContent(companyId, userId));
+    }
+
     @PostMapping
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,

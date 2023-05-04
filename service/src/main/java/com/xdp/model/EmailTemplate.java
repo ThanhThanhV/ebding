@@ -16,15 +16,16 @@ import javax.persistence.*;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "email_data_field")
-public class EmailDataField extends PersistableEntity<String> {
+@Table(name = "email_template")
+public class EmailTemplate extends PersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
-    private String refId;
-    private String refType;
-    @Column(columnDefinition = "nvarchar(MAX)") // lưu n varchar như bình thường thay vì @Column(columnDefinition = "JSON")
-    private String props;
-    private String state;
+    private String templateCode;
+    private String title;
+    private String noticeConfigId;
+    private String typeMail; // auto or manual
+    private String emailGroup;
+    private String impact;
 }

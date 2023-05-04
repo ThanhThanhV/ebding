@@ -1,5 +1,7 @@
 package com.xdp.command;
 
+import com.xdp.dto.AttachmentsDto;
+import com.xdp.dto.ErrorDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,5 +18,7 @@ import java.util.List;
 @Log4j2
 public class POPushCommand implements Serializable {
     private POHeaderCommand poHeader;
-    private List<POItemCommand> poItems;
+    private List<POItemCommand> items;
+    private List<AttachmentsDto> files;
+    private List<ErrorDto> error;
 }

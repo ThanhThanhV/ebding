@@ -10,5 +10,5 @@ import java.util.List;
 
 @Repository
 public interface SingleContractItemRepository extends JpaRepository<SingleContractItem, String>, BaseRepo<SingleContractItem, String> {
-    List<SingleContractItem> findBySingleContractIdAndStatus(String singleContractId, Integer status);
+    List<SingleContractItem> findBySingleContractIdAndStatusOrderByPartCode(String singleContractId, Integer status);
 }

@@ -6,26 +6,30 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.*;
-import com.xdp.dto.BiddingPackageDto;
-import com.xdp.dto.SingleContractCheckBiddingDto;
-import com.xdp.dto.SingleContractDto;
+import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackageItem;
 import com.xdp.model.SingleContract;
 import com.xdp.model.SingleContractItem;
+import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.SingleContractItemRepository;
 import com.xdp.repository.SingleContractRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.SingleContractStateEnum;
+import com.xdp.utils.enums.EOStateEnum;
 import io.vertx.core.json.JsonObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -35,17 +39,21 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     private final SingleContractItemRepository singleContractItemRepository;
     private final StateService stateService;
     private final BiddingPackageService biddingPackageService;
+    private final PurchaseRequisitionService pr;
     private final VendorSelectionPlanService vendorSelectionPlanService;
+    private final BiddingPackageItemRepository biddingPackageItemRepository;
 
     private final ObjectMapper mapper;
 
-    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService, BiddingPackageService biddingPackageService, VendorSelectionPlanService vendorSelectionPlanService, ObjectMapper mapper) {
+    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService, BiddingPackageService biddingPackageService, PurchaseRequisitionService pr, VendorSelectionPlanService vendorSelectionPlanService, BiddingPackageItemRepository biddingPackageItemRepository, ObjectMapper mapper) {
         super(repository);
         this.push = push;
         this.singleContractItemRepository = singleContractItemRepository;
         this.stateService = stateService;
         this.biddingPackageService = biddingPackageService;
+        this.pr = pr;
         this.vendorSelectionPlanService = vendorSelectionPlanService;
+        this.biddingPackageItemRepository = biddingPackageItemRepository;
         this.mapper = mapper;
     }
 
@@ -141,6 +149,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .incontermType(command.getIncontermType())
                 .incontermVersion(command.getIncontermVersion())
                 .locationRecieve(command.getLocationRecieve())
+                .contactWareHouse(command.getContactWareHouse())
                 .needDocument(command.getNeedDocument())
 
                 .state("NEW")
@@ -241,6 +250,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         singleContract.setIncontermType(command.getIncontermType());
         singleContract.setIncontermVersion(command.getIncontermVersion());
         singleContract.setLocationRecieve(command.getLocationRecieve());
+        singleContract.setContactWareHouse(command.getContactWareHouse());
         singleContract.setNeedDocument(command.getNeedDocument());
         if (command.getPaymentDetail() != null) {
             singleContract.setPaymentDetail(new Gson().toJson(command.getPaymentDetail()));
@@ -248,7 +258,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
         repository.save(singleContract);
 
-        List<SingleContractItem> listItem = singleContractItemRepository.findBySingleContractIdAndStatus(id, Constants.ENTITY_ACTIVE);
+        List<SingleContractItem> listItem = singleContractItemRepository.findBySingleContractIdAndStatusOrderByPartCode(id, Constants.ENTITY_ACTIVE);
 
         for (SingleContractItem detail : command.getItems()) {
             for (SingleContractItem item : listItem) {
@@ -268,7 +278,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     public SingleContractCheckBiddingDto checkBiddingDto(Long cid, String uid, String biddingCode, String vendorCode) {
-        List<SingleContract> list = repository.findByBiddingCodeAndStateInAndVendorCode(biddingCode, Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE"), vendorCode);
+        List<SingleContract> list = repository.findByBiddingCodeAndStateInAndVendorCode(biddingCode, Set.of(SingleContractStateEnum.NEW.getValue(), "PENDING", "APPROVED", "REJECT", "RETRIEVE"), vendorCode);
         SingleContractCheckBiddingDto dto = new SingleContractCheckBiddingDto();
         Set<String> partRemain = new HashSet<>();
         for (SingleContract item : list) {
@@ -329,7 +339,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     public SingleContractDto findById(Long cid, String uid, String id) {
         Optional<SingleContract> list = repository.findById(id);
         SingleContractDto result = MapperUtils.map(list.get(), SingleContractDto.class);
-        List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatus(id, Constants.ENTITY_ACTIVE);
+        List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatusOrderByPartCode(id, Constants.ENTITY_ACTIVE);
         result.setItems(items);
         return result;
     }
@@ -361,56 +371,141 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         POPushCommand pushCommand = new POPushCommand();
         POHeaderCommand poHeader = new POHeaderCommand();
         List<POItemCommand> poItems = new ArrayList<>();
+        List<AttachmentsDto> poAttachment = new ArrayList<>();
+        List<ErrorDto> poError = new ArrayList<>();
 
-        Optional<SingleContract> singleContract = repository.findById(id);
-
-        List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatus(id, Constants.ENTITY_ACTIVE);
-
-        if (!singleContract.get().getState().equals("APPROVED")){
+        Optional<SingleContract> singleContractOptional = repository.findById(id);
+        if (singleContractOptional.isEmpty()) {
+            throw new BsrException(400, "not_found");
+        }
+        if (!singleContractOptional.get().getState().equals("APPROVED")) {
             throw new BsrException(400, "cannot_sync_because_po_not_approved");
         }
+        SingleContract singleContract = singleContractOptional.get();
+        BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, singleContract.getBiddingCode());
+        List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatusOrderByPartCode(id, Constants.ENTITY_ACTIVE);
 
-//        poHeader = POHeaderCommand.builder()
-//                .contractType()
-//                .paymentType()
-//                .vendorCode()
-//                .createDate()
-//                .POCode()
-//                .ZPGORG()
-//                .officeCode()
-//                .description()
-//                .letterNumber()
-//                .signDay()
-//                .requestBy()
-//                .officeRequest()
-//                .incontermType()
-//                .incontermVersion()
-//                .location1()
-//                .location2()
-//                .surchargeHeader1()
-//                .priceCondition1()
-//                .surchargeHeader2()
-//                .priceCondition2()
-//                .surchargeHeader3()
-//                .priceCondition3()
-//                .surchargeHeader4()
-//                .priceCondition4()
-//                .currencyHeader()
-//                .lineNumber()
-//                .attachments(new ArrayList<>())
-//                .build();
-
+        Set<String> ids = new HashSet<>();
+        Map<String, String> mappingRequester = new HashMap<>();
+        Map<String, String> mappingRequesterUnit = new HashMap<>();
+        Map<String, String> mappingPR = new HashMap<>();
         for (SingleContractItem item : items){
-            POItemCommand itemCommand = new POItemCommand();
-
-            poItems.add(itemCommand);
+            ids.add(item.getItemId());
         }
 
+        List<PurchaseRequisitionDto> prs = pr.filterByPrNumbers(cid, new HashSet<>(Arrays.asList(biddingPackage.getPrNumbers().split(","))));
+
+        for (PurchaseRequisitionDto i : prs){
+            mappingRequester.put(i.getPrNumber(), i.getRequester());
+            mappingRequesterUnit.put(i.getPrNumber(), i.getRequesterUnit());
+        }
+
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndIdInAndStatus(cid, ids, Constants.ENTITY_ACTIVE);
+
+        for (BiddingPackageItem biddingPackageItem : biddingPackageItems){
+            mappingRequester.put(biddingPackageItem.getId(), biddingPackageItem.getPrNumber());
+        }
+
+        StringBuilder requester = new StringBuilder();
+        StringBuilder requestUnit = new StringBuilder();
+        for (PurchaseRequisitionDto prNumber : prs){
+            requester.append(prNumber.getRequester()).append(",");
+            requestUnit.append(prNumber.getRequesterUnit()).append(",");
+        }
+
+        Date now = Date.from(Instant.now());
+        String POCode = "PO/CODE-" + now.getTime();
+        BigDecimal totalCost = new BigDecimal(0);
+        Integer countLine = 0;
+        Integer number = 1;
+
+        // ITEMS
+        for (SingleContractItem item : items) {
+            POItemCommand itemCommand = POItemCommand.builder()
+                    .collectiveNumber(POCode)
+                    .collectiveNumberItem(String.valueOf(number))
+                    .requistion(mappingRequester.get(mappingPR.get(item.getItemId())))
+                    .supplyCode(item.getSupplyCode())
+                    .quantity(String.valueOf(item.getQuantity()))
+                    .unit(item.getBaseUnit())
+                    .requestDate(singleContract.getCreateDate())
+                    .price(String.valueOf(item.getPricePerItem()))
+                    .currency(singleContract.getBiddingCurrency())
+                    .orderUnit(mappingRequesterUnit.get(mappingPR.get(item.getItemId())))
+                    .ZPLANT("1200")
+                    .wareHouseInput(String.valueOf(singleContract.getWarehouse()))
+                    .equipmentCode(item.getEquipmentCode())
+                    .tagCode(item.getTagCode())
+                    .WOCode(item.getWOCode())
+                    .WODescription(item.getWOdescription())
+                    .refPR(biddingPackage.getDivisionRefNos())
+                    .refPRLine(biddingPackage.getPrNumbers())
+                    .taxCode(String.valueOf(item.getTax()))
+                    .ZDEL(null)
+                    .conditionCode1(String.valueOf(item.getTax()))
+                    .priceConditionCode1(String.valueOf(item.getSalePrice()))
+
+                    .itemCurrency(singleContract.getBiddingCurrency())
+                    .note1(item.getDescription())
+                    .note2(null)
+                    .build();
+
+
+            poItems.add(itemCommand);
+            // tính toán các phí cho HEADER
+            totalCost = totalCost.add(item.getOtherCost()).add(item.getPackCost());
+            countLine++;
+            number++;
+        }
+
+        //@@TODO cần hỏi lại BA và DEV những comment "cần hỏi lại"
+        // HEADER
+        poHeader = POHeaderCommand.builder()
+                .contractType(singleContract.getContractType())
+                .paymentType(singleContract.getPaymentMethod())
+                .vendorCode(singleContract.getVendorCode())
+                .createDate(singleContract.getCreateDate())
+                .POCode(POCode)
+                .ZPGORG("1000")
+                .officeCode(biddingPackage.getBuyer())
+                .description(singleContract.getNote())
+                .letterNumber(singleContract.getLetterNumber())
+                .signDay(singleContract.getSignDay())
+                .requestBy(String.valueOf(requester))
+                .officeRequest(String.valueOf(requestUnit))
+                .incontermType(singleContract.getIncontermType())
+                .incontermVersion(singleContract.getIncontermVersion())
+
+                .surchargeHeader1("item") // luôn trả về string = "item"
+                .priceCondition1(String.valueOf(totalCost))
+                .surchargeHeader2(null)
+                .priceCondition2(null)
+                .surchargeHeader3(null)
+                .priceCondition3(null)
+                .surchargeHeader4(null)
+                .priceCondition4(null)
+                .currencyHeader(singleContract.getBiddingCurrency())
+                .lineNumber(String.valueOf(countLine))
+                .attachments(new ArrayList<>())
+                .build();
+        int locationLength = singleContract.getLocationRecieve().length() - 1;
+        if (locationLength < 70) {
+            poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, locationLength));
+            poHeader.setLocation2(null);
+        } else {
+            poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, 69));
+            poHeader.setLocation2(singleContract.getLocationRecieve().substring(79));
+        }
+
+
         pushCommand.setPoHeader(poHeader);
-        pushCommand.setPoItems(poItems);
+        pushCommand.setItems(poItems);
+        pushCommand.setFiles(poAttachment);
+        pushCommand.setError(poError);
+
         JsonObject payload = JsonObject.mapFrom(pushCommand);
 
-        push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/po");
+        push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-po");
     }
 
     @Transactional
@@ -419,25 +514,67 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (singleContract.isEmpty()) {
             throw new BusinessException("bo_request_report_not_found");
         }
-        if (singleContract.get().getState().equals("NEW")){
+        if (singleContract.get().getState().equals("NEW")) {
             repository.deleteById(id);
         }
+    }
+    @Transactional
+    public SingleContract changeState(Long companyId, String actorId, String id, String nextState,
+                                      ReceiveEOfficeCommand documentAction) {
+        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new BsrException(400, "bo_request_report_not_found"));
+
+        boolean isExistNextState = stateService.checkNextState(com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT,
+                com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT, nextState);
+
+        if (!isExistNextState) {
+            throw new BusinessException("bo_request_report_state_invalid");
+        }
+
+        singleContract.setState(nextState);
+
+        // decide date from eoffice
+        if (nextState.equals(SingleContractStateEnum.APPROVED.getValue()) && documentAction != null) {
+            singleContract.setLetterNumber(documentAction.getSymbol());
+            singleContract.setSignDay(documentAction.getApprovedDate());
+        }
+
+        singleContract = repository.save(singleContract);
+        return singleContract;
     }
 
     @Transactional
     public SingleContract changeState(Long companyId, String actorId, String id, String nextState) {
-        Optional<SingleContract> singleContract = repository.findById(id);
-        if (singleContract.isEmpty()) {
-            throw new BusinessException("bo_request_report_not_found");
+        return changeState(companyId, actorId, id, nextState, null);
+    }
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason, ReceiveEOfficeCommand documentAction) {
+        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            nexState = SingleContractStateEnum.APPROVED.getValue();
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = SingleContractStateEnum.CANCELED_EOFFICE.getValue();
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = SingleContractStateEnum.CANCELED_EOFFICE.getValue();
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = SingleContractStateEnum.PENDING.getValue();
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = SingleContractStateEnum.REJECT.getValue();
+
+        } else if (state == EOStateEnum.DRAFT) {
+            nexState = SingleContractStateEnum.RETRIEVE.getValue();
+
+        } else {
+            // nexState = null;
         }
-        boolean isExistNextState = stateService.checkNextState
-                (com.xdp.utils.constant.Constants.SINGLE_CONTRACT,
-                        com.xdp.utils.constant.Constants.SINGLE_CONTRACT, nextState);
-        if (!isExistNextState) {
-            throw new BusinessException("bo_request_report_state_invalid");
+        if (nexState != null) {
+            changeState(companyId, null, singleContract.getId(), nexState);
         }
-        singleContract.get().setState(nextState);
-        return repository.save(singleContract.get());
     }
 
 }
