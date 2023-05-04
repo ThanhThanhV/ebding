@@ -1559,7 +1559,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return result;
     }
 
-    public List<VendorEvaluationDto> getAllResultByBiddingCode(Long cid, String uid, String biddingCode, String type, String evaluationType, String reOffer) {
+    public List<VendorEvaluationDto> getAllResultByBiddingCode(Long cid, String uid, String biddingCode, String type, String evaluationType, String reOffer, String resultEvaluation) {
         List<VendorEvaluationDto> result = new ArrayList<>();
         List<EvaluationDocument> evaluationDocumentList;
         Integer count = vendorSelectionPlanService.getAllPart(cid, biddingCode);
@@ -1629,6 +1629,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 }
             }
 
+        }
+        List<VendorEvaluationDto> resultPass= new ArrayList<>();
+        if (resultEvaluation.equals("PASS")){
+            for (VendorEvaluationDto check : result){
+                if (check.getResult().equals("PASS")){
+                    resultPass.add(check);
+                }
+            }
+            return resultPass;
         }
 
         return result;

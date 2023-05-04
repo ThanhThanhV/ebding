@@ -139,9 +139,10 @@ public class EvaluationDocumentApi {
                                                @RequestHeader("uid") String uid,
                                                @RequestParam String evaluationType,
                                                @RequestParam String type,
+                                               @RequestParam(required = false, defaultValue = "0") String result,
                                                @RequestParam(required = false, defaultValue = "0") String reOffer,
                                                @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, type, evaluationType, reOffer));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, type, evaluationType, reOffer, result));
     }
 
     @GetMapping("/check")
