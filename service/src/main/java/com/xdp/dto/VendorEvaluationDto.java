@@ -32,5 +32,6 @@ public class VendorEvaluationDto {
     private Long quotationPrice;
     private Long totalPrice;
     private String groupEvaluation;
+    private String negotiationPass;
     private List<EvaluationDocumentDetail> details;
 }
