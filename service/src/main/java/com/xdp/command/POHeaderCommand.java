@@ -29,7 +29,7 @@ public class POHeaderCommand implements Serializable {
     private String officeCode;
     private String description;
     private String letterNumber;
-    private String signDay;
+    private Date signDay;
     private String requestBy;
     private String officeRequest;
     private String incontermType;

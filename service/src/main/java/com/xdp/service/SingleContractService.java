@@ -16,6 +16,7 @@ import com.xdp.model.SingleContractItem;
 import com.xdp.repository.SingleContractItemRepository;
 import com.xdp.repository.SingleContractRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.SingleContractStateEnum;
 import io.vertx.core.json.JsonObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -35,16 +36,18 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     private final SingleContractItemRepository singleContractItemRepository;
     private final StateService stateService;
     private final BiddingPackageService biddingPackageService;
+    private final PurchaseRequisitionService pr;
     private final VendorSelectionPlanService vendorSelectionPlanService;
 
     private final ObjectMapper mapper;
 
-    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService, BiddingPackageService biddingPackageService, VendorSelectionPlanService vendorSelectionPlanService, ObjectMapper mapper) {
+    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService, BiddingPackageService biddingPackageService, PurchaseRequisitionService pr, VendorSelectionPlanService vendorSelectionPlanService, ObjectMapper mapper) {
         super(repository);
         this.push = push;
         this.singleContractItemRepository = singleContractItemRepository;
         this.stateService = stateService;
         this.biddingPackageService = biddingPackageService;
+        this.pr = pr;
         this.vendorSelectionPlanService = vendorSelectionPlanService;
         this.mapper = mapper;
     }
@@ -141,6 +144,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .incontermType(command.getIncontermType())
                 .incontermVersion(command.getIncontermVersion())
                 .locationRecieve(command.getLocationRecieve())
+                .contactWareHouse(command.getContactWareHouse())
                 .needDocument(command.getNeedDocument())
 
                 .state("NEW")
@@ -241,6 +245,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         singleContract.setIncontermType(command.getIncontermType());
         singleContract.setIncontermVersion(command.getIncontermVersion());
         singleContract.setLocationRecieve(command.getLocationRecieve());
+        singleContract.setContactWareHouse(command.getContactWareHouse());
         singleContract.setNeedDocument(command.getNeedDocument());
         if (command.getPaymentDetail() != null) {
             singleContract.setPaymentDetail(new Gson().toJson(command.getPaymentDetail()));
@@ -268,7 +273,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     public SingleContractCheckBiddingDto checkBiddingDto(Long cid, String uid, String biddingCode, String vendorCode) {
-        List<SingleContract> list = repository.findByBiddingCodeAndStateInAndVendorCode(biddingCode, Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE"), vendorCode);
+        List<SingleContract> list = repository.findByBiddingCodeAndStateInAndVendorCode(biddingCode, Set.of(SingleContractStateEnum.NEW.getValue(), "PENDING", "APPROVED", "REJECT", "RETRIEVE"), vendorCode);
         SingleContractCheckBiddingDto dto = new SingleContractCheckBiddingDto();
         Set<String> partRemain = new HashSet<>();
         for (SingleContract item : list) {
@@ -375,6 +380,15 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, singleContract.getBiddingCode());
         List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatusOrderByPartCode(id, Constants.ENTITY_ACTIVE);
 
+        List<PurchaseRequisitionDto> prs = pr.filterByPrNumbers(cid, new HashSet<>(Arrays.asList(biddingPackage.getPrNumbers().split(","))));
+
+        StringBuilder requester = new StringBuilder();
+        StringBuilder requestUnit = new StringBuilder();
+        for (PurchaseRequisitionDto prNumber : prs){
+            requester.append(prNumber.getRequester()).append(",");
+            requestUnit.append(prNumber.getRequesterUnit()).append(",");
+        }
+
         Date now = Date.from(Instant.now());
         String POCode = "PO/CODE-" + now.getTime();
         BigDecimal totalCost = new BigDecimal(0);
@@ -430,12 +444,12 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .createDate(singleContract.getCreateDate())
                 .POCode(POCode)
                 .ZPGORG("1000")
-                .officeCode(" mã bộ phận") // cần hỏi lại
+                .officeCode("mã bộ phận") // cần hỏi lại
                 .description(singleContract.getNote())
-                .letterNumber("lấy từ eoffice") // cần hỏi lại
-                .signDay("lấy từ eoffice") // cần hỏi lại
-                .requestBy("lấy từ PR") // cần hỏi lại
-                .officeRequest("Lấy từ GT") // cần hỏi lại
+                .letterNumber(singleContract.getLetterNumber())
+                .signDay(singleContract.getSignDay())
+                .requestBy(String.valueOf(requester))
+                .officeRequest(String.valueOf(requestUnit))
                 .incontermType(singleContract.getIncontermType())
                 .incontermVersion(singleContract.getIncontermVersion())
 

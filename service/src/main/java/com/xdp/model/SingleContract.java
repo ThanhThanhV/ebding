@@ -142,10 +142,14 @@ public class SingleContract extends PersistableEntity<String> {
     private String incontermVersion; // kho nhập
     private String locationRecieve; // kho nhập
     @Column(columnDefinition = "nvarchar(500)")
+    private String contactWareHouse; // kho nhập
+    @Column(columnDefinition = "nvarchar(500)")
     private String needDocument;
 
     //chi tiết điều khoản thanh toán
     @Column(columnDefinition = "nvarchar(500)")
     private String paymentDetail;
+    private Date signDay;
+    private String letterNumber;
     private String state;
 }
