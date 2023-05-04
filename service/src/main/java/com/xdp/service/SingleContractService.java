@@ -3,8 +3,11 @@ package com.xdp.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.ObjectWriter;
 import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
+import com.xdp.bsrlib.utils.enums.MailTemplateEnum;
+import com.xdp.bsrlib.utils.enums.NoticeFuncCodeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
@@ -18,8 +21,8 @@ import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.SingleContractItemRepository;
 import com.xdp.repository.SingleContractRepository;
 import com.xdp.utils.constant.Constants;
-import com.xdp.utils.enums.SingleContractStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
+import com.xdp.utils.enums.SingleContractStateEnum;
 import io.vertx.core.json.JsonObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -353,9 +356,17 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         } else {
 
             JsonNode rootNode = null;
-
             try {
-                rootNode = mapper.readTree(singleContract.get(0).getContractType());
+                String json;
+                try {
+                    ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
+                    json = ow.writeValueAsString(new ArrayList<>(Collections.singleton(singleContract.get(0).getContractType())));
+                } catch (JsonProcessingException ex) {
+                    throw new BsrException(400, ex.getMessage());
+                }
+
+                rootNode = mapper.readTree(json);
+
             } catch (JsonProcessingException ex) {
                 System.out.println(ex.getMessage());
             }
@@ -389,26 +400,26 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         Map<String, String> mappingRequester = new HashMap<>();
         Map<String, String> mappingRequesterUnit = new HashMap<>();
         Map<String, String> mappingPR = new HashMap<>();
-        for (SingleContractItem item : items){
+        for (SingleContractItem item : items) {
             ids.add(item.getItemId());
         }
 
         List<PurchaseRequisitionDto> prs = pr.filterByPrNumbers(cid, new HashSet<>(Arrays.asList(biddingPackage.getPrNumbers().split(","))));
 
-        for (PurchaseRequisitionDto i : prs){
+        for (PurchaseRequisitionDto i : prs) {
             mappingRequester.put(i.getPrNumber(), i.getRequester());
             mappingRequesterUnit.put(i.getPrNumber(), i.getRequesterUnit());
         }
 
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndIdInAndStatus(cid, ids, Constants.ENTITY_ACTIVE);
 
-        for (BiddingPackageItem biddingPackageItem : biddingPackageItems){
+        for (BiddingPackageItem biddingPackageItem : biddingPackageItems) {
             mappingRequester.put(biddingPackageItem.getId(), biddingPackageItem.getPrNumber());
         }
 
         StringBuilder requester = new StringBuilder();
         StringBuilder requestUnit = new StringBuilder();
-        for (PurchaseRequisitionDto prNumber : prs){
+        for (PurchaseRequisitionDto prNumber : prs) {
             requester.append(prNumber.getRequester()).append(",");
             requestUnit.append(prNumber.getRequesterUnit()).append(",");
         }
@@ -518,6 +529,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             repository.deleteById(id);
         }
     }
+
     @Transactional
     public SingleContract changeState(Long companyId, String actorId, String id, String nextState,
                                       ReceiveEOfficeCommand documentAction) {

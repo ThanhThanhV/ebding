@@ -157,6 +157,7 @@ public class VspPartService implements Loggable {
                     .actor(actor)
                     .vendorSelectionPlanId(vendorSelectionPlanId)
                     .biddingPackageCode(biddingPackageCode)
+                    .partCode(item.getPartCode())
                     .items(commands)
                     .vendorId(vendorId)
                     .reOffer(reOffer)
