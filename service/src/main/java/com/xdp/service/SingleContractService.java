@@ -2,20 +2,21 @@ package com.xdp.service;
 
 import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
-import com.xdp.command.RfqIntegrateCommand;
-import com.xdp.command.SingleContractCommand;
-import com.xdp.command.SingleContractFilterCommand;
+import com.xdp.command.*;
 import com.xdp.dto.SingleContractCheckBiddingDto;
 import com.xdp.dto.SingleContractDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.HandleSituationLetter;
 import com.xdp.model.SingleContract;
 import com.xdp.model.SingleContractItem;
 import com.xdp.repository.SingleContractItemRepository;
 import com.xdp.repository.SingleContractRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.EOStateEnum;
+import com.xdp.utils.enums.HsStateEnum;
 import io.vertx.core.json.JsonObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -299,18 +300,54 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
     @Transactional
     public SingleContract changeState(Long companyId, String actorId, String id, String nextState) {
-        Optional<SingleContract> singleContract = repository.findById(id);
-        if (singleContract.isEmpty()) {
-            throw new BusinessException("bo_request_report_not_found");
-        }
-        boolean isExistNextState = stateService.checkNextState
-                (com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT,
-                        com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT, nextState);
+        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new BsrException(400, "bo_request_report_not_found"));
+
+        boolean isExistNextState = stateService.checkNextState(com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT,
+                com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT, nextState);
+
         if (!isExistNextState) {
             throw new BusinessException("bo_request_report_state_invalid");
         }
-        singleContract.get().setState(nextState);
-        return repository.save(singleContract.get());
+
+        singleContract.setState(nextState);
+
+        // date decide from eoffice
+        if (nextState.equals(HsStateEnum.APPROVED.getValue())) {
+//            singleContract.set
+        }
+
+        singleContract = repository.save(singleContract);
+        return singleContract;
+    }
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason, ReceiveEOfficeCommand documentAction) {
+        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            nexState = HsStateEnum.APPROVED.getValue();
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = HsStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = HsStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = HsStateEnum.PENDING.getValue();
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = HsStateEnum.REJECTED.getValue();
+
+        } else if (state == EOStateEnum.DRAFT) {
+            nexState = HsStateEnum.RECALL.getValue();
+
+        } else {
+            // nexState = null;
+        }
+        if (nexState != null) {
+            changeState(companyId, null, singleContract.getId(), nexState);
+        }
     }
 
 }
