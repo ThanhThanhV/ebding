@@ -22,14 +22,15 @@ public class NoticeConfigApi {
 
     @GetMapping("")
     public ResponseEntity list(@RequestHeader("cid") Long companyId,
-                                 @RequestHeader("uid") String userId) {
+                               @RequestHeader("uid") String userId) {
         return ResponseUtils.handlerSuccess(noticeConfigService.filter(companyId, userId));
     }
 
     @GetMapping("/default")
     public ResponseEntity defaultContent(@RequestHeader("cid") Long companyId,
-                               @RequestHeader("uid") String userId) {
-        return ResponseUtils.handlerSuccess(noticeConfigService.defaultContent(companyId, userId));
+                                         @RequestHeader("uid") String userId,
+                                         @RequestParam(required = true) String biddingType) {
+        return ResponseUtils.handlerSuccess(noticeConfigService.defaultContent(companyId, userId, biddingType));
     }
 
     @PostMapping

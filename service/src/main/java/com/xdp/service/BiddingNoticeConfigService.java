@@ -45,22 +45,16 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
     }
 
     @Transactional(readOnly = true)
-    public List<NoticeConfigDto> defaultContent(Long companyId, String uid) {
-        HashMap<String, List<String>> selectionVendorForms = new HashMap<String, List<String>>() {{
-            put("key1", List.of("value1"));  // Trình phê duyệt các Tổ triển khai
-            put("key2", List.of("value1"));  // Thẩm định dự toán
-            put("key2", List.of("value1"));  // Soạn thảo HSMT/HSYC
-            put("key2", List.of("value1"));  // Thẩm định HSMT
-            put("key2", List.of("value1"));  // Trình phê duyệt KHLCNT
-            put("key2", List.of("value1"));  // Phê duyệt KHLCNT
-            put("key2", List.of("value1"));  // Đăng báo
-            put("key2", List.of("value1"));  // Gửi công văn
-            put("key2", List.of("value1"));  // Đánh giá HSDT
-            put("key2", List.of("value1"));  // Phê duyệt kết quả LCNT
-        }};
+    public List<String> defaultContent(Long companyId, String uid, String biddingType) {
+        List<String> codes = new ArrayList<>();
 
-//        return MapperUtils.map(noticeConfigs, NoticeConfigDto.class);
-        return null;
+        for (Map.Entry<String, List<String>> item : NoticeFuncCodeEnum.mapGroup().entrySet()) {
+            if (item.getValue().contains(biddingType)) {
+                codes.add(item.getKey());
+            }
+        }
+
+        return codes;
     }
 
     @Transactional

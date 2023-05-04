@@ -50,25 +50,204 @@ public enum NoticeFuncCodeEnum {
 
     public static HashMap<String, List<String>> mapGroup() {
         return new HashMap<>() {{
-            put(PAD.name(), List.of(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
+            put(PAD.name(), List.of(
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
                     BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
                     BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
                     BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
                     BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
                     BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
                     BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
-                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name()
+                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DIRECT_PURCHASE.name(),
+                    BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(),
+                    BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
+                    BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
+                    BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name()
             ));
-            put(Bidoc.name(), List.of("value1"));
-            put(Ebidoc.name(), List.of("value1"));
-            put(PresVSP.name(), List.of("value1"));
-            put(SignVSP.name(), List.of("value1"));
-            put(Upnews.name(), List.of("value1"));
-            put(Sendinvi.name(), List.of("value1"));
-            put(Bids.name(), List.of("value1"));
-            put(Esbids.name(), List.of("value1"));
-            put(PresRes.name(), List.of("value1"));
-            put(SignRes.name(), List.of("value1"));
+            put(EA.name(), List.of(
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DIRECT_PURCHASE.name(),
+                    BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(),
+                    BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
+                    BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
+                    BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name()
+            ));
+            put(Bidoc.name(), List.of(
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DIRECT_PURCHASE.name(),
+                    BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(),
+                    BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
+                    BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
+                    BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name()
+            ));
+            put(Ebidoc.name(), List.of(
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DIRECT_PURCHASE.name(),
+                    BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(),
+                    BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
+                    BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
+                    BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name()
+            ));
+            put(PresVSP.name(), List.of(
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DIRECT_PURCHASE.name(),
+                    BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(),
+                    BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
+                    BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
+                    BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name()
+            ));
+            put(SignVSP.name(), List.of(
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DIRECT_PURCHASE.name(),
+                    BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(),
+                    BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
+                    BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
+                    BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name()
+            ));
+            //==========================
+            put(Upnews.name(), List.of(
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name(),
+                    BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
+                    BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name()
+            ));
+            put(Sendinvi.name(), List.of(
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name(),
+                    BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
+                    BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name()
+            ));
+            // ============================================
+            put(Bids.name(), List.of(
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DIRECT_PURCHASE.name(),
+                    BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(),
+                    BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
+                    BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
+                    BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name(),
+                    BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name()
+            ));
+            put(Esbids.name(), List.of(
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DIRECT_PURCHASE.name(),
+                    BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(),
+                    BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
+                    BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
+                    BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name(),
+                    BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name()
+            ));
+            put(PresRes.name(), List.of(
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DIRECT_PURCHASE.name(),
+                    BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(),
+                    BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
+                    BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
+                    BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name(),
+                    BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name()
+            ));
+            put(SignRes.name(), List.of(
+                    BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
+                    BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                    BiddingTypeEnum.DIRECT_PURCHASE.name(),
+                    BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name(),
+                    BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
+                    BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
+                    BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name(),
+                    BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(),
+                    BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name()
+            ));
         }};
     }
 }
