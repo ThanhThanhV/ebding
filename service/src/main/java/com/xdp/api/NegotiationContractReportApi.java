@@ -170,6 +170,16 @@ public class NegotiationContractReportApi {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendorPass(companyId, userId, biddingCode, reOffer));
     }
 
+    @GetMapping("/bidding-package/{biddingCode}/document-appraisal-report")
+    public ResponseEntity findListVendorByPart(@RequestHeader("cid") Long companyId,
+                                          @RequestHeader("uid") String userId,
+                                          @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                          @PathVariable("biddingCode") String biddingCode,
+                                          @RequestParam String partCode) {
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.findListVendorPassByPart
+                (companyId, userId, biddingCode, reOffer, partCode));
+    }
+
 //    @DeleteMapping("/{id}")
 //    public ResponseEntity delete(@RequestHeader("cid") Long companyId,
 //                                 @RequestHeader("uid") String userId,

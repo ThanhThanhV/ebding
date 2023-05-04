@@ -43,8 +43,8 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
                                @Param("biddingCode") String biddingCode,
                                @Param("state") List<String> state,
                                @Param("type") String type,
-                               @Param("type") List<String> vendorSelectionMethod,
-                               @Param("type") List<String> vendorSelectionType,
+                               @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+                               @Param("vendorSelectionType") List<String> vendorSelectionType,
                                Pageable pageable);
 
     Optional<NegotiationContractReport> findByIdAndStateIn(String id, Set<String> states);

@@ -30,17 +30,25 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private String prNumber;
     @Column(columnDefinition = "nvarchar(255)")
     private String name;
+//    ngay yêu cầu
     private Date requestDate;
+//    loại đơn hàng
     private String prType;
+//    mức độ ưu tiên
     private String priority;
+//    đơn vị yêu cầu
     private String requesterUnit;
+//    người yêu cầu
     private String requester;
     private String actor;
+//    người mua hàng
     private String buyer;
     private String state;
     private BigDecimal durationOfContract;
     private Date approvedDate;
+//    nguồn tài chính
     private String financialSources;
+//    mục đính
     @Column(columnDefinition = "nvarchar(255)")
     private String purpose;
     private String baseProposition;
