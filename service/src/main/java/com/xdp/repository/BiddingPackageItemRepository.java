@@ -11,6 +11,7 @@ import org.springframework.stereotype.Repository;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Repository
 public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageItem, String> {
@@ -64,4 +65,5 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
     List<Map<String, Integer>> getUnAvailablePrItemIn(@Param("companyId") Long companyId, List<String> prItemIds);
 
     List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndPartCodeIn(Long companyId, String biddingPackageCode, List<String> partCodes);
+    List<BiddingPackageItem> findByCompanyIdAndIdInAndStatus(Long companyId, Set<String> ids, Integer status);
 }
