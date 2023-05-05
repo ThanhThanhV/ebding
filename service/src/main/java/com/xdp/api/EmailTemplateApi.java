@@ -1,17 +1,16 @@
 package com.xdp.api;
 
 import com.xdp.bsr.response.BsrResponse;
-import com.xdp.command.EmailConfigCreateCommand;
 import com.xdp.command.EmailTemplateCommand;
-import com.xdp.dto.EvaluationFormDto;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
-import com.xdp.model.EmailConfig;
 import com.xdp.model.EmailTemplate;
-import com.xdp.service.EmailConfigService;
 import com.xdp.service.EmailTemplateService;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Set;
 
 
 @RestController
@@ -36,19 +35,20 @@ public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
         }
 
     }
+
     //lấy default theo mã chức năng
     @GetMapping("/default-by-code")
     public ResponseEntity defaultByCodeContent(@RequestHeader("cid") Long companyId,
-                                         @RequestHeader("uid") String userId,
-                                         @RequestParam() String code) {
+                                               @RequestHeader("uid") String userId,
+                                               @RequestParam() String code) {
         return ResponseUtils.handlerSuccess(service.defaultContent(companyId, userId, code));
     }
 
     //lấy default theo nhóm email
     @GetMapping("/default-by-group")
     public ResponseEntity defaultByGroupContent(@RequestHeader("cid") Long companyId,
-                                         @RequestHeader("uid") String userId,
-                                         @RequestParam() String group) {
+                                                @RequestHeader("uid") String userId,
+                                                @RequestParam() String group) {
         return ResponseUtils.handlerSuccess(service.defaultContent(companyId, userId, group));
     }
 
@@ -70,8 +70,14 @@ public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
     @GetMapping("/all-template")
     public ResponseEntity test(@RequestHeader("cid") Long cid,
                                @RequestHeader("uid") String uid,
-                               @RequestParam(required = false) Integer status) {
-        return ResponseUtils.handlerSuccess(service.getAllEmailTemplate(cid, uid, status));
+                               @RequestParam(required = false) Set<String> typeMail,
+                               @RequestParam(required = false) Set<String> channel,
+                               @RequestParam(required = false) Set<String> locale,
+                               @RequestParam(required = false) Set<String> emailGroup,
+                               @RequestParam(required = false) Integer status,
+                               Pageable pageable
+    ) {
+        return ResponseUtils.handlerSuccess(service.getAllEmailTemplate(cid, uid, status, typeMail, channel, locale, emailGroup, pageable));
     }
 
     @PutMapping("/change-status/{id}")

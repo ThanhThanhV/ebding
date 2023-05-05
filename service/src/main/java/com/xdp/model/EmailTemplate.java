@@ -26,6 +26,8 @@ public class EmailTemplate extends PersistableEntity<String> {
     private String title;
     private String noticeConfigId;
     private String typeMail; // auto or manual
+    private String channel; // kênh
+    private String locale; // ngôn ngữ
     private String emailGroup;
     private String impact;
 }

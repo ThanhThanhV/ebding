@@ -4,7 +4,6 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsrlib.services.EmailService;
 import com.xdp.bsrlib.services.dto.MailTemplateDto;
 import com.xdp.bsrlib.utils.enums.GroupMailEnum;
-import com.xdp.bsrlib.utils.enums.MailTemplateEnum;
 import com.xdp.command.EmailTemplateCommand;
 import com.xdp.dto.EmailTemplateDto;
 import com.xdp.lib.service.BaseService;
@@ -13,6 +12,8 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EmailTemplate;
 import com.xdp.repository.EmailTemplateRepository;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -41,6 +42,8 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
                     .title(command.getTitle())
                     .noticeConfigId(config.getId())
                     .typeMail(command.getType())
+                    .channel(command.getChannel())
+                    .locale(command.getLocale())
                     .emailGroup(command.getEmailGroup())
                     .impact(command.getImpact())
                     .build();
@@ -63,6 +66,8 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         emailTemplate.setTitle(command.getTitle());
         emailTemplate.setEmailGroup(command.getEmailGroup());
         emailTemplate.setImpact(command.getImpact());
+        emailTemplate.setChannel(command.getChannel());
+        emailTemplate.setLocale(command.getLocale());
         return repository.save(emailTemplate);
     }
 
@@ -91,13 +96,22 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         return result;
     }
 
-    public List<EmailTemplate> getAllEmailTemplate(Long cid, String uid, Integer status) {
-        if (status == null){
-            return repository.findAll();
-        } else {
-            return repository.findByStatus(status);
+    public Page getAllEmailTemplate(Long cid, String uid, Integer status, Set<String> typeMail,
+                                    Set<String> channel, Set<String> locale, Set<String> emailGroup, Pageable pageable) {
+        if (typeMail == null || typeMail.size() == 0) {
+            typeMail = null;
+        }
+        if (channel == null || channel.size() == 0) {
+            channel = null;
+        }
+        if (locale == null || locale.size() == 0) {
+            locale = null;
+        }
+        if (emailGroup == null || emailGroup.size() == 0) {
+            emailGroup = null;
         }
 
+        return repository.filterAndFind(typeMail, channel, locale, emailGroup, status, pageable);
     }
 
     @Transactional(readOnly = true)
