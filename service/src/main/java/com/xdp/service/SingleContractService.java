@@ -85,6 +85,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .biddingName(command.getBiddingName())
                 .biddingType(command.getBiddingType())
                 .vendorSelectionMethod(command.getVendorSelectionMethod())
+                .requestUnit(command.getRequestUnit())
                 .biddingPrice(command.getBiddingPrice())
                 .biddingCurrency(command.getBiddingCurrency())
                 .orderType(command.getOrderType())
@@ -195,6 +196,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         singleContract.setWarrantyPeriod(command.getWarrantyPeriod());
         singleContract.setWarrantyPeriodUnit(command.getWarrantyPeriodUnit());
         singleContract.setNote(command.getNote());
+        singleContract.setRequestUnit(command.getRequestUnit());
 
         singleContract.setPartCode(String.valueOf(partCode));
         singleContract.setCompanyNameA(command.getCompanyNameA());
@@ -501,7 +503,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .letterNumber(singleContract.getLetterNumber())
                 .signDay(singleContract.getSignDay())
                 .requestBy(String.valueOf(requester))
-                .officeRequest(String.valueOf(requestUnit))
+                .officeRequest(singleContract.getRequestUnit())
                 .incontermType(singleContract.getIncontermType())
                 .incontermVersion(singleContract.getIncontermVersion())
 
