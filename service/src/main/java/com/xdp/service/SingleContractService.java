@@ -6,8 +6,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
-import com.xdp.bsrlib.utils.enums.MailTemplateEnum;
-import com.xdp.bsrlib.utils.enums.NoticeFuncCodeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
@@ -280,8 +278,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         return singleContract;
     }
 
-    public SingleContractCheckBiddingDto checkBiddingDto(Long cid, String uid, String biddingCode, String vendorCode) {
-        List<SingleContract> list = repository.findByBiddingCodeAndStateInAndVendorCode(biddingCode, Set.of(SingleContractStateEnum.NEW.getValue(), "PENDING", "APPROVED", "REJECT", "RETRIEVE"), vendorCode);
+    public SingleContractCheckBiddingDto checkBiddingDto(Long cid, String uid, String biddingCode) {
+        List<SingleContract> list = repository.findByBiddingCodeAndStateIn(biddingCode, Set.of(SingleContractStateEnum.NEW.getValue(), "PENDING", "APPROVED", "REJECT", "RETRIEVE"));
         SingleContractCheckBiddingDto dto = new SingleContractCheckBiddingDto();
         Set<String> partRemain = new HashSet<>();
         for (SingleContract item : list) {
@@ -342,8 +340,28 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     public SingleContractDto findById(Long cid, String uid, String id) {
         Optional<SingleContract> list = repository.findById(id);
         SingleContractDto result = MapperUtils.map(list.get(), SingleContractDto.class);
+
         List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatusOrderByPartCode(id, Constants.ENTITY_ACTIVE);
         result.setItems(items);
+        BigDecimal plus = new BigDecimal(0);
+        BigDecimal tax = new BigDecimal(0);
+        BigDecimal total = new BigDecimal(0);
+        for (SingleContractItem item : items) {
+            plus = plus.add((item.getPricePerItem() == null ? new BigDecimal(1) : item.getPricePerItem()
+                    .multiply(item.getQuantity() == null ? new BigDecimal(0) : item.getQuantity()))
+                    .add(item.getPackCost() == null ? new BigDecimal(0) : item.getPackCost())
+                    .add(item.getOtherCost()== null ? new BigDecimal(0) : item.getOtherCost())
+                    .subtract(item.getSalePrice()== null ? new BigDecimal(0) : item.getSalePrice()));
+
+            tax = tax.add((item.getPricePerItem() == null ? new BigDecimal(1) : item.getPricePerItem()).
+                            multiply(item.getQuantity() == null ? new BigDecimal(0) : item.getQuantity()))
+                    .multiply(new BigDecimal(100).add(item.getTax()== null ? new BigDecimal(0) : item.getTax()))
+                    .divide(new BigDecimal(100));
+        }
+        total = plus.add(tax);
+        result.setPlus(plus);
+        result.setVat(tax);
+        result.setTotal(total);
         return result;
     }
 
