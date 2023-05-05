@@ -1,11 +1,13 @@
 package com.xdp.dto;
 
+import com.google.gson.Gson;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.util.Arrays;
 import java.util.List;
 
 @Data
@@ -22,6 +24,45 @@ public class NegotiationReportDto {
     private String typeContract;// loại hợp đồng
     private String timeExecute;// thời gian thực hiện hợp đồng
     private String type;
+    private String vendorCode;
     private String state;
+    private String negotiationBuyer; //thành phần tham gia 2 --> lưu json
+    private String negotiationVendorName;
+    private String negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
     private List<NegotiationReportDetailDto> details;
+
+    public List<NegotiationBuyerDto> getNegotiationBuyer() {
+        try {
+            if (this.negotiationBuyer == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.negotiationBuyer, NegotiationBuyerDto[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+
+    public List<NegotiationVendorDto> getNegotiationVendor() {
+        try {
+            if (this.negotiationVendor == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.negotiationVendor, NegotiationVendorDto[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+    public NegotiationVendorDto getNegotiationVendorName() {
+        try {
+            if (this.negotiationVendorName == null) {
+                return null;
+            }
+            return new Gson().fromJson(this.negotiationVendorName, NegotiationVendorDto.class);
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
 }

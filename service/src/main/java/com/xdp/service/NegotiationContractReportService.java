@@ -198,8 +198,19 @@ public class NegotiationContractReportService {
                 .vendorSelectionType(commands.getVendorSelectionType()) //hình thức lựa chọn nhà thầu
                 .vendorSelectionMethod(commands.getVendorSelectionMethod()) // phương thức lựa chọn nhà thầu
                 .typeContract(commands.getTypeContract())
+                .vendorCode(commands.getVendorCode())
                 .state("NEW")
                 .type(commands.getType()).build();
+
+        if (commands.getNegotiationBuyer() != null) {
+            report.setNegotiationBuyer(new Gson().toJson(commands.getNegotiationBuyer()));
+        }
+        if (commands.getNegotiationVendorName() != null) {
+            report.setNegotiationVendorName(new Gson().toJson(commands.getNegotiationVendorName()));
+        }
+        if (commands.getNegotiationVendor() != null) {
+            report.setNegotiationVendor(new Gson().toJson(commands.getNegotiationVendor()));
+        }
 
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.save(report);
 
@@ -213,17 +224,8 @@ public class NegotiationContractReportService {
                     .selectionPlanId(item.getSelectionPlanId())
                     .partCode(item.getPartCode())
                     .accept(item.getAccept())
-                    .vendorCode(item.getVendorCode())
+                    .vendorCode(commands.getVendorCode())
                     .build();
-            if (item.getNegotiationBuyer() != null) {
-                detail.setNegotiationBuyer(new Gson().toJson(item.getNegotiationBuyer()));
-            }
-            if (item.getNegotiationVendorName() != null) {
-                detail.setNegotiationVendorName(new Gson().toJson(item.getNegotiationVendorName()));
-            }
-            if (item.getNegotiationVendor() != null) {
-                detail.setNegotiationVendor(new Gson().toJson(item.getNegotiationVendor()));
-            }
             if (item.getReportContent() != null) {
                 detail.setReportContent(new Gson().toJson(item.getReportContent()));
             }
@@ -309,6 +311,8 @@ public class NegotiationContractReportService {
     @Transactional
     public NegotiationContractReportDetail updateNegoReportPart(Long companyId, String actorId, String negotiationContractReportId,
                                                                 NegoReportDetailFormUpdateCommand commands) {
+        Optional<NegotiationContractReport> report = negotiationContractReportRepository.findById(negotiationContractReportId);
+
         List<NegotiationContractReportDetail> check =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportId(negotiationContractReportId);
         if (check.isEmpty()) {
@@ -322,16 +326,9 @@ public class NegotiationContractReportService {
                 detail.setCompanyId(companyId);
                 detail.setPartCode(command.getPartCode());
                 detail.setAccept(command.getAccept());
-                detail.setVendorCode(command.getVendorCode());
                 detail.setNegotiationDate(command.getNegotiationDate());
                 detail.setSelectionPlanId(command.getSelectionPlanId());
 
-                if (command.getNegotiationBuyer() != null) {
-                    detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
-                }
-                if (command.getNegotiationVendor() != null) {
-                    detail.setNegotiationVendor(new Gson().toJson(command.getNegotiationVendor()));
-                }
                 if (command.getTotalPrice() != null) {
                     detail.setTotalPrice(new Gson().toJson(command.getTotalPrice()));
                 }
@@ -358,6 +355,12 @@ public class NegotiationContractReportService {
         }
         if (command.getDecision() != null) {
             negotiationContractReport.setDecision(new Gson().toJson(command.getDecision()));
+        }
+        if (command.getNegotiationBuyer() != null) {
+            negotiationContractReport.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
+        }
+        if (command.getNegotiationVendor() != null) {
+            negotiationContractReport.setNegotiationVendor(new Gson().toJson(command.getNegotiationVendor()));
         }
         return negotiationContractReportRepository.save(negotiationContractReport);
     }

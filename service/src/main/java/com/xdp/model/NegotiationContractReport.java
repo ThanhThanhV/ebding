@@ -1,5 +1,7 @@
 package com.xdp.model;
 
+import com.xdp.dto.NegotiationBuyerDto;
+import com.xdp.dto.NegotiationVendorDto;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,6 +12,7 @@ import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Data
@@ -42,4 +45,8 @@ public class NegotiationContractReport extends PersistableEntity<String> {
     private String state;
     @Column(columnDefinition = "nvarchar(500)")
     private String teamSign; // thống nhất kí tên --> lưu json
+    private String vendorCode; // thống nhất kí tên --> lưu json
+    private String negotiationBuyer; //thành phần tham gia 2 --> lưu json
+    private String negotiationVendorName;
+    private String negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
 }
