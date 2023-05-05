@@ -98,6 +98,7 @@ public class SingleContractCommand implements Serializable {
     private String locationRecieve; // kho nhập
     private String contactWareHouse; // kho nhập
     private String needDocument;
+    private String vendorCode;
 
     //chi tiết điều khoản thanh toán
     private List<PaymentTermDetail> paymentDetail;
