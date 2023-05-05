@@ -6,8 +6,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
-import com.xdp.bsrlib.utils.enums.MailTemplateEnum;
-import com.xdp.bsrlib.utils.enums.NoticeFuncCodeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
@@ -45,10 +43,11 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     private final PurchaseRequisitionService pr;
     private final VendorSelectionPlanService vendorSelectionPlanService;
     private final BiddingPackageItemRepository biddingPackageItemRepository;
+    private final NegotiationContractReportService nego;
 
     private final ObjectMapper mapper;
 
-    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService, BiddingPackageService biddingPackageService, PurchaseRequisitionService pr, VendorSelectionPlanService vendorSelectionPlanService, BiddingPackageItemRepository biddingPackageItemRepository, ObjectMapper mapper) {
+    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService, BiddingPackageService biddingPackageService, PurchaseRequisitionService pr, VendorSelectionPlanService vendorSelectionPlanService, BiddingPackageItemRepository biddingPackageItemRepository, NegotiationContractReportService nego, ObjectMapper mapper) {
         super(repository);
         this.push = push;
         this.singleContractItemRepository = singleContractItemRepository;
@@ -57,6 +56,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         this.pr = pr;
         this.vendorSelectionPlanService = vendorSelectionPlanService;
         this.biddingPackageItemRepository = biddingPackageItemRepository;
+        this.nego = nego;
         this.mapper = mapper;
     }
 
@@ -87,6 +87,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .biddingName(command.getBiddingName())
                 .biddingType(command.getBiddingType())
                 .vendorSelectionMethod(command.getVendorSelectionMethod())
+                .requestUnit(command.getRequestUnit())
                 .biddingPrice(command.getBiddingPrice())
                 .biddingCurrency(command.getBiddingCurrency())
                 .orderType(command.getOrderType())
@@ -154,7 +155,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .locationRecieve(command.getLocationRecieve())
                 .contactWareHouse(command.getContactWareHouse())
                 .needDocument(command.getNeedDocument())
-
+                .vendorCode(command.getVendorCode())
                 .state("NEW")
 
                 .build();
@@ -197,6 +198,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         singleContract.setWarrantyPeriod(command.getWarrantyPeriod());
         singleContract.setWarrantyPeriodUnit(command.getWarrantyPeriodUnit());
         singleContract.setNote(command.getNote());
+        singleContract.setRequestUnit(command.getRequestUnit());
 
         singleContract.setPartCode(String.valueOf(partCode));
         singleContract.setCompanyNameA(command.getCompanyNameA());
@@ -284,6 +286,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         List<SingleContract> list = repository.findByBiddingCodeAndStateInAndVendorCode(biddingCode, Set.of(SingleContractStateEnum.NEW.getValue(), "PENDING", "APPROVED", "REJECT", "RETRIEVE"), vendorCode);
         SingleContractCheckBiddingDto dto = new SingleContractCheckBiddingDto();
         Set<String> partRemain = new HashSet<>();
+        Set<String> partNego = new HashSet<>();
         for (SingleContract item : list) {
             dto.setBiddingCode(biddingCode);
             dto.setContractType(item.getContractType());
@@ -292,6 +295,12 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             partRemain.addAll(Arrays.asList(item.getPartCode().split(";")));
         }
         Integer vendorSelectionPlanDetailDto = vendorSelectionPlanService.getAllPart(cid, biddingCode);
+        List<NegotiationContractReportDetailDto> listVendor = nego.getListVendorSuccessInPart(cid, uid, biddingCode, null);
+        for (NegotiationContractReportDetailDto vendor :listVendor){
+            if (vendor.getVendorCode().equals(vendorCode)){
+                partNego.add(vendor.getPartCode());
+            }
+        }
 
         Set<String> partAll = new HashSet<>();
         for (int i = 1; i < vendorSelectionPlanDetailDto; i++) {
@@ -299,10 +308,9 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         }
         dto.setPartAll(partAll);
 
-        Set<String> differences = new HashSet<>(partAll.stream()
+        Set<String> differences = new HashSet<>(partNego.stream()
                 .filter(element -> !partRemain.contains(element))
                 .collect(Collectors.toList()));
-
         dto.setPartRemain(differences);
 
         return dto;
@@ -342,8 +350,28 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     public SingleContractDto findById(Long cid, String uid, String id) {
         Optional<SingleContract> list = repository.findById(id);
         SingleContractDto result = MapperUtils.map(list.get(), SingleContractDto.class);
+
         List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatusOrderByPartCode(id, Constants.ENTITY_ACTIVE);
         result.setItems(items);
+        BigDecimal plus = new BigDecimal(0);
+        BigDecimal tax = new BigDecimal(0);
+        BigDecimal total = new BigDecimal(0);
+        for (SingleContractItem item : items) {
+            plus = plus.add((item.getPricePerItem() == null ? new BigDecimal(1) : item.getPricePerItem()
+                    .multiply(item.getQuantity() == null ? new BigDecimal(0) : item.getQuantity()))
+                    .add(item.getPackCost() == null ? new BigDecimal(0) : item.getPackCost())
+                    .add(item.getOtherCost()== null ? new BigDecimal(0) : item.getOtherCost())
+                    .subtract(item.getSalePrice()== null ? new BigDecimal(0) : item.getSalePrice()));
+
+            tax = tax.add((item.getPricePerItem() == null ? new BigDecimal(1) : item.getPricePerItem()).
+                            multiply(item.getQuantity() == null ? new BigDecimal(0) : item.getQuantity()))
+                    .multiply(new BigDecimal(100).add(item.getTax()== null ? new BigDecimal(0) : item.getTax()))
+                    .divide(new BigDecimal(100));
+        }
+        total = plus.add(tax);
+        result.setPlus(plus);
+        result.setVat(tax);
+        result.setTotal(total);
         return result;
     }
 
@@ -483,7 +511,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .letterNumber(singleContract.getLetterNumber())
                 .signDay(singleContract.getSignDay())
                 .requestBy(String.valueOf(requester))
-                .officeRequest(String.valueOf(requestUnit))
+                .officeRequest(singleContract.getRequestUnit())
                 .incontermType(singleContract.getIncontermType())
                 .incontermVersion(singleContract.getIncontermVersion())
 

@@ -401,7 +401,7 @@ public class VspPartService implements Loggable {
                 //FIXME change state APPROVED to SENT
                 List<HsLetterShortDto> shortDto = handleSituationLetterService.filterVendorsByBiddingPackage
                         (companyId, biddingPackageCode, "RE_OFFER", "PROPOSE", true,
-                                "APPROVED", null,  reOffer);
+                                "APPROVED", null, reOffer);
 
                 for (HsLetterShortDto vendorOffer : shortDto) {
                     for (HandleSituationVendor vendor : vendorOffer.getVendors()) {
@@ -453,24 +453,29 @@ public class VspPartService implements Loggable {
             for (BiddingPackageItemQuotationDto itemDto : dto.getItems()) {
                 calculateDto.setSalePrice(itemDto.getSalePrice());
                 if (itemDto.getNewPricePerItemPortal() != null && reOffer.equals("0")) {
-                    totalPriceNotVAT = totalPriceNotVAT.add((itemDto.getNewPricePerItemPortal())
-                            .multiply(itemDto.getQuantity() == null ? new BigDecimal(1) : itemDto.getQuantity()));
+                    totalPriceNotVAT = totalPriceNotVAT.add(itemDto.getNewPricePerItemPortal()
+                                    .multiply(itemDto.getQuantity() == null ? new BigDecimal(1) : itemDto.getQuantity()))
+                            .add(packCost == null ? new BigDecimal(0) : packCost)
+                            .add(otherCost == null ? new BigDecimal(0) : otherCost)
+                            .subtract(itemDto.getSalePrice() == null ? new BigDecimal(0) : itemDto.getSalePrice());
                     totalVAT = totalVAT.add((itemDto.getNewPricePerItemPortal() == null ? new BigDecimal(1) : itemDto.getNewPricePerItemPortal())
                             .multiply(itemDto.getQuantity() == null ? new BigDecimal(1) : itemDto.getQuantity())
                             .multiply(itemDto.getTax() == null ? new BigDecimal(0) : itemDto.getTax())
                             .divide(new BigDecimal(100)));
                 } else {
                     totalPriceNotVAT = totalPriceNotVAT.add((itemDto.getPricePerItem() == null ? new BigDecimal(1) : itemDto.getPricePerItem())
-                            .multiply(itemDto.getQuantity() == null ? new BigDecimal(1) : itemDto.getQuantity()));
+                                    .multiply(itemDto.getQuantity() == null ? new BigDecimal(1) : itemDto.getQuantity()))
+                            .add(packCost == null ? new BigDecimal(0) : packCost)
+                            .add(otherCost == null ? new BigDecimal(0) : otherCost)
+                            .subtract(itemDto.getSalePrice() == null ? new BigDecimal(0) : itemDto.getSalePrice());
                     totalVAT = totalVAT.add((itemDto.getPricePerItem() == null ? new BigDecimal(1) : itemDto.getPricePerItem())
                             .multiply(itemDto.getQuantity() == null ? new BigDecimal(1) : itemDto.getQuantity())
                             .multiply(itemDto.getTax() == null ? new BigDecimal(0) : itemDto.getTax())
                             .divide(new BigDecimal(100)));
                 }
             }
-            totalPriceVAT = totalPriceNotVAT.add(totalVAT)
-                    .add(packCost == null ? new BigDecimal(0) : packCost)
-                    .add(otherCost == null ? new BigDecimal(0) : otherCost);
+            totalPriceVAT = totalPriceNotVAT.add(totalVAT);
+
             calculateDto.setTotalPriceNotVAT(totalPriceNotVAT);
             calculateDto.setTotalVAT(totalVAT);
             calculateDto.setTotalPriceVAT(totalPriceVAT);

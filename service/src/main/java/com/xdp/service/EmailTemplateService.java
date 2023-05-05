@@ -101,21 +101,20 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
 
     @Transactional(readOnly = true)
     public List<HashMap<String, String>> defaultContent(Long companyId, String uid, String code) {
-        List<HashMap<String, String>> codes = new ArrayList<>();
+//        List<HashMap<String, String>> codes = new ArrayList<>();
         HashMap<String, String> mapcheck = new HashMap<>();
 
-        for (Map.Entry<String, List<HashMap<String, HashMap<String, String>>>> item : MailTemplateEnum.mapGroup().entrySet()) {
-            if (item.getValue().get(0).containsKey(code)) {
-                if (mapcheck.equals(item.getValue().get(0).get(code))){
-                    continue;
-                }
-                mapcheck = item.getValue().get(0).get(code);
+        for (Map.Entry<String, List<HashMap<String, String>>> item : MailTemplateEnum.mapGroup().entrySet()) {
+            if (item.getKey().equals(code)) {
+//                if (mapcheck.equals(item.getValue().get(0).get(code))){
+//                    continue;
+//                }
+//                mapcheck = item.getValue().get(0).get(code);
 
-                codes.add(item.getValue().get(0).get(code));
+                return item.getValue();
             }
         }
-
-        return codes;
+        return new ArrayList<>();
     }
 
     @Transactional

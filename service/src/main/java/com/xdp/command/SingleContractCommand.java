@@ -36,6 +36,7 @@ public class SingleContractCommand implements Serializable {
 
     //    phương thức lựa chọn nhà thầu
     private String vendorSelectionMethod;
+    private String requestUnit;
     private List<String> partCode;
     //bên A
     private String companyNameA;
@@ -97,6 +98,7 @@ public class SingleContractCommand implements Serializable {
     private String locationRecieve; // kho nhập
     private String contactWareHouse; // kho nhập
     private String needDocument;
+    private String vendorCode;
 
     //chi tiết điều khoản thanh toán
     private List<PaymentTermDetail> paymentDetail;
