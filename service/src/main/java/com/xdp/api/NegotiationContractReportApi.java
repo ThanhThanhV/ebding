@@ -180,8 +180,12 @@ public class NegotiationContractReportApi {
                                           @RequestParam(required = false, defaultValue = "0") String reOffer,
                                           @PathVariable("biddingCode") String biddingCode,
                                           @RequestParam String biddingType) {
-        return ResponseUtils.handlerSuccess(negotiationContractReportService.findVendorsForDocumentAppraisalReport
-                (companyId, userId, biddingCode, reOffer, biddingType));
+        try{
+            return ResponseUtils.handlerSuccess(negotiationContractReportService.findVendorsForDocumentAppraisalReport
+                    (companyId, userId, biddingCode, reOffer, biddingType));
+        }catch (Exception ex){
+            return ResponseUtils.handlerException(ex);
+        }
     }
 
     @GetMapping("/bidding-package/{biddingCode}/document-appraisal-report")

@@ -1,5 +1,7 @@
 package com.xdp.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
@@ -39,6 +41,7 @@ public class NegotiationContractReportService {
     private final StateService stateService;
     private final VendorSelectionPlanService vendorSelectionPlanService;
     private final VspPartService vspPartService;
+    private final ObjectMapper objectMapper;
 
     @Transactional(readOnly = true)
     public Page<NegotiationContractReport> filter(Long companyId, String userId, String letter,
@@ -625,7 +628,8 @@ public class NegotiationContractReportService {
     }
 
     public List<VendorEvaluationVSPDto> findVendorsForDocumentAppraisalReport(Long companyId, String actorId,
-                                                                              String biddingPackageCode, String reOffer, String biddingType) {
+                                                                              String biddingPackageCode, String reOffer, String biddingType)
+            throws JsonProcessingException {
         List<String> firstBiddingType = Arrays.asList(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
                 BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
                 BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
@@ -650,9 +654,39 @@ public class NegotiationContractReportService {
         } else if (secondBiddingType.contains(biddingType)) {
             return findVendorsBySecondBiddingType(companyId, actorId, biddingPackageCode, reOffer);
         } else if (thirdBiddingType.contains(biddingType)) {
-       //TODO complete
+            return findVendorsByThirdBiddingType(companyId, actorId, biddingPackageCode, reOffer);
         }
         return null;
+    }
+
+    private List<VendorEvaluationVSPDto> findVendorsByThirdBiddingType(Long companyId, String actorId, String biddingCode, String reOffer)
+            throws JsonProcessingException {
+
+        List<NegotiationContractReport> negotiationContractReports =
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
+
+        Set<String> ids = new HashSet<>();
+        for (NegotiationContractReport partDone : negotiationContractReports) {
+            ids.add(partDone.getId());
+        }
+        List<NegotiationContractReportDetail> list =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus
+                        (ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+        List<VendorEvaluationVSPDto> result = new ArrayList<>();
+        for (NegotiationContractReportDetail item : list) {
+            NegotiationVendorDto negotiationVendorDto = objectMapper.readValue(item.getNegotiationVendorName(), NegotiationVendorDto.class);
+            VendorEvaluationVSPDto dto = VendorEvaluationVSPDto.builder()
+                    .vendorCode(item.getVendorCode())
+                    .vendorName(negotiationVendorDto.getVendorName())
+                    .negotiationPass(item.getAccept())
+                    .partCode(item.getPartCode())
+                    .build();
+            List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
+                    (companyId, biddingCode, item.getVendorCode(), item.getPartCode());
+            dto.setVspItems(vspPartQuotationDtos);
+            result.add(dto);
+        }
+        return result;
     }
 
     private List<VendorEvaluationVSPDto> findVendorsBySecondBiddingType(Long companyId, String uid, String biddingCode, String reOffer) {
