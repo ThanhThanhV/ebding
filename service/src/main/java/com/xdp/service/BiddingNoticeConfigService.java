@@ -63,7 +63,8 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
         NoticeConfig noticeConfig = MapperUtils.map(command, NoticeConfig.class);
 
         // not allow dumplicate condition
-        boolean conditionExist = repository.existsByCompanyIdAndConditionAndStatus(companyId, noticeConfig.getCondition(), Constants.ENTITY_ACTIVE);
+        boolean conditionExist = repository.existsByCompanyIdAndConditionAndCodeAndStatus(companyId,
+                noticeConfig.getCondition(), noticeConfig.getCode(), Constants.ENTITY_ACTIVE);
         if (conditionExist) {
             throw new BsrException(400, "selection-vendor-method-existed");
         }
@@ -80,6 +81,7 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
             NoticeConfigItem noticeConfigItem = new NoticeConfigItem();
             noticeConfigItem.setNoticeConfig(noticeConfig.getId());
             noticeConfigItem.setFuncCode(configItem.getFuncCode());
+            noticeConfigItem.setCompanyId(companyId);
 
             if (configItem.getTemplateCode() != null) {
                 noticeConfigItem.setTemplateCode(new Gson().toJson(configItem.getTemplateCode()));
