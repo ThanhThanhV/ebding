@@ -167,6 +167,7 @@ public class VendorSelectionPlanService implements Loggable {
                 i.setCurrencyUnit(item.getCurrencyUnit());
                 i.setPackCost(item.getPackCost());
                 i.setOtherCost(item.getOtherCost());
+                i.setPartCode(item.getPartCode());
             }
             listItem.addAll(item.getItems());
         }
