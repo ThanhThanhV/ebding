@@ -17,6 +17,7 @@ import com.xdp.model.NoticeConfigItem;
 import com.xdp.repository.NoticeConfigItemRepository;
 import com.xdp.repository.NoticeConfigRepository;
 import com.xdp.utils.StringFormat;
+import com.xdp.utils.enums.CommonStateEnum;
 import io.netty.util.Constant;
 import org.apache.commons.collections.map.DefaultedMap;
 import org.springframework.beans.BeanUtils;
@@ -69,24 +70,36 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
 
         noticeConfig.setCompanyId(companyId);
         noticeConfig.setRefType(BiddingPackage.class.getSimpleName());
+        noticeConfig.setState(CommonStateEnum.NO.getValue());
 
         noticeConfig = repository.save(noticeConfig);
 
-        // make default items
-        List<NoticeConfigItem> noticeConfigs = new ArrayList<>();
-        for(String funcCode: NoticeFuncCodeEnum.getNames()) {
-            noticeConfigs.add(
-                    NoticeConfigItem.builder()
-                            .noticeConfig(noticeConfig.getId())
-                            .funcCode(funcCode)
-                            .templateCode(null)
-                            .times(null)
-                            .build()
-            );
-        }
-        noticeConfigItemRepository.saveAll(noticeConfigs);
+        // make items
+        List<NoticeConfigItem> noticeConfigItems = new ArrayList<>();
+        for(NoticeConfigItemCreateOrUpdateCommand configItem: command.getItems()) {
+            NoticeConfigItem noticeConfigItem = new NoticeConfigItem();
+            noticeConfigItem.setNoticeConfig(noticeConfig.getId());
+            noticeConfigItem.setFuncCode(configItem.getFuncCode());
 
-        return MapperUtils.map(noticeConfig, NoticeConfigDto.class);
+            if (configItem.getTemplateCode() != null) {
+                noticeConfigItem.setTemplateCode(new Gson().toJson(configItem.getTemplateCode()));
+            } else {
+                noticeConfigItem.setTemplateCode(null);
+            }
+
+            if (configItem.getTimes() != null) {
+                noticeConfigItem.setTimes(StringFormat.convertToString(configItem.getTimes(), ";"));
+            } else {
+                noticeConfigItem.setTimes(null);
+            }
+
+            noticeConfigItems.add(noticeConfigItem);
+        }
+        noticeConfigItems = noticeConfigItemRepository.saveAll(noticeConfigItems);
+
+        NoticeConfigDto noticeConfigDto = MapperUtils.map(noticeConfig, NoticeConfigDto.class);
+        noticeConfigDto.setItems(MapperUtils.map(noticeConfigItems, NoticeConfigItemDto.class));
+        return noticeConfigDto;
     }
 
     @Transactional
@@ -97,30 +110,14 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
 
         noticeConfig = repository.save(noticeConfig);
 
-        return MapperUtils.map(noticeConfig, NoticeConfigDto.class);
-    }
-
-    @Transactional(readOnly = true)
-    public NoticeConfigDto detail(Long companyId, String uid, String id) {
-        NoticeConfig noticeConfig = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
-
-        return MapperUtils.map(noticeConfig, NoticeConfigDto.class);
-    }
-
-    @Transactional
-    public List<NoticeConfigItemDto> createOrUpdateItems(Long companyId,
-                                                         String uid,
-                                                         String configId,
-                                                         List<NoticeConfigItemCreateOrUpdateCommand> command) {
-
         List<NoticeConfigItem> olderNoticeConfigItems = noticeConfigItemRepository.findAllByCompanyIdAndNoticeConfigAndStatus(
-                companyId, configId, Constants.ENTITY_ACTIVE);
+                companyId, noticeConfig.getId(), Constants.ENTITY_ACTIVE);
 
-        Map<String, NoticeConfigItemCreateOrUpdateCommand> updateItems = command.stream().collect(
+        Map<String, NoticeConfigItemCreateOrUpdateCommand> updateItems = command.getItems().stream().collect(
                 Collectors.toMap(NoticeConfigItemCreateOrUpdateCommand::getFuncCode,
                         item->item));
 
-        for (NoticeConfigItem noticeConfigItem : olderNoticeConfigItems) {
+        for (NoticeConfigItem noticeConfigItem: olderNoticeConfigItems) {
             if (updateItems.containsKey(noticeConfigItem.getFuncCode())) {
                 if (updateItems.get(noticeConfigItem.getFuncCode()).getTemplateCode() != null) {
                     noticeConfigItem.setTemplateCode(
@@ -141,7 +138,21 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
         }
         olderNoticeConfigItems = noticeConfigItemRepository.saveAll(olderNoticeConfigItems);
 
-        return MapperUtils.map(olderNoticeConfigItems, NoticeConfigItemDto.class);
+        NoticeConfigDto noticeConfigDto = MapperUtils.map(noticeConfig, NoticeConfigDto.class);
+        noticeConfigDto.setItems(MapperUtils.map(olderNoticeConfigItems, NoticeConfigItemDto.class));
+        return noticeConfigDto;
+    }
+
+    @Transactional(readOnly = true)
+    public NoticeConfigDto detail(Long companyId, String uid, String id) {
+        NoticeConfig noticeConfig = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        List<NoticeConfigItem> noticeConfigItems = noticeConfigItemRepository.findAllByCompanyIdAndNoticeConfigAndStatus(
+                companyId, noticeConfig.getId(), Constants.ENTITY_ACTIVE);
+
+        NoticeConfigDto noticeConfigDto = MapperUtils.map(noticeConfig, NoticeConfigDto.class);
+        noticeConfigDto.setItems(MapperUtils.map(noticeConfigItems, NoticeConfigItemDto.class));
+        return noticeConfigDto;
     }
 
     @Transactional
@@ -150,5 +161,29 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
                 companyId, configId, Constants.ENTITY_ACTIVE);
 
         return MapperUtils.map(noticeConfigItems, NoticeConfigItemDto.class);
+    }
+
+    @Transactional
+    public NoticeConfigDto changeState(Long companyId, String uid, String id) {
+        NoticeConfig noticeConfig = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        // nếu đang ở trạng thái disable --> active
+        if (CommonStateEnum.NO.getValue().equals(noticeConfig.getState())) {
+            // kiểm tra chỉ cho phép 1 mục active
+            boolean conditionExist = repository.existsByCompanyIdAndConditionAndStateAndStatus(companyId,
+                    noticeConfig.getCondition(), CommonStateEnum.YES.getValue(), Constants.ENTITY_ACTIVE);
+            if (conditionExist) {
+                throw new BsrException(400, "only-allow-active-one-same-condition");
+            }
+            noticeConfig.setState(CommonStateEnum.YES.getValue());
+        }
+        else {
+            noticeConfig.setState(CommonStateEnum.NO.getValue());
+        }
+        noticeConfig = repository.save(noticeConfig);
+
+        NoticeConfigDto noticeConfigDto = MapperUtils.map(noticeConfig, NoticeConfigDto.class);
+//        noticeConfigDto.setItems(MapperUtils.map(noticeConfigItems, NoticeConfigItemDto.class));
+        return noticeConfigDto;
     }
 }

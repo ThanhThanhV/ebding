@@ -17,4 +17,5 @@ public interface NoticeConfigRepository extends BaseRepo<NoticeConfig, String> {
     List<NoticeConfig> filter(Long companyId);
 
     boolean existsByCompanyIdAndConditionAndStatus(Long companyId, String condition, Integer status);
+    boolean existsByCompanyIdAndConditionAndStateAndStatus(Long companyId, String condition, String state, Integer status);
 }
