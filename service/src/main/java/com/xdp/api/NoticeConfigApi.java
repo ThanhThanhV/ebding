@@ -56,6 +56,17 @@ public class NoticeConfigApi {
         }
     }
 
+    @PostMapping("/{id}/change-state")
+    public ResponseEntity changeState(@RequestHeader("cid") Long companyId,
+                                      @RequestHeader("uid") String userId,
+                                      @PathVariable String id) {
+        try {
+            return ResponseUtils.handlerSuccess(noticeConfigService.changeState(companyId, userId, id));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity detail(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
@@ -68,18 +79,6 @@ public class NoticeConfigApi {
                                  @RequestHeader("uid") String userId,
                                  @PathVariable("id") String id) throws Exception {
         return ResponseUtils.handlerSuccess(noticeConfigService.delete(id, userId, companyId));
-    }
-
-    @PostMapping("/{id}/items")
-    public ResponseEntity createOrUpdateItems(@RequestHeader("cid") Long companyId,
-                                              @RequestHeader("uid") String userId,
-                                              @PathVariable("id") String configId,
-                                              @RequestBody @Valid ValidList<NoticeConfigItemCreateOrUpdateCommand> command) {
-        try {
-            return ResponseUtils.handlerSuccess(noticeConfigService.createOrUpdateItems(companyId, userId, configId, command));
-        } catch (Exception ex) {
-            return ResponseUtils.handlerException(ex);
-        }
     }
 
     @GetMapping("/{id}/items")

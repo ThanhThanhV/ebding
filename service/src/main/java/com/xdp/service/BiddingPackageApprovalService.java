@@ -2,7 +2,9 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.BpApprovalCreateUpdateCommand;
+import com.xdp.command.HsStateCommand;
 import com.xdp.dto.BpApprovalDto;
 import com.xdp.dto.BpApprovalVendorReportDto;
 import com.xdp.lib.exceptions.BusinessException;
@@ -10,10 +12,13 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageApproval;
 import com.xdp.model.BpApprovalPropose;
+import com.xdp.model.HandleSituationLetter;
 import com.xdp.repository.BiddingPackageApprovalRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BpApprovalStateEnum;
 import com.xdp.utils.enums.BpApprovalTypeEnum;
+import com.xdp.utils.enums.EOStateEnum;
+import com.xdp.utils.enums.HsStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -130,5 +135,43 @@ public class BiddingPackageApprovalService implements Loggable {
         }
         bpApprovalVendorReportService.createOrUpdate(companyId, actorId, id, command.getVendorReports(), Constants.CMD_UPDATE);
         return biddingPackageApproval;
+    }
+
+    /**
+     * handle result from eoffice after sign off
+     * @param companyId
+     * @param id
+     * @param state
+     * @param reason
+     */
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+        BiddingPackageApproval biddingPackageApproval = approvalRepository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            nexState = HsStateEnum.APPROVED.getValue();
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = HsStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = HsStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = HsStateEnum.PENDING.getValue();
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = HsStateEnum.REJECTED.getValue();
+
+        } else if (state == EOStateEnum.DRAFT) {
+            nexState = HsStateEnum.RECALL.getValue();
+
+        } else {
+            // nexState = null;
+        }
+        if (nexState != null) {
+            HsStateCommand nextState = HsStateCommand.builder().nextState(nexState).build();
+//            changeState(companyId, null, id, nextState);
+        }
     }
 }
