@@ -137,6 +137,19 @@ public class BiddingPackageApprovalService implements Loggable {
         return biddingPackageApproval;
     }
 
+    @Transactional
+    public void changeState(Long companyId, String actorId, String id, HsStateCommand stateCommand) {
+        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndIdAndStatus
+                (companyId, id, Constants.ENTITY_ACTIVE);
+        if (biddingPackageApprovalOptional.isEmpty()) {
+            throw new BusinessException("bidding_package_approval_not_found");
+        }
+        BiddingPackageApproval biddingPackageApproval = biddingPackageApprovalOptional.get();
+        biddingPackageApproval.setState(stateCommand.getNextState());
+        biddingPackageApproval.setModifiedDate(Date.from(Instant.now()));
+        approvalRepository.save(biddingPackageApproval);
+    }
+
     /**
      * handle result from eoffice after sign off
      * @param companyId
@@ -171,7 +184,7 @@ public class BiddingPackageApprovalService implements Loggable {
         }
         if (nexState != null) {
             HsStateCommand nextState = HsStateCommand.builder().nextState(nexState).build();
-//            changeState(companyId, null, id, nextState);
+            changeState(companyId, null, id, nextState);
         }
     }
 }

@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsrlib.services.EmailService;
 import com.xdp.bsrlib.services.dto.MailTemplateDto;
+import com.xdp.bsrlib.utils.enums.GroupMailEnum;
 import com.xdp.bsrlib.utils.enums.MailTemplateEnum;
 import com.xdp.command.EmailTemplateCommand;
 import com.xdp.dto.EmailTemplateDto;
@@ -104,7 +105,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
 //        List<HashMap<String, String>> codes = new ArrayList<>();
         HashMap<String, String> mapcheck = new HashMap<>();
 
-        for (Map.Entry<String, List<HashMap<String, String>>> item : MailTemplateEnum.mapGroup().entrySet()) {
+        for (Map.Entry<String, List<HashMap<String, String>>> item : GroupMailEnum.mapGroup().entrySet()) {
             if (item.getKey().equals(code)) {
 //                if (mapcheck.equals(item.getValue().get(0).get(code))){
 //                    continue;

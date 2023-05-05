@@ -164,6 +164,7 @@ public class NegotiationContractReportApi {
 
 //    api lay thong tin nha thau va hang hoa dich vu theo nha thau de tao phe duyet ket qua lua chon nha thau
 //    version 1
+    @Deprecated
     @GetMapping("/bidding-package/{biddingCode}/apply-document-appraisal-report")
     public ResponseEntity getListVendorPass(@RequestHeader("cid") Long companyId,
                                         @RequestHeader("uid") String userId,
@@ -180,8 +181,12 @@ public class NegotiationContractReportApi {
                                           @RequestParam(required = false, defaultValue = "0") String reOffer,
                                           @PathVariable("biddingCode") String biddingCode,
                                           @RequestParam String biddingType) {
-        return ResponseUtils.handlerSuccess(negotiationContractReportService.findVendorsForDocumentAppraisalReport
-                (companyId, userId, biddingCode, reOffer, biddingType));
+        try{
+            return ResponseUtils.handlerSuccess(negotiationContractReportService.findVendorsForDocumentAppraisalReport
+                    (companyId, userId, biddingCode, reOffer, biddingType));
+        }catch (Exception ex){
+            return ResponseUtils.handlerException(ex);
+        }
     }
 
     @GetMapping("/bidding-package/{biddingCode}/document-appraisal-report")

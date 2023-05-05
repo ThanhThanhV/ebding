@@ -36,12 +36,20 @@ public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
         }
 
     }
-
-    @GetMapping("/default")
-    public ResponseEntity defaultContent(@RequestHeader("cid") Long companyId,
+    //lấy default theo mã chức năng
+    @GetMapping("/default-by-code")
+    public ResponseEntity defaultByCodeContent(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String userId,
                                          @RequestParam() String code) {
         return ResponseUtils.handlerSuccess(service.defaultContent(companyId, userId, code));
+    }
+
+    //lấy default theo nhóm email
+    @GetMapping("/default-by-group")
+    public ResponseEntity defaultByGroupContent(@RequestHeader("cid") Long companyId,
+                                         @RequestHeader("uid") String userId,
+                                         @RequestParam() String group) {
+        return ResponseUtils.handlerSuccess(service.defaultContent(companyId, userId, group));
     }
 
     @PutMapping("/update/{id}")
