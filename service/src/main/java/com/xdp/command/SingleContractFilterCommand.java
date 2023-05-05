@@ -18,6 +18,7 @@ import java.util.Set;
 @Log4j2
 public class SingleContractFilterCommand implements Serializable {
     private String biddingCode;
+    private String letter;
     private String biddingName;
     private Set<String> state;
     private Date start;

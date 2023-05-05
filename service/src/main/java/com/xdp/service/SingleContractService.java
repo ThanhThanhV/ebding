@@ -296,8 +296,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         }
         Integer vendorSelectionPlanDetailDto = vendorSelectionPlanService.getAllPart(cid, biddingCode);
         List<NegotiationContractReportDetailDto> listVendor = nego.getListVendorSuccessInPart(cid, uid, biddingCode, null);
-        for (NegotiationContractReportDetailDto vendor :listVendor){
-            if (vendor.getVendorCode().equals(vendorCode)){
+        for (NegotiationContractReportDetailDto vendor : listVendor) {
+            if (vendor.getVendorCode().equals(vendorCode)) {
                 partNego.add(vendor.getPartCode());
             }
         }
@@ -321,6 +321,12 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (command.getBiddingCode() == null) {
             command.setBiddingCode("");
         }
+        if (command.getLetter() == null) {
+            command.setLetter("");
+        }
+        if (command.getState() == null || command.getState().isEmpty()) {
+            command.setState(null);
+        }
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
         Date start;
         Date end;
@@ -343,7 +349,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             throw new BusinessException(ex.getMessage());
         }
 
-        Page list = repository.filterAndFind(command.getBiddingCode(), start, end, command.getState(), pageable);
+        Page list = repository.filterAndFind(command.getBiddingCode(), start, end, command.getState(), command.getLetter(), pageable);
         return list;
     }
 
@@ -360,12 +366,12 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             plus = plus.add((item.getPricePerItem() == null ? new BigDecimal(1) : item.getPricePerItem()
                     .multiply(item.getQuantity() == null ? new BigDecimal(0) : item.getQuantity()))
                     .add(item.getPackCost() == null ? new BigDecimal(0) : item.getPackCost())
-                    .add(item.getOtherCost()== null ? new BigDecimal(0) : item.getOtherCost())
-                    .subtract(item.getSalePrice()== null ? new BigDecimal(0) : item.getSalePrice()));
+                    .add(item.getOtherCost() == null ? new BigDecimal(0) : item.getOtherCost())
+                    .subtract(item.getSalePrice() == null ? new BigDecimal(0) : item.getSalePrice()));
 
             tax = tax.add((item.getPricePerItem() == null ? new BigDecimal(1) : item.getPricePerItem()).
                             multiply(item.getQuantity() == null ? new BigDecimal(0) : item.getQuantity()))
-                    .multiply(new BigDecimal(100).add(item.getTax()== null ? new BigDecimal(0) : item.getTax()))
+                    .multiply(new BigDecimal(100).add(item.getTax() == null ? new BigDecimal(0) : item.getTax()))
                     .divide(new BigDecimal(100));
         }
         total = plus.add(tax);
