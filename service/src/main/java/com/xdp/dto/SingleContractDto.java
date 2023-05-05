@@ -95,6 +95,9 @@ public class SingleContractDto {
     private String paymentDetail;
     private String state;
     private List<SingleContractItem> items;
+    private BigDecimal plus;
+    private BigDecimal vat;
+    private BigDecimal total;
 
     public List<PaymentTermDetail> getPaymentDetail() {
         try {

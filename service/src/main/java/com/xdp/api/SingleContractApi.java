@@ -84,7 +84,7 @@ public class SingleContractApi extends BaseApi<Document, String> {
                                           @RequestParam(required = false, defaultValue = "0") String vendorCode,
                                           @PathVariable("biddingCode") String biddingCode) {
         try {
-            return ResponseUtils.handlerSuccess(service.checkBiddingDto(companyId, userId, biddingCode, vendorCode));
+            return ResponseUtils.handlerSuccess(service.checkBiddingDto(companyId, userId, biddingCode));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
