@@ -41,6 +41,8 @@ public class SingleContract extends PersistableEntity<String> {
     //    phương thức lựa chọn nhà thầu
     @Column(columnDefinition = "nvarchar(500)")
     private String vendorSelectionMethod;
+    @Column(columnDefinition = "nvarchar(500)")
+    private String requestUnit;
 
     @Column(columnDefinition = "nvarchar(500)")
     private String orderType; // loại đơn hàng
