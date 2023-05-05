@@ -37,6 +37,13 @@ public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
 
     }
 
+    @GetMapping("/default")
+    public ResponseEntity defaultContent(@RequestHeader("cid") Long companyId,
+                                         @RequestHeader("uid") String userId,
+                                         @RequestParam() String code) {
+        return ResponseUtils.handlerSuccess(service.defaultContent(companyId, userId, code));
+    }
+
     @PutMapping("/update/{id}")
     public ResponseEntity updateEmailConfig(@RequestHeader("cid") Long cid,
                                             @RequestHeader("uid") String uid,

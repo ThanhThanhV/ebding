@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.xdp.utils.ValidList;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -23,4 +24,5 @@ public class NoticeConfigCreateOrUpdateCommand implements Serializable {
     private String condition; // loại hình thức lựa chọn nhà thầu
     private String code; // Mã cấu hình
 //    private String state; // trạng thái: CommonStateEnum: YES - active/ NO - disable
+    private ValidList<NoticeConfigItemCreateOrUpdateCommand> items;
 }

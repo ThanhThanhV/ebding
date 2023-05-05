@@ -33,6 +33,10 @@ public class SingleContractDto {
     private String warrantyPeriodUnit; // đơn vị thời hạn bảo hành
     private String note;
 
+    private String biddingType;
+    private String vendorSelectionMethod;
+    private String requestUnit;
+
     private String partCode;
     //bên A
     private String companyNameA;
@@ -90,11 +94,18 @@ public class SingleContractDto {
     private Integer paymentTime; // số lần thanh toán
     private Integer warehouse; // kho nhập
     private String needDocument;
+    private String incontermType; // kho nhập
+    private String incontermVersion; // kho nhập
+    private String locationRecieve; // kho nhập
+    private String contactWareHouse; // kho nhập
 
     //chi tiết điều khoản thanh toán
     private String paymentDetail;
     private String state;
     private List<SingleContractItem> items;
+    private BigDecimal plus;
+    private BigDecimal vat;
+    private BigDecimal total;
 
     public List<PaymentTermDetail> getPaymentDetail() {
         try {

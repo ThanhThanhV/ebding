@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.xdp.utils.ValidList;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,8 +17,8 @@ import java.util.List;
 @Log4j2
 public class NoticeConfigItemCreateOrUpdateCommand implements Serializable {
     private String id;
-    private String noticeConfig; // thuộc cấu hình
+//    private String noticeConfig; // thuộc cấu hình
     private String funcCode; // mã chức năng : dự toán, .. lấy từ list chức năng: NoticeFuncCodeEnum.getNameList(), not value
-    private List<NoticeTemplateCodeCommand> templateCode; // mã mẫu mail, notice: {"email": 123, "noty": 456}
-    private List<String> times; // các lần lặp: ;21;22;3;
+    private ValidList<NoticeTemplateCodeCommand> templateCode; // mã mẫu mail, notice: {"email": 123, "noty": 456}
+    private ValidList<String> times; // các lần lặp: ;21;22;3;
 }

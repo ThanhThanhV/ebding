@@ -39,6 +39,8 @@ public class BiddingEnumDto {
         enumList.put("technical_evaluation_method", TechnicalEvaluationMethodEnum.getList());
         enumList.put("financial_evaluation_method", FinancialEvaluationMethodEnum.getList());
         enumList.put("notice_function_code", NoticeFuncCodeEnum.getList());
+        enumList.put("group_mail", GroupMailEnum.getList());
+        enumList.put("template_mail", MailTemplateEnum.getList());
 
         List<String> enums = new ArrayList<String>(Arrays.asList(pops.split(",")));
 

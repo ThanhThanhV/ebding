@@ -4,15 +4,16 @@ import com.xdp.bsr.exception.BsrException;
 import com.xdp.command.VspCreateUpdateCommand;
 import com.xdp.command.VspPartCreateCommand;
 import com.xdp.dto.*;
-import com.xdp.extern.DecideService;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.*;
+import com.xdp.lib.utils.Constants;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.VendorSelectionPlan;
 import com.xdp.model.VendorSelectionPlanDecision;
 import com.xdp.repository.VendorSelectionPlanDecisionRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.DateFormatter;
-import com.xdp.utils.StringFormat;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.VspStateEnum;
 import lombok.RequiredArgsConstructor;
@@ -143,7 +144,7 @@ public class VendorSelectionPlanService implements Loggable {
         getLogger().info("Create or update vendor selection plan");
         Optional<VendorSelectionPlan> vendorSelectionPlan;
         BiddingPackageDto checkBidding = biddingPackageService.findOne(companyId, biddingId);
-        if (!(checkBidding.getState().equals("INVITATION_BIDDING") || checkBidding.getState().equals("EXTEND") || checkBidding.getState().equals("INVITE_RE_OFFER") || checkBidding.getState().equals("EVALUATE_RE_OFFER"))){
+        if (!(checkBidding.getState().equals("INVITATION_BIDDING") || checkBidding.getState().equals("EXTEND") || checkBidding.getState().equals("INVITE_RE_OFFER") || checkBidding.getState().equals("EVALUATE_RE_OFFER"))) {
             throw new BsrException(400, "cannot_update_because_vendor_cannot_quoted");
         }
         if (StringUtils.isEmpty(biddingId)) {
@@ -166,6 +167,7 @@ public class VendorSelectionPlanService implements Loggable {
                 i.setCurrencyUnit(item.getCurrencyUnit());
                 i.setPackCost(item.getPackCost());
                 i.setOtherCost(item.getOtherCost());
+                i.setPartCode(item.getPartCode());
             }
             listItem.addAll(item.getItems());
         }
@@ -213,8 +215,8 @@ public class VendorSelectionPlanService implements Loggable {
         VendorSelectionPlan vsp = vspOptional.get();
         vsp.setState(nextState);
         if (List.of(VspStateEnum.REJECTED.getValue(),
-                VspStateEnum.RECALL.getValue(),
-                VspStateEnum.CANCEL.getValue())
+                        VspStateEnum.RECALL.getValue(),
+                        VspStateEnum.CANCEL.getValue())
                 .contains(nextState)) {
             vsp.setReply(reason);
         }
@@ -244,8 +246,17 @@ public class VendorSelectionPlanService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartQuotationDto> getItemsByBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode) {
+    public List<VspPartQuotationDto> getItemsByBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode, String partCode) {
         List<VspPartQuotationDto> vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, List.of(vendorCode));
+        List<VspPartQuotationDto> result = new ArrayList<>();
+        if (!partCode.equals("0")) {
+            for (VspPartQuotationDto item : vspPartQuotationDtos) {
+                if (item.getPartCode().equals(partCode)){
+                    result.add(item);
+                }
+            }
+            return result;
+        }
         return vspPartQuotationDtos;
     }
 
@@ -268,10 +279,10 @@ public class VendorSelectionPlanService implements Loggable {
             }
         }
         List<String> vendorCodes = new ArrayList<>();
-        for(Map.Entry<String, VendorEvaluationDto> entry : negotiatingVendor.entrySet()){
+        for (Map.Entry<String, VendorEvaluationDto> entry : negotiatingVendor.entrySet()) {
             vendorCodes.add(entry.getValue().getVendorCode());
         }
-        if(vendorCodes.isEmpty()){
+        if (vendorCodes.isEmpty()) {
             throw new BusinessException("list_negotiation_vendors_empty");
         }
         List<VspPartQuotationDto> vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, vendorCodes);
@@ -355,7 +366,7 @@ public class VendorSelectionPlanService implements Loggable {
 
 
     private List<VspPartQuotationDto> calculateQuotationItemsByPart(Long companyId, String biddingPackageCode,
-                                                                    List<String> vendorCodes){
+                                                                    List<String> vendorCodes) {
         List<VspPartQuotationDto> vspPartQuotationDtos = vspPartService.filterItemsByBiddingCodeAndVendorIds
                 (companyId, biddingPackageCode, vendorCodes);
         for (VspPartQuotationDto item : vspPartQuotationDtos) {

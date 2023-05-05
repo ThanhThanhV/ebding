@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -43,7 +44,9 @@ public class SingleContractItem extends PersistableEntity<String> {
     private BigDecimal totalPricePerItem;
     private String equipmentCode;
     private String tagCode;
+    @JsonProperty("WOCode")
     private String WOCode;
+    @JsonProperty("WOdescription")
     private String WOdescription;
     private BigDecimal otherCost;
     private BigDecimal packCost;
