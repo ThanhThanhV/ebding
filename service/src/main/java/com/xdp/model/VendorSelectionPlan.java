@@ -46,4 +46,10 @@ public class VendorSelectionPlan extends PersistableEntity<String> {
     private String currencyCode;
     @Column(columnDefinition = "nvarchar(4000)")
     private String requiredProfile;
+//    thoi han giao hang
+    @Column(columnDefinition = "nvarchar(255)")
+    private String deliveryTerm;
+//    thoi han bao hanh
+    @Column(columnDefinition = "nvarchar(255)")
+    private String warrantyPeriod;
 }

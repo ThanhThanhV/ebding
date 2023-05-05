@@ -248,8 +248,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
         // BiddingPackage QA
         else if (List.of("BiddingPackageQA_HSDT", "BiddingPackageQA").contains(refType)) {
-            StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class)
-                    .handleEOffice(companyId, refId, state, reason, docs);
+            StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class).handleEOffice(companyId, refId, state, reason, docs);
         }
         // BiddingPackage
         else if (Objects.equals(refType, BidOpenRequestReport.class.getSimpleName())) {
@@ -282,6 +281,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         // SingleContract
         else if (Objects.equals(refType, SingleContract.class.getSimpleName())) {
             StaticContextAccessor.getBean(SingleContractService.class).handleEOffice(companyId, refId, state, reason, documentAction);
+        }// BiddingPackageApproval
+        else if (Objects.equals(refType, BiddingPackageApproval.class.getSimpleName())) {
+            StaticContextAccessor.getBean(BiddingPackageApprovalService.class).handleEOffice(companyId, refId, state, reason);
         }
         else {
             throw new BsrException(500, "refType-not-found");

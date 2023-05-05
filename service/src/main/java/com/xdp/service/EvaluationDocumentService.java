@@ -1080,6 +1080,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (evaluationType.equals("DGTC") && checkDGTHL.size() > 0) {
             for (EvaluationDocument i : evaluationDocument) {
                 for (EvaluationDocument j : checkDGTHL) {
+//                    TODO use CompareUtil.compare()
                     if (j.getResult().equals("PASS") && i.getVendorCode().equals(j.getVendorCode()) && i.getPartCode().equals(j.getPartCode())) {
                         evaluationDocumentFilter.add(i);
                     }
