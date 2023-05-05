@@ -157,6 +157,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .needDocument(command.getNeedDocument())
                 .vendorCode(command.getVendorCode())
                 .state("NEW")
+                .syncStatus("NOT_SYNC")
 
                 .build();
         if (command.getPaymentDetail() != null) {
@@ -551,6 +552,9 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         JsonObject payload = JsonObject.mapFrom(pushCommand);
 
         push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-po");
+
+        singleContract.setSyncStatus("SYNCED");
+        repository.save(singleContract);
     }
 
     @Transactional
