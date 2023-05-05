@@ -2,9 +2,7 @@ package com.xdp.bsrlib.utils.enums;
 
 import lombok.Getter;
 
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.stream.Stream;
 
 @Getter
@@ -72,5 +70,20 @@ public enum ImpactCodeEnum {
             res.put(s.name(), map);
         }
         return res;
+    }
+
+    public HashMap<String, String> getValue(String key) {
+        HashMap<String, String> map = new HashMap<>();
+        for (ImpactCodeEnum s : values()) {
+            if (s.name().equals(key)) {
+                map.put("code", s.getCode());
+                // get type
+                map.put("type", s.getType());
+                // get impact
+                map.put("impact", s.getImpact());
+
+            }
+        }
+        return map;
     }
 }
