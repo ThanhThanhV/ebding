@@ -599,7 +599,7 @@ public class BiddingPackageService implements Loggable {
 
     @Transactional(readOnly = true)
     public PortalBiddingPackageDto filterInterestedBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode){
-        List<PortalBiddingPackageInterface> dto = biddingPackageRepository.filterPortalBiddingPackage(biddingPackageCode, vendorCode, PageRequest.of(0,1));
+        List<PortalBiddingPackageInterface> dto = biddingPackageRepository.filterPortalBiddingPackage(biddingPackageCode, vendorCode, PageRequest.of(0,1000));
         if(dto.isEmpty()){
             throw new BusinessException("bidding_package_not_found");
         }
