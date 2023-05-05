@@ -164,6 +164,7 @@ public class NegotiationContractReportApi {
 
 //    api lay thong tin nha thau va hang hoa dich vu theo nha thau de tao phe duyet ket qua lua chon nha thau
 //    version 1
+    @Deprecated
     @GetMapping("/bidding-package/{biddingCode}/apply-document-appraisal-report")
     public ResponseEntity getListVendorPass(@RequestHeader("cid") Long companyId,
                                         @RequestHeader("uid") String userId,
