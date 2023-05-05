@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.HashMap;
 
 @RestController
 @RequestMapping("/booking-room")
@@ -41,6 +42,17 @@ public class BookingRoomApi {
                                  @RequestBody @Valid BookingRoomCreateOrUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(bookingRoomService.update(companyId, userId, id, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+    @PutMapping("/{id}/cancel")
+    public ResponseEntity cancel(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @PathVariable String id,
+                                 @RequestBody @Valid HashMap<String, String> command) {
+        try {
+            return ResponseUtils.handlerSuccess(bookingRoomService.cancel(companyId, userId, id, command));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
