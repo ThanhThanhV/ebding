@@ -46,40 +46,40 @@ public enum MailTemplateEnum {
         return res;
     }
 
-    public static HashMap<String, List<HashMap<String, HashMap<String, String>>>> mapGroup() {
+    public static HashMap<String, List<HashMap<String, String>>> mapGroup() {
         return new HashMap<>() {{
             put(request_for_quotation.name(), List.of(
-                    ImpactCodeEnum.RFQ.getList(),
-                    ImpactCodeEnum.QUOTATION.getList()
+                    ImpactCodeEnum.RFQ.getValue(ImpactCodeEnum.RFQ.name()),
+                    ImpactCodeEnum.QUOTATION.getValue(ImpactCodeEnum.QUOTATION.name())
             ));
             put(policy_and_deploy.name(), List.of(
-                    ImpactCodeEnum.TEAM_TYPE_EXPERT.getList(),
-                    ImpactCodeEnum.TEAM_TYPE_EXPERT_LCNT_RESULT.getList(),
-                    ImpactCodeEnum.TEAM_TYPE_EXPERTISE_ESTIMATES.getList(),
-                    ImpactCodeEnum.TEAM_TYPE_EXPERTISE_HSMT.getList(),
-                    ImpactCodeEnum.TEAM_TYPE_NEGOTIATE.getList(),
-                    ImpactCodeEnum.TEAM_TYPE_WRITE_HSMT.getList(),
-                    ImpactCodeEnum.TEAM_TYPE_WRITE_HSYC.getList()
+                    ImpactCodeEnum.TEAM_TYPE_EXPERT.getValue(ImpactCodeEnum.TEAM_TYPE_EXPERT.name()),
+                    ImpactCodeEnum.TEAM_TYPE_EXPERT_LCNT_RESULT.getValue(ImpactCodeEnum.TEAM_TYPE_EXPERT_LCNT_RESULT.name()),
+                    ImpactCodeEnum.TEAM_TYPE_EXPERTISE_ESTIMATES.getValue(ImpactCodeEnum.TEAM_TYPE_EXPERTISE_ESTIMATES.name()),
+                    ImpactCodeEnum.TEAM_TYPE_EXPERTISE_HSMT.getValue(ImpactCodeEnum.TEAM_TYPE_EXPERTISE_HSMT.name()),
+                    ImpactCodeEnum.TEAM_TYPE_NEGOTIATE.getValue(ImpactCodeEnum.TEAM_TYPE_NEGOTIATE.name()),
+                    ImpactCodeEnum.TEAM_TYPE_WRITE_HSMT.getValue(ImpactCodeEnum.TEAM_TYPE_WRITE_HSMT.name()),
+                    ImpactCodeEnum.TEAM_TYPE_WRITE_HSYC.getValue(ImpactCodeEnum.TEAM_TYPE_WRITE_HSYC.name())
             ));
             put(policy_and_deploy_PR.name(), List.of(
-                    ImpactCodeEnum.TEAM_TYPE_EXPERTISE_ESTIMATES.getList()
+                    ImpactCodeEnum.TEAM_TYPE_EXPERTISE_ESTIMATES.getValue(ImpactCodeEnum.TEAM_TYPE_EXPERTISE_ESTIMATES.name())
             ));
             put(bidding_package_letter.name(), List.of(
-                    ImpactCodeEnum.CVMT.getList(),
-                    ImpactCodeEnum.CVMT.getList(),
-                    ImpactCodeEnum.CVGH.getList()
+                    ImpactCodeEnum.CVMT.getValue(ImpactCodeEnum.CVMT.name()),
+                    ImpactCodeEnum.CVMT.getValue(ImpactCodeEnum.CVMT.name()),
+                    ImpactCodeEnum.CVGH.getValue(ImpactCodeEnum.CVGH.name())
             ));
             put(tender_notice.name(), List.of(
-                    ImpactCodeEnum.TBMT.getList()
+                    ImpactCodeEnum.TBMT.getValue(ImpactCodeEnum.TBMT.name())
             ));
             put(clarify_bidding_document.name(), List.of(
-                    ImpactCodeEnum.HSMT_QUESTION.getList(),
-                    ImpactCodeEnum.HSMT_ANSWER.getList(),
-                    ImpactCodeEnum.HSDT_QUESTION.getList(),
-                    ImpactCodeEnum.HSDT_ANSWER.getList()
+                    ImpactCodeEnum.HSMT_QUESTION.getValue(ImpactCodeEnum.HSMT_QUESTION.name()),
+                    ImpactCodeEnum.HSMT_ANSWER.getValue(ImpactCodeEnum.HSMT_ANSWER.name()),
+                    ImpactCodeEnum.HSDT_QUESTION.getValue(ImpactCodeEnum.HSDT_QUESTION.name()),
+                    ImpactCodeEnum.HSDT_ANSWER.getValue(ImpactCodeEnum.HSDT_ANSWER.name())
             ));
             put(portal.name(), List.of(
-                    ImpactCodeEnum.CREATE_ACCOUNT.getList()
+                    ImpactCodeEnum.CREATE_ACCOUNT.getValue(ImpactCodeEnum.CREATE_ACCOUNT.name())
             ));
         }};
     }
