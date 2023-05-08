@@ -839,9 +839,9 @@ public class NegotiationContractReportService {
         }
 
 //        danh sach nha thau, thong tin bao gia cho phan cua goi thau khong co nha thau nao trung thau
-        List<String> finalPartHaveNoNegotiationReport1 = partHaveNoNegotiationReport;
+        List<String> finalPartHaveNoNegotiationReport = partHaveNoNegotiationReport;
         List<VspPartQuotationDto> vspPartHaveNoAcceptedVendors = vspPartQuotationDtos.stream()
-                .filter(o -> finalPartHaveNoNegotiationReport1.contains(o.getPartCode()))
+                .filter(o -> finalPartHaveNoNegotiationReport.contains(o.getPartCode()))
                 .collect(Collectors.toList());
         for (VspPartQuotationDto item : vspPartHaveNoAcceptedVendors) {
             item.setNeedHandle("YES");
