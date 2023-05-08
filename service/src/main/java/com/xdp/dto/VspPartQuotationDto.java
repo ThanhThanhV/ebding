@@ -24,5 +24,6 @@ public class VspPartQuotationDto {
     private BigDecimal packCost;
     private BigDecimal otherCost;
     private Boolean reOffer;
+    private String needHandle;
     private List<BiddingPackageItemQuotationDto> items;
 }

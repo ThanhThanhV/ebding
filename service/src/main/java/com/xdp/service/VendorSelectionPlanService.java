@@ -369,7 +369,7 @@ public class VendorSelectionPlanService implements Loggable {
     }
 
 
-    private List<VspPartQuotationDto> calculateQuotationItemsByPart(Long companyId, String biddingPackageCode,
+    public List<VspPartQuotationDto> calculateQuotationItemsByPart(Long companyId, String biddingPackageCode,
                                                                     List<String> vendorCodes) {
         List<VspPartQuotationDto> vspPartQuotationDtos = vspPartService.filterItemsByBiddingCodeAndVendorIds
                 (companyId, biddingPackageCode, vendorCodes);
@@ -383,6 +383,7 @@ public class VendorSelectionPlanService implements Loggable {
                 BigDecimal tempNetPrice = itemDto.getNewPriceQuotation() == null ?
                         itemDto.getPriceQuotation()
                         : itemDto.getNewPriceQuotation();
+                tempNetPrice = tempNetPrice == null ? BigDecimal.ZERO : tempNetPrice;
                 BigDecimal tempTaxAmount = (tempNetPrice.multiply(tax))
                         .divide(BigDecimal.valueOf(100L));
                 generalNetPrice = generalNetPrice.add(tempNetPrice);
