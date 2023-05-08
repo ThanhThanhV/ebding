@@ -396,7 +396,7 @@ public class HandleSituationLetterService implements Loggable {
         }
         List<HsLetterShortDto> shortDtos = filterVendorsByBiddingPackage
                 (companyId, biddingPackageCode, "RE_OFFER",
-                        "PROPOSE", null, "APPROVED", null, null);
+                        "PROPOSE", null, HsStateEnum.SENT.getValue(), null, null);
         if(shortDtos.isEmpty()){
             throw new BusinessException("negotate_vendor_empty");
         }
@@ -426,7 +426,7 @@ public class HandleSituationLetterService implements Loggable {
         }
         List<HsLetterShortDto> shortDtos = filterVendorsByBiddingPackage
                 (companyId, biddingPackageCode, "RE_OFFER",
-                        "PROPOSE", null, "APPROVED", "asc", groupVersion);
+                        "PROPOSE", null, HsStateEnum.SENT.getValue(), "asc", groupVersion);
         if(shortDtos.isEmpty()){
             throw new BusinessException("negotate_vendor_empty");
         }
