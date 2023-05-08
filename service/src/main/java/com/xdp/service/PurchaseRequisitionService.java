@@ -3,10 +3,7 @@ package com.xdp.service;
 import com.xdp.bsr.exception.BsrException;
 import com.xdp.bsrlib.utils.enums.ContractTypeEnum;
 import com.xdp.command.*;
-import com.xdp.dto.EstimateAppraisalDto;
-import com.xdp.dto.PolicyAndDeployDto;
-import com.xdp.dto.PurchaseRequisitionCreateDto;
-import com.xdp.dto.PurchaseRequisitionDto;
+import com.xdp.dto.*;
 import com.xdp.event.PrCreateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
@@ -43,6 +40,7 @@ public class PurchaseRequisitionService implements Loggable {
 
 //    private final DocumentRepository documentRepository;
     private final DocumentService documentService;
+    private final BiddingPackageService biddingPackageService;
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
@@ -598,6 +596,13 @@ public class PurchaseRequisitionService implements Loggable {
             return purchaseRequisitionRepository.save(pr);
         }
         return pr;
+    }
+
+    @Transactional(readOnly = true)
+    public List<PurchaseRequisitionDto> findPrRelateBiddingPackage(Long companyId, String actorId, String biddingPackageCode){
+        BiddingPackageDto biddingPackage = biddingPackageService.findOne(companyId, biddingPackageCode);
+        Set<String> prNumbers = Arrays.asList(biddingPackage.getPrNumbers().split(",")).stream().collect(Collectors.toSet());
+        return filterByPrNumbers(companyId, prNumbers);
     }
 
 //    private String determineProcessByEstimateTeam(Long companyId, String costEstimateTeamState, PurchaseRequisition pr){
