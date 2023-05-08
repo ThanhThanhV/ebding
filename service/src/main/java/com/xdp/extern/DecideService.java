@@ -23,15 +23,15 @@ import java.util.Objects;
 @RequiredArgsConstructor
 public class DecideService implements Loggable {
     @Value("${nspace.service.bsrMasterData.URL:nothing}")
-    public String BsrMasterURL;
+    public String EbiddingMasterURL;
     @Value("${nspace.service.bsrMasterData.key:nothing}")
-    public String BsrMasterKey;
+    public String EbiddingMasterKey;
 
     private final HttpRequestService httpRequestService;
 
     public Object postCreateDecideAfterSignOff(long companyId, DecideCreateDto decide) {
-        String uri = BsrMasterURL + "/decision/create";
-        Object data = httpRequestService.postRequest(BsrMasterKey, companyId, "system", uri, decide);
+        String uri = EbiddingMasterURL + "/decision/create";
+        Object data = httpRequestService.postRequest(EbiddingMasterKey, companyId, "system", uri, decide);
         return data;
     }
 }

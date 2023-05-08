@@ -1,7 +1,7 @@
 package com.xdp.schedule;
 
 import com.google.gson.JsonObject;
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.dto.PayloadSignResponseDto;
 import com.xdp.dto.ScheduleJobDto;
 import com.xdp.kafka.service.EventPublish;
@@ -42,7 +42,7 @@ public class BiddingPackageHandler implements Handler {
                 try {
                     tenantManager.setCurrentTenant(String.valueOf(companyId));
                 } catch (Exception e) {
-                    throw new BsrException(e.getMessage());
+                    throw new EBiddingException(e.getMessage());
                 }
             }
             if (Objects.equals(scheduleJobDto.getAction(), BiddingPackageActionEnum.CLOSE_PACKAGE.getValue())) {

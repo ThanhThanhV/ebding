@@ -1,7 +1,7 @@
 package com.xdp.service;
 
 import com.google.gson.Gson;
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.BiddingDecisionNoteCommand;
 import com.xdp.command.BiddingDecisionNotePatchUpdateCommand;
 import com.xdp.dto.BiddingDecisionNoteDto;
@@ -65,17 +65,17 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         BiddingDecisionNote biddingDecisionNote = MapperUtils.map(command, BiddingDecisionNote.class);
 
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(companyId,
-                command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE).orElseThrow(() -> new BsrException(400, "not-found"));
+                command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         if (biddingPackage.getCurrentPartCodes() == null) {
-            throw new BsrException(400, "package-not-part-for-cancel");
+            throw new EBiddingException(400, "package-not-part-for-cancel");
         }
 
         // nếu số phần hủy ko nằm trong số phần còn lại
         if (!command.isCancelFull()) {
             List<String> currentPartCodes = StringFormat.parsToList(biddingPackage.getCurrentPartCodes(), ";");
             if (! new HashSet<>(currentPartCodes).containsAll(command.getPartNumbers())) {
-                throw new BsrException(400, "part-not-exist-in-package-or-duplicate-cancel");
+                throw new EBiddingException(400, "part-not-exist-in-package-or-duplicate-cancel");
             }
         }
 
@@ -96,7 +96,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
                 biddingDecisionNote.getBiddingPackageCode(), biddingDecisionNote.getType(), availableStates, Constants.ENTITY_ACTIVE);
 
         if (exist) {
-            throw new BsrException(400, "decision-note-state-not-available-or-duplicated");
+            throw new EBiddingException(400, "decision-note-state-not-available-or-duplicated");
         }
 
         biddingDecisionNote.setCode(genericCode(companyId, command.getType()));
@@ -119,16 +119,16 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
 
     @Transactional
     public BiddingDecisionNoteDto update(Long companyId, String actorId, String id, BiddingDecisionNoteCommand command) {
-        BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(companyId,
-                command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE).orElseThrow(() -> new BsrException(400, "not-found"));
+                command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         // nếu số phần hủy ko nằm trong số phần còn lại
         if (!command.isCancelFull()) {
             List<String> currentPartCodes = StringFormat.parsToList(biddingPackage.getCurrentPartCodes(), ";");
             if (! new HashSet<>(currentPartCodes).containsAll(command.getPartNumbers())) {
-                throw new BsrException(400, "part-not-exist-in-package-or-duplicate-cancel");
+                throw new EBiddingException(400, "part-not-exist-in-package-or-duplicate-cancel");
             }
         }
 
@@ -156,14 +156,14 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
 
     @Transactional
     public BiddingDecisionNoteDto detail(Long companyId, String actorId, String id) {
-        BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         return MapperUtils.map(biddingDecisionNote, BiddingDecisionNoteDto.class);
     }
 
     @Transactional
     public BiddingDecisionNote changeState(Long companyId, String actorId, String id, String state) {
-        BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
         //@@@FIXME: check state
         biddingDecisionNote.setState(state);
         biddingDecisionNote = repository.save(biddingDecisionNote);
@@ -184,7 +184,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
@@ -215,7 +215,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
 
     @Transactional
     public BiddingDecisionNoteDto patchUpdate(Long companyId, String actorId, String id, BiddingDecisionNotePatchUpdateCommand command) {
-        BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BiddingDecisionNote biddingDecisionNote = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         if (command.getSentEmailVendors() != null) {
             String sentEmailVendors = StringFormat.convertToString(command.getSentEmailVendors(), ";");

@@ -1,6 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.bsr.response.BsrResponse;
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.BiddingDocumentUpdateCommand;
 import com.xdp.command.TenderNoticeCreateCommand;
 import com.xdp.command.TenderNoticeUpdateCommand;
@@ -37,7 +37,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.filterTenderNotice(cid, uid, filter, letter, pageable));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -51,7 +51,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.filterTenderNoticePortal(cid, uid, filter, letter, pageable));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -64,7 +64,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.getById(cid, uid, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -77,7 +77,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.getByBiddingCode(cid, uid, type, biddingCode));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -90,7 +90,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.create(cid, uid, command));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -104,7 +104,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.update(cid, uid, id, command));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -117,7 +117,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.upPost(cid, uid, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -130,7 +130,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.fieldInDatabase(application));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -143,7 +143,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.deleteById(cid, uid, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -155,7 +155,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.fillForm(cid, uid, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 }

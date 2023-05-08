@@ -1,6 +1,5 @@
 package com.xdp.utils.enums;
 
-import com.xdp.bsrlib.utils.enums.DocumentTypeEnum;
 import lombok.Getter;
 
 import java.util.Objects;

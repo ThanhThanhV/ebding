@@ -1,8 +1,8 @@
 package com.xdp.service;
 
-import com.xdp.bsrlib.command.SendEmailCommand;
-import com.xdp.bsrlib.services.EmailService;
-import com.xdp.bsrlib.services.NotificationService;
+import com.xdp.ebiddinglib.command.SendEmailCommand;
+import com.xdp.ebiddinglib.services.EmailService;
+import com.xdp.ebiddinglib.services.NotificationService;
 import com.xdp.command.EventTestCommand;
 import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.command.SingleEventSentCommand;
@@ -11,7 +11,6 @@ import com.xdp.dto.NoticeConfigTemplateDto;
 import com.xdp.extern.NoticeConfigService;
 import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.utils.Loggable;
-import com.xdp.lib.utils.ResponseUtils;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 

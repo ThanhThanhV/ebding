@@ -1,6 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.bsr.response.BsrResponse;
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.DeploymentTeamAdjustCommand;
 import com.xdp.command.DeploymentTeamCreateCommand;
 import com.xdp.command.PolicyAndDeployCreateCommand;
@@ -30,7 +30,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getPrDeploymentTeam(cid, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -41,7 +41,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getByPrNumber(cid, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -52,7 +52,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getTeamApprovedByPRNumber(cid, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -64,7 +64,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.createPrDeploymentTeam(cid, command));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -76,7 +76,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.updatePrDeploymentTeam(cid, command, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -87,7 +87,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.deleteById(cid, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -100,7 +100,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.changeStatePolicyAndDeploy(cid, uid, id, state, cancelReason));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -112,7 +112,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.checkTeam(cid, prNumbers, biddingCode));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -123,7 +123,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getNewestTeam(cid, prNumbers));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -135,7 +135,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.addOrAdjust(cid, command.getPrNumber(),action, command));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 

@@ -1,6 +1,6 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.EaCreateUpdateCommand;
 import com.xdp.command.EaStateCommand;
 import com.xdp.dto.EaCreateDto;
@@ -220,7 +220,7 @@ public class EstimateAppraisalService implements Loggable {
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        EstimateAppraisal estimateAppraisal = estimateAppraisalRepository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        EstimateAppraisal estimateAppraisal = estimateAppraisalRepository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

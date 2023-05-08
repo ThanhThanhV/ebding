@@ -1,6 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.bsr.response.BsrResponse;
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.EvaluationFormCreateCommand;
 import com.xdp.command.EvaluationFormCriteria;
 import com.xdp.command.EvaluationFormStateCommand;
@@ -50,7 +50,7 @@ public class EvaluationFormApi extends BaseApi<EvaluationForm, String> {
         try {
             return ResponseUtils.handlerSuccess(evaluationFormService.filterEvaluationForm(cid, uid, filter, letter, pageable));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -63,7 +63,7 @@ public class EvaluationFormApi extends BaseApi<EvaluationForm, String> {
         try {
             return ResponseUtils.handlerSuccess(evaluationFormService.getOneEvaluationForm(cid, uid, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 

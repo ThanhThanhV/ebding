@@ -1,6 +1,5 @@
 package com.xdp.extern;
 
-import com.xdp.bsrlib.services.dto.MailTemplateDto;
 import com.xdp.dto.NoticeConfigTemplateDto;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.dto.PageResponse;

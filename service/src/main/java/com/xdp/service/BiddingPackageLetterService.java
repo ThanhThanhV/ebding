@@ -1,6 +1,6 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.BiddingPackageLetterDecisionCommand;
 import com.xdp.command.BpLetterCreateUpdateCommand;
 import com.xdp.command.BpLetterCriteria;
@@ -439,7 +439,7 @@ public class BiddingPackageLetterService {
                     .authorLevel(command.getAuthorLevel())
                     .build();
         } else {
-            throw new BsrException(400, "cannot create/update");
+            throw new EBiddingException(400, "cannot create/update");
         }
 
         BiddingPackageLetter result = biddingPackageLetterRepository.save(builder);
@@ -488,7 +488,7 @@ public class BiddingPackageLetterService {
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findById(id)
-                .orElseThrow(() -> new BsrException(400, "not-found"));
+                .orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

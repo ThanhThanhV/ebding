@@ -1,19 +1,16 @@
 package com.xdp.service;
 
 import com.google.gson.Gson;
-import com.xdp.bsr.exception.BsrException;
-import com.xdp.bsrlib.services.dto.ObjectChangeDto;
-import com.xdp.bsrlib.utils.enums.ObjectDiff;
+import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebiddinglib.services.dto.ObjectChangeDto;
+import com.xdp.ebiddinglib.utils.enums.ObjectDiff;
 import com.xdp.command.*;
-import com.xdp.dto.EvaluationFormDto;
 import com.xdp.dto.RequestForQuotationDto;
 import com.xdp.dto.RequestForQuotationCreateDto;
 import com.xdp.dto.VendorRfqUpdateDto;
 import com.xdp.event.RfqCreateEvent;
 import com.xdp.event.VendorRfqUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.EvaluationForm;
 import com.xdp.utils.constant.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -146,7 +143,7 @@ public class RequestForQuotationService implements Loggable {
 
         RequestForQuotation save = requestForQuotationRepository.save(rfq);
 
-//        update process state of pr after sending quotation to bsr
+//        update process state of pr after sending quotation to ebidding
         List<RequestForQuotation> requestForQuotations = requestForQuotationRepository.findByPrNumber(rfq.getPrNumber());
         List<RequestForQuotation> sentQuotationRfq = requestForQuotations.stream()
                 .filter(o -> RequestForQuotationEnum.RECEIVED_QUOTE.getValue().equals(o.getState()))
@@ -350,7 +347,7 @@ public class RequestForQuotationService implements Loggable {
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        RequestForQuotation requestForQuotation = requestForQuotationRepository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        RequestForQuotation requestForQuotation = requestForQuotationRepository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

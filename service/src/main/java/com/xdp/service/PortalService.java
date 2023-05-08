@@ -1,7 +1,6 @@
 package com.xdp.service;
 
 
-import com.xdp.bsr.exception.BsrException;
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.RegistryBiddingPackageCommand;
 import com.xdp.command.SubmitBiddingPackageDocumentCommand;

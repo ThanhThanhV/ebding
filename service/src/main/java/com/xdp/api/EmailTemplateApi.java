@@ -1,6 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.bsr.response.BsrResponse;
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.EmailTemplateCommand;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
@@ -31,7 +31,7 @@ public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
         try {
             return ResponseUtils.handlerSuccess(service.createEmailTemplate(cid, uid, cmd));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
 
     }

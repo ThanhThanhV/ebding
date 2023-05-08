@@ -1,8 +1,8 @@
 package com.xdp.service;
 
 import com.google.gson.Gson;
-import com.xdp.bsr.exception.BsrException;
-import com.xdp.bsrlib.utils.enums.VendorSelectionMethodEnum;
+import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.lib.service.BaseService;
@@ -11,7 +11,6 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.*;
 import com.xdp.repository.*;
-import com.xdp.utils.DateFormatter;
 import com.xdp.utils.enums.*;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.data.domain.Page;
@@ -85,7 +84,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         if (letters != null) {
             for (DecisionCommand letter : letters) {
                 Set<ConstraintViolation<DecisionCommand>> violations = validator.validate(letter);
-                if (violations.size() > 0) throw new BsrException(400, "Validate error");
+                if (violations.size() > 0) throw new EBiddingException(400, "Validate error");
             }
         }
     }
@@ -112,7 +111,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         Boolean exist = repository.existsByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus(
                 companyId, biddingReport.getBiddingPackageCode(), biddingReport.getType(), states, Constants.ENTITY_ACTIVE);
         if (exist) {
-            throw new BsrException(400, "cannot-create-report-same-type");
+            throw new EBiddingException(400, "cannot-create-report-same-type");
         }
 
         biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
@@ -153,7 +152,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
 
     @Transactional
     public BiddingReportDto update(Long companyId, String actorId, String id, BiddingReportCommand command) {
-        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
         biddingReport.setReason(command.getReason());
@@ -187,21 +186,21 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
 
     @Transactional
     public BiddingReportDto detail(Long companyId, String actorId, String id) {
-        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
     }
 
     @Transactional
     public BiddingReport changeState(Long companyId, String actorId, String id, String state) {
-        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
         //@@@FIXME: check state
         biddingReport.setState(state);
         return repository.save(biddingReport);
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

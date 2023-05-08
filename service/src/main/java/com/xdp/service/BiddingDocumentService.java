@@ -1,6 +1,6 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.BiddingDocumentCreateCommand;
 import com.xdp.command.BiddingDocumentUpdateCommand;
 import com.xdp.dto.*;
@@ -60,12 +60,12 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndStateAndStatus
                 (cid, command.getBiddingCode(), VspStateEnum.CONFIRMED.getValue(), com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
         if (!isExistsVendor) {
-            throw new BsrException(400, "bidding_package_not_have_bidding_method");
+            throw new EBiddingException(400, "bidding_package_not_have_bidding_method");
         }
 
         boolean isExistsEvaluation = evaluationFormRepository.existsByBiddingCode(command.getBiddingCode());
         if (!isExistsEvaluation) {
-            throw new BsrException(400, "bidding_package_not_have_evaluation_method");
+            throw new EBiddingException(400, "bidding_package_not_have_evaluation_method");
         }
 
         Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingIdAndStateIn(command.getBiddingId(),
@@ -73,7 +73,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT));
 
         if (biddingDocumentOptional.isPresent()) {
-            throw new BsrException(400, "bidding_document_is_existed");
+            throw new EBiddingException(400, "bidding_document_is_existed");
         }
 
         BiddingDocument biddingDocument;
@@ -110,7 +110,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT));
 
         if (biddingDocumentOptional.isEmpty()) {
-            throw new BsrException(400, "bidding_document_is_existed");
+            throw new EBiddingException(400, "bidding_document_is_existed");
         }
 
         List<BiddingDocumentPart> biddingDocumentParts = biddingDocumentPartRepository.findByBiddingDocumentId(id);
@@ -219,7 +219,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
 
         if (biddingDocumentOptional.isEmpty()) {
-            throw new BsrException(400, "bidding_document_is_not_existed");
+            throw new EBiddingException(400, "bidding_document_is_not_existed");
         }
 
         List<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(id);
@@ -264,7 +264,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
                 Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
                         Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT));
         if (checkEbidding.isEmpty()) {
-            throw new BsrException("400", "bidding_document_is_not_existed");
+            throw new EBiddingException("400", "bidding_document_is_not_existed");
         }
         BiddingDocument bidding = checkEbidding.get();
 
@@ -294,14 +294,14 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             }
             bidding.setState(state);
         } else {
-            throw new BsrException("400", "bidding_document_cannot_change_state");
+            throw new EBiddingException("400", "bidding_document_cannot_change_state");
         }
         repository.save(bidding);
 
         List<BiddingDocumentPartDto> resultPart = new ArrayList<>();
         Optional<BiddingDocument> biddingDocumentOptional = repository.findById(id);
         if (biddingDocumentOptional.isEmpty()) {
-            throw new BsrException(400, "bidding_document_is_not_existed");
+            throw new EBiddingException(400, "bidding_document_is_not_existed");
         }
         List<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(id);
 
@@ -335,7 +335,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         // nothing
-        BiddingDocument biddingDocument = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BiddingDocument biddingDocument = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

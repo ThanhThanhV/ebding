@@ -4,8 +4,8 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
-import com.xdp.bsr.exception.BsrException;
-import com.xdp.bsr.handler.HandleJson;
+import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebidding.handler.HandleJson;
 import com.xdp.command.StateCreateCommand;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -35,7 +35,7 @@ public class StateService extends BaseService<State, String, StateRepository> im
         Optional<State> stateOptional = repository.findByRefIdAndRefType(command.getRefId(), command.getRefType());
 
         if (stateOptional.isPresent()) {
-            throw new BsrException(400, "State is existed");
+            throw new EBiddingException(400, "State is existed");
         }
 
         for (String i : command.getState()) {
@@ -64,7 +64,7 @@ public class StateService extends BaseService<State, String, StateRepository> im
         Optional<State> stateOptional = repository.findByRefIdAndRefType(command.getRefId(), command.getRefType());
 
         if (stateOptional.isEmpty()) {
-            throw new BsrException(400, "State is not existed");
+            throw new EBiddingException(400, "State is not existed");
         }
         for (String i : command.getState()) {
             states.append(i).append(",");
@@ -80,7 +80,7 @@ public class StateService extends BaseService<State, String, StateRepository> im
             ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
             json = ow.writeValueAsString(command.getConfig());
         } catch (JsonProcessingException ex) {
-            throw new BsrException(400, ex.getMessage());
+            throw new EBiddingException(400, ex.getMessage());
         }
         state.setConfig(json);
 
@@ -91,7 +91,7 @@ public class StateService extends BaseService<State, String, StateRepository> im
         Optional<State> stateOptional = repository.findByRefIdAndRefType(refId, refType);
 
         if (stateOptional.isEmpty()) {
-            throw new BsrException(400, "State is not existed");
+            throw new EBiddingException(400, "State is not existed");
         }
 
         JsonNode rootNode = null;
@@ -102,7 +102,7 @@ public class StateService extends BaseService<State, String, StateRepository> im
         }
 
         if (rootNode.get(state) == null) {
-            throw new BsrException(400, "State is not valid");
+            throw new EBiddingException(400, "State is not valid");
         } else {
             return Arrays.asList(rootNode.get(state));
         }
@@ -113,7 +113,7 @@ public class StateService extends BaseService<State, String, StateRepository> im
         Optional<State> stateOptional = repository.findByRefIdAndRefType(refId, refType);
 
         if (stateOptional.isEmpty()) {
-            throw new BsrException(400, "State is not existed");
+            throw new EBiddingException(400, "State is not existed");
         }
 
         JsonNode rootNode = null;
@@ -124,7 +124,7 @@ public class StateService extends BaseService<State, String, StateRepository> im
         }
 
         if (rootNode.get(state) == null) {
-            throw new BsrException(400, "State is not valid");
+            throw new EBiddingException(400, "State is not valid");
         } else {
             return rootNode.get(state);
         }
@@ -135,7 +135,7 @@ public class StateService extends BaseService<State, String, StateRepository> im
         Optional<State> stateOptional = repository.findByRefIdAndRefType(refId, refType);
 
         if (stateOptional.isEmpty()) {
-            throw new BsrException(400, "State is not existed");
+            throw new EBiddingException(400, "State is not existed");
         }
 
         JsonNode rootNode = null;
@@ -160,7 +160,7 @@ public class StateService extends BaseService<State, String, StateRepository> im
         Optional<State> stateOptional = repository.findByRefIdAndRefType(refId, refType);
 
         if (stateOptional.isEmpty()) {
-            throw new BsrException(400, "State is not existed");
+            throw new EBiddingException(400, "State is not existed");
         }
 
         JsonNode rootNode = null;
@@ -178,7 +178,7 @@ public class StateService extends BaseService<State, String, StateRepository> im
 
 //    public boolean checkNextStateAvailable(String refId, String refType, String state) {
 //        State stateObj = repository.findByRefIdAndRefType(refId, refType).orElseThrow(
-//                () -> new BsrException(400, "State is not existed"));
+//                () -> new EBiddingException(400, "State is not existed"));
 //
 //        JsonNode rootNode = null;
 //        try {
@@ -198,7 +198,7 @@ public class StateService extends BaseService<State, String, StateRepository> im
         Optional<State> stateOptional = repository.findByRefIdAndRefType(refId, refType);
 
         if (stateOptional.isEmpty()) {
-            throw new BsrException(400, "State is not existed");
+            throw new EBiddingException(400, "State is not existed");
         }
         String states = stateOptional.get().getState();
         if (states == null || states.equals("")) {
@@ -211,10 +211,10 @@ public class StateService extends BaseService<State, String, StateRepository> im
 //        Optional<State> stateOptional = repository.findByCurrentState(currentState);
 //
 //        if (stateOptional.isEmpty()){
-//            throw new BsrException(400, "State is not existed");
+//            throw new EBiddingException(400, "State is not existed");
 //        }
 //        if (!checkNextState(currentState, state)){
-//            throw new BsrException(400,"State is not valid");
+//            throw new EBiddingException(400,"State is not valid");
 //        }
 //        Optional<State> nextStateOptional = repository.findByCurrentState(state);
 //        List<String> nextState = List.of(nextStateOptional.get().getNextState().split(","));
