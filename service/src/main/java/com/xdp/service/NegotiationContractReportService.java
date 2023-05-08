@@ -811,8 +811,8 @@ public class NegotiationContractReportService {
 //        duoc kien nghi trung thau tai bien ban dam phan
         List<String> partHaveNoNegotiationReport = new ArrayList<>();
         if (partHaveNegotiationReport.size() > 0) {
-            List<String> finalPartHaveNoNegotiationReport = partHaveNoNegotiationReport;
-            partHaveNoNegotiationReport = currentParts.stream().filter(o -> !finalPartHaveNoNegotiationReport.contains(o))
+            List<String> finalPartHaveNegotiationReport = partHaveNegotiationReport;
+            partHaveNoNegotiationReport = currentParts.stream().filter(o -> !finalPartHaveNegotiationReport.contains(o))
                     .collect(Collectors.toList());
         }
 
