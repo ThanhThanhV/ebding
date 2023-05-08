@@ -21,5 +21,6 @@ public class NoticeConfigDto {
     private String condition; // loại hình thức lựa chọn nhà thầu
     private String code; // Mã cấu hình
     private String state; // trạng thái: CommonStateEnum: YES - active/ NO - disable
+    private String createDate; // ngày tạo
     private List<NoticeConfigItemDto> items;
 }
