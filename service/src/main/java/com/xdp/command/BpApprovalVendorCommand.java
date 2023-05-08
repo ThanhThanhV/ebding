@@ -24,4 +24,5 @@ public class BpApprovalVendorCommand implements Serializable {
     private String executionTime;
     private String evaluationResult;
     private String techEvaluationStatus;
+    private String negotiationPass;
 }

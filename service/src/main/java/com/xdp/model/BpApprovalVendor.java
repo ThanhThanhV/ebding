@@ -57,4 +57,8 @@ public class BpApprovalVendor extends PersistableEntity<String> {
 
     //    trang thai danh gia ky thuat
     private String techEvaluationStatus;
+
+//    value = PASS => nha thau kien nghi trung thau
+//    value != PASS => nha thau ko trung thau
+    private String negotiationPass;
 }

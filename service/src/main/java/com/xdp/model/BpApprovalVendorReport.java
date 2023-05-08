@@ -32,4 +32,5 @@ public class BpApprovalVendorReport extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(255)")
     private String paymentTerms;
     private String biddingPackageApprovalId;
+    private String negotiationPass;
 }
