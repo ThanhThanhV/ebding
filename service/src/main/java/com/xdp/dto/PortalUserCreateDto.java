@@ -1,13 +1,10 @@
 package com.xdp.dto;
 
-import com.xdp.bsrlib.utils.enums.*;
-import com.xdp.lib.utils.MessageContext;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.springframework.context.i18n.LocaleContextHolder;
 
 import java.util.*;
 

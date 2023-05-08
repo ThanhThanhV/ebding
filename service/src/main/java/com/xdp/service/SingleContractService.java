@@ -5,11 +5,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.google.gson.Gson;
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
+import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageItem;
@@ -66,8 +67,11 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         List<SingleContract> check = repository.findByBiddingCodeAndStatus(command.getBiddingCode(), Constants.ENTITY_ACTIVE);
 
         if (check.size() > 0) {
-            if (!check.get(0).getOrderType().equals(command.getOrderType()) && !check.get(0).getContractType().equals(command.getContractType())) {
-                throw new BsrException(400, "order_type_or_contract_type_not_valid");
+//            if (!check.get(0).getOrderType().equals(command.getOrderType()) && !check.get(0).getContractType().equals(command.getContractType())) {
+//                throw new EBiddingException(400, "order_type_or_contract_type_not_valid");
+//            }
+            if (!CompareUtil.compare(check.get(0).getOrderType(), command.getOrderType()) && !CompareUtil.compare(check.get(0).getContractType(), command.getContractType())) {
+                throw new EBiddingException(400, "order_type_or_contract_type_not_valid");
             }
         }
 
@@ -157,6 +161,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .needDocument(command.getNeedDocument())
                 .vendorCode(command.getVendorCode())
                 .state("NEW")
+                .syncStatus("NOT_SYNC")
 
                 .build();
         if (command.getPaymentDetail() != null) {
@@ -296,8 +301,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         }
         Integer vendorSelectionPlanDetailDto = vendorSelectionPlanService.getAllPart(cid, biddingCode);
         List<NegotiationContractReportDetailDto> listVendor = nego.getListVendorSuccessInPart(cid, uid, biddingCode, null);
-        for (NegotiationContractReportDetailDto vendor :listVendor){
-            if (vendor.getVendorCode().equals(vendorCode)){
+        for (NegotiationContractReportDetailDto vendor : listVendor) {
+            if (vendor.getVendorCode().equals(vendorCode)) {
                 partNego.add(vendor.getPartCode());
             }
         }
@@ -321,6 +326,12 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (command.getBiddingCode() == null) {
             command.setBiddingCode("");
         }
+        if (command.getLetter() == null) {
+            command.setLetter("");
+        }
+        if (command.getState() == null || command.getState().isEmpty()) {
+            command.setState(null);
+        }
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
         Date start;
         Date end;
@@ -343,7 +354,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             throw new BusinessException(ex.getMessage());
         }
 
-        Page list = repository.filterAndFind(command.getBiddingCode(), start, end, command.getState(), pageable);
+        Page list = repository.filterAndFind(command.getBiddingCode(), start, end, command.getState(), command.getLetter(), pageable);
         return list;
     }
 
@@ -360,12 +371,12 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             plus = plus.add((item.getPricePerItem() == null ? new BigDecimal(1) : item.getPricePerItem()
                     .multiply(item.getQuantity() == null ? new BigDecimal(0) : item.getQuantity()))
                     .add(item.getPackCost() == null ? new BigDecimal(0) : item.getPackCost())
-                    .add(item.getOtherCost()== null ? new BigDecimal(0) : item.getOtherCost())
-                    .subtract(item.getSalePrice()== null ? new BigDecimal(0) : item.getSalePrice()));
+                    .add(item.getOtherCost() == null ? new BigDecimal(0) : item.getOtherCost())
+                    .subtract(item.getSalePrice() == null ? new BigDecimal(0) : item.getSalePrice()));
 
             tax = tax.add((item.getPricePerItem() == null ? new BigDecimal(1) : item.getPricePerItem()).
                             multiply(item.getQuantity() == null ? new BigDecimal(0) : item.getQuantity()))
-                    .multiply(new BigDecimal(100).add(item.getTax()== null ? new BigDecimal(0) : item.getTax()))
+                    .multiply(new BigDecimal(100).add(item.getTax() == null ? new BigDecimal(0) : item.getTax()))
                     .divide(new BigDecimal(100));
         }
         total = plus.add(tax);
@@ -390,7 +401,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
                     json = ow.writeValueAsString(new ArrayList<>(Collections.singleton(singleContract.get(0).getContractType())));
                 } catch (JsonProcessingException ex) {
-                    throw new BsrException(400, ex.getMessage());
+                    throw new EBiddingException(400, ex.getMessage());
                 }
 
                 rootNode = mapper.readTree(json);
@@ -415,10 +426,10 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
         Optional<SingleContract> singleContractOptional = repository.findById(id);
         if (singleContractOptional.isEmpty()) {
-            throw new BsrException(400, "not_found");
+            throw new EBiddingException(400, "not_found");
         }
         if (!singleContractOptional.get().getState().equals("APPROVED")) {
-            throw new BsrException(400, "cannot_sync_because_po_not_approved");
+            throw new EBiddingException(400, "cannot_sync_because_po_not_approved");
         }
         SingleContract singleContract = singleContractOptional.get();
         BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, singleContract.getBiddingCode());
@@ -545,6 +556,9 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         JsonObject payload = JsonObject.mapFrom(pushCommand);
 
         push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-po");
+
+        singleContract.setSyncStatus("SYNCED");
+        repository.save(singleContract);
     }
 
     @Transactional
@@ -561,7 +575,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     @Transactional
     public SingleContract changeState(Long companyId, String actorId, String id, String nextState,
                                       ReceiveEOfficeCommand documentAction) {
-        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new BsrException(400, "bo_request_report_not_found"));
+        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "bo_request_report_not_found"));
 
         boolean isExistNextState = stateService.checkNextState(com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT,
                 com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT, nextState);
@@ -588,7 +602,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason, ReceiveEOfficeCommand documentAction) {
-        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

@@ -1,6 +1,6 @@
 package com.xdp.command;
 
-import com.xdp.bsrlib.command.SendEmailCommand;
+import com.xdp.ebiddinglib.command.SendEmailCommand;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;

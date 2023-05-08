@@ -31,41 +31,6 @@ public class NegotiationReportDetailDto {
     private String reportContent; // nội dung biên bản
     private String totalPrice; // Nội dung Kiến nghị
 
-    public List<NegotiationBuyerDto> getNegotiationBuyer() {
-        try {
-            if (this.negotiationBuyer == null) {
-                return null;
-            }
-            return Arrays.asList(new Gson().fromJson(this.negotiationBuyer, NegotiationBuyerDto[].class));
-        } catch (Exception ex) {
-            log.error(ex.getMessage());
-            return null;
-        }
-    }
-
-    public List<NegotiationVendorDto> getNegotiationVendor() {
-        try {
-            if (this.negotiationVendor == null) {
-                return null;
-            }
-            return Arrays.asList(new Gson().fromJson(this.negotiationVendor, NegotiationVendorDto[].class));
-        } catch (Exception ex) {
-            log.error(ex.getMessage());
-            return null;
-        }
-    }
-    public NegotiationVendorDto getNegotiationVendorName() {
-        try {
-            if (this.negotiationVendorName == null) {
-                return null;
-            }
-            return new Gson().fromJson(this.negotiationVendorName, NegotiationVendorDto.class);
-        } catch (Exception ex) {
-            log.error(ex.getMessage());
-            return null;
-        }
-    }
-
     public List<ReportCotentDto> getReportContent() {
         try {
             if (this.reportContent == null) {

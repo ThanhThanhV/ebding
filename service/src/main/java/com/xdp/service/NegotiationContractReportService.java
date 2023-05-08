@@ -1,12 +1,16 @@
 package com.xdp.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.NegotiationContractReport;
 import com.xdp.model.NegotiationContractReportDetail;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
@@ -37,7 +41,8 @@ public class NegotiationContractReportService {
 
     private final StateService stateService;
     private final VendorSelectionPlanService vendorSelectionPlanService;
-
+    private final VspPartService vspPartService;
+    private final ObjectMapper objectMapper;
 
     @Transactional(readOnly = true)
     public Page<NegotiationContractReport> filter(Long companyId, String userId, String letter,
@@ -79,7 +84,7 @@ public class NegotiationContractReportService {
         //        TODO validate condition to create
 //        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByTypeAndBiddingCode(commands.getType(), commands.getBiddingCode());
 //        if (check.isPresent()) {
-//            throw new BsrException(400, "cannot create");
+//            throw new EBiddingException(400, "cannot create");
 //        }
         NegotiationContractReport report = NegotiationContractReport.builder()
                 .companyId(companyId)
@@ -184,7 +189,7 @@ public class NegotiationContractReportService {
         //        TODO validate condition to create
 //        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByTypeAndBiddingCode(commands.getType(), commands.getBiddingCode());
 //        if (check.isPresent()) {
-//            throw new BsrException(400, "cannot create");
+//            throw new EBiddingException(400, "cannot create");
 //        }
         NegotiationContractReport report = NegotiationContractReport.builder()
                 .companyId(companyId)
@@ -194,8 +199,19 @@ public class NegotiationContractReportService {
                 .vendorSelectionType(commands.getVendorSelectionType()) //hình thức lựa chọn nhà thầu
                 .vendorSelectionMethod(commands.getVendorSelectionMethod()) // phương thức lựa chọn nhà thầu
                 .typeContract(commands.getTypeContract())
+                .vendorCode(commands.getVendorCode())
                 .state("NEW")
                 .type(commands.getType()).build();
+
+        if (commands.getNegotiationBuyer() != null) {
+            report.setNegotiationBuyer(new Gson().toJson(commands.getNegotiationBuyer()));
+        }
+        if (commands.getNegotiationVendorName() != null) {
+            report.setNegotiationVendorName(new Gson().toJson(commands.getNegotiationVendorName()));
+        }
+        if (commands.getNegotiationVendor() != null) {
+            report.setNegotiationVendor(new Gson().toJson(commands.getNegotiationVendor()));
+        }
 
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.save(report);
 
@@ -209,17 +225,8 @@ public class NegotiationContractReportService {
                     .selectionPlanId(item.getSelectionPlanId())
                     .partCode(item.getPartCode())
                     .accept(item.getAccept())
-                    .vendorCode(item.getVendorCode())
+                    .vendorCode(commands.getVendorCode())
                     .build();
-            if (item.getNegotiationBuyer() != null) {
-                detail.setNegotiationBuyer(new Gson().toJson(item.getNegotiationBuyer()));
-            }
-            if (item.getNegotiationVendorName() != null) {
-                detail.setNegotiationVendorName(new Gson().toJson(item.getNegotiationVendorName()));
-            }
-            if (item.getNegotiationVendor() != null) {
-                detail.setNegotiationVendor(new Gson().toJson(item.getNegotiationVendor()));
-            }
             if (item.getReportContent() != null) {
                 detail.setReportContent(new Gson().toJson(item.getReportContent()));
             }
@@ -305,6 +312,8 @@ public class NegotiationContractReportService {
     @Transactional
     public NegotiationContractReportDetail updateNegoReportPart(Long companyId, String actorId, String negotiationContractReportId,
                                                                 NegoReportDetailFormUpdateCommand commands) {
+        Optional<NegotiationContractReport> report = negotiationContractReportRepository.findById(negotiationContractReportId);
+
         List<NegotiationContractReportDetail> check =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportId(negotiationContractReportId);
         if (check.isEmpty()) {
@@ -318,16 +327,9 @@ public class NegotiationContractReportService {
                 detail.setCompanyId(companyId);
                 detail.setPartCode(command.getPartCode());
                 detail.setAccept(command.getAccept());
-                detail.setVendorCode(command.getVendorCode());
                 detail.setNegotiationDate(command.getNegotiationDate());
                 detail.setSelectionPlanId(command.getSelectionPlanId());
 
-                if (command.getNegotiationBuyer() != null) {
-                    detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
-                }
-                if (command.getNegotiationVendor() != null) {
-                    detail.setNegotiationVendor(new Gson().toJson(command.getNegotiationVendor()));
-                }
                 if (command.getTotalPrice() != null) {
                     detail.setTotalPrice(new Gson().toJson(command.getTotalPrice()));
                 }
@@ -346,7 +348,7 @@ public class NegotiationContractReportService {
                                                 NegoCreateUpdateCommand command) {
         Optional<NegotiationContractReport> check = negotiationContractReportRepository.findById(negotiationContractReportId);
         if (check.isEmpty()) {
-            throw new BsrException(400, "not found");
+            throw new EBiddingException(400, "not found");
         }
         NegotiationContractReport negotiationContractReport = check.get();
         if (command.getExpertTeam() != null) {
@@ -354,6 +356,12 @@ public class NegotiationContractReportService {
         }
         if (command.getDecision() != null) {
             negotiationContractReport.setDecision(new Gson().toJson(command.getDecision()));
+        }
+        if (command.getNegotiationBuyer() != null) {
+            negotiationContractReport.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
+        }
+        if (command.getNegotiationVendor() != null) {
+            negotiationContractReport.setNegotiationVendor(new Gson().toJson(command.getNegotiationVendor()));
         }
         return negotiationContractReportRepository.save(negotiationContractReport);
     }
@@ -471,7 +479,7 @@ public class NegotiationContractReportService {
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
                         Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
         if (check.isEmpty()) {
-            throw new BsrException("400", "final_evaluation_is_not_existed");
+            throw new EBiddingException("400", "final_evaluation_is_not_existed");
         }
         NegotiationContractReport negotiationContractReport = check.get();
 
@@ -490,7 +498,7 @@ public class NegotiationContractReportService {
             }
             negotiationContractReport.setState(state);
         } else {
-            throw new BsrException("400", "final_evaluation_cannot_change_state");
+            throw new EBiddingException("400", "final_evaluation_cannot_change_state");
         }
         negotiationContractReportRepository.save(negotiationContractReport);
         return negotiationContractReport;
@@ -498,7 +506,7 @@ public class NegotiationContractReportService {
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.findById(id)
-                .orElseThrow(() -> new BsrException(400, "not-found"));
+                .orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
@@ -623,7 +631,101 @@ public class NegotiationContractReportService {
         return result;
     }
 
-    public List<VendorEvaluationVSPDto> getListVendorPass(Long cid, String uid, String biddingCode, String reOffer) {
+    public List<VendorEvaluationVSPDto> findVendorsForDocumentAppraisalReport(Long companyId, String actorId,
+                                                                              String biddingPackageCode, String reOffer, String biddingType)
+            throws JsonProcessingException {
+        List<String> firstBiddingType = Arrays.asList(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
+                BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
+                BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
+                BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name(),
+                BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
+                BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name(),
+                BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
+                BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name());
+
+        List<String> secondBiddingType = Arrays.asList(BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(),
+                BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name());
+
+        List<String> thirdBiddingType = Arrays.asList(BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name(),
+                BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
+                BiddingTypeEnum.DIRECT_PURCHASE.name(),
+                BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
+                BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(),
+                BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name());
+
+        if (firstBiddingType.contains(biddingType)) {
+            return getListVendorByFirstBiddingType(companyId, actorId, biddingPackageCode, reOffer);
+        } else if (secondBiddingType.contains(biddingType)) {
+            return findVendorsBySecondBiddingType(companyId, actorId, biddingPackageCode, reOffer);
+        } else if (thirdBiddingType.contains(biddingType)) {
+            return findVendorsByThirdBiddingType(companyId, actorId, biddingPackageCode, reOffer);
+        }
+        return null;
+    }
+
+    private List<VendorEvaluationVSPDto> findVendorsByThirdBiddingType(Long companyId, String actorId, String biddingCode, String reOffer)
+            throws JsonProcessingException {
+
+        List<NegotiationContractReport> negotiationContractReports =
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
+
+        Set<String> ids = new HashSet<>();
+        for (NegotiationContractReport partDone : negotiationContractReports) {
+            ids.add(partDone.getId());
+        }
+        List<NegotiationContractReportDetail> list =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus
+                        (ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+        List<VendorEvaluationVSPDto> result = new ArrayList<>();
+        for (NegotiationContractReportDetail item : list) {
+            NegotiationVendorDto negotiationVendorDto = objectMapper.readValue(item.getNegotiationVendorName(), NegotiationVendorDto.class);
+            VendorEvaluationVSPDto dto = VendorEvaluationVSPDto.builder()
+                    .vendorCode(item.getVendorCode())
+                    .vendorName(negotiationVendorDto.getVendorName())
+                    .negotiationPass(item.getAccept())
+                    .partCode(item.getPartCode())
+                    .build();
+            List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
+                    (companyId, biddingCode, item.getVendorCode(), item.getPartCode());
+            if(vspPartQuotationDtos.size() > 0){
+                dto.setVspItems(vspPartQuotationDtos.get(0));
+            }
+            result.add(dto);
+        }
+        return result;
+    }
+
+    private List<VendorEvaluationVSPDto> findVendorsBySecondBiddingType(Long companyId, String uid, String biddingCode, String reOffer) {
+        List<PartQuotationDto> partQuotationDtos = vspPartService.getPart(companyId, biddingCode);
+        List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(partQuotationDtos, VendorEvaluationVSPDto.class);
+        List<NegotiationContractReport> negotiationContractReports =
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
+
+        Set<String> ids = new HashSet<>();
+        for (NegotiationContractReport partDone : negotiationContractReports) {
+            ids.add(partDone.getId());
+        }
+        List<NegotiationContractReportDetail> list =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus
+                        (ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+        for (VendorEvaluationVSPDto evaluation : mappedVendor){
+            evaluation.setNegotiationPass("FAIL");
+            for (NegotiationContractReportDetail detail : list) {
+                if (detail.getPartCode().equals(evaluation.getPartCode()) && evaluation.getVendorCode().equals(detail.getVendorCode())){
+                    evaluation.setNegotiationPass(detail.getAccept());
+//                    TODO refactor function to filter by list part code
+                    List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
+                            (companyId, biddingCode, detail.getVendorCode(), evaluation.getPartCode());
+                    if(vspPartQuotationDtos.size() > 0){
+                        evaluation.setVspItems(vspPartQuotationDtos.get(0));
+                    }
+                }
+            }
+        }
+        return mappedVendor;
+    }
+
+    public List<VendorEvaluationVSPDto> getListVendorByFirstBiddingType(Long cid, String uid, String biddingCode, String reOffer) {
         List<VendorEvaluationDto> eva = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS");
         List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(eva, VendorEvaluationVSPDto.class);
         List<NegotiationContractReport> check =
@@ -643,7 +745,9 @@ public class NegotiationContractReportService {
 //                    TODO refactor function to filter by list part code
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
                             (cid, biddingCode, detail.getVendorCode(), evaluation.getPartCode());
-                    evaluation.setVspItems(vspPartQuotationDtos);
+                    if(vspPartQuotationDtos.size() > 0){
+                        evaluation.setVspItems(vspPartQuotationDtos.get(0));
+                    }
                 }
             }
         }
@@ -677,11 +781,78 @@ public class NegotiationContractReportService {
                     evaluation.setNegotiationPass(detail.getAccept());
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
                             (cid, biddingCode, detail.getVendorCode(), partCode);
-                    evaluation.setVspItems(vspPartQuotationDtos);
+                    if(vspPartQuotationDtos.size() > 0){
+                        evaluation.setVspItems(vspPartQuotationDtos.get(0));
+                    }
                 }
             }
         }
 
         return mappedVendor;
+    }
+
+    @Transactional(readOnly = true)
+    public List<VspPartQuotationDto> findVendorInfos(Long companyId, String actorId, String biddingPackageCode, String reOffer) {
+
+        List<NegotiationContractReport> negotiationContractReports =
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingPackageCode, "APPROVED");
+
+        Set<String> ids = new HashSet<>();
+        for (NegotiationContractReport partDone : negotiationContractReports) {
+            ids.add(partDone.getId());
+        }
+        List<NegotiationContractReportDetail> details =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+        BiddingPackageDto biddingPackage = StaticContextAccessor.getBean(BiddingPackageService.class).findOne(companyId, biddingPackageCode);
+        List<String> currentParts = biddingPackage.getCurrentPartCodes();
+
+//        phan cua goi thau co nha thau kien nghi trung thau tai bien ban dam phan
+        List<String> partHaveNegotiationReport = new ArrayList<>();
+        for (String partCode : currentParts) {
+            for (NegotiationContractReportDetail item : details) {
+                if (CompareUtil.compare(item.getPartCode(), partCode)) {
+                    partHaveNegotiationReport.add(partCode);
+                }
+            }
+        }
+//        danh sach phan cua goi thau khong co bien ban dam phan hoac khong co nha thau nao
+//        duoc kien nghi trung thau tai bien ban dam phan
+        List<String> partHaveNoNegotiationReport = new ArrayList<>();
+        if (partHaveNegotiationReport.size() > 0) {
+            List<String> finalPartHaveNegotiationReport = partHaveNegotiationReport;
+            partHaveNoNegotiationReport = currentParts.stream().filter(o -> !finalPartHaveNegotiationReport.contains(o))
+                    .collect(Collectors.toList());
+        }
+
+        List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.calculateQuotationItemsByPart
+                (companyId, biddingPackageCode, currentParts);
+        if(vspPartQuotationDtos.size() == 0){
+            throw new BusinessException("bidding_package_has_no_quotation");
+        }
+
+//       danh sach nha thau, thong tin bao gia cho phan cua goi thau co nha thau kien nghi trung thau
+        List<VspPartQuotationDto> vspPartHaveAcceptedVendor = vspPartQuotationDtos.stream()
+                .filter(o -> partHaveNegotiationReport.contains(o.getPartCode()))
+                .collect(Collectors.toList());
+        for (VspPartQuotationDto item : vspPartHaveAcceptedVendor) {
+            item.setNeedHandle("NO");
+        }
+
+//        danh sach nha thau, thong tin bao gia cho phan cua goi thau khong co nha thau nao trung thau
+        List<String> finalPartHaveNoNegotiationReport1 = partHaveNoNegotiationReport;
+        List<VspPartQuotationDto> vspPartHaveNoAcceptedVendors = vspPartQuotationDtos.stream()
+                .filter(o -> finalPartHaveNoNegotiationReport1.contains(o.getPartCode()))
+                .collect(Collectors.toList());
+        for (VspPartQuotationDto item : vspPartHaveNoAcceptedVendors) {
+            item.setNeedHandle("YES");
+        }
+        List<VspPartQuotationDto> result = new ArrayList<>();
+        if(vspPartHaveAcceptedVendor.size() > 0){
+            result.addAll(vspPartHaveAcceptedVendor);
+        }
+        if(vspPartHaveNoAcceptedVendors.size() > 0){
+            result.addAll(vspPartHaveNoAcceptedVendors);
+        }
+        return result;
     }
 }

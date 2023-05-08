@@ -1,4 +1,4 @@
-version '1.0.17'
+version '1.0.1'
 apply plugin: 'maven-publish'
 
 dependencies {
@@ -23,7 +23,7 @@ publishing {
     publications {
         maven(MavenPublication) {
             groupId = 'com.xdp'
-            artifactId = 'bsr-lib'
+            artifactId = 'ebidding-lib'
             from components.java
             versionMapping {
                 usage('java-api') {

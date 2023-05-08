@@ -2,7 +2,7 @@ categories:
   - service
 questions:
   - variable: container.env
-    description: "Đấu thầu điện tử BSR"
+    description: "Đấu thầu điện tử"
     type: enum
     default: "qas"
     options: ["qas"]
@@ -10,7 +10,7 @@ questions:
     label: Api Version
     group: "global Settings"
   - variable: container.image.tag
-    description: "Đấu thầu điện tử BSR"
+    description: "Đấu thầu điện tử"
     type: enum
     default: "1.0.0"
     options: ["1.0.0"]

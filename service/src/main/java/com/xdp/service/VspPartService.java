@@ -485,7 +485,7 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public VspQuotationDto findQuotationInfo(Long companyId, String biddingPackageCode, String reOffer) {
+    public VspQuotationDto  findQuotationInfo(Long companyId, String biddingPackageCode, String reOffer) {
         Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository
                 .findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
 

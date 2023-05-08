@@ -1,9 +1,9 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
-import com.xdp.bsrlib.services.EmailService;
-import com.xdp.bsrlib.services.dto.MailTemplateDto;
-import com.xdp.bsrlib.utils.enums.MailTemplateEnum;
+import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebiddinglib.services.EmailService;
+import com.xdp.ebiddinglib.services.dto.MailTemplateDto;
+import com.xdp.ebiddinglib.utils.enums.GroupMailEnum;
 import com.xdp.command.EmailTemplateCommand;
 import com.xdp.dto.EmailTemplateDto;
 import com.xdp.lib.service.BaseService;
@@ -12,6 +12,8 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EmailTemplate;
 import com.xdp.repository.EmailTemplateRepository;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -33,13 +35,15 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         command.setApplication("bsr-service-test");
         MailTemplateDto config = _emailService.createMailContent(cid, uid, command);
         if (config.getId() == null) {
-            throw new BsrException(400, "cannot_create");
+            throw new EBiddingException(400, "cannot_create");
         } else {
             EmailTemplate result = EmailTemplate.builder()
                     .templateCode(genCode())
                     .title(command.getTitle())
                     .noticeConfigId(config.getId())
                     .typeMail(command.getType())
+                    .channel(command.getChannel())
+                    .locale(command.getLocale())
                     .emailGroup(command.getEmailGroup())
                     .impact(command.getImpact())
                     .build();
@@ -53,7 +57,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         Optional<EmailTemplate> check = repository.findById(emailTemplateId);
 
         if (check.isEmpty()) {
-            throw new BsrException(400, "cannot_found");
+            throw new EBiddingException(400, "cannot_found");
         }
 
         EmailTemplate emailTemplate = check.get();
@@ -62,6 +66,8 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         emailTemplate.setTitle(command.getTitle());
         emailTemplate.setEmailGroup(command.getEmailGroup());
         emailTemplate.setImpact(command.getImpact());
+        emailTemplate.setChannel(command.getChannel());
+        emailTemplate.setLocale(command.getLocale());
         return repository.save(emailTemplate);
     }
 
@@ -70,7 +76,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         Optional<EmailTemplate> check = repository.findById(emailTemplateId);
 
         if (check.isEmpty()) {
-            throw new BsrException(400, "cannot_found");
+            throw new EBiddingException(400, "cannot_found");
         }
 
         EmailTemplate emailTemplate = check.get();
@@ -90,13 +96,22 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         return result;
     }
 
-    public List<EmailTemplate> getAllEmailTemplate(Long cid, String uid, Integer status) {
-        if (status == null){
-            return repository.findAll();
-        } else {
-            return repository.findByStatus(status);
+    public Page getAllEmailTemplate(Long cid, String uid, Integer status, Set<String> typeMail,
+                                    Set<String> channel, Set<String> locale, Set<String> emailGroup, Pageable pageable) {
+        if (typeMail == null || typeMail.size() == 0) {
+            typeMail = null;
+        }
+        if (channel == null || channel.size() == 0) {
+            channel = null;
+        }
+        if (locale == null || locale.size() == 0) {
+            locale = null;
+        }
+        if (emailGroup == null || emailGroup.size() == 0) {
+            emailGroup = null;
         }
 
+        return repository.filterAndFind(typeMail, channel, locale, emailGroup, status, pageable);
     }
 
     @Transactional(readOnly = true)
@@ -104,7 +119,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
 //        List<HashMap<String, String>> codes = new ArrayList<>();
         HashMap<String, String> mapcheck = new HashMap<>();
 
-        for (Map.Entry<String, List<HashMap<String, String>>> item : MailTemplateEnum.mapGroup().entrySet()) {
+        for (Map.Entry<String, List<HashMap<String, String>>> item : GroupMailEnum.mapGroup().entrySet()) {
             if (item.getKey().equals(code)) {
 //                if (mapcheck.equals(item.getValue().get(0).get(code))){
 //                    continue;
@@ -122,7 +137,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         Optional<EmailTemplate> check = repository.findById(emailTemplateId);
 
         if (check.isEmpty()) {
-            throw new BsrException(400, "cannot_found");
+            throw new EBiddingException(400, "cannot_found");
         }
         EmailTemplate emailTemplate = check.get();
 

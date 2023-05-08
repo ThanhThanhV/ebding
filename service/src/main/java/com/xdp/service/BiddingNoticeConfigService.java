@@ -1,8 +1,8 @@
 package com.xdp.service;
 
 import com.google.gson.Gson;
-import com.xdp.bsr.exception.BsrException;
-import com.xdp.bsrlib.utils.enums.NoticeFuncCodeEnum;
+import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebiddinglib.utils.enums.NoticeFuncCodeEnum;
 import com.xdp.command.NoticeConfigCreateOrUpdateCommand;
 import com.xdp.command.NoticeConfigItemCreateOrUpdateCommand;
 import com.xdp.dto.NoticeConfigDto;
@@ -18,10 +18,7 @@ import com.xdp.repository.NoticeConfigItemRepository;
 import com.xdp.repository.NoticeConfigRepository;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.enums.CommonStateEnum;
-import io.netty.util.Constant;
-import org.apache.commons.collections.map.DefaultedMap;
 import org.springframework.beans.BeanUtils;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -66,7 +63,7 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
         boolean conditionExist = repository.existsByCompanyIdAndConditionAndCodeAndStatus(companyId,
                 noticeConfig.getCondition(), noticeConfig.getCode(), Constants.ENTITY_ACTIVE);
         if (conditionExist) {
-            throw new BsrException(400, "selection-vendor-method-existed");
+            throw new EBiddingException(400, "selection-vendor-method-existed");
         }
 
         noticeConfig.setCompanyId(companyId);
@@ -106,7 +103,7 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
 
     @Transactional
     public NoticeConfigDto update(Long companyId, String uid, String id, NoticeConfigCreateOrUpdateCommand command) {
-        NoticeConfig noticeConfig = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        NoticeConfig noticeConfig = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         BeanUtils.copyProperties(command, noticeConfig, "id", "refType");
 
@@ -147,7 +144,7 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
 
     @Transactional(readOnly = true)
     public NoticeConfigDto detail(Long companyId, String uid, String id) {
-        NoticeConfig noticeConfig = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        NoticeConfig noticeConfig = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         List<NoticeConfigItem> noticeConfigItems = noticeConfigItemRepository.findAllByCompanyIdAndNoticeConfigAndStatus(
                 companyId, noticeConfig.getId(), Constants.ENTITY_ACTIVE);
@@ -167,7 +164,7 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
 
     @Transactional
     public NoticeConfigDto changeState(Long companyId, String uid, String id) {
-        NoticeConfig noticeConfig = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        NoticeConfig noticeConfig = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         // nếu đang ở trạng thái disable --> active
         if (CommonStateEnum.NO.getValue().equals(noticeConfig.getState())) {
@@ -175,7 +172,7 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
             boolean conditionExist = repository.existsByCompanyIdAndConditionAndStateAndStatus(companyId,
                     noticeConfig.getCondition(), CommonStateEnum.YES.getValue(), Constants.ENTITY_ACTIVE);
             if (conditionExist) {
-                throw new BsrException(400, "only-allow-active-one-same-condition");
+                throw new EBiddingException(400, "only-allow-active-one-same-condition");
             }
             noticeConfig.setState(CommonStateEnum.YES.getValue());
         }

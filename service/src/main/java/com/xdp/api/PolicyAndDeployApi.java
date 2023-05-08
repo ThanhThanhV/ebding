@@ -1,6 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.bsr.response.BsrResponse;
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.PolicyAndDeployCreateCommand;
 import com.xdp.command.PolicyAndDeployUpdateCommand;
 import com.xdp.lib.api.BaseApi;
@@ -29,7 +29,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getPolicyAndDeployId(cid, uid, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -40,7 +40,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.createPolicyAndDeploy(cid, uid, command));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -52,7 +52,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.updatePolicyAndDeploy(cid, uid, id, command));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -63,7 +63,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getPolicyAndDeploy(cid, uid, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -76,7 +76,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.changeStatePolicyAndDeploy(cid, uid, id, state, cancelReason));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -88,7 +88,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.checkCreatePolicyAndDeploy(cid, uid, biddingType));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -102,7 +102,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getEmployeePolicyAndDeploy(cid, uid, biddingId, teamCode, biddingType));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -115,7 +115,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getAllByTeamCode(cid, uid, biddingId, teamCode));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -127,7 +127,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.addOrAdjust(cid, command.getBiddingId(), action, command));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -139,7 +139,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getTeamEmpty(cid, uid, id, prNumber));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -150,7 +150,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         try {
             return ResponseUtils.handlerSuccess(policyAndDeployService.getTeamCreated(cid, uid, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 

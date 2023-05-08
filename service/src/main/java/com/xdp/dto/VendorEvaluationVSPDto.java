@@ -30,5 +30,5 @@ public class VendorEvaluationVSPDto {
     private Long totalPrice;
     private String groupEvaluation;
     private String negotiationPass;
-    private List<VspPartQuotationDto> vspItems;
+    private VspPartQuotationDto vspItems;
 }

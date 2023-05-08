@@ -1,6 +1,6 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.VspCreateUpdateCommand;
 import com.xdp.command.VspPartCreateCommand;
 import com.xdp.dto.*;
@@ -56,7 +56,7 @@ public class VendorSelectionPlanService implements Loggable {
                 toDate = DateFormatter.formatDate(to);
             }
         } catch (Exception ex) {
-            throw new BsrException(500, ex.getMessage());
+            throw new EBiddingException(500, ex.getMessage());
         }
 
         Page<VendorSelectionPlan> page = vendorSelectionPlanRepository.filter
@@ -71,7 +71,7 @@ public class VendorSelectionPlanService implements Loggable {
                 companyId, biddingCode, Constants.ENTITY_ACTIVE);
 
         if (vendorSelectionPlanOpt.isEmpty()) {
-            throw new BsrException(400, "bidding_do_not_have_vendor_selection");
+            throw new EBiddingException(400, "bidding_do_not_have_vendor_selection");
         }
 
         VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanOpt.get();
@@ -100,7 +100,7 @@ public class VendorSelectionPlanService implements Loggable {
                 companyId, id, Constants.ENTITY_ACTIVE);
 
         if (vendorSelectionPlanOpt.isEmpty()) {
-            throw new BsrException(400, "not-found");
+            throw new EBiddingException(400, "not-found");
         }
 
         VendorSelectionPlan vendorSelectionPlan = vendorSelectionPlanOpt.get();
@@ -127,7 +127,7 @@ public class VendorSelectionPlanService implements Loggable {
             vendorSelectionPlan = update(companyId, actor, vspCreateUpdateCommand.getId(), vspCreateUpdateCommand);
         }
         if (vspCreateUpdateCommand.getParts() == null || vspCreateUpdateCommand.getParts().isEmpty()) {
-            throw new BsrException(400, "vendor_selection_plan_part_not_empty");
+            throw new EBiddingException(400, "vendor_selection_plan_part_not_empty");
         }
 //        create part of vendor selection plan
         String id = vendorSelectionPlan.getId();
@@ -145,19 +145,19 @@ public class VendorSelectionPlanService implements Loggable {
         Optional<VendorSelectionPlan> vendorSelectionPlan;
         BiddingPackageDto checkBidding = biddingPackageService.findOne(companyId, biddingId);
         if (!(checkBidding.getState().equals("INVITATION_BIDDING") || checkBidding.getState().equals("EXTEND") || checkBidding.getState().equals("INVITE_RE_OFFER") || checkBidding.getState().equals("EVALUATE_RE_OFFER"))) {
-            throw new BsrException(400, "cannot_update_because_vendor_cannot_quoted");
+            throw new EBiddingException(400, "cannot_update_because_vendor_cannot_quoted");
         }
         if (StringUtils.isEmpty(biddingId)) {
-            throw new BsrException(400, "cannot_update_because_vendor_selection_not_existed");
+            throw new EBiddingException(400, "cannot_update_because_vendor_selection_not_existed");
         } else {
 //            update vendor selection plan
             vendorSelectionPlan = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingId, Constants.ENTITY_ACTIVE);
         }
         if (vendorSelectionPlan.isEmpty()) {
-            throw new BsrException(400, "vendor_selection_plan_part_not_empty");
+            throw new EBiddingException(400, "vendor_selection_plan_part_not_empty");
         }
         if (vspCreateUpdateCommand.size() == 0) {
-            throw new BsrException(400, "vendor_selection_plan_part_not_empty");
+            throw new EBiddingException(400, "vendor_selection_plan_part_not_empty");
         }
 //        create part of vendor selection plan
 
@@ -183,11 +183,11 @@ public class VendorSelectionPlanService implements Loggable {
         Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (vspOptional.isEmpty()) {
-            throw new BsrException(400, "vendor_selection_plan_not_found");
+            throw new EBiddingException(400, "vendor_selection_plan_not_found");
         }
         VendorSelectionPlan vendorSelectionPlan = vspOptional.get();
         if (!VspStateEnum.NEW.getValue().equals(vendorSelectionPlan.getState())) {
-            throw new BsrException(400, "vsp_state_invalid");
+            throw new EBiddingException(400, "vsp_state_invalid");
         }
         vendorSelectionPlan.setStatus(Constants.ENTITY_INACTIVE);
         vendorSelectionPlan.setUpdateBy(actor);
@@ -305,14 +305,14 @@ public class VendorSelectionPlanService implements Loggable {
         Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (vspOptional.isEmpty()) {
-            throw new BsrException(400, "vendor_selection_plan_not_found");
+            throw new EBiddingException(400, "vendor_selection_plan_not_found");
         }
         VendorSelectionPlan vsp = vspOptional.get();
         List<String> validState = List.of(VspStateEnum.NEW.getValue(),
                 VspStateEnum.RECALL.getValue(),
                 VspStateEnum.REJECTED.getValue());
         if (!validState.contains(vsp.getState())) {
-            throw new BsrException(400, "state_vsp_not_valid");
+            throw new EBiddingException(400, "state_vsp_not_valid");
         }
         vsp.setDurationOfContract(vspCreateUpdateCommand.getDurationOfContract());
         vsp.setEstimateStartTime(vspCreateUpdateCommand.getEstimateStartTime());
@@ -321,6 +321,8 @@ public class VendorSelectionPlanService implements Loggable {
         vsp.setPartNumber(vspCreateUpdateCommand.getPartNumber());
         vsp.setAuthorizationLevel(vspCreateUpdateCommand.getAuthorizationLevel());
         vsp.setRequiredProfile(vspCreateUpdateCommand.getRequiredProfile());
+        vsp.setDeliveryTerm(vspCreateUpdateCommand.getDeliveryTerm());
+        vsp.setWarrantyPeriod(vspCreateUpdateCommand.getWarrantyPeriod());
         vsp.setUpdateBy(actor);
         vsp.setModifiedDate(Date.from(Instant.now()));
         return vendorSelectionPlanRepository.save(vsp);
@@ -360,12 +362,14 @@ public class VendorSelectionPlanService implements Loggable {
                 .partNumber(command.getPartNumber())
                 .currencyCode(command.getCurrencyCode())
                 .requiredProfile(command.getRequiredProfile())
+                .deliveryTerm(command.getDeliveryTerm())
+                .warrantyPeriod(command.getWarrantyPeriod())
                 .createBy(actor)
                 .build();
     }
 
 
-    private List<VspPartQuotationDto> calculateQuotationItemsByPart(Long companyId, String biddingPackageCode,
+    public List<VspPartQuotationDto> calculateQuotationItemsByPart(Long companyId, String biddingPackageCode,
                                                                     List<String> vendorCodes) {
         List<VspPartQuotationDto> vspPartQuotationDtos = vspPartService.filterItemsByBiddingCodeAndVendorIds
                 (companyId, biddingPackageCode, vendorCodes);
@@ -379,6 +383,7 @@ public class VendorSelectionPlanService implements Loggable {
                 BigDecimal tempNetPrice = itemDto.getNewPriceQuotation() == null ?
                         itemDto.getPriceQuotation()
                         : itemDto.getNewPriceQuotation();
+                tempNetPrice = tempNetPrice == null ? BigDecimal.ZERO : tempNetPrice;
                 BigDecimal tempTaxAmount = (tempNetPrice.multiply(tax))
                         .divide(BigDecimal.valueOf(100L));
                 generalNetPrice = generalNetPrice.add(tempNetPrice);
@@ -394,7 +399,7 @@ public class VendorSelectionPlanService implements Loggable {
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         VendorSelectionPlan vendorSelectionPlans = vendorSelectionPlanRepository.findById(id)
-                .orElseThrow(() -> new BsrException(400, "not-found"));
+                .orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

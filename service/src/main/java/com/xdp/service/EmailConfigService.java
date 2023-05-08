@@ -4,11 +4,11 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
-import com.xdp.bsr.exception.BsrException;
-import com.xdp.bsr.handler.HandleJson;
-import com.xdp.bsrlib.command.SendEmailCommand;
-import com.xdp.bsrlib.services.EmailService;
-import com.xdp.bsrlib.services.NotificationService;
+import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebidding.handler.HandleJson;
+import com.xdp.ebiddinglib.command.SendEmailCommand;
+import com.xdp.ebiddinglib.services.EmailService;
+import com.xdp.ebiddinglib.services.NotificationService;
 import com.xdp.command.EmailConfigCreateCommand;
 import com.xdp.command.EmailSendCommand;
 import com.xdp.lib.service.BaseService;
@@ -53,7 +53,7 @@ public class EmailConfigService extends BaseService<EmailConfig, String, EmailCo
         Optional<EmailConfig> stateOptional = repository.findByRefIdAndRefTypeAndType(command.getRefId(), command.getRefType(), command.getType());
 
         if (stateOptional.isPresent()) {
-            throw new BsrException(400, "State is existed");
+            throw new EBiddingException(400, "State is existed");
         }
 
         for (String i : command.getProps()) {
@@ -74,7 +74,7 @@ public class EmailConfigService extends BaseService<EmailConfig, String, EmailCo
         Optional<EmailConfig> emailConfigOptional = repository.findByRefIdAndRefTypeAndType(command.getRefId(), command.getRefType(), command.getType());
 
         if (emailConfigOptional.isEmpty()) {
-            throw new BsrException(400, "State is not existed");
+            throw new EBiddingException(400, "State is not existed");
         }
         for (String i : command.getProps()) {
             states.append(i).append(",");
@@ -89,7 +89,7 @@ public class EmailConfigService extends BaseService<EmailConfig, String, EmailCo
             ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
             json = ow.writeValueAsString(command.getConfig());
         } catch (JsonProcessingException ex) {
-            throw new BsrException(400, ex.getMessage());
+            throw new EBiddingException(400, ex.getMessage());
         }
         emailConfig.setProps(json);
 
@@ -100,7 +100,7 @@ public class EmailConfigService extends BaseService<EmailConfig, String, EmailCo
         Optional<EmailConfig> emailConfigOptional = repository.findByRefIdAndRefTypeAndType(refId, refType, type);
 
         if (emailConfigOptional.isEmpty()) {
-            throw new BsrException(400, "State is not existed");
+            throw new EBiddingException(400, "State is not existed");
         }
 
         JsonNode rootNode = null;
@@ -116,7 +116,7 @@ public class EmailConfigService extends BaseService<EmailConfig, String, EmailCo
         Optional<EmailConfig> emailConfigOptional = repository.findByRefIdAndRefTypeAndType(refId, refType,type);
 
         if (emailConfigOptional.isEmpty()) {
-            throw new BsrException(400, "State is not existed");
+            throw new EBiddingException(400, "State is not existed");
         }
 
         return List.of(emailConfigOptional.get().getProps().split(";"));
@@ -207,10 +207,10 @@ public class EmailConfigService extends BaseService<EmailConfig, String, EmailCo
 //        Optional<State> stateOptional = repository.findByCurrentState(currentState);
 //
 //        if (stateOptional.isEmpty()){
-//            throw new BsrException(400, "State is not existed");
+//            throw new EBiddingException(400, "State is not existed");
 //        }
 //        if (!checkNextState(currentState, state)){
-//            throw new BsrException(400,"State is not valid");
+//            throw new EBiddingException(400,"State is not valid");
 //        }
 //        Optional<State> nextStateOptional = repository.findByCurrentState(state);
 //        List<String> nextState = List.of(nextStateOptional.get().getNextState().split(","));

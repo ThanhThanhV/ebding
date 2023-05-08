@@ -162,12 +162,31 @@ public class NegotiationContractReportApi {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendorSuccessInPart(companyId, userId, biddingCode, reOffer));
     }
 
+//    api lay thong tin nha thau va hang hoa dich vu theo nha thau de tao phe duyet ket qua lua chon nha thau
+//    version 1
+    @Deprecated
     @GetMapping("/bidding-package/{biddingCode}/apply-document-appraisal-report")
-    public ResponseEntity getListVendorBB(@RequestHeader("cid") Long companyId,
+    public ResponseEntity getListVendorPass(@RequestHeader("cid") Long companyId,
                                         @RequestHeader("uid") String userId,
                                         @RequestParam(required = false, defaultValue = "0") String reOffer,
                                         @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendorPass(companyId, userId, biddingCode, reOffer));
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendorByFirstBiddingType(companyId, userId, biddingCode, reOffer));
+    }
+
+//    api lay thong tin nha thau va hang hoa dich vu theo nha thau de tao phe duyet ket qua lua chon nha thau
+//    version 2
+    @GetMapping("/bidding-package/{biddingCode}/document-appraisal-report/vendor-info")
+    public ResponseEntity getListVendorV2(@RequestHeader("cid") Long companyId,
+                                          @RequestHeader("uid") String userId,
+                                          @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                          @PathVariable("biddingCode") String biddingCode,
+                                          @RequestParam String biddingType) {
+        try{
+            return ResponseUtils.handlerSuccess(negotiationContractReportService.findVendorsForDocumentAppraisalReport
+                    (companyId, userId, biddingCode, reOffer, biddingType));
+        }catch (Exception ex){
+            return ResponseUtils.handlerException(ex);
+        }
     }
 
     @GetMapping("/bidding-package/{biddingCode}/document-appraisal-report")
@@ -186,4 +205,17 @@ public class NegotiationContractReportApi {
 //                                 @PathVariable("id") String id) throws Exception {
 //        return ResponseUtils.handlerSuccess(negotiationContractReportService.delete(id, userId, companyId));
 //    }
+
+//    api lay dan sach nha thau, thong tin hang hoa dich vu theo nha thau de tao bao cao ket qua dam phan
+    @GetMapping("/bidding-package/{biddingPackageCode}/vendor-info")
+    public ResponseEntity findVendorInfo(@RequestHeader("cid") Long companyId,
+                                         @RequestHeader("uid") String userId,
+                                         @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                         @PathVariable("biddingPackageCode") String biddingPackageCode){
+        try{
+            return ResponseUtils.handlerSuccess(negotiationContractReportService.findVendorInfos(companyId, userId, biddingPackageCode, reOffer));
+        }catch (Exception ex){
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }

@@ -24,17 +24,26 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
     List<SingleContract> findByBiddingCodeAndPartCode(String biddingCode, String partCode, Integer status);
 
     List<SingleContract> findByBiddingCodeAndOrderTypeAndContractType(String biddingCode, String orderType, String contractType);
+
     List<SingleContract> findByBiddingCodeAndStateIn(String biddingCode, Set<String> state);
+
     List<SingleContract> findByBiddingCodeAndStateInAndVendorCode(String biddingCode, Set<String> state, String vendorCode);
+
     List<SingleContract> findByBiddingCodeAndStatus(String biddingCode, Integer status);
 
     @Query(value = "SELECT d " +
             "from SingleContract d " +
-            "where ((lower(d.biddingCode) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
-            "   OR (lower(d.biddingName) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "where (((lower(d.biddingCode) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
+            "   OR (lower(d.biddingName) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
+            "and (((lower(d.biddingCode) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')) " +
+            "   OR (lower(d.biddingName) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +
+            "   OR (lower(d.contractNumber) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +
+            "   OR (lower(d.contractNumber) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +
+            "   OR (lower(d.contractName) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +
+            ") " +
             "and ((d.createDate BETWEEN :start AND :end)) " +
             "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
             "order by d.createDate desc " +
             "")
-    Page filterAndFind(String letter, Date start, Date end, Set<String> state, Pageable pageable);
+    Page filterAndFind(String letter, Date start, Date end, Set<String> state, String character, Pageable pageable);
 }
