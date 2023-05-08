@@ -1,6 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.bsr.response.BsrResponse;
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.EaCreateUpdateCommand;
 import com.xdp.command.EaStateCommand;
 import com.xdp.lib.utils.ResponseUtils;
@@ -31,7 +31,7 @@ public class EstimateAppraisalApi {
         try{
             return ResponseUtils.handlerSuccess(estimateAppraisalService.createOrUpdate(companyId, actorId, command));
         }catch (Exception ex){
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -57,7 +57,7 @@ public class EstimateAppraisalApi {
         try {
             return ResponseUtils.handlerSuccess(estimateAppraisalService.changeState(companyId, actorId, id, command));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 }

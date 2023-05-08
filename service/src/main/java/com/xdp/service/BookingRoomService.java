@@ -1,6 +1,6 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.BookingRoomCreateOrUpdateCommand;
 import com.xdp.dto.BookingRoomDto;
 import com.xdp.dto.BookingRoomEOfficeDto;
@@ -51,7 +51,7 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
 
     @Transactional
     public BookingRoomDto update(Long companyId, String actorId, String id, BookingRoomCreateOrUpdateCommand command) {
-        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         BeanUtils.copyProperties(command, bookingRoom, "id", "biddingPackageCode", "userName", "meetingVisitorEmails");
 
@@ -66,14 +66,14 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
 
     @Transactional(readOnly = true)
     public BookingRoomDto detail(Long companyId, String actorId, String id) {
-        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         return MapperUtils.map(bookingRoom, BookingRoomDto.class);
     }
 
     @Transactional(readOnly = true)
     public BookingRoomDto requestToEOffice(Long companyId, String actorId, String id) {
-        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         // send the request to eoffice
         BookingRoomEOfficeRequestDto bookingRoomEOfficeRequestDto = BookingRoomEOfficeRequestDto.builder()
@@ -96,7 +96,7 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
 
     @Transactional
     public boolean cancel(Long companyId, String requester, String id, HashMap<String,String> cmd) throws Exception {
-        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
         // cancel booking
         HashMap<String, String> payload = new HashMap<>() {{
             put("serialNumber", bookingRoom.getSessionCode());

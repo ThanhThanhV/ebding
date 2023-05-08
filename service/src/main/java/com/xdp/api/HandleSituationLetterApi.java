@@ -1,6 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.bsr.response.BsrResponse;
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.HsCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.lib.utils.ResponseUtils;
@@ -24,7 +24,7 @@ public class HandleSituationLetterApi {
         try {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.create(companyId, actorId, command));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -35,7 +35,7 @@ public class HandleSituationLetterApi {
         try {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.findOne(companyId, actorId, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -47,7 +47,7 @@ public class HandleSituationLetterApi {
         try {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.update(companyId, actorId, id, command));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -61,7 +61,7 @@ public class HandleSituationLetterApi {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.getByBiddingPackageCode(
                     companyId, actorId, code, cateGory, method));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -73,7 +73,7 @@ public class HandleSituationLetterApi {
         try {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.changeState(companyId, actorId, id, command));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -89,7 +89,7 @@ public class HandleSituationLetterApi {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.filterByBiddingPackageV2
                     (companyId, code,  method, categoryCode, negotiateInvitation, state));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -107,7 +107,7 @@ public class HandleSituationLetterApi {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.filterVendorsByBiddingPackage
                     (companyId, code,  method, categoryCode, negotiateInvitation, state, order, groupVersion));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -118,7 +118,7 @@ public class HandleSituationLetterApi {
         try {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.filterSubmitVendors(companyId, actorId, code));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -131,7 +131,7 @@ public class HandleSituationLetterApi {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.filterSubmitVendorHistory
                     (companyId, actorId, code, groupVersion));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 }

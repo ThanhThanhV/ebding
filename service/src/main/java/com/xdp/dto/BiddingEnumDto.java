@@ -1,6 +1,6 @@
 package com.xdp.dto;
 
-import com.xdp.bsrlib.utils.enums.*;
+import com.xdp.ebiddinglib.utils.enums.*;
 import com.xdp.lib.utils.MessageContext;
 import lombok.AllArgsConstructor;
 import lombok.Builder;

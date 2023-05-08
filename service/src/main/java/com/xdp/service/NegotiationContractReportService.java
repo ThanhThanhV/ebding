@@ -3,8 +3,8 @@ package com.xdp.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
-import com.xdp.bsr.exception.BsrException;
-import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
+import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
@@ -84,7 +84,7 @@ public class NegotiationContractReportService {
         //        TODO validate condition to create
 //        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByTypeAndBiddingCode(commands.getType(), commands.getBiddingCode());
 //        if (check.isPresent()) {
-//            throw new BsrException(400, "cannot create");
+//            throw new EBiddingException(400, "cannot create");
 //        }
         NegotiationContractReport report = NegotiationContractReport.builder()
                 .companyId(companyId)
@@ -189,7 +189,7 @@ public class NegotiationContractReportService {
         //        TODO validate condition to create
 //        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByTypeAndBiddingCode(commands.getType(), commands.getBiddingCode());
 //        if (check.isPresent()) {
-//            throw new BsrException(400, "cannot create");
+//            throw new EBiddingException(400, "cannot create");
 //        }
         NegotiationContractReport report = NegotiationContractReport.builder()
                 .companyId(companyId)
@@ -348,7 +348,7 @@ public class NegotiationContractReportService {
                                                 NegoCreateUpdateCommand command) {
         Optional<NegotiationContractReport> check = negotiationContractReportRepository.findById(negotiationContractReportId);
         if (check.isEmpty()) {
-            throw new BsrException(400, "not found");
+            throw new EBiddingException(400, "not found");
         }
         NegotiationContractReport negotiationContractReport = check.get();
         if (command.getExpertTeam() != null) {
@@ -479,7 +479,7 @@ public class NegotiationContractReportService {
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
                         Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
         if (check.isEmpty()) {
-            throw new BsrException("400", "final_evaluation_is_not_existed");
+            throw new EBiddingException("400", "final_evaluation_is_not_existed");
         }
         NegotiationContractReport negotiationContractReport = check.get();
 
@@ -498,7 +498,7 @@ public class NegotiationContractReportService {
             }
             negotiationContractReport.setState(state);
         } else {
-            throw new BsrException("400", "final_evaluation_cannot_change_state");
+            throw new EBiddingException("400", "final_evaluation_cannot_change_state");
         }
         negotiationContractReportRepository.save(negotiationContractReport);
         return negotiationContractReport;
@@ -506,7 +506,7 @@ public class NegotiationContractReportService {
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.findById(id)
-                .orElseThrow(() -> new BsrException(400, "not-found"));
+                .orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

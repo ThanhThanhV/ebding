@@ -1,6 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.bsr.response.BsrResponse;
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.EvaluationDocumentCommand;
 import com.xdp.command.EvaluationDocumentDetailCreateCommand;
 import com.xdp.command.EvaluationDocumentDetailFinanceCreateCommand;
@@ -163,7 +163,7 @@ public class EvaluationDocumentApi {
         try {
             return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllBiddingDone(cid, uid, vendorSelectionMethod, type, reOffer, query));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -183,7 +183,7 @@ public class EvaluationDocumentApi {
         try {
             return ResponseUtils.handlerSuccess(evaluationDocumentService.getByBiddingCode(cid, uid, biddingCode));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -202,7 +202,7 @@ public class EvaluationDocumentApi {
         try {
             return ResponseUtils.handlerSuccess(evaluationDocumentService.changeState(cid, uid, id, state));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 }

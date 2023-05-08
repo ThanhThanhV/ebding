@@ -1,6 +1,5 @@
 package com.xdp.command;
 
-import com.xdp.bsrlib.command.SendEmailCommand;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
@@ -9,7 +8,6 @@ import lombok.extern.log4j.Log4j2;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.util.Set;
 
 @Data
 @SuperBuilder

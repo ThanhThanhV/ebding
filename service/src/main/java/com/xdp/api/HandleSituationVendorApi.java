@@ -1,6 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.bsr.response.BsrResponse;
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.HandleSituationVendorCommand;
 import com.xdp.command.HsCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
@@ -28,7 +28,7 @@ public class HandleSituationVendorApi {
             String state = HsStateEnum.SENT.getValue();
             return ResponseUtils.handlerSuccess(handleSituationVendorService.updateSendState(companyId, actorId, id, state));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 }

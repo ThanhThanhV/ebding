@@ -3,7 +3,7 @@ package com.xdp.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.DecisionCommand;
 import com.xdp.command.HsCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
@@ -276,7 +276,7 @@ public class HandleSituationLetterService implements Loggable {
         if (decisions != null) {
             for (DecisionCommand letter : decisions) {
                 Set<ConstraintViolation<DecisionCommand>> violations = validator.validate(letter);
-                if (violations.size() > 0) throw new BsrException(400, "Validate error");
+                if (violations.size() > 0) throw new EBiddingException(400, "Validate error");
             }
         }
     }
@@ -289,7 +289,7 @@ public class HandleSituationLetterService implements Loggable {
                 companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
 
         if (handleSituationLetters == null) {
-            throw new BsrException(400, "handle-situation-letter-is-empty");
+            throw new EBiddingException(400, "handle-situation-letter-is-empty");
         }
 
         if (Objects.equals(cateGory, "ALL") || Objects.equals(cateGory, "")) {
@@ -450,7 +450,7 @@ public class HandleSituationLetterService implements Loggable {
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        HandleSituationLetter handleSituationLetter = handleSituationLetterRepository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        HandleSituationLetter handleSituationLetter = handleSituationLetterRepository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

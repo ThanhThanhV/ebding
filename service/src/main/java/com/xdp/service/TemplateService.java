@@ -1,7 +1,7 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
-import com.xdp.bsrlib.utils.enums.DocumentTypeEnum;
+import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebiddinglib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.FilterTemplateCommand;
 import com.xdp.command.TemplateCreateCommand;
 import com.xdp.command.TemplateFindByConditionCommand;
@@ -196,7 +196,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0) &&
                 (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
                         command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString()))) {
-            throw new BsrException("Bidding Type is Empty");
+            throw new EBiddingException("Bidding Type is Empty");
         } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
             command.setBiddingType(null);
         }
@@ -234,7 +234,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             template.setRole(null);
 
             if (command.getBiddingType() == null || command.getBiddingType().size() == 0) {
-                throw new BsrException("Bidding Type is not null");
+                throw new EBiddingException("Bidding Type is not null");
             }
 
             template.setBiddingType(String.valueOf(biddingType));
@@ -283,7 +283,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0) &&
                 (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
                         command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString()))) {
-            throw new BsrException("Bidding Type is Empty");
+            throw new EBiddingException("Bidding Type is Empty");
         } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
             command.setBiddingType(Set.of(""));
         }

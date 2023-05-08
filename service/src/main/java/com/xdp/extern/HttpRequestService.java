@@ -1,6 +1,6 @@
 package com.xdp.extern;
 
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.CreateUserCommand;
 import com.xdp.dto.PortalUserCreateDto;
 import com.xdp.lib.dto.BaseResponse;
@@ -40,12 +40,12 @@ public class HttpRequestService implements Loggable {
             ResponseEntity res = restTemplate.exchange(new URI(uri), HttpMethod.POST, request, responseType);
             BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
             if (!response.getCode().equals("0")) {
-                throw new BsrException(response.getCode(), "request error");
+                throw new EBiddingException(response.getCode(), "request error");
             }
             return response.getData();
         } catch (Exception e) {
             log.error(e.getMessage());
-            throw new BsrException(500, e.getMessage());
+            throw new EBiddingException(500, e.getMessage());
         }
     }
 
@@ -58,12 +58,12 @@ public class HttpRequestService implements Loggable {
             ResponseEntity res = restTemplate.exchange(new URI(uri), HttpMethod.PUT, request, responseType);
             BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
             if (!response.getCode().equals("0")) {
-                throw new BsrException(response.getCode(), "request error");
+                throw new EBiddingException(response.getCode(), "request error");
             }
             return response.getData();
         } catch (Exception e) {
             log.error(e.getMessage());
-            throw new BsrException(500, e.getMessage());
+            throw new EBiddingException(500, e.getMessage());
         }
     }
 
@@ -76,12 +76,12 @@ public class HttpRequestService implements Loggable {
             ResponseEntity res = restTemplate.exchange(new URI(uri), HttpMethod.GET, request, responseType);
             BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
             if (!response.getCode().equals("0")) {
-                throw new BsrException(response.getCode(), "request error");
+                throw new EBiddingException(response.getCode(), "request error");
             }
             return response.getData();
         } catch (Exception e) {
             log.error(e.getMessage());
-//            throw new BsrException(500, e.getMessage());
+//            throw new EBiddingException(500, e.getMessage());
             return null;
         }
     }

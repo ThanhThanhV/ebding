@@ -76,7 +76,7 @@ public class PurchaseRequisitionItemService implements Loggable {
                     .get();
             result.add(item);
         }
-//        TODO confirm if pr items have deleted in SAP whether  pr items have deleted in BSR
+//        TODO confirm if pr items have deleted in SAP whether  pr items have deleted in Ebidding
         List<PurchaseRequisitionItem> existPRItem = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionIdAndItemNumberIn
                 (companyId, purchaseRequisitionId, distinctPrItemNumbers);
         if (existPRItem.size() > 0) {

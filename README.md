@@ -9,12 +9,12 @@ Template mẫu cho một project Backend của XDP
 ![An old rock in the desert](https://gitlab.xdp.vn/xdp/xdp-template/template-service/-/raw/main/guide/_replace.png)
 
 > - ebidding => Tên namespace trên Rancher được cấp bởi DevOps, ví dụ (erp)
-> - ebidding-bsr-service => tên service (lưu ý sẽ phải trùng với app_name khi build ra image trên gitlab-ci pattern tên là ###-###-service )
-> - Đấu thầu điện tử BSR => mô tả (ui for erp)
-> - ebidding-bsr-service => Topic đặt lịch trên hệ thống core (có thể không sử dụng)
+> - ebidding-service => tên service (lưu ý sẽ phải trùng với app_name khi build ra image trên gitlab-ci pattern tên là ###-###-service )
+> - Đấu thầu điện tử => mô tả (ui for erp)
+> - ebidding-service => Topic đặt lịch trên hệ thống core (có thể không sử dụng)
 > - "1.0.0" => version lựa chọn mặc định khi bật ứng dụng (ví dụ: "1.0.0", "qas-1.0.0", "prod-1.0.0" ...)
 > - ["1.0.0", "1.0.1", "1.0.2"] => danh sách version hiện hữu trên registry (ví dụ: ["1.0.0", "1.0.1", "1.0.2"] ...)
-> - ebidding_bsr_service => Schema của database (đặt theo chuẩn ###_###)
+> - ebidding_service => Schema của database (đặt theo chuẩn ###_###)
 > - 172.16.101.39 => IP Host của database
 > - 5432 => Port của database
 > - xdp => Username trên database

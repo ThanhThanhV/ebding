@@ -1,6 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.bsr.response.BsrResponse;
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.EmailConfigCreateCommand;
 import com.xdp.dto.EvaluationFormDto;
 import com.xdp.lib.api.BaseApi;
@@ -29,7 +29,7 @@ public class EmailConfigApi extends BaseApi<EmailConfig, String> {
         try {
             return ResponseUtils.handlerSuccess(service.creatEmailConfig(cmd));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
 
     }

@@ -1,6 +1,6 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.AppraisalBuyerCommand;
 import com.xdp.command.AppraisalVendorCommand;
 import com.xdp.command.ClarifyBiddingDocumentCreateCommand;
@@ -82,7 +82,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         } else check = null;
 
         if (check.isEmpty()) {
-            throw new BsrException(400, "clarify_vendor_is_not_exist");
+            throw new EBiddingException(400, "clarify_vendor_is_not_exist");
         }
 
         ClarifyBiddingDocument clarifyBiddingDocument = check.get();
@@ -116,7 +116,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         } else check = null;
 
         if (check.isEmpty()) {
-            throw new BsrException(400, "clarify_vendor_is_not_exist");
+            throw new EBiddingException(400, "clarify_vendor_is_not_exist");
         }
 
         ClarifyBiddingDocument clarifyBiddingDocument = check.get();
@@ -161,7 +161,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         Optional<ClarifyBiddingDocument> check1 = repository.findByIdAndTypeInAndStateIn(id, Set.of(Constants.HSMT, Constants.HSYC), Set.of(ClarifyDocumentEnum.NEW.getValue()));
         Optional<ClarifyBiddingDocument> check2 = repository.findByIdAndTypeInAndStateIn(id, Set.of(Constants.HSDT), Set.of(ClarifyDocumentEnum.RECIEVE.getValue()));
         if (check1.isEmpty() && check2.isEmpty()) {
-            throw new BsrException(400, "cannot_delete_clarify_bidding_document");
+            throw new EBiddingException(400, "cannot_delete_clarify_bidding_document");
         }
         repository.deleteById(id);
         return new ClarifyBiddingDocument();
@@ -413,7 +413,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     @Transactional
     public List<ClarifyBiddingDocument> changeStateByObjects(Long cid, String uid, List<ClarifyBiddingDocument> clarifyBiddingDocuments, String state) {
         if (clarifyBiddingDocuments.isEmpty()) {
-            throw new BsrException("400", "bidding_document_is_not_existed");
+            throw new EBiddingException("400", "bidding_document_is_not_existed");
         }
         boolean states = stateService.checkNextState(Constants.CLARIFY_DOCUMENT, Constants.CLARIFY_DOCUMENT, state);
         if (states) {
@@ -422,7 +422,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             }
 
         } else {
-            throw new BsrException("400", "bidding_document_cannot_change_state");
+            throw new EBiddingException("400", "bidding_document_cannot_change_state");
         }
         return repository.saveAll(clarifyBiddingDocuments);
     }
