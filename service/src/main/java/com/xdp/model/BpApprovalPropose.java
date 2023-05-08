@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
+import java.math.BigDecimal;
 
 @Entity
 @Data
@@ -46,4 +47,12 @@ public class BpApprovalPropose extends PersistableEntity<String> {
 //    thoi gian thuc hien hop dong
     @Column(columnDefinition = "nvarchar(500)")
     private String executionTime;
+    private String vendorCode;
+    @Column(columnDefinition = "nvarchar(255)")
+    private String vendorName;
+    private String contractType;
+    //        gia tri hop dong
+    private BigDecimal generalTotalAmount;
+    @Column(columnDefinition = "nvarchar(500)")
+    private String generalTotalAmountInWord;
 }

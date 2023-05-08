@@ -10,6 +10,7 @@ import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
+import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageItem;
@@ -66,7 +67,10 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         List<SingleContract> check = repository.findByBiddingCodeAndStatus(command.getBiddingCode(), Constants.ENTITY_ACTIVE);
 
         if (check.size() > 0) {
-            if (!check.get(0).getOrderType().equals(command.getOrderType()) && !check.get(0).getContractType().equals(command.getContractType())) {
+//            if (!check.get(0).getOrderType().equals(command.getOrderType()) && !check.get(0).getContractType().equals(command.getContractType())) {
+//                throw new EBiddingException(400, "order_type_or_contract_type_not_valid");
+//            }
+            if (!CompareUtil.compare(check.get(0).getOrderType(), command.getOrderType()) && !CompareUtil.compare(check.get(0).getContractType(), command.getContractType())) {
                 throw new EBiddingException(400, "order_type_or_contract_type_not_valid");
             }
         }

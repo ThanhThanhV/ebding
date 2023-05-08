@@ -10,6 +10,7 @@ import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.NegotiationContractReport;
 import com.xdp.model.NegotiationContractReportDetail;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
@@ -686,7 +687,9 @@ public class NegotiationContractReportService {
                     .build();
             List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
                     (companyId, biddingCode, item.getVendorCode(), item.getPartCode());
-            dto.setVspItems(vspPartQuotationDtos);
+            if(vspPartQuotationDtos.size() > 0){
+                dto.setVspItems(vspPartQuotationDtos.get(0));
+            }
             result.add(dto);
         }
         return result;
@@ -713,7 +716,9 @@ public class NegotiationContractReportService {
 //                    TODO refactor function to filter by list part code
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
                             (companyId, biddingCode, detail.getVendorCode(), evaluation.getPartCode());
-                    evaluation.setVspItems(vspPartQuotationDtos);
+                    if(vspPartQuotationDtos.size() > 0){
+                        evaluation.setVspItems(vspPartQuotationDtos.get(0));
+                    }
                 }
             }
         }
@@ -740,7 +745,9 @@ public class NegotiationContractReportService {
 //                    TODO refactor function to filter by list part code
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
                             (cid, biddingCode, detail.getVendorCode(), evaluation.getPartCode());
-                    evaluation.setVspItems(vspPartQuotationDtos);
+                    if(vspPartQuotationDtos.size() > 0){
+                        evaluation.setVspItems(vspPartQuotationDtos.get(0));
+                    }
                 }
             }
         }
@@ -774,11 +781,78 @@ public class NegotiationContractReportService {
                     evaluation.setNegotiationPass(detail.getAccept());
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
                             (cid, biddingCode, detail.getVendorCode(), partCode);
-                    evaluation.setVspItems(vspPartQuotationDtos);
+                    if(vspPartQuotationDtos.size() > 0){
+                        evaluation.setVspItems(vspPartQuotationDtos.get(0));
+                    }
                 }
             }
         }
 
         return mappedVendor;
+    }
+
+    @Transactional(readOnly = true)
+    public List<VspPartQuotationDto> findVendorInfos(Long companyId, String actorId, String biddingPackageCode, String reOffer) {
+
+        List<NegotiationContractReport> negotiationContractReports =
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingPackageCode, "APPROVED");
+
+        Set<String> ids = new HashSet<>();
+        for (NegotiationContractReport partDone : negotiationContractReports) {
+            ids.add(partDone.getId());
+        }
+        List<NegotiationContractReportDetail> details =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+        BiddingPackageDto biddingPackage = StaticContextAccessor.getBean(BiddingPackageService.class).findOne(companyId, biddingPackageCode);
+        List<String> currentParts = biddingPackage.getCurrentPartCodes();
+
+//        phan cua goi thau co nha thau kien nghi trung thau tai bien ban dam phan
+        List<String> partHaveNegotiationReport = new ArrayList<>();
+        for (String partCode : currentParts) {
+            for (NegotiationContractReportDetail item : details) {
+                if (CompareUtil.compare(item.getPartCode(), partCode)) {
+                    partHaveNegotiationReport.add(partCode);
+                }
+            }
+        }
+//        danh sach phan cua goi thau khong co bien ban dam phan hoac khong co nha thau nao
+//        duoc kien nghi trung thau tai bien ban dam phan
+        List<String> partHaveNoNegotiationReport = new ArrayList<>();
+        if (partHaveNegotiationReport.size() > 0) {
+            List<String> finalPartHaveNegotiationReport = partHaveNegotiationReport;
+            partHaveNoNegotiationReport = currentParts.stream().filter(o -> !finalPartHaveNegotiationReport.contains(o))
+                    .collect(Collectors.toList());
+        }
+
+        List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.calculateQuotationItemsByPart
+                (companyId, biddingPackageCode, currentParts);
+        if(vspPartQuotationDtos.size() == 0){
+            throw new BusinessException("bidding_package_has_no_quotation");
+        }
+
+//       danh sach nha thau, thong tin bao gia cho phan cua goi thau co nha thau kien nghi trung thau
+        List<VspPartQuotationDto> vspPartHaveAcceptedVendor = vspPartQuotationDtos.stream()
+                .filter(o -> partHaveNegotiationReport.contains(o.getPartCode()))
+                .collect(Collectors.toList());
+        for (VspPartQuotationDto item : vspPartHaveAcceptedVendor) {
+            item.setNeedHandle("NO");
+        }
+
+//        danh sach nha thau, thong tin bao gia cho phan cua goi thau khong co nha thau nao trung thau
+        List<String> finalPartHaveNoNegotiationReport1 = partHaveNoNegotiationReport;
+        List<VspPartQuotationDto> vspPartHaveNoAcceptedVendors = vspPartQuotationDtos.stream()
+                .filter(o -> finalPartHaveNoNegotiationReport1.contains(o.getPartCode()))
+                .collect(Collectors.toList());
+        for (VspPartQuotationDto item : vspPartHaveNoAcceptedVendors) {
+            item.setNeedHandle("YES");
+        }
+        List<VspPartQuotationDto> result = new ArrayList<>();
+        if(vspPartHaveAcceptedVendor.size() > 0){
+            result.addAll(vspPartHaveAcceptedVendor);
+        }
+        if(vspPartHaveNoAcceptedVendors.size() > 0){
+            result.addAll(vspPartHaveNoAcceptedVendors);
+        }
+        return result;
     }
 }

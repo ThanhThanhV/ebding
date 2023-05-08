@@ -42,6 +42,12 @@ public class BpApprovalCreateUpdateCommand implements Serializable {
     @NoArgsConstructor
     @Log4j2
     public static class BpApprovalProposeCommand implements Serializable {
+        private String vendorCode;
+        private String vendorName;
+        private String contractType;
+//        gia tri hop dong
+        private BigDecimal generalTotalAmount;
+        private String generalTotalAmountInWord;
         private String partCode;
         private Boolean changeEstimate;
         private String financeResource;

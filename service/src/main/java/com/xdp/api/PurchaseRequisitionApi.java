@@ -131,5 +131,12 @@ public class PurchaseRequisitionApi{
         purchaseRequisitionService.updateCostEstimateProcessV2(companyId, costEstimateTeamState, prNumber);
         return ResponseUtils.handlerSuccess();
     }
+
+    @GetMapping("/bidding-package/{code}")
+    public ResponseEntity filterByBiddingPackage(@RequestHeader("cid") Long companyId,
+                                                 @RequestHeader("uid") String userId,
+                                                 @PathVariable("code") String biddingPackageCode){
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.findPrRelateBiddingPackage(companyId, userId, biddingPackageCode));
+    }
 }
 
