@@ -12,6 +12,8 @@ import com.xdp.model.BpApprovalVendor;
 import com.xdp.model.HandleSituationVendor;
 import com.xdp.repository.BpApprovalVendorRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.BpApprovalStateEnum;
+import com.xdp.utils.enums.BpApprovalVendorStateEnum;
 import com.xdp.utils.enums.HsStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -101,18 +103,18 @@ public class BpApprovalVendorService implements Loggable {
         bpApprovalVendorRepository.saveAll(result);
     }
 
-    public HandleSituationVendorDto updateSendState(Long companyId, String uid, String id, String state){
+    public BpApprovalVendor updateSendState(Long companyId, String uid, String id, String state){
         BpApprovalVendor bpApprovalVendor = bpApprovalVendorRepository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
         if (bpApprovalVendor.getState() == null) {
             bpApprovalVendor.setState(state);
             bpApprovalVendorRepository.save(bpApprovalVendor);
 
-            if (state.equals(HsStateEnum.SENT.getValue())) {
-                HsStateCommand nextState = HsStateCommand.builder().nextState(HsStateEnum.SENT.getValue()).build();
-                StaticContextAccessor.getBean(HandleSituationLetterService.class).changeState(companyId, uid,
+            if (state.equals(BpApprovalVendorStateEnum.SENT.getValue())) {
+                HsStateCommand nextState = HsStateCommand.builder().nextState(BpApprovalStateEnum.SENT.getValue()).build();
+                StaticContextAccessor.getBean(BiddingPackageApprovalService.class).changeState(companyId, uid,
                         bpApprovalVendor.getBiddingPackageApprovalId(), nextState);
             }
         }
-        return MapperUtils.map(bpApprovalVendor, HandleSituationVendorDto.class);
+        return bpApprovalVendor;
     }
 }
