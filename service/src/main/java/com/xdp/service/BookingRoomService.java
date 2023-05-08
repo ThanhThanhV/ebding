@@ -17,6 +17,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Date;
 import java.util.HashMap;
 
 @Service
@@ -97,7 +98,6 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
     public boolean cancel(Long companyId, String requester, String id, HashMap<String,String> cmd) throws Exception {
         BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
         // cancel booking
-        // send the request to eoffice
         HashMap<String, String> payload = new HashMap<>() {{
             put("serialNumber", bookingRoom.getSessionCode());
             put("userName", bookingRoom.getUserName());
@@ -109,5 +109,20 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
 
         Object res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
         return true;
+    }
+
+    @Transactional
+    public BookingRoomDto getCalendarInDay(Long companyId, String uid, String roomCode, Date inDay) {
+        HashMap<String, String> payload = new HashMap<>() {{
+            put("filterDate", inDay.toString());
+            put("mettingRoomCode", roomCode);
+        }};
+        BookingRoomEOfficeRequestDto bookingRoomEOfficeRequestDto = BookingRoomEOfficeRequestDto.builder()
+                .action("current-booking")
+                .payload(payload).build();
+
+        Object res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+
+        return null;
     }
 }
