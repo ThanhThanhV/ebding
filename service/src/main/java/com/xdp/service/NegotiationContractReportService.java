@@ -687,7 +687,9 @@ public class NegotiationContractReportService {
                     .build();
             List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
                     (companyId, biddingCode, item.getVendorCode(), item.getPartCode());
-            dto.setVspItems(vspPartQuotationDtos);
+            if(vspPartQuotationDtos.size() > 0){
+                dto.setVspItems(vspPartQuotationDtos.get(0));
+            }
             result.add(dto);
         }
         return result;
@@ -714,7 +716,9 @@ public class NegotiationContractReportService {
 //                    TODO refactor function to filter by list part code
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
                             (companyId, biddingCode, detail.getVendorCode(), evaluation.getPartCode());
-                    evaluation.setVspItems(vspPartQuotationDtos);
+                    if(vspPartQuotationDtos.size() > 0){
+                        evaluation.setVspItems(vspPartQuotationDtos.get(0));
+                    }
                 }
             }
         }
@@ -741,7 +745,9 @@ public class NegotiationContractReportService {
 //                    TODO refactor function to filter by list part code
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
                             (cid, biddingCode, detail.getVendorCode(), evaluation.getPartCode());
-                    evaluation.setVspItems(vspPartQuotationDtos);
+                    if(vspPartQuotationDtos.size() > 0){
+                        evaluation.setVspItems(vspPartQuotationDtos.get(0));
+                    }
                 }
             }
         }
@@ -775,7 +781,9 @@ public class NegotiationContractReportService {
                     evaluation.setNegotiationPass(detail.getAccept());
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
                             (cid, biddingCode, detail.getVendorCode(), partCode);
-                    evaluation.setVspItems(vspPartQuotationDtos);
+                    if(vspPartQuotationDtos.size() > 0){
+                        evaluation.setVspItems(vspPartQuotationDtos.get(0));
+                    }
                 }
             }
         }
