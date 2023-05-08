@@ -37,6 +37,10 @@ public class VendorSelectionPlanDetailDto {
     private String reply;
     private String currencyCode;
     private String requiredProfile;
+    //    thoi han giao hang
+    private String deliveryTerm;
+    //    thoi han bao hanh
+    private String warrantyPeriod;
     private Integer status;
     private String createBy;
     private Date createDate;
