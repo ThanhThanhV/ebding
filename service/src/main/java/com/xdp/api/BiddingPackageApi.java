@@ -190,4 +190,11 @@ public class BiddingPackageApi {
         return ResponseUtils.handlerSuccess(biddingPackageService.filterByCodes
                 (companyId, codes, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, query, pageable));
     }
+
+    @GetMapping("/{code}/bidding-package-info")
+    public ResponseEntity findPRInfo(@RequestHeader(value = "cid", required = false) Long companyId,
+                                     @RequestHeader(value = "uid", required = false) String userId,
+                                     @PathVariable("code") String biddingPackageCode){
+        return ResponseUtils.handlerSuccess();
+    }
 }
