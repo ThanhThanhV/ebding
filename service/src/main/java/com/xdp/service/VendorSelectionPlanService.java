@@ -397,6 +397,34 @@ public class VendorSelectionPlanService implements Loggable {
         return vspPartQuotationDtos;
     }
 
+//    function lay thong tin bao gia cua cac phan cua goi thau cua tat ca cac nha thau
+    public List<VspPartQuotationDto> calculateQuotationItemsByPartV2(Long companyId, String biddingPackageCode) {
+        List<VspPartQuotationDto> vspPartQuotationDtos = vspPartService.findQuotationItemsByBiddingPackage
+                (companyId, biddingPackageCode, null);
+        for (VspPartQuotationDto item : vspPartQuotationDtos) {
+            BigDecimal generalNetPrice = BigDecimal.ZERO;
+            BigDecimal generalTaxAmount = BigDecimal.ZERO;
+            BigDecimal generalTotalAmount = BigDecimal.ZERO;
+            for (BiddingPackageItemQuotationDto itemDto : item.getItems()) {
+                BigDecimal tax = itemDto.getTax() == null ? BigDecimal.ZERO :
+                        itemDto.getTax();
+                BigDecimal tempNetPrice = itemDto.getNewPriceQuotation() == null ?
+                        itemDto.getPriceQuotation()
+                        : itemDto.getNewPriceQuotation();
+                tempNetPrice = tempNetPrice == null ? BigDecimal.ZERO : tempNetPrice;
+                BigDecimal tempTaxAmount = (tempNetPrice.multiply(tax))
+                        .divide(BigDecimal.valueOf(100L));
+                generalNetPrice = generalNetPrice.add(tempNetPrice);
+                generalTaxAmount = generalTaxAmount.add(tempTaxAmount);
+                generalTotalAmount = generalTotalAmount.add(tempNetPrice.add(tempNetPrice));
+            }
+            item.setGeneralNetPrice(generalNetPrice);
+            item.setGeneralTaxAmount(generalTaxAmount);
+            item.setGeneralTotalAmount(generalTotalAmount);
+        }
+        return vspPartQuotationDtos;
+    }
+
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         VendorSelectionPlan vendorSelectionPlans = vendorSelectionPlanRepository.findById(id)
                 .orElseThrow(() -> new EBiddingException(400, "not-found"));
