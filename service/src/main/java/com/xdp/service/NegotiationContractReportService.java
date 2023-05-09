@@ -22,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -43,6 +44,7 @@ public class NegotiationContractReportService {
     private final VendorSelectionPlanService vendorSelectionPlanService;
     private final VspPartService vspPartService;
     private final ObjectMapper objectMapper;
+    private final BiddingPackageVendorService biddingPackageVendorService;
 
     @Transactional(readOnly = true)
     public Page<NegotiationContractReport> filter(Long companyId, String userId, String letter,
@@ -793,6 +795,19 @@ public class NegotiationContractReportService {
 
     @Transactional(readOnly = true)
     public List<VspPartQuotationDto> findVendorInfos(Long companyId, String actorId, String biddingPackageCode, String reOffer) {
+        List<VspPartQuotationDto> result  = new ArrayList<>();
+        BiddingPackageDto biddingPackage = StaticContextAccessor.getBean(BiddingPackageService.class)
+                .findOne(companyId, biddingPackageCode);
+//        Những hình thức Mua sắm trực tiếp dưới 50 triệu, Đàm phán trực tiếp,
+//        ký hợp đồng theo thỏa thuận khung danh sách nhà thầu lấy từ danh sách ngắn xếp hạng và giá dự thầu cho ND nhập
+        List<String> unusualBiddingType = List.of(BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name(),
+                BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(), BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name());
+        if (unusualBiddingType.contains(biddingPackage.getBiddingType())) {
+            return filterBySpecialBiddingType(companyId, biddingPackageCode, result);
+        }
+
+        List<String> currentParts = biddingPackage.getCurrentPartCodes();
+
         List<NegotiationContractReport> negotiationContractReports =
                 negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingPackageCode, "APPROVED");
 
@@ -803,9 +818,6 @@ public class NegotiationContractReportService {
         List<NegotiationContractReportDetail> details =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus
                         (ids, "SUCCESS", Constants.ENTITY_ACTIVE);
-        BiddingPackageDto biddingPackage = StaticContextAccessor.getBean(BiddingPackageService.class)
-                .findOne(companyId, biddingPackageCode);
-        List<String> currentParts = biddingPackage.getCurrentPartCodes();
 
 //        phan cua goi thau co nha thau kien nghi trung thau tai bien ban dam phan
         List<String> partHaveNegotiationReport = new ArrayList<>();
@@ -868,9 +880,28 @@ public class NegotiationContractReportService {
             }
         }
 
-        List<VspPartQuotationDto> result  = new ArrayList<>();
         result.addAll(vspQuotationOfApprovalVendors);
         result.addAll(vspQuotationOfApprovalNotVendors);
+        return result;
+    }
+
+    private List<VspPartQuotationDto> filterBySpecialBiddingType(Long companyId, String biddingPackageCode, List<VspPartQuotationDto> result) {
+//        TODO xac nhan lai trang thai nha thau state = ?
+        Page<BiddingPackageVendorDto> pagedVendors = biddingPackageVendorService.findByBiddingPackage(companyId, biddingPackageCode,
+                null, null, null, null,
+                null, null,
+                PageRequest.of(0, 100000));
+        List<BiddingPackageVendorDto> vendorDtos = pagedVendors.getContent();
+        if (vendorDtos.size() > 0) {
+            for (BiddingPackageVendorDto item : vendorDtos) {
+                VspPartQuotationDto vspPartQuotationDto = VspPartQuotationDto.builder()
+                        .underReviewVendorCode(item.getVendorCode())
+                        .underReviewVendorName(item.getFormalName())
+                        .build();
+                result.add(vspPartQuotationDto);
+            }
+            return result;
+        }
         return result;
     }
 }
