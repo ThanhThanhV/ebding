@@ -44,4 +44,5 @@ public class BookingRoomCreateOrUpdateCommand implements Serializable {
     private String reason; // nội dung, lý do
 //    private String state; // trạng thái : BookingRoomStateEnum
     private List<String> meetingVisitorEmails;// danh sách email tham dự
+    private List<String> members;// danh sách account nhân viên tham gia
 }

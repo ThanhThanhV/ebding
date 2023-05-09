@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 
@@ -27,6 +28,7 @@ public class BookingRoomEOfficeDto {
     private String externalUrl; // link cuộc họp online
     private String externalUrlType; // loại: Khác, MSTeam, CMS : BookingRoomUrlTypeEnum
     private String meetingVisitorEmails; // danh sách email tham dự
+    private String members; // danh sách email tham dự
     private String reason; // nội dung, lý do
     private String state; // trạng thái : BookingRoomStateEnum
 
@@ -40,5 +42,26 @@ public class BookingRoomEOfficeDto {
             log.error(ex.getMessage());
             return null;
         }
+    }
+    public List<String> getMembers() {
+        try {
+            if (this.members == null) {
+                return null;
+            }
+            return StringFormat.parsToList(this.members, ";");
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+
+    public String getFromDate() {
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
+        return formatter.format(fromDate);
+    }
+
+    public String getToDate() {
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
+        return formatter.format(toDate);
     }
 }

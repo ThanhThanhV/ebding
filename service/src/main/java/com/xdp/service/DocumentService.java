@@ -279,7 +279,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         // SingleContract
         else if (Objects.equals(refType, SingleContract.class.getSimpleName())) {
             StaticContextAccessor.getBean(SingleContractService.class).handleEOffice(companyId, refId, state, reason, documentAction);
-        }// BiddingPackageApproval
+        }
+        // BiddingPackageApproval
         else if (Objects.equals(refType, BiddingPackageApproval.class.getSimpleName())) {
             StaticContextAccessor.getBean(BiddingPackageApprovalService.class).handleEOffice(companyId, refId, state, reason);
         }
