@@ -1,11 +1,20 @@
 package com.xdp.service;
 
 import com.xdp.command.BpApprovalVendorCommand;
+import com.xdp.command.HsStateCommand;
+import com.xdp.dto.HandleSituationVendorDto;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BpApprovalVendor;
+import com.xdp.model.HandleSituationVendor;
 import com.xdp.repository.BpApprovalVendorRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.BpApprovalStateEnum;
+import com.xdp.utils.enums.BpApprovalVendorStateEnum;
+import com.xdp.utils.enums.HsStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -86,11 +95,27 @@ public class BpApprovalVendorService implements Loggable {
                     .evaluationResult(item.getEvaluationResult())
                     .techEvaluationStatus(item.getTechEvaluationStatus())
                     .negotiationPass(item.getNegotiationPass())
+                    .quotationPrice(item.getQuotationPrice())
                     .createDate(now)
                     .createBy(actorId)
                     .build();
             result.add(vendor);
         }
         bpApprovalVendorRepository.saveAll(result);
+    }
+
+    public BpApprovalVendor updateSendState(Long companyId, String uid, String id, String state){
+        BpApprovalVendor bpApprovalVendor = bpApprovalVendorRepository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        if (bpApprovalVendor.getState() == null) {
+            bpApprovalVendor.setState(state);
+            bpApprovalVendorRepository.save(bpApprovalVendor);
+
+            if (state.equals(BpApprovalVendorStateEnum.SENT.getValue())) {
+                HsStateCommand nextState = HsStateCommand.builder().nextState(BpApprovalStateEnum.SENT.getValue()).build();
+                StaticContextAccessor.getBean(BiddingPackageApprovalService.class).changeState(companyId, uid,
+                        bpApprovalVendor.getBiddingPackageApprovalId(), nextState);
+            }
+        }
+        return bpApprovalVendor;
     }
 }

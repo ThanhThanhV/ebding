@@ -2,12 +2,17 @@ package com.xdp.extern;
 
 import com.xdp.dto.BookingRoomEOfficeDto;
 import com.xdp.dto.BookingRoomEOfficeRequestDto;
+import com.xdp.dto.BookingRoomResponseDto;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @Log4j2
@@ -20,9 +25,12 @@ public class EofficeService implements Loggable {
 
     private final HttpRequestService httpRequestService;
 
-    public Object postRequestBookingRoom(long companyId, BookingRoomEOfficeRequestDto requestData) {
+    public BookingRoomResponseDto postRequestBookingRoom(long companyId, BookingRoomEOfficeRequestDto requestData) {
         String uri = remoteURL + "/eoffice/request-booking-room";
         Object data = httpRequestService.postRequest(remoteKey, companyId, "system", uri, requestData);
-        return data;
+        if (data instanceof List<?>) {
+            return MapperUtils.map(((ArrayList<?>) data).get(0), BookingRoomResponseDto.class);
+        }
+        return MapperUtils.map(data, BookingRoomResponseDto.class);
     }
 }

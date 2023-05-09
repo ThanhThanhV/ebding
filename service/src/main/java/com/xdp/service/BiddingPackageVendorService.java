@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.*;
 import com.xdp.dto.*;
+import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.event.VerifyVendorEvent;
 import com.xdp.extern.DecideService;
 import com.xdp.extern.HttpRequestService;
@@ -294,20 +295,6 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         } catch (Exception ex) {
             throw new EBiddingException(500, ex.getMessage());
         }
-    }
-
-    private String nextState(String currentState) {
-        String newState = null;
-        BpVendorStateEnum state = BpVendorStateEnum.of(currentState);
-        switch (Objects.requireNonNull(state)) {
-            case APPROVED:
-                break;
-            case PENDING:
-                break;
-            default:
-                break;
-        }
-        return newState;
     }
 
     public BiddingPackageVendor changeState(Long companyId, String userId, String id, BpVendorChangeStateCommand cmd) {
@@ -646,5 +633,23 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 null, situation, situationState, null);
 
         return MapperUtils.map(vendors, BiddingPackageVendorDto.class);
+    }
+
+    public void validSentLetter(Long cid, String id) {
+        BiddingPackageVendor vendor = this.getById(id);
+        if (vendor.getPushLetterState().equals(BpVendorPushStateEnum.WAITING.getValue())) {
+            BiddingPackage biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class)
+                    .findByCodeAndStatus(vendor.getBiddingPackageCode(), ENTITY_ACTIVE).orElseThrow(() -> new EBiddingException(400, "not-found"));
+            if (List.of(
+                    BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.getValue(),
+                    BiddingTypeEnum.DIRECT_PURCHASE.getValue(),
+                    BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.getValue(),
+                    BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.getValue(),
+                    BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.getValue(),
+                    BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.getValue()
+            ).contains(biddingPackage.getBiddingType())) {
+                throw new EBiddingException("vendor-is-not-sent-letter");
+            }
+        }
     }
 }

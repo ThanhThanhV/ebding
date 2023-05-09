@@ -26,14 +26,15 @@ public interface HandleSituationVendorRepository extends BaseRepo<HandleSituatio
     List<HandleSituationVendor> findByLetterAndCategory(Long company, List<String> handlerSituationLetter,
                                                                  String categoryCode, int status);
 
+//    TODO temp not check company id
     @Query(value = "SELECT hsv " +
             "FROM HandleSituationVendor hsv " +
-            "where hsv.companyId = :companyId " +
-            "and  hsv.handleSituationLetterId in (:handlerSituationLetter) " +
+            "where  " +
+            " hsv.handleSituationLetterId in (:handlerSituationLetter) " +
             "and hsv.status = :status " +
             "and (hsv.categoryCode = :categoryCode OR COALESCE(:categoryCode, '#') = '#') " +
             "and hsv.negotiateInvitation = :negotiateInvitation ")
-    List<HandleSituationVendor> findByLetterIdsAndCategory(Long companyId, List<String> handlerSituationLetter,
+    List<HandleSituationVendor> findByLetterIdsAndCategory(List<String> handlerSituationLetter,
                                                            String categoryCode, int status, Boolean negotiateInvitation);
 
 }

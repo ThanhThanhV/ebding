@@ -243,6 +243,7 @@ public class BiddingPackageItemService implements Loggable {
                     }
                 }
             }
+            biddingPackageItemQuotationRepository.saveAll(list);
         }
     }
 

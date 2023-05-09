@@ -522,7 +522,7 @@ public class VspPartService implements Loggable {
 
             for (BiddingPackageItemQuotationDto itemDto : dto.getItems()) {
                 calculateDto.setSalePrice(itemDto.getSalePrice());
-                if (itemDto.getNewPricePerItemPortal() != null && reOffer.equals("0")) {
+                if (itemDto.getNewPricePerItemPortal() != null && !reOffer.equals("0")) {
                     totalPriceNotVAT = totalPriceNotVAT.add(itemDto.getNewPricePerItemPortal()
                                     .multiply(itemDto.getQuantity() == null ? new BigDecimal(1) : itemDto.getQuantity()))
                             .add(packCost == null ? new BigDecimal(0) : packCost)
