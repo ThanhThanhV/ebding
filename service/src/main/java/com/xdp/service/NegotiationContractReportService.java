@@ -843,6 +843,7 @@ public class NegotiationContractReportService {
 
         for(VspPartQuotationDto item : vspQuotations){
             for(String vendorItem : approvalVendors){
+
 //                if(CompareUtil.compare())
             }
         }
