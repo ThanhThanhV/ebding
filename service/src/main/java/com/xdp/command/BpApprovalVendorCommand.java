@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 @Data
 @Builder
@@ -25,4 +26,5 @@ public class BpApprovalVendorCommand implements Serializable {
     private String evaluationResult;
     private String techEvaluationStatus;
     private String negotiationPass;
+    private BigDecimal quotationPrice;
 }

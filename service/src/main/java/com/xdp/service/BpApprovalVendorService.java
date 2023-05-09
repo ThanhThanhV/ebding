@@ -95,6 +95,7 @@ public class BpApprovalVendorService implements Loggable {
                     .evaluationResult(item.getEvaluationResult())
                     .techEvaluationStatus(item.getTechEvaluationStatus())
                     .negotiationPass(item.getNegotiationPass())
+                    .quotationPrice(item.getQuotationPrice())
                     .createDate(now)
                     .createBy(actorId)
                     .build();
