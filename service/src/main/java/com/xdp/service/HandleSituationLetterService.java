@@ -143,7 +143,7 @@ public class HandleSituationLetterService implements Loggable {
             state = null;
         }
         List<HandleSituationLetter> handleSituationLetters = handleSituationLetterRepository.filter
-                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, state);
+                (biddingPackageCode, Constants.ENTITY_ACTIVE, state);
         if(handleSituationLetters.isEmpty()){
             throw new BusinessException("handle_situation_letter_not_found");
         }
@@ -309,7 +309,7 @@ public class HandleSituationLetterService implements Loggable {
         List<HandleSituationVendor> handleSituationVendors = handleSituationVendorRepository.findByLetterAndCategory(
                 companyId, handleSituationLetterIds, cateGory, Constants.ENTITY_ACTIVE);
 
-        List<HandleSituationDetail> handleSituationDetails = handleSituationDetailRepository.findByLetterAndCategoryAndMethod(companyId, handleSituationLetterIds,
+        List<HandleSituationDetail> handleSituationDetails = handleSituationDetailRepository.findByLetterAndCategoryAndMethod(handleSituationLetterIds,
                 cateGory, method, Constants.ENTITY_ACTIVE);
 
         HashMap<String, HashMap<String, Object>> vendors = new HashMap<>();
