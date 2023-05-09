@@ -21,6 +21,7 @@ import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BpVendorEvaluationStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -1080,9 +1081,16 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (evaluationType.equals("DGTC") && checkDGTHL.size() > 0) {
             for (EvaluationDocument i : evaluationDocument) {
                 for (EvaluationDocument j : checkDGTHL) {
-                    if(CompareUtil.compare(j.getResult(), "PASS") && CompareUtil.compare(i.getVendorCode(), j.getVendorCode())
-                            && CompareUtil.compare(i.getPartCode(), j.getPartCode())){
-                        evaluationDocumentFilter.add(i);
+                    if(CompareUtil.compare(reOffer, "0") || StringUtils.isEmpty(reOffer)){
+                        if(CompareUtil.compare(j.getResult(), "PASS") && CompareUtil.compare(i.getVendorCode(), j.getVendorCode())
+                                && CompareUtil.compare(i.getPartCode(), j.getPartCode())){
+                            evaluationDocumentFilter.add(i);
+                        }
+                    }else{
+//                        khi nha thau chao lai gia thi chi can danh gia tai chinh, ko can danh gia tinh hop le
+                        if(CompareUtil.compare(i.getVendorCode(), j.getVendorCode()) && CompareUtil.compare(i.getPartCode(), j.getPartCode())){
+                            evaluationDocumentFilter.add(i);
+                        }
                     }
                 }
             }
