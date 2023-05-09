@@ -65,7 +65,7 @@ public class HandleSituationDetailService implements Serializable {
                                                                         String categoryCode, String method, Boolean negotiateInvitation) {
         List<HandleSituationDetail> handleSituationDetails =
                 handleSituationDetailRepository.findByLetterAndCategoryAndMethod
-                        (companyId, handleSituationLetterIds, categoryCode, method, Constants.ENTITY_ACTIVE);
+                        (handleSituationLetterIds, categoryCode, method, Constants.ENTITY_ACTIVE);
         if (handleSituationDetails.isEmpty()) {
             return new HashMap<>();
         }

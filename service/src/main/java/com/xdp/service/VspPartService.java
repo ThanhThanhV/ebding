@@ -398,10 +398,9 @@ public class VspPartService implements Loggable {
             if (checkQuotation.size() == 0 && !reOffer.equals("0")) {
                 List<EvaluationDocumentCheckDto> checkCreate = new ArrayList<>();
                 List<BiddingPackageItemQuotationDto> result = new ArrayList<>();
-                //FIXME change state APPROVED to SENT
                 List<HsLetterShortDto> shortDto = handleSituationLetterService.filterVendorsByBiddingPackage
                         (companyId, biddingPackageCode, "RE_OFFER", "PROPOSE", true,
-                                "APPROVED", null, reOffer);
+                                "SENT", null, reOffer);
 
                 for (HsLetterShortDto vendorOffer : shortDto) {
                     for (HandleSituationVendor vendor : vendorOffer.getVendors()) {

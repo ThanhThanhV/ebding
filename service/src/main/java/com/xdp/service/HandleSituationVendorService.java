@@ -58,7 +58,7 @@ public class HandleSituationVendorService implements Loggable {
     public Map<String, Map<String, List<HandleSituationVendor>>> findByHsLetterV2(Long companyId, List<String> handleSituationLetterIds,
                                                                                   Boolean negotiateInvitation){
         List<HandleSituationVendor> vendors = handleSituationVendorRepository.findByLetterIdsAndCategory
-                (companyId, handleSituationLetterIds, HsCategoryEnum.PROPOSE.getValue(), Constants.ENTITY_ACTIVE, negotiateInvitation);
+                (handleSituationLetterIds, HsCategoryEnum.PROPOSE.getValue(), Constants.ENTITY_ACTIVE, negotiateInvitation);
         Map<String, Map<String, List<HandleSituationVendor>>> map = new HashMap<>();
         for(HandleSituationVendor item : vendors){
             if(!map.containsKey(item.getHandleSituationLetterId())){
