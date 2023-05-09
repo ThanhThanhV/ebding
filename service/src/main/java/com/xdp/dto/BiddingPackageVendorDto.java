@@ -41,6 +41,7 @@ public class BiddingPackageVendorDto {
 
     private String situation; // tình huống, null là thông thường: mời đàm phán, chào lại giá: HsMethodEnum
     private String situationState; // trạng thái tình huống: SituationStateEnum
+    private Date situationSubmitDate; // trạng thái tình huống: SituationStateEnum
     private String partCodes; // Số phần dạng ;1;2;3;4 là số phần theo xử lý tình huống
     private String hasFeedBack; // đã nộp hồ sơ
     private String groupVersion;
