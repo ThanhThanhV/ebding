@@ -7,7 +7,8 @@ public enum BookingRoomStateEnum {
     DRAFT("DRAFT"),
     SENT("SENT"),
     BOOKED("BOOKED"),
-    FAILED("FAILED");
+    FAILED("FAILED"),
+    CANCELED("CANCELED");
 
     private final String value;
     BookingRoomStateEnum(String value){

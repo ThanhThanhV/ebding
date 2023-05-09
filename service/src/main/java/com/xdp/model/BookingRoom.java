@@ -38,6 +38,7 @@ public class BookingRoom extends PersistableEntity<String> {
     private String note; // ghi chú
     private String externalUrl; // link cuộc họp online
     private String externalUrlType; // loại: Khác, MSTeam, CMS : BookingRoomUrlTypeEnum
+    private String members; // danh sách account nhan vien tham gia
     private String meetingVisitorEmails; // danh sách email tham dự
     @Column(columnDefinition = "nvarchar(500)")
     private String reason; // nội dung, lý do

@@ -34,8 +34,10 @@ public class BookingRoomDto {
     private String externalUrl; // link cuộc họp online
     private String externalUrlType; // loại: Khác, MSTeam, CMS : BookingRoomUrlTypeEnum
     private String meetingVisitorEmails; // danh sách email tham dự
+    private String members; // danh sách email tham dự
     private String reason; // nội dung, lý do
     private String state; // trạng thái : BookingRoomStateEnum
+    private String sessionCode; // trạng thái : BookingRoomStateEnum
 
     public List<String> getMeetingVisitorEmails() {
         try {
@@ -43,6 +45,17 @@ public class BookingRoomDto {
                 return null;
             }
             return StringFormat.parsToList(this.meetingVisitorEmails, ";");
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+    public List<String> getMembers() {
+        try {
+            if (this.members == null) {
+                return null;
+            }
+            return StringFormat.parsToList(this.members, ";");
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

@@ -47,7 +47,7 @@ public class BookingRoomApi {
             return ResponseUtils.handlerException(ex);
         }
     }
-    @PutMapping("/{id}/cancel")
+    @PostMapping("/{id}/cancel")
     public ResponseEntity cancel(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable String id,
@@ -92,7 +92,7 @@ public class BookingRoomApi {
     @GetMapping("/get-calandar-in-day")
     public ResponseEntity getCalendarInDay(@RequestHeader("cid") Long companyId,
                                            @RequestHeader("uid") String userId,
-                                           @RequestParam(required = false) Date inDate,
+                                           @RequestParam(required = false) String inDate,
                                            @RequestParam(required = true) String roomCode) {
         return ResponseUtils.handlerSuccess(bookingRoomService.getCalendarInDay(companyId, userId, roomCode, inDate));
     }
