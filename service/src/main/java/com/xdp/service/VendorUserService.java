@@ -88,6 +88,10 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
 
 //    @Transactional
     public Object createUser(Long cid, String uid, PortalCreateUserCommand cmd) {
+        // check condition vendor is sent letter
+        if (cmd.getBpVendorId() != null) {
+            biddingPackageVendorService.validSentLetter(cid, cmd.getBpVendorId());
+        }
         CreateUserCommand userCommand = MapperUtils.copy(cmd, new CreateUserCommand());
         userCommand.setPhone(cmd.getPhoneNumber());
         userCommand.setPassword(StringFormat.randomPassword());
