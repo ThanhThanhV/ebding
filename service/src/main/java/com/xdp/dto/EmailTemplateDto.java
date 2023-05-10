@@ -6,6 +6,8 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.util.List;
+
 @Data
 @Builder
 @AllArgsConstructor
@@ -24,6 +26,7 @@ public class EmailTemplateDto {
     private String content;
     private Integer status;
     private String typeMail; // auto or manual
-    private String emailGroup;
+    private List<String> emailGroup;
+    private List<String> cc;
     private String impact;
 }

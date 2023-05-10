@@ -38,6 +38,16 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         if (config.getId() == null) {
             throw new EBiddingException(400, "cannot_create");
         } else {
+            StringBuilder emailGroup = new StringBuilder();
+            for (String a : command.getEmailGroup()) {
+                emailGroup.append(a).append(";");
+            }
+
+            StringBuilder cc = new StringBuilder();
+            for (String a : command.getCc()) {
+                cc.append(a).append(";");
+            }
+
             EmailTemplate result = EmailTemplate.builder()
                     .templateCode(genCode())
                     .title(command.getTitle())
@@ -45,7 +55,8 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
                     .typeMail(command.getType())
                     .channel(command.getChannel())
                     .locale(command.getLocale())
-                    .emailGroup(command.getEmailGroup())
+                    .emailGroup(String.valueOf(emailGroup))
+                    .cc(String.valueOf(cc))
                     .impact(command.getImpact())
                     .build();
             return repository.save(result);
@@ -63,9 +74,20 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
 
         EmailTemplate emailTemplate = check.get();
 
+        StringBuilder emailGroup = new StringBuilder();
+        for (String a : command.getEmailGroup()) {
+            emailGroup.append(a).append(";");
+        }
+
+        StringBuilder cc = new StringBuilder();
+        for (String a : command.getCc()) {
+            cc.append(a).append(";");
+        }
+
         MailTemplateDto config = _emailService.updateMailContent(cid, uid, emailTemplate.getNoticeConfigId(), command);
         emailTemplate.setTitle(command.getTitle());
-        emailTemplate.setEmailGroup(command.getEmailGroup());
+        emailTemplate.setEmailGroup(String.valueOf(emailGroup));
+        emailTemplate.setCc(String.valueOf(cc));
         emailTemplate.setImpact(command.getImpact());
         emailTemplate.setChannel(command.getChannel());
         emailTemplate.setLocale(command.getLocale());
@@ -91,6 +113,8 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         result.setAction(config.getAction());
         result.setChannel(config.getChannel());
         result.setTitle(config.getTitle());
+        result.setEmailGroup(List.of(emailTemplate.getEmailGroup().split(";")));
+        result.setCc(List.of(emailTemplate.getCc().split(";")));
         result.setContent(config.getContent());
         result.setStatus(config.getStatus());
 
