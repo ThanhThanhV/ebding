@@ -41,7 +41,7 @@ public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
     public ResponseEntity defaultByCodeContent(@RequestHeader("cid") Long companyId,
                                                @RequestHeader("uid") String userId,
                                                @RequestParam() String code) {
-        return ResponseUtils.handlerSuccess(service.defaultContent(companyId, userId, code));
+        return ResponseUtils.handlerSuccess(service.defaultContentTemplate(companyId, userId, code));
     }
 
     //lấy default theo nhóm email
@@ -49,7 +49,7 @@ public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
     public ResponseEntity defaultByGroupContent(@RequestHeader("cid") Long companyId,
                                                 @RequestHeader("uid") String userId,
                                                 @RequestParam() String group) {
-        return ResponseUtils.handlerSuccess(service.defaultContent(companyId, userId, group));
+        return ResponseUtils.handlerSuccess(service.defaultContentGroupMail(companyId, userId, group));
     }
 
     @PutMapping("/update/{id}")
