@@ -437,6 +437,7 @@ public class BiddingPackageLetterService {
                     .noteLeader(command.getNoteLeader())
                     .noteDeputyManager(command.getNoteDeputyManager())
                     .authorLevel(command.getAuthorLevel())
+                    .biddingDocumentPublish(command.getBiddingDocumentPublish())
                     .build();
         } else {
             throw new EBiddingException(400, "cannot create/update");

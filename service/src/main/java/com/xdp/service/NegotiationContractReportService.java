@@ -860,11 +860,14 @@ public class NegotiationContractReportService {
         for(VspPartQuotationDto item : vspQuotations){
             for(String vendorItem : approvalVendors){
                 String vendorQuotation = null;
+                String vendorQuotationName = null;
                 if(item.getItems() != null && item.getItems().size() > 0){
                     vendorQuotation = item.getItems().get(0).getVendorId();
+                    vendorQuotationName = item.getItems().get(0).getVendorName();
                 }
                 if(CompareUtil.compare(vendorQuotation, vendorItem)){
                     item.setApprovalVendorCode(vendorItem);
+                    item.setApprovalVendorName(vendorQuotationName);
                     item.setNeedHandle("NO");
                     vspQuotationOfApprovalVendors.add(item);
                 }
@@ -873,8 +876,16 @@ public class NegotiationContractReportService {
 
         for(VspPartQuotationDto item : vspQuotations){
             for(String partCode : partHaveNoNegotiationReport){
+                String vendorQuotationCode = null;
+                String vendorQuotationName = null;
+                if(item.getItems() != null && item.getItems().size() > 0){
+                    vendorQuotationCode = item.getItems().get(0).getVendorId();
+                    vendorQuotationName = item.getItems().get(0).getVendorName();
+                }
                 if(CompareUtil.compare(item.getPartCode(), partCode)){
                     item.setNeedHandle("YES");
+                    item.setUnderReviewVendorCode(vendorQuotationCode);
+                    item.setUnderReviewVendorName(vendorQuotationName);
                     vspQuotationOfApprovalNotVendors.add(item);
                 }
             }
