@@ -27,5 +27,6 @@ public class VspPartQuotationDto {
     private String needHandle;
     private String vendorCode;
     private String vendorName;
+    private String rank;
     private List<BiddingPackageItemQuotationDto> items;
 }
