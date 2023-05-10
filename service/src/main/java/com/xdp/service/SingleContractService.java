@@ -464,7 +464,11 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         }
 
         Date now = Date.from(Instant.now());
-        String POCode = String.valueOf(now.getTime());
+        String POCode = "";
+        if (singleContract.getPoNumber() == null) {
+            POCode = String.valueOf(now.getTime());
+        } else POCode = singleContract.getPoNumber();
+
         BigDecimal totalCost = new BigDecimal(0);
         Integer countLine = 0;
         Integer number = 1;
