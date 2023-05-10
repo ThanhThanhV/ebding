@@ -270,10 +270,10 @@ public class NegotiationContractReportService {
                 detail.setSituationReport(command.getSituationReport());
                 detail.setRequestComment(command.getRequestComment());
                 detail.setRequestContent(command.getRequestContent());
-                detail.setBudgetAdjustComment(command.getBudgetAdjust().getBudgetAdjustComment());
-                detail.setBudgetAdjustContent(command.getBudgetAdjust().getBudgetAdjustContent());
-                detail.setEstimateBudgetAdjustValue(command.getBudgetAdjust().getEstimateBudgetAdjustValue());
-                detail.setEstimateBudgetAdjustUnit(command.getBudgetAdjust().getEstimateBudgetAdjustUnit());
+                detail.setBudgetAdjustComment(command.getBudgetAdjust() == null ? null : command.getBudgetAdjust().getBudgetAdjustComment());
+                detail.setBudgetAdjustContent(command.getBudgetAdjust() == null ? null : command.getBudgetAdjust().getBudgetAdjustContent());
+                detail.setEstimateBudgetAdjustValue(command.getBudgetAdjust() == null ? null : command.getBudgetAdjust().getEstimateBudgetAdjustValue());
+                detail.setEstimateBudgetAdjustUnit(command.getBudgetAdjust() == null ? null : command.getBudgetAdjust().getEstimateBudgetAdjustUnit());
 
                 if (command.getNegotiationBuyer() != null) {
                     detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
@@ -298,7 +298,7 @@ public class NegotiationContractReportService {
                 if (command.getBudgetAdjust() != null) {
                     detail.setBudgetAdjustVendor(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustVendor()));
                 }
-                if (command.getBudgetAdjust().getBudgetAdjustDecision() != null) {
+                if (command.getBudgetAdjust() != null && (command.getBudgetAdjust().getBudgetAdjustDecision() != null)) {
                     detail.setBudgetAdjustDecision(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustDecision()));
                 }
 
