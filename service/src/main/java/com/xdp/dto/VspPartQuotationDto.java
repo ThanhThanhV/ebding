@@ -25,11 +25,7 @@ public class VspPartQuotationDto {
     private BigDecimal otherCost;
     private Boolean reOffer;
     private String needHandle;
-//    ma nha thau duoc de xuat kien nghi trung thau
-    private String approvalVendorCode;
-    private String approvalVendorName;
-//    ma nha thau de xu ly phan bao cao ket qua dam phan
-    private String underReviewVendorCode;
-    private String underReviewVendorName;
+    private String vendorCode;
+    private String vendorName;
     private List<BiddingPackageItemQuotationDto> items;
 }
