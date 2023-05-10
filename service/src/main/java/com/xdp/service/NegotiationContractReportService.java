@@ -182,6 +182,8 @@ public class NegotiationContractReportService {
         }
         negotiationContractReportDetailRepository.saveAll(details);
 
+        commands.setId(negotiationContractReport.getId());
+        commands.setState("NEW");
         return commands;
     }
 
@@ -239,7 +241,8 @@ public class NegotiationContractReportService {
         }
 
         negotiationContractReportDetailRepository.saveAll(details);
-
+        commands.setId(negotiationContractReport.getId());
+        commands.setState("NEW");
         return commands;
     }
 
