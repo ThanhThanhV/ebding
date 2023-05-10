@@ -2,15 +2,14 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
-import com.xdp.bsr.exception.BsrException;
-import com.xdp.bsrlib.utils.AESUtil;
-import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
-import com.xdp.bsrlib.utils.enums.DocumentTypeEnum;
+import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebiddinglib.utils.AESUtil;
+import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
+import com.xdp.ebiddinglib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.DocumentDto;
 import com.xdp.event.DecideCreateAfterSignOffEvent;
-import com.xdp.extern.DecideService;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
@@ -31,7 +30,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
-import javax.print.Doc;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -107,7 +105,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             return document;
 
         } catch (Exception ex) {
-            throw new BsrException(500, ex.getMessage());
+            throw new EBiddingException(500, ex.getMessage());
         }
     }
 
@@ -157,7 +155,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         } else if (Objects.equals(refType, BiddingPackageLetter.class.getSimpleName())) {
             BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findById(refId)
-                    .orElseThrow(() -> new BsrException(400, "not-found"));
+                    .orElseThrow(() -> new EBiddingException(400, "not-found"));
 
             docs = repository.findByBiddingPackageCodeAndStatusForPortal2(biddingPackageLetter.getBiddingPackageCode(), refType, refId, contentType, contentId, Constants.ENTITY_ACTIVE, pageable);
 
@@ -281,12 +279,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         // SingleContract
         else if (Objects.equals(refType, SingleContract.class.getSimpleName())) {
             StaticContextAccessor.getBean(SingleContractService.class).handleEOffice(companyId, refId, state, reason, documentAction);
-        }// BiddingPackageApproval
+        }
+        // BiddingPackageApproval
         else if (Objects.equals(refType, BiddingPackageApproval.class.getSimpleName())) {
             StaticContextAccessor.getBean(BiddingPackageApprovalService.class).handleEOffice(companyId, refId, state, reason);
         }
         else {
-            throw new BsrException(500, "refType-not-found");
+            throw new EBiddingException(500, "refType-not-found");
         }
     }
 
@@ -320,7 +319,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     conditions.remove(doc.getType());
                 }
             });
-            if (conditions.size() > 0) throw new BsrException(500, "not_enough_document_type");
+            if (conditions.size() > 0) throw new EBiddingException(500, "not_enough_document_type");
 
         } else if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
             /*
@@ -332,7 +331,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 6. Điều kiện trình ký với hình thức chỉ định NCC- Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Chỉ định nhà thầu trong nước", "Chỉ định nhà thầu quốc tế". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC, Báo cáo thẩm định dự toán (đã ký, nếu có) *Nếu gói thầu có chứa đơn hàng thượng khẩn thì không cần làm HSYC
                 7. Điều kiện trình ký với hình thức gia hạn HĐ - Trạng thái gói thầu: Kế hoạch LCNT. - Gói thầu có hình thức LCNT "Gia hạn bổ sung hợp đồng". - Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, Báo cáo thẩm định dự toán (đã ký, nếu có).
              */
-            BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(refId, Constants.ENTITY_ACTIVE).orElseThrow(() -> new BsrException(400, "not-found"));
+            BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(refId, Constants.ENTITY_ACTIVE).orElseThrow(() -> new EBiddingException(400, "not-found"));
             // gói thầu có đơn hàng > 5 tỉ
             Boolean hasPrOverPriceCeiling = StaticContextAccessor.getBean(BiddingPackageService.class).hasPrOverPriceCeiling(
                     companyId, uid, biddingPackage.getCode());
@@ -344,13 +343,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 // KH LCNT, HSMT, báo cáo thẩm định HSMT (đã ký, nếu có), Báo cáo thẩm định dự toán (đã ký, nếu có).
                 if (hasPrOverPriceCeiling) {
                     if (!checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents)) {
-                        throw new BsrException(500, "not_enough_document_type");
+                        throw new EBiddingException(500, "not_enough_document_type");
                     }
                 }
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
                         !checkExistDocument(BiddingDocument.class.getSimpleName(), documents)
                 ) {
-                    throw new BsrException(500, "not_enough_document_type");
+                    throw new EBiddingException(500, "not_enough_document_type");
                 }
 
             } else if (Arrays.asList(
@@ -360,14 +359,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 // KH LCNT, HSMT, báo cáo thẩm định HSMT (đã ký, nếu có), Báo cáo thẩm định dự toán (đã ký, nếu có).
                 if (hasPrOverPriceCeiling) {
                     if (!checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents)) {
-                        throw new BsrException(500, "not_enough_document_type");
+                        throw new EBiddingException(500, "not_enough_document_type");
                     }
                 }
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
                         !checkExistDocument(BiddingDocument.class.getSimpleName(), documents) ||
                         !checkExistDocument(BiddingPackageLetter.class.getSimpleName(), documents)
                 ) {
-                    throw new BsrException(500, "not_enough_document_type");
+                    throw new EBiddingException(500, "not_enough_document_type");
                 }
 
             } else if (Arrays.asList(
@@ -377,7 +376,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
                         !checkExistDocument(BiddingDocument.class.getSimpleName(), documents)) {
-                    throw new BsrException(500, "not_enough_document_type");
+                    throw new EBiddingException(500, "not_enough_document_type");
                 }
 
             } else if (Arrays.asList(
@@ -389,7 +388,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         !checkExistDocument(BiddingDocument.class.getSimpleName(), documents) ||
                         !checkExistDocument(BiddingPackageLetter.class.getSimpleName(), documents)
                 ) {
-                    throw new BsrException(500, "not_enough_document_type");
+                    throw new EBiddingException(500, "not_enough_document_type");
                 }
 
             } else if (Arrays.asList(
@@ -399,7 +398,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             ).contains(biddingPackage.getBiddingType())) {
                 // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT.
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents)) {
-                    throw new BsrException(500, "not_enough_document_type");
+                    throw new EBiddingException(500, "not_enough_document_type");
                 }
 
             } else if (Arrays.asList(
@@ -408,12 +407,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             ).contains(biddingPackage.getBiddingType())) {
                 // Các tài liệu trình ký sau khi xuất biểu mẫu: KH LCNT, HSYC, Báo cáo thẩm định dự toán (đã ký, nếu có)
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents)) {
-                    throw new BsrException(500, "not_enough_document_type");
+                    throw new EBiddingException(500, "not_enough_document_type");
                 }
 
                 if (hasPrOverPriceCeiling) {
                     if (!checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents)) {
-                        throw new BsrException(500, "not_enough_document_type");
+                        throw new EBiddingException(500, "not_enough_document_type");
                     }
                 }
 
@@ -422,7 +421,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
                 if (hasPrUrgent) {
                     if (!checkExistDocument(BiddingDocument.class.getSimpleName(), documents)) {
-                        throw new BsrException(500, "not_enough_document_type");
+                        throw new EBiddingException(500, "not_enough_document_type");
                     }
                 }
 
@@ -431,18 +430,18 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
                     !(hasPrOverPriceCeiling && checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents))
                 ) {
-                    throw new BsrException(500, "not_enough_document_type");
+                    throw new EBiddingException(500, "not_enough_document_type");
                 }
 
             } else if (Objects.equals(BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(), biddingPackage.getBiddingType())) {
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
                         !checkExistDocument(NegotiationContractReport.class.getSimpleName(), documents)
                 ) {
-                    throw new BsrException(500, "not_enough_document_type");
+                    throw new EBiddingException(500, "not_enough_document_type");
                 }
 
             } else {
-                //throw new BsrException(500, "bidding_package_not_available");
+                //throw new EBiddingException(500, "bidding_package_not_available");
             }
         }
     }
@@ -493,14 +492,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         HashMap<String, String> result = new HashMap<>();
 
         if (documentAction.getDocuments().size() == 0) {
-            throw new BsrException(400, "document-not-found");
+            throw new EBiddingException(400, "document-not-found");
         }
 
         // if has not document to sign, raise error
         List<DocumentItemCommand> signDocuments = documentAction.getDocuments().stream().filter(
                 DocumentItemCommand::getSignRequired).collect(Collectors.toList());
         if (signDocuments.isEmpty()) {
-            throw new BsrException(400, "not-yet-choice-document-to-sign");
+            throw new EBiddingException(400, "not-yet-choice-document-to-sign");
         }
 
         String eoSession = StringGeneratorUtils.getUUID();
@@ -513,7 +512,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         documentAction.getDocuments().forEach(item -> {
             Document doc;
             if (item.getId() != null) {
-                doc = repository.findById(item.getId()).orElseThrow(() -> new BsrException(400, "document-not-found"));
+                doc = repository.findById(item.getId()).orElseThrow(() -> new EBiddingException(400, "document-not-found"));
             } else {
                 doc = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
                         documentAction.getRefType(), documentAction.getRefId(), item.getContentType(), item.getContentId(),
@@ -597,7 +596,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING, documents, null);
 
         } catch (Exception ex) {
-            throw new BsrException(400, ex.getMessage());
+            throw new EBiddingException(400, ex.getMessage());
         }
 
         result.put("result", String.format("push to EO success [session=%s]", eoSession));
@@ -620,7 +619,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         String eoSession = documentAction.getDocumentNo();
 
         RequestHistory requestHistory = StaticContextAccessor.getBean(RequestHistoryRepository.class).findById(eoSession)
-                .orElseThrow(() -> new BsrException(400, "session-eoffice-not-match"));
+                .orElseThrow(() -> new EBiddingException(400, "session-eoffice-not-match"));
 
         List<Document> docs = repository.findBySessionAndStateAndStatus(
                 eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
@@ -631,10 +630,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 log.info("[Debug - APPROVED] =" + documentAction.getFiles().toString());
                 try {
                     if (documentAction.getFiles().isEmpty()) {
-                        throw new BsrException(400, "file is empty");
+                        throw new EBiddingException(400, "file is empty");
                     }
                     if (docs.size() != documentAction.getFiles().size()) {
-                        throw new BsrException(400, "count_of_files_not_enough");
+                        throw new EBiddingException(400, "count_of_files_not_enough");
                     }
                     this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs, documentAction);
                     this.updateDocumentState(docs, state, documentAction);
@@ -655,7 +654,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     applicationEventPublisher.publishEvent(new DecideCreateAfterSignOffEvent(companyId, dto));
                 } catch (Exception ex) {
                     log.error(ex.getMessage());
-                    throw new BsrException(400, ex.getMessage());
+                    throw new EBiddingException(400, ex.getMessage());
                 }
                 break;
             case RETURNED:
@@ -743,27 +742,27 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     }
 
     public DocumentDto decodeSecret(Long companyId, String userId, String id) throws Exception {
-        Document document = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        Document document = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         if (!(document.getSecret() != null && document.getDecodeSecretDate() == null)) {
-            throw new BsrException(400, "document_is_decoded_or_have_not_secret");
+            throw new EBiddingException(400, "document_is_decoded_or_have_not_secret");
         }
 
         // cần phải check gói thầu đang ở trạng thái Mở Thầu
         if (document.getBiddingPackageCode() == null) {
             Object[] data = {document.getName()};
             String errorMsg = MessageContext.getMessage("document_is_not_in_any_package" , data);
-            throw new BsrException("400", errorMsg);
+            throw new EBiddingException("400", errorMsg);
         }
 
         BiddingPackage biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class)
                 .findByCodeAndStatus(document.getBiddingPackageCode(), Constants.ENTITY_ACTIVE)
-                .orElseThrow(() -> new BsrException(400, "not-found"));
+                .orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         if (!Objects.equals(biddingPackage.getState(), BiddingPackageEnum.OPEN_BIDDING.getValue())) {
             Object[] data = {biddingPackage.getCode(), biddingPackage.getState()};
             String errorMsg = MessageContext.getMessage("package_has_state_not_allow" , data);
-            throw new BsrException("400", errorMsg);
+            throw new EBiddingException("400", errorMsg);
         }
 
         // mã hóa mật khẩu
@@ -782,7 +781,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     }
 
     public DocumentDto trackingDownload(Long companyId, String userId, String id, Object payload, String source) {
-        Document document = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        Document document = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
         ActionHistoryCommand actionHistoryCommand = MapperUtils.map(payload, ActionHistoryCommand.class);
 
         ActionHistory actionHistory = actionHistoryRepository.findByTypeAndRefTypeAndRefIdAndContentTypeAndContentId(

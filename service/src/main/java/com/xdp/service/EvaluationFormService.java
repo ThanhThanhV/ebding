@@ -1,6 +1,6 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.EvaluationFormCreateCommand;
 import com.xdp.command.EvaluationFormUpdateCommand;
 import com.xdp.dto.EvaluationFormDto;
@@ -152,7 +152,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         Optional<EvaluationForm> biddingDocumentOptional = repository.findById(id);
 
         if (biddingDocumentOptional.isEmpty()) {
-            throw new BsrException(400, "evaluation_form_not_found");
+            throw new EBiddingException(400, "evaluation_form_not_found");
         }
         return biddingDocumentOptional.get();
     }

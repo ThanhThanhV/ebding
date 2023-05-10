@@ -1,8 +1,8 @@
 package com.xdp.api;
 
-import com.xdp.bsrlib.command.MailTemplateCommand;
-import com.xdp.bsrlib.command.SendEmailCommand;
-import com.xdp.bsrlib.services.EmailService;
+import com.xdp.ebiddinglib.command.MailTemplateCommand;
+import com.xdp.ebiddinglib.command.SendEmailCommand;
+import com.xdp.ebiddinglib.services.EmailService;
 import com.xdp.command.EmailSendCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.BiddingPackageService;

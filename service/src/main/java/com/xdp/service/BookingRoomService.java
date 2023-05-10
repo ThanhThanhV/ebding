@@ -1,6 +1,7 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.dto.BookingRoomResponseDto;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.BookingRoomCreateOrUpdateCommand;
 import com.xdp.dto.BookingRoomDto;
 import com.xdp.dto.BookingRoomEOfficeDto;
@@ -17,7 +18,9 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashMap;
+import java.lang.reflect.Array;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 @Service
 public class BookingRoomService extends BaseService<BookingRoom, String, BookingRoomRepository> implements Loggable {
@@ -34,28 +37,39 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
         bookingRoom.setCompanyId(companyId);
         if (command.getMeetingVisitorEmails() != null) {
             bookingRoom.setMeetingVisitorEmails(StringFormat.convertToString(command.getMeetingVisitorEmails(), ";"));
-            bookingRoom.setState(BookingRoomStateEnum.DRAFT.getValue());
+        }
+        if (command.getMembers() != null) {
+            bookingRoom.setMembers(StringFormat.convertToString(command.getMembers(), ";"));
         }
 
         BookingRoomEOfficeRequestDto bookingRoomEOfficeRequestDto = BookingRoomEOfficeRequestDto.builder()
                 .action("create-booking")
                 .payload(MapperUtils.map(bookingRoom, BookingRoomEOfficeDto.class)).build();
 
-        Object res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+        BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+        if (res.getStatusCode() == 1) {
+            bookingRoom.setSessionCode((String) res.getData());
+            bookingRoom.setState(BookingRoomStateEnum.BOOKED.getValue());
+            bookingRoom = repository.save(bookingRoom);
 
-        bookingRoom = repository.save(bookingRoom);
-
-        return MapperUtils.map(bookingRoom, BookingRoomDto.class);
+            return MapperUtils.map(bookingRoom, BookingRoomDto.class);
+        }
+        else {
+            throw new EBiddingException(500, res.getMessage());
+        }
     }
 
     @Transactional
     public BookingRoomDto update(Long companyId, String actorId, String id, BookingRoomCreateOrUpdateCommand command) {
-        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         BeanUtils.copyProperties(command, bookingRoom, "id", "biddingPackageCode", "userName", "meetingVisitorEmails");
 
         if (command.getMeetingVisitorEmails() != null) {
             bookingRoom.setMeetingVisitorEmails(StringFormat.convertToString(command.getMeetingVisitorEmails(), ";"));
+        }
+        if (command.getMembers() != null) {
+            bookingRoom.setMembers(StringFormat.convertToString(command.getMembers(), ";"));
         }
 
         bookingRoom = repository.save(bookingRoom);
@@ -65,22 +79,27 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
 
     @Transactional(readOnly = true)
     public BookingRoomDto detail(Long companyId, String actorId, String id) {
-        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         return MapperUtils.map(bookingRoom, BookingRoomDto.class);
     }
 
     @Transactional(readOnly = true)
     public BookingRoomDto requestToEOffice(Long companyId, String actorId, String id) {
-        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         // send the request to eoffice
         BookingRoomEOfficeRequestDto bookingRoomEOfficeRequestDto = BookingRoomEOfficeRequestDto.builder()
                 .action("create-booking")
                 .payload(MapperUtils.map(bookingRoom, BookingRoomEOfficeDto.class)).build();
 
-        Object res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
-        // save sessionCode
+        BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+        if (res.getStatusCode() == 1) {
+
+        }
+        else {
+
+        }
 
         return MapperUtils.map(bookingRoom, BookingRoomDto.class);
     }
@@ -88,26 +107,57 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
     @Transactional
     public BookingRoomDto getLastByPackage(Long companyId, String uid, String biddingPackageCode) {
         BookingRoom bookingRoom = repository.findTopByCompanyIdAndBiddingPackageCodeOrderByCreateDateDesc(companyId,
-                biddingPackageCode).orElseThrow(null);
-
+                biddingPackageCode).orElse(null);
+        if (bookingRoom == null) return null;
         return MapperUtils.map(bookingRoom, BookingRoomDto.class);
     }
 
     @Transactional
-    public boolean cancel(Long companyId, String requester, String id, HashMap<String,String> cmd) throws Exception {
-        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+    public BookingRoomDto cancel(Long companyId, String requester, String id, HashMap<String,String> cmd) throws Exception {
+        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
         // cancel booking
-        // send the request to eoffice
+        String sessionCode = bookingRoom.getSessionCode();
+        String userName = bookingRoom.getUserName();
         HashMap<String, String> payload = new HashMap<>() {{
-            put("serialNumber", bookingRoom.getSessionCode());
-            put("userName", bookingRoom.getUserName());
+            put("serialNumber", sessionCode);
+            put("userName", userName);
             put("comment", cmd.get("reason"));
         }};
         BookingRoomEOfficeRequestDto bookingRoomEOfficeRequestDto = BookingRoomEOfficeRequestDto.builder()
                 .action("cancel-booking")
                 .payload(payload).build();
 
-        Object res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
-        return true;
+        BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+        if (res.getStatusCode() == 1) {
+            bookingRoom.setState(BookingRoomStateEnum.CANCELED.getValue());
+            bookingRoom.setReason(cmd.get("reason"));
+            bookingRoom = repository.save(bookingRoom);
+
+            return MapperUtils.map(bookingRoom, BookingRoomDto.class);
+
+        } else {
+            throw new EBiddingException(500, res.getMessage());
+        }
+    }
+
+    @Transactional
+    public Object getCalendarInDay(Long companyId, String uid, String roomCode, String inDay) {
+        try {
+//            Date start = new SimpleDateFormat("yyyy-MM-dd").parse(inDay);
+            HashMap<String, String> payload = new HashMap<>() {{
+                put("filterDate", inDay);
+                put("mettingRoomCode", roomCode);
+            }};
+            BookingRoomEOfficeRequestDto bookingRoomEOfficeRequestDto = BookingRoomEOfficeRequestDto.builder()
+                    .action("current-booking")
+                    .payload(payload).build();
+
+            BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+            if (res.getStatusCode() == 1) return res.getData();
+            else return res;
+
+        } catch (Exception ex) {
+            return null;
+        }
     }
 }

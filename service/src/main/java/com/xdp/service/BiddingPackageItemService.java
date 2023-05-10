@@ -1,6 +1,6 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.BiddingPackageCreateUpdateCommand;
 import com.xdp.command.VspPartCreateCommand;
 import com.xdp.dto.BiddingPackageItemDto;
@@ -101,7 +101,7 @@ public class BiddingPackageItemService implements Loggable {
                     if (unAvailablePrItemKeyVal.containsKey(item.getPrItemId())) {
                         if (item.getQuantity() > unAvailablePrItemKeyVal.get(item.getPrItemId())) {
                             String errorMsg = MessageContext.getMessage("pr-item-unavailable", LocaleContextHolder.getLocale());
-                            throw new BsrException(500, errorMsg + " : " + item.getMaterialName());
+                            throw new EBiddingException(500, errorMsg + " : " + item.getMaterialName());
                         }
                     }
 //            calculate net price, total amount
@@ -216,7 +216,7 @@ public class BiddingPackageItemService implements Loggable {
                             .build();
                     if (!reOffer.equals("0")) {
                         if (item.getNewPricePerItemPortal() == null) {
-                            throw new BsrException(400, "new_price_per_item_is_empty");
+                            throw new EBiddingException(400, "new_price_per_item_is_empty");
                         }
                         newQuotation.setNewPricePerItemPortal(item.getNewPricePerItemPortal());
                     }
@@ -243,6 +243,7 @@ public class BiddingPackageItemService implements Loggable {
                     }
                 }
             }
+            biddingPackageItemQuotationRepository.saveAll(list);
         }
     }
 

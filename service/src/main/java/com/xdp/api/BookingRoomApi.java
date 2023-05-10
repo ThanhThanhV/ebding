@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.Date;
 import java.util.HashMap;
 
 @RestController
@@ -46,7 +47,7 @@ public class BookingRoomApi {
             return ResponseUtils.handlerException(ex);
         }
     }
-    @PutMapping("/{id}/cancel")
+    @PostMapping("/{id}/cancel")
     public ResponseEntity cancel(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable String id,
@@ -87,6 +88,13 @@ public class BookingRoomApi {
                                  @RequestHeader("uid") String userId,
                                  @PathVariable("code") String code) {
         return ResponseUtils.handlerSuccess(bookingRoomService.getLastByPackage(companyId, userId, code));
+    }
+    @GetMapping("/get-calandar-in-day")
+    public ResponseEntity getCalendarInDay(@RequestHeader("cid") Long companyId,
+                                           @RequestHeader("uid") String userId,
+                                           @RequestParam(required = false) String inDate,
+                                           @RequestParam(required = true) String roomCode) {
+        return ResponseUtils.handlerSuccess(bookingRoomService.getCalendarInDay(companyId, userId, roomCode, inDate));
     }
 }
 

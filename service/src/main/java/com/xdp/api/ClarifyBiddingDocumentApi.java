@@ -1,6 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.bsr.response.BsrResponse;
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.AppraisalBuyerCommand;
 import com.xdp.command.AppraisalVendorCommand;
 import com.xdp.command.ClarifyBiddingDocumentCreateCommand;
@@ -40,7 +40,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyBuyer(cid, uid, type, biddingCode, command, letter, pageable));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -56,7 +56,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyVendor(cid, uid, type, biddingCode, command, letter, pageable));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -69,7 +69,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyBiddingDocumentById(cid, uid, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -82,7 +82,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyBiddingDocumentByIds(cid, uid, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -95,7 +95,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.createClarify(cid, uid, command));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -109,7 +109,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.updateClarifyBuyer(cid, uid, id, command));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -123,7 +123,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.updateClarifyVendor(cid, uid, id, command));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -136,7 +136,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.sendFromBuyer(cid, uid, ids, type));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -149,7 +149,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.sendFromVendor(cid, uid, ids, type));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -162,7 +162,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.deleteById(cid, uid, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -175,7 +175,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.changeState(cid, uid, ids, state));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -188,7 +188,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.updateResponseDate(id, cmd));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -200,7 +200,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
         try {
             return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getResponseDate(id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 }

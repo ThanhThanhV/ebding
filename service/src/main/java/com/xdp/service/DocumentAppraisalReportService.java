@@ -2,7 +2,7 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.DaReportCreateUpdateCommand;
 import com.xdp.command.DaReportStateCommand;
 import com.xdp.command.DecisionCommand;
@@ -269,7 +269,7 @@ public class DocumentAppraisalReportService implements Loggable {
         if (decisions != null) {
             for (DecisionCommand letter : decisions) {
                 Set<ConstraintViolation<DecisionCommand>> violations = validator.validate(letter);
-                if (violations.size() > 0) throw new BsrException(400, "Validate error");
+                if (violations.size() > 0) throw new EBiddingException(400, "Validate error");
             }
         }
     }
@@ -288,7 +288,7 @@ public class DocumentAppraisalReportService implements Loggable {
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         DocumentAppraisalReport documentAppraisalReport = daReportRepository.findById(id)
-                .orElseThrow(() -> new BsrException(400, "not-found"));
+                .orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

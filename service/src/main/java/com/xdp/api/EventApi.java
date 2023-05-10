@@ -1,15 +1,9 @@
 package com.xdp.api;
 
-import com.xdp.bsrlib.command.MailTemplateCommand;
-import com.xdp.bsrlib.command.SendEmailCommand;
-import com.xdp.bsrlib.services.EmailService;
-import com.xdp.command.BiddingDocumentCreateCommand;
-import com.xdp.command.EmailSendCommand;
 import com.xdp.command.EventTestCommand;
 import com.xdp.command.SingleEventSentCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.EventService;
-import com.xdp.service.RequestForQuotationService;
 import lombok.RequiredArgsConstructor;
 //import org.springframework.http.ResponseEntity;
 import org.springframework.http.ResponseEntity;

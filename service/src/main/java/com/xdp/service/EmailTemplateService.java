@@ -1,9 +1,9 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
-import com.xdp.bsrlib.services.EmailService;
-import com.xdp.bsrlib.services.dto.MailTemplateDto;
-import com.xdp.bsrlib.utils.enums.GroupMailEnum;
+import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebiddinglib.services.EmailService;
+import com.xdp.ebiddinglib.services.dto.MailTemplateDto;
+import com.xdp.ebiddinglib.utils.enums.GroupMailEnum;
 import com.xdp.command.EmailTemplateCommand;
 import com.xdp.dto.EmailTemplateDto;
 import com.xdp.lib.service.BaseService;
@@ -35,7 +35,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         command.setApplication("bsr-service-test");
         MailTemplateDto config = _emailService.createMailContent(cid, uid, command);
         if (config.getId() == null) {
-            throw new BsrException(400, "cannot_create");
+            throw new EBiddingException(400, "cannot_create");
         } else {
             EmailTemplate result = EmailTemplate.builder()
                     .templateCode(genCode())
@@ -57,7 +57,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         Optional<EmailTemplate> check = repository.findById(emailTemplateId);
 
         if (check.isEmpty()) {
-            throw new BsrException(400, "cannot_found");
+            throw new EBiddingException(400, "cannot_found");
         }
 
         EmailTemplate emailTemplate = check.get();
@@ -76,7 +76,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         Optional<EmailTemplate> check = repository.findById(emailTemplateId);
 
         if (check.isEmpty()) {
-            throw new BsrException(400, "cannot_found");
+            throw new EBiddingException(400, "cannot_found");
         }
 
         EmailTemplate emailTemplate = check.get();
@@ -137,7 +137,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         Optional<EmailTemplate> check = repository.findById(emailTemplateId);
 
         if (check.isEmpty()) {
-            throw new BsrException(400, "cannot_found");
+            throw new EBiddingException(400, "cannot_found");
         }
         EmailTemplate emailTemplate = check.get();
 

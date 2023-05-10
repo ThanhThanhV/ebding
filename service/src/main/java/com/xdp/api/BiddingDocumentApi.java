@@ -1,6 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.bsr.response.BsrResponse;
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.BiddingDocumentCreateCommand;
 import com.xdp.command.BiddingDocumentUpdateCommand;
 import com.xdp.dto.FilterBiddingDocumentDto;
@@ -36,7 +36,7 @@ public class BiddingDocumentApi extends BaseApi<PolicyAndDeploy, String> {
         try {
             return ResponseUtils.handlerSuccess(biddingDocumentService.filterBiddingDocument(cid, uid, filter, letter, pageable));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -49,7 +49,7 @@ public class BiddingDocumentApi extends BaseApi<PolicyAndDeploy, String> {
         try {
             return ResponseUtils.handlerSuccess(biddingDocumentService.getOneBiddingDocument(cid, uid, id));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -62,7 +62,7 @@ public class BiddingDocumentApi extends BaseApi<PolicyAndDeploy, String> {
         try {
             return ResponseUtils.handlerSuccess(biddingDocumentService.createBiddingDocument(cid, uid, command));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 
@@ -76,7 +76,7 @@ public class BiddingDocumentApi extends BaseApi<PolicyAndDeploy, String> {
         try {
             return ResponseUtils.handlerSuccess(biddingDocumentService.updateBiddingDocument(cid, uid, id, command));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
     //API change state
@@ -88,7 +88,7 @@ public class BiddingDocumentApi extends BaseApi<PolicyAndDeploy, String> {
         try {
             return ResponseUtils.handlerSuccess(biddingDocumentService.changeStateBiddingDocument(cid, uid, id, state));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 }

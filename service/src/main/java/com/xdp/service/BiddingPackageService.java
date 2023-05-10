@@ -1,8 +1,8 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
-import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
-import com.xdp.bsrlib.utils.enums.VendorSelectionMethodEnum;
+import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
+import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.event.BpCreateOrUpdateEvent;
@@ -30,7 +30,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.lang.reflect.Array;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.*;
@@ -175,7 +174,7 @@ public class BiddingPackageService implements Loggable {
         boolean isValidNextState = stateService.validateNextState("bidding_package", "bidding_package",
                 biddingPackage.getState(),  command.getState());
         if(!isValidNextState){
-            throw new BsrException("400", "next_state_not_invalid");
+            throw new EBiddingException("400", "next_state_not_invalid");
         }
         biddingPackage.setNewCloseTime(command.getRenewTime());
         biddingPackage.setState(command.getState());
@@ -193,7 +192,7 @@ public class BiddingPackageService implements Loggable {
                 List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT));
 
         if (checkEbidding.size() == 0) {
-                throw new BsrException("400", "policy_deploy_is_not_existed");
+                throw new EBiddingException("400", "policy_deploy_is_not_existed");
         }
 
         BiddingPackage biddingPackage = biddingPackageOptional.get();
@@ -349,7 +348,7 @@ public class BiddingPackageService implements Loggable {
     @Transactional
     public BiddingPackage changeState(Long companyId, String userId, String biddingPackageCode, String nextState, String reason){
         BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(biddingPackageCode,
-                Constants.ENTITY_ACTIVE).orElseThrow(() -> new BsrException(400, "bidding_package_not_found"));
+                Constants.ENTITY_ACTIVE).orElseThrow(() -> new EBiddingException(400, "bidding_package_not_found"));
 
         if (Objects.equals(biddingPackage.getState(), BiddingPackageEnum.CANCEL.getValue())) {
             throw new BusinessException("bidding_package_state_invalid");

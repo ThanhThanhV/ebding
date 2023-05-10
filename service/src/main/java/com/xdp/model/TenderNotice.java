@@ -46,7 +46,7 @@ public class TenderNotice extends PersistableEntity<String> {
     private String startSelectVendorDate; // thời gian tổ chức lựa chọn nhà thầu
     private String selectVendorType; //hình thức lựa chọn nhà thầu
     private String selectVendorMethod; // phương thức lựa chọn nhà thầu
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "nvarchar(2000)")
     private String sourceFund;// Nguồn vốn
     @Column(columnDefinition = "nvarchar(255)")
     private String releasePrepareBiddingDocumentDate; // thời gian phát hành và chuẩn bị

@@ -1,6 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.bsr.response.BsrResponse;
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.EvaluationTypeCreateCommand;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.EvaluationCriteriaService;
@@ -53,7 +53,7 @@ public class EvaluationTypeApi {
         try {
             return ResponseUtils.handlerSuccess(evaluationTypeService.createOrUpdate(companyId, actorId, command));
         } catch (Exception ex) {
-            return BsrResponse.handlerException(ex);
+            return EbiddingResponse.handlerException(ex);
         }
     }
 

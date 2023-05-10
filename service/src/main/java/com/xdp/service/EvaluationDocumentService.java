@@ -1,6 +1,6 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.EvaluationDocumentCommand;
 import com.xdp.command.EvaluationDocumentDetailCommand;
 import com.xdp.command.EvaluationDocumentDetailCreateCommand;
@@ -21,6 +21,7 @@ import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BpVendorEvaluationStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -113,7 +114,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             BiddingPackageDto checkStatusBidding = biddingPackageService.findOne(cid, command.getBiddingCode());
             List<String> validStatus = List.of("REVIEW_BIDS", "REVIEW_TECHNICAL_PROPOSAL", "REVIEW_FINANCIAL_PROPOSAL");
             if (!validStatus.contains(checkStatusBidding.getState())) {
-                throw new BsrException("cannot_evaluation_tech");
+                throw new EBiddingException("cannot_evaluation_tech");
             }
             // hàm gọi bộ tiêu chí đánh giá theo phương thức lựa chọn nhà thầu
             // lấy hàm lấy thông tin bên chỗ a Thắng
@@ -596,10 +597,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     @Transactional
     public List createOrUpdateDetail(Long cid, String uid, EvaluationDocumentDetailCreateCommand command, String evaluationDocumentId) {
         EvaluationDocument evaluationDocument = repository.findByIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE)
-                .orElseThrow(() -> new BsrException(400, "cannot-found"));
+                .orElseThrow(() -> new EBiddingException(400, "cannot-found"));
 
         if (evaluationDocument.isDone()) {
-            throw new BsrException(400, "cannot-update");
+            throw new EBiddingException(400, "cannot-update");
         }
 
         // phải là đánh giá kỹ thuật
@@ -613,7 +614,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             String evaluationMethod = evaluationDocument.getEvaluationMethod();
 
             if (!List.of("MARK", "PASS_OR_FAIL").contains(evaluationMethod)) {
-                throw new BsrException(400, "type not valid");
+                throw new EBiddingException(400, "type not valid");
             }
 
             List<EvaluationDocumentDetail> result = evaluationDocumentDetailRepository.findByEvaluationDocumentIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE);
@@ -698,7 +699,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             return evaluationDocumentDetailRepository.saveAll(result);
 
         } else {
-            throw new BsrException(400, "type not valid");
+            throw new EBiddingException(400, "type not valid");
 
         }
     }
@@ -710,7 +711,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
         List<EvaluationDocument> check = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOffer(biddingCode, "TC", command.getEvaluationType(), Constants.ENTITY_ACTIVE, command.getReOffer());
         if (check.isEmpty()) {
-            throw new BsrException(400, "cannot-found");
+            throw new EBiddingException(400, "cannot-found");
         }
 
         // cập nhật trạng thái các vendor là pass khi đã có trong danh sách này, còn lại sẽ là failed kỹ thuật
@@ -1001,7 +1002,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         Optional<EvaluationDocument> evaluationDocument = repository.findByIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE);
 
         if (evaluationDocument.isEmpty()) {
-            throw new BsrException(400, "cannot-found");
+            throw new EBiddingException(400, "cannot-found");
         }
         dto.setEvaluationType(evaluationDocument.get().getEvaluationType());
         dto.setComment(evaluationDocument.get().getComment());
@@ -1012,7 +1013,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             List<EvaluationDocument> checkCreate = repository.findByEvaluationTypeAndVendorCodeInAndDoneAndStatus(
                     evaluationDocument.get().getEvaluationType(), vendorCodes, true, Constants.ENTITY_ACTIVE);
             if (checkCreate.size() != vendorCodes.size()) {
-                throw new BsrException(400, "cannot-evaluation");
+                throw new EBiddingException(400, "cannot-evaluation");
             }
         }
 
@@ -1065,7 +1066,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
 
         if (evaluationDocument.isEmpty()) {
-            throw new BsrException(400, "cannot-found");
+            throw new EBiddingException(400, "cannot-found");
         }
         Map<String, EvaluationDocument> evaluationDocumentIds = new HashMap<>();
         Map<String, List<EvaluationDocument>> listPart = new HashMap<>();
@@ -1080,9 +1081,16 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (evaluationType.equals("DGTC") && checkDGTHL.size() > 0) {
             for (EvaluationDocument i : evaluationDocument) {
                 for (EvaluationDocument j : checkDGTHL) {
-//                    TODO use CompareUtil.compare()
-                    if (j.getResult().equals("PASS") && i.getVendorCode().equals(j.getVendorCode()) && i.getPartCode().equals(j.getPartCode())) {
-                        evaluationDocumentFilter.add(i);
+                    if(CompareUtil.compare(reOffer, "0") || StringUtils.isEmpty(reOffer)){
+                        if(CompareUtil.compare(j.getResult(), "PASS") && CompareUtil.compare(i.getVendorCode(), j.getVendorCode())
+                                && CompareUtil.compare(i.getPartCode(), j.getPartCode())){
+                            evaluationDocumentFilter.add(i);
+                        }
+                    }else{
+//                        khi nha thau chao lai gia thi chi can danh gia tai chinh, ko can danh gia tinh hop le
+                        if(CompareUtil.compare(i.getVendorCode(), j.getVendorCode()) && CompareUtil.compare(i.getPartCode(), j.getPartCode())){
+                            evaluationDocumentFilter.add(i);
+                        }
                     }
                 }
             }
@@ -1260,7 +1268,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         Optional<EvaluationDocument> evaluationDocument = repository.findByBiddingCodeAndTypeAndVendorCodeAndEvaluationTypeAndStatusAndFinalEvaluationAndPartCode(biddingCode, "KT", vendorCode, evaluationType, Constants.ENTITY_ACTIVE, true, partCode);
 
         if (evaluationDocument.isEmpty()) {
-            throw new BsrException(400, "bidding_donot_have_evaluation");
+            throw new EBiddingException(400, "bidding_donot_have_evaluation");
         }
         Map<String, EvaluationDocument> evaluationDocumentIds = new HashMap<>();
         evaluationDocumentIds.put(evaluationDocument.get().getId(), evaluationDocument.get());
@@ -1321,7 +1329,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     public EvaluationDocument completeEvaluation(Long cid, String uid, String id) {
         Optional<EvaluationDocument> check = repository.findByIdAndStatus(id, Constants.ENTITY_ACTIVE);
         if (check.isEmpty()) {
-            throw new BsrException(400, "cannot found");
+            throw new EBiddingException(400, "cannot found");
         }
         check.get().setDone(true);
         repository.save(check.get());
@@ -1331,7 +1339,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     public List<EvaluationDocument> sendNegotiation(Long cid, String uid, List<String> ids) {
         List<EvaluationDocument> check = repository.findByIdInAndStatus(ids, Constants.ENTITY_ACTIVE);
         if (check.isEmpty()) {
-            throw new BsrException(400, "cannot found");
+            throw new EBiddingException(400, "cannot found");
         }
         for (EvaluationDocument eva : check) {
             eva.setStatusNegotiation("YES");
@@ -1345,7 +1353,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     public List<EvaluationDocument> completeEvaluationFinance(Long cid, String uid, String biddingCode, String evaluationType, String reOffer) {
         List<EvaluationDocument> check = repository.findByBiddingCodeAndEvaluationTypeAndTypeAndStatusAndReOffer(biddingCode, evaluationType, "TC", Constants.ENTITY_ACTIVE, reOffer);
         if (check.isEmpty()) {
-            throw new BsrException(400, "cannot found");
+            throw new EBiddingException(400, "cannot found");
         }
         for (EvaluationDocument evaluationDocument : check) {
             evaluationDocument.setDone(true);
@@ -1369,7 +1377,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<EvaluationDocument> evaluationDocumentList = repository.findByBiddingCodeAndStateAndFinalEvaluationAndStatus(biddingCode, "APPROVED", true, Constants.ENTITY_ACTIVE);
 
 //        if (evaluationDocumentList.isEmpty()) {
-//            throw new BsrException(400, "cannot-found");
+//            throw new EBiddingException(400, "cannot-found");
 //        }
         Set<String> vendorCodes = new HashSet<>();
         Map<String, String> vendorName = new HashMap<>();
@@ -1474,10 +1482,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
                         Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
         if (check.isEmpty()) {
-            throw new BsrException("400", "final_evaluation_is_not_existed");
+            throw new EBiddingException("400", "final_evaluation_is_not_existed");
         }
         if (!check.get(0).getFinalEvaluation()) {
-            throw new BsrException("400", "cannot_change_state");
+            throw new EBiddingException("400", "cannot_change_state");
         }
 
         boolean states = stateService.checkNextState(Constants.EVALUATION_DOCUMENT, Constants.EVALUATION_DOCUMENT, state);
@@ -1486,7 +1494,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 evaluationDocument.setState(state);
             }
         } else {
-            throw new BsrException("400", "final_evaluation_cannot_change_state");
+            throw new EBiddingException("400", "final_evaluation_cannot_change_state");
         }
 
         repository.saveAll(check);
@@ -1539,7 +1547,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         Map<String, String> vendorName = new HashMap<>();
         Map<String, Set<String>> vendorPart = new HashMap<>();
         if (evaluationDocument.isEmpty()) {
-            throw new BsrException(400, "cannot-found");
+            throw new EBiddingException(400, "cannot-found");
         }
         for (EvaluationDocument item : evaluationDocument) {
             vendorName.put(item.getVendorCode(), item.getVendorName());
@@ -1724,7 +1732,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<EvaluationDocument> evaluationDocument = repository.findByGroupEvaluation(id);
 
         if (evaluationDocument.isEmpty()) {
-            throw new BsrException(400, "Evaluation: not-found");
+            throw new EBiddingException(400, "Evaluation: not-found");
         }
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

@@ -1,6 +1,6 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.HsDetailCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.command.HsVendorCommand;
@@ -58,7 +58,7 @@ public class HandleSituationVendorService implements Loggable {
     public Map<String, Map<String, List<HandleSituationVendor>>> findByHsLetterV2(Long companyId, List<String> handleSituationLetterIds,
                                                                                   Boolean negotiateInvitation){
         List<HandleSituationVendor> vendors = handleSituationVendorRepository.findByLetterIdsAndCategory
-                (companyId, handleSituationLetterIds, HsCategoryEnum.PROPOSE.getValue(), Constants.ENTITY_ACTIVE, negotiateInvitation);
+                (handleSituationLetterIds, HsCategoryEnum.PROPOSE.getValue(), Constants.ENTITY_ACTIVE, negotiateInvitation);
         Map<String, Map<String, List<HandleSituationVendor>>> map = new HashMap<>();
         for(HandleSituationVendor item : vendors){
             if(!map.containsKey(item.getHandleSituationLetterId())){
@@ -125,7 +125,7 @@ public class HandleSituationVendorService implements Loggable {
     }
 
     public HandleSituationVendorDto updateSendState(Long companyId, String uid, String id, String state){
-        HandleSituationVendor handleSituationVendor = handleSituationVendorRepository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        HandleSituationVendor handleSituationVendor = handleSituationVendorRepository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
         if (handleSituationVendor.getState() == null) {
             handleSituationVendor.setState(state);
             handleSituationVendorRepository.save(handleSituationVendor);

@@ -2,7 +2,7 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.BpApprovalCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.dto.BpApprovalDto;
@@ -158,7 +158,7 @@ public class BiddingPackageApprovalService implements Loggable {
      * @param reason
      */
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        BiddingPackageApproval biddingPackageApproval = approvalRepository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        BiddingPackageApproval biddingPackageApproval = approvalRepository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

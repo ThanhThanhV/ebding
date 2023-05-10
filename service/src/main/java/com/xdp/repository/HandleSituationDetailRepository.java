@@ -16,12 +16,13 @@ public interface HandleSituationDetailRepository extends BaseRepo<HandleSituatio
     List<HandleSituationDetail> findByCompanyIdAndHandleSituationLetterIdInAndStatus
             (Long companyId, List<String> handleSituationLetterId, int status);
 
+//    TODO temp not check company id cid
     @Query(value = "select hsd from HandleSituationDetail hsd " +
-            "where hsd.companyId = :companyId " +
-            "and hsd.handleSituationLetterId in (:handlerSituationLetterIds) " +
+            "where " +
+            " hsd.handleSituationLetterId in (:handlerSituationLetterIds) " +
             "and (hsd.categoryCode = :categoryCode OR COALESCE(:categoryCode, '#') = '#') " +
             "and (hsd.handleSituationMethod = :method OR COALESCE(:method, '#') = '#') " +
             "and hsd.status = :status")
-    List<HandleSituationDetail> findByLetterAndCategoryAndMethod(Long companyId, List<String> handlerSituationLetterIds,
+    List<HandleSituationDetail> findByLetterAndCategoryAndMethod( List<String> handlerSituationLetterIds,
                                                                  String categoryCode, String method, int status);
 }

@@ -1,9 +1,9 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
-import com.xdp.bsrlib.services.NotificationService;
-import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
-import com.xdp.bsrlib.utils.enums.TeamTypeEnum;
+import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebiddinglib.services.NotificationService;
+import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
+import com.xdp.ebiddinglib.utils.enums.TeamTypeEnum;
 import com.xdp.command.BiddingPackageVendorCreateCommand;
 import com.xdp.command.EmailSendCommand;
 import com.xdp.command.PolicyAndDeployCreateCommand;
@@ -94,7 +94,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndStateIn(command.getBiddingId(),
                 List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE));
         if (checkEbidding.size() > 0) {
-            throw new BsrException(Constants.BAD_REQUEST, "policy_deploy_is_existed");
+            throw new EBiddingException(Constants.BAD_REQUEST, "policy_deploy_is_existed");
         }
 
         Set<String> prNumberCmd = new HashSet<>(command.getPrNumber());
@@ -217,7 +217,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT, Constants.ADD, Constants.ADJUST));
 
         if (checkEbidding.isEmpty()) {
-            throw new BsrException("400", "policy_deploy_is_not_existed");
+            throw new EBiddingException("400", "policy_deploy_is_not_existed");
         }
 
         for (String a : command.getDecisionId()) {
@@ -422,7 +422,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST, Constants.ADD));
 
         if (checkEbidding.isEmpty()) {
-            throw new BsrException("400", "policy_deploy_is_not_existed");
+            throw new EBiddingException("400", "policy_deploy_is_not_existed");
         }
         PolicyAndDeploy bidding = checkEbidding.get();
 
@@ -433,7 +433,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 bidding.setCancelReason(cancelReason);
             }
         } else {
-            throw new BsrException("400", "policy_deploy_cannot_change_state");
+            throw new EBiddingException("400", "policy_deploy_cannot_change_state");
         }
         repository.save(bidding);
 
@@ -672,14 +672,14 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         // get list of notification template
         final String requester = "system";
-        final String application = "bsr-service";
+        final String application = "ebidding-service";
         final String chanel = "email";
         Long companyId = data.getCompanyId();
 
         List<NoticeConfigTemplateDto> temps = noticeConfigService.getTemplates(requester, companyId,
                 application, chanel, EventCodeEnum.POLICY_DEPLOYMENT.getValue(), "vi");
 
-        if (temps.isEmpty()) throw new BsrException(500, "template-not-found");
+        if (temps.isEmpty()) throw new EBiddingException(500, "template-not-found");
 
         // add notice template
         Map<String, NoticeInfoDto> noticeTemps = new HashMap<>();
@@ -738,11 +738,11 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         Optional<PolicyAndDeploy> optional = repository.findByBiddingIdAndStateNotInAndRefIsNull
                 (biddingId, List.of("CANCELED_EPROCURE", "CANCELED_EOFFICE"));
         if (optional.isEmpty()) {
-            throw new BsrException(400, "not found");
+            throw new EBiddingException(400, "not found");
         }
 
         if (!optional.get().getState().equals("APPROVED")) {
-            throw new BsrException(400, "Cannot add or adjust");
+            throw new EBiddingException(400, "Cannot add or adjust");
         }
 
         // nếu là bổ sung
@@ -770,7 +770,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             Set<String> teamEmpty = getTeamCreated(cid, "system", command.getBiddingId());
             for (String i : teams) {
                 if (teamEmpty.contains(i)) {
-                    throw new BsrException(400, "team was created");
+                    throw new EBiddingException(400, "team was created");
                 }
             }
             //tạo 1 chủ trương mới
@@ -827,7 +827,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             Set<String> teamEmpty = getTeamEmpty(cid, "system", command.getBiddingId(), command.getPrNumber());
             for (String i : teams) {
                 if (teamEmpty.contains(i)) {
-                    throw new BsrException(400, "team was created");
+                    throw new EBiddingException(400, "team was created");
                 }
             }
             StringBuilder decisions = new StringBuilder();
@@ -1019,7 +1019,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        PolicyAndDeploy policyAndDeploys = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        PolicyAndDeploy policyAndDeploys = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

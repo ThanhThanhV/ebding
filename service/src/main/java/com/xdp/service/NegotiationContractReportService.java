@@ -3,13 +3,14 @@ package com.xdp.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
-import com.xdp.bsr.exception.BsrException;
-import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
+import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.NegotiationContractReport;
 import com.xdp.model.NegotiationContractReportDetail;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
@@ -21,6 +22,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,6 +44,7 @@ public class NegotiationContractReportService {
     private final VendorSelectionPlanService vendorSelectionPlanService;
     private final VspPartService vspPartService;
     private final ObjectMapper objectMapper;
+    private final BiddingPackageVendorService biddingPackageVendorService;
 
     @Transactional(readOnly = true)
     public Page<NegotiationContractReport> filter(Long companyId, String userId, String letter,
@@ -83,7 +86,7 @@ public class NegotiationContractReportService {
         //        TODO validate condition to create
 //        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByTypeAndBiddingCode(commands.getType(), commands.getBiddingCode());
 //        if (check.isPresent()) {
-//            throw new BsrException(400, "cannot create");
+//            throw new EBiddingException(400, "cannot create");
 //        }
         NegotiationContractReport report = NegotiationContractReport.builder()
                 .companyId(companyId)
@@ -188,7 +191,7 @@ public class NegotiationContractReportService {
         //        TODO validate condition to create
 //        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByTypeAndBiddingCode(commands.getType(), commands.getBiddingCode());
 //        if (check.isPresent()) {
-//            throw new BsrException(400, "cannot create");
+//            throw new EBiddingException(400, "cannot create");
 //        }
         NegotiationContractReport report = NegotiationContractReport.builder()
                 .companyId(companyId)
@@ -347,7 +350,7 @@ public class NegotiationContractReportService {
                                                 NegoCreateUpdateCommand command) {
         Optional<NegotiationContractReport> check = negotiationContractReportRepository.findById(negotiationContractReportId);
         if (check.isEmpty()) {
-            throw new BsrException(400, "not found");
+            throw new EBiddingException(400, "not found");
         }
         NegotiationContractReport negotiationContractReport = check.get();
         if (command.getExpertTeam() != null) {
@@ -478,7 +481,7 @@ public class NegotiationContractReportService {
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
                         Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
         if (check.isEmpty()) {
-            throw new BsrException("400", "final_evaluation_is_not_existed");
+            throw new EBiddingException("400", "final_evaluation_is_not_existed");
         }
         NegotiationContractReport negotiationContractReport = check.get();
 
@@ -497,7 +500,7 @@ public class NegotiationContractReportService {
             }
             negotiationContractReport.setState(state);
         } else {
-            throw new BsrException("400", "final_evaluation_cannot_change_state");
+            throw new EBiddingException("400", "final_evaluation_cannot_change_state");
         }
         negotiationContractReportRepository.save(negotiationContractReport);
         return negotiationContractReport;
@@ -505,7 +508,7 @@ public class NegotiationContractReportService {
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.findById(id)
-                .orElseThrow(() -> new BsrException(400, "not-found"));
+                .orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
@@ -686,7 +689,9 @@ public class NegotiationContractReportService {
                     .build();
             List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
                     (companyId, biddingCode, item.getVendorCode(), item.getPartCode());
-            dto.setVspItems(vspPartQuotationDtos);
+            if(vspPartQuotationDtos.size() > 0){
+                dto.setVspItems(vspPartQuotationDtos.get(0));
+            }
             result.add(dto);
         }
         return result;
@@ -713,7 +718,9 @@ public class NegotiationContractReportService {
 //                    TODO refactor function to filter by list part code
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
                             (companyId, biddingCode, detail.getVendorCode(), evaluation.getPartCode());
-                    evaluation.setVspItems(vspPartQuotationDtos);
+                    if(vspPartQuotationDtos.size() > 0){
+                        evaluation.setVspItems(vspPartQuotationDtos.get(0));
+                    }
                 }
             }
         }
@@ -740,7 +747,9 @@ public class NegotiationContractReportService {
 //                    TODO refactor function to filter by list part code
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
                             (cid, biddingCode, detail.getVendorCode(), evaluation.getPartCode());
-                    evaluation.setVspItems(vspPartQuotationDtos);
+                    if(vspPartQuotationDtos.size() > 0){
+                        evaluation.setVspItems(vspPartQuotationDtos.get(0));
+                    }
                 }
             }
         }
@@ -774,11 +783,125 @@ public class NegotiationContractReportService {
                     evaluation.setNegotiationPass(detail.getAccept());
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
                             (cid, biddingCode, detail.getVendorCode(), partCode);
-                    evaluation.setVspItems(vspPartQuotationDtos);
+                    if(vspPartQuotationDtos.size() > 0){
+                        evaluation.setVspItems(vspPartQuotationDtos.get(0));
+                    }
                 }
             }
         }
 
         return mappedVendor;
+    }
+
+    @Transactional(readOnly = true)
+    public List<VspPartQuotationDto> findVendorInfos(Long companyId, String actorId, String biddingPackageCode, String reOffer) {
+        List<VspPartQuotationDto> result  = new ArrayList<>();
+        BiddingPackageDto biddingPackage = StaticContextAccessor.getBean(BiddingPackageService.class)
+                .findOne(companyId, biddingPackageCode);
+//        Những hình thức Mua sắm trực tiếp dưới 50 triệu, Đàm phán trực tiếp,
+//        ký hợp đồng theo thỏa thuận khung danh sách nhà thầu lấy từ danh sách ngắn xếp hạng và giá dự thầu cho ND nhập
+        List<String> unusualBiddingType = List.of(BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name(),
+                BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(), BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name());
+        if (unusualBiddingType.contains(biddingPackage.getBiddingType())) {
+            return filterBySpecialBiddingType(companyId, biddingPackageCode, result);
+        }
+
+        List<String> currentParts = biddingPackage.getCurrentPartCodes();
+
+        List<NegotiationContractReport> negotiationContractReports =
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingPackageCode, "APPROVED");
+
+        Set<String> ids = new HashSet<>();
+        for (NegotiationContractReport partDone : negotiationContractReports) {
+            ids.add(partDone.getId());
+        }
+        List<NegotiationContractReportDetail> details =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus
+                        (ids, "SUCCESS", Constants.ENTITY_ACTIVE);
+
+//        phan cua goi thau co nha thau kien nghi trung thau tai bien ban dam phan
+        List<String> partHaveNegotiationReport = new ArrayList<>();
+        Map<String, String> map = new HashMap<>();
+        for (String partCode : currentParts) {
+            for (NegotiationContractReportDetail item : details) {
+                if (CompareUtil.compare(item.getPartCode(), partCode)) {
+                    partHaveNegotiationReport.add(partCode);
+                    map.put(partCode, item.getVendorCode());
+                }
+            }
+        }
+//        danh sach nha thau duoc kien nghi trung thau o cac phan cua goi thau
+        List<String> approvalVendors = new ArrayList<>();
+        for(Map.Entry<String, String> entry : map.entrySet()){
+            approvalVendors.add(entry.getValue());
+        }
+//        danh sach phan cua goi thau khong co bien ban dam phan hoac khong co nha thau nao
+//        duoc kien nghi trung thau tai bien ban dam phan
+        List<String> partHaveNoNegotiationReport = new ArrayList<>();
+        if (partHaveNegotiationReport.size() > 0) {
+            List<String> finalPartHaveNegotiationReport = partHaveNegotiationReport;
+            partHaveNoNegotiationReport = currentParts.stream().filter(o -> !finalPartHaveNegotiationReport.contains(o))
+                    .collect(Collectors.toList());
+        }else{
+            partHaveNoNegotiationReport = currentParts;
+        }
+
+        List<VspPartQuotationDto> vspQuotations = vendorSelectionPlanService.calculateQuotationItemsByPartV2
+                (companyId, biddingPackageCode);
+
+        List<VspPartQuotationDto> vspQuotationOfApprovalVendors = new ArrayList<>();
+        List<VspPartQuotationDto> vspQuotationOfApprovalNotVendors = new ArrayList<>();
+
+//        neu 1 phan cua goi thau co nha thau kien nghi trung thau thi lay thong tin bao gia cua nha thau do
+//        dong thoi danh dau phan do khong can xu ly tinh huong => needHandle = NO
+//        neu 1 phan cua goi thau khong co nha thau kien nghi trung thau hay khong co nha thau nao duoc moi dam phan
+//        thi danh dau phan do can xu ly tinh huong => needHandle = YES
+//        FIXME get quotation of items by vendor by re offer value
+        for(VspPartQuotationDto item : vspQuotations){
+            for(String vendorItem : approvalVendors){
+                String vendorQuotation = null;
+                if(item.getItems() != null && item.getItems().size() > 0){
+                    vendorQuotation = item.getItems().get(0).getVendorId();
+                }
+                if(CompareUtil.compare(vendorQuotation, vendorItem)){
+                    item.setApprovalVendorCode(vendorItem);
+                    item.setNeedHandle("NO");
+                    vspQuotationOfApprovalVendors.add(item);
+                }
+            }
+        }
+
+        for(VspPartQuotationDto item : vspQuotations){
+            for(String partCode : partHaveNoNegotiationReport){
+                if(CompareUtil.compare(item.getPartCode(), partCode)){
+                    item.setNeedHandle("YES");
+                    vspQuotationOfApprovalNotVendors.add(item);
+                }
+            }
+        }
+
+        result.addAll(vspQuotationOfApprovalVendors);
+        result.addAll(vspQuotationOfApprovalNotVendors);
+        return result;
+    }
+
+    private List<VspPartQuotationDto> filterBySpecialBiddingType(Long companyId, String biddingPackageCode, List<VspPartQuotationDto> result) {
+//        TODO xac nhan lai trang thai nha thau state = ?
+        Page<BiddingPackageVendorDto> pagedVendors = biddingPackageVendorService.findByBiddingPackage(companyId, biddingPackageCode,
+                null, null, null, null,
+                null, null,
+                PageRequest.of(0, 100000));
+        List<BiddingPackageVendorDto> vendorDtos = pagedVendors.getContent();
+        if (vendorDtos.size() > 0) {
+            for (BiddingPackageVendorDto item : vendorDtos) {
+                VspPartQuotationDto vspPartQuotationDto = VspPartQuotationDto.builder()
+                        .underReviewVendorCode(item.getVendorCode())
+                        .underReviewVendorName(item.getFormalName())
+                        .build();
+                result.add(vspPartQuotationDto);
+            }
+            return result;
+        }
+        return result;
     }
 }

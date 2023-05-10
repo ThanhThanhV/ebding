@@ -1,6 +1,6 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.CreateUserCommand;
 import com.xdp.command.PortalCreateUserCommand;
 import com.xdp.command.VendorUserUpdatePassword;
@@ -62,7 +62,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
             Object data = httpRequestService.postRequest(userKey, portalCompanyId, userId, uri, payload);
             return MapperUtils.map(data, PortalUserCreateDto.class);
         } catch (Exception ex) {
-            throw new BsrException(400, "create-user-failed-or-existed");
+            throw new EBiddingException(400, "create-user-failed-or-existed");
         }
     }
 
@@ -82,12 +82,16 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
 
             return repository.save(vendorUser);
         } catch (Exception ex) {
-            throw new BsrException(400, "create-user-failed-or-existed");
+            throw new EBiddingException(400, "create-user-failed-or-existed");
         }
     }
 
 //    @Transactional
     public Object createUser(Long cid, String uid, PortalCreateUserCommand cmd) {
+        // check condition vendor is sent letter
+        if (cmd.getBpVendorId() != null) {
+            biddingPackageVendorService.validSentLetter(cid, cmd.getBpVendorId());
+        }
         CreateUserCommand userCommand = MapperUtils.copy(cmd, new CreateUserCommand());
         userCommand.setPhone(cmd.getPhoneNumber());
         userCommand.setPassword(StringFormat.randomPassword());

@@ -1,12 +1,12 @@
 package com.xdp.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.xdp.bsr.exception.BsrException;
-import com.xdp.bsrlib.services.NotificationService;
-import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
-import com.xdp.bsrlib.utils.enums.ContractTypeEnum;
-import com.xdp.bsrlib.utils.enums.TimeUnitEnum;
-import com.xdp.bsrlib.utils.enums.VendorSelectionMethodEnum;
+import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebiddinglib.services.NotificationService;
+import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
+import com.xdp.ebiddinglib.utils.enums.ContractTypeEnum;
+import com.xdp.ebiddinglib.utils.enums.TimeUnitEnum;
+import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.command.TenderNoticeCreateCommand;
 import com.xdp.command.TenderNoticeUpdateCommand;
 import com.xdp.dto.BiddingPackageDto;
@@ -284,10 +284,10 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
         if (check.isPresent()) {
             if (command.getType().equals("TBMT")) {
-                throw new BsrException(400, "cannot_create_tender_notice_new");
+                throw new EBiddingException(400, "cannot_create_tender_notice_new");
             }
             if (command.getType().equals("TBHT")) {
-                throw new BsrException(400, "cannot_create_tender_notice_cancel");
+                throw new EBiddingException(400, "cannot_create_tender_notice_cancel");
             }
 
         }
@@ -341,10 +341,10 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
         if (check.isEmpty()) {
             if (command.getType().equals("TBMT")) {
-                throw new BsrException(400, "cannot_update_tender_notice_new");
+                throw new EBiddingException(400, "cannot_update_tender_notice_new");
             }
             if (command.getType().equals("TBHT")) {
-                throw new BsrException(400, "cannot_update_tender_notice_cancel");
+                throw new EBiddingException(400, "cannot_update_tender_notice_cancel");
             }
 
         }
@@ -380,7 +380,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         Optional<TenderNotice> check = repository.findByBiddingCodeAndTypeAndStatusIn(biddingCode, "TBMT", Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
 
         if (check.isEmpty()) {
-            throw new BsrException(400, "cannot_update_tender_notice");
+            throw new EBiddingException(400, "cannot_update_tender_notice");
         }
         Optional<TenderNotice> optional = repository.findById(check.get().getId());
         TenderNotice result = optional.get();
@@ -395,7 +395,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         Optional<TenderNotice> check = repository.findByIdAndStatusIn(id, Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
 
         if (check.isEmpty()) {
-            throw new BsrException(400, "cannot_create_tender_notice");
+            throw new EBiddingException(400, "cannot_create_tender_notice");
         }
         TenderNotice tenderNotice = check.get();
 
@@ -437,7 +437,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             try {
                 map.put(field.getName(), field.get(tenderNotice));
             } catch (Exception e) {
-                throw new BsrException(e.getMessage());
+                throw new EBiddingException(e.getMessage());
             }
         }
         String valueSelectVendorMethod = String.valueOf(VendorSelectionMethodEnum.valueOf(tenderNotice.getSelectVendorMethod()).getValue());
@@ -478,7 +478,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     }
 
     public List<String> fieldInDatabase(String application) {
-        if (!application.equals("bsr-service")) {
+        if (!application.equals("ebidding-service")) {
             return new ArrayList<>();
         }
         List<String> result = new ArrayList<>();
@@ -490,7 +490,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 result.add(field.getName());
 
             } catch (Exception e) {
-                throw new BsrException(e.getMessage());
+                throw new EBiddingException(e.getMessage());
             }
         }
         result.add("numberToText");
@@ -502,7 +502,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         Optional<TenderNotice> check = repository.findByIdAndStatusIn(id, Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
 
         if (check.isEmpty()) {
-            throw new BsrException(400, "cannot_create_tender_notice");
+            throw new EBiddingException(400, "cannot_create_tender_notice");
         }
         TenderNotice result = check.get();
         result.setStatus(Constants.STATE_COMPLETED);
@@ -520,7 +520,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         Optional<TenderNotice> optional = repository.findById(id);
 
         if (optional.isEmpty()) {
-            throw new BsrException(400, "not_found_tender_notice");
+            throw new EBiddingException(400, "not_found_tender_notice");
         }
         TenderNotice tenderNotice = optional.get();
         response = MapperUtils.map(tenderNotice, TenderNoticeListDto.class);
@@ -546,7 +546,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         Optional<TenderNotice> optional = repository.findByBiddingCodeAndTypeAndStatusIn(biddingCode, type, Set.of(Constants.STATE_COMPLETED));
 
         if (optional.isEmpty()) {
-            throw new BsrException(400, "not_found_tender_notice");
+            throw new EBiddingException(400, "not_found_tender_notice");
         }
         TenderNotice tenderNotice = optional.get();
         response = MapperUtils.map(tenderNotice, TenderNoticeListDto.class);
@@ -571,7 +571,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     public TenderNotice deleteById(Long cid, String uid, String id) {
         Optional<TenderNotice> optional = repository.findByIdAndStatusIn(id, Set.of(Constants.ENTITY_ACTIVE));
         if (optional.isEmpty()) {
-            throw new BsrException("not_found_tender_notice");
+            throw new EBiddingException("not_found_tender_notice");
         }
         optional.get().setStatus(0);
         repository.save(optional.get());

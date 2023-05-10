@@ -1,6 +1,6 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.DeploymentTeamAdjustCommand;
 import com.xdp.command.DeploymentTeamCreateCommand;
 import com.xdp.dto.DeploymentTeamAdjustDto;
@@ -50,13 +50,13 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     public PolicyAndDeploy createPrDeploymentTeam(Long cid, DeploymentTeamCreateCommand command) {
         if (!command.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
                 && command.getPrice().compareTo(new BigDecimal("5000000000.0")) < 0) {
-            throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+            throw new EBiddingException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
         }
 
         Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateIn(command.getPrNumber(), Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE"));
 
         if (optional.isPresent()) {
-            throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+            throw new EBiddingException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
         }
 
         String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()), null);
@@ -73,7 +73,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         }
         List<PolicyAndDeployDto> list = getFromBidding(command.getPrNumber());
         if (list.size() > 0) {
-            throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+            throw new EBiddingException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
         }
         //tạo bên chủ trương : quyết định, căn cứ
         StringBuilder decisions = new StringBuilder();
@@ -128,7 +128,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     public DeploymentTeamCreateCommand updatePrDeploymentTeam(Long cid, DeploymentTeamCreateCommand command, String prNumber) {
         if (!command.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
                 && command.getPrice().compareTo(new BigDecimal(5000000000.0)) < 0) {
-            throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+            throw new EBiddingException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
         }
 
         String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()), null);
@@ -147,7 +147,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateIn(prNumber, Set.of("NEW", "REJECT", "RETRIEVE", "ADJUST"));
 
         if (optional.isEmpty()) {
-            throw new BsrException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+            throw new EBiddingException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
         }
         //update bên chủ trương : quyết định, căn cứ
         StringBuilder decisions = new StringBuilder();
@@ -194,7 +194,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     public PolicyAndDeploy deleteById(Long cid, String id) {
         Optional<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByIdAndStateIn(id, List.of("NEW", "CANCELED_EOFFICE", "ADJUST"));
         if (checkEbidding.isEmpty()) {
-            throw new BsrException(400, "cannot_delete_team");
+            throw new EBiddingException(400, "cannot_delete_team");
         }
         repository.deleteByPolicyDeployForTeamId(checkEbidding.get().getId());
         policyAndDeployRepository.deleteById(id);
@@ -365,7 +365,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE, Constants.ADD, Constants.ADJUST));
 
         if (checkEbiddingForTeam.isEmpty()) {
-            throw new BsrException("400", "policy_deploy_is_not_existed");
+            throw new EBiddingException("400", "policy_deploy_is_not_existed");
         }
         PolicyAndDeploy team = checkEbiddingForTeam.get();
 
@@ -376,7 +376,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 team.setCancelReason(cancelReason);
             }
         } else {
-            throw new BsrException("400", "policy_deploy_cannot_change_state");
+            throw new EBiddingException("400", "policy_deploy_cannot_change_state");
         }
         policyAndDeployRepository.save(team);
         List<PolicyDeployAndTeam> deploymentTeams = repository.findByPrNumberAndPolicyDeployForTeamId(id, team.getId());
@@ -539,11 +539,11 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         List<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateNotInOrderByCreateDateDesc
                 (prNumber, List.of("CANCEL_EPROCURE", "CANCEL_EOFFICE"));
         if (optional.size() < 1) {
-            throw new BsrException(400, "not found");
+            throw new EBiddingException(400, "not found");
         }
 
         if (!optional.get(0).getState().equals("APPROVED")) {
-            throw new BsrException(400, "Cannot add or adjust");
+            throw new EBiddingException(400, "Cannot add or adjust");
         }
 
         StringBuilder decisions = new StringBuilder();

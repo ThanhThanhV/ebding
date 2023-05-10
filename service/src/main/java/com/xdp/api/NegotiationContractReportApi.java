@@ -205,4 +205,17 @@ public class NegotiationContractReportApi {
 //                                 @PathVariable("id") String id) throws Exception {
 //        return ResponseUtils.handlerSuccess(negotiationContractReportService.delete(id, userId, companyId));
 //    }
+
+//    api lay dan sach nha thau, thong tin hang hoa dich vu theo nha thau de tao bao cao ket qua dam phan
+    @GetMapping("/bidding-package/{biddingPackageCode}/vendor-info")
+    public ResponseEntity findVendorInfo(@RequestHeader("cid") Long companyId,
+                                         @RequestHeader("uid") String userId,
+                                         @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                         @PathVariable("biddingPackageCode") String biddingPackageCode){
+        try{
+            return ResponseUtils.handlerSuccess(negotiationContractReportService.findVendorInfos(companyId, userId, biddingPackageCode, reOffer));
+        }catch (Exception ex){
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }

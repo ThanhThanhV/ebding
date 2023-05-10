@@ -49,6 +49,11 @@ public class BpApprovalProposeService implements Loggable {
                     .estimateRemark(item.getEstimateRemark())
                     .warrantyTime(item.getWarrantyTime())
                     .executionTime(item.getExecutionTime())
+                    .vendorCode(item.getVendorCode())
+                    .vendorName(item.getVendorName())
+                    .contractType(item.getContractType())
+                    .generalTotalAmount(item.getGeneralTotalAmount())
+                    .generalTotalAmountInWord(item.getGeneralTotalAmountInWord())
                     .createDate(now)
                     .build();
             result.add(propose);

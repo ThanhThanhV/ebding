@@ -1,25 +1,16 @@
 package com.xdp.service;
 
-import com.xdp.bsr.exception.BsrException;
-import com.xdp.bsrlib.services.NotificationService;
-import com.xdp.command.EventTestCommand;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.SystemConfigCommand;
-import com.xdp.dto.BiddingDocumentDto;
 import com.xdp.dto.SystemConfigContentDto;
 import com.xdp.dto.SystemConfigDto;
-import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.State;
 import com.xdp.model.SystemConfig;
-import com.xdp.repository.StateRepository;
 import com.xdp.repository.SystemConfigRepository;
-import com.xdp.repository.TemplateGroupRepository;
-import com.xdp.repository.TemplateRepository;
 import com.xdp.utils.constant.Constants;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -63,7 +54,7 @@ public class SystemConfigService extends BaseService<SystemConfig, String, Syste
     public SystemConfig getTemplateNotice(Long companyId, String uid, String id) {
         Optional<SystemConfig> configs = repository.findById(id);
         if (configs.isEmpty()){
-            throw new BsrException(400, "not_found_template_notice");
+            throw new EBiddingException(400, "not_found_template_notice");
         }
         return configs.get();
     }
@@ -71,7 +62,7 @@ public class SystemConfigService extends BaseService<SystemConfig, String, Syste
     public SystemConfig createTemplateNotice(Long companyId, String uid, SystemConfigCommand command) {
         Optional<SystemConfig> configs = repository.findByStatusAndCompanyIdAndApplicationAndTypeAndLanguage(Constants.ENTITY_ACTIVE, companyId, command.getApplication(), command.getType(), command.getLanguage());
         if (configs.isPresent()) {
-            throw new BsrException(400, "cannot_create_template");
+            throw new EBiddingException(400, "cannot_create_template");
         }
 
         SystemConfig result = SystemConfig.builder()
@@ -90,13 +81,13 @@ public class SystemConfigService extends BaseService<SystemConfig, String, Syste
         Optional<SystemConfig> check = repository.findById(id);
 
         if (check.isEmpty()) {
-            throw new BsrException(400, "not_found_template_notice");
+            throw new EBiddingException(400, "not_found_template_notice");
         }
 
         Optional<SystemConfig> configs = repository.findByStatusAndCompanyIdAndApplicationAndTypeAndLanguage(Constants.ENTITY_ACTIVE, companyId, command.getApplication(), command.getType(), command.getLanguage());
         if (configs.isPresent()) {
             if (!configs.get().getId().equals(id)) {
-                throw new BsrException(400, "cannot_update_template_notice");
+                throw new EBiddingException(400, "cannot_update_template_notice");
             }
         }
 
@@ -113,7 +104,7 @@ public class SystemConfigService extends BaseService<SystemConfig, String, Syste
         Optional<SystemConfig> check = repository.findById(id);
 
         if (check.isEmpty()) {
-            throw new BsrException(400, "not_found_template_notice");
+            throw new EBiddingException(400, "not_found_template_notice");
         }
         SystemConfig result = check.get();
         result.setStatus(0);

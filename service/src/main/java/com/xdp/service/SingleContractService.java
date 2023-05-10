@@ -5,11 +5,12 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.google.gson.Gson;
-import com.xdp.bsr.exception.BsrException;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
+import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageItem;
@@ -66,8 +67,11 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         List<SingleContract> check = repository.findByBiddingCodeAndStatus(command.getBiddingCode(), Constants.ENTITY_ACTIVE);
 
         if (check.size() > 0) {
-            if (!check.get(0).getOrderType().equals(command.getOrderType()) && !check.get(0).getContractType().equals(command.getContractType())) {
-                throw new BsrException(400, "order_type_or_contract_type_not_valid");
+//            if (!check.get(0).getOrderType().equals(command.getOrderType()) && !check.get(0).getContractType().equals(command.getContractType())) {
+//                throw new EBiddingException(400, "order_type_or_contract_type_not_valid");
+//            }
+            if (!CompareUtil.compare(check.get(0).getOrderType(), command.getOrderType()) && !CompareUtil.compare(check.get(0).getContractType(), command.getContractType())) {
+                throw new EBiddingException(400, "order_type_or_contract_type_not_valid");
             }
         }
 
@@ -397,7 +401,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
                     json = ow.writeValueAsString(new ArrayList<>(Collections.singleton(singleContract.get(0).getContractType())));
                 } catch (JsonProcessingException ex) {
-                    throw new BsrException(400, ex.getMessage());
+                    throw new EBiddingException(400, ex.getMessage());
                 }
 
                 rootNode = mapper.readTree(json);
@@ -422,10 +426,10 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
         Optional<SingleContract> singleContractOptional = repository.findById(id);
         if (singleContractOptional.isEmpty()) {
-            throw new BsrException(400, "not_found");
+            throw new EBiddingException(400, "not_found");
         }
         if (!singleContractOptional.get().getState().equals("APPROVED")) {
-            throw new BsrException(400, "cannot_sync_because_po_not_approved");
+            throw new EBiddingException(400, "cannot_sync_because_po_not_approved");
         }
         SingleContract singleContract = singleContractOptional.get();
         BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, singleContract.getBiddingCode());
@@ -571,7 +575,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     @Transactional
     public SingleContract changeState(Long companyId, String actorId, String id, String nextState,
                                       ReceiveEOfficeCommand documentAction) {
-        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new BsrException(400, "bo_request_report_not_found"));
+        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "bo_request_report_not_found"));
 
         boolean isExistNextState = stateService.checkNextState(com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT,
                 com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT, nextState);
@@ -598,7 +602,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason, ReceiveEOfficeCommand documentAction) {
-        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new BsrException(400, "not-found"));
+        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
