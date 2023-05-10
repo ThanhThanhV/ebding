@@ -182,6 +182,8 @@ public class NegotiationContractReportService {
         }
         negotiationContractReportDetailRepository.saveAll(details);
 
+        commands.setId(negotiationContractReport.getId());
+        commands.setState("NEW");
         return commands;
     }
 
@@ -239,7 +241,8 @@ public class NegotiationContractReportService {
         }
 
         negotiationContractReportDetailRepository.saveAll(details);
-
+        commands.setId(negotiationContractReport.getId());
+        commands.setState("NEW");
         return commands;
     }
 
@@ -267,10 +270,10 @@ public class NegotiationContractReportService {
                 detail.setSituationReport(command.getSituationReport());
                 detail.setRequestComment(command.getRequestComment());
                 detail.setRequestContent(command.getRequestContent());
-                detail.setBudgetAdjustComment(command.getBudgetAdjust().getBudgetAdjustComment());
-                detail.setBudgetAdjustContent(command.getBudgetAdjust().getBudgetAdjustContent());
-                detail.setEstimateBudgetAdjustValue(command.getBudgetAdjust().getEstimateBudgetAdjustValue());
-                detail.setEstimateBudgetAdjustUnit(command.getBudgetAdjust().getEstimateBudgetAdjustUnit());
+                detail.setBudgetAdjustComment(command.getBudgetAdjust() == null ? null : command.getBudgetAdjust().getBudgetAdjustComment());
+                detail.setBudgetAdjustContent(command.getBudgetAdjust() == null ? null : command.getBudgetAdjust().getBudgetAdjustContent());
+                detail.setEstimateBudgetAdjustValue(command.getBudgetAdjust() == null ? null : command.getBudgetAdjust().getEstimateBudgetAdjustValue());
+                detail.setEstimateBudgetAdjustUnit(command.getBudgetAdjust() == null ? null : command.getBudgetAdjust().getEstimateBudgetAdjustUnit());
 
                 if (command.getNegotiationBuyer() != null) {
                     detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
@@ -295,7 +298,7 @@ public class NegotiationContractReportService {
                 if (command.getBudgetAdjust() != null) {
                     detail.setBudgetAdjustVendor(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustVendor()));
                 }
-                if (command.getBudgetAdjust().getBudgetAdjustDecision() != null) {
+                if (command.getBudgetAdjust() != null && (command.getBudgetAdjust().getBudgetAdjustDecision() != null)) {
                     detail.setBudgetAdjustDecision(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustDecision()));
                 }
 
@@ -620,14 +623,17 @@ public class NegotiationContractReportService {
                 negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
 
         Set<String> ids = new HashSet<>();
+        String negoVendorName = "";
         for (NegotiationContractReport partDone : check) {
             ids.add(partDone.getId());
+            negoVendorName = partDone.getNegotiationVendorName();
         }
         List<NegotiationContractReportDetailDto> result = new ArrayList<>();
         List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
         for (NegotiationContractReportDetail detail : list) {
             NegotiationContractReportDetailDto detailDtos = MapperUtils.map(detail, NegotiationContractReportDetailDto.class);
+            detailDtos.setNegotiationVendorName(negoVendorName);
             result.add(detailDtos);
         }
         return result;
