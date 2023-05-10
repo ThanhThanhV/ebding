@@ -896,6 +896,24 @@ public class NegotiationContractReportService {
             }
         }
 
+        List<VendorEvaluationDto> vendorEvaluationDtos = new ArrayList<>();
+        if(partHaveNoNegotiationReport.size() > 0){
+            vendorEvaluationDtos = StaticContextAccessor.getBean(EvaluationDocumentService.class)
+                    .getAllResultByBiddingCode(companyId, null, biddingPackageCode,
+                            com.xdp.utils.constant.Constants.FINANCE_TYPE, com.xdp.utils.constant.Constants.FINANCE_EVALUATION, reOffer, "PASS");
+        }
+
+        if(vendorEvaluationDtos.size() > 0){
+            for(VspPartQuotationDto vspQuotationItem : vspQuotationOfApprovalNotVendors){
+                for(VendorEvaluationDto item : vendorEvaluationDtos){
+                    if(CompareUtil.compare(item.getPartCode(), vspQuotationItem.getPartCode())
+                            && CompareUtil.compare(item.getVendorCode(), vspQuotationItem.getVendorCode())){
+                        vspQuotationItem.setRank(item.getRank());
+                    }
+                }
+            }
+        }
+
         result.addAll(vspQuotationOfApprovalVendors);
         result.addAll(vspQuotationOfApprovalNotVendors);
         return result;
@@ -910,12 +928,15 @@ public class NegotiationContractReportService {
         List<BiddingPackageVendorDto> vendorDtos = pagedVendors.getContent();
         if (vendorDtos.size() > 0) {
             for (BiddingPackageVendorDto item : vendorDtos) {
-                VspPartQuotationDto vspPartQuotationDto = VspPartQuotationDto.builder()
-                        .needHandle("YES")
-                        .vendorCode(item.getVendorCode())
-                        .vendorName(item.getFormalName())
-                        .build();
-                result.add(vspPartQuotationDto);
+                for(String partCode : item.getPartCodes()){
+                    VspPartQuotationDto vspPartQuotationDto = VspPartQuotationDto.builder()
+                            .needHandle("YES")
+                            .vendorCode(item.getVendorCode())
+                            .vendorName(item.getFormalName())
+                            .partCode(partCode)
+                            .build();
+                    result.add(vspPartQuotationDto);
+                }
             }
             return result;
         }
