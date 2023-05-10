@@ -623,14 +623,17 @@ public class NegotiationContractReportService {
                 negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
 
         Set<String> ids = new HashSet<>();
+        String negoVendorName = "";
         for (NegotiationContractReport partDone : check) {
             ids.add(partDone.getId());
+            negoVendorName = partDone.getNegotiationVendorName();
         }
         List<NegotiationContractReportDetailDto> result = new ArrayList<>();
         List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
         for (NegotiationContractReportDetail detail : list) {
             NegotiationContractReportDetailDto detailDtos = MapperUtils.map(detail, NegotiationContractReportDetailDto.class);
+            detailDtos.setNegotiationVendorName(negoVendorName);
             result.add(detailDtos);
         }
         return result;
