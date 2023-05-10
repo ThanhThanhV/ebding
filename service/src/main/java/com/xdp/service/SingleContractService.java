@@ -5,9 +5,9 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.google.gson.Gson;
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.*;
 import com.xdp.dto.*;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.CompareUtil;
@@ -503,7 +503,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
             poItems.add(itemCommand);
             // tính toán các phí cho HEADER
-            totalCost = totalCost.add(item.getOtherCost()).add(item.getPackCost());
+            totalCost = totalCost.add(item.getOtherCost() == null ? new BigDecimal(0) : item.getOtherCost()).add(item.getPackCost() == null ? new BigDecimal(0) : item.getPackCost());
             countLine++;
             number++;
         }
@@ -627,7 +627,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             // nexState = null;
         }
         if (nexState != null) {
-            changeState(companyId, null, singleContract.getId(), nexState);
+            changeState(companyId, null, singleContract.getId(), nexState, documentAction);
         }
     }
 
