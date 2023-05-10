@@ -162,7 +162,7 @@ public class EmailConfigService extends BaseService<EmailConfig, String, EmailCo
         // return url download/preview file
         String content = cmd.getContent();
 
-        fillDataIntoTemplate(refTemplate, refTemplate, object, content);
+        content = fillDataIntoTemplate(refTemplate, refTemplate, object, content);
 
         if (cmd.getAttachmentId() != null) {
             String fileLink = "";
@@ -185,7 +185,7 @@ public class EmailConfigService extends BaseService<EmailConfig, String, EmailCo
             }
         }
         List<String> listTo = new ArrayList<>(userTo);
-        listTo.addAll(getUser(refUser, refUser));
+//        listTo.addAll(getUser(refUser, refUser));
         listTo.remove("null");
 
         //        TODO resolve send mail in separate thread

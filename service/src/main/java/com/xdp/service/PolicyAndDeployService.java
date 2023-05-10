@@ -5,6 +5,7 @@ import com.xdp.bsrlib.services.NotificationService;
 import com.xdp.bsrlib.utils.enums.BiddingTypeEnum;
 import com.xdp.bsrlib.utils.enums.TeamTypeEnum;
 import com.xdp.command.BiddingPackageVendorCreateCommand;
+import com.xdp.command.EmailSendCommand;
 import com.xdp.command.PolicyAndDeployCreateCommand;
 import com.xdp.command.PolicyAndDeployUpdateCommand;
 import com.xdp.dto.*;
@@ -56,6 +57,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     private final ApplicationEventPublisher applicationEventPublisher;
 
     private final DeploymentTeamService deploymentTeamService;
+    private final EmailConfigService email;
 
     public PolicyAndDeployService(PolicyAndDeployRepository repository,
                                   DeploymentTeamRepository deploymentTeamRepository,
@@ -66,7 +68,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                                   NotificationService _notificationService,
                                   BiddingPackageVendorService _biddingPackageVendorService,
                                   BiddingPackageService biddingPackageService,
-                                  ApplicationEventPublisher applicationEventPublisher, DeploymentTeamService deploymentTeamService) {
+                                  ApplicationEventPublisher applicationEventPublisher, DeploymentTeamService deploymentTeamService, EmailConfigService email) {
         super(repository);
         this.deploymentTeamRepository = deploymentTeamRepository;
         this.policyDeployAndVendorRepository = policyDeployAndVendorRepository;
@@ -78,6 +80,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         this.biddingPackageVendorService = _biddingPackageVendorService;
         this.applicationEventPublisher = applicationEventPublisher;
         this.deploymentTeamService = deploymentTeamService;
+        this.email = email;
     }
 
     @Transactional
@@ -475,6 +478,18 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         result.setVendor(listVendors);
         result.setDeploymentTeam(listTeams);
         result.setNextStates(stateService.getNextState(Constants.POLICY_AND_DEPLOY, Constants.POLICY_AND_DEPLOY, state));
+        if (state.equals(Constants.APPROVED)) {
+            //test send mail
+            //@@FIXME need refactor code
+            EmailSendCommand command = EmailSendCommand.builder()
+                    .biddingPackageCode(bidding.getBiddingId())
+                    .to(Set.of("phuongtt@ngs.com.vn","tunghd@ngs.com.vn"))
+                    .attachments(new HashSet<>())
+                    .attachmentId(new HashSet<>())
+                    .build();
+
+            email.preSend(cid, uid, null, "evaluation_form",  command, result);
+        }
 //        update state of bidding package after policy deploy is approved
         if (Constants.APPROVED.equals(state) && bidding.getBiddingId() != null) {
             biddingPackageService.changeState(cid, uid, bidding.getBiddingId(),

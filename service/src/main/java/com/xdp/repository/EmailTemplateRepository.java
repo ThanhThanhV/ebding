@@ -20,7 +20,6 @@ public interface EmailTemplateRepository extends BaseRepo<EmailTemplate, String>
     List<EmailTemplate> findByType();
 
     List<EmailTemplate> findByStatus(Integer status);
-
     @Query(value = "SELECT d " +
             "from EmailTemplate d " +
             "where (d.typeMail IN :typeMail OR COALESCE(:typeMail, '#') = '#') " +
