@@ -31,9 +31,9 @@ public class NegoDetailCreateUpdateCommand implements Serializable {
     private List<ClarifyContentDetailDto> clarifyContentDetail; // nội dung thương thảo làm rõ ( thông tin chi tiết) --> lưu json
     private String situationReport; // Báo cáo tình huống
     private String requestComment; // Ý kiến trong kiến nghị
-    private String requestContent; // Nội dung Kiến nghị
+    private String requestContent; // Nội dung Kiến nghị target here
     private NegoRequestDto negoRequest; // Kiến nghị --> lưu json
-    private BudgetAdjustCommand budgetAdjust; // Kiến nghị --> lưu json
+    private BudgetAdjustCommand budgetAdjust; // điều chỉnh dự toán
     private String vendorCode; // mã nhà thầu
     private String evaluationId; // mã nhà thầu
 }
