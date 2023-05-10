@@ -29,5 +29,6 @@ public class EmailTemplate extends PersistableEntity<String> {
     private String channel; // kênh
     private String locale; // ngôn ngữ
     private String emailGroup;
+    private String cc;
     private String impact;
 }
