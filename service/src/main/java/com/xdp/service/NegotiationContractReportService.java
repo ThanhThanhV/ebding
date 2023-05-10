@@ -862,7 +862,6 @@ public class NegotiationContractReportService {
 //        dong thoi danh dau phan do khong can xu ly tinh huong => needHandle = NO
 //        neu 1 phan cua goi thau khong co nha thau kien nghi trung thau hay khong co nha thau nao duoc moi dam phan
 //        thi danh dau phan do can xu ly tinh huong => needHandle = YES
-//        FIXME get quotation of items by vendor by re offer value
         for(VspPartQuotationDto item : vspQuotations){
             for(String vendorItem : approvalVendors){
                 String vendorQuotation = null;
@@ -872,8 +871,8 @@ public class NegotiationContractReportService {
                     vendorQuotationName = item.getItems().get(0).getVendorName();
                 }
                 if(CompareUtil.compare(vendorQuotation, vendorItem)){
-                    item.setApprovalVendorCode(vendorItem);
-                    item.setApprovalVendorName(vendorQuotationName);
+                    item.setVendorCode(vendorItem);
+                    item.setVendorName(vendorQuotationName);
                     item.setNeedHandle("NO");
                     vspQuotationOfApprovalVendors.add(item);
                 }
@@ -890,8 +889,8 @@ public class NegotiationContractReportService {
                 }
                 if(CompareUtil.compare(item.getPartCode(), partCode)){
                     item.setNeedHandle("YES");
-                    item.setUnderReviewVendorCode(vendorQuotationCode);
-                    item.setUnderReviewVendorName(vendorQuotationName);
+                    item.setVendorCode(vendorQuotationCode);
+                    item.setVendorName(vendorQuotationName);
                     vspQuotationOfApprovalNotVendors.add(item);
                 }
             }
@@ -912,8 +911,9 @@ public class NegotiationContractReportService {
         if (vendorDtos.size() > 0) {
             for (BiddingPackageVendorDto item : vendorDtos) {
                 VspPartQuotationDto vspPartQuotationDto = VspPartQuotationDto.builder()
-                        .underReviewVendorCode(item.getVendorCode())
-                        .underReviewVendorName(item.getFormalName())
+                        .needHandle("YES")
+                        .vendorCode(item.getVendorCode())
+                        .vendorName(item.getFormalName())
                         .build();
                 result.add(vspPartQuotationDto);
             }
