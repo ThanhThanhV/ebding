@@ -8,6 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
@@ -46,22 +47,33 @@ public class BookingRoomEOfficeDto {
     public List<String> getMembers() {
         try {
             if (this.members == null) {
-                return null;
+                return new ArrayList<>();
             }
             return StringFormat.parsToList(this.members, ";");
         } catch (Exception ex) {
             log.error(ex.getMessage());
-            return null;
+            return new ArrayList<>();
         }
     }
 
     public String getFromDate() {
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
-        return formatter.format(fromDate);
+        return formatter.format(fromDate).toString();
     }
 
     public String getToDate() {
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss");
-        return formatter.format(toDate);
+        return formatter.format(toDate).toString();
+    }
+
+    public String getUserName() {
+        String[] tmp = this.userName.split("@");
+        return tmp[0];
+    }
+    public String getOwnerUserName() {
+        String owner = this.ownerUserName;
+        if (this.ownerUserName == null) owner = this.userName;
+        String[] tmp = owner.split("@");
+        return tmp[0];
     }
 }
