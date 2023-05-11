@@ -14,7 +14,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class EmailTemplateCommand {
-    private String type; // auto or manual
+    private String typeMail; // auto or manual
     private String channel;
     private List<String> emailGroup;
     private List<String> cc;
