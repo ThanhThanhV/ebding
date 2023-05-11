@@ -13,6 +13,7 @@ import com.xdp.model.AdjustInvitationDocument;
 import com.xdp.model.AdjustInvitationDocumentItem;
 import com.xdp.repository.AdjustInvitationDocumentItemRepository;
 import com.xdp.repository.AdjustInvitationDocumentRepository;
+import com.xdp.utils.enums.AdjustInvitationDocumentStateEnum;
 import com.xdp.utils.enums.BiddingReportStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import org.springframework.beans.BeanUtils;
@@ -39,6 +40,7 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
 
         adjustInvitationDocument.setLetters(new Gson().toJson(command.getLetters()));
         adjustInvitationDocument.setCompanyId(companyId);
+        adjustInvitationDocument.setState(AdjustInvitationDocumentStateEnum.NEW.getValue());
 
         adjustInvitationDocument = repository.save(adjustInvitationDocument);
 
@@ -135,30 +137,30 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
-//        String nexState = null;
-//        if (state == EOStateEnum.APPROVED) {
-//            nexState = BiddingReportStateEnum.APPROVED.getValue();
-//
-//        } else if (state == EOStateEnum.REJECTED) {
-//            nexState = BiddingReportStateEnum.CANCELED.getValue();
-//
-//        } else if (state == EOStateEnum.CANCELED) {
-//            nexState = BiddingReportStateEnum.CANCELED.getValue();
-//
-//        } else if (state == EOStateEnum.SIGNING) {
-//            nexState = BiddingReportStateEnum.PENDING.getValue();
-//
-//        } else if (state == EOStateEnum.RETURNED) {
-//            nexState = BiddingReportStateEnum.REJECTED.getValue();
-//
-//        } else if (state == EOStateEnum.DRAFT) {
-//            nexState = BiddingReportStateEnum.RECALL.getValue();
-//
-//        } else {
-//            // nexState = null;
-//        }
-//        if (nexState != null) {
-//            changeState(companyId, null, adjustInvitationDocument.getId(), nexState);
-//        }
+        String nexState = null;
+        if (state == EOStateEnum.APPROVED) {
+            nexState = AdjustInvitationDocumentStateEnum.APPROVED.getValue();
+
+        } else if (state == EOStateEnum.REJECTED) {
+            nexState = AdjustInvitationDocumentStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.CANCELED) {
+            nexState = AdjustInvitationDocumentStateEnum.CANCELED.getValue();
+
+        } else if (state == EOStateEnum.SIGNING) {
+            nexState = AdjustInvitationDocumentStateEnum.PENDING.getValue();
+
+        } else if (state == EOStateEnum.RETURNED) {
+            nexState = AdjustInvitationDocumentStateEnum.REJECTED.getValue();
+
+        } else if (state == EOStateEnum.DRAFT) {
+            nexState = AdjustInvitationDocumentStateEnum.RECALL.getValue();
+
+        } else {
+            // nexState = null;
+        }
+        if (nexState != null) {
+            changeState(companyId, null, adjustInvitationDocument.getId(), nexState);
+        }
     }
 }
