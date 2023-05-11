@@ -55,6 +55,7 @@ public class EmailApi {
             for (NegotiationContractReportDetail item : list){
                 item.setMailStatus("SENT");
             }
+            negotiationContractReportDetailRepository.saveAll(list);
         }
 
         // return url download/preview file
