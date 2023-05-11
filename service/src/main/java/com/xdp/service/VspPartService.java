@@ -296,7 +296,7 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartQuotationDto> findQuotationItemsByBiddingPackage(Long companyId, String biddingPackageCode, String reOffer){
+    public List<VspPartQuotationDto> findQuotationItemsByBiddingPackage(Long companyId, String biddingPackageCode, String reOffer) {
 // lay thong tin bao gia cua cac nha thau cho cac phan
         List<BiddingPackageItemQuotation> quotationItems = biddingPackageItemQuotationRepository
                 .findByStateAndBiddingCode("QUOTED", biddingPackageCode);
@@ -350,6 +350,7 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setNote(quo.getNote());
                             biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
                             biddingPackageItemQuotationDto.setQuantity(item.getQuantity() != null ? BigDecimal.valueOf(item.getQuantity()) : BigDecimal.ZERO);
+                            biddingPackageItemQuotationDto.setVendorName(quo.getVendorName());
                             if (quo.getState().equals("QUOTED")) {
                                 list.add(biddingPackageItemQuotationDto);
                             }
@@ -525,8 +526,6 @@ public class VspPartService implements Loggable {
                 if (itemDto.getNewPricePerItemPortal() != null && !reOffer.equals("0")) {
                     totalPriceNotVAT = totalPriceNotVAT.add(itemDto.getNewPricePerItemPortal()
                                     .multiply(itemDto.getQuantity() == null ? new BigDecimal(1) : itemDto.getQuantity()))
-                            .add(packCost == null ? new BigDecimal(0) : packCost)
-                            .add(otherCost == null ? new BigDecimal(0) : otherCost)
                             .subtract(itemDto.getSalePrice() == null ? new BigDecimal(0) : itemDto.getSalePrice());
                     totalVAT = totalVAT.add((itemDto.getNewPricePerItemPortal() == null ? new BigDecimal(1) : itemDto.getNewPricePerItemPortal())
                             .multiply(itemDto.getQuantity() == null ? new BigDecimal(1) : itemDto.getQuantity())
@@ -535,8 +534,6 @@ public class VspPartService implements Loggable {
                 } else {
                     totalPriceNotVAT = totalPriceNotVAT.add((itemDto.getPricePerItem() == null ? new BigDecimal(1) : itemDto.getPricePerItem())
                                     .multiply(itemDto.getQuantity() == null ? new BigDecimal(1) : itemDto.getQuantity()))
-                            .add(packCost == null ? new BigDecimal(0) : packCost)
-                            .add(otherCost == null ? new BigDecimal(0) : otherCost)
                             .subtract(itemDto.getSalePrice() == null ? new BigDecimal(0) : itemDto.getSalePrice());
                     totalVAT = totalVAT.add((itemDto.getPricePerItem() == null ? new BigDecimal(1) : itemDto.getPricePerItem())
                             .multiply(itemDto.getQuantity() == null ? new BigDecimal(1) : itemDto.getQuantity())
@@ -544,7 +541,9 @@ public class VspPartService implements Loggable {
                             .divide(new BigDecimal(100)));
                 }
             }
-            totalPriceVAT = totalPriceNotVAT.add(totalVAT);
+            totalPriceVAT = totalPriceNotVAT.add(totalVAT)
+                    .add(packCost == null ? new BigDecimal(0) : packCost)
+                    .add(otherCost == null ? new BigDecimal(0) : otherCost);
 
             calculateDto.setTotalPriceNotVAT(totalPriceNotVAT);
             calculateDto.setTotalVAT(totalVAT);
@@ -555,7 +554,7 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public VspQuotationDto  findQuotationInfo(Long companyId, String biddingPackageCode, String reOffer) {
+    public VspQuotationDto findQuotationInfo(Long companyId, String biddingPackageCode, String reOffer) {
         Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository
                 .findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
 
