@@ -117,7 +117,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         result.setEmailGroup(List.of(emailTemplate.getEmailGroup().split(";")));
         result.setCc(List.of(emailTemplate.getCc().split(";")));
         result.setContent(config.getContent());
-        result.setStatus(config.getStatus());
+        result.setStatus(emailTemplate.getStatus());
 
         return result;
     }
