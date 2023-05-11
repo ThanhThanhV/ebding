@@ -80,6 +80,26 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return AESUtil.decryptPasswordBased(cipherText, key, ivParameterSpec);
     }
 
+    public Page<DocumentDto> filter2(Long companyId, String userId, Map<String, Object> filter, Pageable pageable) {
+
+        Page<Document> docs;
+
+        if (filter != null && !filter.isEmpty()) {
+            Long cid = Long.valueOf((String) filter.getOrDefault("companyId", companyId.toString()));
+            String biddingPackageCode = filter.containsKey("biddingPackageCode") ? String.valueOf(filter.get("biddingPackageCode")) : null;
+            String refId = filter.containsKey("refId") ? String.valueOf(filter.get("refId")) : null;
+            String refType = filter.containsKey("refType") ? String.valueOf(filter.get("refType")) : null;
+            String contentType = filter.containsKey("contentType") ? String.valueOf(filter.get("contentType")) : null;
+            String type = filter.containsKey("type") ? String.valueOf(filter.get("type")) : null;
+            String state = filter.containsKey("state") ? String.valueOf(filter.get("state")) : null;
+            docs = repository.fitler(cid, biddingPackageCode, refId, refType, contentType, type, state, pageable);
+        } else {
+            docs = repository.findAll(pageable);
+        }
+        List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
+        return new PageImpl<>(dtos, pageable, docs.getTotalElements());
+    }
+
     public Document updateOrCreate(byte[] payload, String userId, Long companyId) {
         try {
             JsonObject data = Buffer.buffer(payload).toJsonObject();
