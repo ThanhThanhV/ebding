@@ -33,7 +33,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
 
     @Transactional
     public EmailTemplate createEmailTemplate(Long cid, String uid, EmailTemplateCommand command) {
-        command.setApplication("bsr-service-test");
+        command.setApplication("ebidding-service");
         MailTemplateDto config = _emailService.createMailContent(cid, uid, command);
         if (config.getId() == null) {
             throw new EBiddingException(400, "cannot_create");
@@ -65,7 +65,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
 
     @Transactional
     public EmailTemplate updateEmailTemplate(Long cid, String uid, String emailTemplateId, EmailTemplateCommand command) {
-        command.setApplication("bsr-service");
+        command.setApplication("ebidding-service");
         Optional<EmailTemplate> check = repository.findById(emailTemplateId);
 
         if (check.isEmpty()) {
@@ -117,7 +117,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         result.setEmailGroup(List.of(emailTemplate.getEmailGroup().split(";")));
         result.setCc(List.of(emailTemplate.getCc().split(";")));
         result.setContent(config.getContent());
-        result.setStatus(config.getStatus());
+        result.setStatus(emailTemplate.getStatus());
 
         return result;
     }

@@ -1,14 +1,16 @@
 package com.xdp.service;
 
-import com.xdp.ebidding.exception.EBiddingException;
-import com.xdp.ebiddinglib.services.NotificationService;
-import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
-import com.xdp.ebiddinglib.utils.enums.TeamTypeEnum;
 import com.xdp.command.BiddingPackageVendorCreateCommand;
 import com.xdp.command.EmailSendCommand;
 import com.xdp.command.PolicyAndDeployCreateCommand;
 import com.xdp.command.PolicyAndDeployUpdateCommand;
 import com.xdp.dto.*;
+import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebiddinglib.command.MailTemplateCommand;
+import com.xdp.ebiddinglib.services.NotificationService;
+import com.xdp.ebiddinglib.services.dto.MailTemplateDto;
+import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
+import com.xdp.ebiddinglib.utils.enums.TeamTypeEnum;
 import com.xdp.event.EstimateTeamCreateEvent;
 import com.xdp.event.EstimateTeamDeletedEvent;
 import com.xdp.event.PolicyAnDeployEvent;
@@ -481,18 +483,34 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         if (state.equals(Constants.APPROVED)) {
             //test send mail
             //@@FIXME need refactor code
-            try {
-                EmailSendCommand command = EmailSendCommand.builder()
-                        .biddingPackageCode(bidding.getBiddingId())
-                        .to(Set.of("phuongtt@ngs.com.vn", "tunghd@ngs.com.vn"))
-                        .attachments(new HashSet<>())
-                        .attachmentId(new HashSet<>())
-                        .build();
+            MailTemplateCommand cmd = new MailTemplateCommand();
+            cmd.setAction("TEAM_TYPE_EXPERT_NOTICE");
+            cmd.setCode("ebidding.policy-and-deploy.test3");
+            MailTemplateDto mailDto = new MailTemplateDto();
 
-                email.preSend(cid, uid, null, "evaluation_form", command, result);
-            } catch (Exception ex) {
-                log.error(ex);
+            //get content from action and code
+            try {
+                mailDto = email.getMailContent(cid, cmd);
+            } catch (Exception e) {
+                log.error("GET_CONTNENT: " + e.getMessage());
             }
+
+            EmailSendCommand command = EmailSendCommand.builder()
+                    .biddingPackageCode(bidding.getBiddingId())
+                    .to(Set.of("phuongtt@ngs.com.vn", "tunghd@ngs.com.vn"))
+                    .content("Test: " + result.getBiddingId() + " fill " + mailDto.getContent())
+                    .subject("Test: " + mailDto.getTitle())
+                    .attachments(new HashSet<>())
+                    .attachmentId(new HashSet<>())
+                    .build();
+
+            //pre send mail: fill content ...
+            try {
+                email.preSend(cid, uid, null, "evaluation_form", command, result);
+            } catch (Exception e) {
+                log.error("PRE_SEND: " + e.getMessage());
+            }
+
         }
 //        update state of bidding package after policy deploy is approved
         if (Constants.APPROVED.equals(state) && bidding.getBiddingId() != null) {
@@ -606,7 +624,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             String idNewest = "";
             Date dateNewest = null;
             for (String key : compareTeam.keySet()) {
-                if (!key.contains(deployCode)){
+                if (!key.contains(deployCode)) {
                     continue;
                 }
                 if (dateNewest == null) {
@@ -623,7 +641,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
         List<PolicyDeployAndTeam> teamResult = new ArrayList<>();
         for (PolicyDeployAndTeam team : deploymentTeams) {
-            for (String idNewest : idsNewest){
+            for (String idNewest : idsNewest) {
                 if (team.getPolicyDeployId().equals(idNewest)) {
                     teamResult.add(team);
                 }
