@@ -52,7 +52,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
                     .templateCode(genCode())
                     .title(command.getTitle())
                     .noticeConfigId(config.getId())
-                    .typeMail(command.getType())
+                    .typeMail(command.getTypeMail())
                     .channel(command.getChannel())
                     .locale(command.getLocale())
                     .emailGroup(String.valueOf(emailGroup))
@@ -86,6 +86,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
 
         MailTemplateDto config = _emailService.updateMailContent(cid, uid, emailTemplate.getNoticeConfigId(), command);
         emailTemplate.setTitle(command.getTitle());
+        emailTemplate.setTypeMail(command.getTypeMail());
         emailTemplate.setEmailGroup(String.valueOf(emailGroup));
         emailTemplate.setCc(String.valueOf(cc));
         emailTemplate.setImpact(command.getImpact());
