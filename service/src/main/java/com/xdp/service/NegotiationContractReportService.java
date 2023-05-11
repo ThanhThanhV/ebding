@@ -228,6 +228,8 @@ public class NegotiationContractReportService {
                     .negotiationDate(item.getNegotiationDate())
                     .selectionPlanId(item.getSelectionPlanId())
                     .partCode(item.getPartCode())
+                    .executedContract(item.getExecutedContract())
+                    .warrantyPeriod(item.getWarrantyPeriod())
                     .accept(item.getAccept())
                     .vendorCode(commands.getVendorCode())
                     .build();
@@ -334,6 +336,8 @@ public class NegotiationContractReportService {
                 detail.setAccept(command.getAccept());
                 detail.setNegotiationDate(command.getNegotiationDate());
                 detail.setSelectionPlanId(command.getSelectionPlanId());
+                detail.setWarrantyPeriod(command.getWarrantyPeriod());
+                detail.setExecutedContract(command.getExecutedContract());
 
                 if (command.getTotalPrice() != null) {
                     detail.setTotalPrice(new Gson().toJson(command.getTotalPrice()));

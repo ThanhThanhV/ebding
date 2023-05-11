@@ -1,10 +1,12 @@
 package com.xdp.api;
 
+import com.xdp.command.EmailSendCommand;
 import com.xdp.ebiddinglib.command.MailTemplateCommand;
 import com.xdp.ebiddinglib.command.SendEmailCommand;
 import com.xdp.ebiddinglib.services.EmailService;
-import com.xdp.command.EmailSendCommand;
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.model.NegotiationContractReportDetail;
+import com.xdp.repository.NegotiationContractReportDetailRepository;
 import com.xdp.service.BiddingPackageService;
 import com.xdp.service.RequestForQuotationService;
 import com.xdp.utils.enums.BiddingPackageEnum;
@@ -28,6 +30,7 @@ public class EmailApi {
     private final RequestForQuotationService requestForQuotationService;
     private final BiddingPackageService biddingPackageService;
     private final EmailService _emailService;
+    private final NegotiationContractReportDetailRepository negotiationContractReportDetailRepository;
 
     @Value("${nspace.externService.storage.previewUri:https://api.xdp.vn/xdp/storage}")
     public String storagePreviewPublicUrl;
@@ -41,9 +44,17 @@ public class EmailApi {
         }
 
 //        update state of bidding package is invitation bidding
-        if(!StringUtils.isEmpty(cmd.getBiddingPackageCode())){
+        if (!StringUtils.isEmpty(cmd.getBiddingPackageCode())) {
             biddingPackageService.changeState(companyId, null, cmd.getBiddingPackageCode(),
                     BiddingPackageEnum.INVITATION_BIDDING.getValue(), null);
+        }
+        if (cmd.getId() != null) {
+            List<NegotiationContractReportDetail> list =
+                    negotiationContractReportDetailRepository.findByNegotiationContractReportId(cmd.getId());
+
+            for (NegotiationContractReportDetail item : list){
+                item.setMailStatus("SENT");
+            }
         }
 
         // return url download/preview file
@@ -60,11 +71,11 @@ public class EmailApi {
         Pattern pattern = Pattern.compile(regex);
 
         List<String> userTo = new ArrayList<>();
-        for(String email : cmd.getTo()){
+        for (String email : cmd.getTo()) {
             String i = email;
             //Create instance of matcher
-                Matcher matcher = pattern.matcher(email);
-            if(matcher.matches()){
+            Matcher matcher = pattern.matcher(email);
+            if (matcher.matches()) {
                 userTo.add(email);
             }
         }
