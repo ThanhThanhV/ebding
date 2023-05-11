@@ -1,0 +1,164 @@
+package com.xdp.service;
+
+import com.google.gson.Gson;
+import com.xdp.command.*;
+import com.xdp.dto.AdjustInvitationDocumentDto;
+import com.xdp.dto.AdjustInvitationDocumentItemDto;
+import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.lib.service.BaseService;
+import com.xdp.lib.utils.Constants;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.AdjustInvitationDocument;
+import com.xdp.model.AdjustInvitationDocumentItem;
+import com.xdp.repository.AdjustInvitationDocumentItemRepository;
+import com.xdp.repository.AdjustInvitationDocumentRepository;
+import com.xdp.utils.enums.BiddingReportStateEnum;
+import com.xdp.utils.enums.EOStateEnum;
+import org.springframework.beans.BeanUtils;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Service
+public class AdjustInvitationDocumentService extends BaseService<AdjustInvitationDocument, String, AdjustInvitationDocumentRepository> implements Loggable {
+
+    private AdjustInvitationDocumentItemRepository adjustInvitationDocumentItemRepository;
+
+    public AdjustInvitationDocumentService(AdjustInvitationDocumentRepository repository,
+                                           AdjustInvitationDocumentItemRepository adjustInvitationDocumentItemRepository) {
+        super(repository);
+        this.adjustInvitationDocumentItemRepository = adjustInvitationDocumentItemRepository;
+    }
+
+    @Transactional
+    public AdjustInvitationDocumentDto create(Long companyId, String actorId, AdjustInvitationDocumentCommand command) throws Exception {
+        AdjustInvitationDocument adjustInvitationDocument = MapperUtils.map(command, AdjustInvitationDocument.class);
+
+        adjustInvitationDocument.setLetters(new Gson().toJson(command.getLetters()));
+        adjustInvitationDocument.setCompanyId(companyId);
+
+        adjustInvitationDocument = repository.save(adjustInvitationDocument);
+
+        List<AdjustInvitationDocumentItemCommand> items = command.getItems();
+        List<AdjustInvitationDocumentItem> adjustInvitationDocumentItems = new ArrayList<>();
+        String adjustInvitationDocumentId = adjustInvitationDocument.getId();
+
+        items.forEach((item) -> {
+            AdjustInvitationDocumentItem adjustInvitationDocumentItem = MapperUtils.map(item, AdjustInvitationDocumentItem.class);
+            adjustInvitationDocumentItem.setAdjustInvitationDocumentId(adjustInvitationDocumentId);
+            adjustInvitationDocumentItem.setCompanyId(companyId);
+            adjustInvitationDocumentItems.add(adjustInvitationDocumentItem);}
+        );
+
+        List<AdjustInvitationDocumentItem> newAdjustInvitationDocumentItems = adjustInvitationDocumentItemRepository.saveAll(adjustInvitationDocumentItems);
+
+        AdjustInvitationDocumentDto res = MapperUtils.map(adjustInvitationDocument, AdjustInvitationDocumentDto.class);
+        res.setItems(MapperUtils.map(newAdjustInvitationDocumentItems, AdjustInvitationDocumentItemDto.class));
+
+        return res;
+    }
+
+    @Transactional
+    public AdjustInvitationDocumentDto update(Long companyId, String actorId, String id, AdjustInvitationDocumentCommand command) {
+        AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+
+        adjustInvitationDocument.setLetters(new Gson().toJson(command.getLetters()));
+
+        adjustInvitationDocument = repository.save(adjustInvitationDocument);
+
+        List<AdjustInvitationDocumentItemCommand> items = command.getItems();
+        List<AdjustInvitationDocumentItem> adjustInvitationDocumentItems = new ArrayList<>();
+        String adjustInvitationDocumentId = adjustInvitationDocument.getId();
+
+        // get old list
+        List<AdjustInvitationDocumentItem> orgAdjustInvitationDocumentItems = adjustInvitationDocumentItemRepository
+                .findByCompanyIdAndAdjustInvitationDocumentIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
+
+        HashMap<String, AdjustInvitationDocumentItem> itemMapping = new HashMap<>();
+
+        for (AdjustInvitationDocumentItem item: orgAdjustInvitationDocumentItems) {
+            itemMapping.put(item.getId(), item);
+        }
+
+        items.forEach((item) -> {
+            if (itemMapping.containsKey(item.getId())) {
+                AdjustInvitationDocumentItem adjustInvitationDocumentItem = itemMapping.get(item.getId());
+                BeanUtils.copyProperties(item, adjustInvitationDocumentItem, "id");
+                adjustInvitationDocumentItems.add(adjustInvitationDocumentItem);
+                itemMapping.remove(item.getId());
+            }
+            else {
+                AdjustInvitationDocumentItem adjustInvitationDocumentItem = MapperUtils.map(item, AdjustInvitationDocumentItem.class);
+                adjustInvitationDocumentItem.setAdjustInvitationDocumentId(adjustInvitationDocumentId);
+                adjustInvitationDocumentItem.setCompanyId(companyId);
+                adjustInvitationDocumentItems.add(adjustInvitationDocumentItem);}
+            }
+        );
+
+        List<AdjustInvitationDocumentItem> newAdjustInvitationDocumentItems = adjustInvitationDocumentItemRepository.saveAll(adjustInvitationDocumentItems);
+
+        if (itemMapping.size() > 0) {
+            List<AdjustInvitationDocumentItem> removedAdjustInvitationDocumentItems = new ArrayList(itemMapping.values());
+            adjustInvitationDocumentItemRepository.deleteAll(removedAdjustInvitationDocumentItems);
+        }
+
+        AdjustInvitationDocumentDto res = MapperUtils.map(adjustInvitationDocument, AdjustInvitationDocumentDto.class);
+        res.setItems(MapperUtils.map(newAdjustInvitationDocumentItems, AdjustInvitationDocumentItemDto.class));
+
+        return res;
+    }
+
+    @Transactional
+    public AdjustInvitationDocumentDto detail(Long companyId, String actorId, String id) {
+        AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+
+        List<AdjustInvitationDocumentItem> newAdjustInvitationDocumentItems = adjustInvitationDocumentItemRepository
+                .findByCompanyIdAndAdjustInvitationDocumentIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
+
+        AdjustInvitationDocumentDto res = MapperUtils.map(adjustInvitationDocument, AdjustInvitationDocumentDto.class);
+        res.setItems(MapperUtils.map(newAdjustInvitationDocumentItems, AdjustInvitationDocumentItemDto.class));
+
+        return res;
+    }
+
+    @Transactional
+    public AdjustInvitationDocument changeState(Long companyId, String actorId, String id, String state) {
+        AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        //@@@FIXME: check state
+        adjustInvitationDocument.setState(state);
+        return repository.save(adjustInvitationDocument);
+    }
+
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+        AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+
+//        String nexState = null;
+//        if (state == EOStateEnum.APPROVED) {
+//            nexState = BiddingReportStateEnum.APPROVED.getValue();
+//
+//        } else if (state == EOStateEnum.REJECTED) {
+//            nexState = BiddingReportStateEnum.CANCELED.getValue();
+//
+//        } else if (state == EOStateEnum.CANCELED) {
+//            nexState = BiddingReportStateEnum.CANCELED.getValue();
+//
+//        } else if (state == EOStateEnum.SIGNING) {
+//            nexState = BiddingReportStateEnum.PENDING.getValue();
+//
+//        } else if (state == EOStateEnum.RETURNED) {
+//            nexState = BiddingReportStateEnum.REJECTED.getValue();
+//
+//        } else if (state == EOStateEnum.DRAFT) {
+//            nexState = BiddingReportStateEnum.RECALL.getValue();
+//
+//        } else {
+//            // nexState = null;
+//        }
+//        if (nexState != null) {
+//            changeState(companyId, null, adjustInvitationDocument.getId(), nexState);
+//        }
+    }
+}
