@@ -36,5 +36,8 @@ public class HsDetailCreateUpdateCommand implements Serializable {
     //    ghi chu
     private String remark;
 
+//    nguon von su dung cho dieu chinh du toan
+    private String fundResource;
+
     private List<HsVendorCommand> vendors;
 }
