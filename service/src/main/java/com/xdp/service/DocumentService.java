@@ -216,96 +216,99 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
     private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state, String reason,
                                 List<Document> docs, ReceiveEOfficeCommand documentAction) {
-        // chủ trương & tổ triển khai
-        // PolicyAndDeploy
-        if (Objects.equals(refType, PolicyAndDeploy.class.getSimpleName())) {
-            StaticContextAccessor.getBean(PolicyAndDeployService.class).handleEOffice(companyId, refId, state, reason);
-        }
-        // VendorSelectionPlan
-        else if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
-            StaticContextAccessor.getBean(VendorSelectionPlanService.class).handleEOffice(companyId, refId, state, reason);
-        }
-        // AppraisalBiddingDocument
-        else if (Objects.equals(refType, AppraisalBiddingDocument.class.getSimpleName())) {
-            StaticContextAccessor.getBean(AppraisalBiddingDocumentService.class).handleEOffice(companyId, refId, state, reason);
-        }
-        // EstimateAppraisal
-        else if (Objects.equals(refType, EstimateAppraisal.class.getSimpleName())) {
-            StaticContextAccessor.getBean(EstimateAppraisalService.class).handleEOffice(companyId, refId, state, reason);
-        }
-        // BiddingPackageLetter
-        else if (Objects.equals(refType, BiddingPackageLetter.class.getSimpleName())) {
-            StaticContextAccessor.getBean(BiddingPackageLetterService.class).handleEOffice(companyId, refId, state, reason);
-        }
-        // RequestForQuotation
-        else if (Objects.equals(refType, RequestForQuotation.class.getSimpleName())) {
-            StaticContextAccessor.getBean(RequestForQuotationService.class).handleEOffice(companyId, refId, state, reason);
-        }
-        // BiddingDocument
-        else if (Objects.equals(refType, BiddingDocument.class.getSimpleName())) {
-            StaticContextAccessor.getBean(BiddingDocumentService.class).handleEOffice(companyId, refId, state, reason);
-        }
-        // BidsOpenReport
-        else if (Objects.equals(refType, BidsOpenReport.class.getSimpleName())) {
-            StaticContextAccessor.getBean(BidsOpenReportService.class).handleEOffice(companyId, refId, state, reason);
-        }
-        // BiddingPackage
-        else if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
-
-            HashMap<String, String> refObjects = new HashMap<>();
-            docs.forEach(item -> {
-                if (!Objects.equals(item.getState(), EOStateEnum.APPROVED.getValue())) {
-                    refObjects.put(item.getRefType(), item.getRefId());
-                }
-            });
-
-            // vòng loop
-            for (String _refType : refObjects.keySet()) {
-                updateRefState(companyId, _refType, refObjects.get(_refType), state, docs, documentAction);
+        try {
+            // chủ trương & tổ triển khai
+            // PolicyAndDeploy
+            if (Objects.equals(refType, PolicyAndDeploy.class.getSimpleName())) {
+                StaticContextAccessor.getBean(PolicyAndDeployService.class).handleEOffice(companyId, refId, state, reason);
             }
-        }
-        // BiddingPackage QA
-        else if (List.of("BiddingPackageQA_HSDT", "BiddingPackageQA").contains(refType)) {
-            StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class).handleEOffice(companyId, refId, state, reason, docs);
-        }
-        // BiddingPackage
-        else if (Objects.equals(refType, BidOpenRequestReport.class.getSimpleName())) {
-            StaticContextAccessor.getBean(BoRequestReportService.class).handleEOffice(companyId, refId, state, reason);
-        }
-        // BiddingReport
-        else if (Objects.equals(refType, BiddingReport.class.getSimpleName())) {
-            StaticContextAccessor.getBean(BiddingReportService.class).handleEOffice(companyId, refId, state, reason);
-        }
-        // BiddingDecisionNote
-        else if (Objects.equals(refType, BiddingDecisionNote.class.getSimpleName())) {
-            StaticContextAccessor.getBean(BiddingDecisionNoteService.class).handleEOffice(companyId, refId, state, reason);
-        }
-        // NegotiationContractReport
-        else if (Objects.equals(refType, NegotiationContractReport.class.getSimpleName())) {
-            StaticContextAccessor.getBean(NegotiationContractReportService.class).handleEOffice(companyId, refId, state, reason);
-        }
-        // DocumentAppraisalReport
-        else if (Objects.equals(refType, DocumentAppraisalReport.class.getSimpleName())) {
-            StaticContextAccessor.getBean(DocumentAppraisalReportService.class).handleEOffice(companyId, refId, state, reason);
-        }
-        // EvaluationDocument
-        else if (Objects.equals(refType, EvaluationDocument.class.getSimpleName())) {
-            StaticContextAccessor.getBean(EvaluationDocumentService.class).handleEOffice(companyId, refId, state, reason);
-        }
-        // EvaluationDocument
-        else if (Objects.equals(refType, HandleSituationLetter.class.getSimpleName())) {
-            StaticContextAccessor.getBean(HandleSituationLetterService.class).handleEOffice(companyId, refId, state, reason);
-        }
-        // SingleContract
-        else if (Objects.equals(refType, SingleContract.class.getSimpleName())) {
-            StaticContextAccessor.getBean(SingleContractService.class).handleEOffice(companyId, refId, state, reason, documentAction);
-        }
-        // BiddingPackageApproval
-        else if (Objects.equals(refType, BiddingPackageApproval.class.getSimpleName())) {
-            StaticContextAccessor.getBean(BiddingPackageApprovalService.class).handleEOffice(companyId, refId, state, reason);
-        }
-        else {
-            throw new EBiddingException(500, "refType-not-found");
+            // VendorSelectionPlan
+            else if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
+                StaticContextAccessor.getBean(VendorSelectionPlanService.class).handleEOffice(companyId, refId, state, reason);
+            }
+            // AppraisalBiddingDocument
+            else if (Objects.equals(refType, AppraisalBiddingDocument.class.getSimpleName())) {
+                StaticContextAccessor.getBean(AppraisalBiddingDocumentService.class).handleEOffice(companyId, refId, state, reason);
+            }
+            // EstimateAppraisal
+            else if (Objects.equals(refType, EstimateAppraisal.class.getSimpleName())) {
+                StaticContextAccessor.getBean(EstimateAppraisalService.class).handleEOffice(companyId, refId, state, reason);
+            }
+            // BiddingPackageLetter
+            else if (Objects.equals(refType, BiddingPackageLetter.class.getSimpleName())) {
+                StaticContextAccessor.getBean(BiddingPackageLetterService.class).handleEOffice(companyId, refId, state, reason);
+            }
+            // RequestForQuotation
+            else if (Objects.equals(refType, RequestForQuotation.class.getSimpleName())) {
+                StaticContextAccessor.getBean(RequestForQuotationService.class).handleEOffice(companyId, refId, state, reason);
+            }
+            // BiddingDocument
+            else if (Objects.equals(refType, BiddingDocument.class.getSimpleName())) {
+                StaticContextAccessor.getBean(BiddingDocumentService.class).handleEOffice(companyId, refId, state, reason);
+            }
+            // BidsOpenReport
+            else if (Objects.equals(refType, BidsOpenReport.class.getSimpleName())) {
+                StaticContextAccessor.getBean(BidsOpenReportService.class).handleEOffice(companyId, refId, state, reason);
+            }
+            // BiddingPackage
+            else if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
+
+                HashMap<String, String> refObjects = new HashMap<>();
+                docs.forEach(item -> {
+                    if (!Objects.equals(item.getState(), EOStateEnum.APPROVED.getValue())) {
+                        refObjects.put(item.getRefType(), item.getRefId());
+                    }
+                });
+
+                // vòng loop
+                for (String _refType : refObjects.keySet()) {
+                    updateRefState(companyId, _refType, refObjects.get(_refType), state, docs, documentAction);
+                }
+            }
+            // BiddingPackage QA
+            else if (List.of("BiddingPackageQA_HSDT", "BiddingPackageQA").contains(refType)) {
+                StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class).handleEOffice(companyId, refId, state, reason, docs);
+            }
+            // BiddingPackage
+            else if (Objects.equals(refType, BidOpenRequestReport.class.getSimpleName())) {
+                StaticContextAccessor.getBean(BoRequestReportService.class).handleEOffice(companyId, refId, state, reason);
+            }
+            // BiddingReport
+            else if (Objects.equals(refType, BiddingReport.class.getSimpleName())) {
+                StaticContextAccessor.getBean(BiddingReportService.class).handleEOffice(companyId, refId, state, reason);
+            }
+            // BiddingDecisionNote
+            else if (Objects.equals(refType, BiddingDecisionNote.class.getSimpleName())) {
+                StaticContextAccessor.getBean(BiddingDecisionNoteService.class).handleEOffice(companyId, refId, state, reason);
+            }
+            // NegotiationContractReport
+            else if (Objects.equals(refType, NegotiationContractReport.class.getSimpleName())) {
+                StaticContextAccessor.getBean(NegotiationContractReportService.class).handleEOffice(companyId, refId, state, reason);
+            }
+            // DocumentAppraisalReport
+            else if (Objects.equals(refType, DocumentAppraisalReport.class.getSimpleName())) {
+                StaticContextAccessor.getBean(DocumentAppraisalReportService.class).handleEOffice(companyId, refId, state, reason);
+            }
+            // EvaluationDocument
+            else if (Objects.equals(refType, EvaluationDocument.class.getSimpleName())) {
+                StaticContextAccessor.getBean(EvaluationDocumentService.class).handleEOffice(companyId, refId, state, reason);
+            }
+            // EvaluationDocument
+            else if (Objects.equals(refType, HandleSituationLetter.class.getSimpleName())) {
+                StaticContextAccessor.getBean(HandleSituationLetterService.class).handleEOffice(companyId, refId, state, reason);
+            }
+            // SingleContract
+            else if (Objects.equals(refType, SingleContract.class.getSimpleName())) {
+                StaticContextAccessor.getBean(SingleContractService.class).handleEOffice(companyId, refId, state, reason, documentAction);
+            }
+            // BiddingPackageApproval
+            else if (Objects.equals(refType, BiddingPackageApproval.class.getSimpleName())) {
+                StaticContextAccessor.getBean(BiddingPackageApprovalService.class).handleEOffice(companyId, refId, state, reason);
+            } else {
+                throw new EBiddingException(500, "refType-not-found");
+            }
+        } catch (Exception ex) {
+            log.error(ex);
         }
     }
 
