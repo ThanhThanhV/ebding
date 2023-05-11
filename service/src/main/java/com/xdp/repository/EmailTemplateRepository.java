@@ -26,7 +26,7 @@ public interface EmailTemplateRepository extends BaseRepo<EmailTemplate, String>
             "and (d.channel IN :channel OR COALESCE(:channel, '#') = '#') " +
             "and (d.locale IN :locale OR COALESCE(:locale, '#') = '#') " +
             "and (d.emailGroup IN :emailGroup OR COALESCE(:emailGroup, '#') = '#') " +
-            "and (d.status = status OR COALESCE(:status, 9) = 9) " +
+            "and (d.status = :status OR COALESCE(:status, 9) = 9) " +
             "order by d.createDate desc " +
             "")
     Page filterAndFind(Set<String> typeMail, Set<String> channel,
