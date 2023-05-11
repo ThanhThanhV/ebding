@@ -2,14 +2,8 @@ package com.xdp.service;
 
 import com.xdp.dto.BpUnusualSituationDto;
 import com.xdp.lib.utils.Loggable;
-import com.xdp.model.BidOpenRequestReport;
-import com.xdp.model.BiddingDecisionNote;
-import com.xdp.model.BiddingPackageLetter;
-import com.xdp.model.HandleSituationLetter;
-import com.xdp.repository.BiddingDecisionNoteRepository;
-import com.xdp.repository.BiddingPackageLetterRepository;
-import com.xdp.repository.BoRequestReportRepository;
-import com.xdp.repository.HandleSituationLetterRepository;
+import com.xdp.model.*;
+import com.xdp.repository.*;
 import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -29,6 +23,7 @@ public class BpUnusualSituationService implements Loggable {
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
     private final BiddingDecisionNoteRepository biddingDecisionNoteRepository;
     private final HandleSituationLetterRepository handleSituationLetterRepository;
+    private final AdjustInvitationDocumentRepository adjustInvitationDocumentRepository;
 
     @Transactional(readOnly = true)
     public List<BpUnusualSituationDto> filterByBiddingPackage(Long companyId, String biddingPackageCode){
@@ -103,6 +98,23 @@ public class BpUnusualSituationService implements Loggable {
                     .description(item.getTitle())
                     .state(item.getState())
                     .type(HANDLE_SITUATION)
+                    .createBy(item.getCreateBy())
+                    .createDate(item.getCreateDate())
+                    .modifiedDate(item.getModifiedDate())
+                    .version(item.getVersion())
+                    .build();
+            result.add(dto);
+        }
+
+        List<AdjustInvitationDocument> adjustInvitationDocuments =
+                adjustInvitationDocumentRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                        (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        for(AdjustInvitationDocument item : adjustInvitationDocuments){
+            BpUnusualSituationDto dto = BpUnusualSituationDto.builder()
+                    .id(item.getId())
+                    .description(item.getTitle())
+                    .state(item.getState())
+                    .type(Constants.ADJUST_INVITATION_DOCUMENT)
                     .createBy(item.getCreateBy())
                     .createDate(item.getCreateDate())
                     .modifiedDate(item.getModifiedDate())

@@ -464,7 +464,11 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         }
 
         Date now = Date.from(Instant.now());
-        String POCode = "PO/CODE-" + now.getTime();
+        String POCode = "";
+        if (singleContract.getPoNumber() == null) {
+            POCode = String.valueOf(now.getTime());
+        } else POCode = singleContract.getPoNumber();
+
         BigDecimal totalCost = new BigDecimal(0);
         Integer countLine = 0;
         Integer number = 1;
@@ -558,6 +562,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-po");
 
         singleContract.setSyncStatus("SYNCED");
+        singleContract.setPoNumber(POCode);
         repository.save(singleContract);
     }
 
