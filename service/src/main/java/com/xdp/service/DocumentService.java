@@ -677,7 +677,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     applicationEventPublisher.publishEvent(new DecideCreateAfterSignOffEvent(companyId, dto));
                 } catch (Exception ex) {
                     log.error(ex.getMessage());
-                    throw new EBiddingException(400, ex.getMessage());
+                    //throw new EBiddingException(400, ex.getMessage());
                 }
                 break;
             case RETURNED:
@@ -685,8 +685,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             case CANCELED:
             case DRAFT:
                 log.info("[Debug - other] =" + state);
-                this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, documentAction.getReason(), docs, documentAction);
-                this.updateDocumentState(docs, state, documentAction);
+                try {
+                    this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, documentAction.getReason(), docs, documentAction);
+                    this.updateDocumentState(docs, state, documentAction);
+                } catch (Exception ex) {
+                    log.error(ex.getMessage());
+                    //throw new EBiddingException(400, ex.getMessage());
+                }
                 break;
             case SIGNING:
                 // inProcessing

@@ -30,4 +30,5 @@ public class DecisionCommand implements Serializable {
     private String description; // trích yếu
     private String type;
     private String refType;
+    private String ebiddingType;
 }
