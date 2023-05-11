@@ -6,11 +6,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.ebidding.handler.HandleJson;
+import com.xdp.ebiddinglib.command.MailTemplateCommand;
 import com.xdp.ebiddinglib.command.SendEmailCommand;
 import com.xdp.ebiddinglib.services.EmailService;
 import com.xdp.ebiddinglib.services.NotificationService;
 import com.xdp.command.EmailConfigCreateCommand;
 import com.xdp.command.EmailSendCommand;
+import com.xdp.ebiddinglib.services.dto.MailTemplateDto;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.model.EmailConfig;
@@ -201,6 +203,13 @@ public class EmailConfigService extends BaseService<EmailConfig, String, EmailCo
                 .build();
 
         return _emailService.send(command);
+    }
+
+    public MailTemplateDto getMailContent(Long cid, MailTemplateCommand cmd){
+        cmd.setCompanyId(cid);
+        cmd.setApplication("ebidding-service-test");
+        cmd.setChannel("email");
+        return _emailService.getMailContentByTemplate(cmd);
     }
 
 //    public List<String> nextState(String currentState, String state){

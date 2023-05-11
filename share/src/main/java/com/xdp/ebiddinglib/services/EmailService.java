@@ -223,6 +223,9 @@ public class EmailService {
             return (MailTemplateDto) response.getData();
         } catch (Exception e) {
             log.error(e.getMessage());
+            if (e.getMessage().contains("400")){
+                throw new BusinessException("400", "email_template_is_exist");
+            }
             throw new BusinessException("500", e.getMessage());
         }
     }
