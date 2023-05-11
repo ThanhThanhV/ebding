@@ -481,14 +481,18 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         if (state.equals(Constants.APPROVED)) {
             //test send mail
             //@@FIXME need refactor code
-            EmailSendCommand command = EmailSendCommand.builder()
-                    .biddingPackageCode(bidding.getBiddingId())
-                    .to(Set.of("phuongtt@ngs.com.vn","tunghd@ngs.com.vn"))
-                    .attachments(new HashSet<>())
-                    .attachmentId(new HashSet<>())
-                    .build();
+            try {
+                EmailSendCommand command = EmailSendCommand.builder()
+                        .biddingPackageCode(bidding.getBiddingId())
+                        .to(Set.of("phuongtt@ngs.com.vn", "tunghd@ngs.com.vn"))
+                        .attachments(new HashSet<>())
+                        .attachmentId(new HashSet<>())
+                        .build();
 
-            email.preSend(cid, uid, null, "evaluation_form",  command, result);
+                email.preSend(cid, uid, null, "evaluation_form", command, result);
+            } catch (Exception ex) {
+                log.error(ex);
+            }
         }
 //        update state of bidding package after policy deploy is approved
         if (Constants.APPROVED.equals(state) && bidding.getBiddingId() != null) {

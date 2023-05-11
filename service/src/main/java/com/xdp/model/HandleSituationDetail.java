@@ -53,4 +53,8 @@ public class HandleSituationDetail extends PersistableEntity<String> {
     //    ghi chu
     @Column(columnDefinition = "nvarchar(1000)")
     private String remark;
+
+    //    nguon von su dung cho dieu chinh du toan
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String fundResource;
 }
