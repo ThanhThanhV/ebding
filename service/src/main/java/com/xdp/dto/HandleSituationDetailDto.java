@@ -29,6 +29,7 @@ public class HandleSituationDetailDto {
     private Date negotiationTime;
     private String negotiationContent;
     private String remark;
+    private String fundResource;
     private List<HandleSituationVendor> vendors;
 
     public List<String> getNegotiationContent() {
