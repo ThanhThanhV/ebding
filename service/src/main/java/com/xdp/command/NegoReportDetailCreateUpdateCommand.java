@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.persistence.Column;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
@@ -19,7 +20,8 @@ import java.util.List;
 public class NegoReportDetailCreateUpdateCommand implements Serializable {
     private String partCode;
     private String accept;
-
+    private String executedContract; // thời gian thực hiện hợp đồng
+    private String warrantyPeriod; //thời gian bảo hành
     private Date negotiationDate; //1 2 //thời gian đàm phán
     private String selectionPlanId; // phạm vi công việc
     private List<TotalPriceDto> totalPrice;

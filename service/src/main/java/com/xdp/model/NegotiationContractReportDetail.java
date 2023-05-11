@@ -76,7 +76,12 @@ public class NegotiationContractReportDetail extends PersistableEntity<String> {
     private String estimateBudgetAdjustValue; // dự toán điều chỉnh
     @Column(columnDefinition = "nvarchar(500)")
     private String estimateBudgetAdjustUnit; // dự toán điều chỉnh
+    @Column(columnDefinition = "nvarchar(500)")
+    private String executedContract; // thời gian thực hiện hợp đồng
+    @Column(columnDefinition = "nvarchar(500)")
+    private String warrantyPeriod; //thời gian bảo hành
     //    @Column(columnDefinition = "nvarchar(500)")
 //    private String teamSign; // thống nhất kí tên --> lưu json
     private String evaluationId; // id đánh giá tài chính
+    private String mailStatus; // trạng thái gửi mail
 }
