@@ -30,6 +30,8 @@ public class NegotiationReportDetailDto {
     private String selectionPlanId; // phạm vi công việc
     private String reportContent; // nội dung biên bản
     private String totalPrice; // Nội dung Kiến nghị
+    private String mailStatus; // trạng thái gửi mail
+
 
     public List<ReportCotentDto> getReportContent() {
         try {

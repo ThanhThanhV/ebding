@@ -39,7 +39,7 @@ public class NegotiationContractReportDetailDto {
     private BudgetAdjustDto budgetAdjust; // điều chỉnh dự toán --> lưu json
     private String vendorCode; // mã nhà thầu
     private String evaluationId; // mã nhà thầu
-//    private String teamSign; // thống nhất kí tên --> lưu json
+    private String mailStatus;
 
     public List<NegotiationBuyerDto> getNegotiationBuyer() {
         try {
