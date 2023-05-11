@@ -119,6 +119,7 @@ public class HandleSituationDetailService implements Serializable {
                     .negotiationTime(item.getNegotiationTime())
                     .negotiationContent(negotiationContent)
                     .remark(item.getRemark())
+                    .fundResource(item.getFundResource())
                     .createDate(now)
                     .createBy(actorId)
                     .build();
