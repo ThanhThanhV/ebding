@@ -123,4 +123,16 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "and (doc.refType = :refType or COALESCE(:refType, '#') = '#') " +
             "order by doc.createDate asc ")
     List<Document> findSignedByRefTypeAndRefIdAndStatus(String biddingPackageCode, String refType, String refId, Integer status);
+
+    @Query(value = "select doc from Document doc " +
+            "where doc.companyId = :companyId " +
+            "and (doc.biddingPackageCode = :biddingPackageCode or COALESCE(:biddingPackageCode, '#') = '#') " +
+            "and (doc.refId = :refId or COALESCE(:refId, '#') = '#') " +
+            "and (doc.refType = :refType or COALESCE(:refType, '#') = '#') " +
+            "and (doc.contentType = :contentType or COALESCE(:contentType, '#') = '#') " +
+            "and (doc.type = :type or COALESCE(:type, '#') = '#') " +
+            "and (doc.state = :state or COALESCE(:state, '#') = '#') " +
+            "order by doc.createDate asc ")
+    Page<Document> fitler(Long companyId, String biddingPackageCode, String refId, String refType, String contentType,
+                          String type, String state, Pageable pageable);
 }

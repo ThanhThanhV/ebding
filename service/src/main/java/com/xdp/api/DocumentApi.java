@@ -40,6 +40,18 @@ public class DocumentApi extends BaseApi<Document, String> {
         }
     }
 
+    @GetMapping(value = "/filter")
+    public ResponseEntity filter2(@RequestHeader("cid") Long companyId,
+                                  @RequestHeader("uid") String userId,
+                                  @RequestParam Map<String, Object> filter,
+                                  Pageable pageable) {
+        try {
+            return ResponseUtils.handlerSuccess(documentService.filter2(companyId, userId, filter, pageable));
+        } catch (Exception var5) {
+            return ResponseUtils.handlerException(var5);
+        }
+    }
+
     @GetMapping(value = "/{refType}/{refId}")
     public ResponseEntity getByRefId(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
