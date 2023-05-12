@@ -144,8 +144,10 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
     public Object getCalendarInDay(Long companyId, String uid, String roomCode, String inDay) {
         try {
 //            Date start = new SimpleDateFormat("yyyy-MM-dd").parse(inDay);
+            Date inDayValue = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss").parse(inDay);
+            String tmp = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss").format(inDayValue);
             HashMap<String, String> payload = new HashMap<>() {{
-                put("filterDate", inDay);
+                put("filterDate", tmp);
                 put("mettingRoomCode", roomCode);
             }};
             BookingRoomEOfficeRequestDto bookingRoomEOfficeRequestDto = BookingRoomEOfficeRequestDto.builder()
