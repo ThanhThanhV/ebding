@@ -11,6 +11,7 @@ import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Data
 @Builder
@@ -49,7 +50,11 @@ public class BookingRoomEOfficeDto {
             if (this.members == null) {
                 return new ArrayList<>();
             }
-            return StringFormat.parsToList(this.members, ";");
+            List<String> orgMember = StringFormat.parsToList(this.members, ";");
+            return orgMember.stream().map(item -> {
+                String[] tmp = item.split("@");
+                return tmp[0];
+            }).collect(Collectors.toList());
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return new ArrayList<>();
