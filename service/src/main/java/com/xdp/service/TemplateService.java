@@ -168,6 +168,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         return new PageImpl(responseResult, pageable, result.size());
     }
 
+    @Transactional
     public Template createTemplate(Long cid, String uid, TemplateCreateCommand command) {
         Template template = new Template();
 
