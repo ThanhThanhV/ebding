@@ -2,10 +2,12 @@ package com.xdp.api;
 
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.EmailTemplateCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.EmailTemplate;
 import com.xdp.service.EmailTemplateService;
+import com.xdp.utils.constant.EBidPermission;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -25,6 +27,7 @@ public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
     }
 
     @PostMapping("/create")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity createEmailConfig(@RequestHeader("cid") Long cid,
                                             @RequestHeader("uid") String uid,
                                             @RequestBody EmailTemplateCommand cmd) {
@@ -38,6 +41,7 @@ public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
 
     //lấy default theo mã chức năng
     @GetMapping("/default-by-code")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity defaultByCodeContent(@RequestHeader("cid") Long companyId,
                                                @RequestHeader("uid") String userId,
                                                @RequestParam() String code) {
@@ -46,6 +50,7 @@ public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
 
     //lấy default theo nhóm email
     @GetMapping("/default-by-group")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity defaultByGroupContent(@RequestHeader("cid") Long companyId,
                                                 @RequestHeader("uid") String userId,
                                                 @RequestParam() String group) {
@@ -53,6 +58,7 @@ public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
     }
 
     @PutMapping("/update/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateEmailConfig(@RequestHeader("cid") Long cid,
                                             @RequestHeader("uid") String uid,
                                             @PathVariable("id") String id,
@@ -61,6 +67,7 @@ public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
     }
 
     @GetMapping("/get-by-id/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getALlProps(@RequestHeader("cid") Long cid,
                                       @RequestHeader("uid") String uid,
                                       @PathVariable("id") String id) {
@@ -68,6 +75,7 @@ public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
     }
 
     @GetMapping("/all-template")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity test(@RequestHeader("cid") Long cid,
                                @RequestHeader("uid") String uid,
                                @RequestParam(required = false) Set<String> typeMail,
@@ -81,6 +89,7 @@ public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
     }
 
     @PutMapping("/change-status/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity test1(@RequestHeader("cid") Long cid,
                                 @RequestHeader("uid") String uid,
                                 @PathVariable("id") String id,

@@ -2,11 +2,13 @@ package com.xdp.api;
 
 import com.xdp.command.SingleContractCommand;
 import com.xdp.command.SingleContractFilterCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.Document;
 import com.xdp.service.PolicyAndDeployService;
 import com.xdp.service.SingleContractService;
+import com.xdp.utils.constant.EBidPermission;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,6 +24,7 @@ public class SingleContractApi extends BaseApi<Document, String> {
     }
 
     @PostMapping(value = "/create")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity createContract(@RequestHeader("uid") String userId,
                                          @RequestHeader("cid") Long companyId,
                                          @RequestBody SingleContractCommand command) {
@@ -33,6 +36,7 @@ public class SingleContractApi extends BaseApi<Document, String> {
     }
 
     @PutMapping(value = "/update/{contractId}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateContract(@RequestHeader("uid") String userId,
                                          @RequestHeader("cid") Long companyId,
                                          @PathVariable("contractId") String contractId,
@@ -45,6 +49,7 @@ public class SingleContractApi extends BaseApi<Document, String> {
     }
 
     @PostMapping(value = "/filter")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter(@RequestHeader("uid") String userId,
                                  @RequestHeader("cid") Long companyId,
                                  @RequestBody SingleContractFilterCommand command,
@@ -57,6 +62,7 @@ public class SingleContractApi extends BaseApi<Document, String> {
     }
 
     @GetMapping(value = "/{contractId}/find")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("uid") String userId,
                                   @RequestHeader("cid") Long companyId,
                                   @PathVariable("contractId") String contractId) {
@@ -68,6 +74,7 @@ public class SingleContractApi extends BaseApi<Document, String> {
     }
 
     @GetMapping(value = "/{biddingCode}/contract-type")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getListContractType(@RequestHeader("uid") String userId,
                                               @RequestHeader("cid") Long companyId,
                                               @PathVariable("biddingCode") String biddingCode) {
@@ -79,6 +86,7 @@ public class SingleContractApi extends BaseApi<Document, String> {
     }
 
     @GetMapping(value = "/{biddingCode}/part-remain")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity checkBiddingDto(@RequestHeader("uid") String userId,
                                           @RequestHeader("cid") Long companyId,
                                           @RequestParam(required = false, defaultValue = "0") String vendorCode,
@@ -91,6 +99,7 @@ public class SingleContractApi extends BaseApi<Document, String> {
     }
 
     @PostMapping(value = "/{id}/sync-po")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity sync(@RequestHeader("uid") String userId,
                                @RequestHeader("cid") Long companyId,
                                @PathVariable("id") String id) {
@@ -103,6 +112,7 @@ public class SingleContractApi extends BaseApi<Document, String> {
     }
 
     @DeleteMapping(value = "/{id}/delete")
+    @ActionMapping(action = {EBidPermission.DELETE, EBidPermission.ADMIN})
     public ResponseEntity delete(@RequestHeader("uid") String userId,
                                @RequestHeader("cid") Long companyId,
                                @PathVariable("id") String id) {

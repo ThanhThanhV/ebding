@@ -3,10 +3,12 @@ package com.xdp.api;
 import com.xdp.command.FilterTemplateGroupCommand;
 import com.xdp.command.TemplateGroupCreateCommand;
 import com.xdp.command.TemplateGroupUpdateCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.TemplateGroup;
 import com.xdp.service.TemplateGroupService;
+import com.xdp.utils.constant.EBidPermission;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -23,6 +25,7 @@ public class TemplateGroupApi extends BaseApi<TemplateGroup, String> {
     }
 
     @PostMapping("/find")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findTemplateGroup(@RequestHeader("cid") Long cid,
                                             @RequestHeader("uid") String uid,
                                             @RequestParam(value = "letter") String letter,
@@ -32,6 +35,7 @@ public class TemplateGroupApi extends BaseApi<TemplateGroup, String> {
     }
 
     @PostMapping("/create")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity createTemplateGroup(@RequestHeader("cid") Long cid,
                                               @RequestHeader("uid") String uid,
                                               @RequestBody TemplateGroupCreateCommand command) {
@@ -39,6 +43,7 @@ public class TemplateGroupApi extends BaseApi<TemplateGroup, String> {
     }
 
     @PutMapping("/update/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateTemplateGroup(@RequestHeader("cid") Long cid,
                                               @RequestHeader("uid") String uid,
                                               @RequestBody TemplateGroupUpdateCommand command,

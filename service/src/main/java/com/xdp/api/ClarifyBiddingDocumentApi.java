@@ -1,14 +1,16 @@
 package com.xdp.api;
 
-import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.AppraisalBuyerCommand;
 import com.xdp.command.AppraisalVendorCommand;
 import com.xdp.command.ClarifyBiddingDocumentCreateCommand;
 import com.xdp.dto.ResponseDateClarifyDto;
+import com.xdp.ebidding.response.EbiddingResponse;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.ClarifyBiddingDocument;
 import com.xdp.service.ClarifyBiddingDocumentService;
+import com.xdp.utils.constant.EBidPermission;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,6 +31,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
 
     //API filter get list
     @PostMapping("/filter/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getAllBuyer(@RequestHeader("cid") Long cid,
                                       @RequestHeader("uid") String uid,
                                       @PathVariable("biddingCode") String biddingCode,
@@ -46,6 +49,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
 
     //API filter get list
     @PostMapping("/filter/portal/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity getAllVendor(@RequestHeader("cid") Long cid,
                                        @RequestHeader("uid") String uid,
                                        @PathVariable("biddingCode") String biddingCode,
@@ -62,6 +66,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
 
     //API get one
     @GetMapping("/get-by-id/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getOne(@RequestHeader("cid") Long cid,
                                  @RequestHeader("uid") String uid,
                                  @PathVariable("id") String id) {
@@ -75,6 +80,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
 
     //API get list
     @PostMapping("/get-by-ids")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getIds(@RequestHeader("cid") Long cid,
                                  @RequestHeader("uid") String uid,
                                  @RequestBody Set<String> id) {
@@ -88,6 +94,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
 
     //API create
     @PostMapping("/create")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity createAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
                                                          @RequestHeader("uid") String uid,
                                                          @RequestBody @Valid ClarifyBiddingDocumentCreateCommand command) {
@@ -101,6 +108,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
 
     //API update
     @PutMapping("/update/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateBuyer(@RequestHeader("cid") Long cid,
                                       @RequestHeader("uid") String uid,
                                       @PathVariable("id") String id,
@@ -115,6 +123,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
 
     //API update
     @PutMapping("/update/portal/{id}")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity updateVendor(@RequestHeader("cid") Long cid,
                                        @RequestHeader("uid") String uid,
                                        @PathVariable("id") String id,
@@ -128,6 +137,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
     }
 
     @PostMapping("/send")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity sendQuestionOrAnswerBuyer(@RequestHeader("cid") Long cid,
                                                     @RequestHeader("uid") String uid,
                                                     @RequestParam("type") String type,
@@ -141,6 +151,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
     }
 
     @PostMapping("/send/portal")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity sendQuestionOrAnswerVendor(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
                                                      @RequestParam("type") String type,
@@ -155,6 +166,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
 
 
     @DeleteMapping("/delete/{id}")
+    @ActionMapping(action = {EBidPermission.DELETE, EBidPermission.ADMIN})
     public ResponseEntity deleteById(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
                                      @PathVariable("id") String id) {
@@ -168,6 +180,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
 
     //API change state
     @PutMapping("/change-state")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeStateBiddingDocument(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
                                                      @RequestBody() Set<String> ids,
@@ -180,6 +193,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
     }
 
     @PutMapping("/update/{id}/response-date")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateResponseDate(@RequestHeader("cid") Long cid,
                                              @RequestHeader("uid") String uid,
                                              @PathVariable("id") String id,
@@ -193,6 +207,7 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
     }
 
     @GetMapping("/{id}/response-date")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getResponseDate(@RequestHeader("cid") Long cid,
                                           @RequestHeader("uid") String uid,
                                           @PathVariable("id") String id) {

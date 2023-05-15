@@ -498,8 +498,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             EmailSendCommand command = EmailSendCommand.builder()
                     .biddingPackageCode(bidding.getBiddingId())
                     .to(Set.of("phuongtt@ngs.com.vn", "tunghd@ngs.com.vn"))
-                    .content("Test: " + result.getBiddingId() + " fill " + mailDto.getContent())
-                    .subject("Test: " + mailDto.getTitle())
+                    .cc(Set.of("phuongtt@ngs.com.vn", "tunghd@ngs.com.vn"))
+                    .content(mailDto.getContent())
+                    .subject(mailDto.getTitle())
                     .attachments(new HashSet<>())
                     .attachmentId(new HashSet<>())
                     .build();
