@@ -2,9 +2,11 @@ package com.xdp.api;
 
 import com.xdp.command.EventTestCommand;
 import com.xdp.command.SystemConfigCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.EventService;
 import com.xdp.service.SystemConfigService;
+import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -18,12 +20,14 @@ public class SystemConfigApi {
     private final SystemConfigService systemConfigService;
 
     @GetMapping("")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity sendTest(@RequestHeader("cid") Long companyId,
                                    @RequestHeader("uid") String uid) {
         return ResponseUtils.handlerSuccess(systemConfigService.getData(companyId, uid));
     }
 
     @GetMapping("/get-by-id/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getTemplateNotice(@RequestHeader("cid") Long companyId,
                                             @RequestHeader("uid") String uid,
                                             @PathVariable("id") String id) {
@@ -31,6 +35,7 @@ public class SystemConfigApi {
     }
 
     @PostMapping("/create")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity createTemplateNotice(@RequestHeader("cid") Long companyId,
                                                @RequestHeader("uid") String uid,
                                                @RequestBody SystemConfigCommand command) {
@@ -38,6 +43,7 @@ public class SystemConfigApi {
     }
 
     @PutMapping("/update/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateTemplateNotice(@RequestHeader("cid") Long companyId,
                                                @RequestHeader("uid") String uid,
                                                @PathVariable("id") String id,
@@ -46,6 +52,7 @@ public class SystemConfigApi {
     }
 
     @DeleteMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.DELETE, EBidPermission.ADMIN})
     public ResponseEntity deleteTemplateNotice(@RequestHeader("cid") Long companyId,
                                                @RequestHeader("uid") String uid,
                                                @PathVariable("id") String id) {
@@ -53,6 +60,7 @@ public class SystemConfigApi {
     }
 
     @GetMapping("/filter")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterTemplateNotice(@RequestHeader("cid") Long companyId,
                                                @RequestHeader("uid") String uid,
                                                @RequestParam(required = false) String letter,

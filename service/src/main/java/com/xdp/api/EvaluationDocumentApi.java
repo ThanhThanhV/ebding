@@ -4,8 +4,10 @@ import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.EvaluationDocumentCommand;
 import com.xdp.command.EvaluationDocumentDetailCreateCommand;
 import com.xdp.command.EvaluationDocumentDetailFinanceCreateCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.EvaluationDocumentService;
+import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.camunda.feel.syntaxtree.In;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +23,7 @@ public class EvaluationDocumentApi {
 
     //Lấy thông tin các tiêu chí đối với loại là đánh giá Kĩ thuật
     @PostMapping("/get-evaluation")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity getEvaluation(@RequestHeader("cid") Long cid,
                                         @RequestHeader("uid") String uid,
                                         @RequestBody() EvaluationDocumentCommand command) {
@@ -31,6 +34,7 @@ public class EvaluationDocumentApi {
 
     //Lấy thông tin các tiêu chí đối với loại là Tổng hợp đánh giá Kĩ thuật
     @PostMapping("/get-evaluation/final")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity getEvaluationFinal(@RequestHeader("cid") Long cid,
                                              @RequestHeader("uid") String uid,
                                              @RequestBody() EvaluationDocumentCommand command) {
@@ -39,6 +43,7 @@ public class EvaluationDocumentApi {
 
     //Cập nhật hoặc tạo mới chi tiết 1 tiêu chí
     @PostMapping("/{evaluationDocumentId}/create-update")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity createOrUpdateEvaluationDetail(@RequestHeader("cid") Long cid,
                                                          @RequestHeader("uid") String uid,
                                                          @RequestBody() EvaluationDocumentDetailCreateCommand command,
@@ -51,6 +56,7 @@ public class EvaluationDocumentApi {
     // ~ Tài chính
     // ~ Lấy thông tin các tiêu chí đối với loại là Tài chính
     @PostMapping("/get-evaluation/finance")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity getEvaluationFinance(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
                                                @RequestBody() EvaluationDocumentCommand command) {
@@ -58,6 +64,7 @@ public class EvaluationDocumentApi {
     }
 
     @PostMapping("/finance/{biddingCode}/create-update")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity createOrUpdateEvaluationDetailFinance(@RequestHeader("cid") Long cid,
                                                                 @RequestHeader("uid") String uid,
                                                                 @RequestBody() EvaluationDocumentDetailFinanceCreateCommand command,
@@ -67,6 +74,7 @@ public class EvaluationDocumentApi {
 
     //Lấy thông tin chi tiết 1 tiêu chí đối với loại là đánh giá Tài chính
     @GetMapping("/finance/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getByEvaluationFormIdByBiddingCodeFinance(@RequestHeader("cid") Long cid,
                                                                     @RequestHeader("uid") String uid,
                                                                     @RequestParam() String evaluationType,
@@ -76,6 +84,7 @@ public class EvaluationDocumentApi {
     }
 
     @PostMapping("/finance/complete/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity completeEvaluationFinance(@RequestHeader("cid") Long cid,
                                                     @RequestHeader("uid") String uid,
                                                     @RequestParam() String evaluationType,
@@ -86,6 +95,7 @@ public class EvaluationDocumentApi {
 
     //Lấy thông tin chi tiết 1 tiêu chí đối với loại là đánh giá Kĩ thuật
     @GetMapping("/get-by-id/{evaluationDocumentId}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getByEvaluationFormId(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @PathVariable("evaluationDocumentId") String evaluationDocumentId) {
@@ -94,6 +104,7 @@ public class EvaluationDocumentApi {
 
     //Lấy thông tin chi tiết 1 tiêu chí đối với loại là Tổng họp đánh giá
     @GetMapping("/final/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity getByEvaluationFormIdByBiddingCodeFinal(@RequestHeader("cid") Long cid,
                                                                   @RequestHeader("uid") String uid,
                                                                   @RequestParam() String evaluationType,
@@ -105,6 +116,7 @@ public class EvaluationDocumentApi {
 
 
     @PostMapping("/complete/{evaluationDocumentId}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity completeEvaluationForm(@RequestHeader("cid") Long cid,
                                                  @RequestHeader("uid") String uid,
                                                  @PathVariable("evaluationDocumentId") String evaluationDocumentId) {
@@ -113,6 +125,7 @@ public class EvaluationDocumentApi {
 
 
     @PostMapping("list-bidding")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getByBiddingCode(@RequestHeader("cid") Long cid,
                                            @RequestHeader("uid") String uid,
                                            @PathVariable("biddingId") String biddingId) {
@@ -120,6 +133,7 @@ public class EvaluationDocumentApi {
     }
 
     @PostMapping("/vendor/{vendorCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity getAllByVendor(@RequestHeader("cid") Long cid,
                                          @RequestHeader("uid") String uid,
                                          @RequestBody() EvaluationDocumentCommand command,
@@ -128,6 +142,7 @@ public class EvaluationDocumentApi {
     }
 
     @GetMapping("/all-vendor/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getAllByVendor(@RequestHeader("cid") Long cid,
                                          @RequestHeader("uid") String uid,
                                          @PathVariable("biddingCode") String biddingCode) {
@@ -135,6 +150,7 @@ public class EvaluationDocumentApi {
     }
 
     @GetMapping("/all-vendor/result/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getAllResultByVendor(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
                                                @RequestParam String evaluationType,
@@ -146,6 +162,7 @@ public class EvaluationDocumentApi {
     }
 
     @GetMapping("/check")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity checkVendor(@RequestHeader("cid") Long cid,
                                       @RequestHeader("uid") String uid,
                                       @RequestParam String biddingCode,
@@ -154,6 +171,7 @@ public class EvaluationDocumentApi {
     }
 
     @GetMapping("/bidding/done")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getAllBiddingDone(@RequestHeader("cid") Long cid,
                                             @RequestHeader("uid") String uid,
                                             @RequestParam String vendorSelectionMethod,
@@ -168,6 +186,7 @@ public class EvaluationDocumentApi {
     }
 
     @GetMapping("/all-evaluation/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getAllEvaluation(@RequestHeader("cid") Long cid,
                                            @RequestHeader("uid") String uid,
                                            @RequestParam String type,
@@ -177,6 +196,7 @@ public class EvaluationDocumentApi {
 
 
     @GetMapping("/final/result/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getResult(@RequestHeader("cid") Long cid,
                                     @RequestHeader("uid") String uid,
                                     @PathVariable(value = "biddingCode") String biddingCode) {
@@ -188,6 +208,7 @@ public class EvaluationDocumentApi {
     }
 
     @PostMapping("/send")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity sendNegotiation(@RequestHeader("cid") Long cid,
                                           @RequestHeader("uid") String uid,
                                           @RequestParam List<String> evaluationDocumentId) {
@@ -195,6 +216,7 @@ public class EvaluationDocumentApi {
     }
 
     @PutMapping("/change-state/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeStateEvaluation(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @PathVariable(value = "id") String id,

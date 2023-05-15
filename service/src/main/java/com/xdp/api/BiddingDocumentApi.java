@@ -4,10 +4,12 @@ import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.BiddingDocumentCreateCommand;
 import com.xdp.command.BiddingDocumentUpdateCommand;
 import com.xdp.dto.FilterBiddingDocumentDto;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.service.BiddingDocumentService;
+import com.xdp.utils.constant.EBidPermission;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -27,6 +29,7 @@ public class BiddingDocumentApi extends BaseApi<PolicyAndDeploy, String> {
 
     //API filter get list
     @PostMapping("/filter")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterBiddingDocument(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @RequestBody FilterBiddingDocumentDto filter,
@@ -42,6 +45,7 @@ public class BiddingDocumentApi extends BaseApi<PolicyAndDeploy, String> {
 
     //API get one
     @PostMapping("/get-by-id/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getOneBiddingDocument(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @PathVariable("id") String id) {
@@ -55,6 +59,7 @@ public class BiddingDocumentApi extends BaseApi<PolicyAndDeploy, String> {
 
     //API create
     @PostMapping("/create")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity createBiddingDocument(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @RequestBody @Valid BiddingDocumentCreateCommand command) {
@@ -68,6 +73,7 @@ public class BiddingDocumentApi extends BaseApi<PolicyAndDeploy, String> {
 
     //API update
     @PostMapping("/update/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateBiddingDocument(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @PathVariable("id") String id,
@@ -81,6 +87,7 @@ public class BiddingDocumentApi extends BaseApi<PolicyAndDeploy, String> {
     }
     //API change state
     @PutMapping("/change-state/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeStateBiddingDocument(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
                                                      @PathVariable(value = "id") String id,

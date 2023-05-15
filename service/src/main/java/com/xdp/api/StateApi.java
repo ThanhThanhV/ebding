@@ -2,10 +2,12 @@ package com.xdp.api;
 
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.StateCreateCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.State;
 import com.xdp.service.StateService;
+import com.xdp.utils.constant.EBidPermission;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,6 +24,7 @@ public class StateApi extends BaseApi<State, String> {
     }
 
     @PostMapping("/create")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity createUnit(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
                                      @RequestBody StateCreateCommand cmd) {
@@ -34,6 +37,7 @@ public class StateApi extends BaseApi<State, String> {
     }
 
     @PutMapping("/update")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity updateUnit(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
                                      @RequestBody StateCreateCommand command) {
@@ -42,6 +46,7 @@ public class StateApi extends BaseApi<State, String> {
 
 
     @GetMapping("/next-states")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity getNextState(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
                                      @RequestParam String refId,
@@ -52,6 +57,7 @@ public class StateApi extends BaseApi<State, String> {
     }
 
     @GetMapping("/states")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity getAllState(@RequestHeader("cid") Long cid,
                                        @RequestHeader("uid") String uid,
                                        @RequestParam String refId,
