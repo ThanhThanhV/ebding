@@ -20,6 +20,7 @@ import com.xdp.utils.enums.*;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -557,7 +558,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             doc.setSession(eoSession);
 
             String isSign = "FALSE";
-            if (item.getSignRequired() && !Objects.equals(doc.getState(), EOStateEnum.APPROVED.getValue())) {
+            // check extension of file
+            String fileExtension = FilenameUtils.getExtension(doc.getName());
+            if (fileExtension != null) fileExtension = fileExtension.toLowerCase();
+
+            if (item.getSignRequired()
+                    && !Objects.equals(doc.getState(), EOStateEnum.APPROVED.getValue())
+                    && fileExtension.equals("pdf")) {
                 doc.setState(DocumentStatusEnum.SIGNING.getValue());
                 isSign = "TRUE";
             }
