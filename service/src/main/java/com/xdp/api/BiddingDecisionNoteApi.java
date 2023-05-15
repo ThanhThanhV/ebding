@@ -2,8 +2,10 @@ package com.xdp.api;
 
 import com.xdp.command.BiddingDecisionNoteCommand;
 import com.xdp.command.BiddingDecisionNotePatchUpdateCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.BiddingDecisionNoteService;
+import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -19,6 +21,7 @@ public class BiddingDecisionNoteApi {
     private final BiddingDecisionNoteService biddingDecisionNoteService;
 
     @GetMapping
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  Pageable pageable) {
@@ -31,6 +34,7 @@ public class BiddingDecisionNoteApi {
     }
 
     @PostMapping
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @RequestBody @Valid BiddingDecisionNoteCommand command) {
@@ -42,6 +46,7 @@ public class BiddingDecisionNoteApi {
     }
 
     @PutMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable String id,
@@ -54,6 +59,7 @@ public class BiddingDecisionNoteApi {
     }
 
     @GetMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity detail(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                   @PathVariable("id") String id) {
@@ -61,6 +67,7 @@ public class BiddingDecisionNoteApi {
     }
 
     @DeleteMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.DELETE, EBidPermission.ADMIN})
     public ResponseEntity delete(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable("id") String id) throws Exception {
@@ -68,6 +75,7 @@ public class BiddingDecisionNoteApi {
     }
 
     @PutMapping("/{id}/vendor-sent")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity vendorSent(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable String id,
