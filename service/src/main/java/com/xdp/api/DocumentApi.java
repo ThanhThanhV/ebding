@@ -150,5 +150,15 @@ public class DocumentApi extends BaseApi<Document, String> {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @PostMapping(value="/test/event/async")
+    public ResponseEntity eventAsync(@RequestHeader("cid") Long cid,
+                                     @RequestHeader("uid") String uid) {
+        try {
+            return ResponseUtils.handlerSuccess(documentService.eventAsync(cid, uid));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }
 
