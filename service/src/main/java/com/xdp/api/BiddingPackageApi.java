@@ -169,7 +169,7 @@ public class BiddingPackageApi {
     }
 
     @GetMapping("/{code}/interested-by-vendor/{vendorCode}")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity filterInterestedBiddingPackage(@RequestHeader(value = "cid", required = false) Long companyId,
                                                          @RequestHeader(value = "uid", required = false) String userId,
                                                          @PathVariable("code") String biddingPackageCode,

@@ -3,9 +3,11 @@ package com.xdp.api;
 import com.xdp.command.BiddingReportCommand;
 import com.xdp.command.BidsOpenReportCreateUpdateCommand;
 import com.xdp.command.BpLetterCriteria;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.BiddingReportService;
 import com.xdp.service.BidsOpenReportService;
+import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +24,7 @@ public class BiddingReportApi {
     private final BiddingReportService biddingReportService;
 
     @GetMapping
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @RequestParam(required = false) String query,
@@ -43,6 +46,7 @@ public class BiddingReportApi {
     }
 
     @PostMapping
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @RequestBody @Valid BiddingReportCommand command) {
@@ -54,6 +58,7 @@ public class BiddingReportApi {
     }
 
     @PutMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable String id,
@@ -66,6 +71,7 @@ public class BiddingReportApi {
     }
 
     @GetMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity detail(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                   @PathVariable("id") String id) {
@@ -73,6 +79,7 @@ public class BiddingReportApi {
     }
 
     @DeleteMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.DELETE, EBidPermission.ADMIN})
     public ResponseEntity delete(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable("id") String id) throws Exception {
@@ -80,6 +87,7 @@ public class BiddingReportApi {
     }
 
     @GetMapping("/by-package/{code}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getByPackage(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable("code") String code,
