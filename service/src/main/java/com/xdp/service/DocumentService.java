@@ -52,11 +52,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final ActionHistoryRepository actionHistoryRepository;
+    private final RequestHistoryRepository requestHistoryRepository;
+
     public DocumentService(DocumentRepository repository, PushToSap _push,
                            EstimateAppraisalRepository _estimateAppraisalRepository,
                            BiddingPackageRepository biddingPackageRepository,
                            BiddingPackageLetterRepository _biddingPackageLetterRepository,
-                           ApplicationEventPublisher applicationEventPublisher, ActionHistoryRepository actionHistoryRepository) {
+                           ApplicationEventPublisher applicationEventPublisher, ActionHistoryRepository actionHistoryRepository, RequestHistoryRepository requestHistoryRepository) {
         super(repository);
         this.push = _push;
         this.estimateAppraisalRepository = _estimateAppraisalRepository;
@@ -64,6 +66,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.biddingPackageLetterRepository = _biddingPackageLetterRepository;
         this.applicationEventPublisher = applicationEventPublisher;
         this.actionHistoryRepository = actionHistoryRepository;
+        this.requestHistoryRepository = requestHistoryRepository;
     }
 
     private String encodeSecret(String plainText) throws Exception {
@@ -612,7 +615,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
                 .filterOption(documentAction.getFilterOption())
                 .requestContent(payload.toString()).build();
-        StaticContextAccessor.getBean(RequestHistoryRepository.class).save(requestHistory);
+        requestHistoryRepository.save(requestHistory);
 
         try {
             push.pushData(companyId, uid, "vi", payload, "/eprocure-to-sap/push-eoffice");
