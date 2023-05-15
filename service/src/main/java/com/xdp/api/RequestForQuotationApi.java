@@ -4,9 +4,11 @@ import com.xdp.command.RequestOfQuotationCreateCommand;
 import com.xdp.command.RfqIntegrateCommand;
 import com.xdp.command.RfqUpdateCommand;
 import com.xdp.command.VendorRfqUpdateCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.RequestForQuotationItemService;
 import com.xdp.service.RequestForQuotationService;
+import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +26,7 @@ public class RequestForQuotationApi {
     private final RequestForQuotationItemService requestForQuotationItemService;
 
     @GetMapping("/purchase-requisition/{prNumber}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterByPR(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
                                      @PathVariable("prNumber") String prNumber, @RequestParam(required = false) List<String> state,
                                      @RequestParam(required = false) String query, Pageable pageable){
@@ -31,17 +34,20 @@ public class RequestForQuotationApi {
     }
 
     @GetMapping("/{rfqNumber}/items")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterByRfq(@RequestHeader("cid") Long companyId, @PathVariable("rfqNumber") String rfqNumber,
                                       Pageable pageable){
         return ResponseUtils.handlerSuccess(requestForQuotationItemService.filterByRFQ(companyId, rfqNumber, pageable));
     }
 
     @GetMapping("/{rfqNumber}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId, @PathVariable("rfqNumber") String rfqNumber){
         return ResponseUtils.handlerSuccess(requestForQuotationService.findOne(companyId, rfqNumber));
     }
 
     @GetMapping("/vendor/{vendorCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findByVendor(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
                                        @PathVariable("vendorCode") String vendorCode, @RequestParam(required = false) List<String> state,
                                        @RequestParam(required = false) String query, Pageable pageable){
@@ -49,24 +55,28 @@ public class RequestForQuotationApi {
     }
 
     @PutMapping("/{rfqNumber}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
                                  @PathVariable("rfqNumber") String rfqNumber, @RequestBody @Valid RfqUpdateCommand updateCommand) {
         return ResponseUtils.handlerSuccess(requestForQuotationService.update(companyId, actor, rfqNumber, updateCommand));
     }
 
     @PostMapping()
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
                                  @RequestBody @Valid RequestOfQuotationCreateCommand createCommand){
         return ResponseUtils.handlerSuccess(requestForQuotationService.create(companyId, actor, createCommand));
     }
 
     @PutMapping("send/{rfqNumber}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity pushRFQ(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
                                  @PathVariable("rfqNumber") String rfqNumber) {
         return ResponseUtils.handlerSuccess(requestForQuotationService.pushRFQ(companyId, actor, rfqNumber));
     }
 
     @PutMapping("/{rfqNumber}/quotation")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateQuotation(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
                                           @PathVariable("rfqNumber") String rfqNumber,
                                           @RequestBody @Valid VendorRfqUpdateCommand vendorRfqUpdateCommand){
@@ -74,12 +84,14 @@ public class RequestForQuotationApi {
     }
 
     @PostMapping("/integrate")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity integrateQuotation(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
                                         @RequestBody RfqIntegrateCommand command){
         requestForQuotationService.integrateQuotation(companyId, actor, command);
         return ResponseUtils.handlerSuccess();
     }
     @PutMapping("/{rfqNumber}/evaluate")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateEvaluationResult(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
                                                  @PathVariable("rfqNumber") String rfqNumber, @RequestBody HashMap<String, String> eval) {
         return ResponseUtils.handlerSuccess(requestForQuotationService.updateEvaluationResult(companyId, actor, rfqNumber, eval));

@@ -4,11 +4,13 @@ import com.xdp.command.BiddingPackageVendorUpdateCommand;
 import com.xdp.command.BpVendorChangePushLetterStateCommand;
 import com.xdp.command.BpVendorChangeStateCommand;
 import com.xdp.command.BiddingPackageVendorCreateCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.service.BiddingPackageVendorService;
 import com.xdp.utils.ValidList;
+import com.xdp.utils.constant.EBidPermission;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -30,6 +32,7 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
     }
 
     @PostMapping(value = "/create")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create2(@RequestHeader("uid") String userId,
                                          @RequestHeader("cid") Long companyId,
                                          @RequestBody @Valid BiddingPackageVendorCreateCommand payload) {
@@ -41,6 +44,7 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
     }
 
     @PutMapping(value = "/update/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update2(@RequestHeader("uid") String userId,
                                   @RequestHeader("cid") Long companyId,
                                   @PathVariable("id") String id,
@@ -53,6 +57,7 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
     }
 
     @PostMapping(value = "/update_or_create")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("uid") String userId,
                                  @RequestHeader("cid") Long companyId,
                                  @RequestBody @Valid ValidList< BiddingPackageVendorCreateCommand> payloads) {
@@ -65,6 +70,7 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
     }
 
     @GetMapping("/{bpCode}/list")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterVendorByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                        @PathVariable("bpCode") String biddingPackageCode,
                                                        @RequestParam(required = false) List<String> state,
@@ -81,6 +87,7 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
     }
 
     @PostMapping("/change-state/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeState(@RequestHeader("cid") Long cid,
                                       @RequestHeader("uid") String uid,
                                       @PathVariable("id") String id,
@@ -88,6 +95,7 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
         return ResponseUtils.handlerSuccess(biddingPackageVendorService.changeState(cid, uid, id, cmd));
     }
     @PostMapping("/change-push-state/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changePushLetterState(@RequestHeader("cid") Long cid,
                                       @RequestHeader("uid") String uid,
                                       @PathVariable("id") String id,
@@ -95,6 +103,7 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
         return ResponseUtils.handlerSuccess(biddingPackageVendorService.changePushLetterState(cid, uid, id, cmd));
     }
     @GetMapping("/filter")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterByIds(@RequestHeader("cid") Long cid,
                                       @RequestHeader("uid") String uid,
                                       @RequestParam(required = false) Set<String> ids){
@@ -102,6 +111,7 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
     }
 
     @GetMapping("/bidding-package/{biddingPackageCode}/milestone")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findMileStone(@RequestHeader("cid") Long companyId,
                                         @PathVariable("biddingPackageCode") String biddingPackageCode){
         try{
@@ -112,6 +122,7 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
     }
 
     @PostMapping(value = "/verify-from-sap")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity verifyFromSAP(@RequestHeader("uid") String userId,
                                   @RequestHeader("cid") Long companyId,
                                   @RequestBody Object payload) {

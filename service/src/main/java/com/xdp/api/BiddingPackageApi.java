@@ -1,8 +1,10 @@
 package com.xdp.api;
 
 import com.xdp.command.*;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.*;
+import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
@@ -24,6 +26,7 @@ public class BiddingPackageApi {
     private final BpUnusualSituationService bpUnusualSituationService;
 
     @GetMapping
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                  @RequestParam(required = false) String query,
                                  @RequestParam(required = false) List<String> state,
@@ -39,6 +42,7 @@ public class BiddingPackageApi {
     }
 
     @GetMapping("/{code}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
                                   @PathVariable("code") String code,
                                   @RequestParam(required = false) String props){
@@ -46,30 +50,35 @@ public class BiddingPackageApi {
     }
 
     @GetMapping("/{code}/items")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterItemsByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                       @PathVariable("code") String code, Pageable pageable){
         return ResponseUtils.handlerSuccess(biddingPackageItemService.findByBiddingPackage(companyId, code, pageable));
     }
 
     @GetMapping("/{code}/test")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity test(@RequestHeader("cid") Long companyId,
                                                       @PathVariable("code") String code, Pageable pageable){
         return ResponseUtils.handlerSuccess(biddingPackageItemService.test(code));
     }
 
     @GetMapping("/{code}/documents")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterDocumentsByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                           @PathVariable("code") String code, Pageable pageable){
         return ResponseUtils.handlerSuccess(biddingPackageDocumentService.findByBiddingPackage(companyId, code, pageable));
     }
 
     @GetMapping("/{code}/vendor-shortlist")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterVendorShortlistByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                                 @PathVariable("code") String code, Pageable pageable){
         return ResponseUtils.handlerSuccess(vendorShortlistService.findByBiddingPackage(companyId, code, pageable));
     }
 
     @PostMapping
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                  @RequestBody @Valid BiddingPackageCreateUpdateCommand command) {
         try {
@@ -80,6 +89,7 @@ public class BiddingPackageApi {
     }
 
     @PutMapping("/extend/{code}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity renewBiddingPackage(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                               @PathVariable("code") String code,
                                               @RequestBody @Valid BiddingPackageExtendCommand command) {
@@ -91,6 +101,7 @@ public class BiddingPackageApi {
     }
 
     @PutMapping("/update/bidding-type-and-method/{code}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateBiddingTypeAndMethod(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                               @PathVariable("code") String code,
                                               @RequestBody() BiddingTypeAndMethodUpdateCommand command) {
@@ -102,6 +113,7 @@ public class BiddingPackageApi {
     }
 
     @PutMapping("/{code}/change-state")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                       @PathVariable("code") String code, @RequestBody BiddingPackageStateCommand command){
         return ResponseUtils.handlerSuccess(biddingPackageService.changeState(companyId, userId, code, command.getNextState(), command.getReason()));
@@ -115,6 +127,7 @@ public class BiddingPackageApi {
     }
 
     @GetMapping("/available")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterAvailableBiddingPackage(@RequestHeader("cid") Long companyId,
                                                         @RequestHeader("uid") String userId,
                                                         @RequestParam(required = false) String query,
@@ -123,6 +136,7 @@ public class BiddingPackageApi {
     }
 
     @PutMapping("/{code}/confirm-items")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity confirmItems(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                        @PathVariable("code") String code){
         return ResponseUtils.handlerSuccess(biddingPackageService.confirmItems(companyId, userId, code));
@@ -130,6 +144,7 @@ public class BiddingPackageApi {
 
     @Deprecated
     @GetMapping("/tender-invitation-letter")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterBpForLetter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                             @RequestParam(required = false) String query){
         return ResponseUtils.handlerSuccess(biddingPackageService.filterBpForLetter(companyId, userId, query));
@@ -137,6 +152,7 @@ public class BiddingPackageApi {
 
 
     @GetMapping("/filter-general")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterGeneralBiddingPackage(@RequestHeader("cid") Long companyId,
                                                       BpGeneralCriteria criteria,
                                                       Pageable pageable){
@@ -144,6 +160,7 @@ public class BiddingPackageApi {
     }
 
     @GetMapping("/apply-letter")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterBpApplyForLetters(@RequestHeader("cid") Long companyId,
                                                   @RequestHeader("uid") String userId,
                                                   BpForLetterCriteria criteria,
@@ -152,6 +169,7 @@ public class BiddingPackageApi {
     }
 
     @GetMapping("/{code}/interested-by-vendor/{vendorCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterInterestedBiddingPackage(@RequestHeader(value = "cid", required = false) Long companyId,
                                                          @RequestHeader(value = "uid", required = false) String userId,
                                                          @PathVariable("code") String biddingPackageCode,
@@ -160,6 +178,7 @@ public class BiddingPackageApi {
     }
 
     @GetMapping("/{code}/unusual-situation-docs")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterUnusualSituationDocs(@RequestHeader(value = "cid", required = false) Long companyId,
                                                     @RequestHeader(value = "uid", required = false) String userId,
                                                     @PathVariable("code") String biddingPackageCode){
@@ -167,6 +186,7 @@ public class BiddingPackageApi {
     }
 
     @PostMapping("/schedule/test/{code}")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity setScheduleTest(@RequestHeader(value = "cid", required = false) Long companyId,
                                                      @RequestHeader(value = "uid", required = false) String userId,
                                                      @PathVariable("code") String biddingPackageCode){
@@ -178,6 +198,7 @@ public class BiddingPackageApi {
     }
 
     @GetMapping("/filter")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterByCodes(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                         @RequestParam(required = false) List<String> codes,
                                         @RequestParam(required = false) List<String> state,
@@ -192,6 +213,7 @@ public class BiddingPackageApi {
     }
 
     @GetMapping("/{code}/bidding-package-info")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findPRInfo(@RequestHeader(value = "cid", required = false) Long companyId,
                                      @RequestHeader(value = "uid", required = false) String userId,
                                      @PathVariable("code") String biddingPackageCode){
