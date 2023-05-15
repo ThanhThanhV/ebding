@@ -29,7 +29,7 @@ public class BookingRoom extends PersistableEntity<String> {
     private String userName; // tài khoản đăng ký (ko chứa email)
     private String ownerUserName; // username người chủ trì
     private String roomCode; // mã phòng
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "nvarchar(1000)")
     private String summary; // tiêu đề
     private Date fromDate; // từ ngày giờ
     private Date toDate; // tới ngày giờ
