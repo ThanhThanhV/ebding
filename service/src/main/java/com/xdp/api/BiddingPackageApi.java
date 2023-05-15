@@ -1,8 +1,10 @@
 package com.xdp.api;
 
 import com.xdp.command.*;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.*;
+import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
@@ -24,6 +26,7 @@ public class BiddingPackageApi {
     private final BpUnusualSituationService bpUnusualSituationService;
 
     @GetMapping
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                  @RequestParam(required = false) String query,
                                  @RequestParam(required = false) List<String> state,
