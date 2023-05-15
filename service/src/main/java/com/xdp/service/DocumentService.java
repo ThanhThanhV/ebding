@@ -20,6 +20,7 @@ import com.xdp.utils.enums.*;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -52,11 +53,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final ActionHistoryRepository actionHistoryRepository;
+    private final RequestHistoryRepository requestHistoryRepository;
+
     public DocumentService(DocumentRepository repository, PushToSap _push,
                            EstimateAppraisalRepository _estimateAppraisalRepository,
                            BiddingPackageRepository biddingPackageRepository,
                            BiddingPackageLetterRepository _biddingPackageLetterRepository,
-                           ApplicationEventPublisher applicationEventPublisher, ActionHistoryRepository actionHistoryRepository) {
+                           ApplicationEventPublisher applicationEventPublisher, ActionHistoryRepository actionHistoryRepository, RequestHistoryRepository requestHistoryRepository) {
         super(repository);
         this.push = _push;
         this.estimateAppraisalRepository = _estimateAppraisalRepository;
@@ -64,6 +67,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.biddingPackageLetterRepository = _biddingPackageLetterRepository;
         this.applicationEventPublisher = applicationEventPublisher;
         this.actionHistoryRepository = actionHistoryRepository;
+        this.requestHistoryRepository = requestHistoryRepository;
     }
 
     private String encodeSecret(String plainText) throws Exception {
@@ -554,7 +558,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             doc.setSession(eoSession);
 
             String isSign = "FALSE";
-            if (item.getSignRequired() && !Objects.equals(doc.getState(), EOStateEnum.APPROVED.getValue())) {
+            // check extension of file
+            String fileExtension = FilenameUtils.getExtension(doc.getName());
+            if (fileExtension != null) fileExtension = fileExtension.toLowerCase();
+
+            if (item.getSignRequired()
+                    && !Objects.equals(doc.getState(), EOStateEnum.APPROVED.getValue())
+                    && fileExtension.equals("pdf")) {
                 doc.setState(DocumentStatusEnum.SIGNING.getValue());
                 isSign = "TRUE";
             }
@@ -612,7 +622,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
                 .filterOption(documentAction.getFilterOption())
                 .requestContent(payload.toString()).build();
-        StaticContextAccessor.getBean(RequestHistoryRepository.class).save(requestHistory);
+        requestHistoryRepository.save(requestHistory);
 
         try {
             push.pushData(companyId, uid, "vi", payload, "/eprocure-to-sap/push-eoffice");
