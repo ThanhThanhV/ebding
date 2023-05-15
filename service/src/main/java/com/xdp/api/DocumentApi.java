@@ -39,6 +39,7 @@ public class DocumentApi extends BaseApi<Document, String> {
     }
 
     @GetMapping(value = "/filter")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter2(@RequestHeader("cid") Long companyId,
                                   @RequestHeader("uid") String userId,
                                   @RequestParam Map<String, Object> filter,
