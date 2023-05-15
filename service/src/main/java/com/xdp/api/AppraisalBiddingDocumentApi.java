@@ -26,7 +26,6 @@ public class AppraisalBiddingDocumentApi extends BaseApi<AppraisalBiddingDocumen
 
     //API filter get list
     @GetMapping("/get-all/{id}")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getAllAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
                                                          @RequestHeader("uid") String uid,
                                                          @PathVariable("id") String id) {
@@ -40,7 +39,6 @@ public class AppraisalBiddingDocumentApi extends BaseApi<AppraisalBiddingDocumen
 
     //API get one
     @GetMapping("/get-by-id/{id}")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getOneAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
                                                          @RequestHeader("uid") String uid,
                                                          @PathVariable("id") String id) {
@@ -54,7 +52,6 @@ public class AppraisalBiddingDocumentApi extends BaseApi<AppraisalBiddingDocumen
 
     //API create
     @PostMapping("/create")
-    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity createAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
                                                          @RequestHeader("uid") String uid,
                                                          @RequestBody @Valid AppraisalBiddingDocumentCreateCommand command) {
@@ -82,7 +79,6 @@ public class AppraisalBiddingDocumentApi extends BaseApi<AppraisalBiddingDocumen
 
     //API change state
     @PutMapping("/change-state/{id}")
-    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeStateBiddingDocument(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
                                                      @PathVariable(value = "id") String id,

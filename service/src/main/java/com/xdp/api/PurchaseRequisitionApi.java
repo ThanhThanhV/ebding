@@ -2,10 +2,12 @@ package com.xdp.api;
 
 import com.xdp.command.PrCostEstimateStateCommand;
 import com.xdp.command.PurchaseRequisitionCreateCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.PurchaseRequisitionItemService;
 import com.xdp.service.PurchaseRequisitionService;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +26,7 @@ public class PurchaseRequisitionApi{
     private final PurchaseRequisitionItemService purchaseRequisitionItemService;
 
     @GetMapping()
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
                                  @RequestParam(required = false) String query, @RequestParam(required = false) List<String> priority,
                                  @RequestParam(required = false) List<String> requesterUnit, @RequestParam(required = false) List<String> prType,
@@ -39,6 +42,7 @@ public class PurchaseRequisitionApi{
     }
 
     @GetMapping("/enquire-quotation")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterByRfq(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
                                       @RequestParam(required = false) String query, @RequestParam(required = false) List<String> priority,
                                       @RequestParam(required = false) List<String> requesterUnit, @RequestParam(required = false) List<String> prType,
@@ -55,6 +59,7 @@ public class PurchaseRequisitionApi{
     }
 
     @GetMapping("/{id}/items")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findItemsByPR(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
                                         @PathVariable("id") String purchaseRequisitionId,
                                         Pageable pageable){
@@ -63,12 +68,14 @@ public class PurchaseRequisitionApi{
     }
 
     @GetMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                   @PathVariable("id") String purchaseRequisitionId){
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.findOne(companyId, userId, purchaseRequisitionId));
     }
 
     @PostMapping()
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                  @RequestBody @Valid PurchaseRequisitionCreateCommand createCommand) {
         try {
@@ -80,6 +87,7 @@ public class PurchaseRequisitionApi{
     }
 
     @GetMapping("/available-items")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterAvailablePrItemsByPrs(@RequestHeader("cid") Long companyId,
                                                       @RequestHeader("uid") String userId,
                                                       @RequestParam("prIds") Set<String> prIds,
@@ -92,11 +100,13 @@ public class PurchaseRequisitionApi{
     }
 
     @GetMapping("/available/{prType}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findAvailablePrByType(@RequestHeader("cid") Long companyId, @PathVariable("prType") String prType){
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.findAvailablePrByType(companyId, prType));
     }
 
     @GetMapping("/filter")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterByPrNumbers(@RequestHeader("cid") Long companyId,
                                             @RequestParam(value = "prNumbers", required = false) Set<String> prNumbers){
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterByPrNumbers(companyId, prNumbers));
@@ -114,6 +124,7 @@ public class PurchaseRequisitionApi{
 
     //    demo test 1
     @PutMapping("/{prNumber}/process/{eaState}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateProcessByEA(@RequestHeader("cid") Long companyId,
                                                     @RequestHeader("uid") String userId,
                                                     @PathVariable("eaState") String eaState,
@@ -124,6 +135,7 @@ public class PurchaseRequisitionApi{
 
 //    demo test v2
     @PutMapping("/{prNumber}/cost-estimate-process-v2/{cetState}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateProcessByCET(@RequestHeader("cid") Long companyId,
                                              @RequestHeader("uid") String userId,
                                              @PathVariable("cetState") String costEstimateTeamState,
@@ -133,6 +145,7 @@ public class PurchaseRequisitionApi{
     }
 
     @GetMapping("/bidding-package/{code}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                  @RequestHeader("uid") String userId,
                                                  @PathVariable("code") String biddingPackageCode){

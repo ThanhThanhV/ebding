@@ -2,9 +2,11 @@ package com.xdp.api;
 
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.EvaluationTypeCreateCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.EvaluationCriteriaService;
 import com.xdp.service.EvaluationTypeService;
+import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +22,7 @@ public class EvaluationTypeApi {
     private final EvaluationCriteriaService evaluationCriteriaService;
 
     @GetMapping("/form/{evaluationFormId}/type/{evaluationId}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterByEvaluationForm(@RequestHeader("cid") Long companyId,
                                                  @RequestHeader("uid") String actorId,
                                                  @PathVariable String evaluationFormId,
@@ -28,6 +31,7 @@ public class EvaluationTypeApi {
     }
 
     @GetMapping("/{id}/criteria")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterCriteriaByEvaluationType(@RequestHeader("cid") Long companyId,
                                                          @RequestHeader("uid") String actorId,
                                                          @PathVariable("id") String evaluationTypeId,
@@ -37,6 +41,7 @@ public class EvaluationTypeApi {
     }
 
     @GetMapping("/form/{evaluationFormId}/type/{evaluationId}/general")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterGeneralByEvaluationForm(@RequestHeader("cid") Long companyId,
                                                  @RequestHeader("uid") String actorId,
                                                  @PathVariable String evaluationFormId,
@@ -47,6 +52,7 @@ public class EvaluationTypeApi {
     }
 
     @PostMapping
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId,
                                          @RequestBody @Valid EvaluationTypeCreateCommand command) {
@@ -58,6 +64,7 @@ public class EvaluationTypeApi {
     }
 
     @GetMapping("/bidding/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterEvaluationFormByBidding(@RequestHeader("cid") Long companyId,
                                                  @RequestHeader("uid") String actorId,
                                                  @PathVariable String biddingCode) {
@@ -65,6 +72,7 @@ public class EvaluationTypeApi {
     }
 
     @GetMapping("/{id}/preview-criteria")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity previewEvaluationType(@RequestHeader("cid") Long companyId,
                                                 @RequestHeader("uid") String actorId,
                                                 @PathVariable String id,
