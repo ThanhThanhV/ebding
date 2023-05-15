@@ -1,14 +1,13 @@
 package com.xdp.api;
 
 import com.xdp.command.*;
-import com.xdp.dto.PolicyAndDeployNoticeDto;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.Document;
-import com.xdp.model.PolicyAndDeploy;
 import com.xdp.service.DocumentService;
 import com.xdp.service.PolicyAndDeployService;
+import com.xdp.utils.constant.EBidPermission;
 import com.xdp.utils.enums.FromSourceEnum;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -21,15 +20,14 @@ import java.util.Map;
 @RequestMapping("/document")
 public class DocumentApi extends BaseApi<Document, String> {
     private final DocumentService documentService;
-    private final PolicyAndDeployService policyAndDeployService;
 
-    public DocumentApi(DocumentService service, PolicyAndDeployService _policyAndDeployService) {
+    public DocumentApi(DocumentService service) {
         super(service);
         this.documentService = service;
-        this.policyAndDeployService = _policyAndDeployService;
     }
 
     @PostMapping(value = "/update-or-create")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateOrCreate(@RequestHeader("uid") String userId,
                                       @RequestHeader("cid") Long companyId,
                                       @RequestBody byte[] payload) {
@@ -41,6 +39,7 @@ public class DocumentApi extends BaseApi<Document, String> {
     }
 
     @GetMapping(value = "/filter")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter2(@RequestHeader("cid") Long companyId,
                                   @RequestHeader("uid") String userId,
                                   @RequestParam Map<String, Object> filter,
