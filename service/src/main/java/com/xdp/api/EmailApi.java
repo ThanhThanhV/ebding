@@ -4,11 +4,13 @@ import com.xdp.command.EmailSendCommand;
 import com.xdp.ebiddinglib.command.MailTemplateCommand;
 import com.xdp.ebiddinglib.command.SendEmailCommand;
 import com.xdp.ebiddinglib.services.EmailService;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.NegotiationContractReportDetail;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
 import com.xdp.service.BiddingPackageService;
 import com.xdp.service.RequestForQuotationService;
+import com.xdp.utils.constant.EBidPermission;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
@@ -36,6 +38,7 @@ public class EmailApi {
     public String storagePreviewPublicUrl;
 
     @PostMapping("/send")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity send(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String actor,
                                @RequestBody EmailSendCommand cmd) {
@@ -104,6 +107,7 @@ public class EmailApi {
     }
 
     @GetMapping("/getTemplateContent")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getTemplateContent(@RequestHeader("cid") Long cid,
                                              @RequestHeader("uid") String uid,
                                              @RequestParam(value = "code") String code,
