@@ -21,7 +21,7 @@ public class HistoryApi extends BaseApi<History, String> {
     }
 
     @GetMapping(value = "/{refType}/{refId}")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity getByRefId(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
                                      @PathVariable("refType") String refType,

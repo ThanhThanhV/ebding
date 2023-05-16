@@ -63,7 +63,7 @@ public class NoticeConfigApi {
     }
 
     @PostMapping("/{id}/change-state")
-    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId,
                                       @RequestHeader("uid") String userId,
                                       @PathVariable String id) {
