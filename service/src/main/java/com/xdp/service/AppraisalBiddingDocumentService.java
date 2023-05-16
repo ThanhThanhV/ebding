@@ -165,7 +165,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
                         Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
         if (check.isEmpty()) {
-            throw new EBiddingException("400", "bidding_document_is_not_existed");
+            throw new EBiddingException(400, "bidding_document_is_not_existed");
         }
         AppraisalBiddingDocument bidding = check.get();
 
@@ -173,7 +173,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         if (states) {
             bidding.setState(state);
         } else {
-            throw new EBiddingException("400", "bidding_document_cannot_change_state");
+            throw new EBiddingException(400, "bidding_document_cannot_change_state");
         }
         repository.save(bidding);
         result = MapperUtils.map(check, AppraisalBiddingDocumentDto.class);

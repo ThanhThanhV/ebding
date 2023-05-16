@@ -571,7 +571,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     public TenderNotice deleteById(Long cid, String uid, String id) {
         Optional<TenderNotice> optional = repository.findByIdAndStatusIn(id, Set.of(Constants.ENTITY_ACTIVE));
         if (optional.isEmpty()) {
-            throw new EBiddingException("not_found_tender_notice");
+            throw new EBiddingException(400, "not_found_tender_notice");
         }
         optional.get().setStatus(0);
         repository.save(optional.get());

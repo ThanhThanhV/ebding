@@ -394,7 +394,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
     public void mappingVendor(Long companyId, BiddingPackageVendor biddingPackageVendor) {
         if (biddingPackageVendor.getTaxIdentificationNumber() == null) {
-            throw new EBiddingException("tax identification number is empty");
+            throw new EBiddingException(400, "tax identification number is empty");
         }
 
         String uri = String.format("%s/vendor/by-tax/%s", vendorUrl, biddingPackageVendor.getTaxIdentificationNumber());
@@ -648,7 +648,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.getValue(),
                     BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.getValue()
             ).contains(biddingPackage.getBiddingType())) {
-                throw new EBiddingException("vendor-is-not-sent-letter");
+                throw new EBiddingException(400, "vendor-is-not-sent-letter");
             }
         }
     }
