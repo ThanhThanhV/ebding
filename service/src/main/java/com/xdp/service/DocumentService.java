@@ -122,12 +122,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             if (document.isNew()) {
                 document = this.create(payload, userId, companyId);
-
-                if (document.getState() == null) document.setState(DocumentStatusEnum.DRAFT.getValue());
-
             } else {
                 document = this.update(document.getId(), payload, userId, companyId);
             }
+            if (document.getState() == null) document.setState(DocumentStatusEnum.DRAFT.getValue());
             // encrypt password to aes
             if (entity.getSecret() != null) document.setSecret(encodeSecret(entity.getSecret()));
             document = repository.save(document);
@@ -670,9 +668,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     if (documentAction.getFiles().isEmpty()) {
                         throw new EBiddingException(400, "file is empty");
                     }
-                    if (docs.size() != documentAction.getFiles().size()) {
-                        throw new EBiddingException(400, "count_of_files_not_enough");
-                    }
+//                    if (docs.size() != documentAction.getFiles().size()) {
+//                        throw new EBiddingException(400, "count_of_files_not_enough");
+//                    }
                     this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs, documentAction);
                     this.updateDocumentState(docs, state, documentAction);
 

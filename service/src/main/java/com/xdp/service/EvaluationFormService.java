@@ -178,7 +178,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
             return new EvaluationFormDto();
         }
         EvaluationFormDto dto = MapperUtils.map(evaluationFormOptional.get(), EvaluationFormDto.class);
-        List<EvaluationType> evaluationTypes = evaluationTypeService.findByEvaluationForm(companyId, dto.getId());
+        List<EvaluationType> evaluationTypes = evaluationTypeService.findAllByEvaluationForm(companyId, dto.getId());
         dto.setEvaluationTypes(evaluationTypes);
         return dto;
     }
