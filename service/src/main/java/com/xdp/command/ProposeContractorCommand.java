@@ -8,6 +8,7 @@ import lombok.extern.log4j.Log4j2;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 @Builder
@@ -22,4 +23,6 @@ public class ProposeContractorCommand implements Serializable {
     private String contractType;
     private String executionTime;
     private String otherContent;
+    //    Kiến nghị của Tổ chuyên gia về kết quả lựa chọn nhà thầu *
+    private String expertTeamPropose;
 }
