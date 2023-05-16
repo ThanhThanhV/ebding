@@ -668,9 +668,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     if (documentAction.getFiles().isEmpty()) {
                         throw new EBiddingException(400, "file is empty");
                     }
-                    if (docs.size() != documentAction.getFiles().size()) {
-                        throw new EBiddingException(400, "count_of_files_not_enough");
-                    }
+//                    if (docs.size() != documentAction.getFiles().size()) {
+//                        throw new EBiddingException(400, "count_of_files_not_enough");
+//                    }
                     this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs, documentAction);
                     this.updateDocumentState(docs, state, documentAction);
 
