@@ -67,6 +67,8 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
     public AdjustInvitationDocumentDto update(Long companyId, String actorId, String id, AdjustInvitationDocumentCommand command) {
         AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
 
+        BeanUtils.copyProperties(command, adjustInvitationDocument, "id", "letters", "state");
+
         adjustInvitationDocument.setLetters(new Gson().toJson(command.getLetters()));
 
         adjustInvitationDocument = repository.save(adjustInvitationDocument);
