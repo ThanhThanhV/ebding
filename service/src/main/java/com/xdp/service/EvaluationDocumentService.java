@@ -114,7 +114,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             BiddingPackageDto checkStatusBidding = biddingPackageService.findOne(cid, command.getBiddingCode());
             List<String> validStatus = List.of("REVIEW_BIDS", "REVIEW_TECHNICAL_PROPOSAL", "REVIEW_FINANCIAL_PROPOSAL");
             if (!validStatus.contains(checkStatusBidding.getState())) {
-                throw new EBiddingException("cannot_evaluation_tech");
+                throw new EBiddingException(400, "cannot_evaluation_tech");
             }
             // hàm gọi bộ tiêu chí đánh giá theo phương thức lựa chọn nhà thầu
             // lấy hàm lấy thông tin bên chỗ a Thắng
