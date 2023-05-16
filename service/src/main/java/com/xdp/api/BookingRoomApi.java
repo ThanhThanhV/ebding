@@ -52,7 +52,7 @@ public class BookingRoomApi {
         }
     }
     @PostMapping("/{id}/cancel")
-    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.CANCEL, EBidPermission.ADMIN})
     public ResponseEntity cancel(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable String id,
@@ -81,7 +81,7 @@ public class BookingRoomApi {
     }
 
     @PostMapping("/{id}/request")
-    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity requestToEOffice(@RequestHeader("cid") Long companyId,
                                            @RequestHeader("uid") String userId,
                                            @PathVariable("id") String id) {
