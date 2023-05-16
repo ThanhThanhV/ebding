@@ -197,7 +197,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0) &&
                 (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
                         command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString()))) {
-            throw new EBiddingException("Bidding Type is Empty");
+            throw new EBiddingException(400, "Bidding Type is Empty");
         } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
             command.setBiddingType(null);
         }
@@ -235,7 +235,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             template.setRole(null);
 
             if (command.getBiddingType() == null || command.getBiddingType().size() == 0) {
-                throw new EBiddingException("Bidding Type is not null");
+                throw new EBiddingException(400, "Bidding Type is not null");
             }
 
             template.setBiddingType(String.valueOf(biddingType));
@@ -284,7 +284,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0) &&
                 (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
                         command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString()))) {
-            throw new EBiddingException("Bidding Type is Empty");
+            throw new EBiddingException(400, "Bidding Type is Empty");
         } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
             command.setBiddingType(Set.of(""));
         }

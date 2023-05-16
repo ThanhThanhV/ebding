@@ -15,10 +15,7 @@ import com.xdp.model.BpApprovalPropose;
 import com.xdp.model.HandleSituationLetter;
 import com.xdp.repository.BiddingPackageApprovalRepository;
 import com.xdp.utils.constant.Constants;
-import com.xdp.utils.enums.BpApprovalStateEnum;
-import com.xdp.utils.enums.BpApprovalTypeEnum;
-import com.xdp.utils.enums.EOStateEnum;
-import com.xdp.utils.enums.HsStateEnum;
+import com.xdp.utils.enums.*;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
@@ -37,10 +34,16 @@ public class BiddingPackageApprovalService implements Loggable {
     private final BpApprovalProposeService bpApprovalProposeService;
     private final ObjectMapper objectMapper;
     private final BpApprovalVendorReportService bpApprovalVendorReportService;
+    private final BiddingPackageService biddingPackageService;
 
     @Transactional
     public BiddingPackageApproval create(Long companyId, String actorId, BpApprovalCreateUpdateCommand command)
             throws JsonProcessingException {
+        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndStateNot
+                (companyId, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE, BpApprovalStateEnum.CANCELED.getValue());
+        if(biddingPackageApprovalOptional.isPresent()){
+            throw new BusinessException("bidding_package_approval_exists");
+        }
         String legalBase = null;
         String partialEstimateAmount = null;
         if (command.getLegalBase() != null && command.getLegalBase().size() > 0) {
@@ -138,7 +141,7 @@ public class BiddingPackageApprovalService implements Loggable {
     }
 
     @Transactional
-    public void changeState(Long companyId, String actorId, String id, HsStateCommand stateCommand) {
+    public BiddingPackageApproval changeState(Long companyId, String actorId, String id, HsStateCommand stateCommand) {
         Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (biddingPackageApprovalOptional.isEmpty()) {
@@ -147,7 +150,11 @@ public class BiddingPackageApprovalService implements Loggable {
         BiddingPackageApproval biddingPackageApproval = biddingPackageApprovalOptional.get();
         biddingPackageApproval.setState(stateCommand.getNextState());
         biddingPackageApproval.setModifiedDate(Date.from(Instant.now()));
-        approvalRepository.save(biddingPackageApproval);
+        if(BpApprovalStateEnum.APPROVED.getValue().equals(stateCommand.getNextState())){
+            biddingPackageService.changeState(companyId, actorId, biddingPackageApproval.getBiddingPackageCode(),
+                    BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue(), null);
+        }
+        return approvalRepository.save(biddingPackageApproval);
     }
 
     /**
