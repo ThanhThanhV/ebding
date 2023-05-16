@@ -170,6 +170,19 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         return dto;
     }
 
+    @Transactional(readOnly = true)
+    public EvaluationFormDto findGeneralInfo(Long companyId, String actorId, String id) {
+        Optional<EvaluationForm> evaluationFormOptional = repository.findByCompanyIdAndIdAndStatus
+                (companyId, id, Constants.ENTITY_ACTIVE);
+        if (evaluationFormOptional.isEmpty()) {
+            return new EvaluationFormDto();
+        }
+        EvaluationFormDto dto = MapperUtils.map(evaluationFormOptional.get(), EvaluationFormDto.class);
+        List<EvaluationType> evaluationTypes = evaluationTypeService.findByEvaluationForm(companyId, dto.getId());
+        dto.setEvaluationTypes(evaluationTypes);
+        return dto;
+    }
+
     @Transactional
     public EvaluationFormDto changeState(Long companyId, String actorId, String biddingCode, String nextState){
         Optional<EvaluationForm> evaluationFormOptional = repository.findByCompanyIdAndBiddingCodeAndStatus
