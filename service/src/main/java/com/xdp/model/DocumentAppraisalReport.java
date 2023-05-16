@@ -40,10 +40,6 @@ public class DocumentAppraisalReport extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(4000)")
     private String bidSolicitorPropose;
 
-    //    Kiến nghị của Tổ chuyên gia về kết quả lựa chọn nhà thầu *
-    @Column(columnDefinition = "nvarchar(4000)")
-    private String expertTeamPropose;
-
     //    Kiến nghị của Tổ thẩm định về kết quả lựa chọn nhà thầu *
     @Column(columnDefinition = "nvarchar(4000)")
     private String appraisalTeamPropose;
@@ -112,6 +108,7 @@ public class DocumentAppraisalReport extends PersistableEntity<String> {
     private String appraisalTeamNo;
 
 //    thong tin nha thau kien nghi trung thau
+//    có chứa Kiến nghị của Tổ chuyên gia về kết quả lựa chọn nhà thầu *
     @Column(columnDefinition = "nvarchar(MAX)")
     private String proposeContractor;
 }
