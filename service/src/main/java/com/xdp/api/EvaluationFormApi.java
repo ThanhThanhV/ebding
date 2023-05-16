@@ -89,4 +89,17 @@ public class EvaluationFormApi extends BaseApi<EvaluationForm, String> {
                                                @PathVariable("biddingPackageCode") String biddingPackageCode){
         return ResponseUtils.handlerSuccess(evaluationFormService.findByBiddingPackage(companyId, biddingPackageCode));
     }
+
+    @GetMapping("/{id}/general-info")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getGeneralInfo(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @PathVariable("id") String id) {
+
+        try {
+            return ResponseUtils.handlerSuccess(evaluationFormService.findGeneralInfo(cid, uid, id));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
 }
