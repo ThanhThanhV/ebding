@@ -459,12 +459,12 @@ public class NegotiationContractReportService {
             throw new BusinessException("appraisal_report_not_found");
         }
         String id = null;
-//        for (NegotiationContractReport report : check){
-//            if (report.getVendorCode().equals(vendorCode)){
-//                id = report.getId();
-//                break;
-//            }
-//        }
+        for (NegotiationContractReport report : check){
+            if (report.getVendorCode().equals(vendorCode)){
+                id = report.getId();
+                break;
+            }
+        }
         if (id == null || id.equals("")) {
             return new ArrayList<>();
         }
