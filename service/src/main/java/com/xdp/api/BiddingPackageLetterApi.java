@@ -3,8 +3,10 @@ package com.xdp.api;
 import com.xdp.command.BpLetterCreateUpdateCommand;
 import com.xdp.command.BpLetterCriteria;
 import com.xdp.command.BpLetterStateCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.BiddingPackageLetterService;
+import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +22,7 @@ public class BiddingPackageLetterApi {
     private final BiddingPackageLetterService biddingPackageLetterService;
 
     @GetMapping
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                  BpLetterCriteria bpLetterCriteria, Pageable pageable) {
         try {
@@ -34,12 +37,14 @@ public class BiddingPackageLetterApi {
     }
 
     @GetMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                   @PathVariable("id") String id) {
         return ResponseUtils.handlerSuccess(biddingPackageLetterService.findOne(companyId, userId, id));
     }
 
     @PostMapping
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                  @RequestBody @Valid BpLetterCreateUpdateCommand command) {
         try {
@@ -50,6 +55,7 @@ public class BiddingPackageLetterApi {
     }
 
     @PutMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                  @RequestBody @Valid BpLetterCreateUpdateCommand command, @PathVariable String id){
         try {
@@ -60,6 +66,7 @@ public class BiddingPackageLetterApi {
     }
 
     @PutMapping("/{id}/change-state")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                       @PathVariable String id, @RequestBody BpLetterStateCommand command) {
         try {

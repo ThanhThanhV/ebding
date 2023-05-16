@@ -9,6 +9,8 @@ import com.xdp.ebiddinglib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.DocumentDto;
+import com.xdp.event.AsyncCommonEvent;
+import com.xdp.event.AsyncTestEvent;
 import com.xdp.event.DecideCreateAfterSignOffEvent;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.*;
@@ -21,6 +23,7 @@ import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.io.FilenameUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -54,6 +57,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final ApplicationEventPublisher applicationEventPublisher;
     private final ActionHistoryRepository actionHistoryRepository;
     private final RequestHistoryRepository requestHistoryRepository;
+
+    @Autowired
+    ApplicationEventPublisher publisher;
 
     public DocumentService(DocumentRepository repository, PushToSap _push,
                            EstimateAppraisalRepository _estimateAppraisalRepository,
@@ -514,7 +520,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
      * @param documentAction
      * @return
      */
-    @Transactional
+    //@Transactional
     public HashMap<String, String> sign(Long companyId, String uid, DocumentActionCommand documentAction) {
         HashMap<String, String> result = new HashMap<>();
 
@@ -533,7 +539,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         List<PushEOfficeItemCommand> files = new ArrayList<>();
         List<Document> documents = new ArrayList<>();
-        AtomicReference<String> biddingPackageCode = new AtomicReference<>("");
+        AtomicReference<String> biddingPackageCode = new AtomicReference<>(documentAction.getBiddingPackageCode());
         AtomicReference<String> authorLevel = new AtomicReference<>("");
 
         documentAction.getDocuments().forEach(item -> {
@@ -606,25 +612,24 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 .build();
 
         JsonObject payload = JsonObject.mapFrom(eOfficePushCommand);
-
-        // save to history
-        RequestHistory requestHistory = RequestHistory.builder()
-                .id(eoSession)
-                .companyId(companyId)
-                .requester(uid)
-                .refId(documentAction.getRefId())
-                .refType(documentAction.getRefType())
-                .authorLevel(String.valueOf(authorLevel)) // cấp thẩm quyền
-                .biddingPackageCode(String.valueOf(biddingPackageCode)) // mã gói thầu
-                .title(eOfficePushCommand.getTitle())
-                .content(eOfficePushCommand.getContent())
-                .type(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())
-                .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
-                .filterOption(documentAction.getFilterOption())
-                .requestContent(payload.toString()).build();
-        requestHistoryRepository.save(requestHistory);
-
         try {
+            // save to history
+            RequestHistory requestHistory = RequestHistory.builder()
+                    .id(eoSession)
+                    .companyId(companyId)
+                    .requester(uid)
+                    .refId(documentAction.getRefId())
+                    .refType(documentAction.getRefType())
+                    .authorLevel(String.valueOf(authorLevel)) // cấp thẩm quyền
+                    .biddingPackageCode(String.valueOf(biddingPackageCode)) // mã gói thầu
+                    .title(eOfficePushCommand.getTitle())
+                    .content(eOfficePushCommand.getContent())
+                    .type(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())
+                    .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
+                    .filterOption(documentAction.getFilterOption())
+                    .requestContent(payload.toString()).build();
+            requestHistoryRepository.save(requestHistory);
+
             push.pushData(companyId, uid, "vi", payload, "/eprocure-to-sap/push-eoffice");
             updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING, documents, null);
 
@@ -868,6 +873,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
 
         return documentDtos;
+    }
+
+    public boolean eventAsync(Long cid, String uid) {
+        publisher.publishEvent(new AsyncCommonEvent(this, cid, "eventKey", null));
+//        publisher.publishEvent(new AsyncTestEvent(this));
+        return true;
     }
 }
 

@@ -143,7 +143,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "bip.divisionRefNos as divisionRefNos, " +
             "bip.reason as reason, " +
             "bip.contractType as contractType, " +
-            "bid.processTime as processTime " +
+            "bid.processTime as processTime, " +
+            "bip.biddingForm as biddingForm " +
             "from BiddingPackage bip " +
             "join BiddingDocument bid " +
             "on bip.code = bid.biddingCode " +

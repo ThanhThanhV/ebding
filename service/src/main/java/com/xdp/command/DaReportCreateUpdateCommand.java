@@ -46,9 +46,6 @@ public class DaReportCreateUpdateCommand implements Serializable {
 
     private List<AcProposeCommand> bidSolicitorPropose;
 
-    //    Kiến nghị của Tổ chuyên gia về kết quả lựa chọn nhà thầu *
-    private List<AcProposeCommand> expertTeamPropose;
-
     //    Kiến nghị của Tổ thẩm định về kết quả lựa chọn nhà thầu *
     private String appraisalTeamPropose;
 

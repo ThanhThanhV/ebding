@@ -3,8 +3,10 @@ package com.xdp.api;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.HsCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.HandleSituationLetterService;
+import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +20,7 @@ public class HandleSituationLetterApi {
     private final HandleSituationLetterService handleSituationLetterService;
 
     @PostMapping
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId,
                                          @RequestBody @Valid HsCreateUpdateCommand command) {
@@ -29,6 +32,7 @@ public class HandleSituationLetterApi {
     }
 
     @GetMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId,
                                          @PathVariable String id) {
@@ -40,6 +44,7 @@ public class HandleSituationLetterApi {
     }
 
     @PutMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String actorId,
                                  @PathVariable String id,
@@ -52,6 +57,7 @@ public class HandleSituationLetterApi {
     }
 
     @GetMapping("/by-bidding-package/{code}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getByBiddingPackageCode(@RequestHeader("cid") Long companyId,
                                                   @RequestHeader("uid") String actorId,
                                                   @PathVariable String code,
@@ -66,6 +72,7 @@ public class HandleSituationLetterApi {
     }
 
     @PutMapping("/{id}/change-state")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changState(@RequestHeader("cid") Long companyId,
                                      @RequestHeader("uid") String actorId,
                                      @PathVariable String id,
@@ -78,6 +85,7 @@ public class HandleSituationLetterApi {
     }
 
     @GetMapping("/bidding-package/{code}/filter")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                  @RequestHeader("uid") String actorId,
                                                  @PathVariable String code,
@@ -94,6 +102,7 @@ public class HandleSituationLetterApi {
     }
 
     @GetMapping("/bidding-package/{code}/vendors")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterVendorsByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                  @RequestHeader("uid") String actorId,
                                                  @PathVariable String code,
@@ -112,6 +121,7 @@ public class HandleSituationLetterApi {
     }
 
     @GetMapping("/bidding-package/{code}/submit-vendors")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterSubmitVendors(@RequestHeader("cid") Long companyId,
                                                 @RequestHeader("uid") String actorId,
                                                 @PathVariable String code){
@@ -123,6 +133,7 @@ public class HandleSituationLetterApi {
     }
 
     @GetMapping("/bidding-package/{code}/re-offer-vendors")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterReOfferVendorHistory(@RequestHeader("cid") Long companyId,
                                               @RequestHeader("uid") String actorId,
                                               @PathVariable String code,

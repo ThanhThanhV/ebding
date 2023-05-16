@@ -89,9 +89,6 @@ public class DocumentAppraisalReportService implements Loggable {
         if(command.getBidSolicitorPropose() != null){
             report.setBidSolicitorPropose(convertObject(command.getBidSolicitorPropose()));
         }
-        if(command.getExpertTeamPropose() != null){
-            report.setBidSolicitorPropose(convertObject(command.getExpertTeamPropose()));
-        }
         if(command.getAppraisalTeamNo() != null){
             report.setAppraisalTeamNo(convertObject(command.getAppraisalTeamNo()));
         }
@@ -164,9 +161,6 @@ public class DocumentAppraisalReportService implements Loggable {
         }
         if(command.getBidSolicitorPropose() != null){
             documentAppraisalReport.setBidSolicitorPropose(convertObject(command.getBidSolicitorPropose()));
-        }
-        if(command.getExpertTeamPropose() != null){
-            documentAppraisalReport.setExpertTeamPropose(convertObject(command.getExpertTeamPropose()));
         }
         if(command.getAppraisalTeamNo() != null){
             documentAppraisalReport.setAppraisalTeamNo(convertObject(command.getAppraisalTeamNo()));

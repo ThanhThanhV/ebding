@@ -94,4 +94,6 @@ public interface BpBdInterface {
     String getReason();
 
     String getProcessTime();
+
+    String getBiddingForm();
 }
