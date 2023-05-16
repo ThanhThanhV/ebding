@@ -11,18 +11,13 @@ import org.springframework.scheduling.annotation.EnableAsync;
 public class AsyncCommonListener {
     @Async
     @EventListener
-    public void listener1(AsyncCommonEvent event) throws Exception {
-        System.out.println("AsyncCommonEvent Listener1      : begin");
-        Thread.sleep(5000);
-//        System.out.println("Listener1 ===> eventKey=" + event.getEventKey());
-        System.out.println("AsyncCommonEvent Listener1      : completed");
+    public void downFileFromEO(AsyncDownFileFromEOEvent event) throws Exception {
+        System.out.println("AsyncCommonEvent Listener : " + event.getClass().getSimpleName());
     }
 
     @Async
     @EventListener
-    public void listener2(AsyncCommonEvent event) throws Exception {
-        System.out.println("AsyncCommonEvent Listener2      : begin");
-        Thread.sleep(10000);
-        System.out.println("AsyncCommonEvent Listener2      : completed");
+    public void handleEOffice(AsyncHandleEOEvent event) throws Exception {
+        System.out.println("AsyncCommonEvent Listener : " + event.getClass().getSimpleName());
     }
 }

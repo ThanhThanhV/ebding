@@ -2,9 +2,11 @@ package com.xdp.api;
 
 import com.xdp.command.NoticeConfigCreateOrUpdateCommand;
 import com.xdp.command.NoticeConfigItemCreateOrUpdateCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.BiddingNoticeConfigService;
 import com.xdp.utils.ValidList;
+import com.xdp.utils.constant.EBidPermission;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,12 +23,14 @@ public class NoticeConfigApi {
     }
 
     @GetMapping("")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity list(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String userId) {
         return ResponseUtils.handlerSuccess(noticeConfigService.filter(companyId, userId));
     }
 
     @GetMapping("/default")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity defaultContent(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String userId,
                                          @RequestParam(required = true) String biddingType) {
@@ -34,6 +38,7 @@ public class NoticeConfigApi {
     }
 
     @PostMapping
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @RequestBody @Valid NoticeConfigCreateOrUpdateCommand command) {
@@ -45,6 +50,7 @@ public class NoticeConfigApi {
     }
 
     @PutMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable String id,
@@ -57,6 +63,7 @@ public class NoticeConfigApi {
     }
 
     @PostMapping("/{id}/change-state")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId,
                                       @RequestHeader("uid") String userId,
                                       @PathVariable String id) {
@@ -68,6 +75,7 @@ public class NoticeConfigApi {
     }
 
     @GetMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity detail(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable("id") String id) {
@@ -75,6 +83,7 @@ public class NoticeConfigApi {
     }
 
     @DeleteMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.DELETE, EBidPermission.ADMIN})
     public ResponseEntity delete(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable("id") String id) throws Exception {
@@ -82,6 +91,7 @@ public class NoticeConfigApi {
     }
 
     @GetMapping("/{id}/items")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getItems(@RequestHeader("cid") Long companyId,
                                               @RequestHeader("uid") String userId,
                                               @PathVariable("id") String configId) {
