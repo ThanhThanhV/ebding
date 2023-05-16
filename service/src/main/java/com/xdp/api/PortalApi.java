@@ -2,11 +2,13 @@ package com.xdp.api;
 
 import com.xdp.command.RegistryBiddingPackageCommand;
 import com.xdp.command.SubmitBiddingPackageDocumentCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.service.BiddingPackageVendorService;
 import com.xdp.service.PortalService;
 import com.xdp.service.TestPortalService;
+import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +26,7 @@ public class PortalApi {
     private final PortalService portalService;
 
     @PostMapping(value = "/registry")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity registryBiddingPackage(@RequestHeader(name = "cid", required = false) Long cid,
                                                  @RequestHeader(name= "uid", required = false) String uid,
                                                  @RequestBody @Valid RegistryBiddingPackageCommand cmd) {
@@ -36,6 +39,7 @@ public class PortalApi {
 
     // danh sách gói thầu tham gia, quan tâm, ..
     @GetMapping(value = "/bidding-package")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getBiddingPackage(@RequestHeader("cid") Long cid,
                                             @RequestHeader("uid") String uid,
                                             @RequestParam(required = false) List<String> state,
@@ -49,6 +53,7 @@ public class PortalApi {
     }
 
     @GetMapping(value = "/vendor/get-by-user/{userId}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getVendorByUser(@RequestHeader("cid") Long cid,
                                           @RequestHeader("uid") String uid,
                                           @PathVariable("userId") String portalUserId) {
@@ -60,6 +65,7 @@ public class PortalApi {
     }
 
     @GetMapping(value = "/documents/{refType}/{refId}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDocuments(@RequestHeader("cid") Long cid,
                                        @RequestHeader("uid") String uid,
                                        @PathVariable("refType") String refType,
@@ -72,6 +78,7 @@ public class PortalApi {
     }
 
     @PostMapping(value = "/submit-bidding-package")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity submitBiddingPackageDocument(@RequestHeader(name = "cid", required = false) Long cid,
                                                        @RequestHeader(name= "uid", required = false) String uid,
                                                        @RequestBody @Valid SubmitBiddingPackageDocumentCommand cmd) {
@@ -83,6 +90,7 @@ public class PortalApi {
     }
 
     @GetMapping(value = "/documents/{refType}/{refId}/submited")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDocumentSubmits(@RequestHeader("cid") Long cid,
                                        @RequestHeader("uid") String uid,
                                        @PathVariable("refType") String refType,
@@ -97,6 +105,7 @@ public class PortalApi {
     }
 
     @PostMapping(value = "/documents/tracking/{id}")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity postTracking(@RequestHeader("cid") Long cid,
                                        @RequestHeader("uid") String uid,
                                        @PathVariable("id") String id,

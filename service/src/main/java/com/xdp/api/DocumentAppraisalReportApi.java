@@ -2,8 +2,10 @@ package com.xdp.api;
 
 import com.xdp.command.DaReportCreateUpdateCommand;
 import com.xdp.command.DaReportStateCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.DocumentAppraisalReportService;
+import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -20,6 +22,7 @@ public class DocumentAppraisalReportApi {
     private final DocumentAppraisalReportService documentAppraisalReportService;
 
     @PostMapping
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @RequestBody @Valid DaReportCreateUpdateCommand command) {
@@ -31,6 +34,7 @@ public class DocumentAppraisalReportApi {
     }
 
     @PutMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable String id,
@@ -43,6 +47,7 @@ public class DocumentAppraisalReportApi {
     }
 
     @GetMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity detail(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable("id") String id) {
@@ -50,6 +55,7 @@ public class DocumentAppraisalReportApi {
     }
 
     @GetMapping
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @RequestParam(required = false) String query,
@@ -71,6 +77,7 @@ public class DocumentAppraisalReportApi {
     }
 
     @PutMapping("/{id}/change-state")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId,
                                       @RequestHeader("uid") String userId,
                                       @PathVariable("id") String id,

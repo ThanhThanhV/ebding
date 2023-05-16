@@ -4,8 +4,10 @@ import com.xdp.command.NegoCreateUpdateCommand;
 import com.xdp.command.NegoReportCreateCommand;
 import com.xdp.command.NegoReportDetailFormUpdateCommand;
 import com.xdp.command.NegoUpdateCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.NegotiationContractReportService;
+import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +24,7 @@ public class NegotiationContractReportApi {
     private final NegotiationContractReportService negotiationContractReportService;
 
     @GetMapping
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filter(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @RequestParam(required = false) String letter,
@@ -40,6 +43,7 @@ public class NegotiationContractReportApi {
     }
 
     @PostMapping
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @RequestBody @Valid NegoCreateUpdateCommand command) {
@@ -53,6 +57,7 @@ public class NegotiationContractReportApi {
 
     //cập nhật 1 phần
     @PutMapping("/part/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updatePart(@RequestHeader("cid") Long companyId,
                                      @RequestHeader("uid") String userId,
                                      @PathVariable String id,
@@ -66,6 +71,7 @@ public class NegotiationContractReportApi {
 
 
     @PostMapping("/create/report")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity createNegoReport(@RequestHeader("cid") Long companyId,
                                            @RequestHeader("uid") String userId,
                                            @RequestBody @Valid NegoReportCreateCommand command) {
@@ -77,6 +83,7 @@ public class NegotiationContractReportApi {
     }
 
     @GetMapping("/report-detail/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity negoDetailReport(@RequestHeader("cid") Long companyId,
                                            @RequestHeader("uid") String userId,
                                            @PathVariable("id") String id) {
@@ -84,6 +91,7 @@ public class NegotiationContractReportApi {
     }
 
     @PutMapping("/report/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateNegoReportPart(@RequestHeader("cid") Long companyId,
                                                @RequestHeader("uid") String userId,
                                                @PathVariable String id,
@@ -97,6 +105,7 @@ public class NegotiationContractReportApi {
 
     //cập nhật cả biên bản
     @PutMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable String id,
@@ -109,6 +118,7 @@ public class NegotiationContractReportApi {
     }
 
     @GetMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity detail(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @PathVariable("id") String id) {
@@ -123,6 +133,7 @@ public class NegotiationContractReportApi {
 //        return ResponseUtils.handlerSuccess(negotiationContractReportService.getDetailOneNego(companyId, userId, biddingCode));
 //    }
     @GetMapping("/report/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity detailReport(@RequestHeader("cid") Long companyId,
                                        @RequestHeader("uid") String userId,
                                        @RequestParam String vendorCode,
@@ -131,6 +142,7 @@ public class NegotiationContractReportApi {
     }
 
     @GetMapping("/test/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity test(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String userId,
                                @RequestParam String vendorCode,
@@ -139,6 +151,7 @@ public class NegotiationContractReportApi {
     }
 
     @GetMapping("/check-part/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity checkPart(@RequestHeader("cid") Long companyId,
                                     @RequestHeader("uid") String userId,
                                     @PathVariable("biddingCode") String biddingCode) {
@@ -146,6 +159,7 @@ public class NegotiationContractReportApi {
     }
 
     @GetMapping("/part/vendor/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getListVendor(@RequestHeader("cid") Long companyId,
                                         @RequestHeader("uid") String userId,
                                         @RequestParam String partCode,
@@ -155,6 +169,7 @@ public class NegotiationContractReportApi {
     }
 
     @GetMapping("/success/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getListVendorSuccessInPart(@RequestHeader("cid") Long companyId,
                                         @RequestHeader("uid") String userId,
                                         @RequestParam(required = false, defaultValue = "0") String reOffer,
@@ -166,6 +181,7 @@ public class NegotiationContractReportApi {
 //    version 1
     @Deprecated
     @GetMapping("/bidding-package/{biddingCode}/apply-document-appraisal-report")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getListVendorPass(@RequestHeader("cid") Long companyId,
                                         @RequestHeader("uid") String userId,
                                         @RequestParam(required = false, defaultValue = "0") String reOffer,
@@ -176,6 +192,7 @@ public class NegotiationContractReportApi {
 //    api lay thong tin nha thau va hang hoa dich vu theo nha thau de tao phe duyet ket qua lua chon nha thau
 //    version 2
     @GetMapping("/bidding-package/{biddingCode}/document-appraisal-report/vendor-info")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getListVendorV2(@RequestHeader("cid") Long companyId,
                                           @RequestHeader("uid") String userId,
                                           @RequestParam(required = false, defaultValue = "0") String reOffer,
@@ -190,6 +207,7 @@ public class NegotiationContractReportApi {
     }
 
     @GetMapping("/bidding-package/{biddingCode}/document-appraisal-report")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findListVendorByPart(@RequestHeader("cid") Long companyId,
                                           @RequestHeader("uid") String userId,
                                           @RequestParam(required = false, defaultValue = "0") String reOffer,
@@ -208,6 +226,7 @@ public class NegotiationContractReportApi {
 
 //    api lay dan sach nha thau, thong tin hang hoa dich vu theo nha thau de tao bao cao ket qua dam phan
     @GetMapping("/bidding-package/{biddingPackageCode}/vendor-info")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findVendorInfo(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String userId,
                                          @RequestParam(required = false, defaultValue = "0") String reOffer,

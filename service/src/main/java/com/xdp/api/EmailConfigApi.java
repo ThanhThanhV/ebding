@@ -3,10 +3,12 @@ package com.xdp.api;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.EmailConfigCreateCommand;
 import com.xdp.dto.EvaluationFormDto;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.EmailConfig;
 import com.xdp.service.EmailConfigService;
+import com.xdp.utils.constant.EBidPermission;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -23,6 +25,7 @@ public class EmailConfigApi extends BaseApi<EmailConfig, String> {
     }
 
     @PostMapping("/create")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity createEmailConfig(@RequestHeader("cid") Long cid,
                                             @RequestHeader("uid") String uid,
                                             @RequestBody EmailConfigCreateCommand cmd) {
@@ -35,6 +38,7 @@ public class EmailConfigApi extends BaseApi<EmailConfig, String> {
     }
 
     @PutMapping("/update")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity updateEmailConfig(@RequestHeader("cid") Long cid,
                                             @RequestHeader("uid") String uid,
                                             @RequestBody EmailConfigCreateCommand command) {
@@ -42,6 +46,7 @@ public class EmailConfigApi extends BaseApi<EmailConfig, String> {
     }
 
     @GetMapping("/get")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getALlProps(@RequestHeader("cid") Long cid,
                                       @RequestHeader("uid") String uid,
                                       @RequestParam String type,
@@ -51,6 +56,7 @@ public class EmailConfigApi extends BaseApi<EmailConfig, String> {
     }
 
     @GetMapping("/test")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity test(@RequestHeader("cid") Long cid,
                                @RequestHeader("uid") String uid,
                                @RequestParam String type,
@@ -60,6 +66,7 @@ public class EmailConfigApi extends BaseApi<EmailConfig, String> {
     }
 
     @GetMapping("/test1")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity test1(@RequestHeader("cid") Long cid,
                                 @RequestHeader("uid") String uid,
                                 @RequestParam String refId,

@@ -3,8 +3,10 @@ package com.xdp.api;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.EaCreateUpdateCommand;
 import com.xdp.command.EaStateCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.EstimateAppraisalService;
+import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +20,7 @@ public class EstimateAppraisalApi {
     private final EstimateAppraisalService estimateAppraisalService;
 
     @GetMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId,
                                          @PathVariable String id){
@@ -25,6 +28,7 @@ public class EstimateAppraisalApi {
     }
 
     @PostMapping
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId,
                                          @RequestBody @Valid EaCreateUpdateCommand command){
@@ -36,6 +40,7 @@ public class EstimateAppraisalApi {
     }
 
     @GetMapping("/purchase-requisition/{prNumber}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findByPrNumber(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId,
                                          @PathVariable String prNumber){
@@ -43,6 +48,7 @@ public class EstimateAppraisalApi {
     }
 
     @GetMapping("/purchase-requisition/{prNumber}/latest")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findActiveEaByPrNumber(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String actorId,
                                          @PathVariable String prNumber){
@@ -50,6 +56,7 @@ public class EstimateAppraisalApi {
     }
 
     @PutMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId,
                                       @RequestHeader("uid") String actorId,
                                       @PathVariable String id,

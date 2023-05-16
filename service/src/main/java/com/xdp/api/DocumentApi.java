@@ -52,6 +52,7 @@ public class DocumentApi extends BaseApi<Document, String> {
     }
 
     @GetMapping(value = "/{refType}/{refId}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getByRefId(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
                                      @PathVariable("refType") String refType,
@@ -66,6 +67,7 @@ public class DocumentApi extends BaseApi<Document, String> {
     }
 
     @GetMapping(value = "/{refType}/{refId}/signed")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getSignedByRefId(@RequestHeader("cid") Long cid,
                                         @RequestHeader("uid") String uid,
                                         @PathVariable("refType") String refType,
@@ -81,6 +83,7 @@ public class DocumentApi extends BaseApi<Document, String> {
     }
 
     @PostMapping(value = "/sign")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity sign(@RequestHeader("cid") Long cid,
                                  @RequestHeader("uid") String uid,
                                  @RequestBody DocumentActionCommand cmd) {
@@ -92,6 +95,7 @@ public class DocumentApi extends BaseApi<Document, String> {
     }
 
     @PostMapping(value = "/receive-eoffice")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity receiveEO(@RequestHeader("cid") Long cid,
                                @RequestHeader("uid") String uid,
                                @RequestBody ReceiveEOfficeCommand cmd) {
@@ -103,6 +107,7 @@ public class DocumentApi extends BaseApi<Document, String> {
     }
 
     @PostMapping(value = "/decode-secret/{id}")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity updateOrCreate(@RequestHeader("uid") String userId,
                                          @RequestHeader("cid") Long companyId,
                                          @PathVariable("id") String id) {
@@ -114,6 +119,7 @@ public class DocumentApi extends BaseApi<Document, String> {
     }
 
     @PostMapping(value = "/{refType}/{refId}/exist")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity postCheckExist(@RequestHeader("cid") Long cid,
                                         @RequestHeader("uid") String uid,
                                         @PathVariable("refType") String refType,
@@ -128,6 +134,7 @@ public class DocumentApi extends BaseApi<Document, String> {
     }
 
     @PostMapping(value = "/tracking/{id}")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity postTracking(@RequestHeader("cid") Long cid,
                                        @RequestHeader("uid") String uid,
                                        @PathVariable("id") String id,
@@ -141,11 +148,22 @@ public class DocumentApi extends BaseApi<Document, String> {
     }
 
     @PostMapping(value = "/tracking/history")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity postTracking(@RequestHeader("cid") Long cid,
                                        @RequestHeader("uid") String uid,
                                        @RequestBody DocumentTrackingHistoryCommand payload) {
         try {
             return ResponseUtils.handlerSuccess(documentService.trackingHistory(cid, uid, payload));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping(value="/test/event/async")
+    public ResponseEntity eventAsync(@RequestHeader("cid") Long cid,
+                                     @RequestHeader("uid") String uid) {
+        try {
+            return ResponseUtils.handlerSuccess(documentService.eventAsync(cid, uid));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }

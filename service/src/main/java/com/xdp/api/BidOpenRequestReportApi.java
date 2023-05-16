@@ -2,9 +2,11 @@ package com.xdp.api;
 
 import com.xdp.command.BoRequestReportCreateUpdateCommand;
 import com.xdp.command.BoRequestReportStateCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.BiddingPackageLetterService;
 import com.xdp.service.BoRequestReportService;
+import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,6 +21,7 @@ public class BidOpenRequestReportApi {
     private final BiddingPackageLetterService biddingPackageLetterService;
 
     @GetMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
                                   @RequestHeader("uid") String uid,
                                   @PathVariable("id") String id) {
@@ -26,6 +29,7 @@ public class BidOpenRequestReportApi {
     }
 
     @PostMapping
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String uid,
                                  @RequestBody @Valid BoRequestReportCreateUpdateCommand command) {
@@ -37,6 +41,7 @@ public class BidOpenRequestReportApi {
     }
 
     @PutMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String uid,
                                  @PathVariable("id") String id,
@@ -49,6 +54,7 @@ public class BidOpenRequestReportApi {
     }
 
     @PutMapping("/{id}/change-state")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId,
                                       @RequestHeader("uid") String uid,
                                       @PathVariable("id") String id,

@@ -4,10 +4,12 @@ import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.DeploymentTeamAdjustCommand;
 import com.xdp.command.DeploymentTeamCreateCommand;
 import com.xdp.command.PolicyAndDeployCreateCommand;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.PolicyDeployAndTeam;
 import com.xdp.service.DeploymentTeamService;
+import com.xdp.utils.constant.EBidPermission;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,6 +26,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
     }
 
     @GetMapping("/get-by-id/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDeploymentTeam(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
                                                @PathVariable(value = "id") String id) {
@@ -35,6 +38,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
     }
 
     @GetMapping("/get-by-pr/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getByPRNumber(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
                                                @PathVariable(value = "id") String id) {
@@ -46,6 +50,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
     }
 
     @GetMapping("/get-team/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getTeamApprovedByPRNumber(@RequestHeader("cid") Long cid,
                                         @RequestHeader("uid") String uid,
                                         @PathVariable(value = "id") String id) {
@@ -58,6 +63,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
 
 
     @PostMapping("/create")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity createDeploymentTeam(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @RequestBody DeploymentTeamCreateCommand command) {
@@ -69,6 +75,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
     }
 
     @PutMapping("/update/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateDeploymentTeam(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
                                                 @PathVariable(value = "id") String id,
@@ -81,6 +88,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
     }
 
     @DeleteMapping("/delete/{id}")
+    @ActionMapping(action = {EBidPermission.DELETE, EBidPermission.ADMIN})
     public ResponseEntity deleteDeploymentTeam(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
                                                @PathVariable(value = "id") String id) {
@@ -92,6 +100,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
     }
 
     @PutMapping("/change-state/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeStateDeploymentTeam(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
                                                      @PathVariable(value = "id") String id,
@@ -105,6 +114,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
     }
 
     @PostMapping("/have-expertise-estimate-team")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity checkTeam(@RequestHeader("cid") Long cid,
                                           @RequestHeader("uid") String uid,
                                           @RequestParam() String biddingCode,
@@ -117,6 +127,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
     }
 
     @PostMapping("/list-newest-team")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getNewestTeam(@RequestHeader("cid") Long cid,
                                     @RequestHeader("uid") String uid,
                                     @RequestBody(required = false) Set<String> prNumbers) {
@@ -128,6 +139,7 @@ public class DeploymentTeamApi extends BaseApi<PolicyDeployAndTeam, String> {
     }
 
     @PostMapping("/add-adjust")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity addOrAdjustPolicyAndDeploy(@RequestHeader("cid") Long cid,
                                                      @RequestHeader("uid") String uid,
                                                      @RequestParam() String action,

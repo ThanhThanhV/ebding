@@ -5,10 +5,12 @@ import com.xdp.command.BiddingDocumentUpdateCommand;
 import com.xdp.command.TenderNoticeCreateCommand;
 import com.xdp.command.TenderNoticeUpdateCommand;
 import com.xdp.dto.FilterTenderNoticeDto;
+import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.TenderNotice;
 import com.xdp.service.TenderNoticeService;
+import com.xdp.utils.constant.EBidPermission;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,6 +30,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
 
     //API filter get list
     @PostMapping("/filter")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterTenderNotice(@RequestHeader(value = "cid", required = false) Long cid,
                                              @RequestHeader(value = "uid", required = false) String uid,
                                              @RequestBody FilterTenderNoticeDto filter,
@@ -42,6 +45,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     }
 
     @PostMapping("/filter/portal")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity filterTenderNoticePortal(@RequestHeader(value = "cid", required = false) Long cid,
                                              @RequestHeader(value = "uid", required = false) String uid,
                                              @RequestBody FilterTenderNoticeDto filter,
@@ -57,6 +61,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
 
     //API get one
     @GetMapping("/get-by-id/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getOneTenderNotice(@RequestHeader(value = "cid", required = false) Long cid,
                                              @RequestHeader(value = "uid", required = false) String uid,
                                              @PathVariable("id") String id) {
@@ -69,6 +74,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     }
 
     @GetMapping("/get-by-code/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getByBiddingCode(@RequestHeader(value = "cid", required = false) Long cid,
                                              @RequestHeader(value = "uid", required = false) String uid,
                                              @RequestParam() String type,
@@ -83,6 +89,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
 
     //API create
     @PostMapping("/create")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity createTenderNotice(@RequestHeader("cid") Long cid,
                                              @RequestHeader("uid") String uid,
                                              @RequestBody @Valid TenderNoticeCreateCommand command) {
@@ -96,6 +103,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
 
     //API update
     @PutMapping("/update/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateTenderNotice(@RequestHeader("cid") Long cid,
                                              @RequestHeader("uid") String uid,
                                              @PathVariable("id") String id,
@@ -110,6 +118,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
 
     //up post
     @PutMapping("/up-post/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity upPostTenderNotice(@RequestHeader("cid") Long cid,
                                              @RequestHeader("uid") String uid,
                                              @PathVariable("id") String id) {
@@ -123,6 +132,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
 
     //get field database
     @GetMapping("/get-field/{application}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getFieldTenderNotice(@RequestHeader(value = "cid", required = false) Long cid,
                                              @RequestHeader(value = "uid", required = false) String uid,
                                              @PathVariable("application") String application) {
@@ -136,6 +146,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
 
     //API change state
     @PutMapping("/delete/{id}")
+    @ActionMapping(action = {EBidPermission.DELETE, EBidPermission.ADMIN})
     public ResponseEntity deleteTenderNotice(@RequestHeader("cid") Long cid,
                                              @RequestHeader("uid") String uid,
                                              @PathVariable("id") String id) {
@@ -148,6 +159,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     }
 
     @PostMapping("/preview/{id}")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity fillFormTenderNotice(@RequestHeader("cid") Long cid,
                                              @RequestHeader("uid") String uid,
                                              @PathVariable("id") String id) {
