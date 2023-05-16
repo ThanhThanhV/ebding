@@ -128,6 +128,13 @@ public class EvaluationTypeService implements Loggable {
         return evaluationTypes;
     }
 
+    @Transactional(readOnly = true)
+    public List<EvaluationType> findAllByEvaluationForm(Long companyId, String evaluationFormId) {
+        List<EvaluationType> evaluationTypes = evaluationTypeRepository.findByCompanyIdAndEvaluationFormIdAndStatus
+                (companyId, evaluationFormId, Constants.ENTITY_ACTIVE);
+        return evaluationTypes;
+    }
+
     @Transactional
     public EvaluationTypeDto createOrUpdate(Long companyId, String actorId, EvaluationTypeCreateCommand command) {
         Optional<EvaluationType> optional =
