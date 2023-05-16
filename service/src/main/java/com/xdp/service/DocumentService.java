@@ -520,7 +520,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
      * @param documentAction
      * @return
      */
-    @Transactional
+    //@Transactional
     public HashMap<String, String> sign(Long companyId, String uid, DocumentActionCommand documentAction) {
         HashMap<String, String> result = new HashMap<>();
 
@@ -612,25 +612,24 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 .build();
 
         JsonObject payload = JsonObject.mapFrom(eOfficePushCommand);
-
-        // save to history
-        RequestHistory requestHistory = RequestHistory.builder()
-                .id(eoSession)
-                .companyId(companyId)
-                .requester(uid)
-                .refId(documentAction.getRefId())
-                .refType(documentAction.getRefType())
-                .authorLevel(String.valueOf(authorLevel)) // cấp thẩm quyền
-                .biddingPackageCode(String.valueOf(biddingPackageCode)) // mã gói thầu
-                .title(eOfficePushCommand.getTitle())
-                .content(eOfficePushCommand.getContent())
-                .type(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())
-                .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
-                .filterOption(documentAction.getFilterOption())
-                .requestContent(payload.toString()).build();
-        requestHistoryRepository.save(requestHistory);
-
         try {
+            // save to history
+            RequestHistory requestHistory = RequestHistory.builder()
+                    .id(eoSession)
+                    .companyId(companyId)
+                    .requester(uid)
+                    .refId(documentAction.getRefId())
+                    .refType(documentAction.getRefType())
+                    .authorLevel(String.valueOf(authorLevel)) // cấp thẩm quyền
+                    .biddingPackageCode(String.valueOf(biddingPackageCode)) // mã gói thầu
+                    .title(eOfficePushCommand.getTitle())
+                    .content(eOfficePushCommand.getContent())
+                    .type(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())
+                    .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
+                    .filterOption(documentAction.getFilterOption())
+                    .requestContent(payload.toString()).build();
+            requestHistoryRepository.save(requestHistory);
+
             push.pushData(companyId, uid, "vi", payload, "/eprocure-to-sap/push-eoffice");
             updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING, documents, null);
 
