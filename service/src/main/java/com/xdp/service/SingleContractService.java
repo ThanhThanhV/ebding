@@ -116,6 +116,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .taxCodeA(command.getTaxCodeA())
 
                 .companyNameB(command.getCompanyNameB())
+                .companyCodeB(command.getCompanyCodeB())
                 .addressB(command.getAddressB())
                 .representB(command.getRepresentB())
                 .roleB(command.getRoleB())
@@ -221,6 +222,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         singleContract.setTaxCodeA(command.getTaxCodeA());
 
         singleContract.setCompanyNameB(command.getCompanyNameB());
+        singleContract.setCompanyCodeB(command.getCompanyCodeB());
         singleContract.setAddressB(command.getAddressB());
         singleContract.setRepresentB(command.getRepresentB());
         singleContract.setRoleB(command.getRoleB());
