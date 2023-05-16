@@ -1,5 +1,7 @@
 package com.xdp.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
@@ -31,6 +33,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -48,6 +51,9 @@ public class BiddingPackageService implements Loggable {
     private final BiddingPackageVendorService biddingPackageVendorService;
 
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
+    private final ObjectMapper objectMapper;
+    private final BiddingPackageApprovalService biddingPackageApprovalService;
+    private final DocumentAppraisalReportService documentAppraisalReportService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
@@ -858,5 +864,50 @@ public class BiddingPackageService implements Loggable {
 
             biddingPackageRepository.save(biddingPackage);
         }
+    }
+
+    @Transactional
+    public void cancelEvaluationInBiddingPackage(Long companyId, String actorId, String biddingPackageCode, BiddingPackageCancelCommand command){
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        if(biddingPackageOptional.isEmpty()){
+            throw new BusinessException("bidding_package_not_found");
+        }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        List<String> oneBriefcase = List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
+                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name());
+        List<String> twoBriefcase = List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
+                VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name());
+        if(oneBriefcase.contains(biddingPackage.getVendorSelectionMethod())){
+            biddingPackage.setState(BiddingPackageEnum.REVIEW_BIDS.getValue());
+        }else if(twoBriefcase.contains(biddingPackage.getVendorSelectionMethod())){
+            biddingPackage.setState(BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue());
+        }
+        String task = generateTask();
+        biddingPackage.setCancelReason(command.getContent());
+        command.setTask(task);
+        String cancelReason;
+        try{
+            cancelReason = objectMapper.writeValueAsString(command);
+            biddingPackage.setCancelReason(cancelReason);
+        }catch (JsonProcessingException exception){
+            getLogger().error(exception.getMessage());
+            throw new BusinessException("object_json_invalid");
+        }
+        biddingPackage.setModifiedDate(Date.from(Instant.now()));
+        biddingPackage.setUpdateBy(actorId);
+        biddingPackageRepository.save(biddingPackage);
+
+//        update state of bidding package approval => cap nhat trang thai cua goi thua thanh da bi huy
+        biddingPackageApprovalService.changeStateV2(companyId, actorId, biddingPackageCode,
+                HsStateCommand.builder().nextState(HsStateEnum.CANCELED.getValue()).build(), task);
+
+//        cap nhat trang thai bao cao tham dinh ho so ky thuat, ket qua lua chon nha thau
+        documentAppraisalReportService.changeStateV2(companyId, actorId, biddingPackageCode,
+                DaReportStateCommand.builder().nextState(BiddingDecisionNoteStateEnum.CANCELED.getValue()).build(), task);
+    }
+
+    private String generateTask(){
+        return UUID.randomUUID().toString();
     }
 }

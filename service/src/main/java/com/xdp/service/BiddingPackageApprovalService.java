@@ -157,6 +157,20 @@ public class BiddingPackageApprovalService implements Loggable {
         return approvalRepository.save(biddingPackageApproval);
     }
 
+    @Transactional
+    public void changeStateV2(Long companyId, String actorId, String biddingPackageCode, HsStateCommand stateCommand, String task) {
+        List<BiddingPackageApproval> biddingPackageApprovals= approvalRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        Date now = Date.from(Instant.now());
+        for(BiddingPackageApproval item : biddingPackageApprovals){
+            item.setState(stateCommand.getNextState());
+            item.setModifiedDate(now);
+            item.setTask(task);
+            item.setUpdateBy(actorId);
+        }
+        approvalRepository.saveAll(biddingPackageApprovals);
+    }
+
     /**
      * handle result from eoffice after sign off
      * @param companyId

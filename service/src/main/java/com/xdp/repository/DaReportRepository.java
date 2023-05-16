@@ -47,4 +47,6 @@ public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, St
 
     boolean existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType
             (Long companyId, String biddingPackageCode, String state, int status, String type);
+
+    List<DocumentAppraisalReport> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String biddingPackageCode, int status);
 }

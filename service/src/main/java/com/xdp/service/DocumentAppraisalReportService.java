@@ -203,7 +203,7 @@ public class DocumentAppraisalReportService implements Loggable {
         return dto;
     }
 
-    @Transactional(readOnly = true)
+    @Transactional
     public DocumentAppraisalReport changeState(Long companyId, String actorId,
                                                String documentAppraisalReportId, DaReportStateCommand command) {
         Optional<DocumentAppraisalReport> documentAppraisalReportOptional =
@@ -218,6 +218,23 @@ public class DocumentAppraisalReportService implements Loggable {
         documentAppraisalReport.setModifiedDate(Date.from(Instant.now()));
         return daReportRepository.save(documentAppraisalReport);
     }
+
+    @Transactional
+    public void changeStateV2(Long companyId, String actorId,
+                              String biddingPackageCode, DaReportStateCommand command, String task) {
+        List<DocumentAppraisalReport> documentAppraisalReports =
+                daReportRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                        (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        Date now = Date.from(Instant.now());
+        for (DocumentAppraisalReport item : documentAppraisalReports) {
+            item.setState(command.getNextState());
+            item.setAppraisalTeamNo(actorId);
+            item.setModifiedDate(now);
+            item.setTask(task);
+        }
+        daReportRepository.saveAll(documentAppraisalReports);
+    }
+
 
     @Transactional(readOnly = true)
     public Page<DaReportShortlistDto> filter(Long companyId, String userId, String query,

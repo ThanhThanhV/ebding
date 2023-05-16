@@ -219,4 +219,17 @@ public class BiddingPackageApi {
                                      @PathVariable("code") String biddingPackageCode){
         return ResponseUtils.handlerSuccess();
     }
+
+    @PutMapping("/{code}/cancel-evaluation")
+    public ResponseEntity cancelEvaluation(@RequestHeader(value = "cid", required = false) Long companyId,
+                                           @RequestHeader(value = "uid", required = false) String userId,
+                                           @PathVariable("code") String biddingPackageCode,
+                                           @RequestBody BiddingPackageCancelCommand command) {
+        try{
+            biddingPackageService.cancelEvaluationInBiddingPackage(companyId, userId, biddingPackageCode, command);
+            return ResponseUtils.handlerSuccess();
+        }catch (Exception ex){
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }
