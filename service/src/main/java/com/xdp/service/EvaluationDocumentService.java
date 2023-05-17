@@ -1290,11 +1290,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     }
 
     @Transactional
-    public EvaluationDocumentDetailDto getEvaluationDetail(Long cid, String uid, String evaluationDocumentId) {
+    public EvaluationDocumentDetailDto getEvaluationDetail(Long cid, String uid, String evaluationDocumentId, Integer task) {
 
         EvaluationDocumentDetailDto dto = new EvaluationDocumentDetailDto();
-
-        Optional<EvaluationDocument> evaluationDocument = repository.findByIdAndStatusAndActive(evaluationDocumentId, Constants.ENTITY_ACTIVE, true);
+        Optional<EvaluationDocument> evaluationDocument;
+        if(task == null || task == 0){
+            evaluationDocument = repository.findByIdAndStatusAndActive(evaluationDocumentId, Constants.ENTITY_ACTIVE, true);
+        } else {
+            evaluationDocument = repository.findByIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE);
+        }
 
         if (evaluationDocument.isEmpty()) {
             throw new EBiddingException(400, "cannot-found");
@@ -2256,6 +2260,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             EvaluationVersionDto dto = new EvaluationVersionDto();
             dto.setId(item.getId());
             dto.setTask(item.getTask());
+            dto.setEvaluationDate(item.getEvaluationDate());
             result.add(dto);
         }
         return result;
