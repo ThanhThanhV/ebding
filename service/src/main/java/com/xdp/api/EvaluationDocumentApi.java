@@ -98,9 +98,8 @@ public class EvaluationDocumentApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getByEvaluationFormId(@RequestHeader("cid") Long cid,
                                                 @RequestHeader("uid") String uid,
-                                                @RequestParam(required = false) Integer task,
                                                 @PathVariable("evaluationDocumentId") String evaluationDocumentId) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetail(cid, uid, evaluationDocumentId, task));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetail(cid, uid, evaluationDocumentId));
     }
 
     //Lấy thông tin chi tiết 1 tiêu chí đối với loại là Tổng họp đánh giá
