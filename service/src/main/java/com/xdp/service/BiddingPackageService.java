@@ -54,6 +54,7 @@ public class BiddingPackageService implements Loggable {
     private final ObjectMapper objectMapper;
     private final BiddingPackageApprovalService biddingPackageApprovalService;
     private final DocumentAppraisalReportService documentAppraisalReportService;
+    private final BiddingReportService biddingReportService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
@@ -905,6 +906,9 @@ public class BiddingPackageService implements Loggable {
 //        cap nhat trang thai bao cao tham dinh ho so ky thuat, ket qua lua chon nha thau
         documentAppraisalReportService.changeStateV2(companyId, actorId, biddingPackageCode,
                 DaReportStateCommand.builder().nextState(BiddingDecisionNoteStateEnum.CANCELED.getValue()).build(), task);
+
+//        cap nhat bao cao ket qua dam phan
+        biddingReportService.cancelBiddingReport(companyId, actorId, biddingPackageCode, biddingPackage.getVendorSelectionMethod());
     }
 
     private String generateTask(){
