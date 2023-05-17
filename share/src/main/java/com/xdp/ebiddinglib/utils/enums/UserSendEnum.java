@@ -46,16 +46,16 @@ public enum UserSendEnum {
 
     private final String cc;
     private final String ccName;
-    private final String bcc;
-    private final String bccName;
+    private final String to;
+    private final String toName;
 
     String copyright = "\u00a9 2003-2008 My Company. All rights reserved.";
 
-    UserSendEnum(String cc, String ccName, String bcc, String bccName) {
+    UserSendEnum(String cc, String ccName, String to, String toName) {
         this.cc = cc;
         this.ccName = ccName;
-        this.bcc = bcc;
-        this.bccName = bccName;
+        this.to = to;
+        this.toName = toName;
     }
 
     public static Stream<UserSendEnum> stream() {
@@ -72,8 +72,8 @@ public enum UserSendEnum {
             map.put("ccName", s.getCcName());
 
             // get type
-            map.put("bcc", s.getBcc());
-            map.put("bccName", s.getBccName());
+            map.put("to", s.getTo());
+            map.put("toName", s.getToName());
 
             res.put(s.name(), map);
         }
@@ -87,8 +87,8 @@ public enum UserSendEnum {
                 map.put("cc", s.getCc());
                 map.put("ccName", s.getCcName());
                 // get type
-                map.put("bcc", s.getBcc());
-                map.put("bccName", s.getBccName());
+                map.put("to", s.getTo());
+                map.put("toName", s.getToName());
 
             }
         }
