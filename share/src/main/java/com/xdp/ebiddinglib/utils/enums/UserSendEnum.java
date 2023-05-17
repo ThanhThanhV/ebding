@@ -7,48 +7,55 @@ import java.util.stream.Stream;
 
 @Getter
 public enum UserSendEnum {
-    RFQ("MAIL_VENDOR", "LEAD_KTKH"),
-    QUOTATION("ESTIMATOR", null),
-    TEAM_TYPE_EXPERT("TEAM_TYPE_EXPERT", "BUYER"),
-    TEAM_TYPE_EXPERT_LCNT_RESULT_AUTO("TEAM_TYPE_EXPERT_LCNT_RESULT", "AUTO"),
-    TEAM_TYPE_EXPERTISE_ESTIMATES("TEAM_TYPE_EXPERTISE_ESTIMATES", "LEAD_DVMHG"),
-    TEAM_TYPE_EXPERTISE_HSMT("TEAM_TYPE_EXPERTISE_HSMT", null),
-    TEAM_TYPE_NEGOTIATE("TEAM_TYPE_NEGOTIATE", null),
-    TEAM_TYPE_WRITE_HSMT("TEAM_TYPE_WRITE_HSMT", null),
-    TEAM_TYPE_WRITE_HSYC("TEAM_TYPE_WRITE_HSYC", null),
-    CVMT("VENDOR_SHORT_LIST", "BUYER"),
-    CVCG("VENDOR_SHORT_LIST", "BUYER"),
-    ADJUST_BUYER("ESTIMATOR", "BUYER"),
-    ADJUST_LEAD("ESTIMATOR", "LEAD_KTKH"),
-    CVDP("CHOOSE_VENDOR", null),
-    CVMCLG("REOFFER_VENDOR", null),
-    TBMT("MEMBER_TENDOR_NOTICE", null),
-    CVGH("MEMBER_TENDOR_NOTICE", null),
-    BBDP("BBDP_VENDOR", null),
-    HSMT_QUESTION("BUYER", "TEAM_TYPE_WRITE_HSMT"),
-    HSMT_ANSWER("VENDOR_BUY_HSMT", "BUYER"),
-    HSDT_QUESTION("BUYER", null),
-    HSDT_ANSWER("VENDOR_SEND_QUESTION", null),
-    TBHT("MEMBER_TENDOR_NOTICE", "BUYER"),
-    CANCEL_BIDDING_BUYER("DEPLOYMENT_TEAM", "BUYER"),
-    CANCEL_BIDDING_VENDOR("DEPLOYMENT_TEAM", "VENDOR"),
-    CANCEL_BIDDING_REOPEN_BIDDING_BUYER("DEPLOYMENT_TEAM", "BUYER"),
-    CANCEL_BIDDING_REOPEN_BIDDING_VENDOR("DEPLOYMENT_TEAM", "VENDOR"),
-    CREATE_ACCOUNT("VENDOR", null),
-    VENDOR_PASS("VENDOR_LIST", null),
-    VENDOR_FAIL("VENDOR_LIST", null),
-    VENDOR_WON("VENDOR_LIST", null),
-    VENDOR_LOSE("VENDOR_LIST", null),
-    NOTICE_ESTIMATE_LEAD("ESTIMATOR", "LEAD_KTKH"),
-    NOTICE_ESTIMATE_BUYER("ESTIMATOR", "BUYER"),
+
+    RFQ("MAIL_VENDOR", "email_vendor", "LEAD_KTKH", "LEAD_KTKH_name"),
+    QUOTATION("ESTIMATOR", "Người lập dự toán", null, null),
+    TEAM_TYPE_EXPERT("TEAM_TYPE_EXPERT", "Thành viên tổ chuyên gia", "BUYER", "Buyer gói thầu"),
+    TEAM_TYPE_EXPERT_LCNT_RESULT_AUTO("TEAM_TYPE_EXPERT_LCNT_RESULT", "Thành viên tổ thẩm định KQLCNT", "AUTO", ""),
+    TEAM_TYPE_EXPERTISE_ESTIMATES("TEAM_TYPE_EXPERTISE_ESTIMATES", "Thành viên tổ thẩm định dự toán", "LEAD_DVMHG", ""),
+    TEAM_TYPE_EXPERTISE_HSMT("TEAM_TYPE_EXPERTISE_HSMT", "Thành viên tổ thẩm định HSMT", null, ""),
+    TEAM_TYPE_NEGOTIATE("TEAM_TYPE_NEGOTIATE", "Thành viên tổ đàm phán", null, ""),
+    TEAM_TYPE_WRITE_HSMT("TEAM_TYPE_WRITE_HSMT", "Thành viên tổ soạn thảo HSMT", null, ""),
+    TEAM_TYPE_WRITE_HSYC("TEAM_TYPE_WRITE_HSYC", "Thành viên tổ soạn thảo HSYC", null, ""),
+    CVMT("VENDOR_SHORT_LIST", "Email nhà thầu được chọn vào danh sách ngắn", "BUYER", "Buyer gói thầu"),
+    CVCG("VENDOR_SHORT_LIST", "Email nhà thầu được chọn vào danh sách ngắn", "BUYER", "Buyer gói thầu"),
+    ADJUST_BUYER("ESTIMATOR", "Người lập dự toán (gói thầu có thể tạo từ n PR thì có 1 hoặc n NLDT (BUYER))", "BUYER", "Buyer gói thầu"),
+    ADJUST_LEAD("ESTIMATOR", "Người lập dự toán (gói thầu có thể tạo từ n PR thì có 1 hoặc n NLDT (LEAD_KTKH))", "LEAD_KTKH", "Trưởng ban KTKH"),
+    CVDP("CHOOSE_VENDOR", "Email nhà thầu được chọn đàm phán", null, null),
+    CVMCLG("REOFFER_VENDOR", "Email nhà thầu được chọn mời chào lại giá", null, ""),
+    TBMT("MEMBER_TENDOR_NOTICE", "Email của thành viên được chọn khi tạo thông báo mời thầu", null, ""),
+    CVGH("MEMBER_TENDOR_NOTICE", "Email của thành viên được chọn khi tạo thông báo mời thầu", null, ""),
+    BBDP("BBDP_VENDOR", "Email nhà thầu trong biên bản đàm phán", null, null),
+    HSMT_QUESTION("BUYER", "Buyer gói thầu", "TEAM_TYPE_WRITE_HSMT", "Thành viên tổ soạn thảo HSMT"),
+    HSMT_ANSWER("VENDOR_BUY_HSMT", "Email các nhà thầu đã mua HSMT", "BUYER", "Buyer gói thầu"),
+    HSDT_QUESTION("BUYER", "Buyer gói thầu", null, null),
+    HSDT_ANSWER("VENDOR_SEND_QUESTION", "Email các nhà thầu gửi câu hỏi làm rõ HSDT", null, null),
+    TBHT("MEMBER_TENDOR_NOTICE", "Email của thành viên được chọn khi tạo thông báo mời thầu", "BUYER", "Buyer gói thầu"),
+    CANCEL_BIDDING_BUYER("DEPLOYMENT_TEAM", "Thành viên tổ triển khai (All tổ) của gói thầu (BUYER)", "BUYER", "Buyer gói thầu"),
+    CANCEL_BIDDING_VENDOR("DEPLOYMENT_TEAM", "Thành viên tổ triển khai (All tổ) của gói thầu (VENDOR)", "VENDOR", "Nhà thầu"),
+    CANCEL_BIDDING_REOPEN_BIDDING_BUYER("DEPLOYMENT_TEAM", "Thành viên tổ triển khai (All tổ) của gói thầu (BUYER)", "BUYER", "Buyer gói thầu"),
+    CANCEL_BIDDING_REOPEN_BIDDING_VENDOR("DEPLOYMENT_TEAM", "Thành viên tổ triển khai (All tổ) của gói thầu (VENDOR)", "VENDOR", "Nhà thầu"),
+    CREATE_ACCOUNT("VENDOR", "Email nhà thầu", null, null),
+    VENDOR_PASS("VENDOR_LIST", "Email nhà thầu được chọn ở bảng danh sách", null, null),
+    VENDOR_FAIL("VENDOR_LIST", "Email nhà thầu được chọn ở bảng danh sách", null, null),
+    VENDOR_WON("VENDOR_LIST", "Email nhà thầu được chọn ở bảng danh sách", null, null),
+    VENDOR_LOSE("VENDOR_LIST", "Email nhà thầu được chọn ở bảng danh sách", null, null),
+    NOTICE_ESTIMATE_LEAD("ESTIMATOR", "Người lập dự toán (gói thầu có thể tạo từ n PR thì có 1 hoặc n NLDT(LEAD_KTKH))", "LEAD_KTKH", "Trưởng ban KTKH"),
+    NOTICE_ESTIMATE_BUYER("ESTIMATOR", "Người lập dự toán (gói thầu có thể tạo từ n PR thì có 1 hoặc n NLDT(BUYER))", "BUYER", "Buyer gói thầu"),
     ;
 
     private final String cc;
+    private final String ccName;
     private final String bcc;
+    private final String bccName;
 
-    UserSendEnum(String cc, String bcc) {
+    String copyright = "\u00a9 2003-2008 My Company. All rights reserved.";
+
+    UserSendEnum(String cc, String ccName, String bcc, String bccName) {
         this.cc = cc;
+        this.ccName = ccName;
         this.bcc = bcc;
+        this.bccName = bccName;
     }
 
     public static Stream<UserSendEnum> stream() {
@@ -62,9 +69,11 @@ public enum UserSendEnum {
             // get code
             HashMap<String, String> map = new HashMap<>();
             map.put("cc", s.getCc());
+            map.put("ccName", s.getCcName());
 
             // get type
             map.put("bcc", s.getBcc());
+            map.put("bccName", s.getBccName());
 
             res.put(s.name(), map);
         }
@@ -76,8 +85,10 @@ public enum UserSendEnum {
         for (UserSendEnum s : values()) {
             if (s.name().equals(key)) {
                 map.put("cc", s.getCc());
+                map.put("ccName", s.getCcName());
                 // get type
                 map.put("bcc", s.getBcc());
+                map.put("bccName", s.getBccName());
 
             }
         }
