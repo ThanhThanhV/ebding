@@ -603,10 +603,11 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     @Transactional
-    public void cancel(Long companyId, String actorId, String biddingCode) {
+    public void cancel(Long companyId, String actorId, String biddingCode, String versionBidding) {
         List<SingleContract> list = repository.findByBiddingCodeAndActive(biddingCode, true);
         for (SingleContract item : list){
             item.setActive(false);
+            item.setVersionBidding(versionBidding);
         }
         repository.saveAll(list);
     }
