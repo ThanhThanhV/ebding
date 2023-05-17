@@ -48,4 +48,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
                                Pageable pageable);
 
     Optional<NegotiationContractReport> findByIdAndStateIn(String id, Set<String> states);
+
+    List<NegotiationContractReport> findByCompanyIdAndBiddingCodeAndStatusAndStateNot
+            (Long companyId, String biddingCode, int status, String state);
 }

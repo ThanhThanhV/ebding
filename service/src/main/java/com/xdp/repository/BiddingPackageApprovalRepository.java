@@ -12,8 +12,7 @@ import java.util.Optional;
 @Repository
 public interface BiddingPackageApprovalRepository extends BaseRepo<BiddingPackageApproval, String> {
     Optional<BiddingPackageApproval> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
-    List<BiddingPackageApproval> findByCompanyIdAndBiddingPackageCodeAndStatus
-            (Long companyId, String biddingPackageCode, int status);
+
     Optional<BiddingPackageApproval> findByCompanyIdAndBiddingPackageCodeAndStatusAndStateNot
             (Long companyId, String biddingPackageCode, int status, String state);
 
@@ -29,4 +28,15 @@ public interface BiddingPackageApprovalRepository extends BaseRepo<BiddingPackag
                                         @Param("status") int status,
                                         @Param("state") String state,
                                         @Param("type") String type);
+
+    @Query(value = "SELECT bpa " +
+            "from BiddingPackageApproval bpa " +
+            "where bpa.companyId = :companyId " +
+            "and bpa.biddingPackageCode = :biddingPackageCode " +
+            " and bpa.status = :status " +
+            " and (bpa.state <> :state or coalesce(:state, '#') = '#') ")
+    List<BiddingPackageApproval> filterForCancelEvaluation(@Param("companyId") Long companyId,
+                                                           @Param("biddingPackageCode") String biddingPackageCode,
+                                                           @Param("status") int status,
+                                                           @Param("state") String state);
 }

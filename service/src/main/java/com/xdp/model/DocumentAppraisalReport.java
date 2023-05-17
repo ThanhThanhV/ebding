@@ -111,4 +111,6 @@ public class DocumentAppraisalReport extends PersistableEntity<String> {
 //    có chứa Kiến nghị của Tổ chuyên gia về kết quả lựa chọn nhà thầu *
     @Column(columnDefinition = "nvarchar(MAX)")
     private String proposeContractor;
+
+    private String task;
 }

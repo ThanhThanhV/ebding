@@ -67,4 +67,6 @@ public class BiddingPackageApproval extends PersistableEntity<String> {
 
 //    loai
     private String type;
+
+    private String task;
 }
