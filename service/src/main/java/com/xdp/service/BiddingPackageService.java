@@ -412,6 +412,10 @@ public class BiddingPackageService implements Loggable {
             biddingPackageItemService.changeStateByBiddingPackageCode(companyId, userId, biddingPackageCode,
                     BiddingPackageItemEnum.CANCELED.getValue());
         }
+//        if open bidding package then update field evaluation is ALLOW OPEN
+        if(BiddingPackageEnum.OPEN_BIDDING.getValue().equals(nextState)){
+            biddingPackage.setEvaluate(BpEvaluateEnum.ALLOW_OPEN.getValue());
+        }
         return biddingPackageRepository.save(biddingPackage);
     }
 
