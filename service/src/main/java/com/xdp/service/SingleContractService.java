@@ -543,15 +543,16 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .lineNumber(String.valueOf(countLine))
                 .attachments(new ArrayList<>())
                 .build();
-        int locationLength = singleContract.getLocationRecieve().length() - 1;
-        if (locationLength < 70) {
-            poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, locationLength));
-            poHeader.setLocation2(null);
-        } else {
-            poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, 69));
-            poHeader.setLocation2(singleContract.getLocationRecieve().substring(79));
+        if (singleContract.getLocationRecieve() != null){
+            int locationLength = singleContract.getLocationRecieve().length() - 1;
+            if (locationLength < 70) {
+                poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, locationLength));
+                poHeader.setLocation2(null);
+            } else {
+                poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, 69));
+                poHeader.setLocation2(singleContract.getLocationRecieve().substring(79));
+            }
         }
-
 
         pushCommand.setPoHeader(poHeader);
         pushCommand.setItems(poItems);
