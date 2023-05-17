@@ -694,11 +694,35 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         // nếu mà sửa đánh giá khi đã hoàn thành
         else if (evaluationDocument.getType().equals("KT") && evaluationDocument.isDone()) {
             //create new evaluation
-            EvaluationDocument newEvaluationDocument = MapperUtils.map(evaluationDocument, EvaluationDocument.class);
-            newEvaluationDocument.setId(null);
+            EvaluationDocument newEvaluationDocument = EvaluationDocument.builder()
+                    .employeeId(evaluationDocument.getEmployeeId())
+                    .employeeName(evaluationDocument.getEmployeeName())
+                    .vendorCode(evaluationDocument.getVendorCode())
+                    .vendorName(evaluationDocument.getVendorName())
+                    .biddingCode(evaluationDocument.getBiddingCode())
+                    .type(evaluationDocument.getType())
+                    .evaluationId(evaluationDocument.getEvaluationId())
+                    .evaluationType(evaluationDocument.getEvaluationType())
+                    .evaluationName(evaluationDocument.getEvaluationName())
+                    .evaluationMethod(evaluationDocument.getEvaluationMethod())
+                    .companyId(cid)
+                    .employeeName(evaluationDocument.getEmployeeName())
+                    .maxScore(evaluationDocument.getMaxScore())
+                    .minScore(evaluationDocument.getMinScore())
+                    .createBy(uid)
+                    .done(false)
+                    .quotationPrice(evaluationDocument.getQuotationPrice())
+                    .createDate(new Date())
+                    .finalEvaluation(evaluationDocument.getFinalEvaluation())
+                    .partCode(evaluationDocument.getPartCode())
+                    .quotationPrice(evaluationDocument.getQuotationPrice())
+                    .state("NEW")
+                    .groupEvaluation(evaluationDocument.getGroupEvaluation())
+                    .reOffer(evaluationDocument.getReOffer())
+                    .active(true)
+                    .build();
+
             newEvaluationDocument.setTask(evaluationDocument.getTask() + 1);
-            newEvaluationDocument.setDone(false);
-            newEvaluationDocument.setActive(true);
 
             // disable old evaluation
             evaluationDocument.setActive(false);
@@ -953,10 +977,34 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Map<String, String> mapperIds = new HashMap<>();
             for (EvaluationDocument e : check) {
 
-                EvaluationDocument newEva = MapperUtils.map(e, EvaluationDocument.class);
-                newEva.setId(null);
-                newEva.setDone(false);
-                newEva.setActive(true);
+                EvaluationDocument newEva = EvaluationDocument.builder()
+                        .employeeId(e.getEmployeeId())
+                        .employeeName(e.getEmployeeName())
+                        .vendorCode(e.getVendorCode())
+                        .vendorName(e.getVendorName())
+                        .biddingCode(e.getBiddingCode())
+                        .type(e.getType())
+                        .evaluationId(e.getEvaluationId())
+                        .evaluationType(e.getEvaluationType())
+                        .evaluationName(e.getEvaluationName())
+                        .evaluationMethod(e.getEvaluationMethod())
+                        .companyId(cid)
+                        .employeeName(e.getEmployeeName())
+                        .maxScore(e.getMaxScore())
+                        .minScore(e.getMinScore())
+                        .createBy(uid)
+                        .done(false)
+                        .quotationPrice(e.getQuotationPrice())
+                        .createDate(new Date())
+                        .finalEvaluation(e.getFinalEvaluation())
+                        .partCode(e.getPartCode())
+                        .quotationPrice(e.getQuotationPrice())
+                        .state("NEW")
+                        .groupEvaluation(e.getGroupEvaluation())
+                        .reOffer(e.getReOffer())
+                        .active(true)
+                        .build();
+
                 newEva.setTask(e.getTask() + 1);
 
                 listNewEvaluation.add(newEva);
