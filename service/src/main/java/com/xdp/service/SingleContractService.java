@@ -355,7 +355,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             throw new BusinessException(ex.getMessage());
         }
 
-        Page list = repository.filterAndFind(command.getBiddingCode(), start, end, command.getState(), command.getLetter(), pageable);
+        Page list = repository.filterAndFind(command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), pageable);
         return list;
     }
 
