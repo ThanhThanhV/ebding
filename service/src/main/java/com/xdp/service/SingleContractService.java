@@ -543,15 +543,16 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .lineNumber(String.valueOf(countLine))
                 .attachments(new ArrayList<>())
                 .build();
-        int locationLength = singleContract.getLocationRecieve().length() - 1;
-        if (locationLength < 70) {
-            poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, locationLength));
-            poHeader.setLocation2(null);
-        } else {
-            poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, 69));
-            poHeader.setLocation2(singleContract.getLocationRecieve().substring(79));
+        if (singleContract.getLocationRecieve() != null){
+            int locationLength = singleContract.getLocationRecieve().length() - 1;
+            if (locationLength < 70) {
+                poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, locationLength));
+                poHeader.setLocation2(null);
+            } else {
+                poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, 69));
+                poHeader.setLocation2(singleContract.getLocationRecieve().substring(79));
+            }
         }
-
 
         pushCommand.setPoHeader(poHeader);
         pushCommand.setItems(poItems);
@@ -579,7 +580,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     @Transactional
-    public SingleContract changeState(Long companyId, String actorId, String id, String nextState,
+    public SingleContract changeState(Long cid, String uid, String id, String nextState,
                                       ReceiveEOfficeCommand documentAction) {
         SingleContract singleContract = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "bo_request_report_not_found"));
 
@@ -596,6 +597,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (nextState.equals(SingleContractStateEnum.APPROVED.getValue()) && documentAction != null) {
             singleContract.setLetterNumber(documentAction.getSymbol());
             singleContract.setSignDay(documentAction.getApprovedDate());
+            integratePO(cid, uid, id);
         }
 
         singleContract = repository.save(singleContract);

@@ -54,4 +54,5 @@ public class NegotiationContractReport extends PersistableEntity<String> {
     private String negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
 //    luu uuid lien quan huy thau danh gia lai
     private String task;
+    private String versionBidding;
 }
