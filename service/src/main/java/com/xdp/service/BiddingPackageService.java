@@ -9,6 +9,7 @@ import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.event.BpCreateOrUpdateEvent;
 import com.xdp.event.BpDeleteEvent;
+import com.xdp.event.BpEvaluationCancelEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -24,6 +25,7 @@ import com.xdp.utils.enums.*;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.checkerframework.checker.units.qual.A;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -32,8 +34,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.print.DocFlavor;
 import java.math.BigDecimal;
-import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -52,9 +54,7 @@ public class BiddingPackageService implements Loggable {
 
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
     private final ObjectMapper objectMapper;
-    private final BiddingPackageApprovalService biddingPackageApprovalService;
-    private final DocumentAppraisalReportService documentAppraisalReportService;
-    private final BiddingReportService biddingReportService;
+
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
@@ -882,14 +882,20 @@ public class BiddingPackageService implements Loggable {
         if(oneBriefcase.contains(biddingPackage.getVendorSelectionMethod())){
             biddingPackage.setState(BiddingPackageEnum.REVIEW_BIDS.getValue());
         }else if(twoBriefcase.contains(biddingPackage.getVendorSelectionMethod())){
-            biddingPackage.setState(BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue());
+            biddingPackage.setState(BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue());
         }
         String task = generateTask();
-        biddingPackage.setCancelReason(command.getContent());
         command.setTask(task);
-        String cancelReason;
+        String cancelReason = null;
+        List<BiddingPackageCancelCommand> cancelCommands = new ArrayList<>();
         try{
-            cancelReason = objectMapper.writeValueAsString(command);
+            if (!StringUtils.isEmpty(biddingPackage.getCancelReason())) {
+                cancelCommands.addAll(Arrays.asList(objectMapper.readValue(biddingPackage.getCancelReason(), BiddingPackageCancelCommand[].class)));
+            }
+            cancelCommands.add(command);
+            if(cancelCommands.size() > 0){
+                cancelReason = objectMapper.writeValueAsString(cancelCommands);
+            }
             biddingPackage.setCancelReason(cancelReason);
         }catch (JsonProcessingException exception){
             getLogger().error(exception.getMessage());
@@ -897,18 +903,21 @@ public class BiddingPackageService implements Loggable {
         }
         biddingPackage.setModifiedDate(Date.from(Instant.now()));
         biddingPackage.setUpdateBy(actorId);
+        if(StringUtils.isEmpty(biddingPackage.getTask())){
+            biddingPackage.setTask(task);
+        }else{
+            biddingPackage.setTask(biddingPackage.getTask() + "," + task);
+        }
         biddingPackageRepository.save(biddingPackage);
 
-//        update state of bidding package approval => cap nhat trang thai cua goi thua thanh da bi huy
-        biddingPackageApprovalService.changeStateV2(companyId, actorId, biddingPackageCode,
-                HsStateCommand.builder().nextState(HsStateEnum.CANCELED.getValue()).build(), task);
+        BpEvaluationCancelDto dto = BpEvaluationCancelDto.builder()
+                .actorId(actorId)
+                .biddingPackageCode(biddingPackageCode)
+                .task(task)
+                .vendorSelectionMethod(biddingPackage.getVendorSelectionMethod())
+                .build();
 
-//        cap nhat trang thai bao cao tham dinh ho so ky thuat, ket qua lua chon nha thau
-        documentAppraisalReportService.changeStateV2(companyId, actorId, biddingPackageCode,
-                DaReportStateCommand.builder().nextState(BiddingDecisionNoteStateEnum.CANCELED.getValue()).build(), task);
-
-//        cap nhat bao cao ket qua dam phan
-        biddingReportService.cancelBiddingReport(companyId, actorId, biddingPackageCode, biddingPackage.getVendorSelectionMethod());
+        applicationEventPublisher.publishEvent(new BpEvaluationCancelEvent(companyId, dto));
     }
 
     private String generateTask(){

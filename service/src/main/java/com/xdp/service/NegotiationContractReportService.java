@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -945,5 +946,19 @@ public class NegotiationContractReportService {
             return result;
         }
         return result;
+    }
+
+    @Transactional
+    public void cancelByBiddingPackage(Long companyId, String actorId, String biddingPackageCode, String task){
+        List<NegotiationContractReport> negotiationContractReports = negotiationContractReportRepository.findByCompanyIdAndBiddingCodeAndStatusAndStateNot
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, BiddingDecisionNoteStateEnum.CANCELED.getValue());
+        Date now = Date.from(Instant.now());
+        for(NegotiationContractReport item : negotiationContractReports){
+            item.setState(BiddingDecisionNoteStateEnum.CANCELED.getValue());
+            item.setModifiedDate(now);
+            item.setUpdateBy(actorId);
+            item.setTask(task);
+        }
+        negotiationContractReportRepository.saveAll(negotiationContractReports);
     }
 }

@@ -221,8 +221,8 @@ public class BiddingPackageApi {
     }
 
     @PutMapping("/{code}/cancel-evaluation")
-    public ResponseEntity cancelEvaluation(@RequestHeader(value = "cid", required = false) Long companyId,
-                                           @RequestHeader(value = "uid", required = false) String userId,
+    public ResponseEntity cancelEvaluation(@RequestHeader(value = "cid") Long companyId,
+                                           @RequestHeader(value = "uid") String userId,
                                            @PathVariable("code") String biddingPackageCode,
                                            @RequestBody BiddingPackageCancelCommand command) {
         try{

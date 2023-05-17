@@ -52,4 +52,6 @@ public class NegotiationContractReport extends PersistableEntity<String> {
     private String negotiationVendorName;
     @Column(columnDefinition = "nvarchar(500)")
     private String negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
+//    luu uuid lien quan huy thau danh gia lai
+    private String task;
 }

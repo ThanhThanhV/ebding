@@ -166,4 +166,7 @@ public class BiddingPackage extends PersistableEntity<String> {
     // luu li do huy danh gia
     @Column(columnDefinition = "nvarchar(4000)")
     private String cancelReason;
+
+    @Column(columnDefinition = "nvarchar(4000)")
+    private String task;
 }

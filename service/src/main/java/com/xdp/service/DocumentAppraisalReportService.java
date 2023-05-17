@@ -220,11 +220,11 @@ public class DocumentAppraisalReportService implements Loggable {
     }
 
     @Transactional
-    public void changeStateV2(Long companyId, String actorId,
-                              String biddingPackageCode, DaReportStateCommand command, String task) {
+    public void cancelByBiddingPackage(Long companyId, String actorId,
+                                       String biddingPackageCode, DaReportStateCommand command, String task) {
         List<DocumentAppraisalReport> documentAppraisalReports =
-                daReportRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
-                        (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+                daReportRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndStateNot
+                        (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, BiddingDecisionNoteStateEnum.CANCELED.getValue());
         Date now = Date.from(Instant.now());
         for (DocumentAppraisalReport item : documentAppraisalReports) {
             item.setState(command.getNextState());
