@@ -5,10 +5,7 @@ import com.xdp.command.HsStateCommand;
 import com.xdp.dto.BpEvaluationCancelDto;
 import com.xdp.event.common.InternalEventListener;
 import com.xdp.lib.utils.Loggable;
-import com.xdp.service.BiddingPackageApprovalService;
-import com.xdp.service.BiddingReportService;
-import com.xdp.service.DocumentAppraisalReportService;
-import com.xdp.service.NegotiationContractReportService;
+import com.xdp.service.*;
 import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
 import com.xdp.utils.enums.HsStateEnum;
 import lombok.RequiredArgsConstructor;
@@ -24,6 +21,8 @@ public class BpEvaluationCancelListener  implements InternalEventListener<BpEval
     private final DocumentAppraisalReportService documentAppraisalReportService;
     private final BiddingReportService biddingReportService;
     private final NegotiationContractReportService negotiationContractReportService;
+    private final EvaluationDocumentService evaluationDocumentService;
+    private final SingleContractService singleContractService;
 
     @Override
     @EventListener
@@ -51,6 +50,10 @@ public class BpEvaluationCancelListener  implements InternalEventListener<BpEval
 //        cap nhat trang thai cua bien ban dam phan, bao cao ket qua dam phan
         negotiationContractReportService.cancelByBiddingPackage(companyId, actorId, biddingPackageCode, task);
 
-//        TODO cap nhat Hợp đồng,xử lý tình huống sau đánh giá, Đánh giá tổng hợp, TT/QĐ phê duyệt kết quả đánh giá kỹ thuật
+//        cap nhat trang thai danh Đánh giá tổng hợp,
+        evaluationDocumentService.cancelEvaluation(companyId, actorId, biddingPackageCode, task);
+
+//        cap nhat trang thai hop dong thanh huy
+        singleContractService.cancel(companyId, actorId, biddingPackageCode, task);
     }
 }
