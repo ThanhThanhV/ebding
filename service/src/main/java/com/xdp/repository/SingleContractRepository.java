@@ -27,9 +27,10 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
 
     List<SingleContract> findByBiddingCodeAndStateIn(String biddingCode, Set<String> state);
 
-    List<SingleContract> findByBiddingCodeAndStateInAndVendorCode(String biddingCode, Set<String> state, String vendorCode);
+    List<SingleContract> findByBiddingCodeAndStateInAndVendorCodeAndActive(String biddingCode, Set<String> state, String vendorCode, Boolean active);
 
     List<SingleContract> findByBiddingCodeAndStatus(String biddingCode, Integer status);
+    List<SingleContract> findByBiddingCodeAndActive(String biddingCode, Boolean active);
 
     @Query(value = "SELECT d " +
             "from SingleContract d " +

@@ -59,5 +59,6 @@ public class EvaluationDocument extends PersistableEntity<String> {
     private String groupEvaluation;
     private String reOffer;
     private Integer task; // để đánh dấu xem là version nào
+    private String versionBidding; // để đánh dấu xem là version nào
     private Boolean active; // trạng thái xem có đang bị active hay inactive
 }

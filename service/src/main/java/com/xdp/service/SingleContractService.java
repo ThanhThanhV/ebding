@@ -61,7 +61,6 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         this.mapper = mapper;
     }
 
-
     public SingleContract createContract(Long cid, String uid, SingleContractCommand command) {
 
         List<SingleContract> check = repository.findByBiddingCodeAndStatus(command.getBiddingCode(), Constants.ENTITY_ACTIVE);
@@ -163,7 +162,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .vendorCode(command.getVendorCode())
                 .state("NEW")
                 .syncStatus("NOT_SYNC")
-
+                .active(true)
                 .build();
         if (command.getPaymentDetail() != null) {
             singleContract.setPaymentDetail(new Gson().toJson(command.getPaymentDetail()));
@@ -290,7 +289,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     public SingleContractCheckBiddingDto checkBiddingDto(Long cid, String uid, String biddingCode, String vendorCode) {
-        List<SingleContract> list = repository.findByBiddingCodeAndStateInAndVendorCode(biddingCode, Set.of(SingleContractStateEnum.NEW.getValue(), "PENDING", "APPROVED", "REJECT", "RETRIEVE"), vendorCode);
+        List<SingleContract> list = repository.findByBiddingCodeAndStateInAndVendorCodeAndActive(biddingCode, Set.of(SingleContractStateEnum.NEW.getValue(), "PENDING", "APPROVED", "REJECT", "RETRIEVE"), vendorCode, true);
         SingleContractCheckBiddingDto dto = new SingleContractCheckBiddingDto();
         Set<String> partRemain = new HashSet<>();
         Set<String> partNego = new HashSet<>();
@@ -390,7 +389,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
     public JsonNode getListContractType(Long cid, String uid, String biddingCode) {
         BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
-        List<SingleContract> singleContract = repository.findByBiddingCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
+        List<SingleContract> singleContract = repository.findByBiddingCodeAndActive(biddingCode, true);
         if (singleContract.size() == 0) {
             String orderType = biddingPackageDto.getBiddingPackageType();
             return stateService.getNextOrder(Constants.ORDER_TYPE, Constants.ORDER_TYPE, orderType);
@@ -601,6 +600,15 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
         singleContract = repository.save(singleContract);
         return singleContract;
+    }
+
+    @Transactional
+    public void cancel(Long companyId, String actorId, String biddingCode) {
+        List<SingleContract> list = repository.findByBiddingCodeAndActive(biddingCode, true);
+        for (SingleContract item : list){
+            item.setActive(false);
+        }
+        repository.saveAll(list);
     }
 
     @Transactional

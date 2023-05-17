@@ -157,4 +157,5 @@ public class SingleContract extends PersistableEntity<String> {
     private String state;
     private String syncStatus;
     private String poNumber;
+    private Boolean active;
 }
