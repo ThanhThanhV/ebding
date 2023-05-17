@@ -1,9 +1,9 @@
 package com.xdp.api;
 
-import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.EvaluationDocumentCommand;
 import com.xdp.command.EvaluationDocumentDetailCreateCommand;
 import com.xdp.command.EvaluationDocumentDetailFinanceCreateCommand;
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.EvaluationDocumentService;
@@ -30,12 +30,12 @@ public class EvaluationDocumentApi {
     }
 
 
-
     //Lấy thông tin các tiêu chí đối với loại là Tổng hợp đánh giá Kĩ thuật
     @PostMapping("/get-evaluation/final")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity getEvaluationFinal(@RequestHeader("cid") Long cid,
                                              @RequestHeader("uid") String uid,
+                                             @RequestParam(required = false) String versionBidding,
                                              @RequestBody() EvaluationDocumentCommand command) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationFinal(cid, uid, command));
     }
@@ -78,8 +78,9 @@ public class EvaluationDocumentApi {
                                                                     @RequestHeader("uid") String uid,
                                                                     @RequestParam() String evaluationType,
                                                                     @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                                                    @RequestParam(required = false) Integer task,
                                                                     @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinance(cid, uid, biddingCode, evaluationType, reOffer));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinance(cid, uid, biddingCode, evaluationType, reOffer, task));
     }
 
     @PostMapping("/finance/complete/{biddingCode}")
@@ -87,7 +88,7 @@ public class EvaluationDocumentApi {
     public ResponseEntity completeEvaluationFinance(@RequestHeader("cid") Long cid,
                                                     @RequestHeader("uid") String uid,
                                                     @RequestParam() String evaluationType,
-                                                    @RequestParam(required = false , defaultValue = "0") String reOffer,
+                                                    @RequestParam(required = false, defaultValue = "0") String reOffer,
                                                     @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.completeEvaluationFinance(cid, uid, biddingCode, evaluationType, reOffer));
     }
@@ -109,8 +110,9 @@ public class EvaluationDocumentApi {
                                                                   @RequestParam() String evaluationType,
                                                                   @RequestParam() String vendorCode,
                                                                   @RequestParam() String partCode,
+                                                                  @RequestParam(required = false) String versionBidding,
                                                                   @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinal(cid, uid, biddingCode, evaluationType, vendorCode, partCode));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinal(cid, uid, biddingCode, evaluationType, vendorCode, partCode, versionBidding));
     }
 
 
@@ -156,8 +158,9 @@ public class EvaluationDocumentApi {
                                                @RequestParam String type,
                                                @RequestParam(required = false, defaultValue = "0") String result,
                                                @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                               @RequestParam(required = false, defaultValue = "0") String biddingVersion,
                                                @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, type, evaluationType, reOffer, result));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, type, evaluationType, reOffer, result, biddingVersion));
     }
 
     @GetMapping("/check")
@@ -226,4 +229,34 @@ public class EvaluationDocumentApi {
             return EbiddingResponse.handlerException(ex);
         }
     }
+
+    @GetMapping("/version/tech/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getVersionTech(@RequestHeader("cid") Long cid,
+                                         @RequestHeader("uid") String uid,
+                                         @PathVariable("biddingCode") String biddingCode,
+                                         @RequestParam String employeeId,
+                                         @RequestParam String vendorCode,
+                                         @RequestParam String evaluationType) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getVersionTech(cid, uid, biddingCode, employeeId, vendorCode, evaluationType));
+    }
+
+    @GetMapping("/version/final/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getVersionTech(@RequestHeader("cid") Long cid,
+                                         @RequestHeader("uid") String uid,
+                                         @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getVersionFinal(cid, uid, biddingCode));
+    }
+
+    @GetMapping("/version/finance/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getVersionTech(@RequestHeader("cid") Long cid,
+                                         @RequestHeader("uid") String uid,
+                                         @RequestParam String evaluationType,
+                                         @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getVersionFinance(cid, uid, biddingCode, evaluationType));
+    }
+
+
 }
