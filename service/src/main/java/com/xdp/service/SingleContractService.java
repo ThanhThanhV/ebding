@@ -63,7 +63,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
     public SingleContract createContract(Long cid, String uid, SingleContractCommand command) {
 
-        List<SingleContract> check = repository.findByBiddingCodeAndStatus(command.getBiddingCode(), Constants.ENTITY_ACTIVE);
+        List<SingleContract> check = repository.findByBiddingCodeAndActive(command.getBiddingCode(), true);
 
         if (check.size() > 0) {
 //            if (!check.get(0).getOrderType().equals(command.getOrderType()) && !check.get(0).getContractType().equals(command.getContractType())) {
@@ -603,10 +603,11 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     @Transactional
-    public void cancel(Long companyId, String actorId, String biddingCode) {
+    public void cancel(Long companyId, String actorId, String biddingCode, String versionBidding) {
         List<SingleContract> list = repository.findByBiddingCodeAndActive(biddingCode, true);
         for (SingleContract item : list){
             item.setActive(false);
+            item.setVersionBidding(versionBidding);
         }
         repository.saveAll(list);
     }
