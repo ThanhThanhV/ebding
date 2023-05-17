@@ -24,6 +24,7 @@ import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
 import java.text.ParseException;
+import java.time.Instant;
 import java.util.*;
 
 @Service
@@ -250,5 +251,32 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
                 biddingPackageCode, types, Constants.ENTITY_ACTIVE);
 
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
+    }
+
+    @Transactional
+    public void cancelByBiddingPackage(Long companyId, String actorId, String biddingPackageCode, String vendorSelectionMethod, String task){
+        List<String> types = new ArrayList<>();
+
+        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
+                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()).contains(vendorSelectionMethod) ) {
+            // báo cáo hồ sơ dự thầu
+            types.add(BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue());
+
+        } else {
+            // báo cáo hồ sơ tài chính
+            types.add(BiddingReportTypeEnum.EVALUATE_TECHNICAL_REPORT.getValue());
+            types.add(BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue());
+
+        }
+        List<BiddingReport> biddingReport = repository.findByBiddingPackageCodeAndTypeInAndStatusAndStateNot(
+                biddingPackageCode, types, Constants.ENTITY_ACTIVE, BiddingReportStateEnum.CANCELED.getValue());
+        Date now = Date.from(Instant.now());
+        for(BiddingReport item : biddingReport){
+            item.setState(BiddingReportStateEnum.CANCELED.getValue());
+            item.setModifiedDate(now);
+            item.setUpdateBy(actorId);
+            item.setTask(task);
+        }
+        repository.saveAll(biddingReport);
     }
 }
