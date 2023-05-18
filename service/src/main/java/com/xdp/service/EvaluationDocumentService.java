@@ -1433,8 +1433,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
                 }
             }
-            if (evaluationDocumentFilter.size() == 0){
-                throw new EBiddingException(400,"All_vendor_not_pass_KTTHL");
+            if (evaluationDocumentFilter.size() == 0) {
+                throw new EBiddingException(400, "All_vendor_not_pass_KTTHL");
             }
         } else {
             evaluationDocumentFilter = new ArrayList<>(evaluationDocument);
@@ -2287,13 +2287,21 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return listVersion;
     }
 
-    public Set<Integer> getVersionFinance(Long cid, String uid, String biddingCode, String evaluationType) {
+    public List<EvaluationVersionDto> getVersionFinance(Long cid, String uid, String biddingCode, String evaluationType) {
+        List<EvaluationVersionDto> result = new ArrayList<>();
         List<EvaluationDocument> list = repository.findByBiddingCodeAndTypeAndStatusAndEvaluationTypeAndActive(biddingCode, "TC", Constants.ENTITY_ACTIVE, evaluationType, false);
-        Set<Integer> listVersion = new HashSet<>();
+        Set<String> listVersion = new HashSet<>();
 
         for (EvaluationDocument item : list) {
-            listVersion.add(item.getTask());
+            if (listVersion.contains(item.getEvaluationType())) {
+                continue;
+            } else listVersion.add(item.getEvaluationType());
+            EvaluationVersionDto dto = new EvaluationVersionDto();
+            dto.setTask(item.getTask());
+            dto.setEvaluationDate(item.getEvaluationDate());
+            result.add(dto);
+
         }
-        return listVersion;
+        return result;
     }
 }
