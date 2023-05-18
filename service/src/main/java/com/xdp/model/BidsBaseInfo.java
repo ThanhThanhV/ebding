@@ -103,4 +103,6 @@ public class BidsBaseInfo extends PersistableEntity<String> {
     //    Thư gia hạn hiệu lực của HSDT
     @Column(columnDefinition = "nvarchar(255)")
     private String extensionLetter;
+
+    private String partCode;
 }

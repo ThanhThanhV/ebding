@@ -37,6 +37,7 @@ public class BidsOpenReportDto {
     private List<BidsVendorDto> bidsVendors;
     private List<BidsBaseInfoDto> bidsBaseInfos;
     private String reOfferVendors;
+    private String officeRepresentatives;
     private Integer status;
     private String createBy;
     private Date createDate;
@@ -50,6 +51,19 @@ public class BidsOpenReportDto {
                 return null;
             }
             return Arrays.asList(new Gson().fromJson(this.reOfferVendors, BidsOpenReportCreateUpdateCommand.ReOfferVendors[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+
+    public List<BidsOpenReportCreateUpdateCommand.OfficeRepresentative> getOfficeRepresentatives() {
+        try {
+            if (this.officeRepresentatives == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.officeRepresentatives,
+                    BidsOpenReportCreateUpdateCommand.OfficeRepresentative[].class));
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
