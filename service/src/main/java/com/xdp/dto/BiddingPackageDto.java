@@ -8,11 +8,14 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Data
 @Builder
@@ -84,6 +87,7 @@ public class BiddingPackageDto {
     private String currentPartCodes;
     private String cancelReason;
     private String task;
+    private List<BpCancelProps> bpCancelProps;
 
     public List<String> getPartCodes() {
         try {

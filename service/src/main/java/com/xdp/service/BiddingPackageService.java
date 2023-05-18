@@ -147,6 +147,9 @@ public class BiddingPackageService implements Loggable {
                     MapperUtils.map(selectionPlan, VendorSelectionPlanDto.class)));
         }
 
+        List<BpCancelProps> bpCancelProps = determineCancelProps(biddingPackage.getTask());
+        biddingPackageDto.setBpCancelProps(bpCancelProps);
+
         return biddingPackageDto;
     }
 
@@ -926,5 +929,26 @@ public class BiddingPackageService implements Loggable {
 
     private String generateTask(){
         return UUID.randomUUID().toString();
+    }
+
+    private List<BpCancelProps> determineCancelProps(String task){
+        try {
+            List<BpCancelProps> result = new ArrayList<>();
+            if (!org.apache.commons.lang3.StringUtils.isEmpty(task)) {
+                List<String> tasks = Arrays.stream(task.split(",")).collect(Collectors.toList());
+                for (int i = 0; i < tasks.size(); i++) {
+                    BpCancelProps item = BpCancelProps.builder()
+                            .number(i + 1)
+                            .task(tasks.get(i))
+                            .build();
+                    result.add(item);
+                }
+            }
+            return result;
+
+        } catch (Exception ex) {
+            getLogger().error(ex.getMessage());
+            return new ArrayList<>();
+        }
     }
 }
