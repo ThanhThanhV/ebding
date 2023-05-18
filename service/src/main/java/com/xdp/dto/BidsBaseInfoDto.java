@@ -38,6 +38,7 @@ public class BidsBaseInfoDto {
     private String qualifiedTechnicalScore;
     private String bidFormUnderFp;
     private String extensionLetter;
+    private String partCode;
     private Integer status;
     private String createBy;
     private Date createDate;

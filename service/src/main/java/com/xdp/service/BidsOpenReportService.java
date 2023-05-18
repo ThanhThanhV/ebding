@@ -85,6 +85,10 @@ public class BidsOpenReportService implements Loggable {
                 && command.getReOfferVendors().size() > 0){
             reOfferVendors = objectMapper.writeValueAsString(command.getReOfferVendors());
         }
+        String officeRepresentatives = null;
+        if(command.getOfficeRepresentatives() != null && command.getOfficeRepresentatives().size() > 0){
+            officeRepresentatives = objectMapper.writeValueAsString(command.getOfficeRepresentatives());
+        }
         BidsOpenReport bidsOpenReport = BidsOpenReport.builder()
                 .companyId(companyId)
                 .biddingPackageCode(command.getBiddingPackageCode())
@@ -103,6 +107,7 @@ public class BidsOpenReportService implements Loggable {
                 .approvedDate(command.getApprovedDate())
                 .authorizationLevel(command.getAuthorizationLevel())
                 .reOfferVendors(reOfferVendors)
+                .officeRepresentatives(officeRepresentatives)
                 .createBy(actorId)
                 .build();
         BidsOpenReport savedBidsOpenReport = bidsOpenReportRepository.save(bidsOpenReport);
@@ -136,6 +141,11 @@ public class BidsOpenReportService implements Loggable {
         bidsOpenReport.setDecisionRefNo(command.getDecisionRefNo());
         bidsOpenReport.setApprovedDate(command.getApprovedDate());
         bidsOpenReport.setAuthorizationLevel(command.getAuthorizationLevel());
+        String officeRepresentatives = null;
+        if(command.getOfficeRepresentatives() != null && command.getOfficeRepresentatives().size() > 0){
+            officeRepresentatives = objectMapper.writeValueAsString(command.getOfficeRepresentatives());
+        }
+        bidsOpenReport.setOfficeRepresentatives(officeRepresentatives);
         bidsOpenReportRepository.save(bidsOpenReport);
 
 //        update bids vendor, bids base info
