@@ -492,7 +492,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             try {
                 mailDto = email.getMailContent(cid, cmd);
             } catch (Exception e) {
-                log.error("GET_CONTNENT: " + e.getMessage());
+                log.error("GET_CONTENT: " + e.getMessage());
             }
 
             EmailSendCommand command = EmailSendCommand.builder()
