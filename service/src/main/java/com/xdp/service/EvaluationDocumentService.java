@@ -1414,31 +1414,31 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         String evaluationName = evaluationDocument.get(0).getEvaluationName();
         List<EvaluationDocument> evaluationDocumentFilter = new ArrayList<>();
 
-        //@@TODO đã thực hiện bỏ check Đánh giá tính hợp lệ ... fail thì k thực hiện đánh giá tài chính cho phần đó của vendor đó nữa
-        List<EvaluationDocument> checkDGTHL = checkPassDGTHL(cid, biddingCode, reOffer);
-
-        if (evaluationType.equals("DGTC") && checkDGTHL.size() > 0) {
-            for (EvaluationDocument i : evaluationDocument) {
-                for (EvaluationDocument j : checkDGTHL) {
-                    if (CompareUtil.compare(reOffer, "0") || StringUtils.isEmpty(reOffer)) {
-                        if (CompareUtil.compare(j.getResult(), "PASS") && CompareUtil.compare(i.getVendorCode(), j.getVendorCode())
-                                && CompareUtil.compare(i.getPartCode(), j.getPartCode())) {
-                            evaluationDocumentFilter.add(i);
-                        }
-                    } else {
-//                        khi nha thau chao lai gia thi chi can danh gia tai chinh, ko can danh gia tinh hop le
-                        if (CompareUtil.compare(i.getVendorCode(), j.getVendorCode()) && CompareUtil.compare(i.getPartCode(), j.getPartCode())) {
-                            evaluationDocumentFilter.add(i);
-                        }
-                    }
-                }
-            }
-            if (evaluationDocumentFilter.size() == 0) {
-                throw new EBiddingException(400, "All_vendor_not_pass_KTTHL");
-            }
-        } else {
-            evaluationDocumentFilter = new ArrayList<>(evaluationDocument);
-        }
+//        //@@TODO đã thực hiện bỏ check Đánh giá tính hợp lệ ... fail thì k thực hiện đánh giá tài chính cho phần đó của vendor đó nữa
+//        List<EvaluationDocument> checkDGTHL = checkPassDGTHL(cid, biddingCode, reOffer);
+//
+//        if (evaluationType.equals("DGTC") && checkDGTHL.size() > 0) {
+//            for (EvaluationDocument i : evaluationDocument) {
+//                for (EvaluationDocument j : checkDGTHL) {
+//                    if (CompareUtil.compare(reOffer, "0") || StringUtils.isEmpty(reOffer)) {
+//                        if (CompareUtil.compare(j.getResult(), "PASS") && CompareUtil.compare(i.getVendorCode(), j.getVendorCode())
+//                                && CompareUtil.compare(i.getPartCode(), j.getPartCode())) {
+//                            evaluationDocumentFilter.add(i);
+//                        }
+//                    } else {
+////                        khi nha thau chao lai gia thi chi can danh gia tai chinh, ko can danh gia tinh hop le
+//                        if (CompareUtil.compare(i.getVendorCode(), j.getVendorCode()) && CompareUtil.compare(i.getPartCode(), j.getPartCode())) {
+//                            evaluationDocumentFilter.add(i);
+//                        }
+//                    }
+//                }
+//            }
+//            if (evaluationDocumentFilter.size() == 0) {
+//                throw new EBiddingException(400, "All_vendor_not_pass_KTTHL");
+//            }
+//        } else {
+//            evaluationDocumentFilter = new ArrayList<>(evaluationDocument);
+//        }
 
         evaluationDocumentFilter = new ArrayList<>(evaluationDocument);
 
