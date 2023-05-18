@@ -8,7 +8,8 @@ import java.util.Objects;
 public enum RequestHistoryStateEnum {
     DRAFT("Draft"),
     IN_PROGRESS("InProgress"),
-    COMPLETED("Completed");
+    COMPLETED("Completed"),
+    ERROR("Error");
 
     private final String value;
     RequestHistoryStateEnum(String value){
