@@ -87,6 +87,7 @@ public class BiddingPackageDto {
     private String currentPartCodes;
     private String cancelReason;
     private String task;
+    private List<BpCancelProps> bpCancelProps;
 
     public List<String> getPartCodes() {
         try {
@@ -123,25 +124,4 @@ public class BiddingPackageDto {
                 return null;
             }
         }
-
-    public List<BpCancelProps> getTask() {
-        try {
-            List<BpCancelProps> result = new ArrayList<>();
-            if (!StringUtils.isEmpty(this.task)) {
-                List<String> tasks = Arrays.stream(this.task.split(",")).collect(Collectors.toList());
-                for (int i = 0; i < tasks.size(); i++) {
-                    BpCancelProps item = BpCancelProps.builder()
-                            .number(i + 1)
-                            .uid(tasks.get(i))
-                            .build();
-                    result.add(item);
-                }
-            }
-            return result;
-
-        } catch (Exception ex) {
-            log.error(ex.getMessage());
-            return new ArrayList<>();
-        }
-    }
 }
