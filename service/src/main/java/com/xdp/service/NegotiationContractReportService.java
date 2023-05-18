@@ -232,7 +232,7 @@ public class NegotiationContractReportService {
                     .executedContract(item.getExecutedContract())
                     .warrantyPeriod(item.getWarrantyPeriod())
                     .accept(item.getAccept())
-                    .vendorCode(commands.getVendorCode())
+                    .vendorCode(item.getVendorCode())
                     .build();
             if (item.getReportContent() != null) {
                 detail.setReportContent(new Gson().toJson(item.getReportContent()));
@@ -273,6 +273,7 @@ public class NegotiationContractReportService {
                 detail.setSituationReport(command.getSituationReport());
                 detail.setRequestComment(command.getRequestComment());
                 detail.setRequestContent(command.getRequestContent());
+                detail.setVendorCode(command.getVendorCode());
                 detail.setBudgetAdjustComment(command.getBudgetAdjust() == null ? null : command.getBudgetAdjust().getBudgetAdjustComment());
                 detail.setBudgetAdjustContent(command.getBudgetAdjust() == null ? null : command.getBudgetAdjust().getBudgetAdjustContent());
                 detail.setEstimateBudgetAdjustValue(command.getBudgetAdjust() == null ? null : command.getBudgetAdjust().getEstimateBudgetAdjustValue());

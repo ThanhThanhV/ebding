@@ -18,4 +18,5 @@ import java.util.List;
 public class EvaluationVersionDto {
     private String id;
     private Integer task;
+    private Date evaluationDate;
 }

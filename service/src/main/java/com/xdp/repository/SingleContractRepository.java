@@ -44,7 +44,8 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
             ") " +
             "and ((d.createDate BETWEEN :start AND :end)) " +
             "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
+            "and (d.versionBidding = :versionBidding OR COALESCE(:versionBidding, '#') = '#') " +
             "order by d.createDate desc " +
             "")
-    Page filterAndFind(String letter, Date start, Date end, Set<String> state, String character, Pageable pageable);
+    Page filterAndFind(String letter, Date start, Date end, Set<String> state, String character, String versionBidding, Pageable pageable);
 }
