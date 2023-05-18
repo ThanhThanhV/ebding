@@ -143,6 +143,7 @@ public class NegotiationContractReportService {
                     .estimateBudgetAdjustValue(null)
                     .estimateBudgetAdjustUnit(null)
                     .evaluationId(command.getEvaluationId())
+                    .vendorCode(command.getVendorCode())
                     .build();
             if (command.getBudgetAdjust() != null) {
                 detail.setBudgetAdjustComment(command.getBudgetAdjust().getBudgetAdjustComment());
