@@ -51,7 +51,7 @@ public enum UserSendEnum {
 
     String copyright = "\u00a9 2003-2008 My Company. All rights reserved.";
 
-    UserSendEnum(String cc, String ccName, String to, String toName) {
+    UserSendEnum(String to, String toName, String cc, String ccName) {
         this.cc = cc;
         this.ccName = ccName;
         this.to = to;
