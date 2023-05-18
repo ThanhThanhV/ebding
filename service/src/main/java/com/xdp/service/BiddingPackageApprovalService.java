@@ -12,7 +12,6 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageApproval;
 import com.xdp.model.BpApprovalPropose;
-import com.xdp.model.HandleSituationLetter;
 import com.xdp.repository.BiddingPackageApprovalRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.*;
@@ -155,6 +154,20 @@ public class BiddingPackageApprovalService implements Loggable {
                     BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue(), null);
         }
         return approvalRepository.save(biddingPackageApproval);
+    }
+
+    @Transactional
+    public void cancelByBiddingPackage(Long companyId, String actorId, String biddingPackageCode, HsStateCommand stateCommand, String task) {
+        List<BiddingPackageApproval> biddingPackageApprovals= approvalRepository.filterForCancelEvaluation
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, BpApprovalStateEnum.CANCELED.getValue());
+        Date now = Date.from(Instant.now());
+        for(BiddingPackageApproval item : biddingPackageApprovals){
+            item.setState(stateCommand.getNextState());
+            item.setModifiedDate(now);
+            item.setTask(task);
+            item.setUpdateBy(actorId);
+        }
+        approvalRepository.saveAll(biddingPackageApprovals);
     }
 
     /**

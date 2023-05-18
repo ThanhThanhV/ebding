@@ -7,7 +7,7 @@ import java.util.stream.Stream;
 
 @Getter
 public enum DocumentTypeEnum {
-    DOC_TYPE_STATEMENT("doc_type_statement"), // Tờ trình
+    DOC_TYPE_STATEMENT("doc_type_statement"), // Tờ  comtrình
     DOC_TYPE_DECIDE("doc_type_decide"), // quyết định
     DOC_TYPE_REPORT("doc_type_report"), // báo cáo
     DOC_TYPE_NOTE("doc_type_note"), // biên bản
@@ -21,7 +21,8 @@ public enum DocumentTypeEnum {
     DOC_TYPE_ADDITIONAL_ATTEND_BIDDING_DOCUMENTARY("doc_type_additional_attend_bidding_documentary"), // Hồ sơ đề xuất
     DOC_TYPE_PAYMENT_ORDER_NOTE("doc_type_payment_order_note"), // Ủy nhiệm chi
     DOC_TYPE_LETTER_OF_INTRODUCTION("doc_type_letter_of_introduction"), // Giấy giới thiệu
-    DOC_TYPE_REOFFER_DOCUMENTARY("doc_type_reoffer_documentary"); // Báo giá lại
+    DOC_TYPE_REOFFER_DOCUMENTARY("doc_type_reoffer_documentary"), // Báo giá lại
+    DOC_TYPE_APPRAISAL_REPORT("doc_type_appraisal_report"); // báo cáo thẩm định
 
     private final String value;
 

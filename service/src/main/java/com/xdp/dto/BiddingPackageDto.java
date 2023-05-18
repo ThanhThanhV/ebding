@@ -1,16 +1,21 @@
 package com.xdp.dto;
 
+import com.google.gson.Gson;
+import com.xdp.command.BiddingPackageCancelCommand;
 import com.xdp.utils.StringFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Data
 @Builder
@@ -80,6 +85,9 @@ public class BiddingPackageDto {
 
     private String partCodes;
     private String currentPartCodes;
+    private String cancelReason;
+    private String task;
+    private List<BpCancelProps> bpCancelProps;
 
     public List<String> getPartCodes() {
         try {
@@ -104,4 +112,16 @@ public class BiddingPackageDto {
             return null;
         }
     }
+
+    public List<BiddingPackageCancelCommand> getCancelReason(){
+            try {
+                if (this.cancelReason == null) {
+                    return null;
+                }
+                return Arrays.asList(new Gson().fromJson(this.cancelReason, BiddingPackageCancelCommand[].class));
+            } catch (Exception ex) {
+                log.error(ex.getMessage());
+                return null;
+            }
+        }
 }

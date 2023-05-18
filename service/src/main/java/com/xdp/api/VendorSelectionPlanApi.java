@@ -89,7 +89,7 @@ public class VendorSelectionPlanApi {
     }
 
     @PutMapping("/{id}/change-state")
-    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.SWITCH_PLAN, EBidPermission.ADMIN})
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                       @PathVariable String id, @RequestBody VspStateCommand command) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.changeState(companyId, actorId, id,
