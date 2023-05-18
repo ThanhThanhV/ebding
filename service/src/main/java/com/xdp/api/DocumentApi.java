@@ -83,7 +83,7 @@ public class DocumentApi extends BaseApi<Document, String> {
     }
 
     @PostMapping(value = "/sign")
-    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.TO_SIGN, EBidPermission.ADMIN})
     public ResponseEntity sign(@RequestHeader("cid") Long cid,
                                  @RequestHeader("uid") String uid,
                                  @RequestBody DocumentActionCommand cmd) {

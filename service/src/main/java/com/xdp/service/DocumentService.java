@@ -10,8 +10,8 @@ import com.xdp.command.*;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.DocumentDto;
 import com.xdp.event.AsyncCommonEvent;
-import com.xdp.event.AsyncTestEvent;
 import com.xdp.event.DecideCreateAfterSignOffEvent;
+import com.xdp.extern.EofficeService;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
@@ -50,7 +50,6 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final String cryptSalt = "12345678";
     private final String cryptIV = "1234567890123456"; //16bytes
 
-    private final PushToSap push;
     private final EstimateAppraisalRepository estimateAppraisalRepository;
     private final BiddingPackageRepository biddingPackageRepository;
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
@@ -58,22 +57,26 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final ActionHistoryRepository actionHistoryRepository;
     private final RequestHistoryRepository requestHistoryRepository;
 
+    private final EofficeService eofficeService;
+    private final PushToSap pushToSap;
+
     @Autowired
     ApplicationEventPublisher publisher;
 
-    public DocumentService(DocumentRepository repository, PushToSap _push,
+    public DocumentService(DocumentRepository repository,
                            EstimateAppraisalRepository _estimateAppraisalRepository,
                            BiddingPackageRepository biddingPackageRepository,
                            BiddingPackageLetterRepository _biddingPackageLetterRepository,
-                           ApplicationEventPublisher applicationEventPublisher, ActionHistoryRepository actionHistoryRepository, RequestHistoryRepository requestHistoryRepository) {
+                           ApplicationEventPublisher applicationEventPublisher, ActionHistoryRepository actionHistoryRepository, RequestHistoryRepository requestHistoryRepository, EofficeService eofficeService, PushToSap pushToSap) {
         super(repository);
-        this.push = _push;
         this.estimateAppraisalRepository = _estimateAppraisalRepository;
         this.biddingPackageRepository = biddingPackageRepository;
         this.biddingPackageLetterRepository = _biddingPackageLetterRepository;
         this.applicationEventPublisher = applicationEventPublisher;
         this.actionHistoryRepository = actionHistoryRepository;
         this.requestHistoryRepository = requestHistoryRepository;
+        this.eofficeService = eofficeService;
+        this.pushToSap = pushToSap;
     }
 
     private String encodeSecret(String plainText) throws Exception {
@@ -312,11 +315,18 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             // BiddingPackageApproval
             else if (Objects.equals(refType, BiddingPackageApproval.class.getSimpleName())) {
                 StaticContextAccessor.getBean(BiddingPackageApprovalService.class).handleEOffice(companyId, refId, state, reason);
-            } else {
-                throw new EBiddingException(500, "refType-not-found");
+            }
+            // AdjustInvitationDocument
+            else if (Objects.equals(refType, AdjustInvitationDocument.class.getSimpleName())) {
+                StaticContextAccessor.getBean(AdjustInvitationDocumentService.class).handleEOffice(companyId, refId, state, reason);
+            }
+            // no thing
+            else {
+                throw new EBiddingException(500, "refType_not_found");
             }
         } catch (Exception ex) {
             log.error(ex);
+            throw new EBiddingException(500, "update_state_error");
         }
     }
 
@@ -520,127 +530,136 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
      */
     //@Transactional
     public HashMap<String, String> sign(Long companyId, String uid, DocumentActionCommand documentAction) {
-        HashMap<String, String> result = new HashMap<>();
-
-        if (documentAction.getDocuments().size() == 0) {
-            throw new EBiddingException(400, "document-not-found");
-        }
-
-        // if has not document to sign, raise error
-        List<DocumentItemCommand> signDocuments = documentAction.getDocuments().stream().filter(
-                DocumentItemCommand::getSignRequired).collect(Collectors.toList());
-        if (signDocuments.isEmpty()) {
-            throw new EBiddingException(400, "not-yet-choice-document-to-sign");
-        }
-
-        String eoSession = StringGeneratorUtils.getUUID();
-
-        List<PushEOfficeItemCommand> files = new ArrayList<>();
-        List<Document> documents = new ArrayList<>();
-        AtomicReference<String> biddingPackageCode = new AtomicReference<>(documentAction.getBiddingPackageCode());
-        AtomicReference<String> authorLevel = new AtomicReference<>("");
-
-        documentAction.getDocuments().forEach(item -> {
-            Document doc;
-            if (item.getId() != null) {
-                doc = repository.findById(item.getId()).orElseThrow(() -> new EBiddingException(400, "document-not-found"));
-            } else {
-                doc = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
-                        documentAction.getRefType(), documentAction.getRefId(), item.getContentType(), item.getContentId(),
-                        item.getType(), Constants.ENTITY_ACTIVE).orElse(
-                            Document.builder()
-                                    .companyId(companyId)
-                                    .name(item.getName())
-                                    .refType(documentAction.getRefType())
-                                    .refId(documentAction.getRefId())
-                                    .contentType(item.getContentType())
-                                    .contentId(item.getContentId())
-                                    .type(item.getType())
-                                    .build());
-            }
-
-            doc.setSession(eoSession);
-
-            String isSign = "FALSE";
-            // check extension of file
-            String fileExtension = FilenameUtils.getExtension(doc.getName());
-            if (fileExtension != null) fileExtension = fileExtension.toLowerCase();
-
-            if (item.getSignRequired()
-                    && !Objects.equals(doc.getState(), EOStateEnum.APPROVED.getValue())
-                    && fileExtension.equals("pdf")) {
-                doc.setState(DocumentStatusEnum.SIGNING.getValue());
-                isSign = "TRUE";
-            }
-            doc = repository.save(doc);
-            documents.add(doc);
-
-            // lấy thông tin
-            if (doc.getBiddingPackageCode() != null)
-                biddingPackageCode.set(doc.getBiddingPackageCode());
-
-            if (doc.getAuthorLevel() != null)
-                authorLevel.set(doc.getAuthorLevel());
-
-            String fileLink = item.getFileLink();
-            if (!StringFormat.isHttpOrHttpsUrl(item.getFileLink())) {
-                fileLink = String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, fileLink, companyId);
-            }
-
-            files.add(PushEOfficeItemCommand.builder()
-                            .id(doc.getId())
-                            .isSign(isSign)
-                            .fileName(doc.getName())
-                            .fileUrl(fileLink).build());
-
-        });
-
-        // Validate
-        validateBeforSign(companyId, uid, documentAction.getRefType(), documentAction.getRefId(), documents);
-
-        PushEOfficeCommand eOfficePushCommand = PushEOfficeCommand.builder()
-                .transactionId(eoSession)
-                .serial(eoSession)
-                .requester(documentAction.getRequester())
-                .type(documentAction.getType())
-                .title(documentAction.getTitle())
-                .content(documentAction.getContent())
-                .additions(documentAction.getAdditions())
-                .files(files)
-                .build();
-
-        JsonObject payload = JsonObject.mapFrom(eOfficePushCommand);
         try {
-            // save to history
-            RequestHistory requestHistory = RequestHistory.builder()
-                    .id(eoSession)
-                    .companyId(companyId)
-                    .requester(uid)
-                    .refId(documentAction.getRefId())
-                    .refType(documentAction.getRefType())
-                    .authorLevel(String.valueOf(authorLevel)) // cấp thẩm quyền
-                    .biddingPackageCode(String.valueOf(biddingPackageCode)) // mã gói thầu
-                    .title(eOfficePushCommand.getTitle())
-                    .content(eOfficePushCommand.getContent())
-                    .type(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())
-                    .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
-                    .filterOption(documentAction.getFilterOption())
-                    .requestContent(payload.toString()).build();
-            requestHistoryRepository.save(requestHistory);
+            HashMap<String, String> result = new HashMap<>();
 
-            push.pushData(companyId, uid, "vi", payload, "/eprocure-to-sap/push-eoffice");
-            updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING, documents, null);
+            if (documentAction.getDocuments().size() == 0) {
+                throw new EBiddingException(400, "document_not_found");
+            }
+
+            // if has not document to sign, raise error
+            List<DocumentItemCommand> signDocuments = documentAction.getDocuments().stream().filter(
+                    DocumentItemCommand::getSignRequired).collect(Collectors.toList());
+            if (signDocuments.isEmpty()) {
+                throw new EBiddingException(400, "not_yet_choice_document_to_sign");
+            }
+
+            String eoSession = StringGeneratorUtils.getUUID();
+
+            List<PushEOfficeItemCommand> files = new ArrayList<>();
+            List<Document> documents = new ArrayList<>();
+            AtomicReference<String> biddingPackageCode = new AtomicReference<>(documentAction.getBiddingPackageCode());
+            AtomicReference<String> authorLevel = new AtomicReference<>("");
+
+            documentAction.getDocuments().forEach(item -> {
+                Document doc;
+                if (item.getId() != null) {
+                    doc = repository.findById(item.getId()).orElseThrow(() -> new EBiddingException(400, "document_not_found"));
+                }
+                else {
+                    doc = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
+                            documentAction.getRefType(), documentAction.getRefId(), item.getContentType(), item.getContentId(),
+                            item.getType(), Constants.ENTITY_ACTIVE).orElse(
+                                Document.builder()
+                                        .companyId(companyId)
+                                        .name(item.getName())
+                                        .refType(documentAction.getRefType())
+                                        .refId(documentAction.getRefId())
+                                        .contentType(item.getContentType())
+                                        .contentId(item.getContentId())
+                                        .type(item.getType())
+                                        .build());
+                }
+
+                doc.setSession(eoSession);
+
+                String isSign = "FALSE";
+                // check extension of file
+                String fileExtension = FilenameUtils.getExtension(doc.getName());
+                if (fileExtension != null) fileExtension = fileExtension.toLowerCase();
+
+                if (item.getSignRequired()
+                        && !Objects.equals(doc.getState(), EOStateEnum.APPROVED.getValue())
+                        && fileExtension.equals("pdf")) {
+                    doc.setState(DocumentStatusEnum.SIGNING.getValue());
+                    isSign = "TRUE";
+                }
+                doc = repository.save(doc);
+                documents.add(doc);
+
+                // lấy thông tin
+                if (doc.getBiddingPackageCode() != null)
+                    biddingPackageCode.set(doc.getBiddingPackageCode());
+
+                if (doc.getAuthorLevel() != null)
+                    authorLevel.set(doc.getAuthorLevel());
+
+                String fileLink = item.getFileLink();
+                if (!StringFormat.isHttpOrHttpsUrl(item.getFileLink())) {
+                    fileLink = String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, fileLink, companyId);
+                }
+
+                files.add(PushEOfficeItemCommand.builder()
+                                .id(doc.getId())
+                                .isSign(isSign)
+                                .fileName(doc.getName())
+                                .fileUrl(fileLink).build());
+
+            });
+
+            // Validate
+            validateBeforSign(companyId, uid, documentAction.getRefType(), documentAction.getRefId(), documents);
+
+            PushEOfficeCommand eOfficePushCommand = PushEOfficeCommand.builder()
+                    .transactionId(eoSession)
+                    .serial(eoSession)
+                    .requester(documentAction.getRequester())
+                    .type(documentAction.getType())
+                    .title(documentAction.getTitle())
+                    .content(documentAction.getContent())
+                    .additions(documentAction.getAdditions())
+                    .files(files)
+                    .build();
+
+            JsonObject payload = JsonObject.mapFrom(eOfficePushCommand);
+
+
+            HashMap res = eofficeService.postSigning(companyId, eOfficePushCommand);
+            if (res.containsKey("MT_Document_Approval_RP_In")) {
+                HashMap eoState = MapperUtils.map(res.get("MT_Document_Approval_RP_In"), HashMap.class);
+                if ((Integer)eoState.get("statusCode") == 1) {
+                    // save to history
+                    RequestHistory requestHistory = RequestHistory.builder()
+                            .id(eoSession)
+                            .companyId(companyId)
+                            .requester(uid)
+                            .refId(documentAction.getRefId())
+                            .refType(documentAction.getRefType())
+                            .authorLevel(String.valueOf(authorLevel)) // cấp thẩm quyền
+                            .biddingPackageCode(String.valueOf(biddingPackageCode)) // mã gói thầu
+                            .title(eOfficePushCommand.getTitle())
+                            .content(eOfficePushCommand.getContent())
+                            .type(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())
+                            .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
+                            .filterOption(documentAction.getFilterOption())
+                            .requestContent(payload.toString()).build();
+                    requestHistoryRepository.save(requestHistory);
+
+                    updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING, documents, null);
+
+                    result.put("result", String.format("push to EO success [session=%s]", eoSession));
+                    return result;
+                }
+            }
+            throw new EBiddingException(400, "signing_failed");
 
         } catch (Exception ex) {
-            throw new EBiddingException(400, ex.getMessage());
+            log.error(ex.getMessage());
+            throw new EBiddingException(400, "signing_failed");
         }
-
-        result.put("result", String.format("push to EO success [session=%s]", eoSession));
-
-        return result;
     }
 
-    /**
+    /**ex.getMessage()
      * update data from eoffice
      * @param companyId
      * @param uid

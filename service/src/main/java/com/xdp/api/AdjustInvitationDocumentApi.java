@@ -23,7 +23,7 @@ public class AdjustInvitationDocumentApi {
     private final AdjustInvitationDocumentService adjustInvitationDocumentService;
 
     @PostMapping
-    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.QUESTION_ANSWER, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @RequestBody @Valid AdjustInvitationDocumentCommand command) {

@@ -28,7 +28,7 @@ public class BookingRoomApi {
     }
 
     @PostMapping
-    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.BOOKING, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId,
                                  @RequestBody @Valid BookingRoomCreateOrUpdateCommand command) {
