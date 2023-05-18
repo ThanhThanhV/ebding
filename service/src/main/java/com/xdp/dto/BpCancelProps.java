@@ -13,5 +13,5 @@ import lombok.extern.log4j.Log4j2;
 @Log4j2
 public class BpCancelProps {
     private Integer number;
-    private String task;
+    private String uid;
 }

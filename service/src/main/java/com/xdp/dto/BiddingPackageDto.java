@@ -132,7 +132,7 @@ public class BiddingPackageDto {
                 for (int i = 0; i < tasks.size(); i++) {
                     BpCancelProps item = BpCancelProps.builder()
                             .number(i + 1)
-                            .task(tasks.get(i))
+                            .uid(tasks.get(i))
                             .build();
                     result.add(item);
                 }
