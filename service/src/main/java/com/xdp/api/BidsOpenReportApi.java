@@ -73,4 +73,12 @@ public class BidsOpenReportApi {
         return ResponseUtils.handlerSuccess(bidsOpenReportService.filterByBiddingPackage
                 (companyId, userId, biddingPackageCode, type));
     }
+
+    @GetMapping("/bidding-package/{biddingPackageCode}/overview-quotation")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity filterByBiddingPackage(@RequestHeader("cid") Long companyId,
+                                                 @RequestHeader("uid") String userId,
+                                                 @PathVariable String biddingPackageCode) {
+        return ResponseUtils.handlerSuccess(bidsOpenReportService.findQuotationOfVendor(companyId, biddingPackageCode));
+    }
 }
