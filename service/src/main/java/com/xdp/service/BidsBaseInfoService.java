@@ -65,6 +65,7 @@ public class BidsBaseInfoService implements Loggable {
                     .qualifiedTechnicalScore(item.getQualifiedTechnicalScore())
                     .bidFormUnderFp(item.getBidFormUnderFp())
                     .extensionLetter(item.getExtensionLetter())
+                    .partCode(item.getPartCode())
                     .createBy(actorId)
                     .build();
             bidsBaseInfos.add(bidsBaseInfo);
