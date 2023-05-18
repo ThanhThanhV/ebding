@@ -55,7 +55,7 @@ public class EmailConfigApi extends BaseApi<EmailConfig, String> {
         return ResponseUtils.handlerSuccess(service.getALlProps(refId, refType, type));
     }
 
-    @GetMapping("/test")
+    @GetMapping("/props")
     @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity test(@RequestHeader("cid") Long cid,
                                @RequestHeader("uid") String uid,

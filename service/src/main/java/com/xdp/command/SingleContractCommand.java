@@ -54,6 +54,7 @@ public class SingleContractCommand implements Serializable {
     private String taxCodeA;
     //bên B
     private String companyNameB;
+    private String companyCodeB;
     private String addressB;
     private String representB; // đại diện
     private String phoneNumberB;
@@ -99,6 +100,7 @@ public class SingleContractCommand implements Serializable {
     private String contactWareHouse; // kho nhập
     private String needDocument;
     private String vendorCode;
+    private String versionBidding;
 
     //chi tiết điều khoản thanh toán
     private List<PaymentTermDetail> paymentDetail;

@@ -31,7 +31,8 @@ public class NegotiationReportDetailDto {
     private String reportContent; // nội dung biên bản
     private String totalPrice; // Nội dung Kiến nghị
     private String mailStatus; // trạng thái gửi mail
-
+    private String executedContract;
+    private String warrantyPeriod;
 
     public List<ReportCotentDto> getReportContent() {
         try {

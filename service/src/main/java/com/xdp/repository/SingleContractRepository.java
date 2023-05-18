@@ -27,9 +27,10 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
 
     List<SingleContract> findByBiddingCodeAndStateIn(String biddingCode, Set<String> state);
 
-    List<SingleContract> findByBiddingCodeAndStateInAndVendorCode(String biddingCode, Set<String> state, String vendorCode);
+    List<SingleContract> findByBiddingCodeAndStateInAndVendorCodeAndActive(String biddingCode, Set<String> state, String vendorCode, Boolean active);
 
     List<SingleContract> findByBiddingCodeAndStatus(String biddingCode, Integer status);
+    List<SingleContract> findByBiddingCodeAndActive(String biddingCode, Boolean active);
 
     @Query(value = "SELECT d " +
             "from SingleContract d " +
@@ -43,7 +44,8 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
             ") " +
             "and ((d.createDate BETWEEN :start AND :end)) " +
             "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
+            "and (d.versionBidding = :versionBidding OR COALESCE(:versionBidding, '#') = '#') " +
             "order by d.createDate desc " +
             "")
-    Page filterAndFind(String letter, Date start, Date end, Set<String> state, String character, Pageable pageable);
+    Page filterAndFind(String letter, Date start, Date end, Set<String> state, String character, String versionBidding, Pageable pageable);
 }

@@ -44,8 +44,10 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
             }
 
             StringBuilder cc = new StringBuilder();
-            for (String a : command.getCc()) {
-                cc.append(a).append(";");
+            if (command.getCc() != null && command.getCc().size() > 0){
+                for (String a : command.getCc()) {
+                    cc.append(a).append(";");
+                }
             }
 
             EmailTemplate result = EmailTemplate.builder()

@@ -20,6 +20,7 @@ public class SingleContractFilterCommand implements Serializable {
     private String biddingCode;
     private String letter;
     private String biddingName;
+    private String versionBidding;
     private Set<String> state;
     private Date start;
     private Date end;

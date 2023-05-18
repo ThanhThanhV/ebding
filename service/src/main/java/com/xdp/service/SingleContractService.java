@@ -61,10 +61,9 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         this.mapper = mapper;
     }
 
-
     public SingleContract createContract(Long cid, String uid, SingleContractCommand command) {
 
-        List<SingleContract> check = repository.findByBiddingCodeAndStatus(command.getBiddingCode(), Constants.ENTITY_ACTIVE);
+        List<SingleContract> check = repository.findByBiddingCodeAndActive(command.getBiddingCode(), true);
 
         if (check.size() > 0) {
 //            if (!check.get(0).getOrderType().equals(command.getOrderType()) && !check.get(0).getContractType().equals(command.getContractType())) {
@@ -116,6 +115,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .taxCodeA(command.getTaxCodeA())
 
                 .companyNameB(command.getCompanyNameB())
+                .companyCodeB(command.getCompanyCodeB())
                 .addressB(command.getAddressB())
                 .representB(command.getRepresentB())
                 .roleB(command.getRoleB())
@@ -162,7 +162,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .vendorCode(command.getVendorCode())
                 .state("NEW")
                 .syncStatus("NOT_SYNC")
-
+                .active(true)
                 .build();
         if (command.getPaymentDetail() != null) {
             singleContract.setPaymentDetail(new Gson().toJson(command.getPaymentDetail()));
@@ -221,6 +221,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         singleContract.setTaxCodeA(command.getTaxCodeA());
 
         singleContract.setCompanyNameB(command.getCompanyNameB());
+        singleContract.setCompanyCodeB(command.getCompanyCodeB());
         singleContract.setAddressB(command.getAddressB());
         singleContract.setRepresentB(command.getRepresentB());
         singleContract.setRoleB(command.getRoleB());
@@ -288,7 +289,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     public SingleContractCheckBiddingDto checkBiddingDto(Long cid, String uid, String biddingCode, String vendorCode) {
-        List<SingleContract> list = repository.findByBiddingCodeAndStateInAndVendorCode(biddingCode, Set.of(SingleContractStateEnum.NEW.getValue(), "PENDING", "APPROVED", "REJECT", "RETRIEVE"), vendorCode);
+        List<SingleContract> list = repository.findByBiddingCodeAndStateInAndVendorCodeAndActive(biddingCode, Set.of(SingleContractStateEnum.NEW.getValue(), "PENDING", "APPROVED", "REJECT", "RETRIEVE"), vendorCode, true);
         SingleContractCheckBiddingDto dto = new SingleContractCheckBiddingDto();
         Set<String> partRemain = new HashSet<>();
         Set<String> partNego = new HashSet<>();
@@ -354,7 +355,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             throw new BusinessException(ex.getMessage());
         }
 
-        Page list = repository.filterAndFind(command.getBiddingCode(), start, end, command.getState(), command.getLetter(), pageable);
+        Page list = repository.filterAndFind(command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), pageable);
         return list;
     }
 
@@ -388,7 +389,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
     public JsonNode getListContractType(Long cid, String uid, String biddingCode) {
         BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
-        List<SingleContract> singleContract = repository.findByBiddingCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
+        List<SingleContract> singleContract = repository.findByBiddingCodeAndActive(biddingCode, true);
         if (singleContract.size() == 0) {
             String orderType = biddingPackageDto.getBiddingPackageType();
             return stateService.getNextOrder(Constants.ORDER_TYPE, Constants.ORDER_TYPE, orderType);
@@ -542,15 +543,16 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .lineNumber(String.valueOf(countLine))
                 .attachments(new ArrayList<>())
                 .build();
-        int locationLength = singleContract.getLocationRecieve().length() - 1;
-        if (locationLength < 70) {
-            poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, locationLength));
-            poHeader.setLocation2(null);
-        } else {
-            poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, 69));
-            poHeader.setLocation2(singleContract.getLocationRecieve().substring(79));
+        if (singleContract.getLocationRecieve() != null){
+            int locationLength = singleContract.getLocationRecieve().length() - 1;
+            if (locationLength < 70) {
+                poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, locationLength));
+                poHeader.setLocation2(null);
+            } else {
+                poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, 69));
+                poHeader.setLocation2(singleContract.getLocationRecieve().substring(79));
+            }
         }
-
 
         pushCommand.setPoHeader(poHeader);
         pushCommand.setItems(poItems);
@@ -578,7 +580,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     @Transactional
-    public SingleContract changeState(Long companyId, String actorId, String id, String nextState,
+    public SingleContract changeState(Long cid, String uid, String id, String nextState,
                                       ReceiveEOfficeCommand documentAction) {
         SingleContract singleContract = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "bo_request_report_not_found"));
 
@@ -595,10 +597,21 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (nextState.equals(SingleContractStateEnum.APPROVED.getValue()) && documentAction != null) {
             singleContract.setLetterNumber(documentAction.getSymbol());
             singleContract.setSignDay(documentAction.getApprovedDate());
+            integratePO(cid, uid, id);
         }
 
         singleContract = repository.save(singleContract);
         return singleContract;
+    }
+
+    @Transactional
+    public void cancel(Long companyId, String actorId, String biddingCode, String versionBidding) {
+        List<SingleContract> list = repository.findByBiddingCodeAndActive(biddingCode, true);
+        for (SingleContract item : list){
+            item.setActive(false);
+            item.setVersionBidding(versionBidding);
+        }
+        repository.saveAll(list);
     }
 
     @Transactional

@@ -1,5 +1,7 @@
 package com.xdp.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
@@ -7,6 +9,7 @@ import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.event.BpCreateOrUpdateEvent;
 import com.xdp.event.BpDeleteEvent;
+import com.xdp.event.BpEvaluationCancelEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -22,6 +25,7 @@ import com.xdp.utils.enums.*;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.checkerframework.checker.units.qual.A;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -30,6 +34,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.print.DocFlavor;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.*;
@@ -48,6 +53,8 @@ public class BiddingPackageService implements Loggable {
     private final BiddingPackageVendorService biddingPackageVendorService;
 
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
+    private final ObjectMapper objectMapper;
+
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
@@ -139,6 +146,9 @@ public class BiddingPackageService implements Loggable {
             vendorSelectionPlan.ifPresent(selectionPlan -> biddingPackageDto.setVendorSelectionPlan(
                     MapperUtils.map(selectionPlan, VendorSelectionPlanDto.class)));
         }
+
+        List<BpCancelProps> bpCancelProps = determineCancelProps(biddingPackage.getTask());
+        biddingPackageDto.setBpCancelProps(bpCancelProps);
 
         return biddingPackageDto;
     }
@@ -404,6 +414,10 @@ public class BiddingPackageService implements Loggable {
             // disable all item
             biddingPackageItemService.changeStateByBiddingPackageCode(companyId, userId, biddingPackageCode,
                     BiddingPackageItemEnum.CANCELED.getValue());
+        }
+//        if open bidding package then update field evaluation is ALLOW OPEN
+        if(BiddingPackageEnum.OPEN_BIDDING.getValue().equals(nextState)){
+            biddingPackage.setEvaluate(BpEvaluateEnum.ALLOW_OPEN.getValue());
         }
         return biddingPackageRepository.save(biddingPackage);
     }
@@ -857,6 +871,84 @@ public class BiddingPackageService implements Loggable {
             else biddingPackage.setCurrentPartCodes(StringFormat.convertToString(currentPartCodes, ";"));
 
             biddingPackageRepository.save(biddingPackage);
+        }
+    }
+
+    @Transactional
+    public void cancelEvaluationInBiddingPackage(Long companyId, String actorId, String biddingPackageCode, BiddingPackageCancelCommand command){
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        if(biddingPackageOptional.isEmpty()){
+            throw new BusinessException("bidding_package_not_found");
+        }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        List<String> oneBriefcase = List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
+                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name());
+        List<String> twoBriefcase = List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
+                VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name());
+        if(oneBriefcase.contains(biddingPackage.getVendorSelectionMethod())){
+            biddingPackage.setState(BiddingPackageEnum.REVIEW_BIDS.getValue());
+        }else if(twoBriefcase.contains(biddingPackage.getVendorSelectionMethod())){
+            biddingPackage.setState(BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue());
+        }
+        String task = generateTask();
+        command.setTask(task);
+        String cancelReason = null;
+        List<BiddingPackageCancelCommand> cancelCommands = new ArrayList<>();
+        try{
+            if (!StringUtils.isEmpty(biddingPackage.getCancelReason())) {
+                cancelCommands.addAll(Arrays.asList(objectMapper.readValue(biddingPackage.getCancelReason(), BiddingPackageCancelCommand[].class)));
+            }
+            cancelCommands.add(command);
+            if(cancelCommands.size() > 0){
+                cancelReason = objectMapper.writeValueAsString(cancelCommands);
+            }
+            biddingPackage.setCancelReason(cancelReason);
+        }catch (JsonProcessingException exception){
+            getLogger().error(exception.getMessage());
+            throw new BusinessException("object_json_invalid");
+        }
+        biddingPackage.setModifiedDate(Date.from(Instant.now()));
+        biddingPackage.setUpdateBy(actorId);
+        if(StringUtils.isEmpty(biddingPackage.getTask())){
+            biddingPackage.setTask(task);
+        }else{
+            biddingPackage.setTask(biddingPackage.getTask() + "," + task);
+        }
+        biddingPackageRepository.save(biddingPackage);
+
+        BpEvaluationCancelDto dto = BpEvaluationCancelDto.builder()
+                .actorId(actorId)
+                .biddingPackageCode(biddingPackageCode)
+                .task(task)
+                .vendorSelectionMethod(biddingPackage.getVendorSelectionMethod())
+                .build();
+
+        applicationEventPublisher.publishEvent(new BpEvaluationCancelEvent(companyId, dto));
+    }
+
+    private String generateTask(){
+        return UUID.randomUUID().toString();
+    }
+
+    private List<BpCancelProps> determineCancelProps(String task){
+        try {
+            List<BpCancelProps> result = new ArrayList<>();
+            if (!org.apache.commons.lang3.StringUtils.isEmpty(task)) {
+                List<String> tasks = Arrays.stream(task.split(",")).collect(Collectors.toList());
+                for (int i = 0; i < tasks.size(); i++) {
+                    BpCancelProps item = BpCancelProps.builder()
+                            .number(i + 1)
+                            .task(tasks.get(i))
+                            .build();
+                    result.add(item);
+                }
+            }
+            return result;
+
+        } catch (Exception ex) {
+            getLogger().error(ex.getMessage());
+            return new ArrayList<>();
         }
     }
 }

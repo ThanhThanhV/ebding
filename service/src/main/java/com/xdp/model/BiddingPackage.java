@@ -163,4 +163,10 @@ public class BiddingPackage extends PersistableEntity<String> {
     private String partCodes; // toàn bộ phần: lưu dạng ;1;2;3;4;
     private String currentPartCodes; // số phần còn lại ;1;2;3;4;
 
+    // luu li do huy danh gia
+    @Column(columnDefinition = "nvarchar(4000)")
+    private String cancelReason;
+
+    @Column(columnDefinition = "nvarchar(4000)")
+    private String task;
 }

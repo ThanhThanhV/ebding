@@ -36,7 +36,7 @@ public class AdjustInvitationDocument extends PersistableEntity<String> {
     private String vendorSelectionMethod; // phương thức lựa chọn: 1 túi, 2 túi
     private String biddingType; // hình thức
 
-    @Column(columnDefinition = "nvarchar(1000)", length = 1000)
+    @Column(columnDefinition = "nvarchar(4000)", length = 4000)
     private String letters; // danh sách công văn
 
     @Column(columnDefinition = "nvarchar(500)")

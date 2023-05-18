@@ -1,5 +1,6 @@
 package com.xdp.extern;
 
+import com.xdp.command.PushEOfficeCommand;
 import com.xdp.dto.BookingRoomEOfficeDto;
 import com.xdp.dto.BookingRoomEOfficeRequestDto;
 import com.xdp.dto.BookingRoomResponseDto;
@@ -12,6 +13,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
 @Service
@@ -32,5 +34,14 @@ public class EofficeService implements Loggable {
             return MapperUtils.map(((ArrayList<?>) data).get(0), BookingRoomResponseDto.class);
         }
         return MapperUtils.map(data, BookingRoomResponseDto.class);
+    }
+
+    public HashMap postSigning(long companyId, PushEOfficeCommand requestData) {
+        String uri = remoteURL + "/eoffice/signing";
+        Object data = httpRequestService.postRequest(remoteKey, companyId, "system", uri, requestData);
+        if (data instanceof List<?>) {
+            return MapperUtils.map(((ArrayList<?>) data).get(0), HashMap.class);
+        }
+        return MapperUtils.map(data, HashMap.class);
     }
 }

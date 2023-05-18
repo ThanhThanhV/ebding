@@ -19,6 +19,7 @@ import java.util.Date;
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bids_open_report")
 public class BidsOpenReport extends PersistableEntity<String> {
+//    bien ban mo ho so du thau/ ho so de xuat, ho so de xuat ky thuat, ho so de xuat tai chinh, mo ho so chao lai gia
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
@@ -74,4 +75,8 @@ public class BidsOpenReport extends PersistableEntity<String> {
 //    danh sach nha thau nop ho so chao lai gia
     @Column(columnDefinition = "nvarchar(MAX)")
     private String reOfferVendors;
+
+    //    ĐẠI DIỆN VP HĐQT
+    @Column(columnDefinition = "nvarchar(MAX)")
+    private String officeRepresentatives;
 }

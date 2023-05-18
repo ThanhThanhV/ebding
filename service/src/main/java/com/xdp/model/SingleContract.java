@@ -80,6 +80,7 @@ public class SingleContract extends PersistableEntity<String> {
     //bên B
     @Column(columnDefinition = "nvarchar(500)")
     private String companyNameB;
+    private String companyCodeB;
     @Column(columnDefinition = "nvarchar(500)")
     private String addressB;
     @Column(columnDefinition = "nvarchar(500)")
@@ -156,4 +157,6 @@ public class SingleContract extends PersistableEntity<String> {
     private String state;
     private String syncStatus;
     private String poNumber;
+    private Boolean active;
+    private String versionBidding;
 }
