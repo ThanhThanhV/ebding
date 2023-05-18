@@ -2290,12 +2290,12 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     public List<EvaluationVersionDto> getVersionFinance(Long cid, String uid, String biddingCode, String evaluationType) {
         List<EvaluationVersionDto> result = new ArrayList<>();
         List<EvaluationDocument> list = repository.findByBiddingCodeAndTypeAndStatusAndEvaluationTypeAndActive(biddingCode, "TC", Constants.ENTITY_ACTIVE, evaluationType, false);
-        Set<String> listVersion = new HashSet<>();
+        Set<Integer> listVersion = new HashSet<>();
 
         for (EvaluationDocument item : list) {
-            if (listVersion.contains(item.getEvaluationType())) {
+            if (listVersion.contains(item.getTask())) {
                 continue;
-            } else listVersion.add(item.getEvaluationType());
+            } else listVersion.add(item.getTask());
             EvaluationVersionDto dto = new EvaluationVersionDto();
             dto.setTask(item.getTask());
             dto.setEvaluationDate(item.getEvaluationDate());
