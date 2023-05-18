@@ -38,6 +38,7 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
         if (command.getMeetingVisitorEmails() != null) {
             bookingRoom.setMeetingVisitorEmails(StringFormat.convertToString(command.getMeetingVisitorEmails(), ";"));
         }
+
         if (command.getMembers() != null) {
             bookingRoom.setMembers(StringFormat.convertToString(command.getMembers(), ";"));
         }
