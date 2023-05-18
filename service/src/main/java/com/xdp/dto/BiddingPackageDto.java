@@ -8,11 +8,14 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.apache.commons.lang3.StringUtils;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Data
 @Builder
@@ -120,4 +123,25 @@ public class BiddingPackageDto {
                 return null;
             }
         }
+
+    public List<BpCancelProps> getTask() {
+        try {
+            List<BpCancelProps> result = new ArrayList<>();
+            if (!StringUtils.isEmpty(this.task)) {
+                List<String> tasks = Arrays.stream(this.task.split(",")).collect(Collectors.toList());
+                for (int i = 0; i < tasks.size(); i++) {
+                    BpCancelProps item = BpCancelProps.builder()
+                            .number(i + 1)
+                            .task(tasks.get(i))
+                            .build();
+                    result.add(item);
+                }
+            }
+            return result;
+
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return new ArrayList<>();
+        }
+    }
 }
