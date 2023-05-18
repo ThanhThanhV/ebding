@@ -19,6 +19,7 @@ import java.util.List;
 @Log4j2
 public class NegoReportDetailCreateUpdateCommand implements Serializable {
     private String partCode;
+    private String vendorCode;
     private String accept;
     private String executedContract; // thời gian thực hiện hợp đồng
     private String warrantyPeriod; //thời gian bảo hành
