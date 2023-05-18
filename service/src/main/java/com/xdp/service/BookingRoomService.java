@@ -38,6 +38,7 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
         if (command.getMeetingVisitorEmails() != null) {
             bookingRoom.setMeetingVisitorEmails(StringFormat.convertToString(command.getMeetingVisitorEmails(), ";"));
         }
+
         if (command.getMembers() != null) {
             bookingRoom.setMembers(StringFormat.convertToString(command.getMembers(), ";"));
         }
@@ -116,8 +117,10 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
     public BookingRoomDto cancel(Long companyId, String requester, String id, HashMap<String,String> cmd) throws Exception {
         BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
         // cancel booking
+        BookingRoomEOfficeDto bookingRoomEOfficeDto = MapperUtils.map(bookingRoom, BookingRoomEOfficeDto.class);
+
         String sessionCode = bookingRoom.getSessionCode();
-        String userName = bookingRoom.getUserName();
+        String userName = bookingRoomEOfficeDto.getUserName();
         HashMap<String, String> payload = new HashMap<>() {{
             put("serialNumber", sessionCode);
             put("userName", userName);

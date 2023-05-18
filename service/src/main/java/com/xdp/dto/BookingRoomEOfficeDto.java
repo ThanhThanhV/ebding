@@ -37,12 +37,12 @@ public class BookingRoomEOfficeDto {
     public List<String> getMeetingVisitorEmails() {
         try {
             if (this.meetingVisitorEmails == null) {
-                return null;
+                return new ArrayList<>();
             }
             return StringFormat.parsToList(this.meetingVisitorEmails, ";");
         } catch (Exception ex) {
             log.error(ex.getMessage());
-            return null;
+            return new ArrayList<>();
         }
     }
     public List<String> getMembers() {

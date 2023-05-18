@@ -221,6 +221,7 @@ public class BiddingPackageApi {
     }
 
     @PutMapping("/{code}/cancel-evaluation")
+    @ActionMapping(action = {EBidPermission.CANCEL_EVALUATION, EBidPermission.ADMIN})
     public ResponseEntity cancelEvaluation(@RequestHeader(value = "cid") Long companyId,
                                            @RequestHeader(value = "uid") String userId,
                                            @PathVariable("code") String biddingPackageCode,

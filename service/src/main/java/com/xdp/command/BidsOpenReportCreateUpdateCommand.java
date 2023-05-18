@@ -38,6 +38,7 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
     private List<BidsVendorCreateCommand> bidsVendors;
     private List<BidsBaseInfoCreateUpdateCommand> bidsBaseInfos;
     private List<ReOfferVendors> reOfferVendors;
+    private List<OfficeRepresentative> officeRepresentatives;
 
     @Data
     @Builder
@@ -79,6 +80,7 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
         private String qualifiedTechnicalScore;
         private String bidFormUnderFp;
         private String extensionLetter;
+        private String partCode;
     }
 
     @Data
@@ -112,5 +114,15 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
         private List<String> partCodes;
         private Integer hasFeedBack;
         private String groupVersion;
+    }
+
+    @Data
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    @Log4j2
+    public static class OfficeRepresentative implements Serializable {
+        private String name;
+        private String position;
     }
 }
