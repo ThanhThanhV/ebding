@@ -2,11 +2,12 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.command.BiddingPackageCancelCommand;
 import com.xdp.command.BpApprovalCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.dto.BpApprovalDto;
 import com.xdp.dto.BpApprovalVendorReportDto;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -152,6 +153,14 @@ public class BiddingPackageApprovalService implements Loggable {
         if(BpApprovalStateEnum.APPROVED.getValue().equals(stateCommand.getNextState())){
             biddingPackageService.changeState(companyId, actorId, biddingPackageApproval.getBiddingPackageCode(),
                     BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue(), null);
+        }
+        if(BpApprovalStateEnum.CANCELED.getValue().equals(stateCommand.getNextState())
+                && BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equals(biddingPackageApproval.getType())){
+            BiddingPackageCancelCommand command = BiddingPackageCancelCommand.builder()
+                    .content("huy o to trinh, quyet dinh phe duyet ket qua lua chon nha thau")
+                    .build();
+            biddingPackageService.cancelEvaluationInBiddingPackage(companyId, actorId,
+                    biddingPackageApproval.getBiddingPackageCode(), command, Constants.INDIRECT_ACTION);
         }
         return approvalRepository.save(biddingPackageApproval);
     }

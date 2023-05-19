@@ -701,7 +701,7 @@ public class NegotiationContractReportService {
                     .partCode(item.getPartCode())
                     .build();
             List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
-                    (companyId, biddingCode, item.getVendorCode(), item.getPartCode());
+                    (companyId, biddingCode, item.getVendorCode(), item.getPartCode(), new ArrayList<>());
             if(vspPartQuotationDtos.size() > 0){
                 dto.setVspItems(vspPartQuotationDtos.get(0));
             }
@@ -730,7 +730,7 @@ public class NegotiationContractReportService {
                     evaluation.setNegotiationPass(detail.getAccept());
 //                    TODO refactor function to filter by list part code
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
-                            (companyId, biddingCode, detail.getVendorCode(), evaluation.getPartCode());
+                            (companyId, biddingCode, detail.getVendorCode(), evaluation.getPartCode(), new ArrayList<>());
                     if(vspPartQuotationDtos.size() > 0){
                         evaluation.setVspItems(vspPartQuotationDtos.get(0));
                     }
@@ -759,7 +759,7 @@ public class NegotiationContractReportService {
                     evaluation.setNegotiationPass(detail.getAccept());
 //                    TODO refactor function to filter by list part code
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
-                            (cid, biddingCode, detail.getVendorCode(), evaluation.getPartCode());
+                            (cid, biddingCode, detail.getVendorCode(), evaluation.getPartCode(), new ArrayList<>());
                     if(vspPartQuotationDtos.size() > 0){
                         evaluation.setVspItems(vspPartQuotationDtos.get(0));
                     }
@@ -795,7 +795,7 @@ public class NegotiationContractReportService {
                 if (detail.getPartCode().equals(evaluation.getPartCode()) && evaluation.getVendorCode().equals(detail.getVendorCode())){
                     evaluation.setNegotiationPass(detail.getAccept());
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
-                            (cid, biddingCode, detail.getVendorCode(), partCode);
+                            (cid, biddingCode, detail.getVendorCode(), partCode, new ArrayList<>());
                     if(vspPartQuotationDtos.size() > 0){
                         evaluation.setVspItems(vspPartQuotationDtos.get(0));
                     }
