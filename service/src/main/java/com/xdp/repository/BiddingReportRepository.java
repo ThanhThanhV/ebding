@@ -79,7 +79,7 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
             "where br.companyId = :companyId " +
             "  and br.status = 1 " +
             "  and br.type = :type " +
-            "  and br.state in (:type) " +
+            "  and br.state in (:state) " +
             "order by br.createDate desc")
     List<String> getIdByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus(
             Long companyId, String biddingPackageCode, String type, List<String> state, int status);
