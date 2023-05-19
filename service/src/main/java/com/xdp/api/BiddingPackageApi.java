@@ -4,6 +4,7 @@ import com.xdp.command.*;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.*;
+import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -227,7 +228,7 @@ public class BiddingPackageApi {
                                            @PathVariable("code") String biddingPackageCode,
                                            @RequestBody BiddingPackageCancelCommand command) {
         try{
-            biddingPackageService.cancelEvaluationInBiddingPackage(companyId, userId, biddingPackageCode, command);
+            biddingPackageService.cancelEvaluationInBiddingPackage(companyId, userId, biddingPackageCode, command, Constants.DIRECT_ACTION);
             return ResponseUtils.handlerSuccess();
         }catch (Exception ex){
             return ResponseUtils.handlerException(ex);
