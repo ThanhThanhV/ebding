@@ -13,10 +13,7 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BidsOpenReport;
 import com.xdp.repository.BidsOpenReportRepository;
-import com.xdp.utils.enums.BiddingPackageEnum;
-import com.xdp.utils.enums.BidsOpenReportStateEnum;
-import com.xdp.utils.enums.BidsOpenReportTypeEnum;
-import com.xdp.utils.enums.EOStateEnum;
+import com.xdp.utils.enums.*;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
@@ -202,6 +199,18 @@ public class BidsOpenReportService implements Loggable {
         List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.filterByBiddingPackageAndType
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, type);
         return MapperUtils.map(bidsOpenReports, BidsOpenReportDto.class);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BidsBaseInfoDto> findQuotationOfVendor(Long companyId, String biddingPackageCode) {
+        List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.filterByBiddingPackageAndTypeV2
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, List.of(BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue(),
+                        BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue()), BidsOpenReportStateEnum.APPROVED.getValue());
+        if (bidsOpenReports.isEmpty()) {
+            throw new BusinessException("bids_open_report_not_approved");
+        }
+        BidsOpenReport bidsOpenReport = bidsOpenReports.get(0);
+        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId());
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {

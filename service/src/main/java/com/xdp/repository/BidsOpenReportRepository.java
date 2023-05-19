@@ -30,4 +30,18 @@ public interface BidsOpenReportRepository extends BaseRepo<BidsOpenReport, Strin
                                                        @Param("status") int status,
                                                        @Param("type") String type);
 
+    @Query(value = "SELECT bor " +
+            "FROM BidsOpenReport  bor " +
+            "where bor.companyId = :companyId " +
+            "and bor.biddingPackageCode = :biddingPackageCode " +
+            "and bor.status = :status " +
+            "and (bor.state = :state or coalesce(:state, '#') = '#') " +
+            "and (bor.type in :type  or coalesce(:type, '#') = '#') " +
+            "order by  bor.createDate desc ")
+    List<BidsOpenReport> filterByBiddingPackageAndTypeV2(@Param("companyId") Long companyId,
+                                                       @Param("biddingPackageCode") String biddingPackageCode,
+                                                       @Param("status") int status,
+                                                       @Param("type") List<String> type,
+                                                       @Param("state") String state);
+
 }
