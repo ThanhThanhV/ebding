@@ -5,10 +5,12 @@ import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.command.*;
 import com.xdp.dto.*;
+import com.xdp.extern.DecideService;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.utils.enums.*;
@@ -104,6 +106,18 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
     public BiddingReportDto create(Long companyId, String actorId, BiddingReportCommand command) throws Exception {
         BiddingReport biddingReport = MapperUtils.map(command, BiddingReport.class);
 
+        if (biddingReport.getId() != null) {
+            // check last
+            List<String> canceledIds = repository.getIdByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus(
+                    companyId, biddingReport.getBiddingPackageCode(), biddingReport.getType(), 
+                    List.of(BiddingReportStateEnum.CANCELED.getValue()), Constants.ENTITY_ACTIVE);
+            if (!canceledIds.isEmpty()) {
+                if (canceledIds.get(0) == biddingReport.getId()) {
+                    throw new EBiddingException(400, "only_allow_copy_last_cancel_entity");
+                }
+            }
+        }
+
         List<String> states = List.of(
                 BiddingReportStateEnum.NEW.getValue(),
                 BiddingReportStateEnum.PENDING.getValue(),
@@ -112,7 +126,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         Boolean exist = repository.existsByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus(
                 companyId, biddingReport.getBiddingPackageCode(), biddingReport.getType(), states, Constants.ENTITY_ACTIVE);
         if (exist) {
-            throw new EBiddingException(400, "cannot-create-report-same-type");
+            throw new EBiddingException(400, "cannot_create_report_same_type");
         }
 
         biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
@@ -197,7 +211,9 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
         //@@@FIXME: check state
         biddingReport.setState(state);
-        return repository.save(biddingReport);
+        biddingReport =  repository.save(biddingReport);
+
+        return biddingReport;
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
