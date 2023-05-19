@@ -1357,7 +1357,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (task == null || task == 0) {
             evaluationDocument = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActive(biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, true);
             evaTech = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndFinalEvaluationAndStatusAndActive(biddingCode, "KT", "DGKT", true, Constants.ENTITY_ACTIVE, true);
-        } else {
+        }
+        else {
             // get old version
             // lấy phiên bản cũ của đánh giá tài chính
             evaluationDocument = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndTask(biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, task);
@@ -1781,7 +1782,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     public List<EvaluationDocumentCheckDto> getByBiddingCode(Long cid, String uid, String biddingCode) {
         List<EvaluationDocumentCheckDto> result = new ArrayList<>();
         Map<String, String> idEvaluationDocuments = new HashMap<>();
-        Map<String, Integer> idMarks = new HashMap<>();
 
         Map<String, List<EvaluationDocumentDetail>> check = new HashMap<>();
         List<EvaluationDocument> evaluationDocumentList = repository.findByBiddingCodeAndStateAndFinalEvaluationAndStatusAndActive(biddingCode, "APPROVED", true, Constants.ENTITY_ACTIVE, true);
