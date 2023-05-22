@@ -439,6 +439,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         }
         repository.save(bidding);
 
+        Set<String> listTo = new HashSet<>();
+
         List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployId(bidding.getBiddingId(), bidding.getId());
         List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployId(bidding.getBiddingId(), bidding.getId());
 
@@ -481,6 +483,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         result.setDeploymentTeam(listTeams);
         result.setNextStates(stateService.getNextState(Constants.POLICY_AND_DEPLOY, Constants.POLICY_AND_DEPLOY, state));
         if (state.equals(Constants.APPROVED)) {
+            for (PolicyDeployAndTeam member : deploymentTeams){
+                listTo.add(member.getEmail());
+            }
             //test send mail
             //@@FIXME need refactor code
             MailTemplateCommand cmd = new MailTemplateCommand();
@@ -497,7 +502,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
             EmailSendCommand command = EmailSendCommand.builder()
                     .biddingPackageCode(bidding.getBiddingId())
-                    .to(Set.of("phuongtt@ngs.com.vn", "tunghd@ngs.com.vn"))
+                    .to(listTo)
                     .cc(Set.of("phuongtt@ngs.com.vn", "tunghd@ngs.com.vn"))
                     .content(mailDto.getContent())
                     .subject(mailDto.getTitle())
