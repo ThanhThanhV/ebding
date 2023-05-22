@@ -13,8 +13,8 @@ import java.util.Optional;
 public interface BiddingPackageApprovalRepository extends BaseRepo<BiddingPackageApproval, String> {
     Optional<BiddingPackageApproval> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
 
-    Optional<BiddingPackageApproval> findByCompanyIdAndBiddingPackageCodeAndStatusAndStateNot
-            (Long companyId, String biddingPackageCode, int status, String state);
+    Optional<BiddingPackageApproval> findByCompanyIdAndBiddingPackageCodeAndStatusAndStateNotAndType
+            (Long companyId, String biddingPackageCode, int status, String state, String type);
 
     @Query(value = "SELECT bpa " +
             "from BiddingPackageApproval bpa " +

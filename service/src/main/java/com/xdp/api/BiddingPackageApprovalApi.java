@@ -10,6 +10,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/bidding-package-approval")
@@ -32,7 +34,7 @@ public class BiddingPackageApprovalApi {
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String actorId,
-                                 @RequestBody BpApprovalCreateUpdateCommand command){
+                                 @RequestBody @Valid BpApprovalCreateUpdateCommand command){
         try {
             return ResponseUtils.handlerSuccess(biddingPackageApprovalService.create(companyId, actorId, command));
         } catch (Exception exception) {
@@ -46,7 +48,7 @@ public class BiddingPackageApprovalApi {
     public ResponseEntity update(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String actorId,
                                  @PathVariable String id,
-                                 @RequestBody BpApprovalCreateUpdateCommand command){
+                                 @RequestBody @Valid BpApprovalCreateUpdateCommand command){
         try {
             return ResponseUtils.handlerSuccess(biddingPackageApprovalService.update(companyId, actorId, id, command));
         } catch (Exception exception) {
