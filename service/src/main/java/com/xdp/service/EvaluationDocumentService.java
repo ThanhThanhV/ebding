@@ -815,10 +815,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         Set<String> evaluationDocumentIds = new HashSet<>();
         Date now = new Date();
         Boolean done = false;
+        int element = 1;
         for (EvaluationDocument e : check) {
             if (e.getPartCode() != null) {
-                int element = Integer.parseInt(e.getPartCode());
                 e.setComment(command.getComment().get(element - 1));
+                element++;
             }
             evaluationDocumentIds.add(e.getId());
             if (e.getEvaluationDate() == null) {
