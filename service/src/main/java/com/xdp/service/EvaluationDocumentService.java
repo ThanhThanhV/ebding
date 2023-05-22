@@ -2041,7 +2041,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<VendorEvaluationDto> resultPass = new ArrayList<>();
         if (resultEvaluation.equals("PASS")) {
             for (VendorEvaluationDto check : result) {
-                if (check.getResult().equals("PASS")) {
+                if (check.getResult() != null && check.getResult().equals("PASS")) {
                     resultPass.add(check);
                 }
             }
