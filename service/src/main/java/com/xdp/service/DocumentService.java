@@ -893,7 +893,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     }
 
     public boolean eventAsync(Long cid, String uid) {
-        publisher.publishEvent(new AsyncCommonEvent(this, cid, "eventKey", null));
+        publisher.publishEvent(new AsyncCommonEvent(this, cid, 0, "eventKey", null));
 //        publisher.publishEvent(new AsyncTestEvent(this));
         return true;
     }

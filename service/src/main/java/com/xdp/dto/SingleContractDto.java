@@ -54,6 +54,7 @@ public class SingleContractDto {
     private String taxCodeA;
     //bên B
     private String companyNameB;
+    private String companyCodeB;
     private String addressB;
     private String representB; // đại diện
     private String phoneNumberB;

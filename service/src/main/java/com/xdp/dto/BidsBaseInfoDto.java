@@ -23,9 +23,9 @@ public class BidsBaseInfoDto {
     private String effectiveBids;
     private String bidGuarantee;
     private String durationOfContract;
-    private BigDecimal bidAmount;
-    private BigDecimal discountAmount;
-    private BigDecimal actualAmount;
+    private BigDecimal bidAmount; // giá dự thầu trước giảm giá
+    private BigDecimal discountAmount; // tổng giảm giá
+    private BigDecimal actualAmount; // giá sau giảm giá
     private String remark;
     private String requestWithdrawalBids;
     private String sealingStatusBids;

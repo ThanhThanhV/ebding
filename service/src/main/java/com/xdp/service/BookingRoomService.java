@@ -107,8 +107,8 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
 
     @Transactional
     public BookingRoomDto getLastByPackage(Long companyId, String uid, String biddingPackageCode) {
-        BookingRoom bookingRoom = repository.findTopByCompanyIdAndBiddingPackageCodeOrderByCreateDateDesc(companyId,
-                biddingPackageCode).orElse(null);
+        BookingRoom bookingRoom = repository.findTopByCompanyIdAndBiddingPackageCodeAndStateInOrderByCreateDateDesc(companyId,
+                biddingPackageCode, List.of(BookingRoomStateEnum.BOOKED.getValue())).orElse(null);
         if (bookingRoom == null) return null;
         return MapperUtils.map(bookingRoom, BookingRoomDto.class);
     }

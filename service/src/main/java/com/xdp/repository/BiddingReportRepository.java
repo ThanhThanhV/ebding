@@ -73,4 +73,15 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
 
     boolean existsByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus(
             Long companyId, String biddingPackageCode, String type, List<String> state, int status);
+
+    @Query(value = "select br.id " +
+            "from BiddingReport as br " +
+            "where br.companyId = :companyId " +
+            "  and br.biddingPackageCode = :biddingPackageCode " +
+            "  and br.status = :status " +
+            "  and br.type = :type " +
+            "  and br.state in (:state) " +
+            "order by br.createDate desc")
+    List<String> getIdByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus(
+            Long companyId, String biddingPackageCode, String type, List<String> state, int status);
 }

@@ -44,4 +44,13 @@ public class EofficeService implements Loggable {
         }
         return MapperUtils.map(data, HashMap.class);
     }
+
+    public HashMap postDownLoad(long companyId, HashMap requestData) {
+        String uri = remoteURL + "/eoffice/download";
+        Object data = httpRequestService.postRequest(remoteKey, companyId, "system", uri, requestData);
+        if (data instanceof List<?>) {
+            return MapperUtils.map(((ArrayList<?>) data).get(0), HashMap.class);
+        }
+        return MapperUtils.map(data, HashMap.class);
+    }
 }

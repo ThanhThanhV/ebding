@@ -875,13 +875,18 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional
-    public void cancelEvaluationInBiddingPackage(Long companyId, String actorId, String biddingPackageCode, BiddingPackageCancelCommand command){
+    public void cancelEvaluationInBiddingPackage(Long companyId, String actorId, String biddingPackageCode, BiddingPackageCancelCommand command, String action){
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
         if(biddingPackageOptional.isEmpty()){
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
+        if(Constants.DIRECT_ACTION.equals(action)){
+            if(!BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue().equals(biddingPackage.getState())){
+                throw new BusinessException("bidding_package_state_invalid");
+            }
+        }
         List<String> oneBriefcase = List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
                 VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name());
         List<String> twoBriefcase = List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),

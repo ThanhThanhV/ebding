@@ -15,10 +15,12 @@ public class AsyncCommonEvent extends ApplicationEvent {
     protected final T data;
     protected final Long companyId;
     protected final String eventKey;
+    protected final int loop;
 
-    public AsyncCommonEvent(Object source, Long companyId, String eventKey, T data) {
+    public AsyncCommonEvent(Object source, Long companyId, int loop, String eventKey, T data) {
         super(source);
         this.companyId = companyId;
+        this.loop = loop;
         this.eventKey = eventKey;
         this.data = data;
     }
