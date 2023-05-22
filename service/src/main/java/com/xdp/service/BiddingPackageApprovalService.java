@@ -39,8 +39,8 @@ public class BiddingPackageApprovalService implements Loggable {
     @Transactional
     public BiddingPackageApproval create(Long companyId, String actorId, BpApprovalCreateUpdateCommand command)
             throws JsonProcessingException {
-        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndStateNot
-                (companyId, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE, BpApprovalStateEnum.CANCELED.getValue());
+        Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndStateNotAndType
+                (companyId, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE, BpApprovalStateEnum.CANCELED.getValue(), command.getType());
         if(biddingPackageApprovalOptional.isPresent()){
             throw new BusinessException("bidding_package_approval_exists");
         }
