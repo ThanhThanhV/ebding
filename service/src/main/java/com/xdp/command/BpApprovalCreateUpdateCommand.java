@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import javax.persistence.Column;
+import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.math.BigDecimal;
@@ -32,6 +33,7 @@ public class BpApprovalCreateUpdateCommand implements Serializable {
     private List<DecisionCommand> legalBase;
     private String additionalGrounds;
     private String evaluationTime;
+    @NotBlank
     private String type;
     private List<BpApprovalProposeCommand> proposes;
     private List<BpVendorReportCommand> vendorReports;
