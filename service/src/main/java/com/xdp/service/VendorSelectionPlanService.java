@@ -246,10 +246,27 @@ public class VendorSelectionPlanService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartQuotationDto> getItemsByBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode, String partCode) {
-        List<VspPartQuotationDto> vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, List.of(vendorCode));
+    public List<VspPartQuotationDto> getItemsByBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode, String partCode, List<String> partCodes) {
+        List<VspPartQuotationDto> vspPartQuotationDtos = new ArrayList<>();
+        if(partCodes == null || partCodes.size() == 0){
+            vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, List.of(vendorCode));
+        }
+        else {
+            vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, List.of(vendorCode));
+        }
+
         List<VspPartQuotationDto> result = new ArrayList<>();
-        if (!partCode.equals("0")) {
+        if (partCodes != null && partCodes.size() > 0){
+            for (VspPartQuotationDto item : vspPartQuotationDtos) {
+                for (String i : partCodes){
+                    if (item.getPartCode().equals(i)){
+                        result.add(item);
+                    }}
+
+            }
+            return result;
+        }
+        else if (!partCode.equals("0")) {
             for (VspPartQuotationDto item : vspPartQuotationDtos) {
                 if (item.getPartCode().equals(partCode)){
                     result.add(item);

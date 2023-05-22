@@ -1,16 +1,15 @@
 package com.xdp.api;
 
-import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.command.VspCreateUpdateCommand;
 import com.xdp.command.VspPartCreateCommand;
 import com.xdp.command.VspStateCommand;
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.VendorSelectionPlanService;
 import com.xdp.service.VspPartService;
 import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
-import org.camunda.feel.syntaxtree.In;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -116,9 +115,10 @@ public class VendorSelectionPlanApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getItemsByBiddingPackage(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                                    @RequestParam(required = false) String vendorCode,
+                                                   @RequestParam(required = false) List<String> partCodes,
                                                    @RequestParam(required = false, defaultValue = "0") String partCode,
                                                    @PathVariable String biddingPackageCode) {
-        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getItemsByBiddingPackage(companyId, biddingPackageCode, vendorCode, partCode));
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getItemsByBiddingPackage(companyId, biddingPackageCode, vendorCode, partCode, partCodes));
     }
 
     @GetMapping("/all-part/{biddingPackageCode}")

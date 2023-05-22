@@ -77,7 +77,8 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
     @Query(value = "select br.id " +
             "from BiddingReport as br " +
             "where br.companyId = :companyId " +
-            "  and br.status = 1 " +
+            "  and br.biddingPackageCode = :biddingPackageCode " +
+            "  and br.status = :status " +
             "  and br.type = :type " +
             "  and br.state in (:state) " +
             "order by br.createDate desc")
