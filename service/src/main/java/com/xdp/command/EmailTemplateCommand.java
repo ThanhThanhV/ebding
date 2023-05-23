@@ -25,4 +25,6 @@ public class EmailTemplateCommand {
     private String title;
     private String application;
     private String content;
+    private Integer status;
+    private Long companyId;
 }
