@@ -35,6 +35,7 @@ public class Document extends PersistableEntity<String> {
     private String state; // null, normal, signing, signed, reject, reference
     @Column(columnDefinition = "nvarchar(1000)", length = 1000)
     private String ref; // tham chiếu tới id của văn bản gốc
+    private String approvalFileId; // tham chiếu tới id của file sau download từ eo
     private String session; // session ký eoffice
     private String type; // loại văn bản tờ trình, quyết định, báo cáo, ...
     @Column(columnDefinition = "nvarchar(4000)", length = 4000)

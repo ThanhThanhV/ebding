@@ -10,6 +10,7 @@ import com.xdp.command.*;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.DocumentDto;
 import com.xdp.event.AsyncCommonEvent;
+import com.xdp.event.AsyncDownFileFromEOEvent;
 import com.xdp.event.DecideCreateAfterSignOffEvent;
 import com.xdp.extern.EofficeService;
 import com.xdp.lib.service.BaseService;
@@ -514,11 +515,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             if (file != null) {
                 doc.setRef(file.getFileUrl());
                 doc.setName(file.getFileName());
+
+                // event to download
+                publisher.publishEvent(new AsyncDownFileFromEOEvent(this, doc.getCompanyId(), 3, "downfromEO", file));
             }
         });
-
-        // save to document result
-        // BeanUtils.copyProperties(update, entity, new String[]{"companyId", "createBy", "createDate", "modifiedDate", "version", "id"});
 
         repository.saveAll(docs);
     }
@@ -655,7 +656,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         } catch (Exception ex) {
             log.error(ex.getMessage());
-            throw new EBiddingException(400, "signing_failed");
+            throw new EBiddingException(400, ex.getMessage());
         }
     }
 
