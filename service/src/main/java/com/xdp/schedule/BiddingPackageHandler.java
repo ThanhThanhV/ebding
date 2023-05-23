@@ -35,7 +35,7 @@ public class BiddingPackageHandler implements Handler {
     @Override
     public void process(Map<String, Object> data) {
         try {
-            log.error("BiddingPackageHandler : " + data.toString());
+            log.info("BiddingPackageHandler : " + data.toString());
             ScheduleJobDto scheduleJobDto = MapperUtils.map(data, ScheduleJobDto.class);
             Long companyId = scheduleJobDto.getCompanyId();
             if (!supportTenantDefault && companyId != null) {

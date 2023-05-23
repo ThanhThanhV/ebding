@@ -38,6 +38,7 @@ public class BookingRoomDto {
     private String reason; // nội dung, lý do
     private String state; // trạng thái : BookingRoomStateEnum
     private String sessionCode; // trạng thái : BookingRoomStateEnum
+    private Date createDate;
 
     public List<String> getMeetingVisitorEmails() {
         try {
