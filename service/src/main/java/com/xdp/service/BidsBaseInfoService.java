@@ -82,7 +82,8 @@ public class BidsBaseInfoService implements Loggable {
 
         for(BidsBaseInfo infoItem : bidsBaseInfos){
             for(BidsOpenReportCreateUpdateCommand.BidsBaseInfoCreateUpdateCommand item : commands){
-                if(CompareUtil.compare(infoItem.getVendorCode(), item.getVendorCode())){
+                if(CompareUtil.compare(infoItem.getVendorCode(), item.getVendorCode()) &&
+                        CompareUtil.compare(infoItem.getPartCode(), item.getPartCode())){
                     infoItem.setBidsOriginCopyNumber(item.getBidsOriginCopyNumber());
                     infoItem.setEffectiveBids(item.getEffectiveBids());
                     infoItem.setBidGuarantee(item.getBidGuarantee());
