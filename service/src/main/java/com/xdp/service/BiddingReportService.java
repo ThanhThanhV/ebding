@@ -38,9 +38,10 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         put("EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT", "BCĐGHSCLG_");
         put("EVALUATE_BRIEF_REPORT", "BCHSDT_");
     }};
-
-    public BiddingReportService(BiddingReportRepository repository) {
+    private final BiddingPackageService biddingPackageService;
+    public BiddingReportService(BiddingReportRepository repository, BiddingPackageService biddingPackageService) {
         super(repository);
+        this.biddingPackageService = biddingPackageService;
     }
 
     @Transactional(readOnly = true)
@@ -212,6 +213,11 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         //@@@FIXME: check state
         biddingReport.setState(state);
         biddingReport =  repository.save(biddingReport);
+
+        if(BiddingReportStateEnum.APPROVED.getValue().equals(state)
+                && BiddingReportTypeEnum.EVALUATE_TECHNICAL_REPORT.getValue().equals(biddingReport.getType())){
+            biddingPackageService.updateAfterApproveBiddingReport(companyId, actorId, biddingReport.getBiddingPackageCode());
+        }
 
         return biddingReport;
     }
