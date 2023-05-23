@@ -5,6 +5,7 @@ import com.xdp.ebiddinglib.command.SendEmailCommand;
 import com.xdp.ebiddinglib.services.dto.MailTemplateDto;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
+import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -231,18 +232,18 @@ public class EmailService {
     }
 
     @Transactional
-    public MailTemplateDto updateMailContent(Long companyId, String userId, String id, Object payload) {
+    public MailTemplateDto updateMailContent(Long companyId, String userId, String id, JsonObject payload) {
 
         RestTemplate restTemplate = new RestTemplate();
         HttpHeaders headers = getRequest(userId, companyId);
-        HttpEntity request = new HttpEntity<>(payload, headers);
+        HttpEntity request = new HttpEntity<>(payload.toString(), headers);
 
         String uri = ConfigURL + "/notice-config/" + id;
-        ParameterizedTypeReference<BaseResponse<MailTemplateDto>> responseType = new ParameterizedTypeReference<BaseResponse<MailTemplateDto>>() {
+        ParameterizedTypeReference<BaseResponse<Object>> responseType = new ParameterizedTypeReference<>() {
         };
         try {
             ResponseEntity res = restTemplate.exchange(new URI(uri), HttpMethod.PUT, request, responseType);
-            BaseResponse<MailTemplateDto> response = (BaseResponse<MailTemplateDto>) res.getBody();
+            BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
             if (!(res.getStatusCode() == HttpStatus.OK)) {
                 throw new BusinessException(response.getCode(), "request error");
             }
