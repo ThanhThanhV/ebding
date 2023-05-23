@@ -28,7 +28,7 @@ qas-deploy:
     - qas
   except:
     - dev
-    -
+
 epro-deploy:
   stage: epro-deploy
   tags:
