@@ -12,6 +12,7 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EmailTemplate;
 import com.xdp.repository.EmailTemplateRepository;
+import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -86,7 +87,10 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
             cc.append(a).append(";");
         }
 
-        MailTemplateDto config = _emailService.updateMailContent(cid, uid, emailTemplate.getNoticeConfigId(), command);
+        command.setStatus(1);
+        command.setCompanyId(cid);
+
+        MailTemplateDto config = _emailService.updateMailContent(cid, uid, emailTemplate.getNoticeConfigId(), JsonObject.mapFrom(command));
         emailTemplate.setTitle(command.getTitle());
         emailTemplate.setTypeMail(command.getTypeMail());
         emailTemplate.setEmailGroup(String.valueOf(emailGroup));
