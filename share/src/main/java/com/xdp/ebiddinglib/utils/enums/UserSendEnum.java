@@ -8,7 +8,7 @@ import java.util.stream.Stream;
 @Getter
 public enum UserSendEnum {
 
-    RFQ("MAIL_VENDOR", "email_vendor", "LEAD_KTKH", "LEAD_KTKH_name"),
+    RFQ("MAIL_VENDOR", "email nhà thầu", "LEAD_KTKH", "Trưởng ban KTKH"),
     QUOTATION("ESTIMATOR", "Người lập dự toán", null, null),
     TEAM_TYPE_EXPERT("TEAM_TYPE_EXPERT", "Thành viên tổ chuyên gia", "BUYER", "Buyer gói thầu"),
     TEAM_TYPE_EXPERT_LCNT_RESULT_AUTO("TEAM_TYPE_EXPERT_LCNT_RESULT", "Thành viên tổ thẩm định KQLCNT", "AUTO", ""),
