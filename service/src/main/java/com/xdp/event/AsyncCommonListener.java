@@ -1,27 +1,73 @@
 package com.xdp.event;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xdp.command.ReceiveEOfficeItemCommand;
+import com.xdp.dto.DownFileFromEODto;
 import com.xdp.event.AsyncTestEvent;
 import com.xdp.extern.EofficeService;
+import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.Document;
+import com.xdp.repository.DocumentRepository;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.EnableAsync;
 
+import java.util.HashMap;
+import java.util.Map;
+
 @EnableAsync
 @Configuration
+@Log4j2
 public class AsyncCommonListener {
+    @Autowired
+    ApplicationEventPublisher publisher;
+
     @Async
     @EventListener
     public void downFileFromEO(AsyncDownFileFromEOEvent event) throws Exception {
-        System.out.println("AsyncCommonEvent Listener : " + event.getClass().getSimpleName());
+        log.info("downFileFromEO Listener : " + event.getClass().getSimpleName());
         // down
-        //StaticContextAccessor.getBean(EofficeService.class).postDownLoad()
+        ReceiveEOfficeItemCommand file = MapperUtils.map(event.data, ReceiveEOfficeItemCommand.class);
+        DownFileFromEODto downFileFromEODto = DownFileFromEODto.builder()
+                .url(file.getFileUrl())
+                .name(file.getFileName())
+                .application("ebidding-service")
+                .refType("Document")
+                .refId(file.getId())
+                .build();
+        HashMap data = new ObjectMapper().convertValue(downFileFromEODto, HashMap.class);
+        HashMap res = StaticContextAccessor.getBean(EofficeService.class).postDownLoad(event.companyId, data);
+
+        // if download is failed to check loop, anh sleep to next step
+        if (res.containsKey("file")) {
+            Document document = StaticContextAccessor.getBean(DocumentRepository.class).findById(file.getId()).orElse(null);
+            if (document != null) {
+                document.setApprovalFileId((String) MapperUtils.map(res.get("file"), HashMap.class).get("id"));
+                StaticContextAccessor.getBean(DocumentRepository.class).save(document);
+            }
+
+        } else {
+            if (event.loop > 0) {
+                Thread.sleep(10000);
+                publisher.publishEvent(new AsyncDownFileFromEOEvent(this, event.companyId, event.loop - 1, "downfromEO", file));
+            }
+        }
     }
 
     @Async
     @EventListener
     public void handleEOffice(AsyncHandleEOEvent event) throws Exception {
+        System.out.println("AsyncCommonEvent Listener : " + event.getClass().getSimpleName());
+    }
+
+    @Async
+    @EventListener
+    public void handleEOffice(AsyncCommonEvent event) throws Exception {
         System.out.println("AsyncCommonEvent Listener : " + event.getClass().getSimpleName());
     }
 }

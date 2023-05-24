@@ -33,6 +33,7 @@ public class DocumentDto {
     private String updateBy;
     private String payload;
     private String ref;
+    private String approvalFileId;
     private String state;
     private String notes;
     private String code;
