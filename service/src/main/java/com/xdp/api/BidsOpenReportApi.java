@@ -81,4 +81,14 @@ public class BidsOpenReportApi {
                                                  @PathVariable String biddingPackageCode) {
         return ResponseUtils.handlerSuccess(bidsOpenReportService.findQuotationOfVendor(companyId, biddingPackageCode));
     }
+
+    @GetMapping("/bidding-package/{biddingPackageCode}/base-info")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity findBaseInfo(@RequestHeader("cid") Long companyId,
+                                       @RequestHeader("uid") String userId,
+                                       @PathVariable String biddingPackageCode,
+                                       @RequestParam(required = false) String type,
+                                       @RequestParam(required = false) String state){
+        return ResponseUtils.handlerSuccess(bidsOpenReportService.findBaseInfo(companyId, biddingPackageCode, type, state));
+    }
 }

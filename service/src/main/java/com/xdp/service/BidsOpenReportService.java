@@ -213,6 +213,23 @@ public class BidsOpenReportService implements Loggable {
         return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId());
     }
 
+    @Transactional(readOnly = true)
+    public List<BidsBaseInfoDto> findBaseInfo(Long companyId, String biddingPackageCode, String type, String state){
+        if(StringUtils.isEmpty(state)){
+            state = null;
+        }
+        if(StringUtils.isEmpty(type)){
+            type = null;
+        }
+        List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.filterByBiddingPackageAndTypeV2
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, List.of(type), state);
+        if (bidsOpenReports.isEmpty()) {
+            throw new BusinessException("bids_open_report_not_approved");
+        }
+        BidsOpenReport bidsOpenReport = bidsOpenReports.get(0);
+        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId());
+    }
+
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         // nothing
         BidsOpenReport bidsOpenReport = bidsOpenReportRepository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
