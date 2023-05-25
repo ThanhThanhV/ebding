@@ -43,7 +43,6 @@ public class HandleSituationLetterService implements Loggable {
     private final HandleSituationDetailService handleSituationDetailService;
     private final ObjectMapper objectMapper;
     private final BiddingPackageVendorService biddingPackageVendorService;
-    private final BiddingPackageService biddingPackageService;
 
     @Transactional
     public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
@@ -205,13 +204,34 @@ public class HandleSituationLetterService implements Loggable {
             map.get(item.getGroupVersion()).add(item);
         }
         List<HsLetterShortDto> shortDtos = new ArrayList<>();
+        List<String> vendorCodes = new ArrayList<>();
         for(Map.Entry<String, List<HandleSituationVendor>> item : map.entrySet()){
+            for(HandleSituationVendor vendor : item.getValue()){
+                vendorCodes.add(vendor.getVendorCode());
+            }
+        }
+        List<BiddingPackageVendor> biddingPackageVendors = biddingPackageVendorService.findVendors(companyId, biddingPackageCode, vendorCodes);
+
+        for (Map.Entry<String, List<HandleSituationVendor>> item : map.entrySet()) {
+            List<HandleSituationVendorDto> vendorDto = MapperUtils.map(item.getValue(), HandleSituationVendorDto.class);
             HsLetterShortDto shortDto = HsLetterShortDto.builder()
                     .groupVersion(item.getKey())
-                    .vendors(item.getValue())
+                    .vendors(vendorDto)
                     .build();
             shortDtos.add(shortDto);
         }
+
+        for(HsLetterShortDto item : shortDtos){
+            for(HandleSituationVendorDto hsVendor : item.getVendors()){
+                for(BiddingPackageVendor bpVendor : biddingPackageVendors){
+                    if(CompareUtil.compare(hsVendor.getVendorCode(), bpVendor.getCode())){
+                        hsVendor.setRepresentative(bpVendor.getRepresentative());
+                        hsVendor.setSituationSubmitDate(bpVendor.getSituationSubmitDate());
+                    }
+                }
+            }
+        }
+
         if("asc".equalsIgnoreCase(order)){
             Collections.reverse(shortDtos);
         }
@@ -247,7 +267,7 @@ public class HandleSituationLetterService implements Loggable {
             HsLetterShortDto lastShortDto = shortDtos.get(0);
             List<String> vendorCodes = new ArrayList<>();
             HashMap<String, List<String>> partCodes = new HashMap<>();
-            for (HandleSituationVendor vendor: lastShortDto.getVendors()) {
+            for (HandleSituationVendorDto vendor: lastShortDto.getVendors()) {
                 if (!Objects.equals(lastShortDto.getGroupVersion(), vendor.getGroupVersion())) continue;
                 if (!partCodes.containsKey(vendor.getVendorCode())) {
                     partCodes.put(vendor.getVendorCode(), List.of(vendor.getPartCode()));
@@ -444,9 +464,11 @@ public class HandleSituationLetterService implements Loggable {
                 }
             }
         }
-        return finalResult.stream()
+        List<HsLetterShortDto> result = finalResult.stream()
                 .filter(o -> o.getReOfferVendors().size() > 0)
                 .collect(Collectors.toList());
+
+        return result;
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
