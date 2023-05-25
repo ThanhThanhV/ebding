@@ -475,7 +475,7 @@ public class VspPartService implements Loggable {
                                 "SENT", null, reOffer);
 
                 for (HsLetterShortDto vendorOffer : shortDto) {
-                    for (HandleSituationVendor vendor : vendorOffer.getVendors()) {
+                    for (HandleSituationVendorDto vendor : vendorOffer.getVendors()) {
                         EvaluationDocumentCheckDto dto1 = new EvaluationDocumentCheckDto();
                         dto1.setVendorName(vendor.getVendorName());
                         dto1.setVendorCode(vendor.getVendorCode());

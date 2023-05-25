@@ -94,4 +94,7 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
                                                       @Param("situation") String situation,
                                                       @Param("situationState") List<String> situationState,
                                                       @Param("toTime") Date toTime);
+
+    List<BiddingPackageVendor> findByCompanyIdAndBiddingPackageCodeAndCodeInAndStatus
+            (Long companyId, String biddingPackageCode, List<String> codes, int status);
 }
