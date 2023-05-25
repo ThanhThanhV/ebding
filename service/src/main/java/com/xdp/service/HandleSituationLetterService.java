@@ -464,11 +464,9 @@ public class HandleSituationLetterService implements Loggable {
                 }
             }
         }
-        List<HsLetterShortDto> result = finalResult.stream()
+        return finalResult.stream()
                 .filter(o -> o.getReOfferVendors().size() > 0)
                 .collect(Collectors.toList());
-
-        return result;
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
