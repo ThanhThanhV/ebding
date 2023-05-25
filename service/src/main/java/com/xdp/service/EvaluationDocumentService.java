@@ -816,10 +816,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         Date now = new Date();
         Boolean done = false;
         int element = 1;
+        Map<String, String> partCodeComment = new HashMap<>();
         for (EvaluationDocument e : check) {
-            if (e.getPartCode() != null) {
-                e.setComment(command.getComment().get(element - 1));
+            if (!partCodeComment.containsKey(e.getPartCode())){
+                partCodeComment.put(e.getPartCode(), command.getComment().get(element - 1));
                 element++;
+            }
+            if (e.getPartCode() != null) {
+                e.setComment(partCodeComment.get(e.getPartCode()));
             }
             evaluationDocumentIds.add(e.getId());
             if (e.getEvaluationDate() == null) {
