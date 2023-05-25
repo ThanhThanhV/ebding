@@ -1,13 +1,13 @@
 package com.xdp.service;
 
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.BiddingPackageLetterDecisionCommand;
 import com.xdp.command.BpLetterCreateUpdateCommand;
 import com.xdp.command.BpLetterCriteria;
 import com.xdp.command.BpLetterStateCommand;
 import com.xdp.dto.BiddingPackageLetterDto;
-import com.xdp.dto.BiddingPackageLetterVendorDto;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BiddingPackageLetterDecision;
@@ -34,7 +34,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class BiddingPackageLetterService {
+public class BiddingPackageLetterService implements Loggable {
 
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
     private final BiddingPackageLetterDecisionRepository biddingPackageLetterDecisionRepository;
@@ -162,12 +162,8 @@ public class BiddingPackageLetterService {
         if (!isExistNextState) {
             throw new BusinessException("bidding_package_letter_state_invalid");
         }
-        Date now = Date.from(Instant.now());
         BiddingPackageLetter biddingPackageLetter = biddingPackageLetterOptional.get();
-        biddingPackageLetter.setState(command.getNextState());
-        biddingPackageLetter.setModifiedDate(now);
-        biddingPackageLetter.setUpdateBy(actorId);
-
+        Date now = Date.from(Instant.now());
 
 //        update bidding open time, bidding close time to bidding document
         if (BpLetterStateEnum.APPROVED.getValue().equals(command.getNextState())) {
@@ -188,10 +184,18 @@ public class BiddingPackageLetterService {
                         (companyId, biddingPackageLetter.getBiddingPackageCode());
                 if(biddingPackageLetters.size() > 0){
                     Long currentExtensionNumber = biddingPackageLetters.get(0).getExtensionNumber();
+
+                    String currentNumber = currentExtensionNumber == null ?
+                            Constants.INIT_EXTENSION_NUMBER.toString() : currentExtensionNumber.toString();
+                    getLogger().info(String.format("currentExtensionNumber '%s' in bidding package '%s' "), currentNumber, biddingPackageLetter.getBiddingPackageCode());
+
                     latestExtensionNumber = currentExtensionNumber == null ?
                             Constants.INIT_EXTENSION_NUMBER :
                             currentExtensionNumber + 1;
+
+                    getLogger().info(String.format("latestExtensionNumber '%s' in bidding package '%s' " , latestExtensionNumber, biddingPackageLetter.getBiddingPackageCode()));
                 }else{
+                    getLogger().info(String.format("when approving the first extension letter in bidding package '%s'", biddingPackageLetter.getBiddingPackageCode()));
                     latestExtensionNumber = latestExtensionNumber + 1;
                 }
                 biddingPackageLetter.setExtensionNumber(latestExtensionNumber);
@@ -202,6 +206,9 @@ public class BiddingPackageLetterService {
                         latestExtensionNumber);
             }
         }
+        biddingPackageLetter.setState(command.getNextState());
+        biddingPackageLetter.setModifiedDate(now);
+        biddingPackageLetter.setUpdateBy(actorId);
         biddingPackageLetterRepository.save(biddingPackageLetter);
 
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
