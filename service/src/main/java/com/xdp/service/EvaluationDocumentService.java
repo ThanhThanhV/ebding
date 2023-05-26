@@ -11,6 +11,7 @@ import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.EvaluationDocument;
 import com.xdp.model.EvaluationDocumentDetail;
 import com.xdp.model.EvaluationType;
@@ -43,8 +44,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     private final VendorSelectionPlanService vendorSelectionPlanService;
     private final HandleSituationLetterService handleSituationLetterService;
     private final BidsOpenReportService bidsOpenReportService;
+    private final BiddingPackageVendorService biddingPackageVendorService;
 
-    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService, VendorSelectionPlanService vendorSelectionPlanService, HandleSituationLetterService handleSituationLetterService, BidsOpenReportService bidsOpenReportService) {
+    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService, VendorSelectionPlanService vendorSelectionPlanService, HandleSituationLetterService handleSituationLetterService, BidsOpenReportService bidsOpenReportService, BiddingPackageVendorService biddingPackageVendorService) {
         super(repository);
         this.stateService = stateService;
         this.vspPartService = vspPartService;
@@ -55,6 +57,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         this.vendorSelectionPlanService = vendorSelectionPlanService;
         this.handleSituationLetterService = handleSituationLetterService;
         this.bidsOpenReportService = bidsOpenReportService;
+        this.biddingPackageVendorService = biddingPackageVendorService;
     }
 
     @Transactional
@@ -1969,6 +1972,21 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             result.add(dto);
         }
         return result;
+    }
+
+    @Transactional(readOnly = true)
+    public List<VendorEvaluationDto> findAllResultGeneral(Long cid, String uid, String biddingCode, String type, String evaluationType, String reOffer, String resultEvaluation, String biddingVersion){
+        List<VendorEvaluationDto> dtos = getAllResultByBiddingCode(cid, uid, biddingCode, type, evaluationType, reOffer, resultEvaluation, biddingVersion);
+        List<String> vendorCodes = dtos.stream().map(VendorEvaluationDto::getVendorCode).distinct().collect(Collectors.toList());
+        List<BiddingPackageVendor> bpVendors = biddingPackageVendorService.findVendors(cid, biddingCode, vendorCodes);
+        for(VendorEvaluationDto item : dtos){
+            for(BiddingPackageVendor bpVendor : bpVendors){
+                if(CompareUtil.compare(item.getVendorCode(), bpVendor.getCode())){
+                    item.setSubmitMethod(bpVendor.getSubmitMethod());
+                }
+            }
+        }
+        return dtos;
     }
 
     public List<VendorEvaluationDto> getAllResultByBiddingCode(Long cid, String uid, String biddingCode, String type, String evaluationType, String reOffer, String resultEvaluation, String biddingVersion) {
