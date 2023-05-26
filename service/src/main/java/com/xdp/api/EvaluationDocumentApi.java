@@ -258,5 +258,14 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getVersionFinance(cid, uid, biddingCode, evaluationType));
     }
 
+    @GetMapping("/check/estimate-cost/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity checkEstimateCost(@RequestHeader("cid") Long cid,
+                                         @RequestHeader("uid") String uid,
+                                         @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                         @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.checkOverEstimateCost(cid, uid, biddingCode, reOffer));
+    }
+
 
 }

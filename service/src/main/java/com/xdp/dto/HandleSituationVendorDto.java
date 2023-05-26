@@ -32,4 +32,6 @@ public class HandleSituationVendorDto {
     private Boolean negotiateInvitation;
     private String state;
     private String groupVersion;
+    private String representative; // người đại diện
+    private Date situationSubmitDate; // ngày báo giá
 }
