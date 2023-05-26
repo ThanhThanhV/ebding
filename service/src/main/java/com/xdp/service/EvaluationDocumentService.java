@@ -816,10 +816,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         Date now = new Date();
         Boolean done = false;
         int element = 1;
+        Map<String, String> partCodeComment = new HashMap<>();
         for (EvaluationDocument e : check) {
-            if (e.getPartCode() != null) {
-                e.setComment(command.getComment().get(element - 1));
+            if (!partCodeComment.containsKey(e.getPartCode())){
+                partCodeComment.put(e.getPartCode(), command.getComment().get(element - 1));
                 element++;
+            }
+            if (e.getPartCode() != null) {
+                e.setComment(partCodeComment.get(e.getPartCode()));
             }
             evaluationDocumentIds.add(e.getId());
             if (e.getEvaluationDate() == null) {
@@ -2290,5 +2294,22 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         }
         return result;
+    }
+
+    public String checkOverEstimateCost(Long cid, String uid, String biddingCode, String reOffer){
+        Long quotationPrice = 0L;
+        List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
+        for (VendorEvaluationDto item : dto){
+            if (item.getRank().equals("1")){
+                quotationPrice += item.getQuotationPrice();
+            }
+        }
+
+        BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
+        if (biddingPackageDto.getEstimatedCost().compareTo(new BigDecimal(quotationPrice)) > 0){
+            return "OVER_ESTIMATE_COST";
+        } else {
+            return "UNDER_ESTIMATE_COST";
+        }
     }
 }

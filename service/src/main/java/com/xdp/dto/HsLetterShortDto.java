@@ -1,6 +1,5 @@
 package com.xdp.dto;
 
-import com.xdp.model.HandleSituationVendor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,6 +15,6 @@ import java.util.List;
 @Log4j2
 public class HsLetterShortDto {
     private String groupVersion;
-    private List<HandleSituationVendor> vendors;
+    private List<HandleSituationVendorDto> vendors;
     private List<BiddingPackageVendorDto> reOfferVendors;
 }

@@ -652,4 +652,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             }
         }
     }
+
+    public List<BiddingPackageVendor> findVendors(Long companyId, String biddingPackageCode, List<String> codes){
+        return repository.findByCompanyIdAndBiddingPackageCodeAndCodeInAndStatus(companyId, biddingPackageCode, codes, Constants.ENTITY_ACTIVE);
+    }
 }
