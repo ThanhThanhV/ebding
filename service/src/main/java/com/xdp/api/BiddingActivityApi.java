@@ -1,3 +1,4 @@
+/*
 package com.xdp.api;
 
 import camundajar.impl.scala.collection.immutable.HashMap;
@@ -159,3 +160,4 @@ public class BiddingActivityApi extends TaskApi<BiddingActivity, BiddingActivity
         }
     }
 }
+*/
