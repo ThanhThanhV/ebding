@@ -31,5 +31,7 @@ public class ClarifyBiddingDocumentDto implements Serializable {
     private List<String> tag; // ghi chú
     private String state;
     private Date responseDate;
+    private String letterCode;
+    private Date signDate;
     private Boolean expired;
 }

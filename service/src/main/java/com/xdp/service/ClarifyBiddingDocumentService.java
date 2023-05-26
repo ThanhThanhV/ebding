@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.command.ReceiveEOfficeCommand;
 import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.AppraisalBuyerCommand;
 import com.xdp.command.AppraisalVendorCommand;
@@ -426,13 +427,22 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         }
         return repository.saveAll(clarifyBiddingDocuments);
     }
-    public List<ClarifyBiddingDocument> changeStateByContentFile(Long cid, String uid, Set<String> contentFileIds, String state) {
+    public List<ClarifyBiddingDocument> changeStateByContentFile(Long cid, String uid, Set<String> contentFileIds,
+                                                                 String state, ReceiveEOfficeCommand documentAction) {
+
         List<ClarifyBiddingDocument> clarifyBiddingDocuments = repository.findByContentFileIdInAndTypeInAndStateIn(
                 contentFileIds, Set.of(Constants.HSMT, Constants.HSDT), Set.of(ClarifyDocumentEnum.PENDING.getValue(),
                         ClarifyDocumentEnum.REJECT.getValue(), ClarifyDocumentEnum.SIGNING.getValue(),
                         ClarifyDocumentEnum.RECIEVE.getValue()));
 
-        return changeStateByObjects(cid, uid, clarifyBiddingDocuments, state);
+        List<ClarifyBiddingDocument> updatedClarifyBiddingDocuments = changeStateByObjects(cid, uid, clarifyBiddingDocuments, state);
+
+        // update decision after sign off
+        updatedClarifyBiddingDocuments.forEach(item -> {
+            item.setLetterCode(documentAction.getSymbol());
+            item.setSignDate(documentAction.getApprovedDate());
+        });
+        return repository.saveAll(updatedClarifyBiddingDocuments);
     }
 
     public List<ClarifyBiddingDocument> changeState(Long cid, String uid, Set<String> ids, String state) {
@@ -469,7 +479,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         else return result.getResponseDate();
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason, List<Document> docs) {
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason, List<Document> docs, ReceiveEOfficeCommand documentAction) {
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
             nexState = ClarifyDocumentEnum.APPROVED.getValue();
@@ -498,8 +508,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                 contentFileIds.add(doc.getContentId());
             }
             if (contentFileIds.size() > 0) {
-                StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class).changeStateByContentFile(
-                        companyId, null, contentFileIds, nexState);
+                changeStateByContentFile(companyId, null, contentFileIds, nexState, documentAction);
             }
         }
     }
