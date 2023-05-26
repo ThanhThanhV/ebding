@@ -1,7 +1,7 @@
 dbschema: bus-data
 applicationName: ebidding-bsr-service
-DB_HOST: 192.168.11.51
-DB_URL: jdbc:sqlserver://192.168.11.51;databaseName=eprocure
+DB_HOST: 192.168.11.51\MSSQLSERVER2016
+DB_URL: jdbc:sqlserver://192.168.11.51\MSSQLSERVER2016;databaseName=eprocure
 DB_USERNAME: sa
 DB_PASSWORD: Ejq7HswUqF
 KAFKA_URL: 192.168.92.43:9092
