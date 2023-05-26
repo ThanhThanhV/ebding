@@ -103,7 +103,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         Page<Document> docs;
 
-//        Map<String, Object> userDataPermission = userService.getUserDataPermission(companyId, userId, application, refType, refId);
+        Map<String, Object> userDataPermission = userService.getUserDataPermission(companyId, userId, null, null, null);
 
         if (filter != null && !filter.isEmpty()) {
             Long cid = Long.valueOf((String) filter.getOrDefault("companyId", companyId.toString()));
@@ -286,7 +286,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             // BiddingPackage QA
             else if (List.of("BiddingPackageQA_HSDT", "BiddingPackageQA").contains(refType)) {
-                StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class).handleEOffice(companyId, refId, state, reason, docs);
+                StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class).handleEOffice(companyId, refId, state, reason, docs, documentAction);
             }
             // BiddingPackage
             else if (Objects.equals(refType, BidOpenRequestReport.class.getSimpleName())) {
