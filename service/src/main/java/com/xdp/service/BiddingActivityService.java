@@ -1,3 +1,4 @@
+/*
 package com.xdp.service;
 
 import com.xdp.model.BiddingActivity;
@@ -101,3 +102,4 @@ public class BiddingActivityService extends TaskService<BiddingActivity, Bidding
     }
 
 }
+*/

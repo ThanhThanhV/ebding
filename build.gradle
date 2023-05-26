@@ -58,7 +58,7 @@ subprojects {
             dependency "com.xdp:ns-cache:${cacheVersion}"
             dependency "com.xdp:ns-utils:${utilsVersion}"
             dependency "com.xdp:ns-lib:${libVersion}"
-            dependency "com.xdp:task-core:${taskCoreVersion}"
+//            dependency "com.xdp:task-core:${taskCoreVersion}"
             dependency "com.xdp:ns-kafka:${kafkaVersion}"
             dependency "com.xdp:ns-cache:${cacheVersion}"
             dependency "com.xdp.erp:gl-share:${erpGlShareVersion}"

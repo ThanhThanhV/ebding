@@ -17,6 +17,7 @@ import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.user.share.UserService;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.*;
@@ -32,6 +33,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.xdp.user.share.UserService;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
@@ -59,7 +61,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final RequestHistoryRepository requestHistoryRepository;
 
     private final EofficeService eofficeService;
-    private final PushToSap pushToSap;
+    private final UserService userService;
 
     @Autowired
     ApplicationEventPublisher publisher;
@@ -68,7 +70,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                            EstimateAppraisalRepository _estimateAppraisalRepository,
                            BiddingPackageRepository biddingPackageRepository,
                            BiddingPackageLetterRepository _biddingPackageLetterRepository,
-                           ApplicationEventPublisher applicationEventPublisher, ActionHistoryRepository actionHistoryRepository, RequestHistoryRepository requestHistoryRepository, EofficeService eofficeService, PushToSap pushToSap) {
+                           ApplicationEventPublisher applicationEventPublisher,
+                           ActionHistoryRepository actionHistoryRepository,
+                           RequestHistoryRepository requestHistoryRepository,
+                           EofficeService eofficeService, UserService userService) {
         super(repository);
         this.estimateAppraisalRepository = _estimateAppraisalRepository;
         this.biddingPackageRepository = biddingPackageRepository;
@@ -77,7 +82,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.actionHistoryRepository = actionHistoryRepository;
         this.requestHistoryRepository = requestHistoryRepository;
         this.eofficeService = eofficeService;
-        this.pushToSap = pushToSap;
+        this.userService = userService;
     }
 
     private String encodeSecret(String plainText) throws Exception {
@@ -97,6 +102,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     public Page<DocumentDto> filter2(Long companyId, String userId, Map<String, Object> filter, Pageable pageable) {
 
         Page<Document> docs;
+
+        Map<String, Object> userDataPermission = userService.getUserDataPermission(companyId, userId, null, null, null);
 
         if (filter != null && !filter.isEmpty()) {
             Long cid = Long.valueOf((String) filter.getOrDefault("companyId", companyId.toString()));
@@ -279,7 +286,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             // BiddingPackage QA
             else if (List.of("BiddingPackageQA_HSDT", "BiddingPackageQA").contains(refType)) {
-                StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class).handleEOffice(companyId, refId, state, reason, docs);
+                StaticContextAccessor.getBean(ClarifyBiddingDocumentService.class).handleEOffice(companyId, refId, state, reason, docs, documentAction);
             }
             // BiddingPackage
             else if (Objects.equals(refType, BidOpenRequestReport.class.getSimpleName())) {
