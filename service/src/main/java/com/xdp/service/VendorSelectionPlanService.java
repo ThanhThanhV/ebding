@@ -140,7 +140,8 @@ public class VendorSelectionPlanService implements Loggable {
     }
 
     @Transactional
-    public VendorSelectionPlanDto updatePart(Long companyId, String actor, List<VspPartCreateCommand> vspCreateUpdateCommand, String biddingId, String vendorId, String reOffer) {
+    public VendorSelectionPlanDto updatePart(Long companyId, String actor, List<VspPartCreateCommand> vspCreateUpdateCommand,
+                                             String biddingId, String vendorId, String reOffer, String type) {
         getLogger().info("Create or update vendor selection plan");
         Optional<VendorSelectionPlan> vendorSelectionPlan;
         BiddingPackageDto checkBidding = biddingPackageService.findOne(companyId, biddingId);
@@ -160,6 +161,9 @@ public class VendorSelectionPlanService implements Loggable {
             throw new EBiddingException(400, "vendor_selection_plan_part_not_empty");
         }
 //        create part of vendor selection plan
+        if(org.apache.commons.lang3.StringUtils.isEmpty(type)){
+            type = "PORTAL";
+        }
 
         List<VspPartCreateCommand.VspItemCreateCommand> listItem = new ArrayList<>();
         for (VspPartCreateCommand item : vspCreateUpdateCommand) {
@@ -171,7 +175,8 @@ public class VendorSelectionPlanService implements Loggable {
             }
             listItem.addAll(item.getItems());
         }
-        vspPartService.createQuotation(companyId, actor, vendorSelectionPlan.get().getId(), vendorSelectionPlan.get().getBiddingPackageCode(), listItem, vendorId, reOffer);
+        vspPartService.createQuotation(companyId, actor, vendorSelectionPlan.get().getId(),
+                vendorSelectionPlan.get().getBiddingPackageCode(), listItem, vendorId, reOffer, type);
 
         return MapperUtils.map(vendorSelectionPlan, VendorSelectionPlanDto.class);
     }

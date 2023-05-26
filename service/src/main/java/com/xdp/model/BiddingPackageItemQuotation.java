@@ -30,6 +30,7 @@ public class BiddingPackageItemQuotation extends PersistableEntity<String> {
     private String producer;
     private BigDecimal pricePerItem; // ~  đơn giá
     private BigDecimal newPricePerItemPortal; // ~  đơn giá mới (màn phía portal)
+    private BigDecimal newPricePerItem;// ~ đơn giá mới ở bên (bên bản đàm phán)
     private BigDecimal quantity;
     private BigDecimal salePrice; // ~  giá giảm giá (màn phía portal)
     private BigDecimal tax; // ~ thuế
@@ -37,14 +38,16 @@ public class BiddingPackageItemQuotation extends PersistableEntity<String> {
     private String currencyUnit; // Đơn vị tiền tệ
     private BigDecimal packCost;
     private BigDecimal otherCost;
-    private BigDecimal newPackCost;
-    private BigDecimal newOtherCost;
     private String biddingCode;
     private String state;
     private BigDecimal priceQuotation; // ~  giá tổng (màn phía portal)
     private BigDecimal newPriceQuotation;// ~  giá tổng theo đơn giá mới bên (biên bản đàm phán)
     private String partCode; // ~ báo giá (màn phía portal)
-    private Integer timeNo; // ~ số lần báo giá lại, lần báo giá đầu = 0
-    private BigDecimal newPricePerItem;// ~ đơn giá mới ở bên (bên bản đàm phán)
-    private String reOffer;
+    private String reOffer;// version cua bao gia lai
+//    bao gia tren web portal PORTAL
+//    bao gia tren ho so nha thau VENDOR_DOC
+//    chao lai gia RE_OFFER
+//    cap nhat gia tai bien ban dam phan NEGOTIATION
+//    cap nhap gia tai man hieu chinh bao gia ADJUST
+    private String type;
 }

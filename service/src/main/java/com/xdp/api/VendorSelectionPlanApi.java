@@ -142,8 +142,9 @@ public class VendorSelectionPlanApi {
                                      @PathVariable String id,
                                      @RequestParam String vendorId,
                                      @RequestParam(required = false, defaultValue = "0") String reOffer,
-                                     @RequestBody @Valid List<VspPartCreateCommand> command) {
-        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.updatePart(companyId, actorId, command, id, vendorId, reOffer));
+                                     @RequestBody @Valid List<VspPartCreateCommand> command,
+                                     @RequestParam(required = false, defaultValue = "PORTAL") String type) {
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.updatePart(companyId, actorId, command, id, vendorId, reOffer, type));
     }
 
     @Deprecated
@@ -170,11 +171,13 @@ public class VendorSelectionPlanApi {
     public ResponseEntity calculatePrice(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                          @PathVariable String id,
                                          @RequestParam() String vendorId,
-                                         @RequestParam(required = false, defaultValue = "0") String reOffer
+                                         @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                         @RequestParam(required = false, defaultValue = "PORTAL") String type
     ) {
         return ResponseUtils.handlerSuccess(vspPartService.calculatePrice(companyId, actorId, id, vendorId, reOffer));
     }
 
+//    api lấy thông tin liên quan đấu thầu của phần điều chỉnh dự toán => lấy từ hồ sơ nhà thầu hoặc hiệu chỉnh báo giá
     @GetMapping("/bidding-package/{code}/enquire-quotation-info")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity enquireQuotationInfo(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
@@ -183,6 +186,8 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vspPartService.findQuotationInfo(companyId, biddingPackageCode, reOffer));
     }
 
+//    api lấy thông tin báo giá của nhà thầu từ biên bản đàm phán để tạo báo cáo đàm phán => lấy từ hồ sơ nhà thầu hoặc hiệu chỉnh báo giá
+//    type = VENDOR_DOC
     @GetMapping("/bidding-package/{code}/enquire-for-negotiation")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findQuotationItemsForNegotiateReport(@RequestHeader("cid") Long companyId,

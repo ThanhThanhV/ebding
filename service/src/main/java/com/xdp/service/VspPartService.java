@@ -136,11 +136,8 @@ public class VspPartService implements Loggable {
                                 BigDecimal.valueOf(itemCommand.getQuantity()) :
                                 BigDecimal.ZERO;
                         BigDecimal newPriceQuotation = newPricePerItem.multiply(quantity);
-                        itemQuotation.setNewPricePerItem(newPricePerItem);
-                        itemQuotation.setNewPriceQuotation(newPriceQuotation);
-                        itemQuotation.setNewPackCost(item.getNewPackCost());
-                        itemQuotation.setNewOtherCost(item.getNewOtherCost());
-                        itemQuotations.add(itemQuotation);
+                        itemQuotations.add(buildQuotationOfItems(companyId, biddingPackageCode, itemQuotation, itemCommand.getPackCost(),
+                                itemCommand.getOtherCost(), newPriceQuotation, itemCommand.getNewPricePerItem()));
                     }
                 }
             }
@@ -148,9 +145,40 @@ public class VspPartService implements Loggable {
         return biddingPackageItemQuotationRepository.saveAll(itemQuotations);
     }
 
+    private BiddingPackageItemQuotation buildQuotationOfItems(Long companyId,
+                                                                    String biddingPackageCode,
+                                                                    BiddingPackageItemQuotation item,
+                                                                    BigDecimal packCost,
+                                                                    BigDecimal otherCost,
+                                                                    BigDecimal newPriceQuotation,
+                                                                    BigDecimal newPricePerItem) {
+        BiddingPackageItemQuotation itemQuotation = BiddingPackageItemQuotation.builder()
+                .companyId(companyId)
+                .biddingCode(biddingPackageCode)
+                .partCode(item.getPartCode())
+                .type("NEGOTIATION")
+                .vendorId(item.getVendorId())
+                .vendorName(item.getVendorName())
+                .producer(item.getProducer())
+                .pricePerItem(item.getPricePerItem())
+                .newPricePerItem(newPricePerItem)
+                .quantity(item.getQuantity())
+                .salePrice(item.getSalePrice())
+                .tax(item.getTax())
+                .note(item.getNote())
+                .currencyUnit(item.getCurrencyUnit())
+                .biddingCode(item.getBiddingCode())
+                .packCost(packCost)
+                .otherCost(otherCost)
+                .newPriceQuotation(newPriceQuotation)
+                .reOffer(item.getReOffer())
+                .build();
+        return itemQuotation;
+    }
+
     @Transactional
     public void createQuotation(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode,
-                                List<VspPartCreateCommand.VspItemCreateCommand> commands, String vendorId, String reOffer) { // create or update
+                                List<VspPartCreateCommand.VspItemCreateCommand> commands, String vendorId, String reOffer, String type) { // create or update
 //        update vendor selection plan info for bidding package item
         for (VspPartCreateCommand.VspItemCreateCommand item : commands) {
             VspPartCreateDto createDto = VspPartCreateDto.builder()
@@ -161,6 +189,7 @@ public class VspPartService implements Loggable {
                     .items(commands)
                     .vendorId(vendorId)
                     .reOffer(reOffer)
+                    .type(type)
                     .build();
             applicationEventPublisher.publishEvent(new VspPartQuotationCreateUpdateEvent(companyId, createDto));
         }
