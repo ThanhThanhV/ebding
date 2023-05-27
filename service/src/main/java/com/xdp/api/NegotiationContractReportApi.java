@@ -155,7 +155,7 @@ public class NegotiationContractReportApi {
     public ResponseEntity checkPart(@RequestHeader("cid") Long companyId,
                                     @RequestHeader("uid") String userId,
                                     @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(negotiationContractReportService.checkPartSuccess(companyId, userId, biddingCode));
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.checkPartPending(companyId, userId, biddingCode));
     }
 
     @GetMapping("/part/vendor/{biddingCode}")
