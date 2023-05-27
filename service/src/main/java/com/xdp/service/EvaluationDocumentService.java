@@ -2298,15 +2298,18 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     public String checkOverEstimateCost(Long cid, String uid, String biddingCode, String reOffer){
         Long quotationPrice = 0L;
+        Set<String> partCodes = new HashSet<>();
         List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
         for (VendorEvaluationDto item : dto){
             if (item.getRank().equals("1")){
                 quotationPrice += item.getQuotationPrice();
+                partCodes.add(item.getPartCode());
             }
         }
 
-        BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
-        if (biddingPackageDto.getEstimatedCost().compareTo(new BigDecimal(quotationPrice)) > 0){
+        BigDecimal totalPriceEstimate = vspPartService.getCostEstimateByParts(cid, uid, biddingCode, partCodes);
+
+        if (totalPriceEstimate.compareTo(new BigDecimal(quotationPrice)) > 0){
             return "OVER_ESTIMATE_COST";
         } else {
             return "UNDER_ESTIMATE_COST";
