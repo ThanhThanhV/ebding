@@ -18,6 +18,7 @@ import com.xdp.repository.NegotiationContractReportRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
+import com.xdp.utils.enums.QuotationTypeEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
@@ -647,7 +648,7 @@ public class NegotiationContractReportService {
     }
 
     public List<VendorEvaluationVSPDto> findVendorsForDocumentAppraisalReport(Long companyId, String actorId,
-                                                                              String biddingPackageCode, String reOffer, String biddingType)
+                                                                              String biddingPackageCode, String reOffer, String biddingType, List<String> type)
             throws JsonProcessingException {
         List<String> firstBiddingType = Arrays.asList(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
                 BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
@@ -667,18 +668,25 @@ public class NegotiationContractReportService {
                 BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
                 BiddingTypeEnum.SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT.name(),
                 BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name());
+        if(type == null){
+            type = List.of(QuotationTypeEnum.PORTAL.getValue(),
+                    QuotationTypeEnum.VENDOR_DOC.getValue(),
+                    QuotationTypeEnum.ADJUST.getValue(),
+                    QuotationTypeEnum.NEGOTIATION_PROTOCOL.getValue(),
+                    QuotationTypeEnum.RE_OFFER.getValue());
+        }
 
         if (firstBiddingType.contains(biddingType)) {
-            return getListVendorByFirstBiddingType(companyId, actorId, biddingPackageCode, reOffer);
+            return getListVendorByFirstBiddingType(companyId, actorId, biddingPackageCode, reOffer, type);
         } else if (secondBiddingType.contains(biddingType)) {
-            return findVendorsBySecondBiddingType(companyId, actorId, biddingPackageCode, reOffer);
+            return findVendorsBySecondBiddingType(companyId, actorId, biddingPackageCode, reOffer, type);
         } else if (thirdBiddingType.contains(biddingType)) {
-            return findVendorsByThirdBiddingType(companyId, actorId, biddingPackageCode, reOffer);
+            return findVendorsByThirdBiddingType(companyId, actorId, biddingPackageCode, reOffer, type);
         }
         return null;
     }
 
-    private List<VendorEvaluationVSPDto> findVendorsByThirdBiddingType(Long companyId, String actorId, String biddingCode, String reOffer)
+    private List<VendorEvaluationVSPDto> findVendorsByThirdBiddingType(Long companyId, String actorId, String biddingCode, String reOffer, List<String> type)
             throws JsonProcessingException {
 
         List<NegotiationContractReport> negotiationContractReports =
@@ -701,7 +709,7 @@ public class NegotiationContractReportService {
                     .partCode(item.getPartCode())
                     .build();
             List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
-                    (companyId, biddingCode, item.getVendorCode(), item.getPartCode(), new ArrayList<>());
+                    (companyId, biddingCode, item.getVendorCode(), item.getPartCode(), new ArrayList<>(), type);
             if(vspPartQuotationDtos.size() > 0){
                 dto.setVspItems(vspPartQuotationDtos.get(0));
             }
@@ -710,7 +718,7 @@ public class NegotiationContractReportService {
         return result;
     }
 
-    private List<VendorEvaluationVSPDto> findVendorsBySecondBiddingType(Long companyId, String uid, String biddingCode, String reOffer) {
+    private List<VendorEvaluationVSPDto> findVendorsBySecondBiddingType(Long companyId, String uid, String biddingCode, String reOffer, List<String> type) {
         List<PartQuotationDto> partQuotationDtos = vspPartService.getPart(companyId, biddingCode);
         List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(partQuotationDtos, VendorEvaluationVSPDto.class);
         List<NegotiationContractReport> negotiationContractReports =
@@ -730,7 +738,7 @@ public class NegotiationContractReportService {
                     evaluation.setNegotiationPass(detail.getAccept());
 //                    TODO refactor function to filter by list part code
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
-                            (companyId, biddingCode, detail.getVendorCode(), evaluation.getPartCode(), new ArrayList<>());
+                            (companyId, biddingCode, detail.getVendorCode(), evaluation.getPartCode(), new ArrayList<>(), type);
                     if(vspPartQuotationDtos.size() > 0){
                         evaluation.setVspItems(vspPartQuotationDtos.get(0));
                     }
@@ -740,7 +748,7 @@ public class NegotiationContractReportService {
         return mappedVendor;
     }
 
-    public List<VendorEvaluationVSPDto> getListVendorByFirstBiddingType(Long cid, String uid, String biddingCode, String reOffer) {
+    public List<VendorEvaluationVSPDto> getListVendorByFirstBiddingType(Long cid, String uid, String biddingCode, String reOffer, List<String> type) {
         List<VendorEvaluationDto> eva = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
         List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(eva, VendorEvaluationVSPDto.class);
         List<NegotiationContractReport> check =
@@ -759,7 +767,7 @@ public class NegotiationContractReportService {
                     evaluation.setNegotiationPass(detail.getAccept());
 //                    TODO refactor function to filter by list part code
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
-                            (cid, biddingCode, detail.getVendorCode(), evaluation.getPartCode(), new ArrayList<>());
+                            (cid, biddingCode, detail.getVendorCode(), evaluation.getPartCode(), new ArrayList<>(), type);
                     if(vspPartQuotationDtos.size() > 0){
                         evaluation.setVspItems(vspPartQuotationDtos.get(0));
                     }
@@ -769,7 +777,8 @@ public class NegotiationContractReportService {
         return mappedVendor;
     }
 
-    public List<VendorEvaluationVSPDto> findListVendorPassByPart(Long cid, String uid, String biddingCode, String reOffer, String partCode) {
+    public List<VendorEvaluationVSPDto> findListVendorPassByPart(Long cid, String uid, String biddingCode, String reOffer,
+                                                                 String partCode, List<String> type) {
         List<VendorEvaluationDto> eva = evaluationDocumentService.getAllResultByBiddingCode
                 (cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
 
@@ -795,7 +804,7 @@ public class NegotiationContractReportService {
                 if (detail.getPartCode().equals(evaluation.getPartCode()) && evaluation.getVendorCode().equals(detail.getVendorCode())){
                     evaluation.setNegotiationPass(detail.getAccept());
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
-                            (cid, biddingCode, detail.getVendorCode(), partCode, new ArrayList<>());
+                            (cid, biddingCode, detail.getVendorCode(), partCode, new ArrayList<>(), type);
                     if(vspPartQuotationDtos.size() > 0){
                         evaluation.setVspItems(vspPartQuotationDtos.get(0));
                     }

@@ -117,8 +117,10 @@ public class VendorSelectionPlanApi {
                                                    @RequestParam(required = false) String vendorCode,
                                                    @RequestParam(required = false) List<String> partCodes,
                                                    @RequestParam(required = false, defaultValue = "0") String partCode,
-                                                   @PathVariable String biddingPackageCode) {
-        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getItemsByBiddingPackage(companyId, biddingPackageCode, vendorCode, partCode, partCodes));
+                                                   @PathVariable String biddingPackageCode,
+                                                   @RequestParam(required = false) List<String> type) {
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getItemsByBiddingPackage(companyId, biddingPackageCode,
+                vendorCode, partCode, partCodes, type));
     }
 
     @GetMapping("/all-part/{biddingPackageCode}")
@@ -193,8 +195,9 @@ public class VendorSelectionPlanApi {
     public ResponseEntity findQuotationItemsForNegotiateReport(@RequestHeader("cid") Long companyId,
                                                                @RequestHeader("cid") String actorId,
                                                                @RequestParam(required = false, defaultValue = "0") String reOffer,
-                                                               @PathVariable("code") String biddingPackageCode) {
+                                                               @PathVariable("code") String biddingPackageCode,
+                                                               @RequestParam List<String> type) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getQuotationItemsForNegotiation
-                (companyId, biddingPackageCode, reOffer));
+                (companyId, biddingPackageCode, reOffer, type));
     }
 }

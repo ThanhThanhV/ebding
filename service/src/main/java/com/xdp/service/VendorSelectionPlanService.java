@@ -15,6 +15,7 @@ import com.xdp.repository.VendorSelectionPlanDecisionRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.enums.EOStateEnum;
+import com.xdp.utils.enums.QuotationTypeEnum;
 import com.xdp.utils.enums.VspStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
@@ -251,14 +252,8 @@ public class VendorSelectionPlanService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartQuotationDto> getItemsByBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode, String partCode, List<String> partCodes) {
-        List<VspPartQuotationDto> vspPartQuotationDtos = new ArrayList<>();
-        if(partCodes == null || partCodes.size() == 0){
-            vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, List.of(vendorCode));
-        }
-        else {
-            vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, List.of(vendorCode));
-        }
+    public List<VspPartQuotationDto> getItemsByBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode, String partCode, List<String> partCodes, List<String> type) {
+        List<VspPartQuotationDto> vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, List.of(vendorCode), type);
 
         List<VspPartQuotationDto> result = new ArrayList<>();
         if (partCodes != null && partCodes.size() > 0){
@@ -283,7 +278,14 @@ public class VendorSelectionPlanService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartQuotationDto> getQuotationItemsForNegotiation(Long companyId, String biddingPackageCode, String reOffer) {
+    public List<VspPartQuotationDto> getQuotationItemsForNegotiation(Long companyId, String biddingPackageCode, String reOffer, List<String> type) {
+//    api lấy thông tin báo giá của nhà thầu từ biên bản đàm phán để tạo báo cáo đàm phán => lấy từ hồ sơ nhà thầu hoặc hiệu chỉnh báo giá
+//    type = VENDOR_DOC
+        if(type == null || type.isEmpty()){
+            type = List.of(QuotationTypeEnum.VENDOR_DOC.getValue(),
+                    QuotationTypeEnum.ADJUST.getValue(),
+                    QuotationTypeEnum.NEGOTIATION_PROTOCOL.getValue());
+        }
         List<VendorEvaluationDto> vendorEvaluationDtos = StaticContextAccessor.getBean(EvaluationDocumentService.class)
                 .getAllResultByBiddingCode(companyId, null, biddingPackageCode,
                         com.xdp.utils.constant.Constants.FINANCE_TYPE, com.xdp.utils.constant.Constants.FINANCE_EVALUATION, reOffer, "PASS", null);
@@ -307,7 +309,7 @@ public class VendorSelectionPlanService implements Loggable {
         if (vendorCodes.isEmpty()) {
             throw new BusinessException("list_negotiation_vendors_empty");
         }
-        List<VspPartQuotationDto> vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, vendorCodes);
+        List<VspPartQuotationDto> vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, vendorCodes, type);
         return vspPartQuotationDtos;
     }
 
@@ -392,9 +394,9 @@ public class VendorSelectionPlanService implements Loggable {
 
 
     public List<VspPartQuotationDto> calculateQuotationItemsByPart(Long companyId, String biddingPackageCode,
-                                                                    List<String> vendorCodes) {
+                                                                    List<String> vendorCodes, List<String> type) {
         List<VspPartQuotationDto> vspPartQuotationDtos = vspPartService.filterItemsByBiddingCodeAndVendorIds
-                (companyId, biddingPackageCode, vendorCodes);
+                (companyId, biddingPackageCode, vendorCodes, type);
         for (VspPartQuotationDto item : vspPartQuotationDtos) {
             BigDecimal generalNetPrice = BigDecimal.ZERO;
             BigDecimal generalTaxAmount = BigDecimal.ZERO;

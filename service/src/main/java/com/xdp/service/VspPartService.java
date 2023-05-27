@@ -16,6 +16,7 @@ import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.repository.VspPartRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.QuotationTypeEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
@@ -156,7 +157,7 @@ public class VspPartService implements Loggable {
                 .companyId(companyId)
                 .biddingCode(biddingPackageCode)
                 .partCode(item.getPartCode())
-                .type("NEGOTIATION")
+                .type(QuotationTypeEnum.NEGOTIATION_PROTOCOL.getValue())
                 .vendorId(item.getVendorId())
                 .vendorName(item.getVendorName())
                 .producer(item.getProducer())
@@ -251,9 +252,11 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartQuotationDto> filterItemsByBiddingCodeAndVendorIds(Long companyId, String biddingPackageCode, List<String> vendorIds) {
+    public List<VspPartQuotationDto> filterItemsByBiddingCodeAndVendorIds(Long companyId, String biddingPackageCode,
+                                                                          List<String> vendorIds, List<String> type) {
 
-        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdInAndBiddingCode(vendorIds, biddingPackageCode);
+//        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdInAndBiddingCode(vendorIds, biddingPackageCode);
+        List<BiddingPackageItemQuotation> checkQuotation = determineLatestQuotationOfItems(vendorIds, biddingPackageCode, type);
 
         Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
 
@@ -322,6 +325,36 @@ public class VspPartService implements Loggable {
                 .collect(Collectors.toList());
         return result;
 
+    }
+
+    private List<BiddingPackageItemQuotation> determineLatestQuotationOfItems(List<String> vendorIds,
+                                                                              String biddingPackageCode,
+                                                                              List<String> type){
+        List<BiddingPackageItemQuotation> itemQuotations = biddingPackageItemQuotationRepository.findByVendorIdInAndBiddingCodeAndTypeIn
+                (vendorIds, biddingPackageCode, type);
+
+        List<BiddingPackageItemQuotation> quotationOfItemsInAdjust = itemQuotations
+                .stream()
+                .filter(o -> CompareUtil.compare(o.getType(), QuotationTypeEnum.ADJUST.getValue()))
+                .collect(Collectors.toList());
+
+        List<BiddingPackageItemQuotation> quotationOfItemsInVendorDoc = itemQuotations
+                .stream()
+                .filter(o -> CompareUtil.compare(o.getType(), QuotationTypeEnum.VENDOR_DOC.getValue()))
+                .collect(Collectors.toList());
+
+        List<BiddingPackageItemQuotation> quotationOfItemsInNegotiationProtocol = itemQuotations
+                .stream()
+                .filter(o -> CompareUtil.compare(o.getType(), QuotationTypeEnum.NEGOTIATION_PROTOCOL.getValue()))
+                .collect(Collectors.toList());
+        if(quotationOfItemsInNegotiationProtocol.size() > 0){
+            return quotationOfItemsInNegotiationProtocol;
+        }else if(quotationOfItemsInAdjust.size() > 0){
+            return quotationOfItemsInAdjust;
+        }else if(quotationOfItemsInVendorDoc.size() > 0){
+            return quotationOfItemsInVendorDoc;
+        }
+        return itemQuotations;
     }
 
     @Transactional(readOnly = true)
