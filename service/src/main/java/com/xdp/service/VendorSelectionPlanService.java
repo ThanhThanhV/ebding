@@ -145,10 +145,11 @@ public class VendorSelectionPlanService implements Loggable {
                                              String biddingId, String vendorId, String reOffer, String type) {
         getLogger().info("Create or update vendor selection plan");
         Optional<VendorSelectionPlan> vendorSelectionPlan;
-        BiddingPackageDto checkBidding = biddingPackageService.findOne(companyId, biddingId);
-        if (!(checkBidding.getState().equals("INVITATION_BIDDING") || checkBidding.getState().equals("EXTEND") || checkBidding.getState().equals("INVITE_RE_OFFER") || checkBidding.getState().equals("EVALUATE_RE_OFFER"))) {
-            throw new EBiddingException(400, "cannot_update_because_vendor_cannot_quoted");
-        }
+//        BiddingPackageDto checkBidding = biddingPackageService.findOne(companyId, biddingId);
+//        TODO temp comment conditions
+//        if (!(checkBidding.getState().equals("INVITATION_BIDDING") || checkBidding.getState().equals("EXTEND") || checkBidding.getState().equals("INVITE_RE_OFFER") || checkBidding.getState().equals("EVALUATE_RE_OFFER"))) {
+//            throw new EBiddingException(400, "cannot_update_because_vendor_cannot_quoted");
+//        }
         if (StringUtils.isEmpty(biddingId)) {
             throw new EBiddingException(400, "cannot_update_because_vendor_selection_not_existed");
         } else {
