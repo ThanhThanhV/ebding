@@ -231,7 +231,7 @@ public class VendorSelectionPlanService implements Loggable {
 
         // save part to package
         if (Objects.equals(vsp.getState(), VspStateEnum.APPROVED.getValue())) {
-            Integer partTotal = Integer.valueOf(vsp.getPartNumber());
+            Integer partTotal = vsp.getPartNumber();
             List<Integer> partCodes = IntStream.range(1, partTotal + 1).boxed().collect(Collectors.toList());
             List<String> strPartCodes = partCodes.stream().map(Object::toString).collect(Collectors.toList());
             // save to package
@@ -310,8 +310,7 @@ public class VendorSelectionPlanService implements Loggable {
         if (vendorCodes.isEmpty()) {
             throw new BusinessException("list_negotiation_vendors_empty");
         }
-        List<VspPartQuotationDto> vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, vendorCodes, type);
-        return vspPartQuotationDtos;
+        return calculateQuotationItemsByPart(companyId, biddingPackageCode, vendorCodes, type);
     }
 
     @Transactional(readOnly = true)
