@@ -18,7 +18,11 @@ public interface BiddingPackageItemQuotationRepository extends BaseRepo<BiddingP
     List<BiddingPackageItemQuotation> findByVendorIdAndBiddingCode(String vendorId, String biddingId);
     List<BiddingPackageItemQuotation> findByVendorIdAndBiddingCodeAndReOffer(String vendorId, String biddingId, String reOffer);
     List<BiddingPackageItemQuotation> findByVendorIdInAndBiddingCode(List<String> vendorId, String biddingId);
+    List<BiddingPackageItemQuotation> findByVendorIdInAndBiddingCodeAndTypeIn(List<String> vendorId, String biddingId, List<String> type);
     List<BiddingPackageItemQuotation> findByStateAndBiddingCode(String state, String biddingId);
     @Modifying
     void deleteByVendorIdAndStateAndItemIdInAndReOffer(String vendorId, String state, Set<String> itemId, String reOffer);
+    List<BiddingPackageItemQuotation> findByItemIdInAndVendorIdAndReOfferAndType
+            (List<String> itemId, String vendorId, String reOffer, String type);
+
 }

@@ -117,8 +117,10 @@ public class VendorSelectionPlanApi {
                                                    @RequestParam(required = false) String vendorCode,
                                                    @RequestParam(required = false) List<String> partCodes,
                                                    @RequestParam(required = false, defaultValue = "0") String partCode,
-                                                   @PathVariable String biddingPackageCode) {
-        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getItemsByBiddingPackage(companyId, biddingPackageCode, vendorCode, partCode, partCodes));
+                                                   @PathVariable String biddingPackageCode,
+                                                   @RequestParam(required = false) List<String> type) {
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getItemsByBiddingPackage(companyId, biddingPackageCode,
+                vendorCode, partCode, partCodes, type));
     }
 
     @GetMapping("/all-part/{biddingPackageCode}")
@@ -136,14 +138,15 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, actorId, id, vendorId, reOffer));
     }
 
-    @PostMapping("/{id}/items/update")
+    @PostMapping("/{biddingPackageCode}/items/update")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
-    public ResponseEntity updatePart(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                     @PathVariable String id,
+    public ResponseEntity updatePart(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actorId,
+                                     @PathVariable("biddingPackageCode") String biddingPackageCode,
                                      @RequestParam String vendorId,
                                      @RequestParam(required = false, defaultValue = "0") String reOffer,
-                                     @RequestBody @Valid List<VspPartCreateCommand> command) {
-        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.updatePart(companyId, actorId, command, id, vendorId, reOffer));
+                                     @RequestBody @Valid List<VspPartCreateCommand> command,
+                                     @RequestParam(required = false, defaultValue = "PORTAL") String type) {
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.updatePart(companyId, actorId, command, biddingPackageCode, vendorId, reOffer, type));
     }
 
     @Deprecated
@@ -170,11 +173,13 @@ public class VendorSelectionPlanApi {
     public ResponseEntity calculatePrice(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                          @PathVariable String id,
                                          @RequestParam() String vendorId,
-                                         @RequestParam(required = false, defaultValue = "0") String reOffer
+                                         @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                         @RequestParam(required = false, defaultValue = "PORTAL") String type
     ) {
         return ResponseUtils.handlerSuccess(vspPartService.calculatePrice(companyId, actorId, id, vendorId, reOffer));
     }
 
+//    api lấy thông tin liên quan đấu thầu của phần điều chỉnh dự toán => lấy từ hồ sơ nhà thầu hoặc hiệu chỉnh báo giá
     @GetMapping("/bidding-package/{code}/enquire-quotation-info")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity enquireQuotationInfo(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
@@ -183,13 +188,16 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vspPartService.findQuotationInfo(companyId, biddingPackageCode, reOffer));
     }
 
+//    api lấy thông tin báo giá của nhà thầu từ biên bản đàm phán để tạo báo cáo đàm phán => lấy từ hồ sơ nhà thầu hoặc hiệu chỉnh báo giá
+//    type = VENDOR_DOC
     @GetMapping("/bidding-package/{code}/enquire-for-negotiation")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findQuotationItemsForNegotiateReport(@RequestHeader("cid") Long companyId,
                                                                @RequestHeader("cid") String actorId,
                                                                @RequestParam(required = false, defaultValue = "0") String reOffer,
-                                                               @PathVariable("code") String biddingPackageCode) {
+                                                               @PathVariable("code") String biddingPackageCode,
+                                                               @RequestParam List<String> type) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getQuotationItemsForNegotiation
-                (companyId, biddingPackageCode, reOffer));
+                (companyId, biddingPackageCode, reOffer, type));
     }
 }

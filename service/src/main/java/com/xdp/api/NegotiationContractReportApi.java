@@ -185,8 +185,9 @@ public class NegotiationContractReportApi {
     public ResponseEntity getListVendorPass(@RequestHeader("cid") Long companyId,
                                         @RequestHeader("uid") String userId,
                                         @RequestParam(required = false, defaultValue = "0") String reOffer,
-                                        @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendorByFirstBiddingType(companyId, userId, biddingCode, reOffer));
+                                        @PathVariable("biddingCode") String biddingCode,
+                                        @RequestParam(required = false) List<String> type) {
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendorByFirstBiddingType(companyId, userId, biddingCode, reOffer, type));
     }
 
 //    api lay thong tin nha thau va hang hoa dich vu theo nha thau de tao phe duyet ket qua lua chon nha thau
@@ -197,10 +198,11 @@ public class NegotiationContractReportApi {
                                           @RequestHeader("uid") String userId,
                                           @RequestParam(required = false, defaultValue = "0") String reOffer,
                                           @PathVariable("biddingCode") String biddingCode,
-                                          @RequestParam String biddingType) {
+                                          @RequestParam String biddingType,
+                                          @RequestParam(required = false) List<String> type) {
         try{
             return ResponseUtils.handlerSuccess(negotiationContractReportService.findVendorsForDocumentAppraisalReport
-                    (companyId, userId, biddingCode, reOffer, biddingType));
+                    (companyId, userId, biddingCode, reOffer, biddingType, type));
         }catch (Exception ex){
             return ResponseUtils.handlerException(ex);
         }
@@ -212,9 +214,10 @@ public class NegotiationContractReportApi {
                                           @RequestHeader("uid") String userId,
                                           @RequestParam(required = false, defaultValue = "0") String reOffer,
                                           @PathVariable("biddingCode") String biddingCode,
-                                          @RequestParam String partCode) {
+                                          @RequestParam String partCode,
+                                          @RequestParam(required = false) List<String> type) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.findListVendorPassByPart
-                (companyId, userId, biddingCode, reOffer, partCode));
+                (companyId, userId, biddingCode, reOffer, partCode, type));
     }
 
 //    @DeleteMapping("/{id}")
