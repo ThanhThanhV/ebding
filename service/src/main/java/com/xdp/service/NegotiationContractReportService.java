@@ -198,6 +198,7 @@ public class NegotiationContractReportService {
 //        if (check.isPresent()) {
 //            throw new EBiddingException(400, "cannot create");
 //        }
+        Set<String> partCode = new HashSet<>();
         NegotiationContractReport report = NegotiationContractReport.builder()
                 .companyId(companyId)
                 .biddingCode(commands.getBiddingCode())
@@ -236,6 +237,7 @@ public class NegotiationContractReportService {
                     .accept(item.getAccept())
                     .vendorCode(item.getVendorCode())
                     .build();
+            partCode.add(item.getPartCode());
             if (item.getReportContent() != null) {
                 detail.setReportContent(new Gson().toJson(item.getReportContent()));
             }
@@ -245,10 +247,28 @@ public class NegotiationContractReportService {
             details.add(detail);
         }
 
+        if (commands.getType().equals("BBDPHD")) {
+            changeUseCVDP(companyId, actorId, commands.getBiddingCode(), partCode);
+        }
         negotiationContractReportDetailRepository.saveAll(details);
         commands.setId(negotiationContractReport.getId());
         commands.setState("NEW");
         return commands;
+    }
+
+    public void changeUseCVDP(Long cid, String uid, String biddingCode, Set<String> partCodes) {
+        List<NegotiationContractReport> listCVDP = negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateOrderByCreateDateDesc("CVDP", biddingCode, "APPROVED");
+
+        Set<String> ids = new HashSet<>();
+        for (NegotiationContractReport report : listCVDP) {
+            ids.add(report.getId());
+        }
+
+        List<NegotiationContractReportDetail> details = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatusAndIsUseAndPartCodeIn(ids, Constants.ENTITY_ACTIVE, false, partCodes);
+        for (NegotiationContractReportDetail detail : details) {
+            detail.setIsUse(true);
+        }
+        negotiationContractReportDetailRepository.saveAll(details);
     }
 
     @Transactional
@@ -456,30 +476,26 @@ public class NegotiationContractReportService {
 
     @Transactional(readOnly = true)
     public List<NegotiationDateDto> getNewestNegoDate(Long cid, String uid, String biddingCode, String vendorCode) {
+        List<NegotiationDateDto> result = new ArrayList<>();
         List<NegotiationContractReport> check =
                 negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateOrderByCreateDateDesc("CVDP", biddingCode, "APPROVED");
 
         if (check.isEmpty()) {
             throw new BusinessException("appraisal_report_not_found");
         }
-        String id = null;
-//        for (NegotiationContractReport report : check){
-//            if (report.getVendorCode().equals(vendorCode)){
-//                id = report.getId();
-//                break;
-//            }
-//        }
-        if (id == null || id.equals("")) {
-            return new ArrayList<>();
+        Set<String> ids = new HashSet<>();
+        for (NegotiationContractReport report : check) {
+            ids.add(report.getId());
         }
 
-        NegotiationContractReportDto dto = findOneNego(cid, uid, id);
-        List<NegotiationDateDto> result = new ArrayList<>();
-        for (NegotiationContractReportDetailDto item : dto.getDetails()) {
-            NegotiationDateDto i = new NegotiationDateDto();
-            i.setPartCode(item.getPartCode());
-            i.setNegotiationDate(item.getNegotiationDate());
-            result.add(i);
+        List<NegotiationContractReportDetail> list = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatusAndIsUse(ids, Constants.ENTITY_ACTIVE, false);
+
+        for (NegotiationContractReportDetail detail : list) {
+            NegotiationDateDto dto = new NegotiationDateDto();
+            if (detail.getVendorCode().equals(vendorCode)){
+                dto.setPartCode(detail.getPartCode());
+                dto.setNegotiationDate(detail.getNegotiationDate());
+            }
         }
 
         return result;
@@ -548,6 +564,7 @@ public class NegotiationContractReportService {
         }
     }
 
+    //validate to create công văn
     public List<PartNegoDto> checkPartSuccess(Long cid, String uid, String biddingCode) {
         List<NegotiationContractReport> check =
                 negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
