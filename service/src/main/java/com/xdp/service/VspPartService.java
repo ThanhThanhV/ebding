@@ -437,7 +437,6 @@ public class VspPartService implements Loggable {
 
     @Transactional(readOnly = true)
     public List<VspPartQuotationDto> filterItemsByBiddingCode(Long companyId, String uid, String biddingPackageCode, String vendorId, String reOffer) {
-        Map<String, String> checkQuotationId = new HashMap<>();
         List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer(vendorId, biddingPackageCode, reOffer);
 
         Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
@@ -471,6 +470,7 @@ public class VspPartService implements Loggable {
 
                     //return thông tin mặc định của báo giá ban đầu
                     if (!reOffer.equals("0")) {
+                        //FIXME check type to get right quotation
                         List<BiddingPackageItemQuotation> checkQuotationRoot = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer(vendorId, biddingPackageCode, "0");
                         for (BiddingPackageItemQuotation quo : checkQuotationRoot) {
                             if (item.getId().equals(quo.getItemId())) {

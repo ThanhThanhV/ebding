@@ -138,15 +138,15 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, actorId, id, vendorId, reOffer));
     }
 
-    @PostMapping("/{id}/items/update")
+    @PostMapping("/{biddingPackageCode}/items/update")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
-    public ResponseEntity updatePart(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
-                                     @PathVariable String id,
+    public ResponseEntity updatePart(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actorId,
+                                     @PathVariable("biddingPackageCode") String biddingPackageCode,
                                      @RequestParam String vendorId,
                                      @RequestParam(required = false, defaultValue = "0") String reOffer,
                                      @RequestBody @Valid List<VspPartCreateCommand> command,
                                      @RequestParam(required = false, defaultValue = "PORTAL") String type) {
-        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.updatePart(companyId, actorId, command, id, vendorId, reOffer, type));
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.updatePart(companyId, actorId, command, biddingPackageCode, vendorId, reOffer, type));
     }
 
     @Deprecated
