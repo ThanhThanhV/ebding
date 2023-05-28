@@ -789,4 +789,29 @@ public class VspPartService implements Loggable {
         }
         return result;
     }
+
+    public BigDecimal getCostEstimateByParts(Long cid, String uid, String biddingPackageCode, Set<String> partCodes){
+        Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
+
+        if (check.isEmpty()) {
+            throw new BusinessException("vsp_part_not_found");
+        }
+
+        String vendorSelectionPlanId = check.get().getId();
+
+        List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
+                (vendorSelectionPlanId);
+
+        BigDecimal total = new BigDecimal(0);
+
+        for (String partCode : partCodes){
+            for (VendorSelectionPlanPart item : vspParts){
+                if(partCode.equals(item.getPartCode())){
+                    total = total.add(item.getGeneralTotalAmount());
+                }
+            }
+        }
+        return total;
+    }
+
 }
