@@ -163,6 +163,19 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, type, evaluationType, reOffer, result, biddingVersion));
     }
 
+    @GetMapping("/all-vendor/result/{biddingCode}/general")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getAllResultGeneralOfVendors(@RequestHeader("cid") Long cid,
+                                               @RequestHeader("uid") String uid,
+                                               @RequestParam String evaluationType,
+                                               @RequestParam String type,
+                                               @RequestParam(required = false, defaultValue = "0") String result,
+                                               @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                               @RequestParam(required = false, defaultValue = "0") String biddingVersion,
+                                               @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.findAllResultGeneral(cid, uid, biddingCode, type, evaluationType, reOffer, result, biddingVersion));
+    }
+
     @GetMapping("/check")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity checkVendor(@RequestHeader("cid") Long cid,

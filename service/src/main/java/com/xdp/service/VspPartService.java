@@ -16,6 +16,7 @@ import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.repository.VspPartRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.QuotationTypeEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
@@ -136,11 +137,8 @@ public class VspPartService implements Loggable {
                                 BigDecimal.valueOf(itemCommand.getQuantity()) :
                                 BigDecimal.ZERO;
                         BigDecimal newPriceQuotation = newPricePerItem.multiply(quantity);
-                        itemQuotation.setNewPricePerItem(newPricePerItem);
-                        itemQuotation.setNewPriceQuotation(newPriceQuotation);
-                        itemQuotation.setNewPackCost(item.getNewPackCost());
-                        itemQuotation.setNewOtherCost(item.getNewOtherCost());
-                        itemQuotations.add(itemQuotation);
+                        itemQuotations.add(buildQuotationOfItems(companyId, biddingPackageCode, itemQuotation, itemCommand.getPackCost(),
+                                itemCommand.getOtherCost(), newPriceQuotation, itemCommand.getNewPricePerItem()));
                     }
                 }
             }
@@ -148,9 +146,40 @@ public class VspPartService implements Loggable {
         return biddingPackageItemQuotationRepository.saveAll(itemQuotations);
     }
 
+    private BiddingPackageItemQuotation buildQuotationOfItems(Long companyId,
+                                                                    String biddingPackageCode,
+                                                                    BiddingPackageItemQuotation item,
+                                                                    BigDecimal packCost,
+                                                                    BigDecimal otherCost,
+                                                                    BigDecimal newPriceQuotation,
+                                                                    BigDecimal newPricePerItem) {
+        BiddingPackageItemQuotation itemQuotation = BiddingPackageItemQuotation.builder()
+                .companyId(companyId)
+                .biddingCode(biddingPackageCode)
+                .partCode(item.getPartCode())
+                .type(QuotationTypeEnum.NEGOTIATION_PROTOCOL.getValue())
+                .vendorId(item.getVendorId())
+                .vendorName(item.getVendorName())
+                .producer(item.getProducer())
+                .pricePerItem(item.getPricePerItem())
+                .newPricePerItem(newPricePerItem)
+                .quantity(item.getQuantity())
+                .salePrice(item.getSalePrice())
+                .tax(item.getTax())
+                .note(item.getNote())
+                .currencyUnit(item.getCurrencyUnit())
+                .biddingCode(item.getBiddingCode())
+                .packCost(packCost)
+                .otherCost(otherCost)
+                .newPriceQuotation(newPriceQuotation)
+                .reOffer(item.getReOffer())
+                .build();
+        return itemQuotation;
+    }
+
     @Transactional
     public void createQuotation(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode,
-                                List<VspPartCreateCommand.VspItemCreateCommand> commands, String vendorId, String reOffer) { // create or update
+                                List<VspPartCreateCommand.VspItemCreateCommand> commands, String vendorId, String reOffer, String type) { // create or update
 //        update vendor selection plan info for bidding package item
         for (VspPartCreateCommand.VspItemCreateCommand item : commands) {
             VspPartCreateDto createDto = VspPartCreateDto.builder()
@@ -161,6 +190,7 @@ public class VspPartService implements Loggable {
                     .items(commands)
                     .vendorId(vendorId)
                     .reOffer(reOffer)
+                    .type(type)
                     .build();
             applicationEventPublisher.publishEvent(new VspPartQuotationCreateUpdateEvent(companyId, createDto));
         }
@@ -222,9 +252,11 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartQuotationDto> filterItemsByBiddingCodeAndVendorIds(Long companyId, String biddingPackageCode, List<String> vendorIds) {
+    public List<VspPartQuotationDto> filterItemsByBiddingCodeAndVendorIds(Long companyId, String biddingPackageCode,
+                                                                          List<String> vendorIds, List<String> type) {
 
-        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdInAndBiddingCode(vendorIds, biddingPackageCode);
+//        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdInAndBiddingCode(vendorIds, biddingPackageCode);
+        List<BiddingPackageItemQuotation> checkQuotation = determineQuotationOfItems(vendorIds, biddingPackageCode, type);
 
         Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
 
@@ -277,6 +309,7 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setSalePrice(quo.getSalePrice());
                             biddingPackageItemQuotationDto.setNote(quo.getNote());
                             biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
+                            biddingPackageItemQuotationDto.setType(quo.getType());
                             biddingPackageItemQuotationDto.setQuantity(item.getQuantity() != null ? BigDecimal.valueOf(item.getQuantity()) : BigDecimal.ZERO);
                             if (quo.getState().equals("QUOTED")) {
                                 list.add(biddingPackageItemQuotationDto);
@@ -293,6 +326,41 @@ public class VspPartService implements Loggable {
                 .collect(Collectors.toList());
         return result;
 
+    }
+
+    private List<BiddingPackageItemQuotation> determineQuotationOfItems(List<String> vendorIds,
+                                                                        String biddingPackageCode,
+                                                                        List<String> type){
+        List<BiddingPackageItemQuotation> itemQuotations = biddingPackageItemQuotationRepository.findByVendorIdInAndBiddingCodeAndTypeIn
+                (vendorIds, biddingPackageCode, type);
+//        FIXME determine level to get quotation of item
+
+        List<BiddingPackageItemQuotation> quotationOfItemsInAdjust = itemQuotations
+                .stream()
+                .filter(o -> CompareUtil.compare(o.getType(), QuotationTypeEnum.ADJUST.getValue()))
+                .collect(Collectors.toList());
+
+        List<BiddingPackageItemQuotation> quotationOfItemsInVendorDoc = itemQuotations
+                .stream()
+                .filter(o -> CompareUtil.compare(o.getType(), QuotationTypeEnum.VENDOR_DOC.getValue()))
+                .collect(Collectors.toList());
+
+        List<BiddingPackageItemQuotation> quotationOfItemsInNegotiationProtocol = itemQuotations
+                .stream()
+                .filter(o -> CompareUtil.compare(o.getType(), QuotationTypeEnum.NEGOTIATION_PROTOCOL.getValue()))
+                .collect(Collectors.toList());
+        List<BiddingPackageItemQuotation> oldQuotationOfItems = itemQuotations
+                .stream()
+                .filter(o -> CompareUtil.compare(o.getType(), QuotationTypeEnum.COMMON.getValue()))
+                .collect(Collectors.toList());
+        if(quotationOfItemsInNegotiationProtocol.size() > 0){
+            return quotationOfItemsInNegotiationProtocol;
+        }else if(quotationOfItemsInAdjust.size() > 0){
+            return quotationOfItemsInAdjust;
+        }else if(quotationOfItemsInVendorDoc.size() > 0){
+            return quotationOfItemsInVendorDoc;
+        }
+        return oldQuotationOfItems;
     }
 
     @Transactional(readOnly = true)
@@ -369,7 +437,6 @@ public class VspPartService implements Loggable {
 
     @Transactional(readOnly = true)
     public List<VspPartQuotationDto> filterItemsByBiddingCode(Long companyId, String uid, String biddingPackageCode, String vendorId, String reOffer) {
-        Map<String, String> checkQuotationId = new HashMap<>();
         List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer(vendorId, biddingPackageCode, reOffer);
 
         Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
@@ -403,6 +470,7 @@ public class VspPartService implements Loggable {
 
                     //return thông tin mặc định của báo giá ban đầu
                     if (!reOffer.equals("0")) {
+                        //FIXME check type to get right quotation
                         List<BiddingPackageItemQuotation> checkQuotationRoot = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer(vendorId, biddingPackageCode, "0");
                         for (BiddingPackageItemQuotation quo : checkQuotationRoot) {
                             if (item.getId().equals(quo.getItemId())) {
@@ -727,4 +795,29 @@ public class VspPartService implements Loggable {
         }
         return result;
     }
+
+    public BigDecimal getCostEstimateByParts(Long cid, String uid, String biddingPackageCode, Set<String> partCodes){
+        Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
+
+        if (check.isEmpty()) {
+            throw new BusinessException("vsp_part_not_found");
+        }
+
+        String vendorSelectionPlanId = check.get().getId();
+
+        List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
+                (vendorSelectionPlanId);
+
+        BigDecimal total = new BigDecimal(0);
+
+        for (String partCode : partCodes){
+            for (VendorSelectionPlanPart item : vspParts){
+                if(partCode.equals(item.getPartCode())){
+                    total = total.add(item.getGeneralTotalAmount());
+                }
+            }
+        }
+        return total;
+    }
+
 }
