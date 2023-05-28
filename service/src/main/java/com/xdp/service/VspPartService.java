@@ -256,7 +256,7 @@ public class VspPartService implements Loggable {
                                                                           List<String> vendorIds, List<String> type) {
 
 //        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdInAndBiddingCode(vendorIds, biddingPackageCode);
-        List<BiddingPackageItemQuotation> checkQuotation = determineLatestQuotationOfItems(vendorIds, biddingPackageCode, type);
+        List<BiddingPackageItemQuotation> checkQuotation = determineQuotationOfItems(vendorIds, biddingPackageCode, type);
 
         Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
 
@@ -309,6 +309,7 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setSalePrice(quo.getSalePrice());
                             biddingPackageItemQuotationDto.setNote(quo.getNote());
                             biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
+                            biddingPackageItemQuotationDto.setType(quo.getType());
                             biddingPackageItemQuotationDto.setQuantity(item.getQuantity() != null ? BigDecimal.valueOf(item.getQuantity()) : BigDecimal.ZERO);
                             if (quo.getState().equals("QUOTED")) {
                                 list.add(biddingPackageItemQuotationDto);
@@ -327,11 +328,12 @@ public class VspPartService implements Loggable {
 
     }
 
-    private List<BiddingPackageItemQuotation> determineLatestQuotationOfItems(List<String> vendorIds,
-                                                                              String biddingPackageCode,
-                                                                              List<String> type){
+    private List<BiddingPackageItemQuotation> determineQuotationOfItems(List<String> vendorIds,
+                                                                        String biddingPackageCode,
+                                                                        List<String> type){
         List<BiddingPackageItemQuotation> itemQuotations = biddingPackageItemQuotationRepository.findByVendorIdInAndBiddingCodeAndTypeIn
                 (vendorIds, biddingPackageCode, type);
+//        FIXME determine level to get quotation of item
 
         List<BiddingPackageItemQuotation> quotationOfItemsInAdjust = itemQuotations
                 .stream()
@@ -347,6 +349,10 @@ public class VspPartService implements Loggable {
                 .stream()
                 .filter(o -> CompareUtil.compare(o.getType(), QuotationTypeEnum.NEGOTIATION_PROTOCOL.getValue()))
                 .collect(Collectors.toList());
+        List<BiddingPackageItemQuotation> oldQuotationOfItems = itemQuotations
+                .stream()
+                .filter(o -> CompareUtil.compare(o.getType(), QuotationTypeEnum.COMMON.getValue()))
+                .collect(Collectors.toList());
         if(quotationOfItemsInNegotiationProtocol.size() > 0){
             return quotationOfItemsInNegotiationProtocol;
         }else if(quotationOfItemsInAdjust.size() > 0){
@@ -354,7 +360,7 @@ public class VspPartService implements Loggable {
         }else if(quotationOfItemsInVendorDoc.size() > 0){
             return quotationOfItemsInVendorDoc;
         }
-        return itemQuotations;
+        return oldQuotationOfItems;
     }
 
     @Transactional(readOnly = true)

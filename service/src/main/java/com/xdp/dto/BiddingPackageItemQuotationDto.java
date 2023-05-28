@@ -54,4 +54,5 @@ public class BiddingPackageItemQuotationDto {
     private BigDecimal otherCost;
     private String reOffer;
     private String vendorName;
+    private String type;
 }

@@ -49,5 +49,6 @@ public class BiddingPackageItemQuotation extends PersistableEntity<String> {
 //    chao lai gia RE_OFFER
 //    cap nhat gia tai bien ban dam phan NEGOTIATION
 //    cap nhap gia tai man hieu chinh bao gia ADJUST
+    @Column(columnDefinition = "varchar(255) default 'COMMON'")
     private String type;
 }
