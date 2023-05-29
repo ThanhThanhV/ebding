@@ -120,7 +120,8 @@ nspace:
     expires: 0
     expireAfter: write
   application: ebidding-bsr-service
-  schema: qas_ebidding_service
+  database: qas_ebidding_service
+  schema: ebidding_bsr_service
   service:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
