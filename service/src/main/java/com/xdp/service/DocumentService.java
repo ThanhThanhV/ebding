@@ -10,6 +10,7 @@ import com.xdp.command.*;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.DocumentDto;
 import com.xdp.event.AsyncCommonEvent;
+import com.xdp.event.AsyncCreateDecisionEvent;
 import com.xdp.event.AsyncDownFileFromEOEvent;
 import com.xdp.event.DecideCreateAfterSignOffEvent;
 import com.xdp.extern.EofficeService;
@@ -500,7 +501,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.updateRefState(companyId, refType, refId, state, null, docs, documentAction);
     }
 
-    private void updateDocumentState(List<Document> docs, EOStateEnum state, ReceiveEOfficeCommand documentAction){
+    private void updateDocumentState(List<Document> docs, EOStateEnum state, ReceiveEOfficeCommand documentAction, RequestHistory requestHistory){
         String playload;
         try {
             ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
@@ -526,6 +527,24 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 // event to download
                 publisher.publishEvent(new AsyncDownFileFromEOEvent(this, doc.getCompanyId(), 3, "downfromEO", file));
             }
+
+            // Tạo số quyết định trong bảng Decision trong master data, gắn với refType, refId
+            DecideCreateDto dto = DecideCreateDto.builder()
+                    .ebiddingType("") // loại quyết định hoặc công văn
+                    .number(documentAction.getSymbol())
+                    .releaseDate(documentAction.getApprovedDate())
+                    .releaseOffice(doc.getAuthorLevel()) // cấp thẩm quyền
+                    .description(requestHistory.getTitle()) // or getContent
+                    .effectDate(documentAction.getApprovedDate())
+                    .refType(doc.getRefType())
+                    .refId(doc.getRefId())
+                    .biddingPackageCode(requestHistory.getBiddingPackageCode())
+                    .filterOption(requestHistory.getFilterOption())
+                    .letterType(doc.getType())
+                    .refOption(requestHistory.getRefOption())
+                    .build();
+
+            publisher.publishEvent(new AsyncCreateDecisionEvent(this, doc.getCompanyId(), 0, "CREATE_DECISION", dto));
         });
 
         repository.saveAll(docs);
@@ -650,7 +669,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             .type(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())
                             .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
                             .filterOption(documentAction.getFilterOption())
-                            .requestContent(payload.toString()).build();
+                            .requestContent(payload.toString())
+                            .refOption(documentAction.getRefOption())
+                            .build();
                     requestHistoryRepository.save(requestHistory);
 
                     updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING, documents, null);
@@ -699,24 +720,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 //                        throw new EBiddingException(400, "count_of_files_not_enough");
 //                    }
                     this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs, documentAction);
-                    this.updateDocumentState(docs, state, documentAction);
+                    this.updateDocumentState(docs, state, documentAction, requestHistory);
 
-                    // Tạo số quyết định trong bảng Decide trong master data, gắn với refType, refId
-                    DecideCreateDto dto = DecideCreateDto.builder()
-                            .ebiddingType("") // loại quyết định hoặc công văn
-                            .number(documentAction.getSymbol())
-                            .releaseDate(documentAction.getApprovedDate())
-                            .releaseOffice(requestHistory.getAuthorLevel()) // cấp thẩm quyền
-                            .description(requestHistory.getTitle()) // or getContent
-                            .effectDate(documentAction.getApprovedDate())
-                            .refType(requestHistory.getRefType())
-                            .refId(requestHistory.getRefId())
-                            .biddingPackageCode(requestHistory.getBiddingPackageCode())
-                            .filterOption(requestHistory.getFilterOption())
-                            .letterType(null)
-                            .refOption(null)
-                            .build();
-                    applicationEventPublisher.publishEvent(new DecideCreateAfterSignOffEvent(companyId, dto));
                 } catch (Exception ex) {
                     log.error(ex.getMessage());
                     //throw new EBiddingException(400, ex.getMessage());
@@ -729,7 +734,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 log.info("[Debug - other] =" + state);
                 try {
                     this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, documentAction.getReason(), docs, documentAction);
-                    this.updateDocumentState(docs, state, documentAction);
+                    this.updateDocumentState(docs, state, documentAction, requestHistory);
                 } catch (Exception ex) {
                     log.error(ex.getMessage());
                     //throw new EBiddingException(400, ex.getMessage());
