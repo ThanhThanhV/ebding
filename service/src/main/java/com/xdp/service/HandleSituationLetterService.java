@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
+import com.xdp.command.BpPartCreateUpdateCommand;
 import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.DecisionCommand;
 import com.xdp.command.HsCreateUpdateCommand;
@@ -29,6 +30,7 @@ import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
+import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -43,6 +45,7 @@ public class HandleSituationLetterService implements Loggable {
     private final HandleSituationDetailService handleSituationDetailService;
     private final ObjectMapper objectMapper;
     private final BiddingPackageVendorService biddingPackageVendorService;
+    private final BpPartService bpPartService;
 
     @Transactional
     public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
@@ -257,38 +260,77 @@ public class HandleSituationLetterService implements Loggable {
         // update to package-vendor
         if (Objects.equals(command.getNextState(), HsStateEnum.APPROVED.getValue())) {
             String biddingPackageCode = handleSituationLetter.getBiddingPackageCode();
-            List<HsLetterShortDto> shortDtos = filterVendorsByBiddingPackage(companyId, biddingPackageCode,
-                    HsMethodEnum.RE_OFFER.getValue(), "PROPOSE", null, "APPROVED",
-                    null, null);
-            if (shortDtos.isEmpty()) {
-                return handleSituationLetterDto;
-            }
+            HandleSituationLetterDto hsLetter = findOne(companyId, actorId, id);
 
-            HsLetterShortDto lastShortDto = shortDtos.get(0);
-            List<String> vendorCodes = new ArrayList<>();
-            HashMap<String, List<String>> partCodes = new HashMap<>();
-            for (HandleSituationVendorDto vendor: lastShortDto.getVendors()) {
-                if (!Objects.equals(lastShortDto.getGroupVersion(), vendor.getGroupVersion())) continue;
-                if (!partCodes.containsKey(vendor.getVendorCode())) {
-                    partCodes.put(vendor.getVendorCode(), List.of(vendor.getPartCode()));
-                    vendorCodes.add(vendor.getVendorCode());
-                } else {
-                    partCodes.get(vendor.getVendorCode()).add(vendor.getPartCode());
-                }
+            List<HandleSituationDetailDto> details = hsLetter.getHsDetails();
+
+//            cap nhat trang thai state cua tung phan cua goi thau
+            List<BpPartCreateUpdateCommand> bpCommands = new ArrayList<>();
+            for(HandleSituationDetailDto item : details){
+                BpPartCreateUpdateCommand bpPartCreateUpdateCommand = BpPartCreateUpdateCommand.builder()
+                        .partCode(item.getPartCode())
+                        .state(mappingMethodWithState(item.getHandleSituationMethod()))
+                        .build();
+                bpCommands.add(bpPartCreateUpdateCommand);
             }
-            StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateSituation(biddingPackageCode,
-                    vendorCodes, lastShortDto.getGroupVersion(), HsMethodEnum.RE_OFFER.getValue(),
-                    SituationStateEnum.REQUEST.getValue(), partCodes);
+            bpPartService.changeState(companyId, biddingPackageCode, bpCommands);
+
+//            cap nhat thong tin cho cac nha thau khi duoc yeu cau chao lai gia
+            updateStateOfVendor(biddingPackageCode, details);
         }
 
         return handleSituationLetterDto;
     }
 
-    private String determineBiddingPackageState(Long companyId, String biddingPackageCode){
+    private void updateStateOfVendor(String biddingPackageCode, List<HandleSituationDetailDto> details){
+        List<HandleSituationDetailDto> reOfferHsLetters = details.stream()
+                .filter(o -> CompareUtil.compare("PROPOSE", o.getCategoryCode())
+                        && CompareUtil.compare(HsMethodEnum.RE_OFFER.getValue(), o.getHandleSituationMethod()))
+                .collect(Collectors.toList());
 
-        return null;
+        if(reOfferHsLetters.isEmpty()){
+            return;
+        }
+        List<HandleSituationVendor> vendors = new ArrayList<>();
+        for(HandleSituationDetailDto item : reOfferHsLetters){
+            vendors.addAll(item.getVendors());
+        }
+
+        if(vendors.isEmpty()){
+            return;
+        }
+        String groupVersion = vendors.get(0).getGroupVersion();
+
+        List<String> vendorCodes = new ArrayList<>();
+        HashMap<String, List<String>> partCodes = new HashMap<>();
+        for (HandleSituationVendor vendor: vendors) {
+//                if (!Objects.equals(lastShortDto.getGroupVersion(), vendor.getGroupVersion())) continue;
+            if (!partCodes.containsKey(vendor.getVendorCode())) {
+                partCodes.put(vendor.getVendorCode(), List.of(vendor.getPartCode()));
+                vendorCodes.add(vendor.getVendorCode());
+            } else {
+                partCodes.get(vendor.getVendorCode()).add(vendor.getPartCode());
+            }
+        }
+        StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateSituation(biddingPackageCode,
+                vendorCodes, groupVersion, HsMethodEnum.RE_OFFER.getValue(),
+                SituationStateEnum.REQUEST.getValue(), partCodes);
     }
 
+    private String mappingMethodWithState(String method){
+        if(HsMethodEnum.RE_OFFER.getValue().equals(method)){
+            return "RE_OFFER";
+        }else if(HsMethodEnum.INVITE_NEGOTIATE.getValue().equals(method)){
+            return "INVITE_NEGOTIATE";
+        }else if(HsMethodEnum.CANCEL.getValue().equals(method)){
+            return "CANCEL";
+        }else if(HsMethodEnum.CANCEL_RE_BIDDING.getValue().equals(method)){
+            return "CANCEL_RE_BIDDING";
+        }else if(HsMethodEnum.ADJUST_BUDGET.getValue().equals(method)){
+            return "BUDGET_ADJUSTMENT";
+        }
+        return null;
+    }
 
     private void validateDecision(List<DecisionCommand> decisions) {
         ValidatorFactory factory = Validation.buildDefaultValidatorFactory();
