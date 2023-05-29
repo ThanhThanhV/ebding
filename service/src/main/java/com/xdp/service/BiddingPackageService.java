@@ -60,6 +60,7 @@ public class BiddingPackageService implements Loggable {
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
                                           List<String> vendorSelectionMethod, List<String> contractType,
                                           List<String> biddingPackageType, Integer isCanceled, Integer canCancel,
+                                          Boolean canCreateDocumentary,
                                           Pageable pageable){
         if(StringUtils.isEmpty(query)){
             query = "#";
@@ -85,7 +86,26 @@ public class BiddingPackageService implements Loggable {
         Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filter(companyId, query, state, biddingType,
                 vendorSelectionMethod, contractType, biddingPackageType, isCanceled, canCancel, pageable);
 
-        List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
+        List<BiddingPackageDto> content = new ArrayList<>();
+        if (canCreateDocumentary == null){
+            content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
+        } else {
+            List<BiddingPackageDto> result = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
+            if (canCreateDocumentary) {
+                for (BiddingPackageDto item : result){
+                    if (item.getOverCostEstimate() != null && item.getOverCostEstimate().equals("OVER_ESTIMATE_COST")){
+                        content.add(item);
+                    }
+                }
+            }
+            else {
+                for (BiddingPackageDto item : result){
+                    if (item.getOverCostEstimate() != null && item.getOverCostEstimate().equals("UNDER_ESTIMATE_COST")){
+                        content.add(item);
+                    }
+                }
+            }
+        }
         return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
     }
 

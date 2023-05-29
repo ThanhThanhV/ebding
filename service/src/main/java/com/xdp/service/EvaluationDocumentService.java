@@ -11,10 +11,8 @@ import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.BiddingPackageVendor;
-import com.xdp.model.EvaluationDocument;
-import com.xdp.model.EvaluationDocumentDetail;
-import com.xdp.model.EvaluationType;
+import com.xdp.model.*;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.EvaluationDocumentDetailRepository;
 import com.xdp.repository.EvaluationDocumentRepository;
 import com.xdp.utils.constant.Constants;
@@ -41,12 +39,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     private final EvaluationCriteriaService evaluationCriteriaService;
     private final EvaluationFormService evaluationFormService;
     private final BiddingPackageService biddingPackageService;
+    private final BiddingPackageRepository biddingPackageRepository;
     private final VendorSelectionPlanService vendorSelectionPlanService;
     private final HandleSituationLetterService handleSituationLetterService;
     private final BidsOpenReportService bidsOpenReportService;
     private final BiddingPackageVendorService biddingPackageVendorService;
 
-    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService, VendorSelectionPlanService vendorSelectionPlanService, HandleSituationLetterService handleSituationLetterService, BidsOpenReportService bidsOpenReportService, BiddingPackageVendorService biddingPackageVendorService) {
+    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, VendorSelectionPlanService vendorSelectionPlanService, HandleSituationLetterService handleSituationLetterService, BidsOpenReportService bidsOpenReportService, BiddingPackageVendorService biddingPackageVendorService) {
         super(repository);
         this.stateService = stateService;
         this.vspPartService = vspPartService;
@@ -54,6 +53,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         this.evaluationCriteriaService = evaluationCriteriaService;
         this.evaluationFormService = evaluationFormService;
         this.biddingPackageService = biddingPackageService;
+        this.biddingPackageRepository = biddingPackageRepository;
         this.vendorSelectionPlanService = vendorSelectionPlanService;
         this.handleSituationLetterService = handleSituationLetterService;
         this.bidsOpenReportService = bidsOpenReportService;
@@ -1764,7 +1764,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             evaluationDocument.setDone(true);
         }
         repository.saveAll(check);
-
+        if (evaluationType.equals("DGTC")){
+            String checkOverCostEstimate = checkOverEstimateCost(cid, uid, biddingCode, reOffer);
+            Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCode(biddingCode);
+            BiddingPackage biddingPackage = biddingPackageOptional.get();
+            biddingPackage.setOverCostEstimate(checkOverCostEstimate);
+            biddingPackageRepository.save(biddingPackage);
+        }
         if (isDoneFinance(biddingCode)) {
             biddingPackageService.changeState(cid, uid, biddingCode,
                     BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue(), null);
