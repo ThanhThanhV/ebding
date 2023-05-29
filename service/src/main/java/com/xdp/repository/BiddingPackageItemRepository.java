@@ -52,8 +52,8 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
     @Query(value = "" +
             "   SELECT id, CAST((quantity - used_quantity) as INTEGER) as remain_quantity from ( " +
             "       SELECT pri.id, sum(bpi.quantity) as used_quantity, pri.quantity " +
-            "       from ebidding_bsr_service.bidding_package_item bpi " +
-            "       join ebidding_bsr_service.purchase_requisition_item pri " +
+            "       from {h-schema}bidding_package_item bpi " +
+            "       join {h-schema}purchase_requisition_item pri " +
             "       on bpi.pr_item_id = pri.id " +
             "       where bpi.status = 1 " +
             "       and (bpi.state = 'NORMAL' or bpi.state is null ) " +

@@ -32,12 +32,12 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "r.per_unit as perUnit, r.item_number as itemNumber, r.division_ref_no as divisionRefNo, r.status, " +
                     "r.create_by as createBy, r.create_date as createDate, r.update_by as updateBy, r.modified_date as modifiedDate, r.version " +
                     "from (select isnull(p1.remain_quantity, puri.quantity) as remain_quantity, puri.* " +
-                    "from ebidding_bsr_service.purchase_requisition_item puri " +
+                    "from {h-schema}purchase_requisition_item puri " +
                     "left join ( " +
                     "   SELECT *, CAST((quantity - used_quantity) as INTEGER) as remain_quantity from ( " +
                     "       SELECT pri.id, sum(bpi.quantity) as used_quantity, pri.quantity " +
-                    "       from ebidding_bsr_service.bidding_package_item bpi " +
-                    "       join ebidding_bsr_service.purchase_requisition_item pri " +
+                    "       from {h-schema}bidding_package_item bpi " +
+                    "       join {h-schema}purchase_requisition_item pri " +
                     "       on bpi.pr_item_id = pri.id " +
                     "       where bpi.status = 1" +
                     "       and (bpi.state = 'NORMAL' or bpi.state is null ) " +
@@ -46,7 +46,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "   ) p " +
                     ") p1 " +
                     "on p1.id = puri.id " +
-                    "join ebidding_bsr_service.purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
+                    "join {h-schema}purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
                     "where pr.company_id = :companyId " +
                     "and pr.id in (:prIds) " +
                     "and (puri.id in (:prItemIds) or COALESCE(:prItemIds, '#') = '#') " +
@@ -57,12 +57,12 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
 
             countQuery = "select count(*) " +
                     "from (select isnull(p1.remain_quantity, puri.quantity) as remain_quantity, puri.* " +
-                    "from ebidding_bsr_service.purchase_requisition_item puri " +
+                    "from {h-schema}purchase_requisition_item puri " +
                     "left join ( " +
                     "   SELECT *, CAST((quantity - used_quantity) as INTEGER) as remain_quantity from ( " +
                     "       SELECT pri.id, sum(bpi.quantity) as used_quantity, pri.quantity " +
-                    "       from ebidding_bsr_service.bidding_package_item bpi " +
-                    "       join ebidding_bsr_service.purchase_requisition_item pri " +
+                    "       from {h-schema}bidding_package_item bpi " +
+                    "       join {h-schema}purchase_requisition_item pri " +
                     "       on bpi.pr_item_id = pri.id " +
                     "       where bpi.status = 1 " +
                     "       and (bpi.state = 'NORMAL' or bpi.state is null ) " +
@@ -71,7 +71,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "   ) p " +
                     ") p1 " +
                     "on p1.id = puri.id " +
-                    "join ebidding_bsr_service.purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
+                    "join {h-schema}purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
                     "where pr.company_id = :companyId " +
                     "and pr.id in (:prIds) " +
                     "and (puri.id in (:prItemIds) or COALESCE(:prItemIds, '#') = '#') " +
@@ -96,12 +96,12 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "r.per_unit as perUnit, r.item_number as itemNumber, r.division_ref_no as divisionRefNo, r.status, " +
                     "r.create_by as createBy, r.create_date as createDate, r.update_by as updateBy, r.modified_date as modifiedDate, r.version " +
                     "from (select isnull(p1.remain_quantity, puri.quantity) as remain_quantity, puri.* " +
-                    "from ebidding_bsr_service.purchase_requisition_item puri " +
+                    "from {h-schema}purchase_requisition_item puri " +
                     "left join ( " +
                     "   SELECT *, CAST((quantity - used_quantity) as INTEGER) as remain_quantity from ( " +
                     "       SELECT pri.id, sum(bpi.quantity) as used_quantity, pri.quantity " +
-                    "       from ebidding_bsr_service.bidding_package_item bpi " +
-                    "       join ebidding_bsr_service.purchase_requisition_item pri " +
+                    "       from {h-schema}bidding_package_item bpi " +
+                    "       join {h-schema}purchase_requisition_item pri " +
                     "       on bpi.pr_item_id = pri.id " +
                     "       where bpi.status = 1 " +
                     "       and (bpi.state = 'NORMAL' or bpi.state is null ) " +
@@ -110,7 +110,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "   ) p " +
                     ") p1 " +
                     "on p1.id = puri.id " +
-                    "join ebidding_bsr_service.purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
+                    "join {h-schema}purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
                     "where pr.company_id = :companyId " +
                     "and puri.id in (:prItemIds) " +
                     "and pr.status = 1) r", nativeQuery = true)

@@ -1,4 +1,4 @@
-dbschema: bus-data
+dbschema: bus_data
 applicationName: ebidding-bsr-service
 DB_HOST: 192.168.11.51\MSSQLSERVER2016
 DB_URL: jdbc:sqlserver://192.168.11.51\MSSQLSERVER2016;databaseName=eprocure
@@ -120,7 +120,7 @@ nspace:
     expires: 0
     expireAfter: write
   application: ebidding-bsr-service
-  schema: qas_ebidding_service
+  schema: eprocure
   service:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
