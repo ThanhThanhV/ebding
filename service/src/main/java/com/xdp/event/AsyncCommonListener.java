@@ -2,8 +2,10 @@ package com.xdp.event;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.ReceiveEOfficeItemCommand;
+import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.DownFileFromEODto;
 import com.xdp.event.AsyncTestEvent;
+import com.xdp.extern.DecideService;
 import com.xdp.extern.EofficeService;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
@@ -26,6 +28,12 @@ import java.util.Map;
 public class AsyncCommonListener {
     @Autowired
     ApplicationEventPublisher publisher;
+
+    @Async
+    @EventListener
+    public void handleEOffice(AsyncCommonEvent event) throws Exception {
+        System.out.println("AsyncCommonEvent Listener : " + event.getClass().getSimpleName());
+    }
 
     @Async
     @EventListener
@@ -61,13 +69,9 @@ public class AsyncCommonListener {
 
     @Async
     @EventListener
-    public void handleEOffice(AsyncHandleEOEvent event) throws Exception {
-        System.out.println("AsyncCommonEvent Listener : " + event.getClass().getSimpleName());
-    }
-
-    @Async
-    @EventListener
-    public void handleEOffice(AsyncCommonEvent event) throws Exception {
-        System.out.println("AsyncCommonEvent Listener : " + event.getClass().getSimpleName());
+    public void handleEOffice(AsyncCreateDecisionEvent event) throws Exception {
+        System.out.println("AsyncCreateDecisionEvent Listener : " + event.getClass().getSimpleName());
+        DecideCreateDto data = MapperUtils.map(event.data, DecideCreateDto.class);
+        StaticContextAccessor.getBean(DecideService.class).postCreateDecideAfterSignOff(event.companyId, data);
     }
 }
