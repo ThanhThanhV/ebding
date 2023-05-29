@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.text.ParseException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 
@@ -110,6 +111,8 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
         return ResponseUtils.handlerSuccess(biddingPackageVendorService.filterByIds(cid, uid, ids));
     }
 
+
+
     @GetMapping("/bidding-package/{biddingPackageCode}/milestone")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findMileStone(@RequestHeader("cid") Long companyId,
@@ -131,6 +134,15 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
         } catch (Exception var5) {
             return ResponseUtils.handlerException(var5);
         }
+    }
+
+    @PostMapping("/change-situation-state/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity changeSituationState(@RequestHeader("cid") Long cid,
+                                      @RequestHeader("uid") String uid,
+                                      @PathVariable("id") String id,
+                                      @RequestBody HashMap<String, Object> cmd){
+        return ResponseUtils.handlerSuccess(biddingPackageVendorService.changeSituationState(cid, uid, id, cmd));
     }
 
 }
