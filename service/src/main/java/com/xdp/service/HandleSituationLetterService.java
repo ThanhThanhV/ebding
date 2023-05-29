@@ -276,13 +276,13 @@ public class HandleSituationLetterService implements Loggable {
             bpPartService.changeState(companyId, biddingPackageCode, bpCommands);
 
 //            cap nhat thong tin cho cac nha thau khi duoc yeu cau chao lai gia
-            updateStateOfVendor(biddingPackageCode, details);
+            updateVendorsInBiddingPackage(biddingPackageCode, details);
         }
 
         return handleSituationLetterDto;
     }
 
-    private void updateStateOfVendor(String biddingPackageCode, List<HandleSituationDetailDto> details){
+    private void updateVendorsInBiddingPackage(String biddingPackageCode, List<HandleSituationDetailDto> details){
         List<HandleSituationDetailDto> reOfferHsLetters = details.stream()
                 .filter(o -> CompareUtil.compare("PROPOSE", o.getCategoryCode())
                         && CompareUtil.compare(HsMethodEnum.RE_OFFER.getValue(), o.getHandleSituationMethod()))
