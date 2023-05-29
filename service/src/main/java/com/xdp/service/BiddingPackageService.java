@@ -52,6 +52,7 @@ public class BiddingPackageService implements Loggable {
 
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
     private final ObjectMapper objectMapper;
+    private final BpPartService bpPartService;
 
 
     @Transactional(readOnly = true)
