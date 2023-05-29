@@ -254,7 +254,10 @@ public class VendorSelectionPlanService implements Loggable {
 
     @Transactional(readOnly = true)
     public List<VspPartQuotationDto> getItemsByBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode, String partCode, List<String> partCodes, List<String> type) {
-        List<VspPartQuotationDto> vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, List.of(vendorCode), type);
+        if(type == null || type.size() == 0){
+            type = List.of("COMMON");
+        }
+       List<VspPartQuotationDto> vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, List.of(vendorCode), type);
 
         List<VspPartQuotationDto> result = new ArrayList<>();
         if (partCodes != null && partCodes.size() > 0){
