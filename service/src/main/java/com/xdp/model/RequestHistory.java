@@ -55,6 +55,7 @@ public class RequestHistory extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(1000)", length = 1000)
     private String notes;
     private String filterOption; // tùy chọn cho việc lọc
+    private String refOption; // tùy chọn
 
     public void mapResponseContent(String content) {
         if (this.responseContent == null) {

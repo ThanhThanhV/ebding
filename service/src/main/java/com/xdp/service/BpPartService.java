@@ -1,13 +1,57 @@
 package com.xdp.service;
 
 
+import com.xdp.command.BpPartCreateUpdateCommand;
+import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
+import com.xdp.model.BiddingPackagePart;
 import com.xdp.repository.BpPartRepository;
+import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 public class BpPartService implements Loggable {
     private final BpPartRepository bpPartRepository;
+
+    @Transactional
+    public void create(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> commands){
+        List<BiddingPackagePart> biddingPackageParts = new ArrayList<>();
+        for(BpPartCreateUpdateCommand item : commands){
+            BiddingPackagePart part  = BiddingPackagePart.builder()
+                    .companyId(companyId)
+                    .biddingPackageCode(biddingPackageCode)
+                    .partCode(item.getPartCode())
+                    .state(item.getState())
+                    .build();
+            biddingPackageParts.add(part);
+        }
+        bpPartRepository.saveAll(biddingPackageParts);
+    }
+
+    @Transactional
+    public void updateState(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> commands){
+        List<BiddingPackagePart> biddingPackageParts = bpPartRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        for(BiddingPackagePart item : biddingPackageParts){
+            for(BpPartCreateUpdateCommand command : commands){
+                if(CompareUtil.compare(item.getPartCode(), command.getPartCode())){
+                    item.setState(command.getState());
+                }
+            }
+        }
+        bpPartRepository.saveAll(biddingPackageParts);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BiddingPackagePart> findByBiddingPackage(Long companyId, String biddingPackageCode){
+        List<BiddingPackagePart> parts = bpPartRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        return parts;
+    }
 }

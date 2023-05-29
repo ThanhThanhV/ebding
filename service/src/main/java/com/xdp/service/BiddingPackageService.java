@@ -2,11 +2,11 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xdp.command.*;
+import com.xdp.dto.*;
 import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
-import com.xdp.command.*;
-import com.xdp.dto.*;
 import com.xdp.event.BpCreateOrUpdateEvent;
 import com.xdp.event.BpDeleteEvent;
 import com.xdp.event.BpEvaluationCancelEvent;
@@ -25,7 +25,6 @@ import com.xdp.utils.enums.*;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
-import org.checkerframework.checker.units.qual.A;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -34,7 +33,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.print.DocFlavor;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.*;
@@ -54,12 +52,14 @@ public class BiddingPackageService implements Loggable {
 
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
     private final ObjectMapper objectMapper;
+    private final BpPartService bpPartService;
 
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
                                           List<String> vendorSelectionMethod, List<String> contractType,
                                           List<String> biddingPackageType, Integer isCanceled, Integer canCancel,
+                                          Boolean canCreateDocumentary,
                                           Pageable pageable){
         if(StringUtils.isEmpty(query)){
             query = "#";
@@ -81,11 +81,18 @@ public class BiddingPackageService implements Loggable {
         }
         if (isCanceled != null && isCanceled != 1) isCanceled = null;
         if (canCancel != null && canCancel != 1) canCancel = null;
+        String overCostEstimate = "";
+        if (canCreateDocumentary != null && canCreateDocumentary){
+            overCostEstimate = "OVER_ESTIMATE_COST";
+        } else if (canCreateDocumentary != null){
+            overCostEstimate = "UNDER_ESTIMATE_COST";
+        } else overCostEstimate = null;
 
         Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filter(companyId, query, state, biddingType,
-                vendorSelectionMethod, contractType, biddingPackageType, isCanceled, canCancel, pageable);
+                vendorSelectionMethod, contractType, biddingPackageType, isCanceled, canCancel, overCostEstimate, pageable);
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
+
         return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
     }
 
@@ -150,6 +157,10 @@ public class BiddingPackageService implements Loggable {
         List<BpCancelProps> bpCancelProps = determineCancelProps(biddingPackage.getTask());
         biddingPackageDto.setBpCancelProps(bpCancelProps);
 
+        List<BiddingPackagePart> parts = bpPartService.findByBiddingPackage(companyId, code);
+        if(parts.size() > 0){
+            biddingPackageDto.setBpParts(parts);
+        }
         return biddingPackageDto;
     }
 

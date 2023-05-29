@@ -1,6 +1,7 @@
 package com.xdp.dto;
 
 import com.google.gson.Gson;
+import com.xdp.command.DecisionCommand;
 import com.xdp.command.ProposeContractorCommand;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -75,6 +76,20 @@ public class DocumentAppraisalReportDto {
     private List<AppraisalContentDto> appraisalContents;
 
     private String proposeContractor;
+
+    private String appraisalTeamNo;
+
+    public DecideDto getAppraisalTeamNo() {
+        try {
+            if (this.generalDecisionLegalInfo == null) {
+                return null;
+            }
+            return new Gson().fromJson(this.appraisalTeamNo, DecideDto.class);
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
 
     public List<DecideDto> getGeneralDecisionLegalInfo() {
         try {
