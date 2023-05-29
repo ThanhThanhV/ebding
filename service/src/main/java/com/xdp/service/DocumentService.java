@@ -713,6 +713,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             .refId(requestHistory.getRefId())
                             .biddingPackageCode(requestHistory.getBiddingPackageCode())
                             .filterOption(requestHistory.getFilterOption())
+                            .letterType(null)
+                            .refOption(null)
                             .build();
                     applicationEventPublisher.publishEvent(new DecideCreateAfterSignOffEvent(companyId, dto));
                 } catch (Exception ex) {
