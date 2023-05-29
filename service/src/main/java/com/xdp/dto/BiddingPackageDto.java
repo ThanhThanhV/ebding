@@ -88,6 +88,7 @@ public class BiddingPackageDto {
     private String cancelReason;
     private String task;
     private List<BpCancelProps> bpCancelProps;
+    private String overCostEstimate;
 
     public List<String> getPartCodes() {
         try {
