@@ -145,6 +145,7 @@ public class NegotiationContractReportService {
                     .estimateBudgetAdjustUnit(null)
                     .evaluationId(command.getEvaluationId())
                     .vendorCode(command.getVendorCode())
+                    .isUse(false)
                     .build();
             if (command.getBudgetAdjust() != null) {
                 detail.setBudgetAdjustComment(command.getBudgetAdjust().getBudgetAdjustComment());
@@ -496,6 +497,7 @@ public class NegotiationContractReportService {
                 dto.setPartCode(detail.getPartCode());
                 dto.setNegotiationDate(detail.getNegotiationDate());
             }
+            result.add(dto);
         }
 
         return result;
