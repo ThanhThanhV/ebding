@@ -2,6 +2,7 @@ package com.xdp.dto;
 
 import com.google.gson.Gson;
 import com.xdp.command.BiddingPackageCancelCommand;
+import com.xdp.model.BiddingPackagePart;
 import com.xdp.utils.StringFormat;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -89,6 +90,7 @@ public class BiddingPackageDto {
     private String task;
     private List<BpCancelProps> bpCancelProps;
     private String overCostEstimate;
+    private List<BiddingPackagePart> bpParts;
 
     public List<String> getPartCodes() {
         try {

@@ -158,6 +158,10 @@ public class BiddingPackageService implements Loggable {
         List<BpCancelProps> bpCancelProps = determineCancelProps(biddingPackage.getTask());
         biddingPackageDto.setBpCancelProps(bpCancelProps);
 
+        List<BiddingPackagePart> parts = bpPartService.findByBiddingPackage(companyId, code);
+        if(parts.size() > 0){
+            biddingPackageDto.setBpParts(parts);
+        }
         return biddingPackageDto;
     }
 
