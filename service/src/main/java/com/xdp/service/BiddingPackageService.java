@@ -54,7 +54,6 @@ public class BiddingPackageService implements Loggable {
     private final ObjectMapper objectMapper;
     private final BpPartService bpPartService;
 
-
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
                                           List<String> vendorSelectionMethod, List<String> contractType,
@@ -764,6 +763,21 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setBidEffectiveCoverTime(bidEffectiveCoverTime);
         biddingPackage.setBidEffectiveCoverUnit(bidEffectiveCoverUnit);
         biddingPackageRepository.save(biddingPackage);
+    }
+
+    @Transactional
+    public void updateStateByHandleSituationLetter(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> bpCommands){
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        if(biddingPackageOptional.isEmpty()){
+            throw new BusinessException("bidding_package_not_found");
+        }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        biddingPackage.setState(BiddingPackageEnum.HANDLE_SITUATION.getValue());
+        biddingPackage.setModifiedDate(Date.from(Instant.now()));
+        biddingPackageRepository.save(biddingPackage);
+
+        bpPartService.changeState(companyId, biddingPackageCode, bpCommands);
     }
 
     private List<Long> findNumbersRelatedVendor(Long companyId, String biddingPackageCode, Long currentDocumentSentVendor) {
