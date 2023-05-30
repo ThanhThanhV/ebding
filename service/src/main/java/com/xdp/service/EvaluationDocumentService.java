@@ -1989,6 +1989,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             for(BiddingPackageVendor bpVendor : bpVendors){
                 if(CompareUtil.compare(item.getVendorCode(), bpVendor.getCode())){
                     item.setSubmitMethod(bpVendor.getSubmitMethod());
+                    item.setSubmitDate(bpVendor.getSubmitDate());
+                    item.setEvaluationState(bpVendor.getEvaluationState());
+                    item.setState(bpVendor.getState());
                 }
             }
         }
