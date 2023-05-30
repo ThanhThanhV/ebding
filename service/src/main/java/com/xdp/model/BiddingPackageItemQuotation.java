@@ -37,6 +37,8 @@ public class BiddingPackageItemQuotation extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(1000)")
     private String note; // Ghi chú
     private String currencyUnit; // Đơn vị tiền tệ
+//    lưu chi phí đóng gói packCost, chi phí khác otherCost của cả 1 phần vào chi tiết từng hàng hóa dịch vụ
+//    nguyên nhân: không muốn tạo thêm bảng lưu để lưu thông tin chung của cả phần
     private BigDecimal packCost;
     private BigDecimal otherCost;
     private String biddingCode;
@@ -45,6 +47,7 @@ public class BiddingPackageItemQuotation extends PersistableEntity<String> {
     private BigDecimal newPriceQuotation;// ~  giá tổng theo đơn giá mới bên (biên bản đàm phán)
     private String partCode; // ~ báo giá (màn phía portal)
     private String reOffer;// version cua bao gia lai
+    private BigDecimal preAmount;// Giá trước thuế = Số lượng * Đơn giá - Giảm giá
 //    bao gia tren web portal PORTAL
 //    bao gia tren ho so nha thau VENDOR_DOC
 //    chao lai gia RE_OFFER

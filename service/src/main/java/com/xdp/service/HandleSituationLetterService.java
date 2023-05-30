@@ -4,15 +4,17 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.xdp.command.BpPartCreateUpdateCommand;
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.DecisionCommand;
 import com.xdp.command.HsCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.dto.*;
-import com.xdp.extern.DecideService;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
-import com.xdp.model.*;
+import com.xdp.model.BiddingPackageVendor;
+import com.xdp.model.HandleSituationDetail;
+import com.xdp.model.HandleSituationLetter;
+import com.xdp.model.HandleSituationVendor;
 import com.xdp.repository.HandleSituationDetailRepository;
 import com.xdp.repository.HandleSituationLetterRepository;
 import com.xdp.repository.HandleSituationVendorRepository;
@@ -30,7 +32,6 @@ import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
-import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -45,7 +46,7 @@ public class HandleSituationLetterService implements Loggable {
     private final HandleSituationDetailService handleSituationDetailService;
     private final ObjectMapper objectMapper;
     private final BiddingPackageVendorService biddingPackageVendorService;
-    private final BpPartService bpPartService;
+    private final BiddingPackageService biddingPackageService;
 
     @Transactional
     public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
@@ -273,7 +274,7 @@ public class HandleSituationLetterService implements Loggable {
                         .build();
                 bpCommands.add(bpPartCreateUpdateCommand);
             }
-            bpPartService.changeState(companyId, biddingPackageCode, bpCommands);
+            biddingPackageService.updateStateByHandleSituationLetter(companyId, biddingPackageCode, bpCommands);
 
 //            cap nhat thong tin cho cac nha thau khi duoc yeu cau chao lai gia
             updateVendorsInBiddingPackage(biddingPackageCode, details);
@@ -378,15 +379,13 @@ public class HandleSituationLetterService implements Loggable {
         HashMap<String, HashMap<String, Object>> vendorsInPart = new HashMap<>();
         HashMap<String, String> partTypes = new HashMap<>();
 
-        handleSituationDetails.forEach(item -> {
-            partTypes.put(item.getPartCode(), item.getHandleSituationMethod());
-        });
+        handleSituationDetails.forEach(item -> partTypes.put(item.getPartCode(), item.getHandleSituationMethod()));
 
         handleSituationVendors.forEach(item -> {
             if (! partTypes.containsKey(item.getPartCode())) return;
 
             if (vendors.containsKey(item.getVendorCode())) {
-                List<String> vendorPartCodes = MapperUtils.map(vendors.get(item.getVendorCode()).get("partCodes"), List.class);
+                List vendorPartCodes = MapperUtils.map(vendors.get(item.getVendorCode()).get("partCodes"), List.class);
                 if (!vendorPartCodes.contains(item.getPartCode())) {
                     vendorPartCodes.add(item.getPartCode());
                 }
@@ -431,7 +430,7 @@ public class HandleSituationLetterService implements Loggable {
             for(Map.Entry<String, HashMap<String, Object>> entry : vendorsInPart.entrySet()) {
                 String[] temp =  entry.getKey().split("___");
                 if (!proposePartVendors.containsKey(temp[0])) {
-                    proposePartVendors.put(temp[0], Arrays.asList(entry.getValue()));
+                    proposePartVendors.put(temp[0], Collections.singletonList(entry.getValue()));
 
                 } else {
                     proposePartVendors.get(temp[0]).add(entry.getValue());
@@ -492,7 +491,7 @@ public class HandleSituationLetterService implements Loggable {
         if(shortDtos.isEmpty()){
             throw new BusinessException("negotate_vendor_empty");
         }
-        if(vendorDtos.isEmpty() || shortDtos.isEmpty()){
+        if(vendorDtos.isEmpty()){
             return new ArrayList<>();
         }
         List<HsLetterShortDto> finalResult = shortDtos;
@@ -512,8 +511,6 @@ public class HandleSituationLetterService implements Loggable {
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        HandleSituationLetter handleSituationLetter = handleSituationLetterRepository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
-
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
             nexState = HsStateEnum.APPROVED.getValue();
