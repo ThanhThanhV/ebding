@@ -55,6 +55,7 @@ public class TenderNotice extends PersistableEntity<String> {
     private Date openBiddingDate;
     private Date closeNewBiddingDate;
     private Date openNewBiddingDate;
+    @Column(columnDefinition = "nvarchar(1000)")
     private String contact;
     private String email;
     private String phone;

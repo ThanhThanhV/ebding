@@ -31,7 +31,7 @@ public class EvaluationDocumentDetail extends PersistableEntity<String> {
     private Integer score;
     private Integer maxScore;
     private Integer minScore;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "nvarchar(500)")
     private String note;
     private BigDecimal value; //lưu về giá
     private String keyFinance;

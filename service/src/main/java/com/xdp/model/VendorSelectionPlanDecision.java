@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 
 @Entity
 @Data
@@ -28,8 +25,10 @@ public class VendorSelectionPlanDecision extends PersistableEntity<String> {
     private String number;
     private String effectDate;
     private String releaseDate;
+    @Column(columnDefinition = "nvarchar(4000)")
     private String description;
     private String releaseOffice;
     private String vendorSelectionPlanId;
+    @Column(columnDefinition = "nvarchar(500)")
     private String decision;
 }

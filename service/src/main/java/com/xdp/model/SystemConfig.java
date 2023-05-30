@@ -25,6 +25,7 @@ public class SystemConfig extends PersistableEntity<String> {
     private String type;
     private String application;
     private String language;
+    @Column(columnDefinition = "nvarchar(4000)")
     private String title;
     @Column(columnDefinition = "nvarchar(MAX)")
     private String content;
