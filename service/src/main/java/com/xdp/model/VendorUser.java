@@ -30,5 +30,6 @@ public class VendorUser extends PersistableEntity<String> {
     @NotNull
     private String vendorCode;
     private String uid;
+    @Column(columnDefinition = "nvarchar(1000)")
     private String name;
 }

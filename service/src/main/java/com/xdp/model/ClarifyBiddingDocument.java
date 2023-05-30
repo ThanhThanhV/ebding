@@ -46,5 +46,5 @@ public class ClarifyBiddingDocument extends PersistableEntity<String> {
     private Date responseDate; // thời gian phản hồi
     private String letterCode; // số văn thư, số quyết định trả lại sau phê duyệt
     private Date signDate; // ngày ký
-    private String state; // nội dung cần làm rõ
+    private String state;
 }

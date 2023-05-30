@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.math.BigDecimal;
 
 @Entity
@@ -27,11 +24,15 @@ public class BiddingPackageItem extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String materialCode;
+    @Column(columnDefinition = "nvarchar(4000)")
     private String materialName;
     private String prNumber;
+    @Column(columnDefinition = "nvarchar(4000)")
     private String specifications;
     private String partNo;
+    @Column(columnDefinition = "nvarchar(4000)")
     private String manufacturer;
+    @Column(columnDefinition = "nvarchar(4000)")
     private String equivalentManufacturer;
     private Integer quantity;
     private String unit;
@@ -40,7 +41,9 @@ public class BiddingPackageItem extends PersistableEntity<String> {
     private BigDecimal netPrice;
     private BigDecimal taxAmount;
     private BigDecimal totalAmount;
+    @Column(columnDefinition = "nvarchar(4000)")
     private String purpose;
+    @Column(columnDefinition = "nvarchar(4000)")
     private String remark;
     private String biddingPackageCode;
     private String itemNumber;

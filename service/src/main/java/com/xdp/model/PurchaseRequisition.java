@@ -47,6 +47,7 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private BigDecimal durationOfContract;
     private Date approvedDate;
 //    nguồn tài chính
+    @Column(columnDefinition = "nvarchar(4000)")
     private String financialSources;
 //    mục đính
     @Column(columnDefinition = "nvarchar(255)")
