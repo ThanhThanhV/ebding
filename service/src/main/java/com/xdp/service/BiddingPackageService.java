@@ -80,7 +80,7 @@ public class BiddingPackageService implements Loggable {
         }
         if (isCanceled != null && isCanceled != 1) isCanceled = null;
         if (canCancel != null && canCancel != 1) canCancel = null;
-        String overCostEstimate = "";
+        String overCostEstimate;
         if (canCreateDocumentary != null && canCreateDocumentary){
             overCostEstimate = "OVER_ESTIMATE_COST";
         } else if (canCreateDocumentary != null){
@@ -501,10 +501,9 @@ public class BiddingPackageService implements Loggable {
         if(bpHadTenderInvitationLetters.isEmpty()){
             return bpBdInterfaces;
         }
-        List<BpBdInterface> result = bpBdInterfaces.stream()
+        return bpBdInterfaces.stream()
                 .filter(item -> !bpHadTenderInvitationLetters.contains(item.getBiddingPackageCode()))
                 .collect(Collectors.toList());
-        return result;
     }
 
     @Transactional(readOnly = true)
@@ -626,8 +625,7 @@ public class BiddingPackageService implements Loggable {
         if(dto.isEmpty()){
             throw new BusinessException("bidding_package_not_found");
         }
-        PortalBiddingPackageDto portalBiddingPackageDto = MapperUtils.map(dto.get(0), PortalBiddingPackageDto.class);
-        return portalBiddingPackageDto;
+        return MapperUtils.map(dto.get(0), PortalBiddingPackageDto.class);
     }
 
     public void reminderClosePackage(Long companyId, String biddingPackageCode, Date closeBiddingDate) {
