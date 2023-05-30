@@ -35,5 +35,6 @@ public class VendorEvaluationDto {
     private String submitMethod;
     private String evaluationState;
     private Date submitDate;
+    private String state;
     private List<EvaluationDocumentDetail> details;
 }

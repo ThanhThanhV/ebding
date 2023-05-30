@@ -1991,6 +1991,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     item.setSubmitMethod(bpVendor.getSubmitMethod());
                     item.setSubmitDate(bpVendor.getSubmitDate());
                     item.setEvaluationState(bpVendor.getEvaluationState());
+                    item.setState(bpVendor.getState());
                 }
             }
         }
