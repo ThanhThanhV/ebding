@@ -28,6 +28,7 @@ public class EmailTemplate extends PersistableEntity<String> {
     private String typeMail; // auto or manual
     private String channel; // kênh
     private String locale; // ngôn ngữ
+    @Column(columnDefinition = "nvarchar(500)")
     private String emailGroup;
     private String cc;
     private String impact;

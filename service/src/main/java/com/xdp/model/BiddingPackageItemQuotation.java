@@ -34,6 +34,7 @@ public class BiddingPackageItemQuotation extends PersistableEntity<String> {
     private BigDecimal quantity;
     private BigDecimal salePrice; // ~  giá giảm giá (màn phía portal)
     private BigDecimal tax; // ~ thuế
+    @Column(columnDefinition = "nvarchar(1000)")
     private String note; // Ghi chú
     private String currencyUnit; // Đơn vị tiền tệ
     private BigDecimal packCost;
