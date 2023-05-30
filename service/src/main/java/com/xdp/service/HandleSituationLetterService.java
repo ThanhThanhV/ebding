@@ -45,7 +45,7 @@ public class HandleSituationLetterService implements Loggable {
     private final HandleSituationDetailService handleSituationDetailService;
     private final ObjectMapper objectMapper;
     private final BiddingPackageVendorService biddingPackageVendorService;
-    private final BpPartService bpPartService;
+    private final BiddingPackageService biddingPackageService;
 
     @Transactional
     public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
@@ -273,7 +273,7 @@ public class HandleSituationLetterService implements Loggable {
                         .build();
                 bpCommands.add(bpPartCreateUpdateCommand);
             }
-            bpPartService.changeState(companyId, biddingPackageCode, bpCommands);
+            biddingPackageService.updateStateByHandleSituationLetter(companyId, biddingPackageCode, bpCommands);
 
 //            cap nhat thong tin cho cac nha thau khi duoc yeu cau chao lai gia
             updateVendorsInBiddingPackage(biddingPackageCode, details);
