@@ -26,84 +26,94 @@ public class BiddingPackage extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
 
-//    mã gói thầu
+    //    mã gói thầu
     private String code;
 
-//    tên gói thầu
+    //    tên gói thầu
+    @Column(columnDefinition = "nvarchar(500)")
     private String name;
 
-//    hình thức lựa chọn nhà thầu
+    //    hình thức lựa chọn nhà thầu
+    @Column(columnDefinition = "nvarchar(255)")
     private String biddingType;
 
-//    phương thức lựa chọn nhà thầu
+    //    phương thức lựa chọn nhà thầu
+    @Column(columnDefinition = "nvarchar(255)")
     private String vendorSelectionMethod;
 
-//    loai goi thau = loai don hang => loại gói thầu = loại đơn hàng
+    //    loai goi thau = loai don hang => loại gói thầu = loại đơn hàng
+    @Column(columnDefinition = "nvarchar(255)")
     private String biddingPackageType;
 
-//    giá trị gói thầu
+    //    giá trị gói thầu
     private BigDecimal totalAmount;
 
-//    giá trị gói thầu bằng chữ
+    //    giá trị gói thầu bằng chữ
     private String totalAmountInWord;
 
-//    giá dự toán của gói thầu
+    //    giá dự toán của gói thầu
     private BigDecimal estimatedCost;
 
-//    giá dự toán của gói thầu bằng chữ
+    //    giá dự toán của gói thầu bằng chữ
+    @Column(columnDefinition = "nvarchar(500)")
     private String estimatedCostInWord;
 
-//    goi thau duoc chia thanh nhieu goi
+    //    goi thau duoc chia thanh nhieu goi
     private Integer packageNumber;
 
-//    số tiền thuế
+    //    số tiền thuế
     private BigDecimal taxAmount;
 
-//    trạng thái
+    //    trạng thái
     private String state;
 
-//    danh sach ma don hang
+    //    danh sach ma don hang
     private String prNumbers;
 
-//    mã loại tiền tệ
+    //    mã loại tiền tệ
     private String currencyCode;
 
-//   thoi gian thuc hien goi thau
+    //   thoi gian thuc hien goi thau
     private Integer executionTerm;
 
-//    don vi thoi gian thuc hien hop dong
+    //    don vi thoi gian thuc hien hop dong
+    @Column(columnDefinition = "nvarchar(1000)")
     private String executionTimeUnit;
 
-//    thoi han bao hanh
+    //    thoi han bao hanh
     private Integer warrantyTerm;
 
-//    don vi thoi gian cua thoi han bao hanh
+    //    don vi thoi gian cua thoi han bao hanh
+    @Column(columnDefinition = "nvarchar(1000)")
     private String warrantyTimeUnit;
 
-//    thoi han giao hang
+    //    thoi han giao hang
     private Integer deliverTerm;
 
-//    don vi thoi gian của  thoi han giao hang
+    //    don vi thoi gian của  thoi han giao hang
+    @Column(columnDefinition = "nvarchar(1000)")
     private String deliverTimeUnit;
 
-//    nguồn vốn
+    //    nguồn vốn
+    @Column(columnDefinition = "nvarchar(4000)")
     private String fundResource;
 
-//    loại hợp đồng
+    //    loại hợp đồng
+    @Column(columnDefinition = "nvarchar(1000)")
     private String contractType;
 
-//    thời gian đóng thầu
+    //    thời gian đóng thầu
     private Date closeTime;
 
-//    thời gian mở thầu
+    //    thời gian mở thầu
     private Date openTime;
 
-//    thời gian đóng thầu mới
+    //    thời gian đóng thầu mới
     private Date newCloseTime;
 
-//    thời gian mở thầu mới
+    //    thời gian mở thầu mới
     private Date newOpenTime;
-//
+    //
     private Integer validityBids;
 
     private String validityBidsTimeUnit;
@@ -112,25 +122,28 @@ public class BiddingPackage extends PersistableEntity<String> {
 
     private String modifiedValidityBidsTimeUnit;
 
-//    số đơn hàng = số văn thư, lấy từ đơn hàng
+    //    số đơn hàng = số văn thư, lấy từ đơn hàng
     private String divisionRefNos;
 
     //    đơn vị mua hàng
+    @Column(columnDefinition = "nvarchar(1000)")
     private String buyerUnit;
 
-//    lí do
+    //    lí do
+    @Column(columnDefinition = "nvarchar(4000)")
     private String reason;
 
-//    so lan gia han
+    //    so lan gia han
     private Long extensionNumber;
 
     //    thoi diem dang tin len Portal
     private Date biddingDocumentReleaseDate;
 
-   // loai goi thau: vat tu - supply, dich vu -service
+    // loai goi thau: vat tu - supply, dich vu -service
+    @Column(columnDefinition = "nvarchar(1000)")
     private String biddingForm;
 
-   // so luong nha thau da nop ho so du thau => số lượng nhà thầu đã nộp hồ sơ dự thầu
+    // so luong nha thau da nop ho so du thau => số lượng nhà thầu đã nộp hồ sơ dự thầu
     private Long documentSentVendor;
 
     // truong de xac dinh dieu kien mo thau, xin mo thau, xin gia hạn

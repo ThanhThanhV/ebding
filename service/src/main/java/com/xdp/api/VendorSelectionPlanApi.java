@@ -134,8 +134,9 @@ public class VendorSelectionPlanApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actorId,
                                                 @PathVariable String id, @RequestParam() String vendorId,
-                                                @RequestParam(required = false, defaultValue = "0") String reOffer) {
-        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, actorId, id, vendorId, reOffer));
+                                                @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                                @RequestParam(required = false) String type) {
+        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, actorId, id, vendorId, reOffer, type));
     }
 
     @PostMapping("/{biddingPackageCode}/items/update")
@@ -174,9 +175,8 @@ public class VendorSelectionPlanApi {
                                          @PathVariable String id,
                                          @RequestParam() String vendorId,
                                          @RequestParam(required = false, defaultValue = "0") String reOffer,
-                                         @RequestParam(required = false, defaultValue = "PORTAL") String type
-    ) {
-        return ResponseUtils.handlerSuccess(vspPartService.calculatePrice(companyId, actorId, id, vendorId, reOffer));
+                                         @RequestParam(required = false, defaultValue = "PORTAL") String type) {
+        return ResponseUtils.handlerSuccess(vspPartService.calculatePrice(companyId, actorId, id, vendorId, reOffer, type));
     }
 
 //    api lấy thông tin liên quan đấu thầu của phần điều chỉnh dự toán => lấy từ hồ sơ nhà thầu hoặc hiệu chỉnh báo giá

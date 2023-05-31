@@ -1989,6 +1989,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             for(BiddingPackageVendor bpVendor : bpVendors){
                 if(CompareUtil.compare(item.getVendorCode(), bpVendor.getCode())){
                     item.setSubmitMethod(bpVendor.getSubmitMethod());
+                    item.setSubmitDate(bpVendor.getSubmitDate());
+                    item.setEvaluationState(bpVendor.getEvaluationState());
+                    item.setState(bpVendor.getState());
                 }
             }
         }
@@ -2333,7 +2336,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         BigDecimal totalPriceEstimate = vspPartService.getCostEstimateByParts(cid, uid, biddingCode, partCodes);
 
-        if (totalPriceEstimate.compareTo(new BigDecimal(quotationPrice)) > 0){
+        if (totalPriceEstimate.compareTo(new BigDecimal(quotationPrice)) < 0){
             return "OVER_ESTIMATE_COST";
         } else {
             return "UNDER_ESTIMATE_COST";

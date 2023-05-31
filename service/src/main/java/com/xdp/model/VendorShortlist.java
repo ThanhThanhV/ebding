@@ -8,10 +8,7 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 
 @Entity
 @Data
@@ -27,8 +24,10 @@ public class VendorShortlist extends PersistableEntity<String> {
     private String id;
     private String biddingPackageCode;
     private String code;
+    @Column(columnDefinition = "nvarchar(1000)")
     private String name;
     private String email;
     private String phoneNumber;
+    @Column(columnDefinition = "nvarchar(1000)")
     private String representative;
 }

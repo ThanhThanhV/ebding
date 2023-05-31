@@ -27,15 +27,17 @@ public class PolicyAndDeploy extends PersistableEntity<String> {
     private String biddingId; // mã gói thầu
     @Column(columnDefinition = "nvarchar(255)")
     private String decisionId; // mã quyết định
-    @Column(columnDefinition = "nvarchar", length = 4000)
+    @Column(columnDefinition = "nvarchar(4000)")
     private String estimateReason;
-    @Column(columnDefinition = "nvarchar", length = 4000)
+    @Column(columnDefinition = "nvarchar(1000)")
     private String base; // căn cứ ...
     private String state;
+    @Column(columnDefinition = "nvarchar(2000)")
     private String cancelReason; //lí do hủy
     private String prNumber;
     private String ref;
     private String teams;
+    @Column(columnDefinition = "nvarchar(4000)")
     private String description;
     private String type;
     @Column(columnDefinition = "nvarchar(1000)")

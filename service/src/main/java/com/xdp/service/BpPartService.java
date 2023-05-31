@@ -35,7 +35,7 @@ public class BpPartService implements Loggable {
     }
 
     @Transactional
-    public void updateState(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> commands){
+    public void changeState(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> commands){
         List<BiddingPackagePart> biddingPackageParts = bpPartRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
         for(BiddingPackagePart item : biddingPackageParts){
