@@ -263,6 +263,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         singleContract.setLocationRecieve(command.getLocationRecieve());
         singleContract.setContactWareHouse(command.getContactWareHouse());
         singleContract.setNeedDocument(command.getNeedDocument());
+        singleContract.setContractType(command.getContractType());
+
         if (command.getPaymentDetail() != null) {
             singleContract.setPaymentDetail(new Gson().toJson(command.getPaymentDetail()));
         }
