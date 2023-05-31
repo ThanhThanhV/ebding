@@ -875,7 +875,7 @@ public class VspPartService implements Loggable {
         for (String partCode : partCodes){
             for (VendorSelectionPlanPart item : vspParts){
                 if(partCode.equals(item.getPartCode())){
-                    total = total.add(item.getGeneralTotalAmount());
+                    total = total.add(item.getGeneralNetPrice());
                 }
             }
         }
