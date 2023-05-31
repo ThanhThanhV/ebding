@@ -356,6 +356,8 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                         .note(rs.getString("note"))
                         .number(rs.getString("number"))
                         .state(rs.getString("state"))
+                        .letterCode(rs.getString("letter_code"))
+                        .signDate(rs.getDate("sign_date"))
                         .responseDate(responseDate)
                         .build();
                 if (rs.getString("same_question") != null) {
