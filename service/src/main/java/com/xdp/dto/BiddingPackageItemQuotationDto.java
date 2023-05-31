@@ -52,7 +52,7 @@ public class BiddingPackageItemQuotationDto {
     private String currencyUnit; // Đơn vị tiền tệ
     private BigDecimal packCost;
     private BigDecimal otherCost;
-    private BigDecimal preAmount; // giá trước thuế
+    private BigDecimal preAmount; // thành tiền
     private String reOffer;
     private String vendorName;
     private String type;

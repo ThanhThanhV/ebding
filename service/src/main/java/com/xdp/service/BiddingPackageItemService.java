@@ -215,6 +215,7 @@ public class BiddingPackageItemService implements Loggable {
                             .state("NEW")
                             .reOffer(reOffer)
                             .type(type)
+                            .newPricePerItem(item.getNewPricePerItem())
                             .build();
                     if (!reOffer.equals("0")) {
                         if (item.getNewPricePerItemPortal() == null) {
@@ -243,6 +244,7 @@ public class BiddingPackageItemService implements Loggable {
                         bpItem.setPackCost(item.getPackCost());
                         bpItem.setOtherCost(item.getOtherCost());
                         bpItem.setPreAmount(item.getPreAmount());
+                        bpItem.setNewPricePerItem(item.getNewPricePerItem());
                     }
                 }
             }
