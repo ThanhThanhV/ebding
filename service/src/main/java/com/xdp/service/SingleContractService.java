@@ -467,7 +467,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         Date now = Date.from(Instant.now());
         String POCode = "";
         if (singleContract.getPoNumber() == null) {
-            POCode = String.valueOf(now.getTime());
+            POCode = String.valueOf(now.getTime()).substring(3,13);
         } else POCode = singleContract.getPoNumber();
 
         singleContract.setPoCode(POCode);
@@ -556,6 +556,17 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             }
         }
 
+        //FILES
+
+        List<ReceiveEOfficeItemCommand> listFiles = Arrays.asList(new Gson().fromJson(singleContract.getAttachments(), ReceiveEOfficeItemCommand[].class));
+
+        for(ReceiveEOfficeItemCommand file : listFiles){
+            AttachmentsDto attachmentsDto = new AttachmentsDto();
+            attachmentsDto.setID(file.getId());
+            attachmentsDto.setFileName(file.getFileName());
+            attachmentsDto.setFileUrl(file.getFileUrl());
+            poAttachment.add(attachmentsDto);
+        }
         pushCommand.setPoHeader(poHeader);
         pushCommand.setItems(poItems);
         pushCommand.setFiles(poAttachment);
@@ -566,7 +577,6 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-po");
 
         singleContract.setSyncStatus("SYNCED");
-        singleContract.setPoNumber(POCode);
         repository.save(singleContract);
     }
 
@@ -579,6 +589,18 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (singleContract.get().getState().equals("NEW")) {
             repository.deleteById(id);
         }
+    }
+    @Transactional
+    public void recievePONumber(Long cid, String uid, PoReceiveCommand command) {
+        Optional<SingleContract> singleContract = repository.findByPoCodeAndStatus(command.getPoCode(), Constants.ENTITY_ACTIVE);
+        if (singleContract.isEmpty()) {
+            getLogger("fail");
+        } else {
+            singleContract.get().setPoNumber(command.getPoNumber());
+            singleContract.get().setSyncStatus(command.getStatus());
+            repository.save(singleContract.get());
+        }
+
     }
 
     @Transactional
@@ -599,6 +621,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (nextState.equals(SingleContractStateEnum.APPROVED.getValue()) && documentAction != null) {
             singleContract.setLetterNumber(documentAction.getSymbol());
             singleContract.setSignDay(documentAction.getApprovedDate());
+            singleContract.setAttachments(new Gson().toJson(documentAction.getFiles()));
             integratePO(cid, uid, id);
         }
 

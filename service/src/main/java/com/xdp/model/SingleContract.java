@@ -156,6 +156,7 @@ public class SingleContract extends PersistableEntity<String> {
     private String paymentDetail;
     private Date signDay;
     private String letterNumber;
+    private String attachments;
     private String state;
     private String syncStatus;
     private String poCode;
