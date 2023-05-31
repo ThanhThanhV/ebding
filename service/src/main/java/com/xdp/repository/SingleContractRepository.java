@@ -10,6 +10,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 
@@ -30,6 +31,8 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
     List<SingleContract> findByBiddingCodeAndStateInAndVendorCodeAndActive(String biddingCode, Set<String> state, String vendorCode, Boolean active);
 
     List<SingleContract> findByBiddingCodeAndStatus(String biddingCode, Integer status);
+
+    Optional<SingleContract> findByPoCodeAndStatus(String biddingCode, Integer status);
     List<SingleContract> findByBiddingCodeAndActive(String biddingCode, Boolean active);
 
     @Query(value = "SELECT d " +
