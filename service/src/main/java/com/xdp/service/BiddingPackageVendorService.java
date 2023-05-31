@@ -656,4 +656,26 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     public List<BiddingPackageVendor> findVendors(Long companyId, String biddingPackageCode, List<String> codes){
         return repository.findByCompanyIdAndBiddingPackageCodeAndCodeInAndStatus(companyId, biddingPackageCode, codes, Constants.ENTITY_ACTIVE);
     }
+
+    public BiddingPackageVendor changeSituationState(Long companyId, String userId, String id, HashMap<String, Object> cmd) {
+        BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new EBiddingException(400, "find-not-found"));
+        try {
+            String situationState = String.valueOf(cmd.get("state"));
+
+            if (SituationStateEnum.of(situationState) == null) throw new EBiddingException(400, "data_error");
+
+            vendor.setSituationState(situationState);
+
+            if (situationState.equals(SituationStateEnum.CONFIRMED.getValue())) {
+                vendor.setSituationSubmitDate(new Date());
+                vendor.setSituationSubmitMethod(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue());
+            }
+
+            return this.repository.save(vendor);
+
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            throw new EBiddingException(400, "data_error");
+        }
+    }
 }

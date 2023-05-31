@@ -31,10 +31,13 @@ public class BiddingDocument extends PersistableEntity<String> {
     private String numberDecision;
     @Column(columnDefinition = "nvarchar(255)")
     private String biddingDocumentName;
+    @Column(columnDefinition = "nvarchar(500)")
     private String biddingType; //Hình thức lựa chọn nhà thầu
+    @Column(columnDefinition = "nvarchar(500)")
     private String biddingMethod;
     @Column(columnDefinition = "nvarchar(2000)")
     private String sourceFund;
+    @Column(columnDefinition = "nvarchar(500)")
     private String contractMethod;
     private String processTime;
     private Long effectiveBiddingDocumentTime; // thời gian hiệu lực của HSDT
@@ -42,6 +45,7 @@ public class BiddingDocument extends PersistableEntity<String> {
     private Long warrantyTime;// cho HSYC // thời hạn bảo hành
     @Column(columnDefinition = "nvarchar(255)")
     private String warrantyUnit;// cho HSYC // đơn vị thời hạn bảo hành
+    @Column(columnDefinition = "nvarchar(500)")
     private String serviceLocation;// cho HSYC // địa điểm giao hàng
     private String bidCoverValue; // đảm bảo sự thầu
     @Column(columnDefinition = "nvarchar(255)")
@@ -61,6 +65,7 @@ public class BiddingDocument extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(4000)")
     private String rangeWorkingForSubvendor;
     private String evaluationId; // tiêu chuẩn đánh giá
+    @Column(columnDefinition = "nvarchar(4000)")
     private String rangeWorking; // phạm vi công việc
     private String state;
     private String vendorSelectionId;

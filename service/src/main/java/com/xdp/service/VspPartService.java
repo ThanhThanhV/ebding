@@ -436,9 +436,29 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartQuotationDto> filterItemsByBiddingCode(Long companyId, String uid, String biddingPackageCode, String vendorId, String reOffer) {
-        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer(vendorId, biddingPackageCode, reOffer);
+    public List<VspPartQuotationDto> filterItemsByBiddingCode(Long companyId, String uid, String biddingPackageCode,
+                                                              String vendorId, String reOffer, String type){
+        //bài toán cần giải quyết
+        //lấy dữ liệu báo giá theo lần thứ k
+        //nếu không có dữ liệu thì so sánh k với 0
+        //nếu k khác 0 nghĩa là báo giá lại thì lấy báo giá lần đầu (lần thứ 0)
+        //dựa theo xử lý tình huống sau đánh giá, lấy được thông tin nhà thầu nào được mời chào lại giá
+        //sau đó, mapping để hiển thị tương ứng
+        //nếu k == 0 thì lấy thông tin hàng hóa dịch vụ để thực hiện báo giá lần 0
+        //nếu có dữ liệu trả về báo giá lần thứ k thì lấy dữ liệu ra hiển thị
+        //bài toán lấy dữ liệu theo loại type
+        //FE truyền lên tham số type
+        //lấy dữ liệu theo type
+        //nếu không có dữ liệu theo type thì lấy mức thấp hơn để trả về
+        //cấu trúc bậc level
+        //báo giá trên web-portal < báo giá tại hồ sơ nhà thầu < hiệu chỉnh báo giá < biên bản đàm phán < báo giá lại
+        //kết hợp 2 bài toán trên để ra kết quả đúng
 
+        if(StringUtils.isEmpty(type)){
+            type = "COMMON";
+        }
+        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer(vendorId, biddingPackageCode, reOffer);
+        List<BiddingPackageItemQuotation> quotationOfItemsByType = determineQuotationByLevelType(checkQuotation, type);
         Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
 
         if (check.isEmpty()) {
@@ -466,13 +486,13 @@ public class VspPartService implements Loggable {
                     .collect(Collectors.toList());
 
             for (BiddingPackageItem item : items) {
-                if (checkQuotation.size() == 0) {
+                if (quotationOfItemsByType.size() == 0) {
 
                     //return thông tin mặc định của báo giá ban đầu
                     if (!reOffer.equals("0")) {
-                        //FIXME check type to get right quotation
                         List<BiddingPackageItemQuotation> checkQuotationRoot = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer(vendorId, biddingPackageCode, "0");
-                        for (BiddingPackageItemQuotation quo : checkQuotationRoot) {
+                        List<BiddingPackageItemQuotation> rootQuotationOfItemsByLevel = determineQuotationByLevelType(checkQuotationRoot, type);
+                        for (BiddingPackageItemQuotation quo : rootQuotationOfItemsByLevel) {
                             if (item.getId().equals(quo.getItemId())) {
                                 BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
                                 if (quo.getReOffer() == null) {
@@ -493,11 +513,11 @@ public class VspPartService implements Loggable {
                                 biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
                                 biddingPackageItemQuotationDto.setTax(quo.getTax());
                                 biddingPackageItemQuotationDto.setReOffer(quo.getReOffer());
+                                biddingPackageItemQuotationDto.setPreAmount(quo.getPreAmount());
+                                biddingPackageItemQuotationDto.setNewPricePerItem(quo.getNewPricePerItem());
                                 list.add(biddingPackageItemQuotationDto);
                             }
                         }
-
-
                         //return thông tin mặc định
                     } else {
                         BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
@@ -507,7 +527,7 @@ public class VspPartService implements Loggable {
 
                 } else {
                     //return thông tin mặc định của báo giá ban đầu
-                    for (BiddingPackageItemQuotation quo : checkQuotation) {
+                    for (BiddingPackageItemQuotation quo : quotationOfItemsByType) {
                         if (item.getId().equals(quo.getItemId())) {
                             BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
                             if (quo.getReOffer() == null) {
@@ -527,15 +547,15 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
                             biddingPackageItemQuotationDto.setTax(quo.getTax());
                             biddingPackageItemQuotationDto.setReOffer(quo.getReOffer());
+                            biddingPackageItemQuotationDto.setPreAmount(quo.getPreAmount());
+                            biddingPackageItemQuotationDto.setNewPricePerItem(quo.getNewPricePerItem());
                             list.add(biddingPackageItemQuotationDto);
                         }
-
                     }
                 }
-
             }
 
-            if (checkQuotation.size() == 0 && !reOffer.equals("0")) {
+            if (quotationOfItemsByType.size() == 0 && !reOffer.equals("0")) {
                 List<EvaluationDocumentCheckDto> checkCreate = new ArrayList<>();
                 List<BiddingPackageItemQuotationDto> result = new ArrayList<>();
                 List<HsLetterShortDto> shortDto = handleSituationLetterService.filterVendorsByBiddingPackage
@@ -564,15 +584,57 @@ public class VspPartService implements Loggable {
             } else {
                 part.getItems().addAll(list);
             }
-
-
         }
         return vspPartDtos;
     }
 
-    public List<CalculateQuotationDto> calculatePrice(Long companyId, String uid, String biddingPackageCode, String vendorCode, String reOffer) {
+    private List<BiddingPackageItemQuotation> determineQuotationByLevelType(List<BiddingPackageItemQuotation> quotations, String type){
+        List<String> level = new ArrayList<>();
+        if(CompareUtil.compare(type, QuotationTypeEnum.COMMON.getValue())){
+            level.add("COMMON");
+        }else if(CompareUtil.compare(type, QuotationTypeEnum.PORTAL.getValue())){
+            level.add("PORTAL");
+            level.add("COMMON");
+        }else if(CompareUtil.compare(type, QuotationTypeEnum.VENDOR_DOC.getValue())){
+            level.add("VENDOR_DOC");
+            level.add("PORTAL");
+            level.add("COMMON");
+        }else if(CompareUtil.compare(type, QuotationTypeEnum.ADJUST.getValue())){
+            level.add("ADJUST");
+            level.add("VENDOR_DOC");
+            level.add("PORTAL");
+            level.add("COMMON");
+        }else if(CompareUtil.compare(type, QuotationTypeEnum.NEGOTIATION_PROTOCOL.getValue())){
+            level.add("NEGOTIATION_PROTOCOL");
+            level.add("ADJUST");
+            level.add("VENDOR_DOC");
+            level.add("PORTAL");
+            level.add("COMMON");
+        }else if(CompareUtil.compare(type, QuotationTypeEnum.RE_OFFER.getValue())){
+            level.add("RE_OFFER");
+//            TODO có nên lấy từ biên bản đàm phán không?
+//            level.add("NEGOTIATION_PROTOCOL");
+            level.add("ADJUST");
+            level.add("VENDOR_DOC");
+            level.add("PORTAL");
+            level.add("COMMON");
+        }
+        for(String item : level){
+            List<BiddingPackageItemQuotation> latestQuotationOfItems = quotations
+                    .stream()
+                    .filter(o -> CompareUtil.compare(o.getType(), item))
+                    .collect(Collectors.toList());
+            if(latestQuotationOfItems.size() > 0) return latestQuotationOfItems;
+            break;
+        }
+        return quotations;
+    }
+
+    public List<CalculateQuotationDto> calculatePrice(Long companyId, String uid, String biddingPackageCode,
+                                                      String vendorCode, String reOffer,
+                                                      String type) {
         List<CalculateQuotationDto> result = new ArrayList<>();
-        List<VspPartQuotationDto> listItem = filterItemsByBiddingCode(companyId, uid, biddingPackageCode, vendorCode, reOffer);
+        List<VspPartQuotationDto> listItem = filterItemsByBiddingCode(companyId, uid, biddingPackageCode, vendorCode, reOffer, type);
 
         for (VspPartQuotationDto dto : listItem) {
             CalculateQuotationDto calculateDto = new CalculateQuotationDto();

@@ -470,6 +470,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             POCode = String.valueOf(now.getTime());
         } else POCode = singleContract.getPoNumber();
 
+        singleContract.setPoCode(POCode);
+
         BigDecimal totalCost = new BigDecimal(0);
         Integer countLine = 0;
         Integer number = 1;

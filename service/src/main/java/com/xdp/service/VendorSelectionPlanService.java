@@ -1,19 +1,18 @@
 package com.xdp.service;
 
+import com.xdp.command.BpPartCreateUpdateCommand;
 import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.VspCreateUpdateCommand;
 import com.xdp.command.VspPartCreateCommand;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
-import com.xdp.lib.utils.MapperUtils;
-import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.lib.utils.*;
 import com.xdp.model.VendorSelectionPlan;
 import com.xdp.model.VendorSelectionPlanDecision;
 import com.xdp.repository.VendorSelectionPlanDecisionRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.DateFormatter;
+import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.QuotationTypeEnum;
 import com.xdp.utils.enums.VspStateEnum;
@@ -37,10 +36,10 @@ import java.util.stream.IntStream;
 public class VendorSelectionPlanService implements Loggable {
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private final VendorSelectionPlanDecisionRepository vendorSelectionPlanDecisionRepository;
-    private final BiddingPackageService biddingPackageService;
     private final VspPartService vspPartService;
     private final VspDecisionService vspDecisionService;
     private final StateService stateService;
+    private final BpPartService bpPartService;
 
     @Transactional(readOnly = true)
     public Page<VendorSelectionPlanDto> filter(Long companyId, String actor, String query, List<String> state,
@@ -228,6 +227,20 @@ public class VendorSelectionPlanService implements Loggable {
             vsp.setReply(reason);
         }
         vsp = vendorSelectionPlanRepository.save(vsp);
+
+        if(VspStateEnum.CONFIRMED.getValue().equals(vsp.getState())){
+            List<VspPartDto> vspPartDtos = vspPartService.filterItemsByParts
+                    (companyId, id, null, com.xdp.utils.constant.Constants.PART_LEVEL);
+            List<BpPartCreateUpdateCommand> commands = new ArrayList<>();
+            for(VspPartDto item : vspPartDtos){
+                BpPartCreateUpdateCommand command = BpPartCreateUpdateCommand.builder()
+                        .partCode(item.getPartCode())
+                        .state(BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue())
+                        .build();
+                commands.add(command);
+            }
+            bpPartService.create(companyId, vsp.getBiddingPackageCode(), commands);
+        }
 
         // save part to package
         if (Objects.equals(vsp.getState(), VspStateEnum.APPROVED.getValue())) {

@@ -54,7 +54,6 @@ public class BiddingPackageService implements Loggable {
     private final ObjectMapper objectMapper;
     private final BpPartService bpPartService;
 
-
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
                                           List<String> vendorSelectionMethod, List<String> contractType,
@@ -81,7 +80,7 @@ public class BiddingPackageService implements Loggable {
         }
         if (isCanceled != null && isCanceled != 1) isCanceled = null;
         if (canCancel != null && canCancel != 1) canCancel = null;
-        String overCostEstimate = "";
+        String overCostEstimate;
         if (canCreateDocumentary != null && canCreateDocumentary){
             overCostEstimate = "OVER_ESTIMATE_COST";
         } else if (canCreateDocumentary != null){
@@ -502,10 +501,9 @@ public class BiddingPackageService implements Loggable {
         if(bpHadTenderInvitationLetters.isEmpty()){
             return bpBdInterfaces;
         }
-        List<BpBdInterface> result = bpBdInterfaces.stream()
+        return bpBdInterfaces.stream()
                 .filter(item -> !bpHadTenderInvitationLetters.contains(item.getBiddingPackageCode()))
                 .collect(Collectors.toList());
-        return result;
     }
 
     @Transactional(readOnly = true)
@@ -627,8 +625,7 @@ public class BiddingPackageService implements Loggable {
         if(dto.isEmpty()){
             throw new BusinessException("bidding_package_not_found");
         }
-        PortalBiddingPackageDto portalBiddingPackageDto = MapperUtils.map(dto.get(0), PortalBiddingPackageDto.class);
-        return portalBiddingPackageDto;
+        return MapperUtils.map(dto.get(0), PortalBiddingPackageDto.class);
     }
 
     public void reminderClosePackage(Long companyId, String biddingPackageCode, Date closeBiddingDate) {
@@ -764,6 +761,21 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setBidEffectiveCoverTime(bidEffectiveCoverTime);
         biddingPackage.setBidEffectiveCoverUnit(bidEffectiveCoverUnit);
         biddingPackageRepository.save(biddingPackage);
+    }
+
+    @Transactional
+    public void updateStateByHandleSituationLetter(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> bpCommands){
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        if(biddingPackageOptional.isEmpty()){
+            throw new BusinessException("bidding_package_not_found");
+        }
+        BiddingPackage biddingPackage = biddingPackageOptional.get();
+        biddingPackage.setState(BiddingPackageEnum.HANDLE_SITUATION.getValue());
+        biddingPackage.setModifiedDate(Date.from(Instant.now()));
+        biddingPackageRepository.save(biddingPackage);
+
+        bpPartService.changeState(companyId, biddingPackageCode, bpCommands);
     }
 
     private List<Long> findNumbersRelatedVendor(Long companyId, String biddingPackageCode, Long currentDocumentSentVendor) {
