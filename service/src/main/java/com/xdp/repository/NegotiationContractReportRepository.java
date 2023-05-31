@@ -25,6 +25,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateIn(String type, String biddingCode, Set<String> state);
 //    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateAndVendorCode(String type, String biddingCode, String state, String vendorCode);
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateOrderByCreateDateDesc(String type, String biddingCode, String state);
+    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateNotInOrderByCreateDateDesc(String type, String biddingCode, Set<String> state);
 
     @Query(value = "select br " +
             "from NegotiationContractReport as br " +

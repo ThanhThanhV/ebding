@@ -131,9 +131,10 @@ public class SingleContract extends PersistableEntity<String> {
     private String currencyPay; // đồng tiền thanh toán
     @Column(columnDefinition = "nvarchar(500)")
     private String paymentMethod;
-    private Integer deliveryTime; // thời hạn giao hàng
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String deliveryTime; // thời hạn giao hàng
     @Column(columnDefinition = "nvarchar(500)")
-    private String deliveryUnit; // thời hạn giao hàng
+    private String deliveryUnit;
     @Column(columnDefinition = "nvarchar(500)")
     private String mileStone; // mốc thời gian
     private Integer validContract;
