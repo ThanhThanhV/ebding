@@ -556,6 +556,17 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             }
         }
 
+        //FILES
+
+        List<ReceiveEOfficeItemCommand> listFiles = Arrays.asList(new Gson().fromJson(singleContract.getAttachments(), ReceiveEOfficeItemCommand[].class));
+
+        for(ReceiveEOfficeItemCommand file : listFiles){
+            AttachmentsDto attachmentsDto = new AttachmentsDto();
+            attachmentsDto.setID(file.getId());
+            attachmentsDto.setFileName(file.getFileName());
+            attachmentsDto.setFileUrl(file.getFileUrl());
+            poAttachment.add(attachmentsDto);
+        }
         pushCommand.setPoHeader(poHeader);
         pushCommand.setItems(poItems);
         pushCommand.setFiles(poAttachment);
@@ -610,6 +621,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (nextState.equals(SingleContractStateEnum.APPROVED.getValue()) && documentAction != null) {
             singleContract.setLetterNumber(documentAction.getSymbol());
             singleContract.setSignDay(documentAction.getApprovedDate());
+            singleContract.setAttachments(new Gson().toJson(documentAction.getFiles()));
             integratePO(cid, uid, id);
         }
 
