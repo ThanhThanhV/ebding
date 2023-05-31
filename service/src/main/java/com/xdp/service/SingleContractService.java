@@ -566,7 +566,6 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-po");
 
         singleContract.setSyncStatus("SYNCED");
-        singleContract.setPoNumber(POCode);
         repository.save(singleContract);
     }
 
@@ -579,6 +578,18 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (singleContract.get().getState().equals("NEW")) {
             repository.deleteById(id);
         }
+    }
+    @Transactional
+    public void recievePONumber(Long cid, String uid, PoReceiveCommand command) {
+        Optional<SingleContract> singleContract = repository.findByPoCodeAndStatus(command.getPoCode(), Constants.ENTITY_ACTIVE);
+        if (singleContract.isEmpty()) {
+            getLogger("fail");
+        } else {
+            singleContract.get().setPoNumber(command.getPoNumber());
+            singleContract.get().setSyncStatus(command.getStatus());
+            repository.save(singleContract.get());
+        }
+
     }
 
     @Transactional
