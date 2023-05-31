@@ -151,8 +151,13 @@ public class BiddingPackageApprovalService implements Loggable {
         biddingPackageApproval.setState(stateCommand.getNextState());
         biddingPackageApproval.setModifiedDate(Date.from(Instant.now()));
         if(BpApprovalStateEnum.APPROVED.getValue().equals(stateCommand.getNextState())){
-            biddingPackageService.changeState(companyId, actorId, biddingPackageApproval.getBiddingPackageCode(),
-                    BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue(), null);
+            String state = null;
+            if(BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equals(biddingPackageApproval.getType())){
+                state = BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue();
+            }else if(BpApprovalTypeEnum.TECHNICAL_APPROVAL.getValue().equals(biddingPackageApproval.getType())){
+                state = BiddingPackageEnum.COMPLETE_TECHNICAL_PROPOSAL.getValue();
+            }
+            biddingPackageService.changeState(companyId, actorId, biddingPackageApproval.getBiddingPackageCode(), state, null);
         }
         if(BpApprovalStateEnum.CANCELED.getValue().equals(stateCommand.getNextState())
                 && BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equals(biddingPackageApproval.getType())){
