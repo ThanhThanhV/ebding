@@ -41,6 +41,7 @@ public class NegotiationContractReportService {
     private final NegotiationContractReportRepository negotiationContractReportRepository;
     private final NegotiationContractReportDetailRepository negotiationContractReportDetailRepository;
     private final EvaluationDocumentService evaluationDocumentService;
+    private final BiddingPackageService biddingPackageService;
 
     private final StateService stateService;
     private final VendorSelectionPlanService vendorSelectionPlanService;
@@ -727,6 +728,13 @@ public class NegotiationContractReportService {
         return result;
     }
 
+//    public Boolean canCreateBCKQDP(Long cid, String uid){
+//        List<NegotiationContractReport> check =
+//                negotiationContractReportRepository.findByTypeAndStateIn("BBDPHD", Set.of("APPROVED"));
+//
+//
+//    }
+
     public List<VendorEvaluationDto> getListVendor(Long cid, String uid, String biddingCode, String reOffer) {
 
         List<VendorEvaluationDto> result = new ArrayList<>();
@@ -1114,4 +1122,11 @@ public class NegotiationContractReportService {
         }
         negotiationContractReportRepository.saveAll(negotiationContractReports);
     }
+
+//    @Transactional
+//    public void getListBiddingPackage(Long cid, String actorId, Pageable pageable) {
+//
+//        biddingPackageService.filterByCodes(cid, new ArrayList<>(ids), null,null,
+//                null,null, null, null, pageable);
+//    }
 }
