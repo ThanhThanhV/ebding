@@ -56,5 +56,8 @@ public class BpEvaluationCancelListener  implements InternalEventListener<BpEval
 
 //        cap nhat trang thai hop dong thanh huy
         singleContractService.cancel(companyId, actorId, biddingPackageCode, task);
+
+//        cap nhat trang thai danh gia nha thau
+        biddingPackageVendorService.changeEvaluationStateByCancelBiddingPackage(companyId, biddingPackageCode);
     }
 }
