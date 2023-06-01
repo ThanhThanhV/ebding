@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Entity
@@ -85,4 +86,5 @@ public class NegotiationContractReportDetail extends PersistableEntity<String> {
     private String evaluationId; // id đánh giá tài chính
     private String mailStatus; // trạng thái gửi mail
     private Boolean isUse;
+    private BigDecimal totalSale;
 }

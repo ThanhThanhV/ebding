@@ -237,6 +237,7 @@ public class NegotiationContractReportService {
                     .warrantyPeriod(item.getWarrantyPeriod())
                     .accept(item.getAccept())
                     .vendorCode(item.getVendorCode())
+                    .totalSale(item.getTotalSale())
                     .build();
             partCode.add(item.getPartCode());
             if (item.getReportContent() != null) {
@@ -360,6 +361,7 @@ public class NegotiationContractReportService {
                 detail.setSelectionPlanId(command.getSelectionPlanId());
                 detail.setWarrantyPeriod(command.getWarrantyPeriod());
                 detail.setExecutedContract(command.getExecutedContract());
+                detail.setTotalSale(command.getTotalSale());
 
                 if (command.getTotalPrice() != null) {
                     detail.setTotalPrice(new Gson().toJson(command.getTotalPrice()));
@@ -725,7 +727,7 @@ public class NegotiationContractReportService {
         return result;
     }
 
-    public List<VendorEvaluationDto> getListVendor(Long cid, String uid, String biddingCode, String reOffer, String partCode) {
+    public List<VendorEvaluationDto> getListVendor(Long cid, String uid, String biddingCode, String reOffer) {
 
         List<VendorEvaluationDto> result = new ArrayList<>();
 
@@ -738,17 +740,17 @@ public class NegotiationContractReportService {
         }
 
         List<NegotiationContractReportDetail> list =
-                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndPartCodeAndStatus(ids, "FAIL", partCode, Constants.ENTITY_ACTIVE);
+                negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "FAIL", Constants.ENTITY_ACTIVE);
         Set<String> vendorFail = new HashSet<>();
 
         for (NegotiationContractReportDetail partDone : list) {
-            vendorFail.add(partDone.getVendorCode());
+            vendorFail.add(partDone.getVendorCode() + partDone.getPartCode());
         }
         //@@TODO cần check xem reOffer
         List<VendorEvaluationDto> evaDto = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", "0", "PASS", null);
 
         for (VendorEvaluationDto vendorDone : evaDto) {
-            if (partCode.equals(vendorDone.getPartCode()) && !vendorFail.contains(vendorDone.getVendorCode())) {
+            if (!vendorFail.contains(vendorDone.getVendorCode() + vendorDone.getPartCode())) {
                 result.add(vendorDone);
             }
         }
