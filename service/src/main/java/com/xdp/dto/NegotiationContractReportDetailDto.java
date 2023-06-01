@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
@@ -40,6 +41,7 @@ public class NegotiationContractReportDetailDto {
     private String vendorCode; // mã nhà thầu
     private String evaluationId; // mã nhà thầu
     private String mailStatus;
+    private BigDecimal totalSale;
 
     public List<NegotiationBuyerDto> getNegotiationBuyer() {
         try {
