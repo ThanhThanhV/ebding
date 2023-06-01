@@ -2220,9 +2220,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .active(true)
                         .type(item.getType())
                         .groupEvaluation(item.getGroupEvaluation())
+                        .finalEvaluation(false)
                         .build();
                 if (item.getFinalEvaluation()) {
                     evaluationDocument.setState("NEW");
+                    evaluationDocument.setFinalEvaluation(true);
                 }
                 oldIds.add(item.getId());
                 result.add(evaluationDocument);
