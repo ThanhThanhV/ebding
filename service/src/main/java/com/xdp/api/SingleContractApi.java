@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.command.PoReceiveCommand;
 import com.xdp.command.SingleContractCommand;
 import com.xdp.command.SingleContractFilterCommand;
 import com.xdp.lib.annotation.ActionMapping;
@@ -111,11 +112,24 @@ public class SingleContractApi extends BaseApi<Document, String> {
         }
     }
 
+    @PostMapping(value = "/receive-poNumber")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity recievePONumber(@RequestHeader("uid") String userId,
+                                          @RequestHeader("cid") Long companyId,
+                                          @RequestBody() PoReceiveCommand command) {
+        try {
+            service.recievePONumber(companyId, userId, command);
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
     @DeleteMapping(value = "/{id}/delete")
     @ActionMapping(action = {EBidPermission.DELETE, EBidPermission.ADMIN})
     public ResponseEntity delete(@RequestHeader("uid") String userId,
-                               @RequestHeader("cid") Long companyId,
-                               @PathVariable("id") String id) {
+                                 @RequestHeader("cid") Long companyId,
+                                 @PathVariable("id") String id) {
         try {
             service.delete(companyId, userId, id);
             return ResponseUtils.handlerSuccess();
