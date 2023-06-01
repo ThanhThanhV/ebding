@@ -163,10 +163,9 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getListVendor(@RequestHeader("cid") Long companyId,
                                         @RequestHeader("uid") String userId,
-                                        @RequestParam String partCode,
                                         @RequestParam(required = false, defaultValue = "0") String reOffer,
                                         @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendor(companyId, userId, biddingCode, reOffer, partCode));
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendor(companyId, userId, biddingCode, reOffer));
     }
 
     @GetMapping("/success/{biddingCode}")
