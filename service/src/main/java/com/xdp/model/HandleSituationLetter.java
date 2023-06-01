@@ -78,4 +78,7 @@ public class HandleSituationLetter extends PersistableEntity<String> {
 
     // thời gian phê duyệt @@@FIXME: khi phê duyệt, phải update ngày cho trường này
     private Date approvedTime;
+
+//    luu ref id khi thuc hien huy danh gia o goi thau
+    private String task;
 }

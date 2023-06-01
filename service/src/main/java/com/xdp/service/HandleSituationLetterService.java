@@ -510,6 +510,21 @@ public class HandleSituationLetterService implements Loggable {
                 .collect(Collectors.toList());
     }
 
+    @Transactional
+    public void changeStateAfterCancelBiddingPackage(Long companyId, String biddingPackageCode, String task){
+        List<HandleSituationLetter> hsLetters = handleSituationLetterRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        Date now = Date.from(Instant.now());
+        for(HandleSituationLetter item : hsLetters){
+            if(!HsStateEnum.CANCELED.getValue().equals(item.getState())){
+                item.setState(HsStateEnum.CANCELED.getValue());
+                item.setTask(task);
+                item.setModifiedDate(now);
+            }
+        }
+        handleSituationLetterRepository.saveAll(hsLetters);
+    }
+
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
