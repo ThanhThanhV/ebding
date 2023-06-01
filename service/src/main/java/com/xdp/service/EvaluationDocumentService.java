@@ -223,9 +223,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Set<String> checkVendorDup = new HashSet<>();
             for (EvaluationDocumentCheckDto vendor : listVendorFilter) {
                 Map<String, BigDecimal> totalPriceQuotation = new HashMap<>();
+                Map<String, BigDecimal> salePriceQuotation = new HashMap<>();
                 // để tính giá báo giá với mỗi phần và vendor
                 for (BidsBaseInfoDto check : listPartAndVendor) {
                     totalPriceQuotation.put(check.getVendorCode() + check.getPartCode(), check.getBidAmount());
+                    salePriceQuotation.put(check.getVendorCode() + check.getPartCode(), check.getDiscountAmount());
                 }
 
                 //check xem part nào có vendor nào
@@ -262,6 +264,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         partQuotationFinanceDto.setStatus(Constants.NEW);
                         if (evaluationType.getEvaluationCode().equals("DGTC")) {
                             item.setQuotationPrice(totalPriceQuotation.get(vendorPart));
+                            item.setSalePrice(salePriceQuotation.get(vendorPart));
                         }
                         EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
 //                        if (item.getQuotationPrice() != null) {
@@ -881,7 +884,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         count++;
                         countPass.put(i.getEvaluationDocumentId(), count);
                     }
-                } else if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL")) { //if (evaluationMethod.equals("PASS_OR_FAIL")) {
+                }
+                else if (check.get(0).getEvaluationMethod().equals("PASS_OR_FAIL")) {
+                    //if (evaluationMethod.equals("PASS_OR_FAIL")) {
                     // check loại đánh giá là đat/không đạt
 
                     if (countPassTotal.get(i.getEvaluationDocumentId()) == null) {
@@ -1493,6 +1498,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
                     if (evaluationDocumentDetail.getKeyFinance() != null && (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDTSSL") || evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDTSSL"))) {
                         evaluationDocumentDetail.setValue(evaluationDocumentIds.get(evaluationId).getQuotationPrice());
+                    }
+
+                    if (evaluationDocumentDetail.getKeyFinance() != null && (evaluationDocumentDetail.getKeyFinance().equals("GTN_GG") || evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GG"))) {
+                        evaluationDocumentDetail.setValue(evaluationDocumentIds.get(evaluationId).getSalePrice());
                     }
 
                     if (evaluationDocumentIds.get(evaluationId).getEvaluationMethod().equals("PASS_OR_FAIL")) {
