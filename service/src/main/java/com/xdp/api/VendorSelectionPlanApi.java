@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.command.QuotationItemConfirmCommand;
 import com.xdp.command.VspCreateUpdateCommand;
 import com.xdp.command.VspPartCreateCommand;
 import com.xdp.command.VspStateCommand;
@@ -199,5 +200,14 @@ public class VendorSelectionPlanApi {
                                                                @RequestParam List<String> type) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getQuotationItemsForNegotiation
                 (companyId, biddingPackageCode, reOffer, type));
+    }
+
+    @PutMapping("/bidding-package/{code}/confirm-quotation")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity confirmQuotation(@RequestHeader("cid") Long companyId,
+                                           @RequestHeader("cid") String actorId,
+                                           @PathVariable("code") String biddingPackageCode,
+                                           @RequestBody QuotationItemConfirmCommand command){
+        return ResponseUtils.handlerSuccess();
     }
 }

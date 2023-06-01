@@ -37,6 +37,7 @@ public class VendorSelectionPlan extends PersistableEntity<String> {
     private String fundResource;
     private String prNumbers;
     private String divisionRefNos;
+//    thời gian thực hiện hợp đồng
     private String durationOfContract;
     private String estimateStartTime;
     private Integer publishTimeNo;

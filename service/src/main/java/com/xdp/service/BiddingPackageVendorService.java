@@ -637,7 +637,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
     public void validSentLetter(Long cid, String id) {
         BiddingPackageVendor vendor = this.getById(id);
-        if (vendor.getPushLetterState().equals(BpVendorPushStateEnum.WAITING.getValue())) {
+        if (vendor.getPushLetterState() != null && vendor.getPushLetterState().equals(BpVendorPushStateEnum.WAITING.getValue())) {
             BiddingPackage biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class)
                     .findByCodeAndStatus(vendor.getBiddingPackageCode(), ENTITY_ACTIVE).orElseThrow(() -> new EBiddingException(400, "not-found"));
             if (List.of(
