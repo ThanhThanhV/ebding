@@ -1348,7 +1348,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<EvaluationDocumentDetail> listEvaluation;
 
         List<EvaluationDocument> evaTech;
-        if (task == null || task == 0) {
+        if (task == null) {
             evaluationDocument = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActive(biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, true);
             evaTech = repository.findByBiddingCodeAndTypeAndEvaluationTypeAndFinalEvaluationAndStatusAndActive(biddingCode, "KT", "DGKT", true, Constants.ENTITY_ACTIVE, true);
         }
