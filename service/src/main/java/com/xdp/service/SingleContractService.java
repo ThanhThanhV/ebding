@@ -263,6 +263,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         singleContract.setLocationRecieve(command.getLocationRecieve());
         singleContract.setContactWareHouse(command.getContactWareHouse());
         singleContract.setNeedDocument(command.getNeedDocument());
+        singleContract.setContractType(command.getContractType());
+
         if (command.getPaymentDetail() != null) {
             singleContract.setPaymentDetail(new Gson().toJson(command.getPaymentDetail()));
         }
@@ -467,7 +469,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         Date now = Date.from(Instant.now());
         String POCode = "";
         if (singleContract.getPoNumber() == null) {
-            POCode = String.valueOf(now.getTime());
+            POCode = String.valueOf(now.getTime()).substring(3,13);
         } else POCode = singleContract.getPoNumber();
 
         singleContract.setPoCode(POCode);
