@@ -97,4 +97,6 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
 
     List<BiddingPackageVendor> findByCompanyIdAndBiddingPackageCodeAndCodeInAndStatus
             (Long companyId, String biddingPackageCode, List<String> codes, int status);
+
+    List<BiddingPackageVendor> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
 }

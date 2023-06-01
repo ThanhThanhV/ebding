@@ -24,6 +24,7 @@ public class BpEvaluationCancelListener  implements InternalEventListener<BpEval
     private final EvaluationDocumentService evaluationDocumentService;
     private final SingleContractService singleContractService;
     private final BiddingPackageVendorService biddingPackageVendorService;
+    private final HandleSituationLetterService handleSituationLetterService;
 
     @Override
     @EventListener
@@ -56,5 +57,11 @@ public class BpEvaluationCancelListener  implements InternalEventListener<BpEval
 
 //        cap nhat trang thai hop dong thanh huy
         singleContractService.cancel(companyId, actorId, biddingPackageCode, task);
+
+//        cap nhat trang thai danh gia nha thau
+        biddingPackageVendorService.changeEvaluationStateByCancelBiddingPackage(companyId, biddingPackageCode);
+
+//        cap nhat trang thai xu ly tinh huong thanh huy
+        handleSituationLetterService.changeStateAfterCancelBiddingPackage(companyId, biddingPackageCode, task);
     }
 }

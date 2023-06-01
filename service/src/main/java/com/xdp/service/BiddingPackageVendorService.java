@@ -678,4 +678,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             throw new EBiddingException(400, "data_error");
         }
     }
+
+    @Transactional
+    public void changeEvaluationStateByCancelBiddingPackage(Long companyId, String biddingPackage){
+        List<BiddingPackageVendor> vendors = repository.findByCompanyIdAndBiddingPackageCode(companyId, biddingPackage);
+        for(BiddingPackageVendor item : vendors){
+            item.setEvaluationState(BpVendorEvaluationStateEnum.NOT_YET.getValue());
+        }
+        repository.saveAll(vendors);
+    }
 }
