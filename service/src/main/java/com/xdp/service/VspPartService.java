@@ -515,6 +515,7 @@ public class VspPartService implements Loggable {
                                 biddingPackageItemQuotationDto.setReOffer(quo.getReOffer());
                                 biddingPackageItemQuotationDto.setPreAmount(quo.getPreAmount());
                                 biddingPackageItemQuotationDto.setNewPricePerItem(quo.getNewPricePerItem());
+                                biddingPackageItemQuotationDto.setType(quo.getType());
                                 list.add(biddingPackageItemQuotationDto);
                             }
                         }
@@ -549,6 +550,7 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setReOffer(quo.getReOffer());
                             biddingPackageItemQuotationDto.setPreAmount(quo.getPreAmount());
                             biddingPackageItemQuotationDto.setNewPricePerItem(quo.getNewPricePerItem());
+                            biddingPackageItemQuotationDto.setType(quo.getType());
                             list.add(biddingPackageItemQuotationDto);
                         }
                     }
@@ -619,13 +621,22 @@ public class VspPartService implements Loggable {
             level.add("PORTAL");
             level.add("COMMON");
         }
+        Map<String, List<BiddingPackageItemQuotation>> map = new HashMap<>();
         for(String item : level){
-            List<BiddingPackageItemQuotation> latestQuotationOfItems = quotations
-                    .stream()
-                    .filter(o -> CompareUtil.compare(o.getType(), item))
-                    .collect(Collectors.toList());
-            if(latestQuotationOfItems.size() > 0) return latestQuotationOfItems;
-            break;
+            for(BiddingPackageItemQuotation quotationItem : quotations){
+                if(!map.containsKey(item)){
+                    map.put(item, new ArrayList<>());
+                }
+                if(CompareUtil.compare(quotationItem.getType(), item)){
+                    map.get(item).add(quotationItem);
+                }
+            }
+        }
+
+        for(Map.Entry<String, List<BiddingPackageItemQuotation>> entry: map.entrySet()){
+            if(entry.getValue().size() > 0){
+                return entry.getValue();
+            }
         }
         return quotations;
     }
