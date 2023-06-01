@@ -23,6 +23,7 @@ public class BpEvaluationCancelListener  implements InternalEventListener<BpEval
     private final NegotiationContractReportService negotiationContractReportService;
     private final EvaluationDocumentService evaluationDocumentService;
     private final SingleContractService singleContractService;
+    private final BiddingPackageVendorService biddingPackageVendorService;
 
     @Override
     @EventListener
