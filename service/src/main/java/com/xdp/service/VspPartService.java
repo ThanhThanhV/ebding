@@ -590,6 +590,21 @@ public class VspPartService implements Loggable {
                 part.getItems().addAll(list);
             }
         }
+
+//        determine quote price of items by vendor is confirmed
+        Boolean confirmed = Boolean.FALSE;
+        if(vspPartDtos.size() > 0){
+            List<BiddingPackageItemQuotationDto> items = vspPartDtos.get(0).getItems();
+            if(items.size() > 0){
+                String stateOfItem = items.get(0).getState();
+                if(QUOTED.equals(stateOfItem)){
+                    confirmed = Boolean.TRUE;
+                }
+            }
+        }
+        for(VspPartQuotationDto item : vspPartDtos){
+            item.setConfirmed(confirmed);
+        }
         return vspPartDtos;
     }
 
