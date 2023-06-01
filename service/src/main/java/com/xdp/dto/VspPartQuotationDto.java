@@ -28,5 +28,6 @@ public class VspPartQuotationDto {
     private String vendorCode;
     private String vendorName;
     private String rank;
+    private Boolean confirmed;
     private List<BiddingPackageItemQuotationDto> items;
 }
