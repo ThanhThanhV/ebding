@@ -639,7 +639,7 @@ public class VspPartService implements Loggable {
             level.add("PORTAL");
             level.add("COMMON");
         }
-        Map<String, List<BiddingPackageItemQuotation>> map = new HashMap<>();
+        Map<String, List<BiddingPackageItemQuotation>> map = new LinkedHashMap<>();
         for (String item : level) {
             for (BiddingPackageItemQuotation quotationItem : quotations) {
                 if (!map.containsKey(item)) {
