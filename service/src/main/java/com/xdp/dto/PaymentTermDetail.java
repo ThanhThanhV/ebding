@@ -17,7 +17,7 @@ import java.util.Date;
 public class PaymentTermDetail {
     private String timeNo;
     private String percentage;
-    private Date deadlinePayDate;
+    private String deadlinePayDate;
     private BigDecimal price;
     private String timeUnit;
     private String mileStone;

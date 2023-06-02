@@ -267,8 +267,9 @@ public class EvaluationDocumentApi {
     public ResponseEntity getVersionTech(@RequestHeader("cid") Long cid,
                                          @RequestHeader("uid") String uid,
                                          @RequestParam String evaluationType,
+                                         @RequestParam(required = false, defaultValue = "0") String reOffer,
                                          @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getVersionFinance(cid, uid, biddingCode, evaluationType));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getVersionFinance(cid, uid, biddingCode, evaluationType, reOffer));
     }
 
     @GetMapping("/check/estimate-cost/{biddingCode}")
@@ -278,6 +279,13 @@ public class EvaluationDocumentApi {
                                          @RequestParam(required = false, defaultValue = "0") String reOffer,
                                          @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.checkOverEstimateCost(cid, uid, biddingCode, reOffer));
+    }
+    @GetMapping("/test-cancel/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity testCancel(@RequestHeader("cid") Long cid,
+                                         @RequestHeader("uid") String uid,
+                                         @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.testCancel(cid, uid, biddingCode));
     }
 
 

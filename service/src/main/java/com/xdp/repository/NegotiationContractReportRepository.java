@@ -23,6 +23,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
     List<NegotiationContractReport> findByTypeAndBiddingCode(String type, String biddingCode);
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndState(String type, String biddingCode, String state);
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateIn(String type, String biddingCode, Set<String> state);
+    List<NegotiationContractReport> findByTypeAndStateIn(String type, Set<String> state);
 //    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateAndVendorCode(String type, String biddingCode, String state, String vendorCode);
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateOrderByCreateDateDesc(String type, String biddingCode, String state);
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateNotInOrderByCreateDateDesc(String type, String biddingCode, Set<String> state);
@@ -53,4 +54,8 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
 
     List<NegotiationContractReport> findByCompanyIdAndBiddingCodeAndStatusAndStateNot
             (Long companyId, String biddingCode, int status, String state);
+
+    List<NegotiationContractReport> findByCompanyIdAndStatusAndTypeAndStateNotIn(Long companyId, int status, String type, Set<String> state);
+
+    List<NegotiationContractReport> findByCompanyIdAndTypeAndStatus(Long companyId, String type, int status);
 }

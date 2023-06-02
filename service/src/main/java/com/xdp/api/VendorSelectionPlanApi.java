@@ -202,12 +202,14 @@ public class VendorSelectionPlanApi {
                 (companyId, biddingPackageCode, reOffer, type));
     }
 
+//    api chốt báo giá ở các màn hồ sơ nhà thầu, hiệu chỉnh báo giá, biên bản đàm phán, chào lại giá
     @PutMapping("/bidding-package/{code}/confirm-quotation")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity confirmQuotation(@RequestHeader("cid") Long companyId,
                                            @RequestHeader("cid") String actorId,
                                            @PathVariable("code") String biddingPackageCode,
-                                           @RequestBody QuotationItemConfirmCommand command){
+                                           @RequestBody @Valid QuotationItemConfirmCommand command){
+        vspPartService.confirmQuotationOfItems(companyId, actorId, biddingPackageCode, command);
         return ResponseUtils.handlerSuccess();
     }
 }
