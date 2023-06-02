@@ -177,7 +177,7 @@ public class NegotiationContractReportApi {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendorSuccessInPart(companyId, userId, biddingCode, reOffer));
     }
 
-//    api lay thong tin nha thau va hang hoa dich vu theo nha thau de tao phe duyet ket qua lua chon nha thau
+//    api lay thong tin nha thau va hang hoa dich vu theo nha thau de tao phe duyet ket qua lua ch  on nha thau
 //    version 1
     @Deprecated
     @GetMapping("/bidding-package/{biddingCode}/apply-document-appraisal-report")
@@ -239,5 +239,12 @@ public class NegotiationContractReportApi {
         }catch (Exception ex){
             return ResponseUtils.handlerException(ex);
         }
+    }
+
+    @GetMapping("/list-bidding")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity canCreateBCKQDP(@RequestHeader("cid") Long companyId,
+                                        @RequestHeader("uid") String userId, Pageable pageable) {
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.canCreateBCKQDP(companyId, userId, pageable));
     }
 }

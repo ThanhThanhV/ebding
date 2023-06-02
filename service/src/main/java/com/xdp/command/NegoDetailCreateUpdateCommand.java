@@ -36,4 +36,6 @@ public class NegoDetailCreateUpdateCommand implements Serializable {
     private BudgetAdjustCommand budgetAdjust; // điều chỉnh dự toán
     private String vendorCode; // mã nhà thầu
     private String evaluationId; // mã nhà thầu
+    private String handleSituation; // mã nhà thầu
+    private Boolean success; // mã nhà thầu
 }
