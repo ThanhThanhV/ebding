@@ -48,6 +48,16 @@ public class BpPartService implements Loggable {
         bpPartRepository.saveAll(biddingPackageParts);
     }
 
+    @Transactional
+    public void changeStateByBiddingPackage(Long companyId, String biddingPackageCode, String state){
+        List<BiddingPackagePart> biddingPackageParts = bpPartRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        for(BiddingPackagePart item : biddingPackageParts){
+            item.setState(state);
+        }
+        bpPartRepository.saveAll(biddingPackageParts);
+    }
+
     @Transactional(readOnly = true)
     public List<BiddingPackagePart> findByBiddingPackage(Long companyId, String biddingPackageCode){
         List<BiddingPackagePart> parts = bpPartRepository.findByCompanyIdAndBiddingPackageCodeAndStatus

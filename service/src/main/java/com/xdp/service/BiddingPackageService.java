@@ -432,6 +432,14 @@ public class BiddingPackageService implements Loggable {
         if(BiddingPackageEnum.OPEN_TECHNICAL_PROPOSAL.getValue().equals(nextState)){
             biddingPackage.setEvaluate(BpEvaluateEnum.ALLOW_OPEN.getValue());
         }
+
+//        update state of part by state of bidding package
+        List<String> exceptState = List.of(BiddingPackageEnum.TRANSFERRING_ASSIGNMENT.getValue()
+                , BiddingPackageEnum.TRANSFERRED_ASSIGNMENT.getValue()
+                , BiddingPackageEnum.HANDLE_SITUATION.getValue());
+        if(!exceptState.contains(nextState)){
+            bpPartService.changeStateByBiddingPackage(companyId, biddingPackageCode, nextState);
+        }
         return biddingPackageRepository.save(biddingPackage);
     }
 
