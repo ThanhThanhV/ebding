@@ -137,14 +137,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             } else {
                 document = this.update(document.getId(), payload, userId, companyId);
-                if (entity.getCreateBy() != null)
-                    document.setCreateBy(entity.getCreateBy());
             }
 
             if (document.getState() == null) document.setState(DocumentStatusEnum.DRAFT.getValue());
 
             // encrypt password to aes
             if (entity.getSecret() != null) document.setSecret(encodeSecret(entity.getSecret()));
+
+            if (entity.getCreateBy() != null) document.setCreateBy(entity.getCreateBy());
 
             document = repository.save(document);
 
