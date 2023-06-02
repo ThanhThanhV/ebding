@@ -25,6 +25,7 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
 //    so don hang
+    @Column(columnDefinition = "nvarchar(255)")
     private String divisionRefNo;
 //    ma don hang
     private String prNumber;
@@ -52,7 +53,9 @@ public class PurchaseRequisition extends PersistableEntity<String> {
 //    mục đính
     @Column(columnDefinition = "nvarchar(255)")
     private String purpose;
+    @Column(columnDefinition = "nvarchar(255)")
     private String baseProposition;
+    @Column(columnDefinition = "nvarchar(255)")
     private String necessaryDocument;
     //    cost estimate information
     private BigDecimal estimatedAmount;
