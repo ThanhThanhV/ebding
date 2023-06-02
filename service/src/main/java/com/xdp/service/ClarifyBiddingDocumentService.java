@@ -436,8 +436,10 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                                                                  String state, ReceiveEOfficeCommand documentAction) {
 
         List<ClarifyBiddingDocument> clarifyBiddingDocuments = repository.findByContentFileIdInAndTypeInAndStateIn(
-                contentFileIds, Set.of(Constants.HSMT, Constants.HSDT), Set.of(ClarifyDocumentEnum.PENDING.getValue(),
-                        ClarifyDocumentEnum.REJECT.getValue(), ClarifyDocumentEnum.SIGNING.getValue(),
+                contentFileIds, Set.of(Constants.HSMT, Constants.HSDT),
+                Set.of(ClarifyDocumentEnum.PENDING.getValue(),
+                        ClarifyDocumentEnum.REJECT.getValue(),
+                        ClarifyDocumentEnum.SIGNING.getValue(),
                         ClarifyDocumentEnum.RECIEVE.getValue()));
 
         List<ClarifyBiddingDocument> updatedClarifyBiddingDocuments = changeStateByObjects(cid, uid, clarifyBiddingDocuments, state);
