@@ -37,6 +37,7 @@ public class NegotiationContractReportDetailDto {
     private String requestComment; // Ý kiến trong kiến nghị
     private String requestContent; // Nội dung Kiến nghị
     private String negoRequest; // Kiến nghị --> lưu json
+    private String content; // Kiến nghị --> lưu json
     private BudgetAdjustDto budgetAdjust; // điều chỉnh dự toán --> lưu json
     private String vendorCode; // mã nhà thầu
     private String evaluationId; // mã nhà thầu
