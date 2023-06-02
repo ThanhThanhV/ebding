@@ -33,6 +33,8 @@ public class NegotiationReportDetailDto {
     private String mailStatus; // trạng thái gửi mail
     private String executedContract;
     private String warrantyPeriod;
+    private String totalSale ;
+
 
     public List<ReportCotentDto> getReportContent() {
         try {
