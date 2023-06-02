@@ -436,7 +436,9 @@ public class BiddingPackageService implements Loggable {
 //        update state of part by state of bidding package
         List<String> exceptState = List.of(BiddingPackageEnum.TRANSFERRING_ASSIGNMENT.getValue()
                 , BiddingPackageEnum.TRANSFERRED_ASSIGNMENT.getValue()
-                , BiddingPackageEnum.HANDLE_SITUATION.getValue());
+                , BiddingPackageEnum.HANDLE_SITUATION.getValue()
+                , BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue()
+                );
         if(!exceptState.contains(nextState)){
             bpPartService.changeStateByBiddingPackage(companyId, biddingPackageCode, nextState);
         }
