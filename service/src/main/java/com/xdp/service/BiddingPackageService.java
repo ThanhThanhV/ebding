@@ -429,6 +429,9 @@ public class BiddingPackageService implements Loggable {
         if(BiddingPackageEnum.OPEN_BIDDING.getValue().equals(nextState)){
             biddingPackage.setEvaluate(BpEvaluateEnum.ALLOW_OPEN.getValue());
         }
+        if(BiddingPackageEnum.OPEN_TECHNICAL_PROPOSAL.getValue().equals(nextState)){
+            biddingPackage.setEvaluate(BpEvaluateEnum.ALLOW_OPEN.getValue());
+        }
         return biddingPackageRepository.save(biddingPackage);
     }
 
