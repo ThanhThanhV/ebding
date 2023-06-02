@@ -15,6 +15,5 @@ import java.util.List;
 @Log4j2
 public class NegoRequestDto {
     private String type; // loại kiến nghị
-    private String content; // nội dung
     private List<NegotiationVendorDto> vendors; //nhà thầu
 }
