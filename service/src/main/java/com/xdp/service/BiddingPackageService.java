@@ -980,6 +980,7 @@ public class BiddingPackageService implements Loggable {
                 .biddingPackageCode(biddingPackageCode)
                 .task(task)
                 .vendorSelectionMethod(biddingPackage.getVendorSelectionMethod())
+                .bpState(biddingPackage.getState())
                 .build();
 
         applicationEventPublisher.publishEvent(new BpEvaluationCancelEvent(companyId, dto));
