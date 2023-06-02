@@ -42,6 +42,8 @@ public class NegotiationContractReportDetailDto {
     private String evaluationId; // mã nhà thầu
     private String mailStatus;
     private BigDecimal totalSale;
+    private String handleSituation; // xử lí tình huôngs
+    private Boolean success; // xử lí tình huôngs
 
     public List<NegotiationBuyerDto> getNegotiationBuyer() {
         try {
