@@ -234,6 +234,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
                 //check xem part nào có vendor nào
                 for (BidsBaseInfoDto check : listPartAndVendor) {
+                    if (!vendor.getVendorCode().equals(check.getVendorCode())) {
+                        continue;
+                    }
                     String vendorPart = vendor.getVendorCode() + check.getPartCode();
 
                     if (!(vendor.getVendorCode() + vendor.getPartCode()).equals(vendorPart)) {
@@ -2233,7 +2236,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .vendorCode(item.getVendorCode())
                         .vendorName(item.getVendorName())
                         .biddingCode(item.getBiddingCode())
-                        .evaluationId(item.getId())
+                        .evaluationId(item.getEvaluationId())
                         .evaluationType(item.getEvaluationType())
                         .evaluationName(item.getEvaluationName()) // tạm thời lưu id bên master, a Thắng đang luwu thêm tên
                         .evaluationMethod(item.getEvaluationMethod())
@@ -2249,6 +2252,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .type(item.getType())
                         .groupEvaluation(item.getGroupEvaluation())
                         .finalEvaluation(false)
+                        .createBy(uid)
+                        .companyId(cid)
                         .build();
                 if (item.getFinalEvaluation()) {
                     evaluationDocument.setState("NEW");
