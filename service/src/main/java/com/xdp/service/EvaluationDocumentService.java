@@ -234,6 +234,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
                 //check xem part nào có vendor nào
                 for (BidsBaseInfoDto check : listPartAndVendor) {
+                    if (!vendor.getVendorCode().equals(check.getVendorCode())) {
+                        continue;
+                    }
                     String vendorPart = vendor.getVendorCode() + check.getPartCode();
 
                     if (!(vendor.getVendorCode() + vendor.getPartCode()).equals(vendorPart)) {
