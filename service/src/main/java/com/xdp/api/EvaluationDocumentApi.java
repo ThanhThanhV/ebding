@@ -166,13 +166,13 @@ public class EvaluationDocumentApi {
     @GetMapping("/all-vendor/result/{biddingCode}/general")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getAllResultGeneralOfVendors(@RequestHeader("cid") Long cid,
-                                               @RequestHeader("uid") String uid,
-                                               @RequestParam String evaluationType,
-                                               @RequestParam String type,
-                                               @RequestParam(required = false, defaultValue = "0") String result,
-                                               @RequestParam(required = false, defaultValue = "0") String reOffer,
-                                               @RequestParam(required = false, defaultValue = "0") String biddingVersion,
-                                               @PathVariable("biddingCode") String biddingCode) {
+                                                       @RequestHeader("uid") String uid,
+                                                       @RequestParam String evaluationType,
+                                                       @RequestParam String type,
+                                                       @RequestParam(required = false, defaultValue = "0") String result,
+                                                       @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                                       @RequestParam(required = false, defaultValue = "0") String biddingVersion,
+                                                       @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.findAllResultGeneral(cid, uid, biddingCode, type, evaluationType, reOffer, result, biddingVersion));
     }
 
@@ -275,17 +275,27 @@ public class EvaluationDocumentApi {
     @GetMapping("/check/estimate-cost/{biddingCode}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity checkEstimateCost(@RequestHeader("cid") Long cid,
-                                         @RequestHeader("uid") String uid,
-                                         @RequestParam(required = false, defaultValue = "0") String reOffer,
-                                         @PathVariable("biddingCode") String biddingCode) {
+                                            @RequestHeader("uid") String uid,
+                                            @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                            @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.checkOverEstimateCost(cid, uid, biddingCode, reOffer));
     }
+
     @GetMapping("/test-cancel/{biddingCode}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity testCancel(@RequestHeader("cid") Long cid,
-                                         @RequestHeader("uid") String uid,
-                                         @PathVariable("biddingCode") String biddingCode) {
+                                     @RequestHeader("uid") String uid,
+                                     @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.testCancel(cid, uid, biddingCode));
+    }
+
+    @GetMapping("/estimate-cost/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity returnCheckOverEstimateCost(@RequestHeader("cid") Long cid,
+                                                      @RequestHeader("uid") String uid,
+                                                      @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                                      @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.returnCheckOverEstimateCost(cid, uid, biddingCode, reOffer));
     }
 
 
