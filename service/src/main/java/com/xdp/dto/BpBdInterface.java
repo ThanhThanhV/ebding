@@ -96,4 +96,10 @@ public interface BpBdInterface {
     String getProcessTime();
 
     String getBiddingForm();
+
+    String getDeliveryTerm();
+
+    String getWarrantyPeriod();
+
+    String getDurationOfContract();
 }

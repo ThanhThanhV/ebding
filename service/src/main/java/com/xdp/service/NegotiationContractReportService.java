@@ -566,12 +566,33 @@ public class NegotiationContractReportService {
 
                 evaluationDocumentService.sendNegotiation(cid, uid, new ArrayList<>(ids));
             }
+//            chot thong tin bao gia o bien ban dam phan
+            if (("APPROVED").equals(state) && ("BBDPHD").equals(negotiationContractReport.getType())) {
+                confirmQuotationItems(negotiationContractReport);
+            }
             negotiationContractReport.setState(state);
         } else {
             throw new EBiddingException("400", "final_evaluation_cannot_change_state");
         }
         negotiationContractReportRepository.save(negotiationContractReport);
         return negotiationContractReport;
+    }
+
+    private void confirmQuotationItems(NegotiationContractReport negotiationContractReport){
+        try {
+//            FIXME xac dinh re offer
+            NegotiationVendorDto negotiationVendorDto = objectMapper.readValue(negotiationContractReport.getNegotiationVendorName(),
+                    NegotiationVendorDto.class);
+            QuotationItemConfirmCommand command = QuotationItemConfirmCommand.builder()
+                    .reOffer("0")
+                    .type(QuotationTypeEnum.NEGOTIATION_PROTOCOL.getValue())
+                    .vendorCode(negotiationVendorDto.getVendorCode())
+                    .build();
+            vspPartService.confirmQuotationOfItems(negotiationContractReport.getCompanyId(), null,
+                    negotiationContractReport.getBiddingCode(), command);
+        } catch (JsonProcessingException e) {
+            log.error("error in parse json: " + e.getMessage());
+        }
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
@@ -1157,6 +1178,4 @@ public class NegotiationContractReportService {
         }
         negotiationContractReportRepository.saveAll(negotiationContractReports);
     }
-
-
 }
