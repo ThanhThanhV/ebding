@@ -34,15 +34,21 @@ public class VendorSelectionPlan extends PersistableEntity<String> {
     private String state;
 //    hinh thuc lua chon nha thau
     private String biddingType;
+    @Column(columnDefinition = "nvarchar(2000)")
     private String fundResource;
+    @Column(columnDefinition = "nvarchar(4000)")
     private String prNumbers;
+    @Column(columnDefinition = "nvarchar(4000)")
     private String divisionRefNos;
 //    thời gian thực hiện hợp đồng
+    @Column(columnDefinition = "nvarchar(500)")
     private String durationOfContract;
+    @Column(columnDefinition = "nvarchar(500)")
     private String estimateStartTime;
     private Integer publishTimeNo;
     private String publishTimeUnit;
     private Integer partNumber;
+    @Column(columnDefinition = "nvarchar(255)")
     private String reply;
     private String currencyCode;
     @Column(columnDefinition = "nvarchar(4000)")
