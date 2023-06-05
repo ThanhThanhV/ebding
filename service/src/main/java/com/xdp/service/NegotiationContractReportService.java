@@ -1067,7 +1067,6 @@ public class NegotiationContractReportService {
                     }
                 }
             }
-            return mappedVendor;
         }
         return mappedVendor;
     }
