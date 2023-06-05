@@ -102,6 +102,7 @@ public class BiddingPackage extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(255)")
     private String warrantyPeriod;
 
+//    thời gian thực hiện hợp đồng
     @Column(columnDefinition = "nvarchar(500)")
     private String durationOfContract;
 

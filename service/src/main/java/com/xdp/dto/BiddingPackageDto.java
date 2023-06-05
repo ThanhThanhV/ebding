@@ -11,6 +11,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
 
+import javax.persistence.Column;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -91,6 +92,9 @@ public class BiddingPackageDto {
     private List<BpCancelProps> bpCancelProps;
     private String overCostEstimate;
     private List<BiddingPackagePart> bpParts;
+    private String deliveryTerm;
+    private String warrantyPeriod;
+    private String durationOfContract;
 
     public List<String> getPartCodes() {
         try {
