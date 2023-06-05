@@ -278,9 +278,7 @@ public class NegotiationContractReportService {
                                                           NegoUpdateCommand commands) {
         List<NegotiationContractReportDetail> check =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportId(negotiationContractReportId);
-        if (check.isEmpty()) {
-            throw new BusinessException("appraisal_report_not_found");
-        }
+
         NegotiationContractReportDetail response = new NegotiationContractReportDetail();
         for (NegotiationContractReportDetail detail : check) {
             if (commands.getDetails().getPartCode().equals(detail.getPartCode())) {
@@ -344,21 +342,114 @@ public class NegotiationContractReportService {
     }
 
     @Transactional
+    public List<NegoUpdateCommand> updateAllPart(Long companyId, String actorId, String negotiationContractReportId,
+                                                 List<NegoUpdateCommand> commands) {
+        Optional<NegotiationContractReport> negotiationContractReport = negotiationContractReportRepository.findById(negotiationContractReportId);
+        if (negotiationContractReport.isEmpty()){
+            return new ArrayList<>();
+        }
+        List<NegotiationContractReportDetail> check =
+                negotiationContractReportDetailRepository.findByNegotiationContractReportId(negotiationContractReportId);
+
+        negotiationContractReportDetailRepository.deleteAll(check);
+
+        List<NegotiationContractReportDetail> details = new ArrayList<>();
+        for (NegoUpdateCommand update : commands) {
+            NegoDetailCreateUpdateCommand command = update.getDetails();
+            NegotiationContractReportDetail detail = NegotiationContractReportDetail.builder()
+                    .biddingCode(negotiationContractReport.get().getBiddingCode())
+                    .negotiationContractReportId(negotiationContractReportId)
+                    .partCode(command.getPartCode())
+                    .relateContent(command.getRelateContent())
+                    .tenderNoticeContent(command.getTenderNoticeContent())
+                    .negotiationBuyer(null)
+                    .negotiationVendor(null)
+                    .negotiationDate(command.getNegotiationDate())
+                    .contact(null)
+                    .selectionPlanId(command.getSelectionPlanId())
+                    .reportContent(null)
+                    .negotiationDecision(null)
+                    .clarifyContent(command.getClarifyContent())
+                    .clarifyContentDetail(null)
+                    .situationReport(command.getSituationReport())
+                    .requestComment(command.getRequestComment())
+                    .requestContent(command.getRequestContent())
+                    .negoRequest(null)
+                    .budgetAdjustVendor(null)
+                    .checkBudgetAdjust(null)
+                    .budgetAdjustComment(null)
+                    .budgetAdjustContent(null)
+                    .budgetAdjustDecision(null)
+                    .estimateBudgetAdjustValue(null)
+                    .estimateBudgetAdjustUnit(null)
+                    .evaluationId(command.getEvaluationId())
+                    .vendorCode(command.getVendorCode())
+                    .handleSituation(command.getHandleSituation())
+                    .success(command.getSuccess())
+                    .isUse(false)
+                    .build();
+            if (command.getBudgetAdjust() != null) {
+                detail.setBudgetAdjustComment(command.getBudgetAdjust().getBudgetAdjustComment());
+                detail.setCheckBudgetAdjust(command.getBudgetAdjust().getCheckBudgetAdjust());
+                detail.setBudgetAdjustContent(command.getBudgetAdjust().getBudgetAdjustContent());
+                detail.setEstimateBudgetAdjustValue(command.getBudgetAdjust().getEstimateBudgetAdjustValue());
+                detail.setEstimateBudgetAdjustUnit(command.getBudgetAdjust().getEstimateBudgetAdjustUnit());
+                if (command.getBudgetAdjust().getBudgetAdjustVendor() != null) {
+                    detail.setBudgetAdjustVendor(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustVendor()));
+                }
+                if (command.getBudgetAdjust().getBudgetAdjustDecision() != null) {
+                    detail.setBudgetAdjustDecision(new Gson().toJson(command.getBudgetAdjust().getBudgetAdjustDecision()));
+                }
+            }
+            if (command.getNegotiationBuyer() != null) {
+                detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));
+            }
+            if (command.getNegotiationVendor() != null) {
+                detail.setNegotiationVendor(new Gson().toJson(command.getNegotiationVendor()));
+            }
+
+            if (command.getContact() != null) {
+                detail.setContact(new Gson().toJson(command.getContact()));
+            }
+            if (command.getNegotiationDecision() != null) {
+                detail.setNegotiationDecision(new Gson().toJson(command.getNegotiationDecision()));
+            }
+            if (command.getClarifyContentDetail() != null) {
+                detail.setClarifyContentDetail(new Gson().toJson(command.getClarifyContentDetail()));
+            }
+            if (command.getNegoRequest() != null) {
+                detail.setNegoRequest(new Gson().toJson(command.getNegoRequest()));
+            }
+            if (command.getReportContent() != null) {
+                detail.setReportContent(new Gson().toJson(command.getReportContent()));
+            }
+            details.add(detail);
+
+        }
+        negotiationContractReportDetailRepository.saveAll(details);
+        return commands;
+    }
+
+
+    @Transactional
     public NegotiationContractReportDetail updateNegoReportPart(Long companyId, String actorId, String negotiationContractReportId,
                                                                 NegoReportDetailFormUpdateCommand commands) {
         Optional<NegotiationContractReport> report = negotiationContractReportRepository.findById(negotiationContractReportId);
-
+        if(report.isEmpty()){
+            return new NegotiationContractReportDetail();
+        }
         List<NegotiationContractReportDetail> check =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportId(negotiationContractReportId);
-        if (check.isEmpty()) {
-            throw new BusinessException("appraisal_report_not_found");
-        }
-        NegotiationContractReportDetail response = new NegotiationContractReportDetail();
-        for (NegotiationContractReportDetail detail : check) {
-            if (commands.getIdPart().equals(detail.getId())) {
-                NegoReportDetailCreateUpdateCommand command = commands.getDetails();
 
+        negotiationContractReportDetailRepository.deleteAll(check);
+
+        NegotiationContractReportDetail response = new NegotiationContractReportDetail();
+        for (NegoReportDetailCreateUpdateCommand command : commands.getDetails()) {
+                NegotiationContractReportDetail detail = new NegotiationContractReportDetail();
+
+                detail.setNegotiationContractReportId(report.get().getId());
                 detail.setCompanyId(companyId);
+                detail.setVendorCode(command.getVendorCode());
                 detail.setPartCode(command.getPartCode());
                 detail.setAccept(command.getAccept());
                 detail.setNegotiationDate(command.getNegotiationDate());
@@ -375,7 +466,6 @@ public class NegotiationContractReportService {
                 }
                 response = detail;
                 negotiationContractReportDetailRepository.save(detail);
-            }
         }
         return response;
     }
@@ -578,7 +668,7 @@ public class NegotiationContractReportService {
         return negotiationContractReport;
     }
 
-    private void confirmQuotationItems(NegotiationContractReport negotiationContractReport){
+    private void confirmQuotationItems(NegotiationContractReport negotiationContractReport) {
         try {
 //            FIXME xac dinh re offer
             NegotiationVendorDto negotiationVendorDto = objectMapper.readValue(negotiationContractReport.getNegotiationVendorName(),
@@ -642,7 +732,7 @@ public class NegotiationContractReportService {
         List<VendorEvaluationDto> biddingPass = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", "0", "PASS", null);
         Map<String, Integer> partCodes = new HashMap<>();
         for (VendorEvaluationDto vendorDone : biddingPass) {
-            if (partCodes.get(vendorDone.getPartCode()) == null){
+            if (partCodes.get(vendorDone.getPartCode()) == null) {
                 partCodes.put(vendorDone.getPartCode(), 0);
             } else {
                 Integer count = partCodes.get(vendorDone.getPartCode());
@@ -657,15 +747,15 @@ public class NegotiationContractReportService {
 
             for (NegotiationContractReportDetail item : list) {
 
-                if (item.getAccept().equals("FAIL") && item.getPartCode().equals(partCode)){
+                if (item.getAccept().equals("FAIL") && item.getPartCode().equals(partCode)) {
                     count++;
                 }
-                if (count < partCodes.get(partCode)){
+                if (count < partCodes.get(partCode)) {
                     checkPart = false;
                 }
             }
             for (NegotiationContractReportDetail item : list) {
-                if (item.getAccept().equals("SUCCESS") && item.getPartCode().equals(partCode)){
+                if (item.getAccept().equals("SUCCESS") && item.getPartCode().equals(partCode)) {
                     checkPart = true;
                 }
             }
@@ -780,10 +870,11 @@ public class NegotiationContractReportService {
             biddingApproved.add(i);
         }
 
-        for (String biddingPackageCode : biddingApproved){
-            if(checkPartSuccess(cid, uid, biddingPackageCode)){
+        for (String biddingPackageCode : biddingApproved) {
+            if (checkPartSuccess(cid, uid, biddingPackageCode)) {
                 ids.add(biddingPackageCode);
-            };
+            }
+            ;
         }
 
         return biddingPackageService.filterByCodes(cid, new ArrayList<>(ids), null, null,
@@ -976,7 +1067,6 @@ public class NegotiationContractReportService {
                     }
                 }
             }
-            return mappedVendor;
         }
         return mappedVendor;
     }
