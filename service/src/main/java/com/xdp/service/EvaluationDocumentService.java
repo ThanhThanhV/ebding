@@ -2382,4 +2382,25 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             return "UNDER_ESTIMATE_COST";
         }
     }
+
+    public CostEstimateDto returnCheckOverEstimateCost(Long cid, String uid, String biddingCode, String reOffer) {
+        CostEstimateDto result = new CostEstimateDto();
+        String check = checkOverEstimateCost(cid, uid, biddingCode, reOffer);
+
+        Long quotationPrice = 0L;
+        Set<String> partCodes = new HashSet<>();
+        List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
+        for (VendorEvaluationDto item : dto) {
+            if (item.getRank().equals("1")) {
+                quotationPrice += item.getQuotationPrice();
+                partCodes.add(item.getPartCode());
+            }
+        }
+
+        BigDecimal totalPriceEstimate = vspPartService.getCostEstimateByParts(cid, uid, biddingCode, partCodes);
+        result.setCostEstimate(totalPriceEstimate);
+        result.setCheckOverEstimate(check);
+
+        return result;
+    }
 }
