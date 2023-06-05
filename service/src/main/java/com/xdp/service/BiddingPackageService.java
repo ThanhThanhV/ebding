@@ -293,12 +293,12 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setTaxAmount(createCommand.getTaxAmount());
         biddingPackage.setPrNumbers(createCommand.getPrNumbers());
         biddingPackage.setCurrencyCode(createCommand.getCurrencyCode());
-        biddingPackage.setExecutionTerm(createCommand.getExecutionTerm());
-        biddingPackage.setExecutionTimeUnit(createCommand.getExecutionTimeUnit());
-        biddingPackage.setWarrantyTerm(createCommand.getWarrantyTerm());
-        biddingPackage.setWarrantyTimeUnit(createCommand.getWarrantyTimeUnit());
-        biddingPackage.setDeliverTerm(createCommand.getDeliverTerm());
-        biddingPackage.setDeliverTimeUnit(createCommand.getDeliverTimeUnit());
+//        biddingPackage.setExecutionTerm(createCommand.getExecutionTerm());
+//        biddingPackage.setExecutionTimeUnit(createCommand.getExecutionTimeUnit());
+//        biddingPackage.setWarrantyTerm(createCommand.getWarrantyTerm());
+//        biddingPackage.setWarrantyTimeUnit(createCommand.getWarrantyTimeUnit());
+//        biddingPackage.setDeliverTerm(createCommand.getDeliverTerm());
+//        biddingPackage.setDeliverTimeUnit(createCommand.getDeliverTimeUnit());
         biddingPackage.setFundResource(createCommand.getFundResource());
         biddingPackage.setContractType(createCommand.getContractType());
         biddingPackage.setDivisionRefNos(createCommand.getDivisionRefNos());
@@ -343,12 +343,12 @@ public class BiddingPackageService implements Loggable {
                 .state(BiddingPackageEnum.NEW.getValue())
                 .prNumbers(createCommand.getPrNumbers())
                 .currencyCode(createCommand.getCurrencyCode())
-                .executionTerm(createCommand.getExecutionTerm())
-                .executionTimeUnit(createCommand.getExecutionTimeUnit())
-                .warrantyTerm(createCommand.getWarrantyTerm())
-                .warrantyTimeUnit(createCommand.getWarrantyTimeUnit())
-                .deliverTerm(createCommand.getDeliverTerm())
-                .deliverTimeUnit(createCommand.getDeliverTimeUnit())
+//                .executionTerm(createCommand.getExecutionTerm())
+//                .executionTimeUnit(createCommand.getExecutionTimeUnit())
+//                .warrantyTerm(createCommand.getWarrantyTerm())
+//                .warrantyTimeUnit(createCommand.getWarrantyTimeUnit())
+//                .deliverTerm(createCommand.getDeliverTerm())
+//                .deliverTimeUnit(createCommand.getDeliverTimeUnit())
                 .fundResource(createCommand.getFundResource())
                 .contractType(createCommand.getContractType())
                 .divisionRefNos(createCommand.getDivisionRefNos())
@@ -859,7 +859,7 @@ public class BiddingPackageService implements Loggable {
         if (partCodes.contains("ALL") || partCodes.contains("all")) {
             changeState(companyId, userId, code, BiddingPackageEnum.CANCEL.getValue(), "cancel part");
             // update currentCode
-            updatePartCode(code, new ArrayList<>());
+            updatePartCode(code, new ArrayList<>(), null, null, null);
 
         } else {
             // cancel each part
@@ -905,14 +905,24 @@ public class BiddingPackageService implements Loggable {
                 companyId, prNumbers, priorities, Constants.ENTITY_ACTIVE);
     }
 
-    public void updatePartCode(String code, List<String> partCodes) {
+    public void updatePartCode(String code, List<String> partCodes, String durationOfContract, String deliveryTerm, String warrantyPeriod) {
         String currentPartCodes = StringFormat.convertToString(partCodes, ";");
 
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
         biddingPackage.setCurrentPartCodes(currentPartCodes);
         if (biddingPackage.getPartCodes() == null) biddingPackage.setPartCodes(currentPartCodes);
+        if(!StringUtils.isEmpty(durationOfContract)){
+            biddingPackage.setDurationOfContract(durationOfContract);
+        }
+        if(!StringUtils.isEmpty(deliveryTerm)){
+            biddingPackage.setDeliveryTerm(deliveryTerm);
+        }
+        if(!StringUtils.isEmpty(warrantyPeriod)){
+            biddingPackage.setWarrantyPeriod(warrantyPeriod);
+        }
         biddingPackageRepository.save(biddingPackage);
     }
+
     public void updateCurrentPartCodeAfterCancel(String code, List<String> canceledPartCodes) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
 
