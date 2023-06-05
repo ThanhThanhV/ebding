@@ -248,7 +248,9 @@ public class VendorSelectionPlanService implements Loggable {
             List<Integer> partCodes = IntStream.range(1, partTotal + 1).boxed().collect(Collectors.toList());
             List<String> strPartCodes = partCodes.stream().map(Object::toString).collect(Collectors.toList());
             // save to package
-            StaticContextAccessor.getBean(BiddingPackageService.class).updatePartCode(vsp.getBiddingPackageCode(), strPartCodes);
+            StaticContextAccessor.getBean(BiddingPackageService.class).updatePartCode
+                    (vsp.getBiddingPackageCode(), strPartCodes, vsp.getDurationOfContract(),
+                            vsp.getDeliveryTerm(), vsp.getWarrantyPeriod());
         }
 
         return vsp;

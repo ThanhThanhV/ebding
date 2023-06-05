@@ -73,26 +73,37 @@ public class BiddingPackage extends PersistableEntity<String> {
     //    mã loại tiền tệ
     private String currencyCode;
 
-    //   thoi gian thuc hien goi thau
+    //   thoi gian thuc hien goi thau => BỎ
     private Integer executionTerm;
 
-    //    don vi thoi gian thuc hien hop dong
+    //    don vi thoi gian thuc hien hop dong => BỎ
     @Column(columnDefinition = "nvarchar(1000)")
     private String executionTimeUnit;
 
-    //    thoi han bao hanh
+    //    thoi han bao hanh => BỎ
     private Integer warrantyTerm;
 
-    //    don vi thoi gian cua thoi han bao hanh
+    //    don vi thoi gian cua thoi han bao hanh => BỎ
     @Column(columnDefinition = "nvarchar(1000)")
     private String warrantyTimeUnit;
 
-    //    thoi han giao hang
+    //    thoi han giao hang => BO
     private Integer deliverTerm;
 
-    //    don vi thoi gian của  thoi han giao hang
+    //    don vi thoi gian của  thoi han giao hang => BO
     @Column(columnDefinition = "nvarchar(1000)")
     private String deliverTimeUnit;
+
+    //    thoi han giao hang
+    @Column(columnDefinition = "nvarchar(255)")
+    private String deliveryTerm;
+
+    //    thoi han bao hanh
+    @Column(columnDefinition = "nvarchar(255)")
+    private String warrantyPeriod;
+
+    @Column(columnDefinition = "nvarchar(500)")
+    private String durationOfContract;
 
     //    nguồn vốn
     @Column(columnDefinition = "nvarchar(4000)")
