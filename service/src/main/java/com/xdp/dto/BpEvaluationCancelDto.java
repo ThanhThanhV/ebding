@@ -16,4 +16,5 @@ public class BpEvaluationCancelDto {
     private String biddingPackageCode;
     private String task;
     private String vendorSelectionMethod;
+    private String bpState;
 }
