@@ -87,7 +87,7 @@ public class SingleContractDto {
     private String processTimeUnit; //
     private String currencyPay; // đồng tiền thanh toán
     private String paymentMethod;
-    private Integer deliveryTime; // thời hạn giao hàng
+    private String deliveryTime; // thời hạn giao hàng
     private String deliveryUnit; // thời hạn giao hàng
     private String mileStone; // mốc thời gian
     private Integer validContract;
