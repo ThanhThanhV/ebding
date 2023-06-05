@@ -624,6 +624,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             singleContract.setLetterNumber(documentAction.getSymbol());
             singleContract.setSignDay(documentAction.getApprovedDate());
             singleContract.setAttachments(new Gson().toJson(documentAction.getFiles()));
+            repository.save(singleContract);
             integratePO(cid, uid, id);
         }
 
