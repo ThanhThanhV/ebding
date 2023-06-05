@@ -21,17 +21,21 @@ public class BpPartService implements Loggable {
 
     @Transactional
     public void create(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> commands){
-        List<BiddingPackagePart> biddingPackageParts = new ArrayList<>();
-        for(BpPartCreateUpdateCommand item : commands){
-            BiddingPackagePart part  = BiddingPackagePart.builder()
-                    .companyId(companyId)
-                    .biddingPackageCode(biddingPackageCode)
-                    .partCode(item.getPartCode())
-                    .state(item.getState())
-                    .build();
-            biddingPackageParts.add(part);
+        List<BiddingPackagePart> parts = bpPartRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+        if(parts.isEmpty()){
+            List<BiddingPackagePart> biddingPackageParts = new ArrayList<>();
+            for(BpPartCreateUpdateCommand item : commands){
+                BiddingPackagePart part  = BiddingPackagePart.builder()
+                        .companyId(companyId)
+                        .biddingPackageCode(biddingPackageCode)
+                        .partCode(item.getPartCode())
+                        .state(item.getState())
+                        .build();
+                biddingPackageParts.add(part);
+            }
+            bpPartRepository.saveAll(biddingPackageParts);
         }
-        bpPartRepository.saveAll(biddingPackageParts);
     }
 
     @Transactional

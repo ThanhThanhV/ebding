@@ -23,6 +23,7 @@ public interface EvaluationFormRepository extends BaseRepo<EvaluationForm, Strin
             "from EvaluationForm d " +
             "where " +
             "d.companyId = :companyId " +
+            "and d.status = 1 " +
             "and (((lower(d.name) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
                 "or ((lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#'))) " +
             "and (d.createDate BETWEEN :start AND :end) " +
