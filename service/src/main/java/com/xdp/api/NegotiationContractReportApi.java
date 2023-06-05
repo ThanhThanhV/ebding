@@ -69,6 +69,19 @@ public class NegotiationContractReportApi {
         }
     }
 
+    @PutMapping("/all-part/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity updateAllPart(@RequestHeader("cid") Long companyId,
+                                     @RequestHeader("uid") String userId,
+                                     @PathVariable String id,
+                                     @RequestBody @Valid List<NegoUpdateCommand> command) {
+        try {
+            return ResponseUtils.handlerSuccess(negotiationContractReportService.updateAllPart(companyId, userId, id, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
 
     @PostMapping("/create/report")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
