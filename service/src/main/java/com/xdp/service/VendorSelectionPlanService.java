@@ -280,14 +280,14 @@ public class VendorSelectionPlanService implements Loggable {
                 for (String i : partCodes){
                     if (item.getPartCode().equals(i)){
                         result.add(item);
-                    }}
-
+                    }
+                }
             }
             return result;
         }
         else if (!partCode.equals("0")) {
             for (VspPartQuotationDto item : vspPartQuotationDtos) {
-                if (item.getPartCode().equals(partCode)){
+                if (CompareUtil.compare(item.getPartCode(), partCode)){
                     result.add(item);
                 }
             }
