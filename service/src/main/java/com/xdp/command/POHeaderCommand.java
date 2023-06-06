@@ -46,5 +46,10 @@ public class POHeaderCommand implements Serializable {
     private String priceCondition4;
     private String currencyHeader;
     private String lineNumber;
+    private String zldb;
+    private Date znqdpdkhlcnt;
+    private Date zndkkkhd;
+    private String ztotruong;
+    private String zlcnt;
     private List<AttachmentsDto> attachments;
 }
