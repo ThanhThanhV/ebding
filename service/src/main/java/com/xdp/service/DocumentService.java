@@ -250,7 +250,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             // VendorSelectionPlan
             else if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
-                StaticContextAccessor.getBean(VendorSelectionPlanService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(VendorSelectionPlanService.class).handleEOffice(companyId, refId, state, reason, documentAction);
             }
             // AppraisalBiddingDocument
             else if (Objects.equals(refType, AppraisalBiddingDocument.class.getSimpleName())) {

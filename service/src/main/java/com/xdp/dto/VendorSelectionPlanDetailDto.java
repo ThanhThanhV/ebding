@@ -47,6 +47,7 @@ public class VendorSelectionPlanDetailDto {
     private String updateBy;
     private Date modifiedDate;
     private Long version;
+    private Date signDay;
     private List<Object> decisions;
     private List<VspPartDto> vspParts;
 }

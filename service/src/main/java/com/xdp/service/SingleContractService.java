@@ -8,6 +8,7 @@ import com.google.gson.Gson;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebiddinglib.utils.enums.BiddingTypeCodeEnum;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.CompareUtil;
@@ -436,6 +437,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         }
         SingleContract singleContract = singleContractOptional.get();
         BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, singleContract.getBiddingCode());
+        String biddingTypeCode = BiddingTypeCodeEnum.findByAbbr(biddingPackage.getBiddingType());
         List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatusOrderByPartCode(id, Constants.ENTITY_ACTIVE);
 
         Set<String> ids = new HashSet<>();
@@ -465,6 +467,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             requester.append(prNumber.getRequester()).append(",");
             requestUnit.append(prNumber.getRequesterUnit()).append(",");
         }
+
+        VendorSelectionPlanDetailDto vendorSelectionPlanDetailDto = vendorSelectionPlanService.getDetailFromBidding(cid, singleContract.getBiddingCode(), Constants.PART_LEVEL);
 
         Date now = Date.from(Instant.now());
         String POCode = "";
@@ -546,6 +550,11 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .currencyHeader(singleContract.getBiddingCurrency())
                 .lineNumber(String.valueOf(countLine))
                 .attachments(new ArrayList<>())
+                .zldb(null)
+                .znqdpdkhlcnt(vendorSelectionPlanDetailDto.getSignDay())
+                .zndkkkhd(singleContract.getSignDay())
+                .ztotruong(null)
+                .zlcnt(biddingTypeCode)
                 .build();
         if (singleContract.getLocationRecieve() != null){
             int locationLength = singleContract.getLocationRecieve().length() - 1;
