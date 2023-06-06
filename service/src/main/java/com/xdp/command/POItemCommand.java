@@ -27,19 +27,15 @@ public class POItemCommand implements Serializable {
     private String price;
     private String currency;
     private String orderUnit;
-    @JsonProperty("ZPLANT")
     private String ZPLANT;
     private String wareHouseInput;
     private String equipmentCode;
     private String tagCode;
-    @JsonProperty("WOCode")
     private String WOCode;
-    @JsonProperty("WODescription")
     private String WODescription;
     private String refPR;
     private String refPRLine;
     private String taxCode;
-    @JsonProperty("ZDEL")
     private String ZDEL;
     private String conditionCode1;
     private String priceConditionCode1;
