@@ -25,7 +25,6 @@ import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.SingleContractStateEnum;
 import io.vertx.core.json.JsonObject;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -48,10 +47,11 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     private final VendorSelectionPlanService vendorSelectionPlanService;
     private final BiddingPackageItemRepository biddingPackageItemRepository;
     private final NegotiationContractReportService nego;
+    private final PushToSap request;
 
     private final ObjectMapper mapper;
 
-    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService, BiddingPackageService biddingPackageService, BiddingPackageItemService biddingPackageItemService, PurchaseRequisitionService pr, VendorSelectionPlanService vendorSelectionPlanService, BiddingPackageItemRepository biddingPackageItemRepository, NegotiationContractReportService nego, ObjectMapper mapper) {
+    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService, BiddingPackageService biddingPackageService, BiddingPackageItemService biddingPackageItemService, PurchaseRequisitionService pr, VendorSelectionPlanService vendorSelectionPlanService, BiddingPackageItemRepository biddingPackageItemRepository, NegotiationContractReportService nego, PushToSap request, ObjectMapper mapper) {
         super(repository);
         this.push = push;
         this.singleContractItemRepository = singleContractItemRepository;
@@ -62,6 +62,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         this.vendorSelectionPlanService = vendorSelectionPlanService;
         this.biddingPackageItemRepository = biddingPackageItemRepository;
         this.nego = nego;
+        this.request = request;
         this.mapper = mapper;
     }
 
@@ -542,9 +543,11 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             countLine++;
             number++;
         }
-
-        //@@TODO cần hỏi lại BA và DEV những comment "cần hỏi lại"
-        // HEADER
+        String departmentCode = "";
+        List<DepartmentDto> list = request.getDepartment(uid, cid, biddingPackage.getBuyerUnit(), "/department/filter");
+        if (list.size() > 0 ){
+            departmentCode = list.get(0).getCenter();
+        }
         poHeader = POHeaderCommand.builder()
                 .contractType(singleContract.getContractType())
                 .paymentType("")
@@ -552,7 +555,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .createDate(singleContract.getCreateDate())
                 .POCode(POCode)
                 .ZPGORG("1000")
-                .officeCode(biddingPackage.getBuyer())
+                .officeCode(departmentCode)
                 .description(singleContract.getNote())
                 .letterNumber(singleContract.getLetterNumber())
                 .signDay(singleContract.getSignDay())
