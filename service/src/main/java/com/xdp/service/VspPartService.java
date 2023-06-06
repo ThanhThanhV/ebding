@@ -747,7 +747,7 @@ public class VspPartService implements Loggable {
                     biddingPackageItemQuotationDto.setPriceQuotation(null);
                 } else {
                     for (BiddingPackageItemQuotation quo : quotationItems) {
-                        if (item.getId().equals(quo.getItemId())) {
+                        if (CompareUtil.compare(item.getId(), quo.getItemId())) {
                             vendorName.put(quo.getVendorId(), quo.getVendorName());
                             BigDecimal tax = quo.getTax() == null ? BigDecimal.ZERO : quo.getTax();
                             if (!totalPrice.containsKey(quo.getVendorId())) {
@@ -784,13 +784,18 @@ public class VspPartService implements Loggable {
             }
 
             for (String vendorId : totalPrice.keySet()) {
-                BigDecimal overestimatedPrice = adjustedEstimatePrice.get(vendorId).subtract(totalPrice.get(vendorId));
+                BigDecimal adjustEstimatePrice = adjustedEstimatePrice.get(vendorId) == null ?
+                        BigDecimal.ZERO : adjustedEstimatePrice.get(vendorId);
+                BigDecimal tempTotalPrice = totalPrice.get(vendorId) == null ? BigDecimal.ZERO
+                        : totalPrice.get(vendorId);
+
+                BigDecimal overestimatedPrice = adjustEstimatePrice.subtract(tempTotalPrice);
                 VspQuotationDto.VspPartQuotation vspPartQuotation = VspQuotationDto.VspPartQuotation.builder()
                         .partCode(part.getPartCode())
                         .vendorCode(vendorId)
                         .vendorName(vendorName.get(vendorId))
-                        .totalPrice(totalPrice.get(vendorId))
-                        .adjustedEstimatePrice(adjustedEstimatePrice.get(vendorId))
+                        .totalPrice(tempTotalPrice)
+                        .adjustedEstimatePrice(adjustEstimatePrice)
                         .overestimatedPrice(overestimatedPrice)
                         .build();
                 vspPartQuotations.add(vspPartQuotation);
