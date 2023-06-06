@@ -8,10 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 @Repository
 public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageItem, String> {
@@ -19,6 +16,7 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
 
     List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String biddingPackageCode, int status);
     List<BiddingPackageItem> findByBiddingPackageCodeAndStatus(String biddingPackageCode, int status);
+    Optional<BiddingPackageItem> findByIdAndStatus(String id, int status);
 
     @Query(value = "select bpi " +
             "from BiddingPackageItem bpi " +
