@@ -21,6 +21,7 @@ public class VspPartQuotationDto {
     private BigDecimal generalNetPrice;
     private BigDecimal generalTaxAmount;
     private BigDecimal generalTotalAmount;
+    private BigDecimal generalPreAmount;
     private BigDecimal packCost;
     private BigDecimal otherCost;
     private Boolean reOffer;

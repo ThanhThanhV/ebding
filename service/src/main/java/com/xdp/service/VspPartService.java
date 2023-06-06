@@ -156,7 +156,7 @@ public class VspPartService implements Loggable {
                                                               BigDecimal otherCost,
                                                               BigDecimal newPriceQuotation,
                                                               BigDecimal newPricePerItem) {
-        BiddingPackageItemQuotation itemQuotation = BiddingPackageItemQuotation.builder()
+        return BiddingPackageItemQuotation.builder()
                 .companyId(companyId)
                 .biddingCode(biddingPackageCode)
                 .partCode(item.getPartCode())
@@ -177,7 +177,6 @@ public class VspPartService implements Loggable {
                 .newPriceQuotation(newPriceQuotation)
                 .reOffer(item.getReOffer())
                 .build();
-        return itemQuotation;
     }
 
     @Transactional
@@ -324,10 +323,9 @@ public class VspPartService implements Loggable {
             }
             part.getItems().addAll(list);
         }
-        List<VspPartQuotationDto> result = vspPartDtos.stream()
+        return vspPartDtos.stream()
                 .filter(o -> !o.getItems().isEmpty())
                 .collect(Collectors.toList());
-        return result;
 
     }
 
@@ -432,10 +430,9 @@ public class VspPartService implements Loggable {
             }
             part.getItems().addAll(list);
         }
-        List<VspPartQuotationDto> result = vspPartDtos.stream()
+        return vspPartDtos.stream()
                 .filter(o -> !o.getItems().isEmpty())
                 .collect(Collectors.toList());
-        return result;
     }
 
     @Transactional(readOnly = true)
@@ -460,18 +457,23 @@ public class VspPartService implements Loggable {
         if (StringUtils.isEmpty(type)) {
             type = "COMMON";
         }
-        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer(vendorId, biddingPackageCode, reOffer);
-        List<BiddingPackageItemQuotation> quotationOfItemsByType = determineQuotationByLevelType(checkQuotation, type);
-        Optional<VendorSelectionPlan> check = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
+        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer
+                (vendorId, biddingPackageCode, reOffer);
 
-        if (check.isEmpty()) {
+        List<BiddingPackageItemQuotation> quotationOfItemsByType = determineQuotationByLevelType(checkQuotation, type);
+
+        Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus
+                (biddingPackageCode, Constants.ENTITY_ACTIVE);
+
+        if (vendorSelectionPlanOptional.isEmpty()) {
             throw new BusinessException("vsp_part_not_found");
         }
 
-        String vendorSelectionPlanId = check.get().getId();
+        String vendorSelectionPlanId = vendorSelectionPlanOptional.get().getId();
 
         List<VendorSelectionPlanPart> vspParts = vspPartRepository.findByVendorSelectionPlanId
                 (vendorSelectionPlanId);
+
         List<VspPartQuotationDto> vspPartDtos = MapperUtils.map(vspParts, VspPartQuotationDto.class);
 
         List<BiddingPackageItem> bpItems = biddingPackageItemRepository.findVendorSelectionPlanId
@@ -488,103 +490,11 @@ public class VspPartService implements Loggable {
                     .filter(item -> part.getPartCode().equals(item.getPartCode()))
                     .collect(Collectors.toList());
 
-            for (BiddingPackageItem item : items) {
-                if (quotationOfItemsByType.size() == 0) {
+            list = findQuotationOfItemsInNormalCase(items, quotationOfItemsByType, reOffer, type, vendorId, part, biddingPackageCode, list);
 
-                    //return thông tin mặc định của báo giá ban đầu
-                    if (!reOffer.equals("0")) {
-                        List<BiddingPackageItemQuotation> checkQuotationRoot = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer(vendorId, biddingPackageCode, "0");
-                        List<BiddingPackageItemQuotation> rootQuotationOfItemsByLevel = determineQuotationByLevelType(checkQuotationRoot, type);
-                        for (BiddingPackageItemQuotation quo : rootQuotationOfItemsByLevel) {
-                            if (CompareUtil.compare(item.getId(), quo.getItemId())) {
-                                BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
-                                if (quo.getReOffer() == null) {
-                                    quo.setReOffer("0");
-                                }
-                                part.setPackCost(quo.getPackCost());
-                                part.setOtherCost(quo.getOtherCost());
-                                biddingPackageItemQuotationDto.setVendorId(quo.getVendorId());
-                                biddingPackageItemQuotationDto.setPriceQuotation(quo.getPriceQuotation());
-                                biddingPackageItemQuotationDto.setPricePerItem(quo.getPricePerItem());
-                                biddingPackageItemQuotationDto.setProducer(quo.getProducer());
-                                biddingPackageItemQuotationDto.setState(quo.getState());
-                                biddingPackageItemQuotationDto.setNewPricePerItemPortal(quo.getNewPricePerItemPortal());
-                                biddingPackageItemQuotationDto.setQuantity(quo.getQuantity());
-                                biddingPackageItemQuotationDto.setPartCode(quo.getPartCode());
-                                biddingPackageItemQuotationDto.setSalePrice(quo.getSalePrice());
-                                biddingPackageItemQuotationDto.setNote(quo.getNote());
-                                biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
-                                biddingPackageItemQuotationDto.setTax(quo.getTax());
-                                biddingPackageItemQuotationDto.setReOffer(quo.getReOffer());
-                                biddingPackageItemQuotationDto.setPreAmount(quo.getPreAmount());
-                                biddingPackageItemQuotationDto.setNewPricePerItem(quo.getNewPricePerItem());
-                                biddingPackageItemQuotationDto.setType(quo.getType());
-                                list.add(biddingPackageItemQuotationDto);
-                            }
-                        }
-                        //return thông tin mặc định
-                    } else {
-                        BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
-                        biddingPackageItemQuotationDto.setPriceQuotation(null);
-                        list.add(biddingPackageItemQuotationDto);
-                    }
-
-                } else {
-                    //return thông tin mặc định của báo giá ban đầu
-                    for (BiddingPackageItemQuotation quo : quotationOfItemsByType) {
-                        if (CompareUtil.compare(item.getId(), quo.getItemId())) {
-                            BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
-                            if (quo.getReOffer() == null) {
-                                quo.setReOffer("0");
-                            }
-                            part.setPackCost(quo.getPackCost());
-                            part.setOtherCost(quo.getOtherCost());
-                            biddingPackageItemQuotationDto.setPriceQuotation(quo.getPriceQuotation());
-                            biddingPackageItemQuotationDto.setPricePerItem(quo.getPricePerItem());
-                            biddingPackageItemQuotationDto.setProducer(quo.getProducer());
-                            biddingPackageItemQuotationDto.setState(quo.getState());
-                            biddingPackageItemQuotationDto.setNewPricePerItemPortal(quo.getNewPricePerItemPortal());
-                            biddingPackageItemQuotationDto.setQuantity(quo.getQuantity());
-                            biddingPackageItemQuotationDto.setPartCode(quo.getPartCode());
-                            biddingPackageItemQuotationDto.setSalePrice(quo.getSalePrice());
-                            biddingPackageItemQuotationDto.setNote(quo.getNote());
-                            biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
-                            biddingPackageItemQuotationDto.setTax(quo.getTax());
-                            biddingPackageItemQuotationDto.setReOffer(quo.getReOffer());
-                            biddingPackageItemQuotationDto.setPreAmount(quo.getPreAmount());
-                            biddingPackageItemQuotationDto.setNewPricePerItem(quo.getNewPricePerItem());
-                            biddingPackageItemQuotationDto.setType(quo.getType());
-                            list.add(biddingPackageItemQuotationDto);
-                        }
-                    }
-                }
-            }
-
-            if (quotationOfItemsByType.size() == 0 && !reOffer.equals("0")) {
-                List<EvaluationDocumentCheckDto> checkCreate = new ArrayList<>();
-                List<BiddingPackageItemQuotationDto> result = new ArrayList<>();
-                List<HsLetterShortDto> shortDto = handleSituationLetterService.filterVendorsByBiddingPackage
-                        (companyId, biddingPackageCode, "RE_OFFER", "PROPOSE", true,
-                                "SENT", null, reOffer);
-
-                for (HsLetterShortDto vendorOffer : shortDto) {
-                    for (HandleSituationVendorDto vendor : vendorOffer.getVendors()) {
-                        EvaluationDocumentCheckDto dto1 = new EvaluationDocumentCheckDto();
-                        dto1.setVendorName(vendor.getVendorName());
-                        dto1.setVendorCode(vendor.getVendorCode());
-                        dto1.setPartCode(vendor.getPartCode());
-                        checkCreate.add(dto1);
-                    }
-                }
-
-                for (BiddingPackageItemQuotationDto dto : list) {
-                    for (EvaluationDocumentCheckDto item : checkCreate) {
-                        if (dto.getVendorId().equals(item.getVendorCode()) && part.getPartCode().equals(item.getPartCode())) {
-                            result.add(dto);
-                        }
-                    }
-                }
-
+            if (quotationOfItemsByType.size() == 0 && !CompareUtil.compare(reOffer, "0")) {
+                List<BiddingPackageItemQuotationDto> result = findQuotationOfItemsInHandleSituationLetter
+                        (companyId, biddingPackageCode, reOffer, list, part);
                 part.getItems().addAll(result);
             } else {
                 part.getItems().addAll(list);
@@ -606,13 +516,149 @@ public class VspPartService implements Loggable {
             item.setConfirmed(confirmed);
         }
 
+        // tinh toan lai tong gia tri cac phan
+       List<VspPartQuotationDto> calculatedPartQuotation = reCalculateAmount(vspPartDtos);
+
         if (!StringUtils.isEmpty(partCode)) {
-            return vspPartDtos.stream()
+            return calculatedPartQuotation.stream()
                     .filter(vspPartQuotationDto ->
                             CompareUtil.compare(vspPartQuotationDto.getPartCode(), partCode))
                     .collect(Collectors.toList());
         }
+
+        return calculatedPartQuotation;
+    }
+
+    private List<VspPartQuotationDto> reCalculateAmount(List<VspPartQuotationDto> vspPartDtos){
+        // tinh toan lai tong gia tri cac phan
+        for(VspPartQuotationDto item : vspPartDtos){
+            BigDecimal generalNetPrice = BigDecimal.ZERO;
+            BigDecimal generalTotalAmount = BigDecimal.ZERO;
+            BigDecimal generalPreAmount = BigDecimal.ZERO;
+            BigDecimal otherCost = BigDecimal.ZERO;
+            BigDecimal packCost = BigDecimal.ZERO;
+            BigDecimal generalTaxAmount = BigDecimal.ZERO;
+            if(item.getItems().size() > 0){
+                if(item.getItems().get(0).getOtherCost() != null){
+                    otherCost = item.getItems().get(0).getOtherCost();
+                }
+                if(item.getItems().get(0).getPackCost() != null){
+                    otherCost = item.getItems().get(0).getPackCost();
+                }
+            }
+            for(BiddingPackageItemQuotationDto itemQuotationDto : item.getItems()){
+                BigDecimal pricePerItem = itemQuotationDto.getPricePerItem() == null ? BigDecimal.ZERO : itemQuotationDto.getPricePerItem();
+                BigDecimal newPricePerItem = itemQuotationDto.getNewPricePerItem() == null ? pricePerItem : itemQuotationDto.getNewPricePerItem();
+                BigDecimal salePrice = itemQuotationDto.getSalePrice() == null ? BigDecimal.ZERO : itemQuotationDto.getSalePrice();
+                BigDecimal tax = itemQuotationDto.getTax() == null ? BigDecimal.ZERO : itemQuotationDto.getTax();
+                BigDecimal quantity = itemQuotationDto.getQuantity() == null ? BigDecimal.ZERO : itemQuotationDto.getQuantity();
+                BigDecimal netPrice = newPricePerItem.multiply(quantity);
+                BigDecimal preAmount = newPricePerItem.multiply(quantity).subtract(salePrice);
+                BigDecimal tempTaxAmount = preAmount.multiply(tax).divide(BigDecimal.valueOf(100));
+                BigDecimal priceQuotation = preAmount.add(tempTaxAmount);
+                generalPreAmount = generalPreAmount.add(preAmount);
+                generalTotalAmount = generalTotalAmount.add(priceQuotation);
+                generalNetPrice = generalNetPrice.add(netPrice);
+                generalTaxAmount = generalTaxAmount.add(tempTaxAmount);
+            }
+            item.setGeneralTotalAmount(generalTotalAmount.add(otherCost.add(packCost)));
+            item.setGeneralPreAmount(generalPreAmount);
+            item.setGeneralNetPrice(generalNetPrice);
+            item.setGeneralTaxAmount(generalTaxAmount);
+        }
         return vspPartDtos;
+    }
+
+    private List<BiddingPackageItemQuotationDto> findQuotationOfItemsInNormalCase
+            (List<BiddingPackageItem> items, List<BiddingPackageItemQuotation> quotationOfItemsByType, String reOffer,
+             String type, String vendorId, VspPartQuotationDto part, String biddingPackageCode, List<BiddingPackageItemQuotationDto> list){
+        for (BiddingPackageItem item : items) {
+            if (quotationOfItemsByType.size() == 0) {
+                //return thông tin mặc định của báo giá ban đầu
+                if (!CompareUtil.compare(reOffer, "0")) {
+                    List<BiddingPackageItemQuotation> checkQuotationRoot = biddingPackageItemQuotationRepository
+                            .findByVendorIdAndBiddingCodeAndReOffer(vendorId, biddingPackageCode, "0");
+
+                    List<BiddingPackageItemQuotation> rootQuotationOfItemsByLevel = determineQuotationByLevelType(checkQuotationRoot, type);
+
+                    for (BiddingPackageItemQuotation quo : rootQuotationOfItemsByLevel) {
+                        if (CompareUtil.compare(item.getId(), quo.getItemId())) {
+                            BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = buildItemQuotationDto(item, quo, part);
+                            list.add(biddingPackageItemQuotationDto);
+                        }
+                    }
+                    //return thông tin mặc định
+                } else {
+                    BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
+                    biddingPackageItemQuotationDto.setPriceQuotation(null);
+                    list.add(biddingPackageItemQuotationDto);
+                }
+
+            } else {
+                //return thông tin mặc định của báo giá ban đầu
+                for (BiddingPackageItemQuotation quo : quotationOfItemsByType) {
+                    if (CompareUtil.compare(item.getId(), quo.getItemId())) {
+                        BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = buildItemQuotationDto(item, quo, part);
+                        list.add(biddingPackageItemQuotationDto);
+                    }
+                }
+            }
+        }
+        return list;
+    }
+
+    private BiddingPackageItemQuotationDto buildItemQuotationDto(BiddingPackageItem item, BiddingPackageItemQuotation quo, VspPartQuotationDto part){
+        BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
+        if (quo.getReOffer() == null) {
+            quo.setReOffer("0");
+        }
+        part.setPackCost(quo.getPackCost());
+        part.setOtherCost(quo.getOtherCost());
+        biddingPackageItemQuotationDto.setPriceQuotation(quo.getPriceQuotation());
+        biddingPackageItemQuotationDto.setPricePerItem(quo.getPricePerItem());
+        biddingPackageItemQuotationDto.setVendorId(quo.getVendorId());
+        biddingPackageItemQuotationDto.setProducer(quo.getProducer());
+        biddingPackageItemQuotationDto.setState(quo.getState());
+        biddingPackageItemQuotationDto.setNewPricePerItemPortal(quo.getNewPricePerItemPortal());
+        biddingPackageItemQuotationDto.setQuantity(quo.getQuantity());
+        biddingPackageItemQuotationDto.setPartCode(quo.getPartCode());
+        biddingPackageItemQuotationDto.setSalePrice(quo.getSalePrice());
+        biddingPackageItemQuotationDto.setNote(quo.getNote());
+        biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
+        biddingPackageItemQuotationDto.setTax(quo.getTax());
+        biddingPackageItemQuotationDto.setReOffer(quo.getReOffer());
+        biddingPackageItemQuotationDto.setPreAmount(quo.getPreAmount());
+        biddingPackageItemQuotationDto.setNewPricePerItem(quo.getNewPricePerItem());
+        biddingPackageItemQuotationDto.setType(quo.getType());
+        return biddingPackageItemQuotationDto;
+    }
+
+    private List<BiddingPackageItemQuotationDto> findQuotationOfItemsInHandleSituationLetter
+            (Long companyId, String biddingPackageCode, String reOffer, List<BiddingPackageItemQuotationDto> list, VspPartQuotationDto part){
+        List<EvaluationDocumentCheckDto> checkCreate = new ArrayList<>();
+        List<BiddingPackageItemQuotationDto> result = new ArrayList<>();
+        List<HsLetterShortDto> shortDto = handleSituationLetterService.filterVendorsByBiddingPackage
+                (companyId, biddingPackageCode, "RE_OFFER", "PROPOSE", true,
+                        "SENT", null, reOffer);
+
+        for (HsLetterShortDto vendorOffer : shortDto) {
+            for (HandleSituationVendorDto vendor : vendorOffer.getVendors()) {
+                EvaluationDocumentCheckDto dto1 = new EvaluationDocumentCheckDto();
+                dto1.setVendorName(vendor.getVendorName());
+                dto1.setVendorCode(vendor.getVendorCode());
+                dto1.setPartCode(vendor.getPartCode());
+                checkCreate.add(dto1);
+            }
+        }
+
+        for (BiddingPackageItemQuotationDto dto : list) {
+            for (EvaluationDocumentCheckDto item : checkCreate) {
+                if (dto.getVendorId().equals(item.getVendorCode()) && part.getPartCode().equals(item.getPartCode())) {
+                    result.add(dto);
+                }
+            }
+        }
+        return result;
     }
 
     private List<BiddingPackageItemQuotation> determineQuotationByLevelType(List<BiddingPackageItemQuotation> quotations, String type) {
