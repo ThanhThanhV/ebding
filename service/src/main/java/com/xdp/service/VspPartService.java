@@ -540,6 +540,7 @@ public class VspPartService implements Loggable {
             BigDecimal generalPreAmount = BigDecimal.ZERO;
             BigDecimal otherCost = BigDecimal.ZERO;
             BigDecimal packCost = BigDecimal.ZERO;
+            BigDecimal generalTaxAmount = BigDecimal.ZERO;
             if(item.getItems().size() > 0){
                 if(item.getItems().get(0).getOtherCost() != null){
                     otherCost = item.getItems().get(0).getOtherCost();
@@ -556,14 +557,17 @@ public class VspPartService implements Loggable {
                 BigDecimal quantity = itemQuotationDto.getQuantity() == null ? BigDecimal.ZERO : itemQuotationDto.getQuantity();
                 BigDecimal netPrice = newPricePerItem.multiply(quantity);
                 BigDecimal preAmount = newPricePerItem.multiply(quantity).subtract(salePrice);
-                BigDecimal priceQuotation = (preAmount.multiply(BigDecimal.valueOf(100).add(tax))).divide(BigDecimal.valueOf(100));
-                generalPreAmount.add(preAmount);
-                generalTotalAmount.add(priceQuotation);
-                generalNetPrice.add(netPrice);
+                BigDecimal tempTaxAmount = preAmount.multiply(tax).divide(BigDecimal.valueOf(100));
+                BigDecimal priceQuotation = preAmount.add(tempTaxAmount);
+                generalPreAmount = generalPreAmount.add(preAmount);
+                generalTotalAmount = generalTotalAmount.add(priceQuotation);
+                generalNetPrice = generalNetPrice.add(netPrice);
+                generalTaxAmount = generalTaxAmount.add(tempTaxAmount);
             }
             item.setGeneralTotalAmount(generalTotalAmount.add(otherCost.add(packCost)));
             item.setGeneralPreAmount(generalPreAmount);
             item.setGeneralNetPrice(generalNetPrice);
+            item.setGeneralTaxAmount(generalTaxAmount);
         }
         return vspPartDtos;
     }
