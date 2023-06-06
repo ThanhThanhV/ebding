@@ -93,7 +93,7 @@ public class VendorSelectionPlanApi {
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                       @PathVariable String id, @RequestBody VspStateCommand command) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.changeState(companyId, actorId, id,
-                command.getNextState(), command.getReason()));
+                command.getNextState(), command.getReason(), null));
     }
 
     @GetMapping("/{id}/items")
