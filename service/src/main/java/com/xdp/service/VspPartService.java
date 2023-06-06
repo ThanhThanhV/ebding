@@ -156,7 +156,7 @@ public class VspPartService implements Loggable {
                                                               BigDecimal otherCost,
                                                               BigDecimal newPriceQuotation,
                                                               BigDecimal newPricePerItem) {
-        BiddingPackageItemQuotation itemQuotation = BiddingPackageItemQuotation.builder()
+        return BiddingPackageItemQuotation.builder()
                 .companyId(companyId)
                 .biddingCode(biddingPackageCode)
                 .partCode(item.getPartCode())
@@ -177,7 +177,6 @@ public class VspPartService implements Loggable {
                 .newPriceQuotation(newPriceQuotation)
                 .reOffer(item.getReOffer())
                 .build();
-        return itemQuotation;
     }
 
     @Transactional
@@ -324,10 +323,9 @@ public class VspPartService implements Loggable {
             }
             part.getItems().addAll(list);
         }
-        List<VspPartQuotationDto> result = vspPartDtos.stream()
+        return vspPartDtos.stream()
                 .filter(o -> !o.getItems().isEmpty())
                 .collect(Collectors.toList());
-        return result;
 
     }
 
@@ -432,10 +430,9 @@ public class VspPartService implements Loggable {
             }
             part.getItems().addAll(list);
         }
-        List<VspPartQuotationDto> result = vspPartDtos.stream()
+        return vspPartDtos.stream()
                 .filter(o -> !o.getItems().isEmpty())
                 .collect(Collectors.toList());
-        return result;
     }
 
     @Transactional(readOnly = true)
