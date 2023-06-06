@@ -68,7 +68,11 @@ public enum MailTemplateEnum {
                     ImpactCodeEnum.TEAM_TYPE_EXPERTISE_HSMT.getValue(ImpactCodeEnum.TEAM_TYPE_EXPERTISE_HSMT.name()),
                     ImpactCodeEnum.TEAM_TYPE_NEGOTIATE.getValue(ImpactCodeEnum.TEAM_TYPE_NEGOTIATE.name()),
                     ImpactCodeEnum.TEAM_TYPE_WRITE_HSMT.getValue(ImpactCodeEnum.TEAM_TYPE_WRITE_HSMT.name()),
-                    ImpactCodeEnum.TEAM_TYPE_WRITE_HSYC.getValue(ImpactCodeEnum.TEAM_TYPE_WRITE_HSYC.name())
+                    ImpactCodeEnum.TEAM_TYPE_WRITE_HSYC.getValue(ImpactCodeEnum.TEAM_TYPE_WRITE_HSYC.name()),
+                    ImpactCodeEnum.TEAM_TYPE_POADEPLOY.getValue(ImpactCodeEnum.TEAM_TYPE_POADEPLOY.name()),
+                    ImpactCodeEnum.TEAM_TYPE_EXPERTISE_PR.getValue(ImpactCodeEnum.TEAM_TYPE_EXPERTISE_PR.name()),
+                    ImpactCodeEnum.TEAM_TYPE_VSPLAN_PENDING.getValue(ImpactCodeEnum.TEAM_TYPE_VSPLAN_PENDING.name()),
+                    ImpactCodeEnum.TEAM_TYPE_VSPLAN.getValue(ImpactCodeEnum.TEAM_TYPE_VSPLAN.name())
             ));
             put(policy_and_deploy_PR.name(), List.of(
                     ImpactCodeEnum.TEAM_TYPE_EXPERTISE_ESTIMATES.getValue(ImpactCodeEnum.TEAM_TYPE_EXPERTISE_ESTIMATES.name())
