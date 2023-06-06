@@ -504,13 +504,13 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     .refPR(biddingPackage.getDivisionRefNos())
                     .refPRLine(biddingPackage.getPrNumbers())
                     .taxCode(String.valueOf(item.getTax()))
-                    .ZDEL(null)
+                    .ZDEL("")
                     .conditionCode1(String.valueOf(item.getTax()))
                     .priceConditionCode1(String.valueOf(item.getSalePrice()))
 
                     .itemCurrency(singleContract.getBiddingCurrency())
                     .note1(item.getDescription())
-                    .note2(null)
+                    .note2("")
                     .build();
 
 
@@ -525,7 +525,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         // HEADER
         poHeader = POHeaderCommand.builder()
                 .contractType(singleContract.getContractType())
-                .paymentType(null)
+                .paymentType("")
                 .vendorCode(singleContract.getVendorCode())
                 .createDate(singleContract.getCreateDate())
                 .POCode(POCode)
@@ -541,26 +541,26 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
                 .surchargeHeader1("item") // luôn trả về string = "item"
                 .priceCondition1(String.valueOf(totalCost))
-                .surchargeHeader2(null)
-                .priceCondition2(null)
-                .surchargeHeader3(null)
-                .priceCondition3(null)
-                .surchargeHeader4(null)
-                .priceCondition4(null)
+                .surchargeHeader2("")
+                .priceCondition2("")
+                .surchargeHeader3("")
+                .priceCondition3("")
+                .surchargeHeader4("")
+                .priceCondition4("")
                 .currencyHeader(singleContract.getBiddingCurrency())
                 .lineNumber(String.valueOf(countLine))
                 .attachments(new ArrayList<>())
-                .zldb(null)
+                .zldb("")
                 .znqdpdkhlcnt(vendorSelectionPlanDetailDto.getSignDay())
                 .zndkkkhd(singleContract.getSignDay())
-                .ztotruong(null)
+                .ztotruong("")
                 .zlcnt(biddingTypeCode)
                 .build();
         if (singleContract.getLocationRecieve() != null){
             int locationLength = singleContract.getLocationRecieve().length() - 1;
             if (locationLength < 70) {
                 poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, locationLength));
-                poHeader.setLocation2(null);
+                poHeader.setLocation2("");
             } else {
                 poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, 69));
                 poHeader.setLocation2(singleContract.getLocationRecieve().substring(79));
