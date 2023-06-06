@@ -440,7 +440,7 @@ public class VspPartService implements Loggable {
 
     @Transactional(readOnly = true)
     public List<VspPartQuotationDto> filterItemsByBiddingCode(Long companyId, String uid, String biddingPackageCode,
-                                                              String vendorId, String reOffer, String type) {
+                                                              String vendorId, String reOffer, String type, String partCode) {
         //bài toán cần giải quyết
         //lấy dữ liệu báo giá theo lần thứ k
         //nếu không có dữ liệu thì so sánh k với 0
@@ -605,6 +605,13 @@ public class VspPartService implements Loggable {
         for(VspPartQuotationDto item : vspPartDtos){
             item.setConfirmed(confirmed);
         }
+
+        if (!StringUtils.isEmpty(partCode)) {
+            return vspPartDtos.stream()
+                    .filter(vspPartQuotationDto ->
+                            CompareUtil.compare(vspPartQuotationDto.getPartCode(), partCode))
+                    .collect(Collectors.toList());
+        }
         return vspPartDtos;
     }
 
@@ -663,7 +670,7 @@ public class VspPartService implements Loggable {
                                                       String vendorCode, String reOffer,
                                                       String type) {
         List<CalculateQuotationDto> result = new ArrayList<>();
-        List<VspPartQuotationDto> listItem = filterItemsByBiddingCode(companyId, uid, biddingPackageCode, vendorCode, reOffer, type);
+        List<VspPartQuotationDto> listItem = filterItemsByBiddingCode(companyId, uid, biddingPackageCode, vendorCode, reOffer, type, null);
 
         for (VspPartQuotationDto dto : listItem) {
             CalculateQuotationDto calculateDto = new CalculateQuotationDto();
