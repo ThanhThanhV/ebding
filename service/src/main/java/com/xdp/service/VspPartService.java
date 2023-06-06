@@ -295,7 +295,7 @@ public class VspPartService implements Loggable {
                     list.add(biddingPackageItemQuotationDto);
                 } else {
                     for (BiddingPackageItemQuotation quo : checkQuotation) {
-                        if (item.getId().equals(quo.getItemId())) {
+                        if (CompareUtil.compare(item.getId(), quo.getItemId())) {
                             BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
                             part.setPackCost(quo.getPackCost());
                             part.setOtherCost(quo.getOtherCost());
@@ -403,7 +403,7 @@ public class VspPartService implements Loggable {
                     list.add(biddingPackageItemQuotationDto);
                 } else {
                     for (BiddingPackageItemQuotation quo : quotationItems) {
-                        if (item.getId().equals(quo.getItemId())) {
+                        if (CompareUtil.compare(item.getId(), quo.getItemId())) {
                             BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
                             part.setPackCost(quo.getPackCost());
                             part.setOtherCost(quo.getOtherCost());
@@ -496,7 +496,7 @@ public class VspPartService implements Loggable {
                         List<BiddingPackageItemQuotation> checkQuotationRoot = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer(vendorId, biddingPackageCode, "0");
                         List<BiddingPackageItemQuotation> rootQuotationOfItemsByLevel = determineQuotationByLevelType(checkQuotationRoot, type);
                         for (BiddingPackageItemQuotation quo : rootQuotationOfItemsByLevel) {
-                            if (item.getId().equals(quo.getItemId())) {
+                            if (CompareUtil.compare(item.getId(), quo.getItemId())) {
                                 BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
                                 if (quo.getReOffer() == null) {
                                     quo.setReOffer("0");
@@ -532,7 +532,7 @@ public class VspPartService implements Loggable {
                 } else {
                     //return thông tin mặc định của báo giá ban đầu
                     for (BiddingPackageItemQuotation quo : quotationOfItemsByType) {
-                        if (item.getId().equals(quo.getItemId())) {
+                        if (CompareUtil.compare(item.getId(), quo.getItemId())) {
                             BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
                             if (quo.getReOffer() == null) {
                                 quo.setReOffer("0");
@@ -747,7 +747,7 @@ public class VspPartService implements Loggable {
                     biddingPackageItemQuotationDto.setPriceQuotation(null);
                 } else {
                     for (BiddingPackageItemQuotation quo : quotationItems) {
-                        if (item.getId().equals(quo.getItemId())) {
+                        if (CompareUtil.compare(item.getId(), quo.getItemId())) {
                             vendorName.put(quo.getVendorId(), quo.getVendorName());
                             BigDecimal tax = quo.getTax() == null ? BigDecimal.ZERO : quo.getTax();
                             if (!totalPrice.containsKey(quo.getVendorId())) {
@@ -784,13 +784,18 @@ public class VspPartService implements Loggable {
             }
 
             for (String vendorId : totalPrice.keySet()) {
-                BigDecimal overestimatedPrice = adjustedEstimatePrice.get(vendorId).subtract(totalPrice.get(vendorId));
+                BigDecimal adjustEstimatePrice = adjustedEstimatePrice.get(vendorId) == null ?
+                        BigDecimal.ZERO : adjustedEstimatePrice.get(vendorId);
+                BigDecimal tempTotalPrice = totalPrice.get(vendorId) == null ? BigDecimal.ZERO
+                        : totalPrice.get(vendorId);
+
+                BigDecimal overestimatedPrice = adjustEstimatePrice.subtract(tempTotalPrice);
                 VspQuotationDto.VspPartQuotation vspPartQuotation = VspQuotationDto.VspPartQuotation.builder()
                         .partCode(part.getPartCode())
                         .vendorCode(vendorId)
                         .vendorName(vendorName.get(vendorId))
-                        .totalPrice(totalPrice.get(vendorId))
-                        .adjustedEstimatePrice(adjustedEstimatePrice.get(vendorId))
+                        .totalPrice(tempTotalPrice)
+                        .adjustedEstimatePrice(adjustEstimatePrice)
                         .overestimatedPrice(overestimatedPrice)
                         .build();
                 vspPartQuotations.add(vspPartQuotation);
@@ -807,7 +812,7 @@ public class VspPartService implements Loggable {
                 if (!negotiatingVendor.containsKey(item.getPartCode())) {
                     negotiatingVendor.put(item.getPartCode(), item);
                 } else {
-                    if (Long.valueOf(item.getRank()) > Long.valueOf(negotiatingVendor.get(item.getPartCode()).getRank())) {
+                    if (Long.parseLong(item.getRank()) > Long.parseLong(negotiatingVendor.get(item.getPartCode()).getRank())) {
                         negotiatingVendor.put(item.getPartCode(), item);
                     }
                 }
@@ -858,7 +863,7 @@ public class VspPartService implements Loggable {
                     biddingPackageItemQuotationDto.setPriceQuotation(null);
                 } else {
                     for (BiddingPackageItemQuotation quo : checkQuotation) {
-                        if (item.getId().equals(quo.getItemId())) {
+                        if (CompareUtil.compare(item.getId(), quo.getItemId())) {
                             vendorName.put(quo.getVendorId(), quo.getVendorName());
                             BigDecimal tax = quo.getTax() == null ? BigDecimal.ZERO : quo.getTax();
                             if (!totalPrice.containsKey(quo.getVendorId())) {
