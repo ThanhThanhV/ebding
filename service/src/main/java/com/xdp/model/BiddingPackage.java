@@ -30,7 +30,7 @@ public class BiddingPackage extends PersistableEntity<String> {
     private String code;
 
     //    tên gói thầu
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String name;
 
     //    hình thức lựa chọn nhà thầu

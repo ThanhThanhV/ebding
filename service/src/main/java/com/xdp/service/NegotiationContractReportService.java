@@ -611,7 +611,7 @@ public class NegotiationContractReportService {
                 continue;
             }
             NegotiationDateDto dto = new NegotiationDateDto();
-            if (detail.getVendorCode().equals(vendorCode)) {
+            if (CompareUtil.compare(detail.getVendorCode(), vendorCode)) {
                 dto.setPartCode(detail.getPartCode());
                 dto.setNegotiationDate(detail.getNegotiationDate());
             }
@@ -1100,9 +1100,7 @@ public class NegotiationContractReportService {
                     List<VspPartQuotationDto> vspPartQuotationDtos = vendorSelectionPlanService.getItemsByBiddingPackage
                             (cid, biddingCode, detail.getVendorCode(), partCode, new ArrayList<>(), type);
                     if (vspPartQuotationDtos.size() > 0) {
-                        if (vspPartQuotationDtos.size() > 0) {
-                            evaluation.setVspItems(vspPartQuotationDtos.get(0));
-                        }
+                        evaluation.setVspItems(vspPartQuotationDtos.get(0));
                     }
                 }
             }
