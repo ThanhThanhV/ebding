@@ -59,4 +59,5 @@ public class VendorSelectionPlan extends PersistableEntity<String> {
 //    thoi han bao hanh
     @Column(columnDefinition = "nvarchar(255)")
     private String warrantyPeriod;
+    private Date signDay;
 }

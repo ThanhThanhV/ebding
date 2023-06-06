@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.command.BpPartCreateUpdateCommand;
+import com.xdp.command.ReceiveEOfficeCommand;
 import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.VspCreateUpdateCommand;
 import com.xdp.command.VspPartCreateCommand;
@@ -202,7 +203,7 @@ public class VendorSelectionPlanService implements Loggable {
     }
 
     @Transactional
-    public VendorSelectionPlan changeState(Long companyId, String userId, String id, String nextState, String reason) {
+    public VendorSelectionPlan changeState(Long companyId, String userId, String id, String nextState, String reason, Date signDay) {
         Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByIdAndStatusAndStateIn(id, Constants.ENTITY_ACTIVE,
                 List.of(VspStateEnum.NEW.getValue(),
                         VspStateEnum.CONFIRMED.getValue(),
@@ -220,6 +221,9 @@ public class VendorSelectionPlanService implements Loggable {
         }
         VendorSelectionPlan vsp = vspOptional.get();
         vsp.setState(nextState);
+        if (nextState.equals("APPROVED")) {
+            vsp.setSignDay(signDay);
+        }
         if (List.of(VspStateEnum.REJECTED.getValue(),
                         VspStateEnum.RECALL.getValue(),
                         VspStateEnum.CANCEL.getValue())
@@ -467,7 +471,7 @@ public class VendorSelectionPlanService implements Loggable {
         return vspPartQuotationDtos;
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason, ReceiveEOfficeCommand documentAction) {
         VendorSelectionPlan vendorSelectionPlans = vendorSelectionPlanRepository.findById(id)
                 .orElseThrow(() -> new EBiddingException(400, "not-found"));
 
@@ -491,7 +495,7 @@ public class VendorSelectionPlanService implements Loggable {
             // policyState = null;
         }
         if (nexState != null) {
-            changeState(companyId, null, vendorSelectionPlans.getId(), nexState, null);
+            changeState(companyId, null, vendorSelectionPlans.getId(), nexState, null, documentAction.getApprovedDate());
         }
     }
 }
