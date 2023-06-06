@@ -525,7 +525,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         // HEADER
         poHeader = POHeaderCommand.builder()
                 .contractType(singleContract.getContractType())
-                .paymentType(singleContract.getPaymentMethod())
+                .paymentType(null)
                 .vendorCode(singleContract.getVendorCode())
                 .createDate(singleContract.getCreateDate())
                 .POCode(POCode)
