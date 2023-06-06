@@ -481,9 +481,9 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
         Date now = Date.from(Instant.now());
         String POCode = "";
-        if (singleContract.getPoNumber() == null) {
+        if (singleContract.getPoCode() == null) {
             POCode = String.valueOf(now.getTime()).substring(3, 13);
-        } else POCode = singleContract.getPoNumber();
+        } else POCode = singleContract.getPoCode();
 
         singleContract.setPoCode(POCode);
 
@@ -638,7 +638,9 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (singleContract.isEmpty()) {
             getLogger("fail");
         } else {
-            singleContract.get().setPoNumber(command.getPoNumber());
+            if (command.getPoNumber() != null || !command.getPoNumber().equals("")){
+                singleContract.get().setPoNumber(command.getPoNumber());
+            }
             singleContract.get().setSyncStatus(command.getStatus());
             repository.save(singleContract.get());
         }
