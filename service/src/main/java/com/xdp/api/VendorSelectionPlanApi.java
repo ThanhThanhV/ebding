@@ -131,13 +131,16 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getAllPart(companyId, biddingPackageCode));
     }
 
+//    api lay thong tin bao gia dung chung cho cac man bao gia tren web portal, ho so nha thau, hieu chinh bao gia, bien ban dam phan
     @GetMapping("bidding/{id}/part-items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actorId,
-                                                @PathVariable String id, @RequestParam() String vendorId,
+                                                @PathVariable String id,
+                                                @RequestParam() String vendorId,
                                                 @RequestParam(required = false, defaultValue = "0") String reOffer,
-                                                @RequestParam(required = false) String type) {
-        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, actorId, id, vendorId, reOffer, type));
+                                                @RequestParam(required = false) String type,
+                                                @RequestParam(required = false) String partCode) {
+        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, actorId, id, vendorId, reOffer, type, partCode));
     }
 
     @PostMapping("/{biddingPackageCode}/items/update")
