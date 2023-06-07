@@ -615,7 +615,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
         JsonObject payload = JsonObject.mapFrom(pushCommand);
 
-        push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-po");
+        push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-po", POCode);
 
         singleContract.setSyncStatus("SYNCED");
         repository.save(singleContract);
