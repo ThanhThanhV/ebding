@@ -203,7 +203,7 @@ public class VendorSelectionPlanService implements Loggable {
     }
 
     @Transactional
-    public VendorSelectionPlan changeState(Long companyId, String userId, String id, String nextState, String reason, Date signDay) {
+    public VendorSelectionPlan changeState(Long companyId, String userId, String id, String nextState, String reason, ReceiveEOfficeCommand documentAction) {
         Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByIdAndStatusAndStateIn(id, Constants.ENTITY_ACTIVE,
                 List.of(VspStateEnum.NEW.getValue(),
                         VspStateEnum.CONFIRMED.getValue(),
@@ -221,8 +221,8 @@ public class VendorSelectionPlanService implements Loggable {
         }
         VendorSelectionPlan vsp = vspOptional.get();
         vsp.setState(nextState);
-        if (nextState.equals("APPROVED")) {
-            vsp.setSignDay(signDay);
+        if (nextState.equals("APPROVED") && documentAction != null) {
+            vsp.setSignDay(documentAction.getApprovedDate());
         }
         if (List.of(VspStateEnum.REJECTED.getValue(),
                         VspStateEnum.RECALL.getValue(),
@@ -474,7 +474,7 @@ public class VendorSelectionPlanService implements Loggable {
             // policyState = null;
         }
         if (nexState != null) {
-            changeState(companyId, null, vendorSelectionPlans.getId(), nexState, null, documentAction.getApprovedDate());
+            changeState(companyId, null, vendorSelectionPlans.getId(), nexState, null, documentAction);
         }
     }
 }
