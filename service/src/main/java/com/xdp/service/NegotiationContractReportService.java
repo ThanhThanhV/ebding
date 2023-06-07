@@ -572,7 +572,7 @@ public class NegotiationContractReportService {
     }
 
     @Transactional(readOnly = true)
-    public List<NegotiationDateDto> getNewestNegoDate(Long cid, String uid, String biddingCode, String vendorCode, String reportId) {
+    public List<NegotiationDateDto> getNewestNegoDate(Long cid, String uid, String biddingCode, String vendorCode, String reportId, String reOffer) {
         List<NegotiationDateDto> result = new ArrayList<>();
         BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
         if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
@@ -625,7 +625,51 @@ public class NegotiationContractReportService {
             }
         }
         else if (biddingPackageDto.getOverCostEstimate().equals("UNDER_ESTIMATE_COST")) {
-            vspPartService.filterItemsByBiddingCode(cid, uid, biddingCode, vendorCode, null, "NEGOTIATION_PROTOCOL", null);
+            List<VspPartQuotationDto> check = vspPartService.filterItemsByBiddingCode(cid, uid, biddingCode, vendorCode, reOffer, "NEGOTIATION_PROTOCOL", null);
+
+            if (check.isEmpty()) {
+                throw new BusinessException("appraisal_report_not_found");
+            }
+            Set<String> ids = new HashSet<>();
+            for (VspPartQuotationDto report : check) {
+                ids.add(report.getId());
+            }
+
+            //lấy thông tin biên bản khác đã được tạo với trạng thái khác hủy
+            List<NegotiationContractReport> checkReport =
+                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateNotInOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE", "APPROVED"));
+
+            if (check.isEmpty()) {
+                throw new BusinessException("appraisal_report_not_found");
+            }
+            Set<String> idsReport = new HashSet<>();
+            for (NegotiationContractReport report : checkReport) {
+                if (reportId != null && Objects.equals(report.getId(), reportId)) {
+                    continue;
+                }
+                idsReport.add(report.getId());
+            }
+
+            List<NegotiationContractReportDetail> list = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatusAndIsUse(ids, Constants.ENTITY_ACTIVE, false);
+            List<NegotiationContractReportDetail> listReportDetail = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatus(idsReport, Constants.ENTITY_ACTIVE);
+
+            // check xem các part nào đang ở biên bản khác
+            Set<String> partCreating = new HashSet<>();
+            for (NegotiationContractReportDetail detail : listReportDetail) {
+                partCreating.add(detail.getPartCode());
+            }
+
+            for (NegotiationContractReportDetail detail : list) {
+                if (partCreating.contains(detail.getPartCode())) {
+                    continue;
+                }
+                NegotiationDateDto dto = new NegotiationDateDto();
+                if (CompareUtil.compare(detail.getVendorCode(), vendorCode)) {
+                    dto.setPartCode(detail.getPartCode());
+                    dto.setNegotiationDate(detail.getNegotiationDate());
+                }
+                result.add(dto);
+            }
         } else return new ArrayList<>();
         return result;
     }
