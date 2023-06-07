@@ -48,6 +48,7 @@ public class PushToSap {
             HttpEntity httpEntity = HttpUtils.createRequestEntity(HttpMethod.POST, httpHeaders, payload);
 
             RestTemplate restTemplate = new RestTemplate();
+            System.out.println("--> fullURL:" + url);
             ResponseEntity<String> responseEntity = restTemplate.exchange(
                     url,
                     HttpMethod.POST,
