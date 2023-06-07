@@ -9,6 +9,7 @@ import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeCodeEnum;
+import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.CompareUtil;
@@ -26,6 +27,7 @@ import com.xdp.utils.enums.SingleContractStateEnum;
 import io.vertx.core.json.JsonObject;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -493,9 +495,9 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
         // ITEMS
         for (SingleContractItem item : items) {
-            Optional<BiddingPackageItem>  biddingPackageItem = biddingPackageItemRepository.findByIdAndStatus(item.getItemId(), Constants.ENTITY_ACTIVE);
+            Optional<BiddingPackageItem> biddingPackageItem = biddingPackageItemRepository.findByIdAndStatus(item.getItemId(), Constants.ENTITY_ACTIVE);
             String prLine = "";
-            if (biddingPackageItem.isPresent()){
+            if (biddingPackageItem.isPresent()) {
                 prLine = biddingPackageItem.get().getItemNumber();
             }
 
@@ -533,7 +535,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 itemCommand.setPrice(
                         String.valueOf(item.getPricePerItem()).substring(0, String.valueOf(item.getPricePerItem()).length() - 3));
             }
-            if(item.getSalePrice()!= null){
+            if (item.getSalePrice() != null) {
                 itemCommand.setConditionCode1("ZDL2");
             }
 
@@ -544,9 +546,9 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             number++;
         }
         String departmentCode = "";
-        List<DepartmentDto> list = request.getDepartment(uid, cid, biddingPackage.getBuyerUnit(), "/department/filter");
-        if (list.size() > 0 ){
-            departmentCode = list.get(0).getCenter();
+        List<DepartmentDto> listDepartment = request.getDepartment(uid, cid, biddingPackage.getBuyerUnit(), "/department/filter");
+        if (listDepartment.size() > 0) {
+            departmentCode = listDepartment.get(0).getCenter();
         }
         poHeader = POHeaderCommand.builder()
                 .contractType(singleContract.getContractType())
@@ -581,7 +583,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .ztotruong("")
                 .zlcnt(biddingTypeCode)
                 .build();
-        if (poHeader.getCurrencyHeader().equals("VND")){
+        if (poHeader.getCurrencyHeader().equals("VND")) {
             poHeader.setPriceCondition1(
                     String.valueOf(poHeader.getPriceCondition1()).substring(0, String.valueOf(poHeader.getPriceCondition1()).length() - 3));
         }
@@ -615,7 +617,34 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
         JsonObject payload = JsonObject.mapFrom(pushCommand);
 
-        push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-po");
+        ResponseEntity res = push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-po");
+
+        BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
+        Map<String, Object> data = (Map<String, Object>) response.getData();
+        List<Map<String, Object>> list = (List<Map<String, Object>>) data.get("content");
+        Integer statuscode = (Integer) list.get(0).get("statuscode");
+        String poNumber = "";
+        if (statuscode == 1) {
+
+            List<Map<String, Object>> listData = (List) list.get(0).get("data");
+            if (listData.size() > 1) {
+                poNumber = String.valueOf(listData.get(0).get("ponumber"));
+            }
+        }
+
+        PoReceiveCommand body = PoReceiveCommand.builder()
+                .poCode(POCode)
+                .poNumber(poNumber)
+                .build();
+
+        if (statuscode == 1) {
+            body.setStatus("SYNCED");
+            recievePONumber(cid, uid, body);
+        } else if (statuscode == 2) {
+            body.setStatus("NOT_SYNC");
+            recievePONumber(cid, uid, body);
+        }
+
 
         singleContract.setSyncStatus("SYNCED");
         repository.save(singleContract);
@@ -638,8 +667,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (singleContract.isEmpty()) {
             getLogger("fail");
         } else {
-            if (command.getPoNumber() != null){
-                if (!command.getPoNumber().equals("")){
+            if (command.getPoNumber() != null) {
+                if (!command.getPoNumber().equals("")) {
                     singleContract.get().setPoNumber(command.getPoNumber());
                 }
             }

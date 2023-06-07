@@ -6,16 +6,10 @@ import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.HttpUtils;
 import io.vertx.core.json.JsonObject;
-import org.apache.commons.lang.StringUtils;
-import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpHeaders;
-import org.springframework.http.HttpMethod;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.net.URI;
@@ -33,9 +27,10 @@ public class PushToSap {
     @Value("${nspace.service.bsrMasterData.URL:http://api.gateway.svc.cluster.local:8082/nspace/bsr}")
     public String uriMd;
 
-    public void pushData(Long cid, String uid, String locale, JsonObject payload, String url) {
+
+    public ResponseEntity pushData(Long cid, String uid, String locale, JsonObject payload, String url) {
         String fullUrl = this.uri + url;
-        this.pushDataRaw(cid, uid, locale, payload, fullUrl);
+        return this.pushDataRaw(cid, uid, locale, payload, fullUrl);
     }
 
 //    public void pushDataRaw(Long cid, String uid, String locale, JsonObject payload, String url) {
@@ -70,7 +65,7 @@ public class PushToSap {
 //        }
 //    }
 
-    public void pushDataRaw(Long cid, String uid, String locale, Object payload, String url) {
+    public ResponseEntity pushDataRaw(Long cid, String uid, String locale, Object payload, String url) {
         RestTemplate restTemplate = new RestTemplate();
         JsonObject headers = new JsonObject(this.headers);
         headers.put("cid", cid);
@@ -80,12 +75,15 @@ public class PushToSap {
         HttpHeaders httpHeaders = HttpUtils.of(headers);
         HttpEntity request = new HttpEntity<>(payload.toString(), httpHeaders);
 
-        ParameterizedTypeReference<BaseResponse<Object>> responseType = new ParameterizedTypeReference<BaseResponse<Object>>(){};
+        ParameterizedTypeReference<BaseResponse<Object>> responseType = new ParameterizedTypeReference<BaseResponse<Object>>() {
+        };
         try {
-            restTemplate.exchange(new URI(url), HttpMethod.POST, request, responseType);
-
+            ResponseEntity res = restTemplate.exchange(new URI(url), HttpMethod.POST, request, responseType);
+            if (!(res.getStatusCode() == HttpStatus.OK)) {
+                throw new BusinessException(String.valueOf(res.getStatusCode()), "request error");
+            }
+            return res;
         } catch (Exception e) {
-
             throw new EBiddingException(500, e.getMessage());
         }
     }
