@@ -529,7 +529,7 @@ public class VspPartService implements Loggable {
         return calculatedPartQuotation;
     }
 
-    private List<VspPartQuotationDto> reCalculateAmount(List<VspPartQuotationDto> vspPartDtos){
+    public List<VspPartQuotationDto> reCalculateAmount(List<VspPartQuotationDto> vspPartDtos){
         // tinh toan lai tong gia tri cac phan
         for(VspPartQuotationDto item : vspPartDtos){
             BigDecimal generalNetPrice = BigDecimal.ZERO;
