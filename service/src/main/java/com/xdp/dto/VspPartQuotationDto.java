@@ -18,12 +18,12 @@ public class VspPartQuotationDto {
     private String id;
     private String partCode;
     private String vendorSelectionPlanId;
-    private BigDecimal generalNetPrice;
-    private BigDecimal generalTaxAmount;
-    private BigDecimal generalTotalAmount;
-    private BigDecimal generalPreAmount;
-    private BigDecimal packCost;
-    private BigDecimal otherCost;
+    private BigDecimal generalNetPrice; // tổng giá của item = tổng của (đơn giá * số lượng)
+    private BigDecimal generalTaxAmount; // tổng số tiền thuế = tổng của (giá trước thuế * thuế) /100
+    private BigDecimal generalTotalAmount; // tổng tiền = tổng giá trước thuế + tổng tiền thuế
+    private BigDecimal generalPreAmount; // tổng giá trước thuế = tổng của ( đơn giá * số lượng - giảm giá)
+    private BigDecimal packCost; // chi phí đóng gói
+    private BigDecimal otherCost;// chi phí khác
     private Boolean reOffer;
     private String needHandle;
     private String vendorCode;
