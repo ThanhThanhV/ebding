@@ -466,7 +466,7 @@ public class VspPartService implements Loggable {
                 (biddingPackageCode, Constants.ENTITY_ACTIVE);
 
         if (vendorSelectionPlanOptional.isEmpty()) {
-            throw new BusinessException("vsp_part_not_found");
+            throw new BusinessException("vendor_selection_plan_not_found");
         }
 
         String vendorSelectionPlanId = vendorSelectionPlanOptional.get().getId();
