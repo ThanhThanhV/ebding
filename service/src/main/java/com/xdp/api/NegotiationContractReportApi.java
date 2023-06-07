@@ -260,4 +260,11 @@ public class NegotiationContractReportApi {
                                         @RequestHeader("uid") String userId, Pageable pageable) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.canCreateBCKQDP(companyId, userId, pageable));
     }
+
+    @GetMapping("letter/list-bidding")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity canCreateCVDP(@RequestHeader("cid") Long companyId,
+                                        @RequestHeader("uid") String userId, Pageable pageable) {
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.canCreateCVDP(companyId, userId, pageable));
+    }
 }
