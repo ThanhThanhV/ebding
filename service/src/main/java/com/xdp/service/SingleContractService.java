@@ -620,8 +620,10 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         ResponseEntity res = push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-po");
 
         BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
-        Map<String, Object> data = (Map<String, Object>) response.getData();
-        List<Map<String, Object>> list = (List<Map<String, Object>>) data.get("content");
+            Map<String, Object> data = (Map<String, Object>) response.getData();
+        Map<String, Object> dataBody = (Map<String, Object>) data.get("body");
+        Map<String, Object> dataData = (Map<String, Object>) dataBody.get("data");
+        List<Map<String, Object>> list = (List<Map<String, Object>>) dataData.get("content");
         Integer statuscode = (Integer) list.get(0).get("statuscode");
         String poNumber = "";
         if (statuscode == 1) {
