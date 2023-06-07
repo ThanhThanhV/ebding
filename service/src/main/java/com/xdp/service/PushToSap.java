@@ -1,6 +1,5 @@
 package com.xdp.service;
 
-import com.xdp.command.PoReceiveCommand;
 import com.xdp.dto.DepartmentDto;
 import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.lib.dto.BaseResponse;
@@ -15,7 +14,6 @@ import org.springframework.web.client.RestTemplate;
 
 import java.net.URI;
 import java.util.List;
-import java.util.Map;
 
 @Service
 public class PushToSap {
@@ -29,16 +27,10 @@ public class PushToSap {
     @Value("${nspace.service.bsrMasterData.URL:http://api.gateway.svc.cluster.local:8082/nspace/bsr}")
     public String uriMd;
 
-    private SingleContractService singleContractService;
 
-    public PushToSap(SingleContractService singleContractService) {
-        this.singleContractService = singleContractService;
-    }
-
-
-    public void pushData(Long cid, String uid, String locale, JsonObject payload, String url, String poCode) {
+    public ResponseEntity pushData(Long cid, String uid, String locale, JsonObject payload, String url) {
         String fullUrl = this.uri + url;
-        this.pushDataRaw(cid, uid, locale, payload, fullUrl, poCode);
+        return this.pushDataRaw(cid, uid, locale, payload, fullUrl);
     }
 
 //    public void pushDataRaw(Long cid, String uid, String locale, JsonObject payload, String url) {
@@ -73,7 +65,7 @@ public class PushToSap {
 //        }
 //    }
 
-    public void pushDataRaw(Long cid, String uid, String locale, Object payload, String url, String poCode) {
+    public ResponseEntity pushDataRaw(Long cid, String uid, String locale, Object payload, String url) {
         RestTemplate restTemplate = new RestTemplate();
         JsonObject headers = new JsonObject(this.headers);
         headers.put("cid", cid);
@@ -87,33 +79,10 @@ public class PushToSap {
         };
         try {
             ResponseEntity res = restTemplate.exchange(new URI(url), HttpMethod.POST, request, responseType);
-            BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
-            Map<String, Object> data = (Map<String, Object>) response.getData();
-            List<Map<String, Object>> list = (List<Map<String, Object>>) data.get("content");
-            Integer statuscode = (Integer) list.get(0).get("statuscode");
-            String poNumber = "";
-            if (statuscode == 1) {
-
-                List<Map<String, Object>> listData = (List) list.get(0).get("data");
-                if (listData.size() > 1) {
-                    poNumber = String.valueOf(listData.get(0).get("ponumber"));
-                }
-            }
-
-            PoReceiveCommand body = PoReceiveCommand.builder().poCode(poCode).poNumber(poNumber).build();
-
-            if (statuscode == 1) {
-                body.setStatus("SYNCED");
-                singleContractService.recievePONumber(cid, uid, body);
-            } else if (statuscode == 2) {
-                body.setStatus("NOT_SYNC");
-                singleContractService.recievePONumber(cid, uid, body);
-            }
-
             if (!(res.getStatusCode() == HttpStatus.OK)) {
-                throw new BusinessException(response.getCode(), "request error");
-
+                throw new BusinessException(String.valueOf(res.getStatusCode()), "request error");
             }
+            return res;
         } catch (Exception e) {
             throw new EBiddingException(500, e.getMessage());
         }
