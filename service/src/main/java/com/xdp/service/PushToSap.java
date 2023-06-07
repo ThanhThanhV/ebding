@@ -70,7 +70,7 @@ public class PushToSap {
 //        }
 //    }
 
-    public Object pushDataRaw(Long cid, String uid, String locale, Object payload, String url) {
+    public void pushDataRaw(Long cid, String uid, String locale, Object payload, String url) {
         RestTemplate restTemplate = new RestTemplate();
         JsonObject headers = new JsonObject(this.headers);
         headers.put("cid", cid);
@@ -82,12 +82,8 @@ public class PushToSap {
 
         ParameterizedTypeReference<BaseResponse<Object>> responseType = new ParameterizedTypeReference<BaseResponse<Object>>(){};
         try {
-            ResponseEntity res = restTemplate.exchange(new URI(url), HttpMethod.POST, request, responseType);
-            BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
-            if (!response.getCode().equals("0")) {
-                throw new EBiddingException(response.getCode(), "request error");
-            }
-            return response.getData();
+            restTemplate.exchange(new URI(url), HttpMethod.POST, request, responseType);
+
         } catch (Exception e) {
 
             throw new EBiddingException(500, e.getMessage());
