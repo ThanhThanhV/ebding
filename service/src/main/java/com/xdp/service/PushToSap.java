@@ -1,11 +1,13 @@
 package com.xdp.service;
 
 import com.xdp.dto.DepartmentDto;
+import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.HttpUtils;
 import io.vertx.core.json.JsonObject;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
@@ -36,35 +38,59 @@ public class PushToSap {
         this.pushDataRaw(cid, uid, locale, payload, fullUrl);
     }
 
-    public void pushDataRaw(Long cid, String uid, String locale, JsonObject payload, String url) {
-        String fullUrl;
+//    public void pushDataRaw(Long cid, String uid, String locale, JsonObject payload, String url) {
+//        String fullUrl;
+//        try {
+//            JsonObject headers = new JsonObject(this.headers);
+//            headers.put("cid", cid);
+//            headers.put("uid", uid);
+//            headers.put("Accept-Language", locale);
+//            HttpHeaders httpHeaders = HttpUtils.of(headers);
+//
+//            HttpEntity httpEntity = HttpUtils.createRequestEntity(HttpMethod.POST, httpHeaders, payload);
+//
+//            RestTemplate restTemplate = new RestTemplate();
+//            System.out.println("--> fullURL:" + url);
+//            ResponseEntity<String> responseEntity = restTemplate.exchange(
+//                    url,
+//                    HttpMethod.POST,
+//                    httpEntity,
+//                    String.class);
+//
+//        } catch (Exception var11) {
+//            String responseBody = ((HttpClientErrorException) var11).getResponseBodyAsString();
+//            JsonObject response = new JsonObject(responseBody);
+//            fullUrl = response.getString("message");
+//            if (!StringUtils.isEmpty(fullUrl) & fullUrl.contains("BusinessException") && fullUrl.indexOf(":") > 0) {
+//                fullUrl = fullUrl.substring(fullUrl.indexOf(":") + 1).trim();
+//            }
+//
+//            throw new BusinessException(fullUrl);
+//
+//        }
+//    }
+
+    public Object pushDataRaw(Long cid, String uid, String locale, Object payload, String url) {
+        RestTemplate restTemplate = new RestTemplate();
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", cid);
+        headers.put("uid", uid);
+        headers.put("Accept-Language", locale);
+        headers.put("Content-Type", "application/json;charset=UTF-8");
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+        HttpEntity request = new HttpEntity<>(payload.toString(), httpHeaders);
+
+        ParameterizedTypeReference<BaseResponse<Object>> responseType = new ParameterizedTypeReference<BaseResponse<Object>>(){};
         try {
-            JsonObject headers = new JsonObject(this.headers);
-            headers.put("cid", cid);
-            headers.put("uid", uid);
-            headers.put("Accept-Language", locale);
-            HttpHeaders httpHeaders = HttpUtils.of(headers);
-
-            HttpEntity httpEntity = HttpUtils.createRequestEntity(HttpMethod.POST, httpHeaders, payload);
-
-            RestTemplate restTemplate = new RestTemplate();
-            System.out.println("--> fullURL:" + url);
-            ResponseEntity<String> responseEntity = restTemplate.exchange(
-                    url,
-                    HttpMethod.POST,
-                    httpEntity,
-                    String.class);
-
-        } catch (Exception var11) {
-            String responseBody = ((HttpClientErrorException) var11).getResponseBodyAsString();
-            JsonObject response = new JsonObject(responseBody);
-            fullUrl = response.getString("message");
-            if (!StringUtils.isEmpty(fullUrl) & fullUrl.contains("BusinessException") && fullUrl.indexOf(":") > 0) {
-                fullUrl = fullUrl.substring(fullUrl.indexOf(":") + 1).trim();
+            ResponseEntity res = restTemplate.exchange(new URI(url), HttpMethod.POST, request, responseType);
+            BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
+            if (!response.getCode().equals("0")) {
+                throw new EBiddingException(response.getCode(), "request error");
             }
+            return response.getData();
+        } catch (Exception e) {
 
-            throw new BusinessException(fullUrl);
-
+            throw new EBiddingException(500, e.getMessage());
         }
     }
 
