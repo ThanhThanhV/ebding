@@ -59,31 +59,31 @@ public class BiddingPackageService implements Loggable {
                                           List<String> vendorSelectionMethod, List<String> contractType,
                                           List<String> biddingPackageType, Integer isCanceled, Integer canCancel,
                                           Boolean canCreateDocumentary,
-                                          Pageable pageable){
-        if(StringUtils.isEmpty(query)){
+                                          Pageable pageable) {
+        if (StringUtils.isEmpty(query)) {
             query = "#";
         }
-        if(state == null || state.isEmpty()){
+        if (state == null || state.isEmpty()) {
             state = null;
         }
-        if(biddingType == null || biddingType.isEmpty()){
+        if (biddingType == null || biddingType.isEmpty()) {
             biddingType = null;
         }
-        if(vendorSelectionMethod == null || vendorSelectionMethod.isEmpty()){
+        if (vendorSelectionMethod == null || vendorSelectionMethod.isEmpty()) {
             vendorSelectionMethod = null;
         }
-        if(contractType == null || contractType.isEmpty()){
+        if (contractType == null || contractType.isEmpty()) {
             contractType = null;
         }
-        if(biddingPackageType == null || biddingPackageType.isEmpty()){
+        if (biddingPackageType == null || biddingPackageType.isEmpty()) {
             biddingPackageType = null;
         }
         if (isCanceled != null && isCanceled != 1) isCanceled = null;
         if (canCancel != null && canCancel != 1) canCancel = null;
         String overCostEstimate;
-        if (canCreateDocumentary != null && canCreateDocumentary){
+        if (canCreateDocumentary != null && canCreateDocumentary) {
             overCostEstimate = "OVER_ESTIMATE_COST";
-        } else if (canCreateDocumentary != null){
+        } else if (canCreateDocumentary != null) {
             overCostEstimate = "UNDER_ESTIMATE_COST";
         } else overCostEstimate = null;
 
@@ -97,27 +97,28 @@ public class BiddingPackageService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page filterByCodes(Long companyId, List<String> codes, List<String> state, List<String> biddingType,
-                                          List<String> vendorSelectionMethod,
-                                          List<String> contractType, List<String> biddingPackageType, String query, Pageable pageable){
-        if(codes == null || codes.isEmpty()){
+                              List<String> vendorSelectionMethod,
+                              List<String> contractType, List<String> biddingPackageType, String query,
+                              Pageable pageable) {
+        if (codes == null || codes.isEmpty()) {
             codes = null;
         }
-        if(state == null || state.isEmpty()){
+        if (state == null || state.isEmpty()) {
             state = null;
         }
-        if(biddingType == null || biddingType.isEmpty()){
+        if (biddingType == null || biddingType.isEmpty()) {
             biddingType = null;
         }
-        if(vendorSelectionMethod == null || vendorSelectionMethod.isEmpty()){
+        if (vendorSelectionMethod == null || vendorSelectionMethod.isEmpty()) {
             vendorSelectionMethod = null;
         }
-        if(contractType == null || contractType.isEmpty()){
+        if (contractType == null || contractType.isEmpty()) {
             contractType = null;
         }
-        if(biddingPackageType == null || biddingPackageType.isEmpty()){
+        if (biddingPackageType == null || biddingPackageType.isEmpty()) {
             biddingPackageType = null;
         }
-        if(org.apache.commons.lang3.StringUtils.isEmpty(query)){
+        if (org.apache.commons.lang3.StringUtils.isEmpty(query)) {
             query = null;
         }
         Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filterV2
@@ -127,9 +128,45 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public BiddingPackageDto findOneDetail(Long companyId, String code, String props){
+    public Page filterByCodesCVDP(Long companyId, List<String> codes, List<String> state, List<String> biddingType,
+                                  List<String> vendorSelectionMethod,
+                                  List<String> contractType, List<String> biddingPackageType, String query,
+                                  Map<String, List<String>> partCode,
+                                  Pageable pageable) {
+        if (codes == null || codes.isEmpty()) {
+            codes = null;
+        }
+        if (state == null || state.isEmpty()) {
+            state = null;
+        }
+        if (biddingType == null || biddingType.isEmpty()) {
+            biddingType = null;
+        }
+        if (vendorSelectionMethod == null || vendorSelectionMethod.isEmpty()) {
+            vendorSelectionMethod = null;
+        }
+        if (contractType == null || contractType.isEmpty()) {
+            contractType = null;
+        }
+        if (biddingPackageType == null || biddingPackageType.isEmpty()) {
+            biddingPackageType = null;
+        }
+        if (org.apache.commons.lang3.StringUtils.isEmpty(query)) {
+            query = null;
+        }
+        Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filterV2
+                (companyId, codes, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, query, pageable);
+        List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
+        for (BiddingPackageDto dto : content) {
+            dto.setPartCodeCVDP(partCode.get(dto.getCode()));
+        }
+        return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
+    }
+
+    @Transactional(readOnly = true)
+    public BiddingPackageDto findOneDetail(Long companyId, String code, String props) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(companyId, code, Constants.ENTITY_ACTIVE);
-        if(biddingPackageOptional.isEmpty()){
+        if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
@@ -157,14 +194,14 @@ public class BiddingPackageService implements Loggable {
         biddingPackageDto.setBpCancelProps(bpCancelProps);
 
         List<BiddingPackagePart> parts = bpPartService.findByBiddingPackage(companyId, code);
-        if(parts.size() > 0){
+        if (parts.size() > 0) {
             biddingPackageDto.setBpParts(parts);
         }
         return biddingPackageDto;
     }
 
     @Transactional(readOnly = true)
-    public BiddingPackageDto findOne(Long companyId, String code){
+    public BiddingPackageDto findOne(Long companyId, String code) {
         return findOneDetail(companyId, code, null);
     }
 
@@ -188,12 +225,12 @@ public class BiddingPackageService implements Loggable {
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
-        if(!BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(biddingPackage.getState())){
+        if (!BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(biddingPackage.getState())) {
             throw new BusinessException("bidding_package_state_invalid");
         }
         boolean isValidNextState = stateService.validateNextState("bidding_package", "bidding_package",
-                biddingPackage.getState(),  command.getState());
-        if(!isValidNextState){
+                biddingPackage.getState(), command.getState());
+        if (!isValidNextState) {
             throw new EBiddingException("400", "next_state_not_invalid");
         }
         biddingPackage.setNewCloseTime(command.getRenewTime());
@@ -212,7 +249,7 @@ public class BiddingPackageService implements Loggable {
                 List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT));
 
         if (checkEbidding.size() == 0) {
-                throw new EBiddingException("400", "policy_deploy_is_not_existed");
+            throw new EBiddingException("400", "policy_deploy_is_not_existed");
         }
 
         BiddingPackage biddingPackage = biddingPackageOptional.get();
@@ -221,7 +258,7 @@ public class BiddingPackageService implements Loggable {
         return biddingPackageRepository.save(biddingPackage);
     }
 
-    private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand){
+    private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
         BiddingPackage command = build(companyId, actor, createCommand);
 
         if (!createCommand.getBuyers().isEmpty()) {
@@ -240,7 +277,7 @@ public class BiddingPackageService implements Loggable {
         }
 
         Set<String> changedPrNumbers = new HashSet<>();
-        if(!StringUtils.isEmpty(createCommand.getPrNumbers())){
+        if (!StringUtils.isEmpty(createCommand.getPrNumbers())) {
             changedPrNumbers = Arrays.stream(createCommand.getPrNumbers().split(",")).collect(Collectors.toSet());
         }
 //       create bidding package item
@@ -265,8 +302,8 @@ public class BiddingPackageService implements Loggable {
         List<String> validState = Arrays.asList(BiddingPackageEnum.NEW.getValue(),
                 BiddingPackageEnum.TRANSFERRING_ASSIGNMENT.getValue(),
                 BiddingPackageEnum.TRANSFERRED_ASSIGNMENT.getValue()
-                );
-        if(!validState.contains(biddingPackage.getState())){
+        );
+        if (!validState.contains(biddingPackage.getState())) {
             throw new BusinessException("bidding_package_state_invalid");
         }
 
@@ -360,13 +397,13 @@ public class BiddingPackageService implements Loggable {
                 .build();
     }
 
-    private String generateCode(){
+    private String generateCode() {
         Date now = Date.from(Instant.now());
-        return "GT-"+  now.getTime();
+        return "GT-" + now.getTime();
     }
 
     @Transactional
-    public BiddingPackage changeState(Long companyId, String userId, String biddingPackageCode, String nextState, String reason){
+    public BiddingPackage changeState(Long companyId, String userId, String biddingPackageCode, String nextState, String reason) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(biddingPackageCode,
                 Constants.ENTITY_ACTIVE).orElseThrow(() -> new EBiddingException(400, "bidding_package_not_found"));
 
@@ -377,15 +414,15 @@ public class BiddingPackageService implements Loggable {
         boolean isExistNextState = stateService.checkNextState
                 (Constants.BIDDING_PACKAGE, Constants.BIDDING_PACKAGE, nextState);
 
-        if(!isExistNextState){
+        if (!isExistNextState) {
             throw new BusinessException("bidding_package_state_invalid");
         }
 
 //        after tender invitation letter, price offer letter are approved, send email to shortlist vendors
 //        update state of bidding package is invitation bidding
 //        if state is already invitation bidding, no need to update
-        if(BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackage.getState())
-                && BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(nextState)){
+        if (BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackage.getState())
+                && BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(nextState)) {
             return biddingPackage;
         }
 
@@ -398,7 +435,7 @@ public class BiddingPackageService implements Loggable {
             return biddingPackage;
         }
 
-        if(BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(nextState)){
+        if (BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(nextState)) {
 //            update evaluation
             biddingPackageItemService.changeStateQuotationByVendorSelectionPlan(companyId, null, biddingPackageCode);
             List<Long> numbersRelatedVendors = findNumbersRelatedVendor(companyId, biddingPackageCode, biddingPackage.getDocumentSentVendor());
@@ -406,30 +443,30 @@ public class BiddingPackageService implements Loggable {
             Long totalVendorInShortlist = numbersRelatedVendors.get(1);
             String evaluation = determineEvaluate(nextState, totalDocumentSentVendor, biddingPackage.getBiddingType(),
                     totalVendorInShortlist);
-            if(!StringUtils.isEmpty(evaluation)){
+            if (!StringUtils.isEmpty(evaluation)) {
                 biddingPackage.setEvaluate(evaluation);
             }
         }
 //      if vendor selection method is one briefcase, approve general technical evaluation
 //      then update state is NEGOTIATE_CONTRACTOR_SELECTION
-        if(BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue().equals(nextState)
+        if (BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue().equals(nextState)
                 && List.of(VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name(),
-                VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name()).contains(biddingPackage.getVendorSelectionMethod())){
+                VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name()).contains(biddingPackage.getVendorSelectionMethod())) {
             nextState = BiddingPackageEnum.REVIEW_FINANCIAL_PROPOSAL.getValue();
         }
 
         biddingPackage.setState(nextState);
-        if(BiddingPackageEnum.CANCEL.getValue().equals(nextState)){
+        if (BiddingPackageEnum.CANCEL.getValue().equals(nextState)) {
             biddingPackage.setReason(reason);
             // disable all item
             biddingPackageItemService.changeStateByBiddingPackageCode(companyId, userId, biddingPackageCode,
                     BiddingPackageItemEnum.CANCELED.getValue());
         }
 //        if open bidding package then update field evaluation is ALLOW OPEN
-        if(BiddingPackageEnum.OPEN_BIDDING.getValue().equals(nextState)){
+        if (BiddingPackageEnum.OPEN_BIDDING.getValue().equals(nextState)) {
             biddingPackage.setEvaluate(BpEvaluateEnum.ALLOW_OPEN.getValue());
         }
-        if(BiddingPackageEnum.OPEN_TECHNICAL_PROPOSAL.getValue().equals(nextState)){
+        if (BiddingPackageEnum.OPEN_TECHNICAL_PROPOSAL.getValue().equals(nextState)) {
             biddingPackage.setEvaluate(BpEvaluateEnum.ALLOW_OPEN.getValue());
         }
 
@@ -438,22 +475,22 @@ public class BiddingPackageService implements Loggable {
                 , BiddingPackageEnum.TRANSFERRED_ASSIGNMENT.getValue()
                 , BiddingPackageEnum.HANDLE_SITUATION.getValue()
                 , BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue()
-                );
-        if(!exceptState.contains(nextState)){
+        );
+        if (!exceptState.contains(nextState)) {
             bpPartService.changeStateByBiddingPackage(companyId, biddingPackageCode, nextState);
         }
         return biddingPackageRepository.save(biddingPackage);
     }
 
     @Transactional
-    public void delete(Long companyId, String actor, String code){
+    public void delete(Long companyId, String actor, String code) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
                 (companyId, code, Constants.ENTITY_ACTIVE);
-        if(biddingPackageOptional.isEmpty()){
+        if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
-        if(!BiddingPackageEnum.NEW.getValue().equals(biddingPackage.getState())){
+        if (!BiddingPackageEnum.NEW.getValue().equals(biddingPackage.getState())) {
             throw new BusinessException("bidding_package_state_invalid");
         }
         biddingPackage.setStatus(Constants.ENTITY_INACTIVE);
@@ -474,8 +511,8 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public Page<BiddingPackageDto> filterAvailableBiddingPackages(Long companyId, String userId, String query, Pageable pageable){
-        if(StringUtils.isEmpty(query)){
+    public Page<BiddingPackageDto> filterAvailableBiddingPackages(Long companyId, String userId, String query, Pageable pageable) {
+        if (StringUtils.isEmpty(query)) {
             query = "#";
         }
         Page<BiddingPackage> biddingPackages = biddingPackageRepository.filterAvailableBiddingPackages(companyId, query, pageable);
@@ -484,14 +521,14 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional
-    public BiddingPackageDto confirmItems(Long companyId, String userId, String code){
+    public BiddingPackageDto confirmItems(Long companyId, String userId, String code) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
                 (companyId, code, Constants.ENTITY_ACTIVE);
-        if(biddingPackageOptional.isEmpty()){
+        if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
         Page<BiddingPackageItemDto> page = biddingPackageItemService.findByBiddingPackage(companyId, code, Pageable.unpaged());
-        if(!page.hasContent()){
+        if (!page.hasContent()) {
             throw new BusinessException("bp_item_not_empty");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
@@ -503,15 +540,15 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<BpBdInterface> filterBpForLetter(Long companyId, String userId, String query){
-        if(StringUtils.isEmpty(query)){
+    public List<BpBdInterface> filterBpForLetter(Long companyId, String userId, String query) {
+        if (StringUtils.isEmpty(query)) {
             query = null;
         }
         List<BpBdInterface> bpBdInterfaces = biddingPackageRepository.filterBpForTenderInvitationLetter(companyId, query);
         List<String> bpHadTenderInvitationLetters = biddingPackageRepository.listBpHadOnlyActiveLetter
                 (companyId, Constants.TENDER_INVITATION_LETTER);
 
-        if(bpHadTenderInvitationLetters.isEmpty()){
+        if (bpHadTenderInvitationLetters.isEmpty()) {
             return bpBdInterfaces;
         }
         return bpBdInterfaces.stream()
@@ -550,7 +587,7 @@ public class BiddingPackageService implements Loggable {
         if (criteria.getBiddingPackageType() == null || criteria.getBiddingPackageType().isEmpty()) {
             criteria.setBiddingPackageType(null);
         }
-        if(StringUtils.isEmpty(criteria.getType())){
+        if (StringUtils.isEmpty(criteria.getType())) {
             criteria.setType(null);
         }
         bpBdInterfaces = biddingPackageRepository.filterByBiddingPackageAndBiddingDocument
@@ -590,7 +627,7 @@ public class BiddingPackageService implements Loggable {
         if (criteria.getBiddingPackageType() == null || criteria.getBiddingPackageType().isEmpty()) {
             criteria.setBiddingPackageType(null);
         }
-        if(StringUtils.isEmpty(criteria.getIncludeBiddingPackage())){
+        if (StringUtils.isEmpty(criteria.getIncludeBiddingPackage())) {
             criteria.setIncludeBiddingPackage(null);
         }
         if (Constants.TENDER_INVITATION_LETTER.equals(criteria.getTypeLetter())) {
@@ -620,10 +657,10 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional
-    public void changeContractType(Long companyId, @NonNull String biddingPackageCode, @NonNull String contractType){
+    public void changeContractType(Long companyId, @NonNull String biddingPackageCode, @NonNull String contractType) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
-        if(biddingPackageOptional.isEmpty()){
+        if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
@@ -633,9 +670,9 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public PortalBiddingPackageDto filterInterestedBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode){
-        List<PortalBiddingPackageInterface> dto = biddingPackageRepository.filterPortalBiddingPackage(biddingPackageCode, vendorCode, PageRequest.of(0,1000));
-        if(dto.isEmpty()){
+    public PortalBiddingPackageDto filterInterestedBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode) {
+        List<PortalBiddingPackageInterface> dto = biddingPackageRepository.filterPortalBiddingPackage(biddingPackageCode, vendorCode, PageRequest.of(0, 1000));
+        if (dto.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
         return MapperUtils.map(dto.get(0), PortalBiddingPackageDto.class);
@@ -665,21 +702,21 @@ public class BiddingPackageService implements Loggable {
 
     @Transactional
     public void updateOpenAndCloseTime(Long companyId, String biddingPackageCode, Date closeBiddingDate,
-                                       Date openBiddingDate, String nextState, Date biddingDocumentPublish, Date portalOnPublishDate){
+                                       Date openBiddingDate, String nextState, Date biddingDocumentPublish, Date portalOnPublishDate) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
-        if(biddingPackageOptional.isEmpty()){
+        if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
         biddingPackage.setOpenTime(openBiddingDate);
         biddingPackage.setCloseTime(closeBiddingDate);
-        if(!StringUtils.isEmpty(nextState)){
-            if(!BiddingPackageEnum.EXTEND.getValue().equals(biddingPackage.getState())){
+        if (!StringUtils.isEmpty(nextState)) {
+            if (!BiddingPackageEnum.EXTEND.getValue().equals(biddingPackage.getState())) {
                 biddingPackage.setState(nextState);
             }
 //            set default value for 2 field after changing state of bidding package is INVITATION BIDDING
-            if(BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(nextState)){
+            if (BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(nextState)) {
                 biddingPackage.setEvaluate(BpEvaluateEnum.ALLOW_EXTEND.getValue());
                 biddingPackage.setDocumentSentVendor(0L);
             }
@@ -694,10 +731,10 @@ public class BiddingPackageService implements Loggable {
 
     @Transactional
     public void updateInfoRelateExtensionLetter(Long companyId, String biddingPackageCode, Date newCloseDate,
-                                                Date newOpenDate, Long latestExtensionNumber){
+                                                Date newOpenDate, Long latestExtensionNumber) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
-        if(biddingPackageOptional.isEmpty()){
+        if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
@@ -710,7 +747,7 @@ public class BiddingPackageService implements Loggable {
         // update info of tender notice
         List<String> biddingTypes = List.of("DOMESTIC_NORMAL_COMPETITIVE_OFFER", "REGULAR_FOREIGN_COMPETITIVE_OFFER",
                 "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_OPEN_BIDDING");
-        if(biddingTypes.contains(biddingPackage.getBiddingType())){
+        if (biddingTypes.contains(biddingPackage.getBiddingType())) {
             //@TODO need add type
             StaticContextAccessor.getBean(TenderNoticeService.class).updateNewOpenClosed(companyId, null,
                     biddingPackageCode, null, newOpenDate, newCloseDate);
@@ -720,10 +757,10 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional
-    public void updateDocumentSentVendor(Long companyId, String biddingPackageCode){
+    public void updateDocumentSentVendor(Long companyId, String biddingPackageCode) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
-        if(biddingPackageOptional.isEmpty()){
+        if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
@@ -733,7 +770,7 @@ public class BiddingPackageService implements Loggable {
         String evaluate = determineEvaluate(biddingPackage.getState(), totalDocumentSentVendor, biddingPackage.getBiddingType(),
                 totalVendorInShortlist);
         biddingPackage.setDocumentSentVendor(totalDocumentSentVendor + 1);
-        if(!StringUtils.isEmpty(evaluate)){
+        if (!StringUtils.isEmpty(evaluate)) {
             biddingPackage.setEvaluate(evaluate);
         }
 
@@ -741,16 +778,16 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional
-    public void updateAfterApproveBiddingReport(Long companyId, String actorId, String biddingPackageCode){
+    public void updateAfterApproveBiddingReport(Long companyId, String actorId, String biddingPackageCode) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
-        if(biddingPackageOptional.isEmpty()){
+        if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
-        if(List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
-                VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name())
-                .contains(biddingPackage.getVendorSelectionMethod()) && !StringUtils.isEmpty(biddingPackage.getTask())){
+        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
+                        VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name())
+                .contains(biddingPackage.getVendorSelectionMethod()) && !StringUtils.isEmpty(biddingPackage.getTask())) {
             biddingPackage.setState(BiddingPackageEnum.REVIEW_FINANCIAL_PROPOSAL.getValue());
             biddingPackage.setModifiedDate(Date.from(Instant.now()));
             biddingPackageRepository.save(biddingPackage);
@@ -762,10 +799,10 @@ public class BiddingPackageService implements Loggable {
                                                  Long effectiveBiddingDocumentTime,
                                                  String effectiveBiddingDocumentUnit,
                                                  Long bidEffectiveCoverTime,
-                                                 String bidEffectiveCoverUnit){
+                                                 String bidEffectiveCoverUnit) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
-        if(biddingPackageOptional.isEmpty()){
+        if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
@@ -777,10 +814,10 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional
-    public void updateStateByHandleSituationLetter(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> bpCommands){
+    public void updateStateByHandleSituationLetter(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> bpCommands) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
-        if(biddingPackageOptional.isEmpty()){
+        if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
@@ -816,7 +853,7 @@ public class BiddingPackageService implements Loggable {
     }
 
     private String determineEvaluate(String biddingPackageState, Long totalDocumentSentVendor, String biddingType,
-                                     Long totalVendorInShortlist){
+                                     Long totalVendorInShortlist) {
         //        determine condition to open bidding, request open bidding, extension bidding
         List<String> normalBiddingType = List.of(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name(),
                 BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
@@ -843,7 +880,7 @@ public class BiddingPackageService implements Loggable {
                             .concat(BpEvaluateEnum.ALLOW_EXTEND.getValue());
                 }
             }
-        }else if(BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackageState)){
+        } else if (BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackageState)) {
             if (normalBiddingType.contains(biddingType)) {
                 return BpEvaluateEnum.ALLOW_EXTEND.getValue();
             }
@@ -889,8 +926,7 @@ public class BiddingPackageService implements Loggable {
 
         if (purchaseRequisition.getTotalBaseAmount().compareTo(new BigDecimal(5000000000.0)) > 0) {
             return Boolean.TRUE;
-        }
-        else {
+        } else {
             return Boolean.FALSE;
         }
     }
@@ -911,13 +947,13 @@ public class BiddingPackageService implements Loggable {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
         biddingPackage.setCurrentPartCodes(currentPartCodes);
         if (biddingPackage.getPartCodes() == null) biddingPackage.setPartCodes(currentPartCodes);
-        if(!StringUtils.isEmpty(durationOfContract)){
+        if (!StringUtils.isEmpty(durationOfContract)) {
             biddingPackage.setDurationOfContract(durationOfContract);
         }
-        if(!StringUtils.isEmpty(deliveryTerm)){
+        if (!StringUtils.isEmpty(deliveryTerm)) {
             biddingPackage.setDeliveryTerm(deliveryTerm);
         }
-        if(!StringUtils.isEmpty(warrantyPeriod)){
+        if (!StringUtils.isEmpty(warrantyPeriod)) {
             biddingPackage.setWarrantyPeriod(warrantyPeriod);
         }
         biddingPackageRepository.save(biddingPackage);
@@ -938,15 +974,15 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional
-    public void cancelEvaluationInBiddingPackage(Long companyId, String actorId, String biddingPackageCode, BiddingPackageCancelCommand command, String action){
+    public void cancelEvaluationInBiddingPackage(Long companyId, String actorId, String biddingPackageCode, BiddingPackageCancelCommand command, String action) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
-        if(biddingPackageOptional.isEmpty()){
+        if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
-        if(Constants.DIRECT_ACTION.equals(action)){
-            if(!BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue().equals(biddingPackage.getState())){
+        if (Constants.DIRECT_ACTION.equals(action)) {
+            if (!BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue().equals(biddingPackage.getState())) {
                 throw new BusinessException("bidding_package_state_invalid");
             }
         }
@@ -954,33 +990,33 @@ public class BiddingPackageService implements Loggable {
                 VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name());
         List<String> twoBriefcase = List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
                 VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name());
-        if(oneBriefcase.contains(biddingPackage.getVendorSelectionMethod())){
+        if (oneBriefcase.contains(biddingPackage.getVendorSelectionMethod())) {
             biddingPackage.setState(BiddingPackageEnum.REVIEW_BIDS.getValue());
-        }else if(twoBriefcase.contains(biddingPackage.getVendorSelectionMethod())){
+        } else if (twoBriefcase.contains(biddingPackage.getVendorSelectionMethod())) {
             biddingPackage.setState(BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue());
         }
         String task = generateTask();
         command.setTask(task);
         String cancelReason = null;
         List<BiddingPackageCancelCommand> cancelCommands = new ArrayList<>();
-        try{
+        try {
             if (!StringUtils.isEmpty(biddingPackage.getCancelReason())) {
                 cancelCommands.addAll(Arrays.asList(objectMapper.readValue(biddingPackage.getCancelReason(), BiddingPackageCancelCommand[].class)));
             }
             cancelCommands.add(command);
-            if(cancelCommands.size() > 0){
+            if (cancelCommands.size() > 0) {
                 cancelReason = objectMapper.writeValueAsString(cancelCommands);
             }
             biddingPackage.setCancelReason(cancelReason);
-        }catch (JsonProcessingException exception){
+        } catch (JsonProcessingException exception) {
             getLogger().error(exception.getMessage());
             throw new BusinessException("object_json_invalid");
         }
         biddingPackage.setModifiedDate(Date.from(Instant.now()));
         biddingPackage.setUpdateBy(actorId);
-        if(StringUtils.isEmpty(biddingPackage.getTask())){
+        if (StringUtils.isEmpty(biddingPackage.getTask())) {
             biddingPackage.setTask(task);
-        }else{
+        } else {
             biddingPackage.setTask(biddingPackage.getTask() + "," + task);
         }
         biddingPackageRepository.save(biddingPackage);
@@ -996,11 +1032,11 @@ public class BiddingPackageService implements Loggable {
         applicationEventPublisher.publishEvent(new BpEvaluationCancelEvent(companyId, dto));
     }
 
-    private String generateTask(){
+    private String generateTask() {
         return UUID.randomUUID().toString();
     }
 
-    private List<BpCancelProps> determineCancelProps(String task){
+    private List<BpCancelProps> determineCancelProps(String task) {
         try {
             List<BpCancelProps> result = new ArrayList<>();
             if (!org.apache.commons.lang3.StringUtils.isEmpty(task)) {

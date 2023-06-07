@@ -11,6 +11,7 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.BiddingPackagePart;
 import com.xdp.model.NegotiationContractReport;
 import com.xdp.model.NegotiationContractReportDetail;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
@@ -44,6 +45,7 @@ public class NegotiationContractReportService {
     private final BiddingPackageService biddingPackageService;
 
     private final StateService stateService;
+    private final BpPartService bpPartService;
     private final VendorSelectionPlanService vendorSelectionPlanService;
     private final VspPartService vspPartService;
     private final ObjectMapper objectMapper;
@@ -729,9 +731,9 @@ public class NegotiationContractReportService {
         List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatus(ids, Constants.ENTITY_ACTIVE);
 
-        List<VendorEvaluationDto> biddingPass = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", "0", "PASS", null);
+        List<BiddingPackagePart>  biddingPass = checkCreateCVDP(cid, uid, biddingCode);
         Map<String, Integer> partCodes = new HashMap<>();
-        for (VendorEvaluationDto vendorDone : biddingPass) {
+        for (BiddingPackagePart vendorDone : biddingPass) {
             if (partCodes.get(vendorDone.getPartCode()) == null) {
                 partCodes.put(vendorDone.getPartCode(), 0);
             } else {
@@ -785,11 +787,11 @@ public class NegotiationContractReportService {
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatus(idsPending, Constants.ENTITY_ACTIVE);
 
 
-        List<VendorEvaluationDto> biddingPass = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", "0", "PASS", null);
+        List<BiddingPackagePart> biddingPass = checkCreateCVDP(cid, uid, biddingCode);
 
         Set<PartNegoDto> result = new HashSet<>();
         Set<String> partCheck = new HashSet<>();
-        for (VendorEvaluationDto vendorDone : biddingPass) {
+        for (BiddingPackagePart vendorDone : biddingPass) {
             int count = 0;
             for (NegotiationContractReportDetail partDone : list) {
                 if (partDone.getPartCode().equals(vendorDone.getPartCode()) && partDone.getAccept().equals("SUCCESS")) {
@@ -816,7 +818,7 @@ public class NegotiationContractReportService {
             result.add(resultItem);
         }
 
-        for (VendorEvaluationDto vendorDone : biddingPass) {
+        for (BiddingPackagePart vendorDone : biddingPass) {
             int count = 0;
             for (NegotiationContractReportDetail partDone : listPending) {
                 if (partDone.getPartCode().equals(vendorDone.getPartCode())) {
@@ -843,6 +845,43 @@ public class NegotiationContractReportService {
         }
 
         return result;
+    }
+
+    public List<BiddingPackagePart> checkCreateCVDP(Long cid, String uid, String biddingCode) {
+
+        List<BiddingPackagePart> result = new ArrayList<>();
+        List<BiddingPackagePart> listPart = bpPartService.findByCompanyIdAndStateIn(cid, uid);
+
+        for (BiddingPackagePart part : listPart){
+            if (part.getBiddingPackageCode().equals(biddingCode)){
+                result.add(part);
+            }
+        }
+
+        return result;
+    }
+
+    public Page canCreateCVDP(Long cid, String uid, Pageable pageable) {
+        Set<String> ids = new HashSet<>();
+        Map<String, List<String>> partCode = new HashMap<>();
+        List<BiddingPackagePart> listPart = bpPartService.findByCompanyIdAndStateIn(cid, uid);
+
+        for (BiddingPackagePart part : listPart){
+            ids.add(part.getBiddingPackageCode());
+            if (partCode.get(part.getBiddingPackageCode()) == null){
+                List<String> parts = new ArrayList<>();
+                parts.add(part.getPartCode());
+                partCode.put(part.getBiddingPackageCode(), parts);
+            } else {
+                List<String> parts = partCode.get(part.getBiddingPackageCode());
+                parts.add(part.getPartCode());
+                partCode.put(part.getBiddingPackageCode(), parts);
+            }
+        }
+
+        return biddingPackageService.filterByCodesCVDP(cid, new ArrayList<>(ids), null, null,
+                null, null, null, null, partCode, pageable);
+
     }
 
     public Page canCreateBCKQDP(Long cid, String uid, Pageable pageable) {
