@@ -4,6 +4,7 @@ package com.xdp.service;
 import com.xdp.command.BpPartCreateUpdateCommand;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
+import com.xdp.model.BiddingPackageItem;
 import com.xdp.model.BiddingPackagePart;
 import com.xdp.repository.BpPartRepository;
 import com.xdp.utils.constant.Constants;
@@ -13,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -67,5 +69,9 @@ public class BpPartService implements Loggable {
         List<BiddingPackagePart> parts = bpPartRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
         return parts;
+    }
+
+    public List<BiddingPackagePart> findByCompanyIdAndStateIn(Long cid, String uid){
+        return bpPartRepository.findByCompanyIdAndStateIn(cid, Set.of("COMPLETE_RE_OFFER_DOC", "INVITE_NEGOTIATE"));
     }
 }
