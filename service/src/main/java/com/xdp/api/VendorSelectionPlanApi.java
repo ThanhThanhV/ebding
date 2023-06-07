@@ -139,8 +139,8 @@ public class VendorSelectionPlanApi {
                                                 @RequestParam() String vendorId,
                                                 @RequestParam(required = false, defaultValue = "0") String reOffer,
                                                 @RequestParam(required = false) String type,
-                                                @RequestParam(required = false) String partCode) {
-        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, actorId, id, vendorId, reOffer, type, partCode));
+                                                @RequestParam(required = false) List<String> partCodes) {
+        return ResponseUtils.handlerSuccess(vspPartService.filterItemsByBiddingCode(companyId, actorId, id, vendorId, reOffer, type, partCodes));
     }
 
     @PostMapping("/{biddingPackageCode}/items/update")
