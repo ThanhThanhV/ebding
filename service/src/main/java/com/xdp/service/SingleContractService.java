@@ -316,7 +316,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         }
 
         Set<String> partAll = new HashSet<>();
-        for (int i = 1; i < vendorSelectionPlanDetailDto; i++) {
+        for (int i = 1; i <= vendorSelectionPlanDetailDto; i++) {
             partAll.add(String.valueOf(i));
         }
         dto.setPartAll(partAll);
