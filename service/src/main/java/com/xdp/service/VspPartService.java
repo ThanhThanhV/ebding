@@ -507,7 +507,8 @@ public class VspPartService implements Loggable {
             List<BiddingPackageItemQuotationDto> items = vspPartDtos.get(0).getItems();
             if(items.size() > 0){
                 String stateOfItem = items.get(0).getState();
-                if(QUOTED.equals(stateOfItem)){
+                String typeOfItem = items.get(0).getType();
+                if(QUOTED.equals(stateOfItem) && CompareUtil.compare(typeOfItem, type)){
                     confirmed = Boolean.TRUE;
                 }
             }
