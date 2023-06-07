@@ -638,8 +638,10 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (singleContract.isEmpty()) {
             getLogger("fail");
         } else {
-            if (command.getPoNumber() != null || !command.getPoNumber().equals("")){
-                singleContract.get().setPoNumber(command.getPoNumber());
+            if (command.getPoNumber() != null){
+                if (!command.getPoNumber().equals("")){
+                    singleContract.get().setPoNumber(command.getPoNumber());
+                }
             }
             singleContract.get().setSyncStatus(command.getStatus());
             repository.save(singleContract.get());
