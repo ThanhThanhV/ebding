@@ -437,7 +437,7 @@ public class VspPartService implements Loggable {
 
     @Transactional(readOnly = true)
     public List<VspPartQuotationDto> filterItemsByBiddingCode(Long companyId, String uid, String biddingPackageCode,
-                                                              String vendorId, String reOffer, String type, String partCode) {
+                                                              String vendorId, String reOffer, String type, List<String> partCodes) {
         //bài toán cần giải quyết
         //lấy dữ liệu báo giá theo lần thứ k
         //nếu không có dữ liệu thì so sánh k với 0
@@ -466,7 +466,7 @@ public class VspPartService implements Loggable {
                 (biddingPackageCode, Constants.ENTITY_ACTIVE);
 
         if (vendorSelectionPlanOptional.isEmpty()) {
-            throw new BusinessException("vsp_part_not_found");
+            throw new BusinessException("vendor_selection_plan_not_found");
         }
 
         String vendorSelectionPlanId = vendorSelectionPlanOptional.get().getId();
@@ -519,10 +519,10 @@ public class VspPartService implements Loggable {
         // tinh toan lai tong gia tri cac phan
        List<VspPartQuotationDto> calculatedPartQuotation = reCalculateAmount(vspPartDtos);
 
-        if (!StringUtils.isEmpty(partCode)) {
+        if (partCodes != null && partCodes.size() > 0) {
             return calculatedPartQuotation.stream()
                     .filter(vspPartQuotationDto ->
-                            CompareUtil.compare(vspPartQuotationDto.getPartCode(), partCode))
+                            partCodes.contains(vspPartQuotationDto.getPartCode()))
                     .collect(Collectors.toList());
         }
 
@@ -554,7 +554,7 @@ public class VspPartService implements Loggable {
                 BigDecimal quantity = itemQuotationDto.getQuantity() == null ? BigDecimal.ZERO : itemQuotationDto.getQuantity();
                 BigDecimal netPrice = newPricePerItem.multiply(quantity);
                 BigDecimal preAmount = newPricePerItem.multiply(quantity).subtract(salePrice);
-                BigDecimal tempTaxAmount = preAmount.multiply(tax).divide(BigDecimal.valueOf(100));
+                BigDecimal tempTaxAmount = netPrice.multiply(tax).divide(BigDecimal.valueOf(100));
                 BigDecimal priceQuotation = preAmount.add(tempTaxAmount);
                 generalPreAmount = generalPreAmount.add(preAmount);
                 generalTotalAmount = generalTotalAmount.add(priceQuotation);
@@ -962,7 +962,7 @@ public class VspPartService implements Loggable {
         for (String partCode : partCodes) {
             for (VendorSelectionPlanPart item : vspParts) {
                 if (partCode.equals(item.getPartCode())) {
-                    total = total.add(item.getGeneralNetPrice());
+                    total = total.add(item.getGeneralTotalAmount());
                 }
             }
         }

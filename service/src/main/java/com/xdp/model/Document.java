@@ -29,8 +29,9 @@ public class Document extends PersistableEntity<String> {
     private String refId;
     // ref to constant
     private String contentType;
+    @Column(columnDefinition = "nvarchar(4000)")
     private String contentId;
-    @Column(columnDefinition = "nvarchar(4000)", length = 4000)
+    @Column(columnDefinition = "nvarchar(255)")
     private String name;
     private String state; // null, normal, signing, signed, reject, reference
     @Column(columnDefinition = "nvarchar(1000)", length = 1000)

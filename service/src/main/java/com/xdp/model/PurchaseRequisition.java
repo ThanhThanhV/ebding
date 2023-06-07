@@ -53,7 +53,7 @@ public class PurchaseRequisition extends PersistableEntity<String> {
 //    mục đính
     @Column(columnDefinition = "nvarchar(255)")
     private String purpose;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "nvarchar(MAX)")
     private String baseProposition;
     @Column(columnDefinition = "nvarchar(255)")
     private String necessaryDocument;
