@@ -117,8 +117,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 (command.getVendorCode(), command.getEmployeeId(), command.getBiddingCode(), command.getType(), true, Constants.ENTITY_ACTIVE);
         if (list.size() == 0) {
             BiddingPackageDto checkStatusBidding = biddingPackageService.findOne(cid, command.getBiddingCode());
-            List<String> validStatus = List.of("REVIEW_BIDS", "REVIEW_TECHNICAL_PROPOSAL", "REVIEW_FINANCIAL_PROPOSAL");
-            if (!validStatus.contains(checkStatusBidding.getState())) {
+            List<String> validStatus = List.of("REQUEST_OPEN_BIDDING", "CLOSE_BIDDING", "INVITATION_BIDDING",
+                    "VENDOR_SELECTION_PLAN", "TRANSFERRED_ASSIGNMENT", "TRANSFERRING_ASSIGNMENT","NEW");
+            if (validStatus.contains(checkStatusBidding.getState())) {
                 throw new EBiddingException(400, "cannot_evaluation_tech");
             }
             // hàm gọi bộ tiêu chí đánh giá theo phương thức lựa chọn nhà thầu
