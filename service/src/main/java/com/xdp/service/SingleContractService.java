@@ -518,7 +518,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     .tagCode(item.getTagCode())
                     .WOCode(item.getWOCode())
                     .WODescription(item.getWOdescription())
-                    .refPR(biddingPackage.getDivisionRefNos())
+                    .refPR(biddingPackage.getPrNumbers())
                     .refPRLine(prLine)
                     .taxCode(String.valueOf(item.getTax()).substring(0, String.valueOf(item.getTax()).length() - 3))
                     .ZDEL("")
