@@ -108,4 +108,5 @@ public class Constants extends com.xdp.lib.utils.Constants{
 
     public static final String FINANCE_TYPE = "TC";
     public static final String FINANCE_EVALUATION = "DGTC";
+    public static final String QUOTED = "QUOTED";
 }

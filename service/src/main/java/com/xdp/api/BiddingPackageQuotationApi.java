@@ -18,10 +18,23 @@ public class BiddingPackageQuotationApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity determineAdjustPrice(@RequestHeader(value = "cid") Long companyId,
                                                @RequestHeader(value = "uid") String userId,
-                                               @PathVariable("code") String biddingPackageCode){
-        try{
+                                               @PathVariable("code") String biddingPackageCode) {
+        try {
             return ResponseUtils.handlerSuccess(biddingPackageQuotationService.determineAdjustPrice(companyId, biddingPackageCode));
-        }catch (Exception ex){
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/{code}/quotation-items")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity findQuotationOfItems(@RequestHeader(value = "cid") Long companyId,
+                                               @RequestHeader(value = "uid") String userId,
+                                               @PathVariable("code") String biddingPackageCode,
+                                               @RequestParam String type) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageQuotationService.findQuotationOfItems(companyId, biddingPackageCode, type));
+        } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
     }
