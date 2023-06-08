@@ -218,7 +218,7 @@ public class BiddingPackageItemService implements Loggable {
                             .newPricePerItem(item.getNewPricePerItem())
                             .build();
                     if (!reOffer.equals("0")) {
-                        if (item.getNewPricePerItemPortal() == null) {
+                        if (item.getNewPricePerItem() == null) {
                             throw new EBiddingException(400, "new_price_per_item_is_empty");
                         }
                         newQuotation.setNewPricePerItemPortal(item.getNewPricePerItemPortal());
