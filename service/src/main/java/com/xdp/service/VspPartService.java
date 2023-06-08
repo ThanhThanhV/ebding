@@ -468,6 +468,9 @@ public class VspPartService implements Loggable {
         if (StringUtils.isEmpty(type)) {
             type = "COMMON";
         }
+        if(StringUtils.isEmpty(reOffer)){
+            reOffer = "0";
+        }
         List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer
                 (vendorId, biddingPackageCode, reOffer);
 
