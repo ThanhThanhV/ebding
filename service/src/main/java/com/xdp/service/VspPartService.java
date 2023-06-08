@@ -642,6 +642,7 @@ public class VspPartService implements Loggable {
         biddingPackageItemQuotationDto.setPreAmount(quo.getPreAmount());
         biddingPackageItemQuotationDto.setNewPricePerItem(quo.getNewPricePerItem());
         biddingPackageItemQuotationDto.setType(quo.getType());
+        biddingPackageItemQuotationDto.setItemId(quo.getItemId());
         return biddingPackageItemQuotationDto;
     }
 
