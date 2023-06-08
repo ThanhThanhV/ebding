@@ -809,7 +809,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             newEvaluationDocument.setComment(command.getComment());
             newEvaluationDocument.setEvaluationDate(now);
             newEvaluationDocument.setTechScore(totalScore);
-            repository.save(newEvaluationDocument);
+            EvaluationDocument resultNew = repository.save(newEvaluationDocument);
 
             // update evaluation state for vendor
             if (hasNotItem) {
@@ -818,7 +818,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         evaluationDocument.getBiddingCode(), vendorCodes, BpVendorEvaluationStateEnum.IN_PROGRESS.getValue());
             }
 
-            return evaluationDocumentDetailRepository.saveAll(result);
+            evaluationDocumentDetailRepository.saveAll(result);
+
+            assert resultNew.getId() != null;
+            return List.of(resultNew.getId());
 
         } else {
             throw new EBiddingException(400, "type not valid");
