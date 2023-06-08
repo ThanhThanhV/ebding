@@ -32,10 +32,11 @@ import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.xdp.utils.constant.Constants.QUOTED;
+
 @Service
 @RequiredArgsConstructor
 public class VspPartService implements Loggable {
-    public static final String QUOTED = "QUOTED";
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private final VspPartRepository vspPartRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -545,10 +546,10 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public Map<String, List<VspPartQuotationDto>> findQuotationOfVendor(Long companyId, String biddingPackageCode) {
+    public Map<String, List<VspPartQuotationDto>> findQuotationOfVendor(Long companyId, String biddingPackageCode, String type, String state) {
 //  thực hiện tính toán báo giá của tất cả các nhà thầu của tất cả các phần ở hồ sơ nhà thầu
         List<BiddingPackageItemQuotation> itemQuotations = biddingPackageItemQuotationRepository.findByBiddingCodeAndTypeAndState
-                (biddingPackageCode, QuotationTypeEnum.VENDOR_DOC.getValue(), QUOTED);
+                (biddingPackageCode, type, state);
         Map<String, Map<String, List<BiddingPackageItemQuotation>>> mapOfPart = new HashMap<>();
 
         for (BiddingPackageItemQuotation itemQuotation : itemQuotations) {
