@@ -1046,6 +1046,7 @@ public class NegotiationContractReportService {
         for (NegotiationContractReportDetail detail : list) {
             NegotiationContractReportDetailDto detailDtos = MapperUtils.map(detail, NegotiationContractReportDetailDto.class);
             detailDtos.setNegotiationVendorName(negoVendorName);
+            detailDtos.setSuccess(true);
             result.add(detailDtos);
         }
         return result;
