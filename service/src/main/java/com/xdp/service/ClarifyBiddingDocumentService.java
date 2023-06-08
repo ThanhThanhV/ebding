@@ -445,10 +445,12 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         List<ClarifyBiddingDocument> updatedClarifyBiddingDocuments = changeStateByObjects(cid, uid, clarifyBiddingDocuments, state);
 
         // update decision after sign off
-        updatedClarifyBiddingDocuments.forEach(item -> {
-            item.setLetterCode(documentAction.getSymbol());
-            item.setSignDate(documentAction.getApprovedDate());
-        });
+        if (documentAction != null && state.equals(ClarifyDocumentEnum.APPROVED.getValue())) {
+            updatedClarifyBiddingDocuments.forEach(item -> {
+                item.setLetterCode(documentAction.getSymbol());
+                item.setSignDate(documentAction.getApprovedDate());
+            });
+        }
         return repository.saveAll(updatedClarifyBiddingDocuments);
     }
 
