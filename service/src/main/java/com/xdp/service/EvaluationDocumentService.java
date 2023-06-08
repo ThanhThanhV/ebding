@@ -996,7 +996,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             repository.saveAll(check);
             return evaluationDocumentDetailRepository.saveAll(result);
-        } else if (done) {
+        }
+        else if (done) {
             //need disable all evaluation and create evaluation with new version
             List<EvaluationDocument> listNewEvaluation = new ArrayList<>();
             Map<String, String> mapperIds = new HashMap<>();
@@ -1024,7 +1025,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .finalEvaluation(e.getFinalEvaluation())
                         .partCode(e.getPartCode())
                         .quotationPrice(e.getQuotationPrice())
-                        .state("NEW")
+                        .state("PENDING")
                         .groupEvaluation(e.getGroupEvaluation())
                         .reOffer(e.getReOffer())
                         .active(true)
@@ -1043,10 +1044,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             // mapping đánh giá cũ và đánh giá mới
             for (EvaluationDocument i : check) {
                 for (EvaluationDocument j : newEva) {
-                    if (!i.getType().equals("TC")) {
+                    if (i.getType().equals("TC")) {
                         //check xem có phải đánh giá kĩ thuật k
-                        if (i.getVendorCode().equals(j.getVendorCode()) && i.getPartCode().equals(j.getPartCode())
-                                && i.getEvaluationType().equals(j.getEvaluationType())) {
+                        if (i.getVendorCode().equals(j.getVendorCode()) && i.getPartCode().equals(j.getPartCode())) {
                             mapperIds.put(i.getId(), j.getId());
                         }
                     }
@@ -1183,7 +1183,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             repository.saveAll(check);
             repository.saveAll(newEva);
             return evaluationDocumentDetailRepository.saveAll(result);
-        } else {
+        }
+        else {
 
 //            Map<String, Long> vendorTotal = new HashMap<>(); // <vendorCode, total>
             // nếu đã có thì thực hiện cập nhật lại thông tin
