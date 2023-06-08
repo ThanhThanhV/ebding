@@ -31,6 +31,7 @@ public class POHeaderCommand implements Serializable {
     private String letterNumber;
     private Date signDay;
     private String requestBy;
+    private String buyer;
     private String officeRequest;
     private String incontermType;
     private String incontermVersion;

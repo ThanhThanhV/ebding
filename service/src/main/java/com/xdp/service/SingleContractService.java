@@ -451,6 +451,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         Map<String, String> mappingRequester = new HashMap<>();
         Map<String, String> mappingRequesterUnit = new HashMap<>();
         Map<String, String> mappingPR = new HashMap<>();
+        String buyer = "";
+        buyer = biddingPackage.getBuyer();
         for (SingleContractItem item : items) {
             ids.add(item.getItemId());
         }
@@ -460,6 +462,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         for (PurchaseRequisitionDto i : prs) {
             mappingRequester.put(i.getPrNumber(), i.getRequester());
             mappingRequesterUnit.put(i.getPrNumber(), i.getRequesterUnit());
+
         }
 
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndIdInAndStatus(cid, ids, Constants.ENTITY_ACTIVE);
@@ -493,12 +496,14 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         Integer countLine = 0;
         Integer number = 1;
 
+
         // ITEMS
         for (SingleContractItem item : items) {
             Optional<BiddingPackageItem> biddingPackageItem = biddingPackageItemRepository.findByIdAndStatus(item.getItemId(), Constants.ENTITY_ACTIVE);
             String prLine = "";
             if (biddingPackageItem.isPresent()) {
                 prLine = biddingPackageItem.get().getItemNumber();
+
             }
 
             POItemCommand itemCommand = POItemCommand.builder()
@@ -523,15 +528,20 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     .taxCode(String.valueOf(item.getTax()).substring(0, String.valueOf(item.getTax()).length() - 3))
                     .ZDEL("")
                     .conditionCode1("ZDL2")
-                    .priceConditionCode1("0")
+                    .priceConditionCode1("0.00")
 
                     .itemCurrency(singleContract.getBiddingCurrency())
                     .note1(item.getDescription())
                     .note2("")
                     .build();
             if (singleContract.getBiddingCurrency().equals("VND")) {
-                itemCommand.setPriceConditionCode1(
-                        String.valueOf(item.getSalePrice()).substring(0, String.valueOf(item.getSalePrice()).length() - 3));
+                if (item.getSalePrice() == null){
+                    itemCommand.setPriceConditionCode1(String.valueOf(0));
+                } else {
+                    itemCommand.setPriceConditionCode1(
+                            String.valueOf(item.getSalePrice()).substring(0, String.valueOf(item.getSalePrice() == null ? "0.00" : item.getSalePrice()).length() - 3));
+                }
+
                 itemCommand.setPrice(
                         String.valueOf(item.getPricePerItem()).substring(0, String.valueOf(item.getPricePerItem()).length() - 3));
             }
@@ -562,6 +572,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .letterNumber(singleContract.getLetterNumber())
                 .signDay(singleContract.getSignDay())
                 .requestBy(requesterString)
+                .buyer(buyer)
                 .officeRequest(singleContract.getRequestUnit())
                 .incontermType(singleContract.getIncontermVersion())
                 .incontermVersion(singleContract.getIncontermType())
