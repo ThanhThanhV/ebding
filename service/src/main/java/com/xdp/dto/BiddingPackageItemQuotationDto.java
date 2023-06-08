@@ -56,4 +56,5 @@ public class BiddingPackageItemQuotationDto {
     private String reOffer;
     private String vendorName;
     private String type;
+    private String itemId;
 }
