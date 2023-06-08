@@ -2,12 +2,15 @@ package com.xdp.event;
 
 import com.xdp.dto.VspPartCreateDto;
 import com.xdp.event.common.InternalEventListener;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.service.BiddingPackageItemService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 @Component
 @Lazy(value = false)
@@ -18,9 +21,16 @@ public class VspPartQuotationCreateUpdateListener implements InternalEventListen
     @Override
     @EventListener
     public void onEvent(VspPartQuotationCreateUpdateEvent event) {
-        VspPartCreateDto data = event.getData();
-        biddingPackageItemService.updateQuotationByVendorSelectionPlan
-                (event.getCompanyId(), data.getVendorId(), data.getBiddingPackageCode(),
-                        data.getTax(), data.getPartCode(), data.getItems(), data.getReOffer(), data.getType());
+        List<VspPartCreateDto> data = event.getData();
+        if (data == null || data.isEmpty()) {
+            throw new BusinessException("vsp_part_quotation_empty");
+        }
+        VspPartCreateDto fistItem = data.get(0);
+        String vendorId = fistItem.getVendorId();
+        String biddingPackageCode = fistItem.getBiddingPackageCode();
+        String reOffer = fistItem.getReOffer();
+        String type = fistItem.getType();
+        biddingPackageItemService.updateQuotationByVendorSelectionPlanV2(event.getCompanyId(), vendorId,
+                biddingPackageCode, data, reOffer, type);
     }
 }
