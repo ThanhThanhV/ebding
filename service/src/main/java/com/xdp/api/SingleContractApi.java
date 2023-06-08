@@ -105,8 +105,8 @@ public class SingleContractApi extends BaseApi<Document, String> {
                                @RequestHeader("cid") Long companyId,
                                @PathVariable("id") String id) {
         try {
-            service.integratePO(companyId, userId, id);
-            return ResponseUtils.handlerSuccess();
+
+            return ResponseUtils.handlerSuccess(service.integratePO(companyId, userId, id));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
