@@ -55,4 +55,5 @@ public class NegotiationContractReport extends PersistableEntity<String> {
 //    luu uuid lien quan huy thau danh gia lai
     private String task;
     private String versionBidding;
+    private Date negotiationDate;
 }

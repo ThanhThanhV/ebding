@@ -427,7 +427,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
     // push PO to SAP
     @Transactional
-    public void integratePO(Long cid, String uid, String id) {
+    public String integratePO(Long cid, String uid, String id) {
         POPushCommand pushCommand = new POPushCommand();
         POHeaderCommand poHeader = new POHeaderCommand();
         List<POItemCommand> poItems = new ArrayList<>();
@@ -647,9 +647,9 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             recievePONumber(cid, uid, body);
         }
 
-
-        singleContract.setSyncStatus("SYNCED");
         repository.save(singleContract);
+
+        return body.getStatus();
     }
 
     @Transactional

@@ -129,7 +129,6 @@ public class NegotiationContractReportService {
                     .tenderNoticeContent(command.getTenderNoticeContent())
                     .negotiationBuyer(null)
                     .negotiationVendor(null)
-                    .negotiationDate(command.getNegotiationDate())
                     .contact(null)
                     .selectionPlanId(command.getSelectionPlanId())
                     .reportContent(null)
@@ -215,6 +214,7 @@ public class NegotiationContractReportService {
                 .vendorSelectionMethod(commands.getVendorSelectionMethod()) // phương thức lựa chọn nhà thầu
                 .typeContract(commands.getTypeContract())
                 .vendorCode(commands.getVendorCode())
+                .negotiationDate(commands.getNegotiationDate())
                 .state("NEW")
                 .type(commands.getType()).build();
 
@@ -236,7 +236,6 @@ public class NegotiationContractReportService {
             NegotiationContractReportDetail detail = NegotiationContractReportDetail.builder()
                     .biddingCode(commands.getBiddingCode())
                     .negotiationContractReportId(negotiationContractReport.getId())
-                    .negotiationDate(item.getNegotiationDate())
                     .selectionPlanId(item.getSelectionPlanId())
                     .partCode(item.getPartCode())
                     .executedContract(item.getExecutedContract())
@@ -292,7 +291,6 @@ public class NegotiationContractReportService {
                 detail.setPartCode(command.getPartCode());
                 detail.setRelateContent(command.getRelateContent());
                 detail.setTenderNoticeContent(command.getTenderNoticeContent());
-                detail.setNegotiationDate(command.getNegotiationDate());
                 detail.setSelectionPlanId(command.getSelectionPlanId());
                 detail.setClarifyContent(command.getClarifyContent());
                 detail.setSituationReport(command.getSituationReport());
@@ -481,6 +479,7 @@ public class NegotiationContractReportService {
             throw new EBiddingException(400, "not found");
         }
         NegotiationContractReport negotiationContractReport = check.get();
+        negotiationContractReport.setNegotiationDate(command.getNegotiationDate());
         if (command.getExpertTeam() != null) {
             negotiationContractReport.setExpertTeam(new Gson().toJson(command.getExpertTeam()));
         }
@@ -534,6 +533,7 @@ public class NegotiationContractReportService {
 
         NegotiationContractReport negotiationContractReport = check.get();
         NegotiationReportDto response = MapperUtils.map(negotiationContractReport, NegotiationReportDto.class);
+        response.setNegotiationDate(negotiationContractReport.getNegotiationDate());
         List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdAndStatus(negotiationContractReportId, Constants.ENTITY_ACTIVE);
         List<NegotiationReportDetailDto> detailDtos = MapperUtils.map(list, NegotiationReportDetailDto.class);
@@ -643,7 +643,6 @@ public class NegotiationContractReportService {
                 NegotiationDateDto dto = new NegotiationDateDto();
                 if (CompareUtil.compare(detail.getVendorCode(), vendorCode)) {
                     dto.setPartCode(detail.getPartCode());
-                    dto.setNegotiationDate(detail.getNegotiationDate());
                 }
                 result.add(dto);
             }
@@ -963,7 +962,7 @@ public class NegotiationContractReportService {
         for (NegotiationContractReport all : listAll) {
             biddingCodeAll.add(all.getBiddingCode());
         }
-
+        // lọc các biên bản đàm phán đang đc tạo
         List<NegotiationContractReport> listAllNotApproved
                 = negotiationContractReportRepository.findByCompanyIdAndStatusAndTypeAndStateNotIn(cid, Constants.ENTITY_ACTIVE, "BBDPHD", Set.of("APPROVED", "CANCELED_EOFFICE"));
         Set<String> biddingCodeNotApproved = new HashSet<>();
@@ -979,7 +978,7 @@ public class NegotiationContractReportService {
             }
             biddingApproved.add(i);
         }
-
+        // check tạo phần đã tạo xong chưa
         for (String biddingPackageCode : biddingApproved) {
             if (checkPartSuccess(cid, uid, biddingPackageCode)) {
                 ids.add(biddingPackageCode);
