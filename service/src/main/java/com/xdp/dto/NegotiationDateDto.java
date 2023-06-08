@@ -18,5 +18,4 @@ import java.util.List;
 @Log4j2
 public class NegotiationDateDto {
     private String partCode;
-    private Date negotiationDate;
 }

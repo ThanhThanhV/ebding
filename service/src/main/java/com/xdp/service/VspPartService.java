@@ -181,21 +181,32 @@ public class VspPartService implements Loggable {
 
     @Transactional
     public void createQuotation(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode,
-                                List<VspPartCreateCommand.VspItemCreateCommand> commands, String vendorId, String reOffer, String type) { // create or update
+                                List<VspPartCreateCommand.VspItemCreateCommand> commands, String vendorId, String reOffer, String type) {
+// create or update
 //        update vendor selection plan info for bidding package item
-        for (VspPartCreateCommand.VspItemCreateCommand item : commands) {
+        List<VspPartCreateDto> createDtos = new ArrayList<>();
+        Map<String, List<VspPartCreateCommand.VspItemCreateCommand>> map = new HashMap<>();
+        for(VspPartCreateCommand.VspItemCreateCommand item : commands){
+            if(!map.containsKey(item.getPartCode())){
+                map.put(item.getPartCode(), new ArrayList<>());
+            }
+            map.get(item.getPartCode()).add(item);
+        }
+
+        for(Map.Entry<String, List<VspPartCreateCommand.VspItemCreateCommand>> entry : map.entrySet()){
             VspPartCreateDto createDto = VspPartCreateDto.builder()
                     .actor(actor)
                     .vendorSelectionPlanId(vendorSelectionPlanId)
                     .biddingPackageCode(biddingPackageCode)
-                    .partCode(item.getPartCode())
-                    .items(commands)
+                    .partCode(entry.getKey())
+                    .items(entry.getValue())
                     .vendorId(vendorId)
                     .reOffer(reOffer)
                     .type(type)
                     .build();
-            applicationEventPublisher.publishEvent(new VspPartQuotationCreateUpdateEvent(companyId, createDto));
+            createDtos.add(createDto);
         }
+        applicationEventPublisher.publishEvent(new VspPartQuotationCreateUpdateEvent(companyId, createDtos));
     }
 
     @Transactional(readOnly = true)
@@ -507,7 +518,8 @@ public class VspPartService implements Loggable {
             List<BiddingPackageItemQuotationDto> items = vspPartDtos.get(0).getItems();
             if(items.size() > 0){
                 String stateOfItem = items.get(0).getState();
-                if(QUOTED.equals(stateOfItem)){
+                String typeOfItem = items.get(0).getType();
+                if(QUOTED.equals(stateOfItem) && CompareUtil.compare(typeOfItem, type)){
                     confirmed = Boolean.TRUE;
                 }
             }
