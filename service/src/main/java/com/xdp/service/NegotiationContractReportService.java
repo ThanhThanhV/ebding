@@ -576,10 +576,9 @@ public class NegotiationContractReportService {
         Set<String> parts = new HashSet<>();
 
         BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
-        if (biddingPackageDto.getOverCostEstimate() == null){
+        if (biddingPackageDto.getOverCostEstimate() == null) {
             return new HashSet<>();
-        }
-        else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
+        } else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
             List<BiddingPackagePart> listPart = bpPartService.findByCompanyIdAndBiddingPackageCodeAndStateIn(cid, uid, biddingCode);
 
             for (BiddingPackagePart part : listPart) {
@@ -596,10 +595,9 @@ public class NegotiationContractReportService {
     public List<NegotiationDateDto> getNewestNegoDate(Long cid, String uid, String biddingCode, String vendorCode, String reportId, String reOffer) {
         List<NegotiationDateDto> result = new ArrayList<>();
         BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
-        if (biddingPackageDto.getOverCostEstimate() == null){
+        if (biddingPackageDto.getOverCostEstimate() == null) {
             return new ArrayList<>();
-        }
-        else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
+        } else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
 
             List<NegotiationContractReport> check =
                     negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateOrderByCreateDateDesc("CVDP", biddingCode, "APPROVED");
@@ -678,9 +676,9 @@ public class NegotiationContractReportService {
                     continue;
                 }
                 NegotiationDateDto dto = new NegotiationDateDto();
-                if (CompareUtil.compare(detail.getVendorCode(), vendorCode)) {
-                    dto.setPartCode(detail.getPartCode());
-                }
+
+                dto.setPartCode(detail.getPartCode());
+
                 result.add(dto);
             }
         } else return new ArrayList<>();
