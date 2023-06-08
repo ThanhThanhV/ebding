@@ -89,6 +89,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .state("NEW")
                     .groupEvaluation(i.getGroupEvaluation())
                     .reOffer(i.getReOffer())
+                    .salePrice(i.getSalePrice())
                     .task(i.getTask())
                     .active(true)
                     .build();

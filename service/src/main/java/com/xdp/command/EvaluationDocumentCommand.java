@@ -35,6 +35,7 @@ public class EvaluationDocumentCommand implements Serializable {
     private String partCode;
     private String groupEvaluation;
     private BigDecimal quotationPrice;
+    private BigDecimal salePrice;
     private Integer task;
     //TODO check reOffer
     private String reOffer;
