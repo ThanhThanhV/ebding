@@ -151,7 +151,7 @@ public class NegotiationContractReportApi {
                                        @RequestHeader("uid") String userId,
                                        @RequestParam String vendorCode,
                                        @RequestParam(required = false) String reportId,
-                                       @RequestParam(required = false) String reOffer,
+                                       @RequestParam(required = false, defaultValue = "0") String reOffer,
                                        @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.getNewestNegoDate(companyId, userId, biddingCode, vendorCode, reportId, reOffer));
     }
