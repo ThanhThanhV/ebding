@@ -1,6 +1,8 @@
 package com.xdp.service;
 
 import com.xdp.dto.BidsBaseInfoDto;
+import com.xdp.dto.VendorAdjustQuotation;
+import com.xdp.dto.VendorEvaluationDto;
 import com.xdp.dto.VspPartQuotationDto;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
@@ -20,7 +22,7 @@ public class BiddingPackageQuotationService implements Loggable {
     private final VspPartService vspPartService;
 
     @Transactional(readOnly = true)
-    public Map<String, List<String>> determineAdjustPrice(Long companyId, String biddingPackageCode) {
+    public  List<VendorAdjustQuotation> determineAdjustPrice(Long companyId, String biddingPackageCode) {
         List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsOpenReportService.findQuotationOfVendor(companyId, biddingPackageCode);
         Map<String, List<VspPartQuotationDto>> quotationInfoOfVendor = vspPartService.findQuotationOfVendor(companyId, biddingPackageCode);
         Map<String, List<String>> map = new HashMap<>();
@@ -38,7 +40,17 @@ public class BiddingPackageQuotationService implements Loggable {
                 }
             }
         }
-        return map;
+        List<VendorAdjustQuotation> result = new ArrayList<>();
+        for(Map.Entry<String, List<String>> entry : map.entrySet()){
+            if(entry.getValue().size() > 0){
+                VendorAdjustQuotation vendor = VendorAdjustQuotation.builder()
+                        .vendorCode(entry.getKey())
+                        .part(entry.getValue())
+                        .build();
+                result.add(vendor);
+            }
+        }
+        return result;
     }
 }
 
