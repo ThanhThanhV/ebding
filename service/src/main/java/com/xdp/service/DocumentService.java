@@ -47,7 +47,7 @@ import java.util.stream.Collectors;
 @Log4j2
 public class DocumentService extends BaseService<Document, String, DocumentRepository> implements Loggable {
 
-    @Value("${nspace.externService.storage.previewUri:https://api.xdp.vn/xdp/storage}")
+    @Value("${nspace.service.storage.PREVIEW_URL:nothing}")
     public String storagePreviewPublicUrl;
     @Value("${nspace.encrypt.key:1234567890123456}")
     public String cryptKey; //16bytes

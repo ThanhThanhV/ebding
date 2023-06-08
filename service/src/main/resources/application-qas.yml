@@ -103,6 +103,8 @@ cache:
   expries: 5
   expireAfter: write
 nspace:
+  error:
+    prefix: DP
   tenant:
     service: true
     default: true
@@ -149,6 +151,7 @@ nspace:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/storage
+      PREVIEW_URL: "https://api.xdp.vn/xdp/storage"
     signature:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
