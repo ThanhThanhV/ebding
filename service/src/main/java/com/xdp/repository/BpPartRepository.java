@@ -13,4 +13,5 @@ public interface BpPartRepository extends BaseRepo<BiddingPackagePart, String> {
     List<BiddingPackagePart> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String biddingPackageCode, int status);
 
     List<BiddingPackagePart> findByCompanyIdAndStateIn(Long companyId, Set<String> state);
+    List<BiddingPackagePart> findByCompanyIdAndBiddingPackageCodeAndStateIn(Long companyId, String biddingPackageCode, Set<String> state);
 }

@@ -11,6 +11,7 @@ import lombok.extern.log4j.Log4j2;
 
 import javax.persistence.Column;
 import java.io.Serializable;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -32,6 +33,7 @@ public class NegoReportCreateCommand implements Serializable {
     private List<NegotiationBuyerDto> negotiationBuyer; //thành phần tham gia 2 --> lưu json
     private NegotiationVendorDto negotiationVendorName;
     private List<NegotiationVendorDto> negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
+    private Date negotiationDate;
 
     private List<NegoReportDetailCreateUpdateCommand> details;
 
