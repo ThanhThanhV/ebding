@@ -187,6 +187,10 @@ public class NegotiationContractReportService {
             if (command.getReportContent() != null) {
                 detail.setReportContent(new Gson().toJson(command.getReportContent()));
             }
+
+            if (command.getAllVendorQuote() != null) {
+                detail.setAllVendorQuote(new Gson().toJson(command.getAllVendorQuote()));
+            }
             details.add(detail);
         }
         negotiationContractReportDetailRepository.saveAll(details);
@@ -332,6 +336,9 @@ public class NegotiationContractReportService {
 
                 if (command.getReportContent() != null) {
                     detail.setReportContent(new Gson().toJson(command.getReportContent()));
+                }
+                if (command.getAllVendorQuote() != null) {
+                    detail.setAllVendorQuote(new Gson().toJson(command.getAllVendorQuote()));
                 }
                 response = detail;
                 negotiationContractReportDetailRepository.save(detail);
@@ -1046,6 +1053,7 @@ public class NegotiationContractReportService {
         for (NegotiationContractReportDetail detail : list) {
             NegotiationContractReportDetailDto detailDtos = MapperUtils.map(detail, NegotiationContractReportDetailDto.class);
             detailDtos.setNegotiationVendorName(negoVendorName);
+            detailDtos.setSuccess(true);
             result.add(detailDtos);
         }
         return result;
