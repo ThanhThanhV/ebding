@@ -607,7 +607,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     }
 
     @Transactional
-    public List createOrUpdateDetail(Long cid, String uid, EvaluationDocumentDetailCreateCommand command, String evaluationDocumentId) {
+    public String createOrUpdateDetail(Long cid, String uid, EvaluationDocumentDetailCreateCommand command, String evaluationDocumentId) {
         EvaluationDocument evaluationDocument = repository.findByIdAndStatusAndActive(evaluationDocumentId, Constants.ENTITY_ACTIVE, true)
                 .orElseThrow(() -> new EBiddingException(400, "cannot-found"));
 
@@ -704,7 +704,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         evaluationDocument.getBiddingCode(), vendorCodes, BpVendorEvaluationStateEnum.IN_PROGRESS.getValue());
             }
 
-            return evaluationDocumentDetailRepository.saveAll(result);
+            return evaluationDocumentId;
 
         }
         // nếu mà sửa đánh giá khi đã hoàn thành
@@ -820,8 +820,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             evaluationDocumentDetailRepository.saveAll(result);
 
-            assert resultNew.getId() != null;
-            return List.of(resultNew.getId());
+            return resultNew.getId();
 
         } else {
             throw new EBiddingException(400, "type not valid");
