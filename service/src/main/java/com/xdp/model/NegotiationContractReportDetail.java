@@ -89,5 +89,5 @@ public class NegotiationContractReportDetail extends PersistableEntity<String> {
     private Boolean success; // xử lí tình huôngs
     private Boolean isUse;
     private BigDecimal totalSale;
-
+    private String allVendorQuote;
 }
