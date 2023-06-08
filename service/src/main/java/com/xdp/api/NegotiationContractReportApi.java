@@ -72,9 +72,9 @@ public class NegotiationContractReportApi {
     @PutMapping("/all-part/{id}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateAllPart(@RequestHeader("cid") Long companyId,
-                                     @RequestHeader("uid") String userId,
-                                     @PathVariable String id,
-                                     @RequestBody @Valid List<NegoUpdateCommand> command) {
+                                        @RequestHeader("uid") String userId,
+                                        @PathVariable String id,
+                                        @RequestBody @Valid List<NegoUpdateCommand> command) {
         try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.updateAllPart(companyId, userId, id, command));
         } catch (Exception ex) {
@@ -185,26 +185,26 @@ public class NegotiationContractReportApi {
     @GetMapping("/success/{biddingCode}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getListVendorSuccessInPart(@RequestHeader("cid") Long companyId,
-                                        @RequestHeader("uid") String userId,
-                                        @RequestParam(required = false, defaultValue = "0") String reOffer,
-                                        @PathVariable("biddingCode") String biddingCode) {
+                                                     @RequestHeader("uid") String userId,
+                                                     @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                                     @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendorSuccessInPart(companyId, userId, biddingCode, reOffer));
     }
 
-//    api lay thong tin nha thau va hang hoa dich vu theo nha thau de tao phe duyet ket qua lua ch  on nha thau
+    //    api lay thong tin nha thau va hang hoa dich vu theo nha thau de tao phe duyet ket qua lua ch  on nha thau
 //    version 1
     @Deprecated
     @GetMapping("/bidding-package/{biddingCode}/apply-document-appraisal-report")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getListVendorPass(@RequestHeader("cid") Long companyId,
-                                        @RequestHeader("uid") String userId,
-                                        @RequestParam(required = false, defaultValue = "0") String reOffer,
-                                        @PathVariable("biddingCode") String biddingCode,
-                                        @RequestParam(required = false) List<String> type) {
+                                            @RequestHeader("uid") String userId,
+                                            @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                            @PathVariable("biddingCode") String biddingCode,
+                                            @RequestParam(required = false) List<String> type) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.getListVendorByFirstBiddingType(companyId, userId, biddingCode, reOffer, type));
     }
 
-//    api lay thong tin nha thau va hang hoa dich vu theo nha thau de tao phe duyet ket qua lua chon nha thau
+    //    api lay thong tin nha thau va hang hoa dich vu theo nha thau de tao phe duyet ket qua lua chon nha thau
 //    version 2
     @GetMapping("/bidding-package/{biddingCode}/document-appraisal-report/vendor-info")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
@@ -214,10 +214,10 @@ public class NegotiationContractReportApi {
                                           @PathVariable("biddingCode") String biddingCode,
                                           @RequestParam String biddingType,
                                           @RequestParam(required = false) List<String> type) {
-        try{
+        try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.findVendorsForDocumentAppraisalReport
                     (companyId, userId, biddingCode, reOffer, biddingType, type));
-        }catch (Exception ex){
+        } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
     }
@@ -225,11 +225,11 @@ public class NegotiationContractReportApi {
     @GetMapping("/bidding-package/{biddingCode}/document-appraisal-report")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findListVendorByPart(@RequestHeader("cid") Long companyId,
-                                          @RequestHeader("uid") String userId,
-                                          @RequestParam(required = false, defaultValue = "0") String reOffer,
-                                          @PathVariable("biddingCode") String biddingCode,
-                                          @RequestParam String partCode,
-                                          @RequestParam(required = false) List<String> type) {
+                                               @RequestHeader("uid") String userId,
+                                               @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                               @PathVariable("biddingCode") String biddingCode,
+                                               @RequestParam String partCode,
+                                               @RequestParam(required = false) List<String> type) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.findListVendorPassByPart
                 (companyId, userId, biddingCode, reOffer, partCode, type));
     }
@@ -241,16 +241,16 @@ public class NegotiationContractReportApi {
 //        return ResponseUtils.handlerSuccess(negotiationContractReportService.delete(id, userId, companyId));
 //    }
 
-//    api lay dan sach nha thau, thong tin hang hoa dich vu theo nha thau de tao bao cao ket qua dam phan
+    //    api lay dan sach nha thau, thong tin hang hoa dich vu theo nha thau de tao bao cao ket qua dam phan
     @GetMapping("/bidding-package/{biddingPackageCode}/vendor-info")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findVendorInfo(@RequestHeader("cid") Long companyId,
                                          @RequestHeader("uid") String userId,
                                          @RequestParam(required = false, defaultValue = "0") String reOffer,
-                                         @PathVariable("biddingPackageCode") String biddingPackageCode){
-        try{
+                                         @PathVariable("biddingPackageCode") String biddingPackageCode) {
+        try {
             return ResponseUtils.handlerSuccess(negotiationContractReportService.findVendorInfos(companyId, userId, biddingPackageCode, reOffer));
-        }catch (Exception ex){
+        } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
     }
@@ -258,14 +258,22 @@ public class NegotiationContractReportApi {
     @GetMapping("/list-bidding")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity canCreateBCKQDP(@RequestHeader("cid") Long companyId,
-                                        @RequestHeader("uid") String userId, Pageable pageable) {
+                                          @RequestHeader("uid") String userId, Pageable pageable) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.canCreateBCKQDP(companyId, userId, pageable));
     }
 
-    @GetMapping("letter/list-bidding")
+    @GetMapping("/letter/list-bidding")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity canCreateCVDP(@RequestHeader("cid") Long companyId,
                                         @RequestHeader("uid") String userId, Pageable pageable) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.canCreateCVDP(companyId, userId, pageable));
+    }
+
+    @GetMapping("/report/list-part/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getAllPartForBCKQDP(@RequestHeader("cid") Long companyId,
+                                              @RequestHeader("uid") String userId,
+                                              @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.getAllPartForBCKQDP(companyId, userId, biddingCode));
     }
 }

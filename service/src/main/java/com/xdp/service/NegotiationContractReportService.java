@@ -572,10 +572,34 @@ public class NegotiationContractReportService {
     }
 
     @Transactional(readOnly = true)
+    public Set<String> getAllPartForBCKQDP(Long cid, String uid, String biddingCode) {
+        Set<String> parts = new HashSet<>();
+
+        BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
+        if (biddingPackageDto.getOverCostEstimate() == null){
+            return new HashSet<>();
+        }
+        else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
+            List<BiddingPackagePart> listPart = bpPartService.findByCompanyIdAndBiddingPackageCodeAndStateIn(cid, uid, biddingCode);
+
+            for (BiddingPackagePart part : listPart) {
+                parts.add(part.getPartCode());
+            }
+        } else if (biddingPackageDto.getOverCostEstimate().equals("UNDER_ESTIMATE_COST")) {
+            parts.addAll(biddingPackageDto.getCurrentPartCodes());
+        }
+
+        return parts;
+    }
+
+    @Transactional(readOnly = true)
     public List<NegotiationDateDto> getNewestNegoDate(Long cid, String uid, String biddingCode, String vendorCode, String reportId, String reOffer) {
         List<NegotiationDateDto> result = new ArrayList<>();
         BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
-        if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
+        if (biddingPackageDto.getOverCostEstimate() == null){
+            return new ArrayList<>();
+        }
+        else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
 
             List<NegotiationContractReport> check =
                     negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateOrderByCreateDateDesc("CVDP", biddingCode, "APPROVED");
@@ -623,25 +647,17 @@ public class NegotiationContractReportService {
                 }
                 result.add(dto);
             }
-        }
-        else if (biddingPackageDto.getOverCostEstimate().equals("UNDER_ESTIMATE_COST")) {
+        } else if (biddingPackageDto.getOverCostEstimate().equals("UNDER_ESTIMATE_COST")) {
             List<VspPartQuotationDto> check = vspPartService.filterItemsByBiddingCode(cid, uid, biddingCode, vendorCode, reOffer, "NEGOTIATION_PROTOCOL", null);
 
             if (check.isEmpty()) {
                 throw new BusinessException("appraisal_report_not_found");
-            }
-            Set<String> ids = new HashSet<>();
-            for (VspPartQuotationDto report : check) {
-                ids.add(report.getId());
             }
 
             //lấy thông tin biên bản khác đã được tạo với trạng thái khác hủy
             List<NegotiationContractReport> checkReport =
                     negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateNotInOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE", "APPROVED"));
 
-            if (check.isEmpty()) {
-                throw new BusinessException("appraisal_report_not_found");
-            }
             Set<String> idsReport = new HashSet<>();
             for (NegotiationContractReport report : checkReport) {
                 if (reportId != null && Objects.equals(report.getId(), reportId)) {
@@ -650,7 +666,6 @@ public class NegotiationContractReportService {
                 idsReport.add(report.getId());
             }
 
-            List<NegotiationContractReportDetail> list = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatusAndIsUse(ids, Constants.ENTITY_ACTIVE, false);
             List<NegotiationContractReportDetail> listReportDetail = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatus(idsReport, Constants.ENTITY_ACTIVE);
 
             // check xem các part nào đang ở biên bản khác
@@ -659,14 +674,13 @@ public class NegotiationContractReportService {
                 partCreating.add(detail.getPartCode());
             }
 
-            for (NegotiationContractReportDetail detail : list) {
+            for (VspPartQuotationDto detail : check) {
                 if (partCreating.contains(detail.getPartCode())) {
                     continue;
                 }
                 NegotiationDateDto dto = new NegotiationDateDto();
                 if (CompareUtil.compare(detail.getVendorCode(), vendorCode)) {
                     dto.setPartCode(detail.getPartCode());
-                    dto.setNegotiationDate(detail.getNegotiationDate());
                 }
                 result.add(dto);
             }
@@ -971,6 +985,10 @@ public class NegotiationContractReportService {
                 ids.add(biddingPackageCode);
             }
             ;
+        }
+
+        if (ids.size() == 0) {
+            return new PageImpl<>(new ArrayList<>(), pageable, 0);
         }
 
         return biddingPackageService.filterByCodes(cid, new ArrayList<>(ids), null, null,
