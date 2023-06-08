@@ -4,7 +4,6 @@ package com.xdp.service;
 import com.xdp.command.BpPartCreateUpdateCommand;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
-import com.xdp.model.BiddingPackageItem;
 import com.xdp.model.BiddingPackagePart;
 import com.xdp.repository.BpPartRepository;
 import com.xdp.utils.constant.Constants;
@@ -73,5 +72,9 @@ public class BpPartService implements Loggable {
 
     public List<BiddingPackagePart> findByCompanyIdAndStateIn(Long cid, String uid){
         return bpPartRepository.findByCompanyIdAndStateIn(cid, Set.of("COMPLETE_RE_OFFER_DOC", "INVITE_NEGOTIATE"));
+    }
+
+    public List<BiddingPackagePart> findByCompanyIdAndBiddingPackageCodeAndStateIn(Long cid, String uid, String biddingPackageCode){
+        return bpPartRepository.findByCompanyIdAndBiddingPackageCodeAndStateIn(cid, biddingPackageCode, Set.of("COMPLETE_RE_OFFER_DOC", "INVITE_NEGOTIATE"));
     }
 }
