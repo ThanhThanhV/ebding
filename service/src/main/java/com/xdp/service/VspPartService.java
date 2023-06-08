@@ -541,6 +541,49 @@ public class VspPartService implements Loggable {
         return calculatedPartQuotation;
     }
 
+    @Transactional(readOnly = true)
+    public Map<String, List<VspPartQuotationDto>> findQuotationOfVendor(Long companyId, String biddingPackageCode) {
+//  thực hiện tính toán báo giá của tất cả các nhà thầu của tất cả các phần ở hồ sơ nhà thầu
+        List<BiddingPackageItemQuotation> itemQuotations = biddingPackageItemQuotationRepository.findByBiddingCodeAndTypeAndState
+                (biddingPackageCode, QuotationTypeEnum.VENDOR_DOC.getValue(), QUOTED);
+        Map<String, Map<String, List<BiddingPackageItemQuotation>>> mapOfPart = new HashMap<>();
+
+        for (BiddingPackageItemQuotation itemQuotation : itemQuotations) {
+            if (!mapOfPart.containsKey(itemQuotation.getVendorId())) {
+                mapOfPart.put(itemQuotation.getVendorId(), new HashMap<>());
+            }
+            if (!mapOfPart.get(itemQuotation.getVendorId()).containsKey(itemQuotation.getPartCode())) {
+                mapOfPart.get(itemQuotation.getVendorId()).put(itemQuotation.getPartCode(), new ArrayList<>());
+            }
+            mapOfPart.get(itemQuotation.getVendorId()).get(itemQuotation.getPartCode()).add(itemQuotation);
+        }
+
+        Map<String, List<VspPartQuotationDto>> quotationOfVendor = new HashMap<>();
+
+        List<VspPartQuotationDto> quotationByPart = new ArrayList<>();
+
+        for (Map.Entry<String, Map<String, List<BiddingPackageItemQuotation>>> entry : mapOfPart.entrySet()) {
+            for (Map.Entry<String, List<BiddingPackageItemQuotation>> entryOfPart : entry.getValue().entrySet()) {
+                List<BiddingPackageItemQuotationDto> items = MapperUtils.map(entryOfPart.getValue(), BiddingPackageItemQuotationDto.class);
+                VspPartQuotationDto partCreateDto = VspPartQuotationDto.builder()
+                        .partCode(entryOfPart.getKey())
+                        .items(items)
+                        .build();
+                quotationByPart.add(partCreateDto);
+
+                if (!quotationOfVendor.containsKey(entry.getKey())) {
+                    quotationOfVendor.put(entry.getKey(), new ArrayList<>());
+                }
+                quotationOfVendor.get(entry.getKey()).add(partCreateDto);
+            }
+        }
+        for (Map.Entry<String, List<VspPartQuotationDto>> entry : quotationOfVendor.entrySet()) {
+            List<VspPartQuotationDto> calculatedVspPartQuotations = reCalculateAmount(entry.getValue());
+            quotationOfVendor.put(entry.getKey(), calculatedVspPartQuotations);
+        }
+        return quotationOfVendor;
+    }
+
     public List<VspPartQuotationDto> reCalculateAmount(List<VspPartQuotationDto> vspPartDtos){
         // tinh toan lai tong gia tri cac phan
         for(VspPartQuotationDto item : vspPartDtos){

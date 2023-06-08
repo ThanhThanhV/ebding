@@ -11,6 +11,7 @@ import com.xdp.event.BpCreateOrUpdateEvent;
 import com.xdp.event.BpDeleteEvent;
 import com.xdp.event.BpEvaluationCancelEvent;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
@@ -330,12 +331,6 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setTaxAmount(createCommand.getTaxAmount());
         biddingPackage.setPrNumbers(createCommand.getPrNumbers());
         biddingPackage.setCurrencyCode(createCommand.getCurrencyCode());
-//        biddingPackage.setExecutionTerm(createCommand.getExecutionTerm());
-//        biddingPackage.setExecutionTimeUnit(createCommand.getExecutionTimeUnit());
-//        biddingPackage.setWarrantyTerm(createCommand.getWarrantyTerm());
-//        biddingPackage.setWarrantyTimeUnit(createCommand.getWarrantyTimeUnit());
-//        biddingPackage.setDeliverTerm(createCommand.getDeliverTerm());
-//        biddingPackage.setDeliverTimeUnit(createCommand.getDeliverTimeUnit());
         biddingPackage.setFundResource(createCommand.getFundResource());
         biddingPackage.setContractType(createCommand.getContractType());
         biddingPackage.setDivisionRefNos(createCommand.getDivisionRefNos());
@@ -380,12 +375,6 @@ public class BiddingPackageService implements Loggable {
                 .state(BiddingPackageEnum.NEW.getValue())
                 .prNumbers(createCommand.getPrNumbers())
                 .currencyCode(createCommand.getCurrencyCode())
-//                .executionTerm(createCommand.getExecutionTerm())
-//                .executionTimeUnit(createCommand.getExecutionTimeUnit())
-//                .warrantyTerm(createCommand.getWarrantyTerm())
-//                .warrantyTimeUnit(createCommand.getWarrantyTimeUnit())
-//                .deliverTerm(createCommand.getDeliverTerm())
-//                .deliverTimeUnit(createCommand.getDeliverTimeUnit())
                 .fundResource(createCommand.getFundResource())
                 .contractType(createCommand.getContractType())
                 .divisionRefNos(createCommand.getDivisionRefNos())
