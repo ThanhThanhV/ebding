@@ -51,6 +51,7 @@ public class VspDecisionService implements Loggable {
                     .releaseOffice(item.getReleaseOffice())
                     .vendorSelectionPlanId(vendorSelectionPlanId)
                     .decision(item.getDecision())
+                    .type(item.getType())
                     .createBy(actor)
                     .createDate(now)
                     .build()
