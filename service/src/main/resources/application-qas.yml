@@ -110,13 +110,6 @@ nspace:
     default: true
   token: 1
   policy: false
-  businessEmail:
-    host: smtp.office365.com
-    user: phuongtt@ngs.com.vn
-    from: phuongtt@ngs.com.vn
-    password: Ptt189@!!
-    tls: true
-    port: 587
   cache:
     config: ${REDIS_CONFIG}
     expires: 0
