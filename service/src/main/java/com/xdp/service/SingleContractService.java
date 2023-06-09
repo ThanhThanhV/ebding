@@ -596,8 +596,10 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .zlcnt(biddingTypeCode)
                 .build();
         if (poHeader.getCurrencyHeader().equals("VND")) {
-            poHeader.setPriceCondition1(
-                    String.valueOf(poHeader.getPriceCondition1()).substring(0, String.valueOf(poHeader.getPriceCondition1()).length() - 3));
+            //@@@FIXME: Sửa lại với TH giá trị 0 hoặc ko có thập phân
+//            if (poHeader.getPriceCondition1().length() >=3 ) {
+//                poHeader.setPriceCondition1(String.valueOf(poHeader.getPriceCondition1()).substring(0, String.valueOf(poHeader.getPriceCondition1()).length() - 3));
+//            }
         }
 
         if (singleContract.getLocationRecieve() != null) {
