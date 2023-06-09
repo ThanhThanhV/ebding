@@ -51,10 +51,6 @@ public class EmailService {
 
         try {
             Properties mailProps = new Properties();
-//            mailProps.put("mail.smtp.from", mailFrom);
-//            if (cmd.getFrom() != null) {
-//                mailProps.put("mail.smtp.from", cmd.getFrom());
-//            }
             mailProps.put("mail.smtp.host", mailHost);
             mailProps.put("mail.smtp.port", mailPort);
             mailProps.put("mail.smtp.auth", true);
@@ -224,7 +220,7 @@ public class EmailService {
             return (MailTemplateDto) response.getData();
         } catch (Exception e) {
             log.error(e.getMessage());
-            if (e.getMessage().contains("400")){
+            if (e.getMessage().contains("400")) {
                 throw new BusinessException("400", "email_template_is_exist");
             }
             throw new BusinessException("500", e.getMessage());
@@ -287,26 +283,5 @@ public class EmailService {
         return tpl;
     }
 
-    /**
-     * create template
-     * @return
-     */
-//    public Boolean createTemplate(CreateTemplateDto) {
-//        RestTemplate restTemplate = new RestTemplate();
-//        HttpHeaders headers = getRequest(userId, companyId);
-//        HttpEntity<ResponseEntity> request = new HttpEntity<>(headers);
-//        String uri = ConfigURL + "/notice-config/byCodeAction?code=" + code +
-//                "&action=" + action + "&application=" + application + "&channel=" + channel;
-//
-//        ParameterizedTypeReference<BaseResponse<MailTemplateDto>> responseType = new ParameterizedTypeReference<BaseResponse<MailTemplateDto>>(){};
-//        BaseResponse<MailTemplateDto> response = null;
-//
-//        try {
-//            ResponseEntity res = restTemplate.exchange(new URI(uri), HttpMethod.GET, request, responseType);
-//            response = (BaseResponse<MailTemplateDto>) res.getBody();
-//            return "";
-//        } catch (Exception e) {
-//            throw new RuntimeException(e.getMessage());
-//        }
-//    }
 }
+
