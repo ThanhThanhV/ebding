@@ -640,8 +640,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (statuscode == 1) {
 
             List<Map<String, Object>> listData = (List) list.get(0).get("data");
-            if (listData.size() > 1) {
-                poNumber = String.valueOf(listData.get(0).get("ponumber"));
+            if (listData.size() > 0) {
+                poNumber = String.valueOf(MapperUtils.map(listData.get(0), HashMap.class).get("ponumber"));
             }
         }
 
