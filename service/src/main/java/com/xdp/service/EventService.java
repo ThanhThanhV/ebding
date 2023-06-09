@@ -50,8 +50,14 @@ public class EventService implements Loggable {
 
     public Boolean send(Long companyId, String uid, SingleEventSentCommand command) {
         command.getChannels().forEach(channel -> {
-            EventRequest event = notificationService.createNotice(companyId, channel, command.getTitle(),
-                    command.getContent(), command.getTo(), command.getMappers());
+            EventRequest event = notificationService.createNotice(
+                    companyId,
+                    channel,
+                    command.getTitle(),
+                    command.getContent(),
+                    command.getTo(),
+                    command.getAttachments(),
+                    command.getMappers());
             notificationService.sendNotice(event);
         });
 
@@ -71,8 +77,6 @@ public class EventService implements Loggable {
                     SendEmailCommand sendContent = SendEmailCommand.builder()
                             .to(command.getToEmails())
                             .content(NotificationService.replace(command.getMappers(), tpl.getContent()))
-//                            .from(cmd.getFrom())
-//                            .fromName(cmd.getFromName())
                             .cc(new HashSet<>())
                             .bcc(new HashSet<>())
                             .attachments(new HashSet<>())
@@ -91,26 +95,41 @@ public class EventService implements Loggable {
 
     public Boolean sendByTemplates(Long companyId, String uid, SingleEventSentByTemplateCommand command) {
         command.getChannels().forEach(channel -> {
-            List<NoticeConfigTemplateDto> noticeConfigTemplateDtos = getTemplates(uid, companyId, command.getApplication(),
-                    channel, command.getCode(), command.getLocale());
+            if (command.getContent() == null) {
+                List<NoticeConfigTemplateDto> noticeConfigTemplateDtos = getTemplates(uid, companyId, command.getApplication(),
+                        channel, command.getCode(), command.getLocale());
 
-            if (noticeConfigTemplateDtos.size() > 0) {
-                noticeConfigTemplateDtos.forEach(tpl -> {
-                    if (command.getActions() != null && !command.getActions().contains(tpl.getAction())) {
-                        return;
-                    }
-                    SingleEventSentCommand sendContent = SingleEventSentCommand.builder()
-                            .content(tpl.getContent())
-                            .title(tpl.getTitle())
-                            .channels(Set.of(channel))
-                            .mappers(command.getMappers())
-                            .to(command.getTo())
-                            .build();
-                    send(companyId, uid, sendContent);
-                });
+                if (noticeConfigTemplateDtos.size() > 0) {
+                    noticeConfigTemplateDtos.forEach(tpl -> {
+                        if (command.getActions() != null && !command.getActions().contains(tpl.getAction())) {
+                            return;
+                        }
+                        SingleEventSentCommand sendContent = SingleEventSentCommand.builder()
+                                .content(tpl.getContent())
+                                .title(tpl.getTitle())
+                                .channels(Set.of(channel))
+                                .mappers(command.getMappers())
+                                .to(command.getTo())
+                                .attachments(command.getAttachments())
+                                .build();
+                        send(companyId, uid, sendContent);
+                    });
 
-            } else {
-                log.error("template not found:" + command.getCode());
+                } else {
+                    log.error("template not found:" + command.getCode());
+                }
+
+            }
+            else { // send by content
+                SingleEventSentCommand sendContent = SingleEventSentCommand.builder()
+                        .content(command.getContent())
+                        .title(command.getTitle())
+                        .channels(Set.of(channel))
+                        .mappers(command.getMappers())
+                        .to(command.getTo())
+                        .attachments(command.getAttachments())
+                        .build();
+                send(companyId, uid, sendContent);
             }
         });
 

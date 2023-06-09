@@ -23,4 +23,5 @@ public class SingleEventSentCommand implements Serializable {
     private Map<String, Object> mappers;
 //    private Set<String> toUserIds;
     private Map<String, List<String>> to;
+    private List<String> attachments;
 }

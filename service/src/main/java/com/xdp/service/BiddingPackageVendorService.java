@@ -59,6 +59,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     @Value("${nspace.service.bsrMasterData.key:nothing}")
     public String vendorKey;
 
+    @Value("${nspace.application:bidding-service}")
+    public String applicationName;
+
     public BiddingPackageVendorService(BiddingPackageVendorRepository repository, ApplicationEventPublisher applicationEventPublisher,
                                        HttpRequestService httpRequestService, VendorUserRepository vendorUserRepository, EventService eventService, SystemConfigService systemConfigService) {
         super(repository);
@@ -107,7 +110,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
                 .userId("system")
-                .application("bidding-service")
+                .application(applicationName)
                 .code(EventCodeEnum.VENDOR_ACTION.getValue())
                 .locale("vi")
                 .actions(actions)

@@ -82,7 +82,8 @@ public class NotificationService {
     }
 
     public EventRequest createNotice(Long cid, String channel, String subject, String content,
-                                           Map<String, List<String>> to, Map<String, Object> mapper) {
+                                     Map<String, List<String>> to, List<String> attachments,
+                                     Map<String, Object> mapper) {
         EventRequest eventRequest = new EventRequest();
         eventRequest.setEvent(channel);
         EventCommand payload = new EventCommand();
@@ -111,6 +112,8 @@ public class NotificationService {
                 payload.setBcc_emails(val);
             }
         }
+
+        if (attachments != null) payload.setAttachments(attachments);
 
         eventRequest.setPayload(payload);
 

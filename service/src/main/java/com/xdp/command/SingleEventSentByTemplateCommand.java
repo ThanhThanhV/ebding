@@ -22,8 +22,11 @@ public class SingleEventSentByTemplateCommand implements Serializable {
     private String code;
     private String locale;
     private Set<String> actions;
+    private String title; // nếu trường này có, thì sẽ gửi theo trường content, ko thì theo template (locale, code, action))
+    private String content; // nếu trường này có, thì sẽ gửi theo trường content, ko thì theo template (locale, code, action))
     private Set<String> channels;
     private Map<String, Object> mappers;
 //    private Set<String> toUserIds;
     private Map<String, List<String>> to; // danh sách gồm userId, email: to, cc, bcc, emails, cc_emails, bcc_emails
+    private List<String> attachments;
 }
