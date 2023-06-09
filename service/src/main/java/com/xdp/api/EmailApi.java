@@ -1,6 +1,7 @@
 package com.xdp.api;
 
 import com.xdp.command.EmailSendCommand;
+import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.ebiddinglib.command.MailTemplateCommand;
 import com.xdp.ebiddinglib.command.SendEmailCommand;
 import com.xdp.ebiddinglib.services.EmailService;
@@ -9,20 +10,24 @@ import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.NegotiationContractReportDetail;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
 import com.xdp.service.BiddingPackageService;
+import com.xdp.service.EventService;
 import com.xdp.service.RequestForQuotationService;
+import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.EBidPermission;
 import com.xdp.utils.enums.BiddingPackageEnum;
+import com.xdp.utils.enums.EventCodeEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
+import java.net.URL;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+
+import static com.xdp.utils.constant.Constants.*;
 
 
 @RestController
@@ -32,18 +37,22 @@ public class EmailApi {
     private final RequestForQuotationService requestForQuotationService;
     private final BiddingPackageService biddingPackageService;
     private final EmailService _emailService;
+    private final EventService eventService;
     private final NegotiationContractReportDetailRepository negotiationContractReportDetailRepository;
 
-    @Value("${nspace.externService.storage.previewUri:https://api.xdp.vn/xdp/storage}")
+    @Value("${nspace.service.storage.PREVIEW_URL:https://api.xdp.vn/xdp/storage}")
     public String storagePreviewPublicUrl;
+
+    @Value("${nspace.application:bidding-service}")
+    public String applicationName;
 
     @PostMapping("/send")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity send(@RequestHeader("cid") Long companyId,
-                               @RequestHeader("uid") String actor,
+                               @RequestHeader("uid") String uid,
                                @RequestBody EmailSendCommand cmd) {
         if (cmd.getRfqNumber() != null) {
-            requestForQuotationService.updateStateAfterSendRFQ(companyId, actor, cmd.getRfqNumber());
+            requestForQuotationService.updateStateAfterSendRFQ(companyId, uid, cmd.getRfqNumber());
         }
 
 //        update state of bidding package is invitation bidding
@@ -62,48 +71,43 @@ public class EmailApi {
         }
 
         // return url download/preview file
-        String content = cmd.getContent();
+        List<String> fileLinks = new ArrayList<>();
         if (cmd.getAttachmentId() != null) {
-            String fileLink = "";
-            for (String i : cmd.getAttachmentId()) {
-                fileLink = fileLink + String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, i, companyId) + "\n";
-            }
-            content += "\n" + fileLink;
-        }
-
-        String regex = "^[\\w!#$%&'*+/=?`{|}~^-]+(?:\\.[\\w!#$%&'*+/=?`{|}~^-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,6}";
-        Pattern pattern = Pattern.compile(regex);
-
-        List<String> userTo = new ArrayList<>();
-        for (String email : cmd.getTo()) {
-            String i = email;
-            //Create instance of matcher
-            Matcher matcher = pattern.matcher(email);
-            if (matcher.matches()) {
-                userTo.add(email);
+            for (String link : cmd.getAttachmentId()) {
+                try {
+                    URL url = new URL(link);
+                    fileLinks.add(url.toURI().toString());
+                } catch (Exception e) {
+                    fileLinks.add(String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, link, companyId));
+                }
             }
         }
 
-        List<String> listBcc = new ArrayList<>(cmd.getBcc());
-        listBcc.remove("null");
-        List<String> listCc = new ArrayList<>(cmd.getCc());
-        listCc.remove("null");
-        List<String> listTo = new ArrayList<>(userTo);
-        listTo.remove("null");
+        Map<String, Object> mappers = new HashMap<>();
+//        mappers.put("biddingId", vendor.getBiddingPackageCode());
 
-        //        TODO resolve send mail in separate thread
-        SendEmailCommand command = SendEmailCommand.builder()
-                .attachments(cmd.getAttachments())
-                .bcc(new HashSet<>(listBcc))
-                .cc(new HashSet<>(listCc))
-                .to(new HashSet<>(listTo))
-                .content(content)
-                .from(cmd.getFrom())
-                .fromName(cmd.getFromName())
-                .subject(cmd.getSubject())
+        Map<String, List<String>> to = new HashMap<>();
+        to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
+        if (cmd.getCc() != null)
+            to.put(CC_EMAILS_KEY, new ArrayList<>(cmd.getCc()));
+        if (cmd.getBcc() != null)
+            to.put(BCC_EMAILS_KEY, new ArrayList<>(cmd.getBcc()));
+
+        SingleEventSentByTemplateCommand mainContent = SingleEventSentByTemplateCommand.builder()
+                .userId(uid)
+                .application(applicationName)
+                .code(null)
+                .actions(null)
+                .locale("vi")
+                .channels(Set.of(Constants.EMAIL))
+                .content(cmd.getContent())
+                .title(cmd.getSubject())
+                .mappers(mappers)
+                .to(to)
+                .attachments(fileLinks)
                 .build();
 
-        return ResponseUtils.handlerSuccess(_emailService.send(command));
+        return ResponseUtils.handlerSuccess(eventService.sendByTemplates(companyId, uid, mainContent));
     }
 
     @GetMapping("/getTemplateContent")
