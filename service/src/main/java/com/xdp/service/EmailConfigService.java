@@ -39,7 +39,7 @@ public class EmailConfigService extends BaseService<EmailConfig, String, EmailCo
     private final BiddingPackageService biddingPackageService;
     private final EmailService _emailService;
 
-    @Value("${nspace.externService.storage.previewUri:https://api.xdp.vn/xdp/storage}")
+    @Value("${nspace.service.storage.PREVIEW_URL:https://api.xdp.vn/xdp/storage}")
     public String storagePreviewPublicUrl;
 
     public EmailConfigService(EmailConfigRepository repository, ObjectMapper mapper, RequestForQuotationService requestForQuotationService, BiddingPackageService biddingPackageService, EmailService emailService) {
