@@ -294,7 +294,11 @@ public class HandleSituationLetterService implements Loggable {
         }
         List<HandleSituationVendor> vendors = new ArrayList<>();
         for(HandleSituationDetailDto item : reOfferHsLetters){
-            vendors.addAll(item.getVendors());
+            for(HandleSituationVendor itemVendor : item.getVendors()){
+                if(itemVendor.getNegotiateInvitation()){
+                    vendors.add(itemVendor);
+                }
+            }
         }
 
         if(vendors.isEmpty()){
