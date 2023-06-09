@@ -36,7 +36,9 @@ public class BiddingPackageQuotationService implements Loggable {
                     if (CompareUtil.compare(bidsBaseInfo.getPartCode(), quotationDto.getPartCode())
                             && bidsBaseInfo.getActualAmount().compareTo(quotationDto.getGeneralTotalAmount()) != 0
                             && CompareUtil.compare(entry.getKey(), quotationDto.getVendorCode())) {
-                        map.get(entry.getKey()).add(quotationDto.getPartCode());
+                        if(!map.get(entry.getKey()).contains(quotationDto.getPartCode())){
+                            map.get(entry.getKey()).add(quotationDto.getPartCode());
+                        }
                     }
                 }
             }
