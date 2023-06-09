@@ -325,9 +325,7 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
                             biddingPackageItemQuotationDto.setType(quo.getType());
                             biddingPackageItemQuotationDto.setQuantity(item.getQuantity() != null ? BigDecimal.valueOf(item.getQuantity()) : BigDecimal.ZERO);
-                            if (quo.getState().equals(QUOTED)) {
-                                list.add(biddingPackageItemQuotationDto);
-                            }
+                            list.add(biddingPackageItemQuotationDto);
                         }
                     }
                 }
