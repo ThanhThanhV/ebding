@@ -560,6 +560,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (listDepartment.size() > 0) {
             departmentCode = listDepartment.get(0).getCenter();
         }
+
         poHeader = POHeaderCommand.builder()
                 .contractType(singleContract.getContractType())
                 .paymentType("")
@@ -577,7 +578,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .incontermType(singleContract.getIncontermVersion())
                 .incontermVersion(singleContract.getIncontermType())
 
-                .surchargeHeader1("item") // luôn trả về string = "item"
+                .surchargeHeader1(totalCost.equals(0) ? "" : "item") // luôn trả về string = "item"
                 .priceCondition1(String.valueOf(totalCost))
                 .surchargeHeader2("")
                 .priceCondition2("")
