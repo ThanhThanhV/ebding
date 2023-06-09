@@ -571,6 +571,7 @@ public class VspPartService implements Loggable {
                 List<BiddingPackageItemQuotationDto> items = MapperUtils.map(entryOfPart.getValue(), BiddingPackageItemQuotationDto.class);
                 VspPartQuotationDto partCreateDto = VspPartQuotationDto.builder()
                         .partCode(entryOfPart.getKey())
+                        .vendorCode(entry.getKey())
                         .items(items)
                         .build();
                 quotationByPart.add(partCreateDto);
