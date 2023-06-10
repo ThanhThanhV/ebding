@@ -578,7 +578,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .incontermType(singleContract.getIncontermVersion())
                 .incontermVersion(singleContract.getIncontermType())
 
-                .surchargeHeader1(totalCost.equals(BigDecimal.valueOf(0)) ? "" : "item") // luôn trả về string = "item"
+                .surchargeHeader1(BigDecimal.valueOf(0).compareTo(totalCost) == 0 ? "" : "item") // luôn trả về string = "item"
                 .priceCondition1(String.valueOf(totalCost))
                 .surchargeHeader2("")
                 .priceCondition2("")
