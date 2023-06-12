@@ -67,5 +67,6 @@ public class VspCreateUpdateCommand implements Serializable {
         private String description;
         private String releaseOffice;
         private String decision;
+        private String type;
     }
 }

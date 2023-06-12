@@ -65,7 +65,7 @@ public class VendorSelectionPlanApi {
     }
 
     @PostMapping
-    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
                                          @RequestBody @Valid VspCreateUpdateCommand command) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.createOrUpdate(companyId, actorId, command));
