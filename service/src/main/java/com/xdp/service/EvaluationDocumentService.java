@@ -445,9 +445,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (list.size() == 0) {
 
             BiddingPackageDto checkStatusBidding = biddingPackageService.findOne(cid, command.getBiddingCode());
-            List<String> validStatus = List.of("REVIEW_BIDS", "REVIEW_TECHNICAL_PROPOSAL", "REVIEW_FINANCIAL_PROPOSAL");
-            if (!validStatus.contains(checkStatusBidding.getState())) {
-                return new ArrayList<>();
+            List<String> validStatus = List.of("REQUEST_OPEN_BIDDING", "CLOSE_BIDDING", "INVITATION_BIDDING",
+                    "VENDOR_SELECTION_PLAN", "TRANSFERRED_ASSIGNMENT", "TRANSFERRING_ASSIGNMENT","NEW");
+            if (validStatus.contains(checkStatusBidding.getState())) {
+                throw new EBiddingException(400, "cannot_evaluation_tech");
             }
 
             List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
@@ -464,13 +465,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 groupEva.put(type.getEvaluationCode(), type.getEvaluationCode() + "-" + now.getTime());
             }
             // lấy danh sách nhà thầu đã gửi báo giá
-            List<PartQuotationDto> listQuotation;
+            List<BidsBaseInfoDto> listQuotation;
             Map<String, String> listVendors = new HashMap<>();
             Map<String, List<String>> listPart = new HashMap<>();
-            listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
+//            listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
+            listQuotation = bidsOpenReportService.findQuotationOfVendor(cid, command.getBiddingCode());
             getAllEvaluation(cid, uid, command.getBiddingCode(), "KT");
-            for (PartQuotationDto item : listQuotation) {
-                listVendors.put(item.getVendorCode(), item.getVendorName());
+            for (BidsBaseInfoDto item : listQuotation) {
+                listVendors.put(item.getVendorCode(), item.getFormalName());
                 if (listPart.get(item.getVendorCode()) == null) {
                     listPart.put(item.getVendorCode(), List.of(item.getPartCode()));
                 } else {
