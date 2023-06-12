@@ -150,6 +150,7 @@ public class NegotiationContractReportService {
                     .vendorCode(command.getVendorCode())
                     .handleSituation(command.getHandleSituation())
                     .success(command.getSuccess())
+                    .negotiationDate(command.getNegotiationDate())
                     .isUse(false)
                     .build();
             if (command.getBudgetAdjust() != null) {
