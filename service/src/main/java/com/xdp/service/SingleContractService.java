@@ -578,7 +578,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .incontermType(singleContract.getIncontermVersion())
                 .incontermVersion(singleContract.getIncontermType())
 
-                .surchargeHeader1(totalCost.equals(0) ? "" : "item") // luôn trả về string = "item"
+                .surchargeHeader1(BigDecimal.valueOf(0).compareTo(totalCost) == 0 ? "" : "item") // luôn trả về string = "item"
                 .priceCondition1(String.valueOf(totalCost))
                 .surchargeHeader2("")
                 .priceCondition2("")
@@ -596,8 +596,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .zlcnt(biddingTypeCode)
                 .build();
         if (poHeader.getCurrencyHeader().equals("VND")) {
-            poHeader.setPriceCondition1(
-                    String.valueOf(poHeader.getPriceCondition1()).substring(0, String.valueOf(poHeader.getPriceCondition1()).length() - 3));
+            poHeader.setPriceCondition1(String.valueOf(new BigDecimal(poHeader.getPriceCondition1()).intValue()));
         }
 
         if (singleContract.getLocationRecieve() != null) {
