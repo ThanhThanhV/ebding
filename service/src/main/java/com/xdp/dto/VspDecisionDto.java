@@ -23,6 +23,7 @@ public class VspDecisionDto {
     private String vendorSelectionPlanId;
     private String decision;
     private Integer status;
+    private String type;
     private String createBy;
     private Date createDate;
     private String updateBy;

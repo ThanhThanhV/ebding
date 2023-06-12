@@ -31,4 +31,5 @@ public class VendorSelectionPlanDecision extends PersistableEntity<String> {
     private String vendorSelectionPlanId;
     @Column(columnDefinition = "nvarchar(500)")
     private String decision;
+    private String type;
 }
