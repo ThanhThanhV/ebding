@@ -121,7 +121,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             List<String> validStatus = List.of("REQUEST_OPEN_BIDDING", "CLOSE_BIDDING", "INVITATION_BIDDING",
                     "VENDOR_SELECTION_PLAN", "TRANSFERRED_ASSIGNMENT", "TRANSFERRING_ASSIGNMENT","NEW");
             if (validStatus.contains(checkStatusBidding.getState())) {
-                throw new EBiddingException(400, "cannot_evaluation_tech");
+                return new ArrayList<>();
             }
             // hàm gọi bộ tiêu chí đánh giá theo phương thức lựa chọn nhà thầu
             // lấy hàm lấy thông tin bên chỗ a Thắng
@@ -448,7 +448,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             List<String> validStatus = List.of("REQUEST_OPEN_BIDDING", "CLOSE_BIDDING", "INVITATION_BIDDING",
                     "VENDOR_SELECTION_PLAN", "TRANSFERRED_ASSIGNMENT", "TRANSFERRING_ASSIGNMENT","NEW");
             if (validStatus.contains(checkStatusBidding.getState())) {
-                throw new EBiddingException(400, "cannot_evaluation_tech");
+                return new ArrayList<>();
             }
 
             List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
