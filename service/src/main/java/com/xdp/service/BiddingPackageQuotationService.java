@@ -68,6 +68,11 @@ public class BiddingPackageQuotationService implements Loggable {
         Map<String, List<VspPartQuotationDto>> quotationOfPart = new HashMap<>();
         for (Map.Entry<String, List<VspPartQuotationDto>> entry : quotationOfVendors.entrySet()) {
             for (VspPartQuotationDto vspPartQuotationDto : entry.getValue()) {
+                if(vspPartQuotationDto.getItems().isEmpty()){
+                    continue;
+                }
+                String vendorName = vspPartQuotationDto.getItems().get(0).getVendorName();
+                vspPartQuotationDto.setVendorName(vendorName);
                 if (!quotationOfPart.containsKey(vspPartQuotationDto.getPartCode())) {
                     quotationOfPart.put(vspPartQuotationDto.getPartCode(), new ArrayList<>());
                 }
