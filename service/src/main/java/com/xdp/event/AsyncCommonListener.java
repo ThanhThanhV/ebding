@@ -1,5 +1,6 @@
 package com.xdp.event;
 
+import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.ReceiveEOfficeItemCommand;
 import com.xdp.dto.DecideCreateDto;
@@ -81,10 +82,14 @@ public class AsyncCommonListener {
     @EventListener
     public void integratePO(AsyncIntegratePOEvent event) throws Exception {
         System.out.println("AsyncIntegratePOEvent Listener : " + event.getClass().getSimpleName());
-        HashMap data = MapperUtils.map(event.data, HashMap.class);
-        Long cid = Long.valueOf((String) data.get("cid"));
-        String uid = String.valueOf(data.get("uid"));
-        String id = String.valueOf(data.get("id"));
-        StaticContextAccessor.getBean(SingleContractService.class).integratePO(cid, uid, id);
+        try {
+            HashMap data = MapperUtils.map(event.data, HashMap.class);
+            Long cid = Long.valueOf((String) data.get("cid"));
+            String uid = String.valueOf(data.get("uid"));
+            String id = String.valueOf(data.get("id"));
+            StaticContextAccessor.getBean(SingleContractService.class).integratePO(cid, uid, id);
+        } catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
     }
 }
