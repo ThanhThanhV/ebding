@@ -1,4 +1,4 @@
-package com.xdp.event.common;
+package com.xdp.event;
 
 import com.xdp.event.AsyncCommonEvent;
 
