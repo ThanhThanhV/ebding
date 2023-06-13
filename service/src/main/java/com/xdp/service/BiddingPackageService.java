@@ -11,7 +11,6 @@ import com.xdp.event.BpCreateOrUpdateEvent;
 import com.xdp.event.BpDeleteEvent;
 import com.xdp.event.BpEvaluationCancelEvent;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
@@ -927,7 +926,7 @@ public class BiddingPackageService implements Loggable {
         PurchaseRequisition purchaseRequisition = purchaseRequisitionRepository.findTopByCompanyIdAndPrNumberInAndStatusOrderByTotalBaseAmountDesc(
                 companyId, prNumbers, Constants.ENTITY_ACTIVE);
 
-        if (purchaseRequisition.getTotalBaseAmount().compareTo(new BigDecimal(5000000000.0)) > 0) {
+        if (purchaseRequisition.getTotalBaseAmount().compareTo(new BigDecimal("5000000000.0")) > 0) {
             return Boolean.TRUE;
         } else {
             return Boolean.FALSE;
