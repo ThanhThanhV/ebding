@@ -23,4 +23,5 @@ public class DecideDto {
     private String type;
     private String ebiddingType;
     private String refType;
+    private String prNumber;
 }
