@@ -8,6 +8,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -32,9 +33,13 @@ public class BiddingPackageQuotationService implements Loggable {
                 if (!map.containsKey(entry.getKey())) {
                     map.put(entry.getKey(), new ArrayList<>());
                 }
+                BigDecimal actualAmount = bidsBaseInfo.getActualAmount() == null ? BigDecimal.ZERO : bidsBaseInfo.getActualAmount();
                 for (VspPartQuotationDto quotationDto : entry.getValue()) {
+                    BigDecimal generalTotalAmount = quotationDto.getGeneralTotalAmount() == null ?
+                            BigDecimal.ZERO :
+                            quotationDto.getGeneralTotalAmount();
                     if (CompareUtil.compare(bidsBaseInfo.getPartCode(), quotationDto.getPartCode())
-                            && bidsBaseInfo.getActualAmount().compareTo(quotationDto.getGeneralTotalAmount()) != 0
+                            && actualAmount.compareTo(generalTotalAmount) != 0
                             && CompareUtil.compare(entry.getKey(), quotationDto.getVendorCode())) {
                         if(!map.get(entry.getKey()).contains(quotationDto.getPartCode())){
                             map.get(entry.getKey()).add(quotationDto.getPartCode());
