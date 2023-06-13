@@ -90,4 +90,5 @@ public class NegotiationContractReportDetail extends PersistableEntity<String> {
     private Boolean isUse;
     private BigDecimal totalSale;
     private String allVendorQuote;
+    private String prDecision;
 }
