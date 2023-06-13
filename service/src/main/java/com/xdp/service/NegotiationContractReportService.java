@@ -192,6 +192,9 @@ public class NegotiationContractReportService {
             if (command.getAllVendorQuote() != null) {
                 detail.setAllVendorQuote(new Gson().toJson(command.getAllVendorQuote()));
             }
+            if (command.getPrDecision() != null) {
+                detail.setPrDecision(new Gson().toJson(command.getPrDecision()));
+            }
             details.add(detail);
         }
         negotiationContractReportDetailRepository.saveAll(details);
@@ -340,6 +343,9 @@ public class NegotiationContractReportService {
                 }
                 if (command.getAllVendorQuote() != null) {
                     detail.setAllVendorQuote(new Gson().toJson(command.getAllVendorQuote()));
+                }
+                if (command.getPrDecision() != null) {
+                    detail.setPrDecision(new Gson().toJson(command.getPrDecision()));
                 }
                 response = detail;
                 negotiationContractReportDetailRepository.save(detail);

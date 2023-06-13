@@ -39,5 +39,6 @@ public class NegoDetailCreateUpdateCommand implements Serializable {
     private String handleSituation; // mã nhà thầu
     private Boolean success; // mã nhà thầu
     private List<AllVendorDto> allVendorQuote; // mã nhà thầu
+    private List<DecideDto> prDecision; // mã nhà thầu
 
 }
