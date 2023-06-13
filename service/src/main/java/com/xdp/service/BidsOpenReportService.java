@@ -45,7 +45,7 @@ public class BidsOpenReportService implements Loggable {
         }
         BidsOpenReportDto dto = MapperUtils.map(bidsOpenReportOptional.get(), BidsOpenReportDto.class);
         List<BidsVendorDto> bidsVendorDtos = bidsVendorService.filterByBidsOpenReport(companyId, id);
-        List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, id);
+        List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, id, null);
         dto.setBidsVendors(bidsVendorDtos);
         dto.setBidsBaseInfos(bidsBaseInfoDtos);
         return dto;
@@ -210,11 +210,12 @@ public class BidsOpenReportService implements Loggable {
             throw new BusinessException("bids_open_report_not_approved");
         }
         BidsOpenReport bidsOpenReport = bidsOpenReports.get(0);
-        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId());
+        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId(), true);
     }
 
     @Transactional(readOnly = true)
-    public List<BidsBaseInfoDto> findBaseInfo(Long companyId, String biddingPackageCode, String type, String state){
+    public List<BidsBaseInfoDto> findBaseInfo(Long companyId, String biddingPackageCode, String type, String state, Boolean hasQuotation){
+
         if(StringUtils.isEmpty(state)){
             state = null;
         }
@@ -227,7 +228,7 @@ public class BidsOpenReportService implements Loggable {
             throw new BusinessException("bids_open_report_not_approved");
         }
         BidsOpenReport bidsOpenReport = bidsOpenReports.get(0);
-        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId());
+        return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId(), hasQuotation);
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {

@@ -87,8 +87,9 @@ public class BidsOpenReportApi {
     public ResponseEntity findBaseInfo(@RequestHeader("cid") Long companyId,
                                        @RequestHeader("uid") String userId,
                                        @PathVariable String biddingPackageCode,
-                                       @RequestParam(required = false) String type,
-                                       @RequestParam(required = false) String state){
-        return ResponseUtils.handlerSuccess(bidsOpenReportService.findBaseInfo(companyId, biddingPackageCode, type, state));
+                                       @RequestParam String type,
+                                       @RequestParam(required = false) String state,
+                                       @RequestParam(required = false) Boolean hasQuotation){
+        return ResponseUtils.handlerSuccess(bidsOpenReportService.findBaseInfo(companyId, biddingPackageCode, type, state, hasQuotation));
     }
 }
