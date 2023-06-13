@@ -47,6 +47,7 @@ public class NegotiationContractReportDetailDto {
     private String handleSituation; // xử lí tình huôngs
     private Boolean success; // xử lí tình huôngs
     private String allVendorQuote;
+    private String prDecision;
     public List<NegotiationBuyerDto> getNegotiationBuyer() {
         try {
             if (this.negotiationBuyer == null) {
@@ -174,6 +175,17 @@ public class NegotiationContractReportDetailDto {
                 return null;
             }
             return Arrays.asList(new Gson().fromJson(this.allVendorQuote, AllVendorDto[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+    public List<DecideDto> getPrDecision() {
+        try {
+            if (this.prDecision == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.prDecision, DecideDto[].class));
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
