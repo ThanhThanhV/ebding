@@ -894,9 +894,9 @@ public class BiddingPackageService implements Loggable {
             // cancel each part
             biddingPackageItemService.changeStateByPartCodeAndBiddingPackageCode(companyId, userId, code, partCodes,
                     BiddingPackageItemEnum.CANCELED.getValue());
-            List<BpPartCreateUpdateCommand> commands = new ArrayList<>();
 
 //            update state of part in bidding package
+            List<BpPartCreateUpdateCommand> commands = new ArrayList<>();
             for(String part : partCodes){
                 BpPartCreateUpdateCommand bpPartCreateUpdateCommand = BpPartCreateUpdateCommand.builder()
                         .state(BiddingPackageItemEnum.CANCELED.getValue())
