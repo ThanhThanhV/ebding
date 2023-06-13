@@ -733,6 +733,9 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setState(BiddingPackageEnum.EXTEND.getValue());
         biddingPackageRepository.save(biddingPackage);
 
+//        update state of part in bidding package
+        bpPartService.changeStateByBiddingPackage(companyId, biddingPackageCode, BiddingPackageEnum.EXTEND.getValue());
+
         // update info of tender notice
         List<String> biddingTypes = List.of("DOMESTIC_NORMAL_COMPETITIVE_OFFER", "REGULAR_FOREIGN_COMPETITIVE_OFFER",
                 "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_OPEN_BIDDING");
@@ -891,6 +894,17 @@ public class BiddingPackageService implements Loggable {
             // cancel each part
             biddingPackageItemService.changeStateByPartCodeAndBiddingPackageCode(companyId, userId, code, partCodes,
                     BiddingPackageItemEnum.CANCELED.getValue());
+            List<BpPartCreateUpdateCommand> commands = new ArrayList<>();
+
+//            update state of part in bidding package
+            for(String part : partCodes){
+                BpPartCreateUpdateCommand bpPartCreateUpdateCommand = BpPartCreateUpdateCommand.builder()
+                        .state(BiddingPackageItemEnum.CANCELED.getValue())
+                        .partCode(part)
+                        .build();
+                commands.add(bpPartCreateUpdateCommand);
+            }
+            bpPartService.changeState(companyId, code, commands);
             // update currentPartCodes
             updateCurrentPartCodeAfterCancel(code, partCodes);
         }
