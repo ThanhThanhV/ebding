@@ -99,14 +99,31 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     @Transactional
     public List<EvaluationDocument> getEvaluation(Long cid, String uid, EvaluationDocumentCommand command) {
-        List<PartQuotationDto> listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
+        BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, command.getBiddingCode());
+
+        List<BidsBaseInfoDto> bidsBaseInfoDtos = new ArrayList<>();
+
+        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
+                        VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name())
+                .contains(biddingPackageDto.getVendorSelectionMethod())) {
+            bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
+                    BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue(),
+                    BidsOpenReportStateEnum.APPROVED.getValue(), Boolean.TRUE);
+        } else if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
+                        VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name())
+                .contains(biddingPackageDto.getVendorSelectionMethod())) {
+            bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
+                    BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue(),
+                    BidsOpenReportStateEnum.APPROVED.getValue(), null);
+        }
+
 
         int i = 0;
         String vendorName = "";
-        for (PartQuotationDto part : listQuotation) {
+        for (BidsBaseInfoDto part : bidsBaseInfoDtos) {
             if (part.getVendorCode().equals(command.getVendorCode())) {
                 i++;
-                vendorName = part.getVendorName();
+                vendorName = part.getFormalName();
             }
         }
         if (i == 0) {
@@ -115,10 +132,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<EvaluationDocument> list = repository.findByVendorCodeAndEmployeeIdAndBiddingCodeAndTypeAndActiveAndStatus
                 (command.getVendorCode(), command.getEmployeeId(), command.getBiddingCode(), command.getType(), true, Constants.ENTITY_ACTIVE);
         if (list.size() == 0) {
-            BiddingPackageDto checkStatusBidding = biddingPackageService.findOne(cid, command.getBiddingCode());
+//            BiddingPackageDto checkStatusBidding = biddingPackageService.findOne(cid, command.getBiddingCode());
             List<String> validStatus = List.of("REQUEST_OPEN_BIDDING", "CLOSE_BIDDING", "INVITATION_BIDDING",
                     "VENDOR_SELECTION_PLAN", "TRANSFERRED_ASSIGNMENT", "TRANSFERRING_ASSIGNMENT", "NEW");
-            if (validStatus.contains(checkStatusBidding.getState())) {
+            if (validStatus.contains(biddingPackageDto.getState())) {
                 return new ArrayList<>();
             }
             // hàm gọi bộ tiêu chí đánh giá theo phương thức lựa chọn nhà thầu
