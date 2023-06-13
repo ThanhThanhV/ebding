@@ -269,7 +269,7 @@ public class NegotiationContractReportService {
     }
 
     public void changeUseCVDP(Long cid, String uid, String biddingCode, Set<String> partCodes) {
-        List<NegotiationContractReport> listCVDP = negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateOrderByCreateDateDesc("CVDP", biddingCode, "APPROVED");
+        List<NegotiationContractReport> listCVDP = negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("CVDP", biddingCode, "APPROVED");
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport report : listCVDP) {
@@ -614,7 +614,7 @@ public class NegotiationContractReportService {
         } else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
 
             List<NegotiationContractReport> check =
-                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateOrderByCreateDateDesc("CVDP", biddingCode, "APPROVED");
+                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNullOrderByCreateDateDesc("CVDP", biddingCode, "APPROVED");
 
             if (check.isEmpty()) {
                 throw new BusinessException("appraisal_report_not_found");
@@ -626,7 +626,7 @@ public class NegotiationContractReportService {
 
             //lấy thông tin biên bản khác đã được tạo với trạng thái khác hủy
             List<NegotiationContractReport> checkReport =
-                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateNotInOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE", "APPROVED"));
+                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateNotInAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE", "APPROVED"));
 
             if (check.isEmpty()) {
                 throw new BusinessException("appraisal_report_not_found");
@@ -667,7 +667,7 @@ public class NegotiationContractReportService {
 
             //lấy thông tin biên bản khác đã được tạo với trạng thái khác hủy
             List<NegotiationContractReport> checkReport =
-                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateNotInOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE", "APPROVED"));
+                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateNotInAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE", "APPROVED"));
 
             Set<String> idsReport = new HashSet<>();
             for (NegotiationContractReport report : checkReport) {
@@ -969,14 +969,14 @@ public class NegotiationContractReportService {
     public Page canCreateBCKQDP(Long cid, String uid, Pageable pageable) {
         Set<String> ids = new HashSet<>();
         List<NegotiationContractReport> listAll
-                = negotiationContractReportRepository.findByCompanyIdAndTypeAndStatus(cid, "BBDPHD", Constants.ENTITY_ACTIVE);
+                = negotiationContractReportRepository.findByCompanyIdAndTypeAndTaskIsNullAndStatus(cid, "BBDPHD", Constants.ENTITY_ACTIVE);
         Set<String> biddingCodeAll = new HashSet<>();
         for (NegotiationContractReport all : listAll) {
             biddingCodeAll.add(all.getBiddingCode());
         }
         // lọc các biên bản đàm phán đang đc tạo
         List<NegotiationContractReport> listAllNotApproved
-                = negotiationContractReportRepository.findByCompanyIdAndStatusAndTypeAndStateNotIn(cid, Constants.ENTITY_ACTIVE, "BBDPHD", Set.of("APPROVED", "CANCELED_EOFFICE"));
+                = negotiationContractReportRepository.findByCompanyIdAndStatusAndTypeAndTaskIsNullAndStateNotIn(cid, Constants.ENTITY_ACTIVE, "BBDPHD", Set.of("APPROVED", "CANCELED_EOFFICE"));
         Set<String> biddingCodeNotApproved = new HashSet<>();
 
         for (NegotiationContractReport all : listAllNotApproved) {
