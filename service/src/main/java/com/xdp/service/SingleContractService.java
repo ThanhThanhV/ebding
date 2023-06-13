@@ -9,6 +9,8 @@ import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeCodeEnum;
+import com.xdp.event.AsyncDownFileFromEOEvent;
+import com.xdp.event.common.AsyncIntegratePOEvent;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
@@ -25,6 +27,8 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.SingleContractStateEnum;
 import io.vertx.core.json.JsonObject;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -50,8 +54,9 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     private final BiddingPackageItemRepository biddingPackageItemRepository;
     private final NegotiationContractReportService nego;
     private final PushToSap request;
-
     private final ObjectMapper mapper;
+    @Autowired
+    ApplicationEventPublisher publisher;
 
     public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService, BiddingPackageService biddingPackageService, BiddingPackageItemService biddingPackageItemService, PurchaseRequisitionService pr, VendorSelectionPlanService vendorSelectionPlanService, BiddingPackageItemRepository biddingPackageItemRepository, NegotiationContractReportService nego, PushToSap request, ObjectMapper mapper) {
         super(repository);
@@ -710,11 +715,18 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             singleContract.setLetterNumber(documentAction.getSymbol());
             singleContract.setSignDay(documentAction.getApprovedDate());
             singleContract.setAttachments(new Gson().toJson(documentAction.getFiles()));
-            repository.save(singleContract);
-            integratePO(cid, uid, id);
+            singleContract = repository.save(singleContract);
+            // event to integrate PO
+            Map<String, Object> data  = new HashMap<String, Object>() {{
+                put("id", id);
+                put("uid", uid);
+                put("cid", cid);
+            }};
+            publisher.publishEvent(new AsyncIntegratePOEvent(this, cid, 2, "integratePO", data));
         }
-
-        singleContract = repository.save(singleContract);
+        else {
+            singleContract = repository.save(singleContract);
+        }
         return singleContract;
     }
 
