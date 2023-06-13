@@ -6,6 +6,7 @@ import com.xdp.command.EvaluationDocumentDetailCreateCommand;
 import com.xdp.command.EvaluationDocumentDetailFinanceCreateCommand;
 import com.xdp.dto.*;
 import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
@@ -16,10 +17,7 @@ import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.EvaluationDocumentDetailRepository;
 import com.xdp.repository.EvaluationDocumentRepository;
 import com.xdp.utils.constant.Constants;
-import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
-import com.xdp.utils.enums.BiddingPackageEnum;
-import com.xdp.utils.enums.BpVendorEvaluationStateEnum;
-import com.xdp.utils.enums.EOStateEnum;
+import com.xdp.utils.enums.*;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -121,7 +119,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             List<String> validStatus = List.of("REQUEST_OPEN_BIDDING", "CLOSE_BIDDING", "INVITATION_BIDDING",
                     "VENDOR_SELECTION_PLAN", "TRANSFERRED_ASSIGNMENT", "TRANSFERRING_ASSIGNMENT","NEW");
             if (validStatus.contains(checkStatusBidding.getState())) {
-                throw new EBiddingException(400, "cannot_evaluation_tech");
+                return new ArrayList<>();
             }
             // hàm gọi bộ tiêu chí đánh giá theo phương thức lựa chọn nhà thầu
             // lấy hàm lấy thông tin bên chỗ a Thắng
@@ -444,9 +442,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 (command.getBiddingCode(), "KT", true, Constants.ENTITY_ACTIVE, true);
         if (list.size() == 0) {
 
-            BiddingPackageDto checkStatusBidding = biddingPackageService.findOne(cid, command.getBiddingCode());
-            List<String> validStatus = List.of("REVIEW_BIDS", "REVIEW_TECHNICAL_PROPOSAL", "REVIEW_FINANCIAL_PROPOSAL");
-            if (!validStatus.contains(checkStatusBidding.getState())) {
+            BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, command.getBiddingCode());
+            List<String> validStatus = List.of("REQUEST_OPEN_BIDDING", "CLOSE_BIDDING", "INVITATION_BIDDING",
+                    "VENDOR_SELECTION_PLAN", "TRANSFERRED_ASSIGNMENT", "TRANSFERRING_ASSIGNMENT","NEW");
+            if (validStatus.contains(biddingPackageDto.getState())) {
                 return new ArrayList<>();
             }
 
@@ -464,13 +463,27 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 groupEva.put(type.getEvaluationCode(), type.getEvaluationCode() + "-" + now.getTime());
             }
             // lấy danh sách nhà thầu đã gửi báo giá
-            List<PartQuotationDto> listQuotation;
+            List<BidsBaseInfoDto> bidsBaseInfoDtos = new ArrayList<>();
             Map<String, String> listVendors = new HashMap<>();
             Map<String, List<String>> listPart = new HashMap<>();
-            listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
+//            listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
+            if(List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
+                    VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name())
+                    .contains(biddingPackageDto.getVendorSelectionMethod())){
+                bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
+                        BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue(),
+                        BidsOpenReportStateEnum.APPROVED.getValue());
+            }else if(List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
+                    VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name())
+                    .contains(biddingPackageDto.getVendorSelectionMethod())){
+                bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
+                        BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue(),
+                        BidsOpenReportStateEnum.APPROVED.getValue());
+            }
+
             getAllEvaluation(cid, uid, command.getBiddingCode(), "KT");
-            for (PartQuotationDto item : listQuotation) {
-                listVendors.put(item.getVendorCode(), item.getVendorName());
+            for (BidsBaseInfoDto item : bidsBaseInfoDtos) {
+                listVendors.put(item.getVendorCode(), item.getFormalName());
                 if (listPart.get(item.getVendorCode()) == null) {
                     listPart.put(item.getVendorCode(), List.of(item.getPartCode()));
                 } else {
