@@ -11,7 +11,6 @@ import com.xdp.event.BpCreateOrUpdateEvent;
 import com.xdp.event.BpDeleteEvent;
 import com.xdp.event.BpEvaluationCancelEvent;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
@@ -733,6 +732,9 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setState(BiddingPackageEnum.EXTEND.getValue());
         biddingPackageRepository.save(biddingPackage);
 
+//        update state of part in bidding package
+        bpPartService.changeStateByBiddingPackage(companyId, biddingPackageCode, BiddingPackageEnum.EXTEND.getValue());
+
         // update info of tender notice
         List<String> biddingTypes = List.of("DOMESTIC_NORMAL_COMPETITIVE_OFFER", "REGULAR_FOREIGN_COMPETITIVE_OFFER",
                 "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_OPEN_BIDDING");
@@ -891,6 +893,17 @@ public class BiddingPackageService implements Loggable {
             // cancel each part
             biddingPackageItemService.changeStateByPartCodeAndBiddingPackageCode(companyId, userId, code, partCodes,
                     BiddingPackageItemEnum.CANCELED.getValue());
+
+//            update state of part in bidding package
+            List<BpPartCreateUpdateCommand> commands = new ArrayList<>();
+            for(String part : partCodes){
+                BpPartCreateUpdateCommand bpPartCreateUpdateCommand = BpPartCreateUpdateCommand.builder()
+                        .state(BiddingPackageItemEnum.CANCELED.getValue())
+                        .partCode(part)
+                        .build();
+                commands.add(bpPartCreateUpdateCommand);
+            }
+            bpPartService.changeState(companyId, code, commands);
             // update currentPartCodes
             updateCurrentPartCodeAfterCancel(code, partCodes);
         }
@@ -913,7 +926,7 @@ public class BiddingPackageService implements Loggable {
         PurchaseRequisition purchaseRequisition = purchaseRequisitionRepository.findTopByCompanyIdAndPrNumberInAndStatusOrderByTotalBaseAmountDesc(
                 companyId, prNumbers, Constants.ENTITY_ACTIVE);
 
-        if (purchaseRequisition.getTotalBaseAmount().compareTo(new BigDecimal(5000000000.0)) > 0) {
+        if (purchaseRequisition.getTotalBaseAmount().compareTo(new BigDecimal("5000000000.0")) > 0) {
             return Boolean.TRUE;
         } else {
             return Boolean.FALSE;
