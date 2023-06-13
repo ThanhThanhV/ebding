@@ -13,6 +13,7 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -20,9 +21,12 @@ public class BidsBaseInfoService implements Loggable {
     private final BidsBaseInfoRepository bidsBaseInfoRepository;
 
     @Transactional(readOnly = true)
-    public List<BidsBaseInfoDto> filterByBidsOpenReport(Long companyId, String bidsOpenReportId){
+    public List<BidsBaseInfoDto> filterByBidsOpenReport(Long companyId, String bidsOpenReportId, Boolean hasQuotation){
         List<BidsBaseInfo> bidsBaseInfos = bidsBaseInfoRepository.findAllByCompanyIdAndBidsOpenReportIdAndStatus
                 (companyId, bidsOpenReportId, Constants.ENTITY_ACTIVE);
+        if(hasQuotation != null && hasQuotation){
+            bidsBaseInfos =  bidsBaseInfos.stream().filter(o -> o.getActualAmount() != null).collect(Collectors.toList());
+        }
         return MapperUtils.map(bidsBaseInfos, BidsBaseInfoDto.class);
     }
 
