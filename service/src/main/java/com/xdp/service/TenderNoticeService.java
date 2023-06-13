@@ -165,12 +165,17 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     public Page filterTenderNoticePortal(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
         Page data;
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+        Date now;
         Date start;
         Date end;
         Date startPost;
         Date endPost;
 
         try {
+            Calendar no = Calendar.getInstance();
+            no.setTime(new Date());
+            no.add(Calendar.DATE, 1);
+            now = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(no.getTime()));
             if (filter.getStart() == null) {
                 start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
             } else {
@@ -218,12 +223,12 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             if (language.equals("vi")) {
                 data = repository.filterAndFindWithoutPostDateLanguage(letter, start, end,
                         Set.of("DOMESTIC_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER"), filter.getType(),
-                        filter.getBiddingCode(), filter.getStatus(),
+                        filter.getBiddingCode(), filter.getStatus(), now,
                         pageable);
             } else {
                 data = repository.filterAndFindWithoutPostDateLanguage(letter, start, end,
                         Set.of("INTERNATIONAL_OPEN_BIDDING", "REGULAR_FOREIGN_COMPETITIVE_OFFER"), filter.getType(),
-                        filter.getBiddingCode(), filter.getStatus(),
+                        filter.getBiddingCode(), filter.getStatus(), now,
                         pageable);
             }
 
@@ -231,11 +236,11 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             if (language.equals("vi")) {
                 data = repository.filterAndFindLanguage(letter, start, end, filter.getType(), startPost, endPost,
                         Set.of("DOMESTIC_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER"),
-                        filter.getBiddingCode(), filter.getStatus(), pageable);
+                        filter.getBiddingCode(), filter.getStatus(), now, pageable);
             } else {
                 data = repository.filterAndFindLanguage(letter, start, end, filter.getType(), startPost, endPost,
                         Set.of("INTERNATIONAL_OPEN_BIDDING", "REGULAR_FOREIGN_COMPETITIVE_OFFER"),
-                        filter.getBiddingCode(), filter.getStatus(), pageable);
+                        filter.getBiddingCode(), filter.getStatus(), now, pageable);
             }
         }
         Set<String> statusBidding = new HashSet<>();

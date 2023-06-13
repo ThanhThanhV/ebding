@@ -50,6 +50,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "or (lower(d.code) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#') " +
             "or (lower(d.biddingName) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#'))" +
             "and (d.createDate BETWEEN :start AND :end) " +
+            "and (d.releaseBiddingDocumentDate <= :now) " +
             "and (d.type = :type OR COALESCE(:type, '#') = '#')" +
             "and (d.selectVendorType IN :selectVendorType) " +
             "and (d.postDate BETWEEN :startPost AND :endPost) " +
@@ -59,7 +60,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "")
     Page filterAndFindLanguage(String noticeTitle, Date start, Date end, String type,
                        Date startPost, Date endPost, Set<String> selectVendorType,
-                       Set<String> biddingCode, Set<Integer> status, Pageable pageable);
+                       Set<String> biddingCode, Set<Integer> status, Date now, Pageable pageable);
 
     @Query(value = "SELECT d " +
             "from TenderNotice d " +
@@ -81,6 +82,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
                 "or (lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
                 "or (lower(d.biddingName) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "and (d.createDate BETWEEN :start AND :end) " +
+            "and (d.releaseBiddingDocumentDate <= :now) " +
             "and (d.type = :type OR COALESCE(:type, '#') = '#')" +
             "and (d.selectVendorType IN :selectVendorType) " +
             "and (d.biddingCode IN :biddingCode OR COALESCE(:biddingCode, '#') = '#') " +
@@ -90,6 +92,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
     Page filterAndFindWithoutPostDateLanguage(String letter, Date start, Date end,
                                       Set<String> selectVendorType, String type,
                                       Set<String> biddingCode, Set<Integer> status,
+                                      Date now,
                                       Pageable pageable);
 
     // @@@FIXME: cần sửa lại cho trường hợp gói thầu ko có thông báo, dành cho chỉ định nhà thầu
