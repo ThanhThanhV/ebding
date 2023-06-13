@@ -478,7 +478,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .contains(biddingPackageDto.getVendorSelectionMethod())){
                 bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
                         BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue(),
-                        BidsOpenReportStateEnum.APPROVED.getValue(), Boolean.TRUE);
+                        BidsOpenReportStateEnum.APPROVED.getValue(), null);
             }
 
             getAllEvaluation(cid, uid, command.getBiddingCode(), "KT");
