@@ -341,7 +341,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
         } catch (Exception ex) {
             log.error(ex);
-            throw new EBiddingException(500, "update_state_error");
+            //throw new EBiddingException(500, "update_state_error");
         }
     }
 
