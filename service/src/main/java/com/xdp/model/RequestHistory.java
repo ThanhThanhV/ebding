@@ -39,20 +39,20 @@ public class RequestHistory extends PersistableEntity<String> {
     private String requester;
     private String responder;
     private String refType;
-    @Column(columnDefinition = "nvarchar(1000)", length = 1000)
+    @Column(columnDefinition = "nvarchar(1000)")
     private String title;
-    @Column(columnDefinition = "nvarchar(1000)", length = 1000)
+    @Column(columnDefinition = "nvarchar(1000)")
     private String content;
     private String authorLevel;
     private String biddingPackageCode;
     private String refId;
     private String state;
     private String type; // SEND_EOFFICE
-    @Column(columnDefinition = "nvarchar(4000)", length = 1000)
+    @Column(columnDefinition = "nvarchar(MAX)")
     private String requestContent;
-    @Column(columnDefinition = "nvarchar(4000)", length = 4000)
+    @Column(columnDefinition = "nvarchar(MAX)")
     private String responseContent;
-    @Column(columnDefinition = "nvarchar(1000)", length = 1000)
+    @Column(columnDefinition = "nvarchar(1000)")
     private String notes;
     private String filterOption; // tùy chọn cho việc lọc
     private String refOption; // tùy chọn
