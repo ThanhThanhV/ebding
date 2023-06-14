@@ -79,4 +79,7 @@ public class BidsOpenReport extends PersistableEntity<String> {
     //    ĐẠI DIỆN VP HĐQT
     @Column(columnDefinition = "nvarchar(MAX)")
     private String officeRepresentatives;
+
+//    luu id cua task thuc hien huy danh gia cua goi thau
+    private String task;
 }

@@ -158,6 +158,21 @@ public class BidsOpenReportService implements Loggable {
     }
 
     @Transactional
+    public void cancelFinancialOpenReport(Long companyId, String biddingPackageCode, String task){
+        List<BidsOpenReport> financialOpenReports = bidsOpenReportRepository.filterByBiddingPackageAndTypeV2
+                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE,
+                        List.of(BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue()),
+                        BidsOpenReportStateEnum.APPROVED.getValue());
+        Date now = Date.from(Instant.now());
+        for(BidsOpenReport item : financialOpenReports){
+            item.setState(BidsOpenReportStateEnum.CANCELED.getValue());
+            item.setModifiedDate(now);
+            item.setTask(task);
+        }
+        bidsOpenReportRepository.saveAll(financialOpenReports);
+    }
+
+    @Transactional
     public BidsOpenReport changeState(Long companyId, String actorId, String id, BidsOpenReportStateCommand command) {
         Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);

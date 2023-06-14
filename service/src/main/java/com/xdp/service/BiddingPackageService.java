@@ -769,23 +769,6 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional
-    public void updateAfterApproveBiddingReport(Long companyId, String actorId, String biddingPackageCode) {
-        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
-                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
-        if (biddingPackageOptional.isEmpty()) {
-            throw new BusinessException("bidding_package_not_found");
-        }
-        BiddingPackage biddingPackage = biddingPackageOptional.get();
-        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
-                        VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name())
-                .contains(biddingPackage.getVendorSelectionMethod()) && !StringUtils.isEmpty(biddingPackage.getTask())) {
-            biddingPackage.setState(BiddingPackageEnum.REVIEW_FINANCIAL_PROPOSAL.getValue());
-            biddingPackage.setModifiedDate(Date.from(Instant.now()));
-            biddingPackageRepository.save(biddingPackage);
-        }
-    }
-
-    @Transactional
     public void updateTimesRelateBiddingDocument(Long companyId, String biddingPackageCode,
                                                  Long effectiveBiddingDocumentTime,
                                                  String effectiveBiddingDocumentUnit,
