@@ -731,6 +731,7 @@ public class VspPartService implements Loggable {
             level.add("PORTAL");
             level.add("COMMON");
         } else if (CompareUtil.compare(type, QuotationTypeEnum.VENDOR_DOC.getValue())) {
+            level.add("ADJUST");
             level.add("VENDOR_DOC");
             level.add("PORTAL");
             level.add("COMMON");
@@ -766,12 +767,47 @@ public class VspPartService implements Loggable {
             }
         }
 
+        if(CompareUtil.compare(type, "VENDOR_DOC")){
+            List<BiddingPackageItemQuotation> adjustQuotationOfItems = map.get( "ADJUST");
+            List<BiddingPackageItemQuotation> quotationOfItemsInVendorDoc = map.get("VENDOR_DOC");
+            if(adjustQuotationOfItems.size() > 0) {
+                return quotationOfItemsInVendorDocs(quotationOfItemsInVendorDoc, adjustQuotationOfItems);
+            }
+        }
+
         for (Map.Entry<String, List<BiddingPackageItemQuotation>> entry : map.entrySet()) {
             if (entry.getValue().size() > 0) {
                 return entry.getValue();
             }
         }
         return quotations;
+    }
+
+    private List<BiddingPackageItemQuotation> quotationOfItemsInVendorDocs(List<BiddingPackageItemQuotation> quotationOfItemsInVendorDoc,
+                                                                           List<BiddingPackageItemQuotation> adjustQuotationOfItems) {
+        List<BiddingPackageItemQuotation> mappedQuotationOfItems = new ArrayList<>();
+        if (quotationOfItemsInVendorDoc.size() == 0) {
+            return adjustQuotationOfItems;
+        }
+        mappedQuotationOfItems.addAll(adjustQuotationOfItems);
+        List<BiddingPackageItemQuotation> duplicateQuotationOfItems = new ArrayList<>();
+        for (BiddingPackageItemQuotation adjustItem : adjustQuotationOfItems) {
+            for (BiddingPackageItemQuotation vendorDocItem : quotationOfItemsInVendorDoc) {
+                if (CompareUtil.compare(adjustItem.getVendorId(), vendorDocItem.getVendorId())
+                        && CompareUtil.compare(adjustItem.getPartCode(), vendorDocItem.getPartCode())) {
+                    duplicateQuotationOfItems.add(vendorDocItem);
+                }
+            }
+        }
+
+        if(duplicateQuotationOfItems.size() > 0){
+            List<String> itemIds = duplicateQuotationOfItems.stream().map(BiddingPackageItemQuotation::getId).collect(Collectors.toList());
+            quotationOfItemsInVendorDoc = quotationOfItemsInVendorDoc.stream().filter(o -> !itemIds.contains(o.getId())).collect(Collectors.toList());
+        }
+        if (quotationOfItemsInVendorDoc.size() > 0) {
+            mappedQuotationOfItems.addAll(quotationOfItemsInVendorDoc);
+        }
+        return mappedQuotationOfItems;
     }
 
     public List<CalculateQuotationDto> calculatePrice(Long companyId, String uid, String biddingPackageCode,
