@@ -13,6 +13,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static com.xdp.utils.constant.Constants.QUOTED;
 
@@ -21,9 +22,10 @@ import static com.xdp.utils.constant.Constants.QUOTED;
 public class BiddingPackageQuotationService implements Loggable {
     private final BidsOpenReportService bidsOpenReportService;
     private final VspPartService vspPartService;
+    private final EvaluationDocumentService evaluationDocumentService;
 
     @Transactional(readOnly = true)
-    public List<VendorAdjustQuotation> determineAdjustPrice(Long companyId, String biddingPackageCode) {
+    public List<VendorAdjustQuotation> determineAdjustPrice(Long companyId, String biddingPackageCode, String reOffer, String biddingVersion) {
         List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsOpenReportService.findQuotationOfVendor(companyId, biddingPackageCode);
         Map<String, List<VspPartQuotationDto>> quotationInfoOfVendor = vspPartService.findQuotationOfVendor
                 (companyId, biddingPackageCode, QuotationTypeEnum.VENDOR_DOC.getValue(), QUOTED);
@@ -58,7 +60,17 @@ public class BiddingPackageQuotationService implements Loggable {
                 result.add(vendor);
             }
         }
-        return result;
+        List<VendorEvaluationDto> technicalPassedVendors = evaluationDocumentService.findAllResultGeneral
+                (companyId, null, biddingPackageCode, "KT", "DGKT", reOffer, "PASS", biddingVersion);
+        List<String> technicalPassedVendorCodes = technicalPassedVendors.stream().map(VendorEvaluationDto::getVendorCode).collect(Collectors.toList());
+        if(technicalPassedVendorCodes.isEmpty()){
+            return new ArrayList<>();
+        }
+        List<VendorAdjustQuotation> finalResult = result
+                .stream()
+                .filter(o -> technicalPassedVendorCodes.contains(o.getVendorCode()))
+                .collect(Collectors.toList());
+        return finalResult;
     }
 
     @Transactional(readOnly = true)

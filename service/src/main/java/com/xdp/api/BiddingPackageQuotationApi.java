@@ -18,9 +18,12 @@ public class BiddingPackageQuotationApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity determineAdjustPrice(@RequestHeader(value = "cid") Long companyId,
                                                @RequestHeader(value = "uid") String userId,
-                                               @PathVariable("code") String biddingPackageCode) {
+                                               @PathVariable("code") String biddingPackageCode,
+                                               @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                               @RequestParam(required = false, defaultValue = "0") String biddingVersion) {
         try {
-            return ResponseUtils.handlerSuccess(biddingPackageQuotationService.determineAdjustPrice(companyId, biddingPackageCode));
+            return ResponseUtils.handlerSuccess(biddingPackageQuotationService.determineAdjustPrice
+                    (companyId, biddingPackageCode, reOffer, biddingVersion));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
