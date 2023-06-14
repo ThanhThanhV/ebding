@@ -5,8 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.ReceiveEOfficeItemCommand;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.DownFileFromEODto;
-import com.xdp.event.AsyncTestEvent;
-import com.xdp.event.common.AsyncIntegratePOEvent;
 import com.xdp.extern.DecideService;
 import com.xdp.extern.EofficeService;
 import com.xdp.lib.utils.MapperUtils;
@@ -23,7 +21,6 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.EnableAsync;
 
 import java.util.HashMap;
-import java.util.Map;
 
 @EnableAsync
 @Configuration
