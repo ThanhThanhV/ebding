@@ -1809,7 +1809,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     public List<EvaluationDocument> sendNegotiation(Long cid, String uid, List<String> ids) {
         List<EvaluationDocument> check = repository.findByIdInAndStatusAndActive(ids, Constants.ENTITY_ACTIVE, true);
         if (check.isEmpty()) {
-            throw new EBiddingException(400, "cannot found");
+            return new ArrayList<>();
         }
         for (EvaluationDocument eva : check) {
             eva.setStatusNegotiation("YES");
