@@ -2308,7 +2308,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .quotationPrice(item.getQuotationPrice())
                         .partCode(item.getPartCode())
                         .done(false)
-                        .task(item.getTask() + 1)
+                        .task(item.getTask() == null ? 0 : item.getTask() + 1)
                         .active(true)
                         .type(item.getType())
                         .groupEvaluation(item.getGroupEvaluation())

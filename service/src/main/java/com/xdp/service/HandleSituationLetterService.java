@@ -356,7 +356,7 @@ public class HandleSituationLetterService implements Loggable {
                 companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
 
         if (handleSituationLetters == null) {
-            throw new EBiddingException(400, "handle-situation-letter-is-empty");
+            return new HashMap<>();
         }
 
         if (Objects.equals(cateGory, "ALL") || Objects.equals(cateGory, "")) {

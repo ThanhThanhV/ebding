@@ -214,11 +214,6 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         biddingReport.setState(state);
         biddingReport =  repository.save(biddingReport);
 
-        if(BiddingReportStateEnum.APPROVED.getValue().equals(state)
-                && BiddingReportTypeEnum.EVALUATE_TECHNICAL_REPORT.getValue().equals(biddingReport.getType())){
-            biddingPackageService.updateAfterApproveBiddingReport(companyId, actorId, biddingReport.getBiddingPackageCode());
-        }
-
         return biddingReport;
     }
 
