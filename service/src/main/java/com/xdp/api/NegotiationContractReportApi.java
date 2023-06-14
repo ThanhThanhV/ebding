@@ -169,8 +169,9 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity checkPart(@RequestHeader("cid") Long companyId,
                                     @RequestHeader("uid") String userId,
+                                    @RequestParam(required = false, defaultValue = "0") String reOffer,
                                     @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(negotiationContractReportService.checkPartPending(companyId, userId, biddingCode));
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.checkPartPending(companyId, userId, biddingCode, reOffer));
     }
 
     @GetMapping("/part/vendor/{biddingCode}")

@@ -21,8 +21,8 @@ import java.util.Set;
 @Repository
 public interface NegotiationContractReportRepository extends JpaRepository<NegotiationContractReport, String>, BaseRepo<NegotiationContractReport, String> {
     List<NegotiationContractReport> findByTypeAndBiddingCode(String type, String biddingCode);
-    List<NegotiationContractReport> findByTypeAndBiddingCodeAndState(String type, String biddingCode, String state);
-    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateIn(String type, String biddingCode, Set<String> state);
+    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateAndTaskIsNull(String type, String biddingCode, String state);
+    List<NegotiationContractReport> findByTypeInAndBiddingCodeAndStateInAndTaskIsNull(List<String> type, String biddingCode, Set<String> state);
     List<NegotiationContractReport> findByTypeAndStateIn(String type, Set<String> state);
 //    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateAndVendorCode(String type, String biddingCode, String state, String vendorCode);
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, String state);

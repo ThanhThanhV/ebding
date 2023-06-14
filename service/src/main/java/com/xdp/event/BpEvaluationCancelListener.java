@@ -26,6 +26,7 @@ public class BpEvaluationCancelListener  implements InternalEventListener<BpEval
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final HandleSituationLetterService handleSituationLetterService;
     private final BpPartService bpPartService;
+    private final BidsOpenReportService bidsOpenReportService;
 
     @Override
     @EventListener
@@ -68,5 +69,8 @@ public class BpEvaluationCancelListener  implements InternalEventListener<BpEval
 
 //        cap nhat trang thai phan theo trang thai goi thau
         bpPartService.changeStateByBiddingPackage(companyId, biddingPackageCode, bpState);
+
+//        huy bien ban mo ho so de xuat tai chinh
+        bidsOpenReportService.cancelFinancialOpenReport(companyId, biddingPackageCode, task);
     }
 }
