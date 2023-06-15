@@ -91,4 +91,5 @@ public class NegotiationContractReportDetail extends PersistableEntity<String> {
     private BigDecimal totalSale;
     private String allVendorQuote;
     private String prDecision;
+    private String content;
 }
