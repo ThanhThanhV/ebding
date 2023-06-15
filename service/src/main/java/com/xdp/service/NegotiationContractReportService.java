@@ -269,7 +269,7 @@ public class NegotiationContractReportService {
     }
 
     public void changeUseCVDP(Long cid, String uid, String biddingCode, Set<String> partCodes) {
-        List<NegotiationContractReport> listCVDP = negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("CVDP", biddingCode, "APPROVED");
+        List<NegotiationContractReport> listCVDP = negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("CVDP", biddingCode, "APPROVED");
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport report : listCVDP) {
@@ -797,7 +797,7 @@ public class NegotiationContractReportService {
 
     public Boolean checkPartSuccess(Long cid, String uid, String biddingCode) {
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("BBDPHD", biddingCode, "APPROVED");
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : check) {
@@ -843,9 +843,10 @@ public class NegotiationContractReportService {
     }
 
     //validate to create công văn
-    public Set<PartNegoDto> checkPartPending(Long cid, String uid, String biddingCode) {
+    public Set<PartNegoDto> checkPartPending(Long cid, String uid, String biddingCode, String reOffer) {
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateIn("BBDPHD", biddingCode, Set.of("APPROVED", "NEW", "REJECT", "RETRIEVE", "PENDING"));
+                negotiationContractReportRepository.findByTypeInAndBiddingCodeAndStateInAndTaskIsNull(List.of("BBDPHD", "CVDP"), biddingCode, Set.of("APPROVED", "NEW", "REJECT", "RETRIEVE", "PENDING"));
+        Set<String> vendorCreate = new HashSet<>();
 
         Set<String> idsDone = new HashSet<>();
         Set<String> idsPending = new HashSet<>();
@@ -868,6 +869,7 @@ public class NegotiationContractReportService {
 
         Set<PartNegoDto> result = new HashSet<>();
         Set<String> partCheck = new HashSet<>();
+
         for (BiddingPackagePart vendorDone : biddingPass) {
             int count = 0;
             for (NegotiationContractReportDetail partDone : list) {
@@ -920,6 +922,34 @@ public class NegotiationContractReportService {
             }
             result.add(resultItem);
         }
+
+
+        //check xem vendor còn lại chưa đc tạo
+
+        for (NegotiationContractReportDetail partDone : list) {
+            vendorCreate.add(partDone.getVendorCode() + partDone.getPartCode());
+        }
+
+        List<VendorEvaluationDto> evaDto = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
+
+        for (PartNegoDto part : result) {
+            Set<VendorEvaluationDto> listVendor = new HashSet<>();
+
+            for (VendorEvaluationDto vendorDone : evaDto) {
+                if (vendorDone.getPartCode().equals(part.getPartCode())){
+                    VendorEvaluationDto dto = new VendorEvaluationDto();
+                    String name = vendorDone.getVendorCode() + vendorDone.getPartCode();
+                    if (vendorCreate.contains(name)){
+                        continue;
+                    }
+                    dto.setRank(vendorDone.getRank());
+                    dto.setVendorName(vendorDone.getVendorName());
+                    dto.setVendorCode(vendorDone.getVendorCode());
+                }
+            }
+            part.setVendor(listVendor);
+        }
+
 
         return result;
     }
@@ -1012,7 +1042,7 @@ public class NegotiationContractReportService {
         List<VendorEvaluationDto> result = new ArrayList<>();
 
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("BBDPHD", biddingCode, "APPROVED");
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : check) {
@@ -1027,7 +1057,7 @@ public class NegotiationContractReportService {
             vendorFail.add(partDone.getVendorCode() + partDone.getPartCode());
         }
         //@@TODO cần check xem reOffer
-        List<VendorEvaluationDto> evaDto = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", "0", "PASS", null);
+        List<VendorEvaluationDto> evaDto = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
 
         for (VendorEvaluationDto vendorDone : evaDto) {
             if (!vendorFail.contains(vendorDone.getVendorCode() + vendorDone.getPartCode())) {
@@ -1046,7 +1076,7 @@ public class NegotiationContractReportService {
     public List<NegotiationContractReportDetailDto> getListVendorSuccessInPart(Long cid, String uid, String biddingCode, String reOffer) {
 
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("BBDPHD", biddingCode, "APPROVED");
 
         Set<String> ids = new HashSet<>();
         String negoVendorName = "";
@@ -1109,7 +1139,7 @@ public class NegotiationContractReportService {
             throws JsonProcessingException {
 
         List<NegotiationContractReport> negotiationContractReports =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("BBDPHD", biddingCode, "APPROVED");
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : negotiationContractReports) {
@@ -1141,7 +1171,7 @@ public class NegotiationContractReportService {
         List<PartQuotationDto> partQuotationDtos = vspPartService.getPart(companyId, biddingCode);
         List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(partQuotationDtos, VendorEvaluationVSPDto.class);
         List<NegotiationContractReport> negotiationContractReports =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("BBDPHD", biddingCode, "APPROVED");
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : negotiationContractReports) {
@@ -1172,7 +1202,7 @@ public class NegotiationContractReportService {
         List<VendorEvaluationDto> eva = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
         List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(eva, VendorEvaluationVSPDto.class);
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("BBDPHD", biddingCode, "APPROVED");
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : check) {
@@ -1209,7 +1239,7 @@ public class NegotiationContractReportService {
         List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(evaluationDtos, VendorEvaluationVSPDto.class);
 
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingCode, "APPROVED");
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("BBDPHD", biddingCode, "APPROVED");
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : check) {
@@ -1252,7 +1282,7 @@ public class NegotiationContractReportService {
         List<String> currentParts = biddingPackage.getCurrentPartCodes();
 
         List<NegotiationContractReport> negotiationContractReports =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndState("BBDPHD", biddingPackageCode, "APPROVED");
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("BBDPHD", biddingPackageCode, "APPROVED");
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : negotiationContractReports) {
