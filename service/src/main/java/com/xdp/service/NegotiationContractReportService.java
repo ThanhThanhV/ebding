@@ -933,17 +933,21 @@ public class NegotiationContractReportService {
         List<VendorEvaluationDto> evaDto = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
 
         for (PartNegoDto part : result) {
-            Set<String> vendorNotCreate = new HashSet<>();
+            Set<VendorEvaluationDto> listVendor = new HashSet<>();
+
             for (VendorEvaluationDto vendorDone : evaDto) {
                 if (vendorDone.getPartCode().equals(part.getPartCode())){
+                    VendorEvaluationDto dto = new VendorEvaluationDto();
                     String name = vendorDone.getVendorCode() + vendorDone.getPartCode();
                     if (vendorCreate.contains(name)){
                         continue;
                     }
-                    vendorNotCreate.add(vendorDone.getVendorCode());
+                    dto.setRank(vendorDone.getRank());
+                    dto.setVendorName(vendorDone.getVendorName());
+                    dto.setVendorCode(vendorDone.getVendorCode());
                 }
             }
-            part.setVendorCode(vendorNotCreate);
+            part.setVendor(listVendor);
         }
 
 
