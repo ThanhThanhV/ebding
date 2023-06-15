@@ -59,4 +59,5 @@ public class TenderNoticeListDto {
     private String typeTenderNotice; // get list liên quan đến
     private Date closeNewBiddingDate;
     private Date openNewBiddingDate;
+    private String tenderNoticeState; // trạng thái của thông báo mời thầu
 }

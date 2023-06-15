@@ -53,6 +53,7 @@ public class BiddingPackageService implements Loggable {
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
     private final ObjectMapper objectMapper;
     private final BpPartService bpPartService;
+//    private final TenderNoticeService tenderNoticeService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
@@ -467,6 +468,9 @@ public class BiddingPackageService implements Loggable {
         if (!exceptState.contains(nextState)) {
             bpPartService.changeStateByBiddingPackage(companyId, biddingPackageCode, nextState);
         }
+//        update state of tender notice
+        StaticContextAccessor.getBean(TenderNoticeService.class)
+                .changeStateByBiddingPackage(companyId, biddingPackageCode, nextState);
         return biddingPackageRepository.save(biddingPackage);
     }
 
