@@ -40,4 +40,5 @@ public class BiddingReportCommand implements Serializable {
     private List<BiddingReportEvaluationResultCommand> evaluationResult; // kết quả đánh giá
 //    @NotNull
     private String reason; // lý do
+    private String evaluationDate; // lý do
 }
