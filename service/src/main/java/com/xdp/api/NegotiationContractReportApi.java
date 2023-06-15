@@ -87,9 +87,10 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity createNegoReport(@RequestHeader("cid") Long companyId,
                                            @RequestHeader("uid") String userId,
+                                           @RequestParam(required = false, defaultValue = "0") String reOffer,
                                            @RequestBody @Valid NegoReportCreateCommand command) {
         try {
-            return ResponseUtils.handlerSuccess(negotiationContractReportService.createNegoReport(companyId, userId, command));
+            return ResponseUtils.handlerSuccess(negotiationContractReportService.createNegoReport(companyId, userId, command, reOffer));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }

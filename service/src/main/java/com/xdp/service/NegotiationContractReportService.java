@@ -205,9 +205,19 @@ public class NegotiationContractReportService {
     }
 
     @Transactional
-    public NegoReportCreateCommand createNegoReport(Long companyId, String actorId, NegoReportCreateCommand commands) {
+    public NegoReportCreateCommand createNegoReport(Long companyId, String actorId, NegoReportCreateCommand commands, String reOffer) {
         //        TODO change Gson to Jackson
         //        TODO validate condition to create
+        Set<PartNegoDto> check = checkPartPending(companyId, actorId, commands.getBiddingCode(), reOffer);
+        int count = 0;
+        for (PartNegoDto dto : check) {
+            if (!dto.getPartCode().equals(commands.getBiddingCode())) {
+                count++;
+            }
+        }
+        if (count == check.size()) {
+            return new NegoReportCreateCommand();
+        }
 //        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByTypeAndBiddingCode(commands.getType(), commands.getBiddingCode());
 //        if (check.isPresent()) {
 //            throw new EBiddingException(400, "cannot create");
@@ -933,17 +943,21 @@ public class NegotiationContractReportService {
         List<VendorEvaluationDto> evaDto = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
 
         for (PartNegoDto part : result) {
-            Set<String> vendorNotCreate = new HashSet<>();
+            Set<VendorEvaluationDto> listVendor = new HashSet<>();
+
             for (VendorEvaluationDto vendorDone : evaDto) {
-                if (vendorDone.getPartCode().equals(part.getPartCode())){
+                if (vendorDone.getPartCode().equals(part.getPartCode())) {
+                    VendorEvaluationDto dto = new VendorEvaluationDto();
                     String name = vendorDone.getVendorCode() + vendorDone.getPartCode();
-                    if (vendorCreate.contains(name)){
+                    if (vendorCreate.contains(name)) {
                         continue;
                     }
-                    vendorNotCreate.add(vendorDone.getVendorCode());
+                    dto.setRank(vendorDone.getRank());
+                    dto.setVendorName(vendorDone.getVendorName());
+                    dto.setVendorCode(vendorDone.getVendorCode());
                 }
             }
-            part.setVendorCode(vendorNotCreate);
+            part.setVendor(listVendor);
         }
 
 
