@@ -53,7 +53,6 @@ public class BiddingPackageService implements Loggable {
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
     private final ObjectMapper objectMapper;
     private final BpPartService bpPartService;
-//    private final TenderNoticeService tenderNoticeService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
