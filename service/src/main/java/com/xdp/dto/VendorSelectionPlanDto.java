@@ -19,7 +19,7 @@ public class VendorSelectionPlanDto {
     private String biddingPackageCode;
     private String biddingPackageName;
     private String contractType;
-    private String totalAmount;
+    private BigDecimal totalAmount;
     private BigDecimal estimateCost;
     private String vendorSelectionMethod;
     private String authorizationLevel;
