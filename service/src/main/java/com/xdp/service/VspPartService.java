@@ -302,14 +302,13 @@ public class VspPartService implements Loggable {
                     .collect(Collectors.toList());
 
             for (BiddingPackageItem item : items) {
-
                 if (checkQuotation.size() == 0) {
                     BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
                     biddingPackageItemQuotationDto.setPriceQuotation(null);
                     list.add(biddingPackageItemQuotationDto);
                 } else {
                     for (BiddingPackageItemQuotation quo : checkQuotation) {
-                        if (CompareUtil.compare(item.getId(), quo.getItemId())) {
+                        if (CompareUtil.compare(item.getId(), quo.getItemId()) && CompareUtil.compare(item.getPartCode(), quo.getPartCode())) {
                             BiddingPackageItemQuotationDto biddingPackageItemQuotationDto = MapperUtils.map(item, BiddingPackageItemQuotationDto.class);
                             part.setPackCost(quo.getPackCost());
                             part.setOtherCost(quo.getOtherCost());
@@ -327,6 +326,8 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setNote(quo.getNote());
                             biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
                             biddingPackageItemQuotationDto.setType(quo.getType());
+                            biddingPackageItemQuotationDto.setOtherCost(quo.getOtherCost());
+                            biddingPackageItemQuotationDto.setPackCost(quo.getPackCost());
                             biddingPackageItemQuotationDto.setQuantity(item.getQuantity() != null ? BigDecimal.valueOf(item.getQuantity()) : BigDecimal.ZERO);
                             list.add(biddingPackageItemQuotationDto);
                         }
@@ -604,7 +605,7 @@ public class VspPartService implements Loggable {
                     otherCost = item.getItems().get(0).getOtherCost();
                 }
                 if (item.getItems().get(0).getPackCost() != null) {
-                    otherCost = item.getItems().get(0).getPackCost();
+                    packCost = item.getItems().get(0).getPackCost();
                 }
             }
             for (BiddingPackageItemQuotationDto itemQuotationDto : item.getItems()) {
