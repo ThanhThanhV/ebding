@@ -51,6 +51,7 @@ public class NegotiationContractReportService {
     private final VspPartService vspPartService;
     private final ObjectMapper objectMapper;
     private final BiddingPackageVendorService biddingPackageVendorService;
+    private final HandleSituationLetterService handleSituationLetterService;
 
     @Transactional(readOnly = true)
     public Page<NegotiationContractReport> filter(Long companyId, String userId, String letter,
@@ -205,12 +206,17 @@ public class NegotiationContractReportService {
     }
 
     @Transactional
-    public NegoReportCreateCommand createNegoReport(Long companyId, String actorId, NegoReportCreateCommand commands) {
-        //        TODO change Gson to Jackson
+    public NegoReportCreateCommand createNegoReport(Long companyId, String actorId, NegoReportCreateCommand commands, String reOffer) {
         //        TODO validate condition to create
-//        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByTypeAndBiddingCode(commands.getType(), commands.getBiddingCode());
-//        if (check.isPresent()) {
-//            throw new EBiddingException(400, "cannot create");
+//        Set<PartNegoDto> check = checkPartPending(companyId, actorId, commands.getBiddingCode(), reOffer);
+//        int count = 0;
+//        for (PartNegoDto dto : check) {
+//            if (!dto.getPartCode().equals(commands.getBiddingCode())) {
+//                count++;
+//            }
+//        }
+//        if (count == check.size()) {
+//            return new NegoReportCreateCommand();
 //        }
         Set<String> partCode = new HashSet<>();
         NegotiationContractReport report = NegotiationContractReport.builder()
@@ -930,16 +936,22 @@ public class NegotiationContractReportService {
             vendorCreate.add(partDone.getVendorCode() + partDone.getPartCode());
         }
 
-        List<VendorEvaluationDto> evaDto = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
+//        List<VendorEvaluationDto> evaDto = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
+
+        List<HsLetterShortDto> listHandle = handleSituationLetterService.filterVendorsByBiddingPackage(cid, biddingCode, "INVITE_NEGOTIATE", "PROPOSE", true, null, null, null);
+        List<HandleSituationVendorDto> evaDto = new ArrayList<>();
+        if (listHandle.size() > 0) {
+            evaDto = listHandle.get(0).getVendors();
+        }
 
         for (PartNegoDto part : result) {
             Set<VendorEvaluationDto> listVendor = new HashSet<>();
 
-            for (VendorEvaluationDto vendorDone : evaDto) {
-                if (vendorDone.getPartCode().equals(part.getPartCode())){
+            for (HandleSituationVendorDto vendorDone : evaDto) {
+                if (vendorDone.getPartCode().equals(part.getPartCode())) {
                     VendorEvaluationDto dto = new VendorEvaluationDto();
                     String name = vendorDone.getVendorCode() + vendorDone.getPartCode();
-                    if (vendorCreate.contains(name)){
+                    if (vendorCreate.contains(name)) {
                         continue;
                     }
                     dto.setRank(vendorDone.getRank());
