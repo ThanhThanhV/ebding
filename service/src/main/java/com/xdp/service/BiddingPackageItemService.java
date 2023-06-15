@@ -183,8 +183,9 @@ public class BiddingPackageItemService implements Loggable {
         for (BiddingPackageItem bpItem : biddingPackageItems) {
             idItems.add(bpItem.getId());
         }
-        List<BiddingPackageItemQuotation> list = biddingPackageItemQuotationRepository.findByItemIdInAndVendorIdAndReOfferAndType
-                (idItems, vendorId, reOffer, type);
+        List<String> partCodes = vspPartCreateCommand.stream().map(VspPartCreateDto::getPartCode).collect(Collectors.toList());
+        List<BiddingPackageItemQuotation> list = biddingPackageItemQuotationRepository.findByItemIdInAndVendorIdAndReOfferAndTypeAndPartCodeIn
+                (idItems, vendorId, reOffer, type, partCodes);
         if (list.size() == 0) {
             createQuotationOfItemsByType(companyId, biddingPackageCode, idItems, vendorId, reOffer, type, vspPartCreateCommand);
         } else {
