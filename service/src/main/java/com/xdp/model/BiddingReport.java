@@ -66,4 +66,7 @@ public class BiddingReport extends PersistableEntity<String> {
     private String evaluationResult; // Nội dung đánh giá
 
     private String task;
+
+    @Column(columnDefinition = "nvarchar(500)", length = 2000)
+    private String evaluationDate; // thời gian đánh giá hồ sơ dự thầu
 }
