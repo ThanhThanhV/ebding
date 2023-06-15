@@ -207,21 +207,16 @@ public class NegotiationContractReportService {
 
     @Transactional
     public NegoReportCreateCommand createNegoReport(Long companyId, String actorId, NegoReportCreateCommand commands, String reOffer) {
-        //        TODO change Gson to Jackson
         //        TODO validate condition to create
-        Set<PartNegoDto> check = checkPartPending(companyId, actorId, commands.getBiddingCode(), reOffer);
-        int count = 0;
-        for (PartNegoDto dto : check) {
-            if (!dto.getPartCode().equals(commands.getBiddingCode())) {
-                count++;
-            }
-        }
-        if (count == check.size()) {
-            return new NegoReportCreateCommand();
-        }
-//        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByTypeAndBiddingCode(commands.getType(), commands.getBiddingCode());
-//        if (check.isPresent()) {
-//            throw new EBiddingException(400, "cannot create");
+//        Set<PartNegoDto> check = checkPartPending(companyId, actorId, commands.getBiddingCode(), reOffer);
+//        int count = 0;
+//        for (PartNegoDto dto : check) {
+//            if (!dto.getPartCode().equals(commands.getBiddingCode())) {
+//                count++;
+//            }
+//        }
+//        if (count == check.size()) {
+//            return new NegoReportCreateCommand();
 //        }
         Set<String> partCode = new HashSet<>();
         NegotiationContractReport report = NegotiationContractReport.builder()
