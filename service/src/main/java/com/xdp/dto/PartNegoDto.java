@@ -19,5 +19,5 @@ public class PartNegoDto {
     private String id;
     private String partCode;
     private Boolean accept;
-    private Set<String> vendorCode;
+    private Set<VendorEvaluationDto> vendor;
 }
