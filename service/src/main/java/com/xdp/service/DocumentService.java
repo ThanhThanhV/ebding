@@ -14,13 +14,16 @@ import com.xdp.event.AsyncCreateDecisionEvent;
 import com.xdp.event.AsyncDownFileFromEOEvent;
 import com.xdp.event.DecideCreateAfterSignOffEvent;
 import com.xdp.extern.EofficeService;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.user.share.UserService;
 import com.xdp.utils.StringFormat;
+import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
@@ -531,26 +534,30 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 doc.setName(file.getFileName());
 
                 // event to download
-                publisher.publishEvent(new AsyncDownFileFromEOEvent(this, doc.getCompanyId(), 3, "downfromEO", file));
+                if (state == EOStateEnum.APPROVED) {
+                    publisher.publishEvent(new AsyncDownFileFromEOEvent(this, doc.getCompanyId(), 3, "downfromEO", file));
+                }
             }
 
-            // Tạo số quyết định trong bảng Decision trong master data, gắn với refType, refId
-            DecideCreateDto dto = DecideCreateDto.builder()
-                    .ebiddingType("") // loại quyết định hoặc công văn
-                    .number(documentAction.getSymbol())
-                    .releaseDate(documentAction.getApprovedDate())
-                    .releaseOffice(doc.getAuthorLevel()) // cấp thẩm quyền
-                    .description(requestHistory.getTitle()) // or getContent
-                    .effectDate(documentAction.getApprovedDate())
-                    .refType(doc.getRefType())
-                    .refId(doc.getRefId())
-                    .biddingPackageCode(requestHistory.getBiddingPackageCode())
-                    .filterOption(requestHistory.getFilterOption())
-                    .letterType(doc.getType())
-                    .refOption(requestHistory.getRefOption())
-                    .build();
+            if (state == EOStateEnum.APPROVED) {
+                // Tạo số quyết định trong bảng Decision trong master data, gắn với refType, refId
+                DecideCreateDto dto = DecideCreateDto.builder()
+                        .ebiddingType("") // loại quyết định hoặc công văn
+                        .number(documentAction.getSymbol())
+                        .releaseDate(documentAction.getApprovedDate())
+                        .releaseOffice(doc.getAuthorLevel()) // cấp thẩm quyền
+                        .description(requestHistory.getTitle()) // or getContent
+                        .effectDate(documentAction.getApprovedDate())
+                        .refType(doc.getRefType())
+                        .refId(doc.getRefId())
+                        .biddingPackageCode(requestHistory.getBiddingPackageCode())
+                        .filterOption(requestHistory.getFilterOption())
+                        .letterType(doc.getType())
+                        .refOption(requestHistory.getRefOption())
+                        .build();
 
-            publisher.publishEvent(new AsyncCreateDecisionEvent(this, doc.getCompanyId(), 0, "CREATE_DECISION", dto));
+                publisher.publishEvent(new AsyncCreateDecisionEvent(this, doc.getCompanyId(), 0, "CREATE_DECISION", dto));
+            }
         });
 
         repository.saveAll(docs);
@@ -567,14 +574,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             HashMap<String, String> result = new HashMap<>();
 
             if (documentAction.getDocuments().size() == 0) {
-                throw new EBiddingException(400, "document_not_found");
+                throw new BusinessException(ValidationCode.document_not_found);
             }
 
             // if has not document to sign, raise error
             List<DocumentItemCommand> signDocuments = documentAction.getDocuments().stream().filter(
                     DocumentItemCommand::getSignRequired).collect(Collectors.toList());
             if (signDocuments.isEmpty()) {
-                throw new EBiddingException(400, "not_yet_choice_document_to_sign");
+                throw new BusinessException(ValidationCode.not_yet_choice_document_to_sign);
             }
 
             String eoSession = StringGeneratorUtils.getUUID();
@@ -587,7 +594,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             documentAction.getDocuments().forEach(item -> {
                 Document doc;
                 if (item.getId() != null) {
-                    doc = repository.findById(item.getId()).orElseThrow(() -> new EBiddingException(400, "document_not_found"));
+                    doc = repository.findById(item.getId()).orElseThrow(() -> new BusinessException(ValidationCode.document_not_found));
                 }
                 else {
                     doc = repository.findByRefTypeAndRefIdAndContentTypeAndContentIdAndTypeAndStatus(
@@ -686,11 +693,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     return result;
                 }
             }
-            throw new EBiddingException(400, "signing_failed");
+            throw new BusinessException(BusinessCode.signing_failed);
 
         } catch (Exception ex) {
             log.error(ex.getMessage());
-            throw new EBiddingException(400, ex.getMessage());
+            throw new BusinessException(ex.getMessage());
         }
     }
 
@@ -709,7 +716,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         String eoSession = documentAction.getDocumentNo();
 
         RequestHistory requestHistory = StaticContextAccessor.getBean(RequestHistoryRepository.class).findById(eoSession)
-                .orElseThrow(() -> new EBiddingException(400, "session-eoffice-not-match"));
+                .orElseThrow(() -> new BusinessException(BusinessCode.session_eoffice_not_match));
 
         List<Document> docs = repository.findBySessionAndStateAndStatus(
                 eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
@@ -720,10 +727,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 log.info("[Debug - APPROVED] =" + documentAction.getFiles().toString());
                 try {
                     if (documentAction.getFiles().isEmpty()) {
-                        throw new EBiddingException(400, "file is empty");
+                        throw new BusinessException(BusinessCode.file_is_empty);
                     }
 //                    if (docs.size() != documentAction.getFiles().size()) {
-//                        throw new EBiddingException(400, "count_of_files_not_enough");
+//                        throw new BusinessException(BusinessCode.count_of_files_not_enough);
 //                    }
                     this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs, documentAction);
                     this.updateDocumentState(docs, state, documentAction, requestHistory);

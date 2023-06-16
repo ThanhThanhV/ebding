@@ -1,5 +1,7 @@
 package com.xdp.utils.constant;
 
+import com.xdp.lib.utils.BusinessState;
+
 import java.math.BigDecimal;
 
 public class Constants extends com.xdp.lib.utils.Constants{
@@ -109,4 +111,7 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String FINANCE_TYPE = "TC";
     public static final String FINANCE_EVALUATION = "DGTC";
     public static final String QUOTED = "QUOTED";
+    public static final String ACL_PERMISSION_READ = "R";
+    public static final String ACL_PERMISSION_WRITE = "W";
+    public static final String ACL_PERMISSION_FULL = "FULL";
 }
