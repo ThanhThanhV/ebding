@@ -21,6 +21,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -235,12 +236,13 @@ public class BidsOpenReportService implements Loggable {
             state = null;
         }
         if(StringUtils.isEmpty(type)){
-            type = null;
+            type = BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue();
         }
         List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.filterByBiddingPackageAndTypeV2
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, List.of(type), state);
         if (bidsOpenReports.isEmpty()) {
-            throw new BusinessException("bids_open_report_not_approved");
+            getLogger().info(String.format("Bids open report with type '%s' in bidding package '%s' is not approved", type, biddingPackageCode));
+            return new ArrayList<>();
         }
         BidsOpenReport bidsOpenReport = bidsOpenReports.get(0);
         return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId(), hasQuotation);

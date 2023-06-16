@@ -25,6 +25,7 @@ import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.TenderNoticeRepository;
 import com.xdp.utils.DateToViet;
 import com.xdp.utils.NumToViet;
+import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.TenderNoticeStateEnum;
@@ -425,7 +426,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                         TenderNoticeStateEnum.CONTRACTOR_EVALUATION.getValue()));
 
         if (check.isEmpty()) {
-            throw new EBiddingException(400, "cannot_create_tender_notice");
+            throw new BusinessException(BusinessCode.cannot_create_tender_notice);
         }
         TenderNotice tenderNotice = check.get();
 
@@ -539,7 +540,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                         TenderNoticeStateEnum.CONTRACTOR_EVALUATION.getValue()));
 
         if (check.isEmpty()) {
-            throw new EBiddingException(400, "cannot_create_tender_notice");
+            throw new BusinessException(BusinessCode.cannot_create_tender_notice);
         }
         TenderNotice result = check.get();
         result.setStatus(Constants.STATE_COMPLETED);

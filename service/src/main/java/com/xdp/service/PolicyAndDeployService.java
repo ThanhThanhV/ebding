@@ -176,6 +176,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setEmail(dto.getEmail());
             policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
             policyDeployAndTeam.setGroupTeam(dto.getGroupTeam());
+            policyDeployAndTeam.setNote(dto.getNote());
             if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
                 StringBuilder prNumbers = new StringBuilder();
                 for (String a : command.getPrNumber()) {
@@ -288,6 +289,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             policyDeployAndTeam.setEmail(dto.getEmail());
             policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
             policyDeployAndTeam.setGroupTeam(dto.getGroupTeam());
+            policyDeployAndTeam.setNote(dto.getNote());
             if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
                 StringBuilder prNumbers = new StringBuilder();
                 for (String a : command.getPrNumber()) {
