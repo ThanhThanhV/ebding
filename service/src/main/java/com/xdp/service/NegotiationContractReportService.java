@@ -316,6 +316,8 @@ public class NegotiationContractReportService {
                 detail.setEstimateBudgetAdjustValue(command.getBudgetAdjust() == null ? null : command.getBudgetAdjust().getEstimateBudgetAdjustValue());
                 detail.setEstimateBudgetAdjustUnit(command.getBudgetAdjust() == null ? null : command.getBudgetAdjust().getEstimateBudgetAdjustUnit());
                 detail.setHandleSituation(command.getHandleSituation());
+                detail.setContent(command.getContent());
+                detail.setCheckBudgetAdjust(command.getCheckBudgetAdjust());
                 detail.setSuccess(command.getSuccess());
                 if (command.getNegotiationBuyer() != null) {
                     detail.setNegotiationBuyer(new Gson().toJson(command.getNegotiationBuyer()));

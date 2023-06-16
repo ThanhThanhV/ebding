@@ -27,6 +27,8 @@ import com.xdp.utils.DateToViet;
 import com.xdp.utils.NumToViet;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.BiddingPackageEnum;
+import com.xdp.utils.enums.TenderNoticeStateEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.LocaleUtils;
 import org.springframework.data.domain.Page;
@@ -46,6 +48,7 @@ import java.util.*;
 @Log4j2
 public class TenderNoticeService extends BaseService<TenderNotice, String, TenderNoticeRepository> implements Loggable {
 
+    public static final String TENDER_INVITATION_NOTICE = "TBMT";
     private final StateService stateService;
     private final ObjectMapper mapper;
 
@@ -286,7 +289,15 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     }
 
     public TenderNotice create(Long cid, String uid, TenderNoticeCreateCommand command) {
-        Optional<TenderNotice> check = repository.findByBiddingCodeAndTypeAndStatusIn(command.getBiddingCode(), command.getType(), Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
+//        Optional<TenderNotice> check = repository.findByBiddingCodeAndTypeAndStatusIn(command.getBiddingCode(), command.getType(), Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
+        Optional<TenderNotice> check = repository.findByBiddingCodeAndTypeAndStatusIn(command.getBiddingCode(), command.getType(),
+                Set.of(TenderNoticeStateEnum.ACTIVE.getValue(),
+                        TenderNoticeStateEnum.COMPLETED.getValue(),
+                        TenderNoticeStateEnum.INVITATION_BIDDING.getValue(),
+                        TenderNoticeStateEnum.CLOSE_BIDDING.getValue(),
+                        TenderNoticeStateEnum.EXTEND.getValue(),
+                        TenderNoticeStateEnum.VENDOR_SELECTION_COMPLETE.getValue(),
+                        TenderNoticeStateEnum.CONTRACTOR_EVALUATION.getValue()));
 
         if (check.isPresent()) {
             if (command.getType().equals("TBMT")) {
@@ -383,7 +394,14 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             return new TenderNotice();
         }
 
-        Optional<TenderNotice> check = repository.findByBiddingCodeAndTypeAndStatusIn(biddingCode, "TBMT", Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
+        Optional<TenderNotice> check = repository.findByBiddingCodeAndTypeAndStatusIn(biddingCode, "TBMT",
+                Set.of(TenderNoticeStateEnum.ACTIVE.getValue(),
+                        TenderNoticeStateEnum.COMPLETED.getValue(),
+                        TenderNoticeStateEnum.INVITATION_BIDDING.getValue(),
+                        TenderNoticeStateEnum.CLOSE_BIDDING.getValue(),
+                        TenderNoticeStateEnum.EXTEND.getValue(),
+                        TenderNoticeStateEnum.VENDOR_SELECTION_COMPLETE.getValue(),
+                        TenderNoticeStateEnum.CONTRACTOR_EVALUATION.getValue()));
 
         if (check.isEmpty()) {
             throw new EBiddingException(400, "cannot_update_tender_notice");
@@ -398,7 +416,14 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     @Transactional
     public String fillForm(Long cid, String uid, String id) {
-        Optional<TenderNotice> check = repository.findByIdAndStatusIn(id, Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
+        Optional<TenderNotice> check = repository.findByIdAndStatusIn(id,
+                Set.of(TenderNoticeStateEnum.ACTIVE.getValue(),
+                        TenderNoticeStateEnum.COMPLETED.getValue(),
+                        TenderNoticeStateEnum.INVITATION_BIDDING.getValue(),
+                        TenderNoticeStateEnum.CLOSE_BIDDING.getValue(),
+                        TenderNoticeStateEnum.EXTEND.getValue(),
+                        TenderNoticeStateEnum.VENDOR_SELECTION_COMPLETE.getValue(),
+                        TenderNoticeStateEnum.CONTRACTOR_EVALUATION.getValue()));
 
         if (check.isEmpty()) {
             throw new BusinessException(BusinessCode.cannot_create_tender_notice);
@@ -505,7 +530,14 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     @Transactional
     public TenderNotice upPost(Long cid, String uid, String id) {
-        Optional<TenderNotice> check = repository.findByIdAndStatusIn(id, Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
+        Optional<TenderNotice> check = repository.findByIdAndStatusIn(id,
+                Set.of(TenderNoticeStateEnum.ACTIVE.getValue(),
+                        TenderNoticeStateEnum.COMPLETED.getValue(),
+                        TenderNoticeStateEnum.INVITATION_BIDDING.getValue(),
+                        TenderNoticeStateEnum.CLOSE_BIDDING.getValue(),
+                        TenderNoticeStateEnum.EXTEND.getValue(),
+                        TenderNoticeStateEnum.VENDOR_SELECTION_COMPLETE.getValue(),
+                        TenderNoticeStateEnum.CONTRACTOR_EVALUATION.getValue()));
 
         if (check.isEmpty()) {
             throw new BusinessException(BusinessCode.cannot_create_tender_notice);
@@ -549,7 +581,13 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     public TenderNoticeListDto getByBiddingCode(Long cid, String uid, String type, String biddingCode) {
         TenderNoticeListDto response;
-        Optional<TenderNotice> optional = repository.findByBiddingCodeAndTypeAndStatusIn(biddingCode, type, Set.of(Constants.STATE_COMPLETED));
+        Optional<TenderNotice> optional = repository.findByBiddingCodeAndTypeAndStatusIn(biddingCode, type,
+                Set.of(TenderNoticeStateEnum.COMPLETED.getValue(),
+                        TenderNoticeStateEnum.INVITATION_BIDDING.getValue(),
+                        TenderNoticeStateEnum.CLOSE_BIDDING.getValue(),
+                        TenderNoticeStateEnum.EXTEND.getValue(),
+                        TenderNoticeStateEnum.VENDOR_SELECTION_COMPLETE.getValue(),
+                        TenderNoticeStateEnum.CONTRACTOR_EVALUATION.getValue()));
 
         if (optional.isEmpty()) {
             throw new EBiddingException(400, "not_found_tender_notice");
@@ -584,6 +622,39 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         return new TenderNotice();
     }
 
+    @Transactional
+    public void changeStateByBiddingPackage(Long companyId, String biddingPackageCode, String state){
+        Optional<TenderNotice> tenderNoticeOptional = repository.findByBiddingCodeAndTypeAndStatusIn
+                (biddingPackageCode, TENDER_INVITATION_NOTICE, Set.of(Constants.STATE_COMPLETED));
+
+        if (tenderNoticeOptional.isEmpty()) {
+            return;
+        }
+        TenderNotice tenderNotice = tenderNoticeOptional.get();
+
+        if (BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(state)) {
+            tenderNotice.setStatus(TenderNoticeStateEnum.INVITATION_BIDDING.getValue());
+            tenderNotice.setTenderNoticeState(TenderNoticeStateEnum.INVITATION_BIDDING.name());
+        } else if (BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(state)) {
+            tenderNotice.setStatus(TenderNoticeStateEnum.CLOSE_BIDDING.getValue());
+            tenderNotice.setTenderNoticeState(TenderNoticeStateEnum.CLOSE_BIDDING.name());
+        } else if (BiddingPackageEnum.EXTEND.getValue().equals(state)) {
+            tenderNotice.setStatus(TenderNoticeStateEnum.EXTEND.getValue());
+            tenderNotice.setTenderNoticeState(TenderNoticeStateEnum.EXTEND.name());
+        } else if (BiddingPackageEnum.CANCEL.getValue().equals(state)) {
+            tenderNotice.setStatus(TenderNoticeStateEnum.CANCEL.getValue());
+            tenderNotice.setTenderNoticeState(TenderNoticeStateEnum.CANCEL.name());
+        }else if (BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue().equals(state)) {
+            tenderNotice.setStatus(TenderNoticeStateEnum.VENDOR_SELECTION_COMPLETE.getValue());
+            tenderNotice.setTenderNoticeState(TenderNoticeStateEnum.VENDOR_SELECTION_COMPLETE.name());
+        }if (BiddingPackageEnum.OPEN_TECHNICAL_PROPOSAL.getValue().equals(state)
+                || BiddingPackageEnum.OPEN_BIDDING.getValue().equals(state)) {
+            tenderNotice.setStatus(TenderNoticeStateEnum.CONTRACTOR_EVALUATION.getValue());
+            tenderNotice.setTenderNoticeState(TenderNoticeStateEnum.CONTRACTOR_EVALUATION.name());
+        }
+        repository.save(tenderNotice);
+    }
+
     private String genCode(String type) {
         List<TenderNotice> check = repository.findByTypeValue(type);
 
@@ -597,6 +668,5 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
         return type + "_" + String.format(format, Integer.parseInt(count[1]) + 1);
     }
-
 
 }

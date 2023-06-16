@@ -117,6 +117,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     BidsOpenReportStateEnum.APPROVED.getValue(), null);
         }
 
+        if(bidsBaseInfoDtos.isEmpty()){
+            return new ArrayList<>();
+        }
 
         int i = 0;
         String vendorName = "";
@@ -496,6 +499,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
                         BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue(),
                         BidsOpenReportStateEnum.APPROVED.getValue(), null);
+            }
+//          temp comment code
+            if(bidsBaseInfoDtos.isEmpty()){
+                return new ArrayList<>();
             }
 
             getAllEvaluation(cid, uid, command.getBiddingCode(), "KT");

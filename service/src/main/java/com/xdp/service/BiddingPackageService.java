@@ -467,6 +467,9 @@ public class BiddingPackageService implements Loggable {
         if (!exceptState.contains(nextState)) {
             bpPartService.changeStateByBiddingPackage(companyId, biddingPackageCode, nextState);
         }
+//        update state of tender notice
+        StaticContextAccessor.getBean(TenderNoticeService.class)
+                .changeStateByBiddingPackage(companyId, biddingPackageCode, nextState);
         return biddingPackageRepository.save(biddingPackage);
     }
 
@@ -881,7 +884,7 @@ public class BiddingPackageService implements Loggable {
             List<BpPartCreateUpdateCommand> commands = new ArrayList<>();
             for(String part : partCodes){
                 BpPartCreateUpdateCommand bpPartCreateUpdateCommand = BpPartCreateUpdateCommand.builder()
-                        .state(BiddingPackageItemEnum.CANCELED.getValue())
+                        .state(BiddingPackageEnum.CANCEL.getValue())
                         .partCode(part)
                         .build();
                 commands.add(bpPartCreateUpdateCommand);
