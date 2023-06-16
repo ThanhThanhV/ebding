@@ -18,7 +18,6 @@ import java.util.List;
 @Log4j2
 public class BudgetAdjustDto {
     private String partCode; //phần công việc 1 2
-    private Boolean checkBudgetAdjust;
     private String budgetAdjustVendor; // điều chỉnh dự toán --> lưu json
     private String budgetAdjustComment; // ý kiến điều chỉnh dự toán
     private String budgetAdjustContent; // nội dung điều chỉnh dự toán
