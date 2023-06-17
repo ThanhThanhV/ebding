@@ -9,6 +9,7 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 
 import javax.persistence.*;
+import java.util.Date;
 
 @Entity
 @Data
@@ -113,4 +114,10 @@ public class DocumentAppraisalReport extends PersistableEntity<String> {
     private String proposeContractor;
 
     private String task;
+
+    //Số báo cáo
+    private String code;
+
+    //Ngày tạo báo cáo
+    private Date reportDate;
 }
