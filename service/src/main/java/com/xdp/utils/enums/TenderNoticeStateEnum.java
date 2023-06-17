@@ -8,7 +8,7 @@ public enum TenderNoticeStateEnum {
     INACTIVE(0),
     //    tạo mới
     ACTIVE(1),
-    //    Đã đăng tải
+    //    Đã đăng tải  => mời thầu
     COMPLETED(2),
     RESERVE(3),
     //    hủy
