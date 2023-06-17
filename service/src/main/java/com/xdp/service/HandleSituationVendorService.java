@@ -1,6 +1,5 @@
 package com.xdp.service;
 
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.HsDetailCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.command.HsVendorCommand;
@@ -14,6 +13,7 @@ import com.xdp.model.HandleSituationLetter;
 import com.xdp.model.HandleSituationVendor;
 import com.xdp.repository.HandleSituationVendorRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.HsCategoryEnum;
 import com.xdp.utils.enums.HsMethodEnum;
 import com.xdp.utils.enums.HsStateEnum;
@@ -125,7 +125,7 @@ public class HandleSituationVendorService implements Loggable {
     }
 
     public HandleSituationVendorDto updateSendState(Long companyId, String uid, String id, String state){
-        HandleSituationVendor handleSituationVendor = handleSituationVendorRepository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        HandleSituationVendor handleSituationVendor = handleSituationVendorRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         if (handleSituationVendor.getState() == null) {
             handleSituationVendor.setState(state);
             handleSituationVendorRepository.save(handleSituationVendor);

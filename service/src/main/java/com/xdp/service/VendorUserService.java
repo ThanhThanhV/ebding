@@ -1,6 +1,5 @@
 package com.xdp.service;
 
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.CreateUserCommand;
 import com.xdp.command.PortalCreateUserCommand;
 import com.xdp.command.VendorUserUpdatePassword;
@@ -17,6 +16,8 @@ import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.VendorUser;
 import com.xdp.repository.VendorUserRepository;
 import com.xdp.utils.StringFormat;
+import com.xdp.utils.constant.BusinessCode;
+import com.xdp.utils.constant.ValidationCode;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -62,7 +63,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
             Object data = httpRequestService.postRequest(userKey, portalCompanyId, userId, uri, payload);
             return MapperUtils.map(data, PortalUserCreateDto.class);
         } catch (Exception ex) {
-            throw new EBiddingException(400, "create-user-failed-or-existed");
+            throw new BusinessException(ValidationCode.create_user_failed_or_existed);
         }
     }
 
@@ -82,7 +83,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
 
             return repository.save(vendorUser);
         } catch (Exception ex) {
-            throw new EBiddingException(400, "create-user-failed-or-existed");
+            throw new BusinessException(ValidationCode.create_user_failed_or_existed);
         }
     }
 

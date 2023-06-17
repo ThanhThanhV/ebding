@@ -4,7 +4,6 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.*;
 import com.xdp.dto.*;
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.BpCreateOrUpdateEvent;
@@ -20,7 +19,9 @@ import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.StringFormat;
+import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
@@ -226,12 +227,12 @@ public class BiddingPackageService implements Loggable {
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
         if (!BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(biddingPackage.getState())) {
-            throw new BusinessException("bidding_package_state_invalid");
+            throw new BusinessException(BusinessCode.bidding_package_state_invalid);
         }
         boolean isValidNextState = stateService.validateNextState("bidding_package", "bidding_package",
                 biddingPackage.getState(), command.getState());
         if (!isValidNextState) {
-            throw new EBiddingException("400", "next_state_not_invalid");
+            throw new BusinessException(BusinessCode.next_state_not_invalid);
         }
         biddingPackage.setNewCloseTime(command.getRenewTime());
         biddingPackage.setState(command.getState());
@@ -249,7 +250,7 @@ public class BiddingPackageService implements Loggable {
                 List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT));
 
         if (checkEbidding.size() == 0) {
-            throw new EBiddingException("400", "policy_deploy_is_not_existed");
+            throw new BusinessException(ValidationCode.policy_deploy_is_not_existed);
         }
 
         BiddingPackage biddingPackage = biddingPackageOptional.get();
@@ -393,17 +394,17 @@ public class BiddingPackageService implements Loggable {
     @Transactional
     public BiddingPackage changeState(Long companyId, String userId, String biddingPackageCode, String nextState, String reason) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(biddingPackageCode,
-                Constants.ENTITY_ACTIVE).orElseThrow(() -> new EBiddingException(400, "bidding_package_not_found"));
+                Constants.ENTITY_ACTIVE).orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
 
         if (Objects.equals(biddingPackage.getState(), BiddingPackageEnum.CANCEL.getValue())) {
-            throw new BusinessException("bidding_package_state_invalid");
+            throw new BusinessException(BusinessCode.bidding_package_state_invalid);
         }
 
         boolean isExistNextState = stateService.checkNextState
                 (Constants.BIDDING_PACKAGE, Constants.BIDDING_PACKAGE, nextState);
 
         if (!isExistNextState) {
-            throw new BusinessException("bidding_package_state_invalid");
+            throw new BusinessException(BusinessCode.bidding_package_state_invalid);
         }
 
 //        after tender invitation letter, price offer letter are approved, send email to shortlist vendors

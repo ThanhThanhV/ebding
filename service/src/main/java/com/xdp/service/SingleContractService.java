@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -7,7 +8,6 @@ import com.fasterxml.jackson.databind.ObjectWriter;
 import com.google.gson.Gson;
 import com.xdp.command.*;
 import com.xdp.dto.*;
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeCodeEnum;
 import com.xdp.event.AsyncIntegratePOEvent;
 import com.xdp.lib.dto.BaseResponse;
@@ -22,7 +22,9 @@ import com.xdp.model.SingleContractItem;
 import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.SingleContractItemRepository;
 import com.xdp.repository.SingleContractRepository;
+import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.SingleContractStateEnum;
 import io.vertx.core.json.JsonObject;
@@ -77,11 +79,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         List<SingleContract> check = repository.findByBiddingCodeAndActive(command.getBiddingCode(), true);
 
         if (check.size() > 0) {
-//            if (!check.get(0).getOrderType().equals(command.getOrderType()) && !check.get(0).getContractType().equals(command.getContractType())) {
-//                throw new EBiddingException(400, "order_type_or_contract_type_not_valid");
-//            }
             if (!CompareUtil.compare(check.get(0).getOrderType(), command.getOrderType()) && !CompareUtil.compare(check.get(0).getContractType(), command.getContractType())) {
-                throw new EBiddingException(400, "order_type_or_contract_type_not_valid");
+                throw new BusinessException(BusinessCode.order_type_or_contract_type_not_valid);
             }
         }
 
@@ -414,14 +413,18 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 try {
                     ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
                     json = ow.writeValueAsString(new ArrayList<>(Collections.singleton(singleContract.get(0).getContractType())));
-                } catch (JsonProcessingException ex) {
-                    throw new EBiddingException(400, ex.getMessage());
+                }
+                catch (JsonProcessingException ex) {
+                    Log.error(ex.getMessage());
+                    throw new BusinessException(BusinessCode.request_error);
                 }
 
                 rootNode = mapper.readTree(json);
 
             } catch (JsonProcessingException ex) {
-                System.out.println(ex.getMessage());
+//                System.out.println(ex.getMessage());
+                Log.error(ex.getMessage());
+                throw new BusinessException(BusinessCode.request_error);
             }
 
             return rootNode;
@@ -440,10 +443,10 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
         Optional<SingleContract> singleContractOptional = repository.findById(id);
         if (singleContractOptional.isEmpty()) {
-            throw new EBiddingException(400, "not_found");
+            throw new BusinessException(ValidationCode.not_found);
         }
         if (!singleContractOptional.get().getState().equals("APPROVED")) {
-            throw new EBiddingException(400, "cannot_sync_because_po_not_approved");
+            throw new BusinessException(BusinessCode.cannot_sync_because_po_not_approved);
         }
         SingleContract singleContract = singleContractOptional.get();
         BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, singleContract.getBiddingCode());
@@ -698,7 +701,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     @Transactional
     public SingleContract changeState(Long cid, String uid, String id, String nextState,
                                       ReceiveEOfficeCommand documentAction) {
-        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "bo_request_report_not_found"));
+        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new BusinessException(BusinessCode.bo_request_report_not_found));
 
         boolean isExistNextState = stateService.checkNextState(com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT,
                 com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT, nextState);
@@ -745,7 +748,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason, ReceiveEOfficeCommand documentAction) {
-        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

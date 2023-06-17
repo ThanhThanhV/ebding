@@ -1,11 +1,11 @@
 package com.xdp.service;
 
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.ebiddinglib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.FilterTemplateCommand;
 import com.xdp.command.TemplateCreateCommand;
 import com.xdp.command.TemplateFindByConditionCommand;
 import com.xdp.command.TemplateUpdateCommand;
+import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
@@ -197,7 +197,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0) &&
                 (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
                         command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString()))) {
-            throw new EBiddingException(400, "Bidding Type is Empty");
+            throw new BusinessException(BusinessCode.bidding_type_is_empty);
         } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
             command.setBiddingType(null);
         }
@@ -235,7 +235,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
             template.setRole(null);
 
             if (command.getBiddingType() == null || command.getBiddingType().size() == 0) {
-                throw new EBiddingException(400, "Bidding Type is not null");
+                throw new BusinessException(BusinessCode.bidding_type_is_not_null);
             }
 
             template.setBiddingType(String.valueOf(biddingType));
@@ -284,7 +284,7 @@ public class TemplateService extends BaseService<Template, String, TemplateRepos
         } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0) &&
                 (command.getType().equals(DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.toString()) ||
                         command.getType().equals(DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.toString()))) {
-            throw new EBiddingException(400, "Bidding Type is Empty");
+            throw new BusinessException(BusinessCode.bidding_type_is_empty);
         } else if ((command.getBiddingType() == null || command.getBiddingType().size() == 0)) {
             command.setBiddingType(Set.of(""));
         }

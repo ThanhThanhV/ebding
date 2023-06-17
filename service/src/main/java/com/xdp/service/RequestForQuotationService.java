@@ -1,7 +1,6 @@
 package com.xdp.service;
 
 import com.google.gson.Gson;
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.ebiddinglib.services.dto.ObjectChangeDto;
 import com.xdp.ebiddinglib.utils.enums.ObjectDiff;
 import com.xdp.command.*;
@@ -20,6 +19,7 @@ import com.xdp.model.RequestForQuotationItem;
 import com.xdp.repository.HistoryRepository;
 import com.xdp.repository.RequestForQuotationItemRepository;
 import com.xdp.repository.RequestForQuotationRepository;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.CommonStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.RequestForQuotationEnum;
@@ -347,7 +347,7 @@ public class RequestForQuotationService implements Loggable {
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        RequestForQuotation requestForQuotation = requestForQuotationRepository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        RequestForQuotation requestForQuotation = requestForQuotationRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

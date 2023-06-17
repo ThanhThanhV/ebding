@@ -8,7 +8,6 @@ import com.xdp.command.DecisionCommand;
 import com.xdp.command.HsCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.dto.*;
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
 import com.xdp.model.BiddingPackageVendor;
@@ -18,6 +17,7 @@ import com.xdp.model.HandleSituationVendor;
 import com.xdp.repository.HandleSituationDetailRepository;
 import com.xdp.repository.HandleSituationLetterRepository;
 import com.xdp.repository.HandleSituationVendorRepository;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.HsMethodEnum;
 import com.xdp.utils.enums.HsStateEnum;
@@ -343,7 +343,7 @@ public class HandleSituationLetterService implements Loggable {
         if (decisions != null) {
             for (DecisionCommand letter : decisions) {
                 Set<ConstraintViolation<DecisionCommand>> violations = validator.validate(letter);
-                if (violations.size() > 0) throw new EBiddingException(400, "Validate error");
+                if (violations.size() > 0) throw new BusinessException(ValidationCode.validate_error);
             }
         }
     }
