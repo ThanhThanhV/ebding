@@ -141,7 +141,7 @@ public class NegotiationContractReportService {
                     .requestContent(command.getRequestContent())
                     .negoRequest(null)
                     .budgetAdjustVendor(null)
-                    .checkBudgetAdjust(null)
+                    .checkBudgetAdjust(command.getCheckBudgetAdjust())
                     .budgetAdjustComment(null)
                     .budgetAdjustContent(null)
                     .budgetAdjustDecision(null)
@@ -156,7 +156,7 @@ public class NegotiationContractReportService {
                     .build();
             if (command.getBudgetAdjust() != null) {
                 detail.setBudgetAdjustComment(command.getBudgetAdjust().getBudgetAdjustComment());
-                detail.setCheckBudgetAdjust(command.getBudgetAdjust().getCheckBudgetAdjust());
+//                detail.setCheckBudgetAdjust(command.getBudgetAdjust().getCheckBudgetAdjust());
                 detail.setBudgetAdjustContent(command.getBudgetAdjust().getBudgetAdjustContent());
                 detail.setEstimateBudgetAdjustValue(command.getBudgetAdjust().getEstimateBudgetAdjustValue());
                 detail.setEstimateBudgetAdjustUnit(command.getBudgetAdjust().getEstimateBudgetAdjustUnit());
