@@ -1,5 +1,6 @@
 package com.xdp.event;
 
+import com.esotericsoftware.minlog.Log;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.EaCreateDto;
 import com.xdp.event.common.InternalEventListener;
@@ -21,7 +22,11 @@ public class DecideCreateAfterSignOffListener implements InternalEventListener<D
     @EventListener
     public void onEvent(DecideCreateAfterSignOffEvent event) {
         getLogger().info("Processing event: '{}'", event.toString());
-        DecideCreateDto data = event.getData();
-        StaticContextAccessor.getBean(DecideService.class).postCreateDecideAfterSignOff(event.getCompanyId(), data);
+        try {
+            DecideCreateDto data = event.getData();
+            StaticContextAccessor.getBean(DecideService.class).postCreateDecideAfterSignOff(event.getCompanyId(), data);
+        } catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
     }
 }

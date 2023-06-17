@@ -1,6 +1,5 @@
 package com.xdp.service;
 
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.BoRequestReportCreateUpdateCommand;
 import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.BoRequestReportCreateUpdateDto;
@@ -16,6 +15,7 @@ import com.xdp.model.BoRequestReportDecision;
 import com.xdp.repository.BiddingPackageLetterRepository;
 import com.xdp.repository.BoRequestReportRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BoRequestReportStateEnum;
 import com.xdp.utils.enums.BpLetterStateEnum;
@@ -190,7 +190,7 @@ public class BoRequestReportService implements Loggable {
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        BidOpenRequestReport bidOpenRequestReport = boRequestReportRepository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        BidOpenRequestReport bidOpenRequestReport = boRequestReportRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

@@ -7,7 +7,6 @@ import com.xdp.command.BpApprovalCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.dto.BpApprovalDto;
 import com.xdp.dto.BpApprovalVendorReportDto;
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -15,6 +14,7 @@ import com.xdp.model.BiddingPackageApproval;
 import com.xdp.model.BpApprovalPropose;
 import com.xdp.repository.BiddingPackageApprovalRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -192,7 +192,7 @@ public class BiddingPackageApprovalService implements Loggable {
      * @param reason
      */
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        BiddingPackageApproval biddingPackageApproval = approvalRepository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        BiddingPackageApproval biddingPackageApproval = approvalRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

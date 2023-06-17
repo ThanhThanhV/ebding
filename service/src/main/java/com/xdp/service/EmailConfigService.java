@@ -1,10 +1,10 @@
 package com.xdp.service;
 
+import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.ebidding.handler.HandleJson;
 import com.xdp.ebiddinglib.command.MailTemplateCommand;
 import com.xdp.ebiddinglib.command.SendEmailCommand;
@@ -13,10 +13,12 @@ import com.xdp.ebiddinglib.services.NotificationService;
 import com.xdp.command.EmailConfigCreateCommand;
 import com.xdp.command.EmailSendCommand;
 import com.xdp.ebiddinglib.services.dto.MailTemplateDto;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.model.EmailConfig;
 import com.xdp.repository.EmailConfigRepository;
+import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -55,7 +57,7 @@ public class EmailConfigService extends BaseService<EmailConfig, String, EmailCo
         Optional<EmailConfig> stateOptional = repository.findByRefIdAndRefTypeAndType(command.getRefId(), command.getRefType(), command.getType());
 
         if (stateOptional.isPresent()) {
-            throw new EBiddingException(400, "State is existed");
+            throw new BusinessException(BusinessCode.state_is_existed);
         }
 
         for (String i : command.getProps()) {
@@ -76,7 +78,7 @@ public class EmailConfigService extends BaseService<EmailConfig, String, EmailCo
         Optional<EmailConfig> emailConfigOptional = repository.findByRefIdAndRefTypeAndType(command.getRefId(), command.getRefType(), command.getType());
 
         if (emailConfigOptional.isEmpty()) {
-            throw new EBiddingException(400, "State is not existed");
+            throw new BusinessException(BusinessCode.state_is_existed);
         }
         for (String i : command.getProps()) {
             states.append(i).append(",");
@@ -91,7 +93,8 @@ public class EmailConfigService extends BaseService<EmailConfig, String, EmailCo
             ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
             json = ow.writeValueAsString(command.getConfig());
         } catch (JsonProcessingException ex) {
-            throw new EBiddingException(400, ex.getMessage());
+            Log.error("request error");
+            throw new BusinessException(BusinessCode.request_error);
         }
         emailConfig.setProps(json);
 
@@ -102,7 +105,7 @@ public class EmailConfigService extends BaseService<EmailConfig, String, EmailCo
         Optional<EmailConfig> emailConfigOptional = repository.findByRefIdAndRefTypeAndType(refId, refType, type);
 
         if (emailConfigOptional.isEmpty()) {
-            throw new EBiddingException(400, "State is not existed");
+            throw new BusinessException(BusinessCode.state_is_existed);
         }
 
         JsonNode rootNode = null;
@@ -118,7 +121,7 @@ public class EmailConfigService extends BaseService<EmailConfig, String, EmailCo
         Optional<EmailConfig> emailConfigOptional = repository.findByRefIdAndRefTypeAndType(refId, refType,type);
 
         if (emailConfigOptional.isEmpty()) {
-            throw new EBiddingException(400, "State is not existed");
+            throw new BusinessException(BusinessCode.state_is_existed);
         }
 
         return List.of(emailConfigOptional.get().getProps().split(";"));
@@ -216,10 +219,10 @@ public class EmailConfigService extends BaseService<EmailConfig, String, EmailCo
 //        Optional<State> stateOptional = repository.findByCurrentState(currentState);
 //
 //        if (stateOptional.isEmpty()){
-//            throw new EBiddingException(400, "State is not existed");
+//            throw new BusinessException(BusinessCode.state_is_existed);
 //        }
 //        if (!checkNextState(currentState, state)){
-//            throw new EBiddingException(400,"State is not valid");
+//            throw new BusinessException(BusinessCode.state_is_existed);
 //        }
 //        Optional<State> nextStateOptional = repository.findByCurrentState(state);
 //        List<String> nextState = List.of(nextStateOptional.get().getNextState().split(","));

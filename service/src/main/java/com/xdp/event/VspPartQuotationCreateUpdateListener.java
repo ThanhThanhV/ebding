@@ -5,6 +5,7 @@ import com.xdp.event.common.InternalEventListener;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.service.BiddingPackageItemService;
+import com.xdp.utils.constant.BusinessCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.event.EventListener;
@@ -23,7 +24,7 @@ public class VspPartQuotationCreateUpdateListener implements InternalEventListen
     public void onEvent(VspPartQuotationCreateUpdateEvent event) {
         List<VspPartCreateDto> data = event.getData();
         if (data == null || data.isEmpty()) {
-            throw new BusinessException("vsp_part_quotation_empty");
+            throw new BusinessException(BusinessCode.vsp_part_quotation_empty);
         }
         VspPartCreateDto fistItem = data.get(0);
         String vendorId = fistItem.getVendorId();

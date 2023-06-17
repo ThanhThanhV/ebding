@@ -1,12 +1,12 @@
 package com.xdp.service;
 
 import com.xdp.command.ReceiveEOfficeCommand;
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.AppraisalBuyerCommand;
 import com.xdp.command.AppraisalVendorCommand;
 import com.xdp.command.ClarifyBiddingDocumentCreateCommand;
 import com.xdp.dto.ClarifyBiddingDocumentDto;
 import com.xdp.dto.ResponseDateClarifyDto;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -14,7 +14,9 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.ClarifyBiddingDocument;
 import com.xdp.model.Document;
 import com.xdp.repository.ClarifyBiddingDocumentRepository;
+import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.ClarifyDocumentEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import lombok.extern.log4j.Log4j2;
@@ -86,7 +88,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         } else check = null;
 
         if (check.isEmpty()) {
-            throw new EBiddingException(400, "clarify_vendor_is_not_exist");
+            throw new BusinessException(ValidationCode.clarify_vendor_is_not_exist);
         }
 
         ClarifyBiddingDocument clarifyBiddingDocument = check.get();
@@ -120,7 +122,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         } else check = null;
 
         if (check.isEmpty()) {
-            throw new EBiddingException(400, "clarify_vendor_is_not_exist");
+            throw new BusinessException(ValidationCode.clarify_vendor_is_not_exist);
         }
 
         ClarifyBiddingDocument clarifyBiddingDocument = check.get();
@@ -165,7 +167,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         Optional<ClarifyBiddingDocument> check1 = repository.findByIdAndTypeInAndStateIn(id, Set.of(Constants.HSMT, Constants.HSYC), Set.of(ClarifyDocumentEnum.NEW.getValue()));
         Optional<ClarifyBiddingDocument> check2 = repository.findByIdAndTypeInAndStateIn(id, Set.of(Constants.HSDT), Set.of(ClarifyDocumentEnum.RECIEVE.getValue()));
         if (check1.isEmpty() && check2.isEmpty()) {
-            throw new EBiddingException(400, "cannot_delete_clarify_bidding_document");
+            throw new BusinessException(BusinessCode.cannot_delete_clarify_bidding_document);
         }
         repository.deleteById(id);
         return new ClarifyBiddingDocument();
@@ -419,7 +421,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     @Transactional
     public List<ClarifyBiddingDocument> changeStateByObjects(Long cid, String uid, List<ClarifyBiddingDocument> clarifyBiddingDocuments, String state) {
         if (clarifyBiddingDocuments.isEmpty()) {
-            throw new EBiddingException("400", "bidding_document_is_not_existed");
+            throw new BusinessException(BusinessCode.bidding_document_is_not_existed);
         }
         boolean states = stateService.checkNextState(Constants.CLARIFY_DOCUMENT, Constants.CLARIFY_DOCUMENT, state);
         if (states) {
@@ -428,7 +430,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             }
 
         } else {
-            throw new EBiddingException("400", "bidding_document_cannot_change_state");
+            throw new BusinessException(BusinessCode.bidding_document_cannot_change_state);
         }
         return repository.saveAll(clarifyBiddingDocuments);
     }

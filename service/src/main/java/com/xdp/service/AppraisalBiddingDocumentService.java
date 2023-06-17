@@ -1,11 +1,11 @@
 package com.xdp.service;
 
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.AppraisalBiddingDocumentCreateCommand;
 import com.xdp.command.BiddingDocumentCreateCommand;
 import com.xdp.dto.AppraisalBiddingDocumentDto;
 import com.xdp.dto.BiddingDocumentDto;
 import com.xdp.dto.BiddingDocumentPartDto;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -16,7 +16,9 @@ import com.xdp.model.BiddingDocumentPart;
 import com.xdp.model.VendorSelectionPlan;
 import com.xdp.repository.AppraisalBiddingDocumentRepository;
 import com.xdp.repository.BiddingDocumentPartRepository;
+import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.VspStateEnum;
 import lombok.extern.log4j.Log4j2;
@@ -45,7 +47,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
             if (check.get().getState().equals("NEW") || check.get().getState().equals("REJECT") || check.get().getState().equals("ADJUST")) {
                 return updateAppraisalBiddingDocument(cid, uid, check.get().getId(), command);
             } else {
-                throw new EBiddingException(400, "appraisal_bidding_document_can_not_update");
+                throw new BusinessException(BusinessCode.appraisal_bidding_document_can_not_update);
             }
         } else {
             AppraisalBiddingDocument appraisalBiddingDocument;
@@ -96,7 +98,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         Optional<AppraisalBiddingDocument> check = repository.findById(id);
 
         if (check.isEmpty()) {
-            throw new EBiddingException(400, "appraisal_bidding_document_is_not_exist");
+            throw new BusinessException(BusinessCode.appraisal_bidding_document_is_not_exist);
         }
         AppraisalBiddingDocument appraisalBiddingDocument = check.get();
 
@@ -165,7 +167,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
                         Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
         if (check.isEmpty()) {
-            throw new EBiddingException(400, "bidding_document_is_not_existed");
+            throw new BusinessException(BusinessCode.bidding_document_is_not_existed);
         }
         AppraisalBiddingDocument bidding = check.get();
 
@@ -173,7 +175,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         if (states) {
             bidding.setState(state);
         } else {
-            throw new EBiddingException(400, "bidding_document_cannot_change_state");
+            throw new BusinessException(BusinessCode.bidding_document_cannot_change_state);
         }
         repository.save(bidding);
         result = MapperUtils.map(check, AppraisalBiddingDocumentDto.class);
@@ -185,7 +187,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        AppraisalBiddingDocument appraisalBiddingDocument = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        AppraisalBiddingDocument appraisalBiddingDocument = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

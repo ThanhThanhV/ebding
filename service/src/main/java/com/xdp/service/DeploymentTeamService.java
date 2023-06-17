@@ -1,6 +1,5 @@
 package com.xdp.service;
 
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.DeploymentTeamAdjustCommand;
 import com.xdp.command.DeploymentTeamCreateCommand;
 import com.xdp.dto.DeploymentTeamAdjustDto;
@@ -16,7 +15,9 @@ import com.xdp.model.PolicyAndDeploy;
 import com.xdp.model.PolicyDeployAndTeam;
 import com.xdp.repository.DeploymentTeamRepository;
 import com.xdp.repository.PolicyAndDeployRepository;
+import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.constant.ValidationCode;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -50,13 +51,13 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     public PolicyAndDeploy createPrDeploymentTeam(Long cid, DeploymentTeamCreateCommand command) {
         if (!command.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
                 && command.getPrice().compareTo(new BigDecimal("5000000000.0")) < 0) {
-            throw new EBiddingException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+            throw new BusinessException(BusinessCode.cannot_create_deployment_team_type_expertise_estimates);
         }
 
         Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateIn(command.getPrNumber(), Set.of("NEW", "PENDING", "APPROVED", "REJECT", "RETRIEVE"));
 
         if (optional.isPresent()) {
-            throw new EBiddingException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+            throw new BusinessException(BusinessCode.cannot_create_deployment_team_type_expertise_estimates);
         }
 
         String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()), null);
@@ -73,7 +74,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         }
         List<PolicyAndDeployDto> list = getFromBidding(command.getPrNumber());
         if (list.size() > 0) {
-            throw new EBiddingException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+            throw new BusinessException(BusinessCode.cannot_create_deployment_team_type_expertise_estimates);
         }
         //tạo bên chủ trương : quyết định, căn cứ
         StringBuilder decisions = new StringBuilder();
@@ -128,7 +129,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     public DeploymentTeamCreateCommand updatePrDeploymentTeam(Long cid, DeploymentTeamCreateCommand command, String prNumber) {
         if (!command.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
                 && command.getPrice().compareTo(new BigDecimal(5000000000.0)) < 0) {
-            throw new EBiddingException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+            throw new BusinessException(BusinessCode.cannot_create_deployment_team_type_expertise_estimates);
         }
 
         String checkIfCreateTeam = checkTeam(cid, Set.of(command.getPrNumber()), null);
@@ -147,7 +148,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         Optional<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateIn(prNumber, Set.of("NEW", "REJECT", "RETRIEVE", "ADJUST"));
 
         if (optional.isEmpty()) {
-            throw new EBiddingException(400, "Cannot_create_deployment_team_TYPE_EXPERTISE_ESTIMATES");
+            throw new BusinessException(BusinessCode.cannot_create_deployment_team_type_expertise_estimates);
         }
         //update bên chủ trương : quyết định, căn cứ
         StringBuilder decisions = new StringBuilder();
@@ -194,7 +195,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
     public PolicyAndDeploy deleteById(Long cid, String id) {
         Optional<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByIdAndStateIn(id, List.of("NEW", "CANCELED_EOFFICE", "ADJUST"));
         if (checkEbidding.isEmpty()) {
-            throw new EBiddingException(400, "cannot_delete_team");
+            throw new BusinessException(ValidationCode.cannot_delete_team);
         }
         repository.deleteByPolicyDeployForTeamId(checkEbidding.get().getId());
         policyAndDeployRepository.deleteById(id);
@@ -365,7 +366,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE, Constants.ADD, Constants.ADJUST));
 
         if (checkEbiddingForTeam.isEmpty()) {
-            throw new EBiddingException("400", "policy_deploy_is_not_existed");
+            throw new BusinessException(ValidationCode.policy_deploy_is_not_existed);
         }
         PolicyAndDeploy team = checkEbiddingForTeam.get();
 
@@ -376,7 +377,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 team.setCancelReason(cancelReason);
             }
         } else {
-            throw new EBiddingException("400", "policy_deploy_cannot_change_state");
+            throw new BusinessException(BusinessCode.policy_deploy_cannot_change_state);
         }
         policyAndDeployRepository.save(team);
         List<PolicyDeployAndTeam> deploymentTeams = repository.findByPrNumberAndPolicyDeployForTeamId(id, team.getId());
@@ -539,11 +540,11 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         List<PolicyAndDeploy> optional = policyAndDeployRepository.findByPrNumberAndStateNotInOrderByCreateDateDesc
                 (prNumber, List.of("CANCEL_EPROCURE", "CANCEL_EOFFICE"));
         if (optional.size() < 1) {
-            throw new EBiddingException(400, "not found");
+            throw new BusinessException(ValidationCode.not_found);
         }
 
         if (!optional.get(0).getState().equals("APPROVED")) {
-            throw new EBiddingException(400, "Cannot add or adjust");
+            throw new BusinessException(BusinessCode.cannot_add_or_adjust);
         }
 
         StringBuilder decisions = new StringBuilder();
@@ -562,7 +563,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
             }
             if (count > 0) {
                 if (checkIfCreateTeam.equals("HAVE_NON_FULL_EXPERTISE_ESTIMATES_TEAM")) {
-                    throw new BusinessException(String.format("Tồn tại đơn hàng chưa có tổ thẩm định dự toán"));
+                    throw new BusinessException(ValidationCode.exist_pr_not_expertise_estimates_team);
                 }
             }
             //tạo 1 chủ trương mới từ 1 cái cũ

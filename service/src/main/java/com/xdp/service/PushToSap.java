@@ -1,10 +1,11 @@
 package com.xdp.service;
 
+import com.esotericsoftware.minlog.Log;
 import com.xdp.dto.DepartmentDto;
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.HttpUtils;
+import com.xdp.utils.constant.BusinessCode;
 import io.vertx.core.json.JsonObject;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
@@ -80,11 +81,13 @@ public class PushToSap {
         try {
             ResponseEntity res = restTemplate.exchange(new URI(url), HttpMethod.POST, request, responseType);
             if (!(res.getStatusCode() == HttpStatus.OK)) {
-                throw new BusinessException(String.valueOf(res.getStatusCode()), "request error");
+//                throw new BusinessException(String.valueOf(res.getStatusCode()), "request error");
+                throw new BusinessException(BusinessCode.request_error);
             }
             return res;
-        } catch (Exception e) {
-            throw new EBiddingException(500, e.getMessage());
+        } catch (Exception ex) {
+            Log.error(ex.getMessage());
+            throw new BusinessException(BusinessCode.request_error);
         }
     }
 

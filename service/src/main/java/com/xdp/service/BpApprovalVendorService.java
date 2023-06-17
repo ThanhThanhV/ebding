@@ -3,7 +3,7 @@ package com.xdp.service;
 import com.xdp.command.BpApprovalVendorCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.dto.HandleSituationVendorDto;
-import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -12,6 +12,7 @@ import com.xdp.model.BpApprovalVendor;
 import com.xdp.model.HandleSituationVendor;
 import com.xdp.repository.BpApprovalVendorRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.BpApprovalStateEnum;
 import com.xdp.utils.enums.BpApprovalVendorStateEnum;
 import com.xdp.utils.enums.HsStateEnum;
@@ -105,7 +106,7 @@ public class BpApprovalVendorService implements Loggable {
     }
 
     public BpApprovalVendor updateSendState(Long companyId, String uid, String id, String state){
-        BpApprovalVendor bpApprovalVendor = bpApprovalVendorRepository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        BpApprovalVendor bpApprovalVendor = bpApprovalVendorRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         if (bpApprovalVendor.getState() == null) {
             bpApprovalVendor.setState(state);
             bpApprovalVendorRepository.save(bpApprovalVendor);
