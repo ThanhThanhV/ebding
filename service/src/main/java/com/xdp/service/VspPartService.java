@@ -771,7 +771,7 @@ public class VspPartService implements Loggable {
         if(CompareUtil.compare(type, "VENDOR_DOC")){
             List<BiddingPackageItemQuotation> adjustQuotationOfItems = map.get( "ADJUST");
             List<BiddingPackageItemQuotation> quotationOfItemsInVendorDoc = map.get("VENDOR_DOC");
-            if(adjustQuotationOfItems.size() > 0) {
+            if(adjustQuotationOfItems != null && adjustQuotationOfItems.size() > 0) {
                 return quotationOfItemsInVendorDocs(quotationOfItemsInVendorDoc, adjustQuotationOfItems);
             }
         }
