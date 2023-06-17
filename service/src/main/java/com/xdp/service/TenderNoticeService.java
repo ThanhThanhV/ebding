@@ -49,7 +49,12 @@ import java.util.*;
 @Log4j2
 public class TenderNoticeService extends BaseService<TenderNotice, String, TenderNoticeRepository> implements Loggable {
 
-    public static final String TENDER_INVITATION_NOTICE = "TBMT";
+    private static final String TENDER_INVITATION_NOTICE = "TBMT";
+    private static final String CLOSE_BIDDING = "complete";
+    private static final String EXTEND_BIDDING = "reopen";
+    private static final String CANCEL_BIDDING = "cancel";
+    private static final String VENDOR_SELECTION_COMPLETE = "vendor_selection_complete";
+    private static final String CONTRACTOR_EVALUATION = "contractor_evaluation";
     private final StateService stateService;
     private final ObjectMapper mapper;
 
@@ -132,7 +137,6 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         for (int i = 0; i < data.getNumberOfElements(); i++) {
             TenderNoticeListDto item = MapperUtils.map(data.getContent().get(i), TenderNoticeListDto.class);
             item.setCare(false);
-            item.setStatusBidding(mappingWithBiddingPackage(item.getStatus(), item.getType()));
             result.add(item);
             ids.add(item.getBiddingCode());
         }
@@ -251,7 +255,6 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         for (int i = 0; i < data.getNumberOfElements(); i++) {
             TenderNoticeListDto item = MapperUtils.map(data.getContent().get(i), TenderNoticeListDto.class);
             item.setCare(false);
-            item.setStatusBidding(mappingWithBiddingPackage(item.getStatus(), item.getType()));
 
             if (item.getType().equals("TBHT")) {
                 item.setStatusBidding(null);
@@ -535,6 +538,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         }
         TenderNotice result = check.get();
         result.setStatus(Constants.STATE_COMPLETED);
+        result.setStatusBidding("open");
         result.setUpdateBy(uid);
         Date now = new Date();
         result.setPostDate(now);
@@ -623,21 +627,16 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         TenderNotice tenderNotice = tenderNoticeOptional.get();
 
         if (BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(state)) {
-            tenderNotice.setStatus(TenderNoticeStateEnum.CLOSE_BIDDING.getValue());
-            tenderNotice.setTenderNoticeState(TenderNoticeStateEnum.CLOSE_BIDDING.name());
+            tenderNotice.setStatusBidding(CLOSE_BIDDING);
         } else if (BiddingPackageEnum.EXTEND.getValue().equals(state)) {
-            tenderNotice.setStatus(TenderNoticeStateEnum.EXTEND.getValue());
-            tenderNotice.setTenderNoticeState(TenderNoticeStateEnum.EXTEND.name());
+            tenderNotice.setStatusBidding(EXTEND_BIDDING);
         } else if (BiddingPackageEnum.CANCEL.getValue().equals(state)) {
-            tenderNotice.setStatus(TenderNoticeStateEnum.CANCEL.getValue());
-            tenderNotice.setTenderNoticeState(TenderNoticeStateEnum.CANCEL.name());
+            tenderNotice.setStatusBidding(CANCEL_BIDDING);
         }else if (BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue().equals(state)) {
-            tenderNotice.setStatus(TenderNoticeStateEnum.VENDOR_SELECTION_COMPLETE.getValue());
-            tenderNotice.setTenderNoticeState(TenderNoticeStateEnum.VENDOR_SELECTION_COMPLETE.name());
+            tenderNotice.setStatusBidding(VENDOR_SELECTION_COMPLETE);
         }if (BiddingPackageEnum.OPEN_TECHNICAL_PROPOSAL.getValue().equals(state)
                 || BiddingPackageEnum.OPEN_BIDDING.getValue().equals(state)) {
-            tenderNotice.setStatus(TenderNoticeStateEnum.CONTRACTOR_EVALUATION.getValue());
-            tenderNotice.setTenderNoticeState(TenderNoticeStateEnum.CONTRACTOR_EVALUATION.name());
+            tenderNotice.setStatusBidding(CONTRACTOR_EVALUATION);
         }
         repository.save(tenderNotice);
     }
@@ -654,48 +653,5 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         String format = "%0" + dem + "d";
 
         return type + "_" + String.format(format, Integer.parseInt(count[1]) + 1);
-    }
-
-    private String mappingWithBiddingPackage(int status, String type) {
-        if(CompareUtil.compare(type, "TBHT")){
-            return null;
-        }
-        String statusBidding = null;
-        switch (status) {
-            case 0:
-                //    xóa
-                statusBidding = "deleted";
-                break;
-            case 1:
-                //    tạo mới
-                statusBidding = "new";
-                break;
-            case 2:
-            //    Đã đăng tải ở phía Eprocure
-            //   đang mời thầu ở phía portal
-                statusBidding = "complete";
-                break;
-            case 4:
-                //    hủy
-                statusBidding = "cancel";
-                break;
-            case 7:
-                //    Đóng thầu
-                statusBidding = "close";
-                break;
-            case 8:
-                //    Đang Gia hạn
-                statusBidding = "reopen";
-                break;
-            case 10:
-                //    Đã chọn được nhà thầu
-                statusBidding = "vendor_selection_complete";
-                break;
-            case 11:
-                //    Đang xét thầu
-                statusBidding = "contractor_evaluation";
-                break;
-        }
-        return statusBidding;
     }
 }
