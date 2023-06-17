@@ -23,6 +23,7 @@ public enum DocumentTypeEnum {
     DOC_TYPE_LETTER_OF_INTRODUCTION("doc_type_letter_of_introduction"), // Giấy giới thiệu
     DOC_TYPE_REOFFER_DOCUMENTARY("doc_type_reoffer_documentary"), // Báo giá lại
     DOC_TYPE_APPRAISAL_REPORT("doc_type_appraisal_report"), // báo cáo thẩm định
+    DOC_TYPE_EVALUATION_COUPON("doc_type_evaluation_coupon"), // Phiếu đánh giá
     DOC_TYPE_CONTRACT("doc_type_contract"); // hợp đồng
 
     private final String value;
