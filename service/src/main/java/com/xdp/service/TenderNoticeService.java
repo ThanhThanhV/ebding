@@ -671,7 +671,8 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 statusBidding = "new";
                 break;
             case 2:
-                //    Đã đăng tải
+            //    Đã đăng tải ở phía Eprocure
+            //   đang mời thầu ở phía portal
                 statusBidding = "complete";
                 break;
             case 4:
