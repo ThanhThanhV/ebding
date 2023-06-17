@@ -1,18 +1,21 @@
 package com.xdp.service;
 
+import com.esotericsoftware.minlog.Log;
 import com.xdp.dto.BookingRoomResponseDto;
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.BookingRoomCreateOrUpdateCommand;
 import com.xdp.dto.BookingRoomDto;
 import com.xdp.dto.BookingRoomEOfficeDto;
 import com.xdp.dto.BookingRoomEOfficeRequestDto;
 import com.xdp.extern.EofficeService;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BookingRoom;
 import com.xdp.repository.BookingRoomRepository;
 import com.xdp.utils.StringFormat;
+import com.xdp.utils.constant.BusinessCode;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.BookingRoomStateEnum;
 import org.springframework.beans.BeanUtils;
 import org.springframework.stereotype.Service;
@@ -56,13 +59,14 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
             return MapperUtils.map(bookingRoom, BookingRoomDto.class);
         }
         else {
-            throw new EBiddingException(500, res.getMessage());
+            Log.error(res.getMessage());
+            throw new BusinessException(BusinessCode.request_error);
         }
     }
 
     @Transactional
     public BookingRoomDto update(Long companyId, String actorId, String id, BookingRoomCreateOrUpdateCommand command) {
-        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         BeanUtils.copyProperties(command, bookingRoom, "id", "biddingPackageCode", "userName", "meetingVisitorEmails");
 
@@ -80,14 +84,14 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
 
     @Transactional(readOnly = true)
     public BookingRoomDto detail(Long companyId, String actorId, String id) {
-        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         return MapperUtils.map(bookingRoom, BookingRoomDto.class);
     }
 
     @Transactional(readOnly = true)
     public BookingRoomDto requestToEOffice(Long companyId, String actorId, String id) {
-        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         // send the request to eoffice
         BookingRoomEOfficeRequestDto bookingRoomEOfficeRequestDto = BookingRoomEOfficeRequestDto.builder()
@@ -115,7 +119,7 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
 
     @Transactional
     public BookingRoomDto cancel(Long companyId, String requester, String id, HashMap<String,String> cmd) throws Exception {
-        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         // cancel booking
         BookingRoomEOfficeDto bookingRoomEOfficeDto = MapperUtils.map(bookingRoom, BookingRoomEOfficeDto.class);
 
@@ -139,7 +143,8 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
             return MapperUtils.map(bookingRoom, BookingRoomDto.class);
 
         } else {
-            throw new EBiddingException(500, res.getMessage());
+            Log.error(res.getMessage());
+            throw new BusinessException(BusinessCode.request_error);
         }
     }
 

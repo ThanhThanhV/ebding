@@ -1,11 +1,13 @@
 package com.xdp.extern;
 
-import com.xdp.ebidding.exception.EBiddingException;
+import com.esotericsoftware.minlog.Log;
 import com.xdp.command.CreateUserCommand;
 import com.xdp.dto.PortalUserCreateDto;
 import com.xdp.lib.dto.BaseResponse;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.utils.constant.BusinessCode;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.core.ParameterizedTypeReference;
@@ -40,12 +42,13 @@ public class HttpRequestService implements Loggable {
             ResponseEntity res = restTemplate.exchange(new URI(uri), HttpMethod.POST, request, responseType);
             BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
             if (!response.getCode().equals("0")) {
-                throw new EBiddingException(response.getCode(), "request error");
+                Log.error("request error");
+                throw new BusinessException(BusinessCode.request_error);
             }
             return response.getData();
         } catch (Exception e) {
             log.error(e.getMessage());
-            throw new EBiddingException(500, e.getMessage());
+            throw new BusinessException(BusinessCode.request_error);
         }
     }
 
@@ -58,12 +61,13 @@ public class HttpRequestService implements Loggable {
             ResponseEntity res = restTemplate.exchange(new URI(uri), HttpMethod.PUT, request, responseType);
             BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
             if (!response.getCode().equals("0")) {
-                throw new EBiddingException(response.getCode(), "request error");
+                Log.error("request error");
+                throw new BusinessException(BusinessCode.request_error);
             }
             return response.getData();
         } catch (Exception e) {
             log.error(e.getMessage());
-            throw new EBiddingException(500, e.getMessage());
+            throw new BusinessException(BusinessCode.request_error);
         }
     }
 
@@ -76,12 +80,12 @@ public class HttpRequestService implements Loggable {
             ResponseEntity res = restTemplate.exchange(new URI(uri), HttpMethod.GET, request, responseType);
             BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
             if (!response.getCode().equals("0")) {
-                throw new EBiddingException(response.getCode(), "request error");
+                Log.error("request error");
+                throw new BusinessException(BusinessCode.request_error);
             }
             return response.getData();
         } catch (Exception e) {
             log.error(e.getMessage());
-//            throw new EBiddingException(500, e.getMessage());
             return null;
         }
     }

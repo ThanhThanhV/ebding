@@ -1,17 +1,18 @@
 package com.xdp.service;
 
 import com.xdp.dto.VspPartCreateDto;
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.BiddingPackageCreateUpdateCommand;
 import com.xdp.command.VspPartCreateCommand;
 import com.xdp.dto.BiddingPackageItemDto;
 import com.xdp.dto.PurchaseRequisitionItemInterface;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
 import com.xdp.model.BiddingPackageItem;
 import com.xdp.model.BiddingPackageItemQuotation;
 import com.xdp.repository.BiddingPackageItemQuotationRepository;
 import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.PurchaseRequisitionItemRepository;
+import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.enums.BiddingPackageItemEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.i18n.LocaleContextHolder;
@@ -99,7 +100,7 @@ public class BiddingPackageItemService implements Loggable {
                     if (unAvailablePrItemKeyVal.containsKey(item.getPrItemId())) {
                         if (item.getQuantity() > unAvailablePrItemKeyVal.get(item.getPrItemId())) {
                             String errorMsg = MessageContext.getMessage("pr-item-unavailable", LocaleContextHolder.getLocale());
-                            throw new EBiddingException(500, errorMsg + " : " + item.getMaterialName());
+                            throw new BusinessException(errorMsg + " : " + item.getMaterialName());
                         }
                     }
 //            calculate net price, total amount
@@ -228,7 +229,7 @@ public class BiddingPackageItemService implements Loggable {
                             .build();
                     if (!reOffer.equals("0")) {
                         if (item.getNewPricePerItem() == null) {
-                            throw new EBiddingException(400, "new_price_per_item_is_empty");
+                            throw new BusinessException(BusinessCode.new_price_per_item_is_empty);
                         }
                         newQuotation.setNewPricePerItem(item.getNewPricePerItem());
                     }

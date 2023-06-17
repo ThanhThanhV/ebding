@@ -2,7 +2,6 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.BidsOpenReportCreateUpdateCommand;
 import com.xdp.command.BidsOpenReportStateCommand;
 import com.xdp.dto.*;
@@ -13,6 +12,7 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BidsOpenReport;
 import com.xdp.repository.BidsOpenReportRepository;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -250,7 +250,7 @@ public class BidsOpenReportService implements Loggable {
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         // nothing
-        BidsOpenReport bidsOpenReport = bidsOpenReportRepository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        BidsOpenReport bidsOpenReport = bidsOpenReportRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

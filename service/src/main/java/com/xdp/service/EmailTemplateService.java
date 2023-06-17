@@ -1,17 +1,18 @@
 package com.xdp.service;
 
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.ebiddinglib.services.EmailService;
 import com.xdp.ebiddinglib.services.dto.MailTemplateDto;
 import com.xdp.ebiddinglib.utils.enums.GroupMailEnum;
 import com.xdp.command.EmailTemplateCommand;
 import com.xdp.dto.EmailTemplateDto;
 import com.xdp.ebiddinglib.utils.enums.MailTemplateEnum;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EmailTemplate;
 import com.xdp.repository.EmailTemplateRepository;
+import com.xdp.utils.constant.ValidationCode;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
@@ -37,7 +38,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         command.setApplication("ebidding-service");
         MailTemplateDto config = _emailService.createMailContent(cid, uid, command);
         if (config.getId() == null) {
-            throw new EBiddingException(400, "cannot_create");
+            throw new BusinessException(ValidationCode.cannot_create_email_content);
         } else {
             StringBuilder emailGroup = new StringBuilder();
             for (String a : command.getEmailGroup()) {
@@ -72,7 +73,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         Optional<EmailTemplate> check = repository.findById(emailTemplateId);
 
         if (check.isEmpty()) {
-            throw new EBiddingException(400, "cannot_found");
+            throw new BusinessException(ValidationCode.not_found);
         }
 
         EmailTemplate emailTemplate = check.get();
@@ -106,7 +107,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         Optional<EmailTemplate> check = repository.findById(emailTemplateId);
 
         if (check.isEmpty()) {
-            throw new EBiddingException(400, "cannot_found");
+            throw new BusinessException(ValidationCode.not_found);
         }
 
         EmailTemplate emailTemplate = check.get();
@@ -187,7 +188,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         Optional<EmailTemplate> check = repository.findById(emailTemplateId);
 
         if (check.isEmpty()) {
-            throw new EBiddingException(400, "cannot_found");
+            throw new BusinessException(ValidationCode.not_found);
         }
         EmailTemplate emailTemplate = check.get();
 

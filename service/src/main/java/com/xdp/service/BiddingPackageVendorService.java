@@ -1,6 +1,6 @@
 package com.xdp.service;
 
-import com.xdp.ebidding.exception.EBiddingException;
+import com.esotericsoftware.minlog.Log;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
@@ -21,7 +21,9 @@ import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.VendorUserRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.StringFormat;
+import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
@@ -141,18 +143,19 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     entity.getEmail(), Constants.ENTITY_ACTIVE);
 
             if (existVendor) {
-                throw new EBiddingException(400, "email-existed");
+                throw new BusinessException(ValidationCode.email_existed);
             }
 
             return this.repository.save(entity);
         } catch (Exception ex) {
-            throw new EBiddingException(500, ex.getMessage());
+            Log.error(ex.getMessage());
+            throw new  BusinessException(BusinessCode.request_error);
         }
     }
 
     public BiddingPackageVendor update2(Long companyId, String userId, String id, BiddingPackageVendorUpdateCommand payload) {
         try {
-            BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+            BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
             // check email in list
             Optional<BiddingPackageVendor> existVendor = this.repository.findByBiddingPackageCodeAndEmailAndStatus(vendor.getBiddingPackageCode(),
@@ -160,7 +163,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
             if (existVendor.isPresent()) {
                 if (!Objects.equals(existVendor.get().getId(), vendor.getId())) {
-                    throw new EBiddingException(400, "email-existed");
+                    Log.error("email-existed");
+                    throw new BusinessException(ValidationCode.email_existed);
                 }
             }
 
@@ -181,13 +185,14 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             return this.repository.save(vendor);
 
         } catch (Exception ex) {
-            throw new EBiddingException(500, ex.getMessage());
+            Log.error(ex.getMessage());
+            throw new BusinessException(BusinessCode.request_error);
         }
     }
 
     public List<BiddingPackageVendor> bulkUpdateOrCreate(List<BiddingPackageVendorCreateCommand> payloads, String userId, Long companyId) {
         if (payloads.isEmpty()) {
-            throw new EBiddingException(400, "vendor_is_empty");
+            throw new BusinessException(ValidationCode.vendor_is_empty);
         }
         try {
             List<BiddingPackageVendor> vendors = new ArrayList<>();
@@ -197,10 +202,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
             for (BiddingPackageVendorCreateCommand item : payloads) {
                 if (item.getEmail() != null && !realVendors.add(item.getEmail())) {
-//                    Object[] data = {item.getTaxIdentificationNumber()};
-//                    String errorMsg = MessageContext.getMessage("vendor_is_duplicated" , data);
-//                    throw new EBiddingException("400", errorMsg);
-                    throw new EBiddingException(400, "email-existed");
+                    throw new BusinessException(ValidationCode.email_existed);
                 }
 
                 BiddingPackageVendor vendor = this.repository.findByBiddingPackageCodeAndCodeAndState(
@@ -240,7 +242,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             return result;
 
         } catch (Exception ex) {
-            throw new EBiddingException(400, ex.getMessage());
+            Log.error(ex.getMessage());
+            throw new BusinessException(BusinessCode.request_error);
         }
     }
 
@@ -264,7 +267,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     entity.getBiddingPackageCode(), entity.getEmail(), Constants.ENTITY_ACTIVE);
 
             if (existVendor) {
-                throw new EBiddingException(400, "email-existed");
+                throw new BusinessException(ValidationCode.email_existed);
             }
 
             // entity.setUserId(userId);
@@ -275,7 +278,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 // chưa đăng nhập, nếu email tồn tại trong vendor_user, cảnh báo:
                 boolean emailExist = vendorUserRepository.existsByCompanyIdAndEmail(companyId, entity.getEmail());
                 if (emailExist) {
-                    throw new EBiddingException(400, "email-existed");
+                    throw new BusinessException(ValidationCode.email_existed);
                 }
 
                 entity.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
@@ -296,12 +299,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             return entity;
 
         } catch (Exception ex) {
-            throw new EBiddingException(500, ex.getMessage());
+            Log.error(ex.getMessage());
+            throw new BusinessException(BusinessCode.request_error);
         }
     }
 
     public BiddingPackageVendor changeState(Long companyId, String userId, String id, BpVendorChangeStateCommand cmd) {
-        BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new EBiddingException(400, "find-not-found"));
+        BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         // check BpVendorEnum
         if (Objects.equals(cmd.getState(), "Confirmed")) {
             // kiểm tra, nếu đã có đại diện trùng trong gói thầu, yêu cầu hủy
@@ -313,7 +317,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     if (!Objects.equals(checkVendor.getId(), vendor.getId())) {
                         Object[] data = {vendor.getBiddingPackageCode(), vendor.getTaxIdentificationNumber(), checkVendor.getEmail()};
                         String errorMsg = MessageContext.getMessage("package-has-vendor-duplicate" , data);
-                        throw new EBiddingException("400", errorMsg);
+                        Log.error(errorMsg);
+                        throw new BusinessException(errorMsg);
                     }
                 }
             }
@@ -339,8 +344,11 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
 //                update number of vendor sent bidding document
                 StaticContextAccessor.getBean(BiddingPackageService.class).updateDocumentSentVendor(companyId, vendor.getBiddingPackageCode());
-            } else {
-                throw new EBiddingException(400, String.format("state: %s invalid to change", vendor.getState()));
+            }
+            else {
+                String str = String.format("state: %s invalid to change", vendor.getState());
+                Log.error(str);
+                throw new BusinessException(str);
             }
 
         } else if (Objects.equals(cmd.getState(), "Rejected")) {
@@ -348,14 +356,16 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         } else {
            // nothing ?
-            throw new EBiddingException(400, String.format("state: %s invalid to change", vendor.getState()));
+            String str = String.format("state: %s invalid to change", vendor.getState());
+            throw new BusinessException(str);
         }
         return this.repository.save(vendor);
     }
 
     @Transactional
     public BiddingPackageVendor changePushLetterState(Long companyId, String userId, String id, BpVendorChangePushLetterStateCommand cmd) {
-        BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found)
+        );
         // check BpVendorEnum
         // FIXME: cần check đủ hồ sơ đã nộp mới thực hiện xác nhận đủ hồ sơ
         if (Objects.equals(cmd.getState(), BpVendorPushStateEnum.WAITING.getValue())) {
@@ -375,7 +385,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     public BiddingPackageVendor updateUser(Long cid, String id, String userId, String vendorCode) {
         BiddingPackageVendor vendor = this.getById(id);
         if (vendorCode != null && !Objects.equals(vendor.getCode(), vendorCode)) {
-            throw new EBiddingException(400, "vendor code is not match");
+            throw new BusinessException(ValidationCode.vendor_code_is_not_match);
         }
         vendor.setState(BpVendorStateEnum.PENDING.getValue());
         vendor.setUserId(userId);
@@ -397,7 +407,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
     public void mappingVendor(Long companyId, BiddingPackageVendor biddingPackageVendor) {
         if (biddingPackageVendor.getTaxIdentificationNumber() == null) {
-            throw new EBiddingException(400, "tax identification number is empty");
+            throw new BusinessException(ValidationCode.tax_identification_number_is_empty);
         }
 
         String uri = String.format("%s/vendor/by-tax/%s", vendorUrl, biddingPackageVendor.getTaxIdentificationNumber());
@@ -470,7 +480,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
     public void submitBiddingPackageDocument(Long companyId, String biddingPackageCode, String userId) {
         BiddingPackageVendor biddingPackageVendor = repository.findByBiddingPackageCodeAndUserId(biddingPackageCode, userId)
-                .orElseThrow(() -> new EBiddingException(400, "not-found"));
+                .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         if (biddingPackageVendor.getSituation() == null || Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.NORMAL.getValue())) {
             biddingPackageVendor.setSubmitDate(new Date());
@@ -642,7 +652,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         BiddingPackageVendor vendor = this.getById(id);
         if (vendor.getPushLetterState() != null && vendor.getPushLetterState().equals(BpVendorPushStateEnum.WAITING.getValue())) {
             BiddingPackage biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class)
-                    .findByCodeAndStatus(vendor.getBiddingPackageCode(), ENTITY_ACTIVE).orElseThrow(() -> new EBiddingException(400, "not-found"));
+                    .findByCodeAndStatus(vendor.getBiddingPackageCode(), ENTITY_ACTIVE).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
             if (List.of(
                     BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.getValue(),
                     BiddingTypeEnum.DIRECT_PURCHASE.getValue(),
@@ -651,7 +661,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.getValue(),
                     BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.getValue()
             ).contains(biddingPackage.getBiddingType())) {
-                throw new EBiddingException(400, "vendor-is-not-sent-letter");
+                throw new BusinessException(BusinessCode.vendor_is_not_sent_letter);
             }
         }
     }
@@ -661,11 +671,11 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     }
 
     public BiddingPackageVendor changeSituationState(Long companyId, String userId, String id, HashMap<String, Object> cmd) {
-        BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new EBiddingException(400, "find-not-found"));
+        BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         try {
             String situationState = String.valueOf(cmd.get("state"));
 
-            if (SituationStateEnum.of(situationState) == null) throw new EBiddingException(400, "data_error");
+            if (SituationStateEnum.of(situationState) == null) throw new BusinessException(ValidationCode.situation_state_error);
 
             vendor.setSituationState(situationState);
 
@@ -678,7 +688,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         } catch (Exception ex) {
             log.error(ex.getMessage());
-            throw new EBiddingException(400, "data_error");
+            throw new BusinessException(BusinessCode.data_error);
         }
     }
 

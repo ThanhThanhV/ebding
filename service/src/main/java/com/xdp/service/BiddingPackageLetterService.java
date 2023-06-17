@@ -5,7 +5,6 @@ import com.xdp.command.BpLetterCreateUpdateCommand;
 import com.xdp.command.BpLetterCriteria;
 import com.xdp.command.BpLetterStateCommand;
 import com.xdp.dto.BiddingPackageLetterDto;
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -15,7 +14,9 @@ import com.xdp.model.BiddingPackageVendor;
 import com.xdp.repository.BiddingPackageLetterDecisionRepository;
 import com.xdp.repository.BiddingPackageLetterRepository;
 import com.xdp.utils.DateFormatter;
+import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.BpLetterStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import lombok.NonNull;
@@ -447,7 +448,7 @@ public class BiddingPackageLetterService implements Loggable {
                     .biddingDocumentPublish(command.getBiddingDocumentPublish())
                     .build();
         } else {
-            throw new EBiddingException(400, "cannot create/update");
+            throw new BusinessException(BusinessCode.cannot_create_update_bidding_package_letter);
         }
 
         BiddingPackageLetter result = biddingPackageLetterRepository.save(builder);
@@ -496,7 +497,7 @@ public class BiddingPackageLetterService implements Loggable {
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
         BiddingPackageLetter biddingPackageLetter = biddingPackageLetterRepository.findById(id)
-                .orElseThrow(() -> new EBiddingException(400, "not-found"));
+                .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

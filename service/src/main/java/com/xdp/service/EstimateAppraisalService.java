@@ -1,6 +1,5 @@
 package com.xdp.service;
 
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.EaCreateUpdateCommand;
 import com.xdp.command.EaStateCommand;
 import com.xdp.dto.EaCreateDto;
@@ -17,6 +16,7 @@ import com.xdp.model.EstimateAppraisal;
 import com.xdp.repository.EstimateAppraisalRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.EstimateAppraisalEnum;
 import lombok.RequiredArgsConstructor;
@@ -220,7 +220,7 @@ public class EstimateAppraisalService implements Loggable {
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        EstimateAppraisal estimateAppraisal = estimateAppraisalRepository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        EstimateAppraisal estimateAppraisal = estimateAppraisalRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

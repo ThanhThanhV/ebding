@@ -4,7 +4,7 @@ import com.google.gson.Gson;
 import com.xdp.command.*;
 import com.xdp.dto.AdjustInvitationDocumentDto;
 import com.xdp.dto.AdjustInvitationDocumentItemDto;
-import com.xdp.ebidding.exception.EBiddingException;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
@@ -13,6 +13,8 @@ import com.xdp.model.AdjustInvitationDocument;
 import com.xdp.model.AdjustInvitationDocumentItem;
 import com.xdp.repository.AdjustInvitationDocumentItemRepository;
 import com.xdp.repository.AdjustInvitationDocumentRepository;
+import com.xdp.utils.constant.BusinessCode;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.AdjustInvitationDocumentStateEnum;
 import com.xdp.utils.enums.BiddingReportStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
@@ -65,7 +67,7 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
 
     @Transactional
     public AdjustInvitationDocumentDto update(Long companyId, String actorId, String id, AdjustInvitationDocumentCommand command) {
-        AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new BusinessException(BusinessCode.not_found));
 
         BeanUtils.copyProperties(command, adjustInvitationDocument, "id", "letters", "state");
 
@@ -117,7 +119,7 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
 
     @Transactional
     public AdjustInvitationDocumentDto detail(Long companyId, String actorId, String id) {
-        AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new BusinessException(BusinessCode.not_found));
 
         List<AdjustInvitationDocumentItem> newAdjustInvitationDocumentItems = adjustInvitationDocumentItemRepository
                 .findByCompanyIdAndAdjustInvitationDocumentIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
@@ -130,14 +132,14 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
 
     @Transactional
     public AdjustInvitationDocument changeState(Long companyId, String actorId, String id, String state) {
-        AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new BusinessException(BusinessCode.not_found));
         //@@@FIXME: check state
         adjustInvitationDocument.setState(state);
         return repository.save(adjustInvitationDocument);
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new EBiddingException(400, "not-found"));
+        AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {

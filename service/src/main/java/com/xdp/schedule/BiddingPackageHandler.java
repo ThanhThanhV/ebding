@@ -1,14 +1,16 @@
 package com.xdp.schedule;
 
+import com.esotericsoftware.minlog.Log;
 import com.google.gson.JsonObject;
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.dto.PayloadSignResponseDto;
 import com.xdp.dto.ScheduleJobDto;
 import com.xdp.kafka.service.EventPublish;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.service.BiddingPackageService;
+import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.enums.BiddingPackageActionEnum;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import io.vertx.core.json.Json;
@@ -41,8 +43,9 @@ public class BiddingPackageHandler implements Handler {
             if (!supportTenantDefault && companyId != null) {
                 try {
                     tenantManager.setCurrentTenant(String.valueOf(companyId));
-                } catch (Exception e) {
-                    throw new EBiddingException(e.getMessage());
+                } catch (Exception ex) {
+                    Log.error(ex.getMessage());
+                    throw new BusinessException(BusinessCode.request_error);
                 }
             }
             if (Objects.equals(scheduleJobDto.getAction(), BiddingPackageActionEnum.CLOSE_PACKAGE.getValue())) {

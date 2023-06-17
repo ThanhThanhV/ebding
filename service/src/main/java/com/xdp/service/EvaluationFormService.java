@@ -1,6 +1,5 @@
 package com.xdp.service;
 
-import com.xdp.ebidding.exception.EBiddingException;
 import com.xdp.command.EvaluationFormCreateCommand;
 import com.xdp.command.EvaluationFormUpdateCommand;
 import com.xdp.dto.EvaluationFormDto;
@@ -14,6 +13,7 @@ import com.xdp.model.EvaluationForm;
 import com.xdp.model.EvaluationType;
 import com.xdp.repository.EvaluationFormRepository;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.EvaluationFormStateEnum;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.data.domain.Page;
@@ -152,7 +152,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         Optional<EvaluationForm> biddingDocumentOptional = repository.findById(id);
 
         if (biddingDocumentOptional.isEmpty()) {
-            throw new EBiddingException(400, "evaluation_form_not_found");
+            throw new BusinessException(ValidationCode.evaluation_form_not_found);
         }
         return biddingDocumentOptional.get();
     }
