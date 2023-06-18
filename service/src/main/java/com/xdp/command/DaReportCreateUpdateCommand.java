@@ -8,6 +8,7 @@ import lombok.extern.log4j.Log4j2;
 
 import javax.validation.constraints.NotNull;
 import java.io.Serializable;
+import java.util.Date;
 import java.util.List;
 
 @Data
@@ -76,4 +77,8 @@ public class DaReportCreateUpdateCommand implements Serializable {
     private List<AcCreateUpdateCommand> appraisalContents;
 
     private List<ProposeContractorCommand> proposeContractor;
+
+    private String code;
+
+    private Date reportDate;
 }

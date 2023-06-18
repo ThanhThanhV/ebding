@@ -11,6 +11,7 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.Document;
 import com.xdp.repository.DocumentRepository;
+import com.xdp.service.BiddingPackageService;
 import com.xdp.service.SingleContractService;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,6 +22,8 @@ import org.springframework.scheduling.annotation.Async;
 import org.springframework.scheduling.annotation.EnableAsync;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 
 @EnableAsync
 @Configuration
@@ -85,6 +88,24 @@ public class AsyncCommonListener {
             String uid = String.valueOf(data.get("uid"));
             String id = String.valueOf(data.get("id"));
             StaticContextAccessor.getBean(SingleContractService.class).integratePO(cid, uid, id);
+        } catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
+
+    @Async
+    @EventListener
+    public void syncAdjustAmount(AsyncAdjustAmountEvent event) throws Exception {
+        System.out.println("AsyncAdjustAmountEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            HashMap data = MapperUtils.map(event.data, HashMap.class);
+            Long cid = Long.valueOf((String) data.get("cid"));
+            Set<String> partCodes = MapperUtils.map(data.get("partCodes"), HashSet.class);
+            String biddingPackageCode = (String) data.get("biddingPackageCode");
+            String vendorCode = (String) data.get("vendorCode");
+
+            StaticContextAccessor.getBean(BiddingPackageService.class).syncAdjustAmount(cid, biddingPackageCode, vendorCode, partCodes);
+
         } catch (Exception ex) {
             Log.error(ex.getMessage());
         }

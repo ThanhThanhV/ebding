@@ -28,7 +28,9 @@ public class VendorSelectionPlanPart extends PersistableEntity<String> {
     private String id;
     private String partCode; // phần
     private String vendorSelectionPlanId;
+    private String biddingPackageCode;
     private BigDecimal generalNetPrice;
     private BigDecimal generalTaxAmount;
     private BigDecimal generalTotalAmount;
+    private BigDecimal finalTotalAmount; // là giá sau cùng, bao gồm sau điều chỉnh dự toán, mặc định bằng giá generalTotalAmount
 }

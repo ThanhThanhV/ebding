@@ -6,6 +6,8 @@ import com.google.gson.Gson;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
+import com.xdp.event.AsyncAdjustAmountEvent;
+import com.xdp.event.AsyncDownFileFromEOEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.MapperUtils;
@@ -24,6 +26,8 @@ import com.xdp.utils.enums.QuotationTypeEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -53,6 +57,8 @@ public class NegotiationContractReportService {
     private final ObjectMapper objectMapper;
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final HandleSituationLetterService handleSituationLetterService;
+    @Autowired
+    ApplicationEventPublisher publisher;
 
     @Transactional(readOnly = true)
     public Page<NegotiationContractReport> filter(Long companyId, String userId, String letter,
@@ -545,7 +551,7 @@ public class NegotiationContractReportService {
                 negotiationContractReportRepository.findById(negotiationContractReportId);
 
         if (check.isEmpty()) {
-            throw new BusinessException("appraisal_report_not_found");
+            throw new BusinessException(BusinessCode.not_found);
         }
 
         NegotiationContractReport negotiationContractReport = check.get();
@@ -733,15 +739,31 @@ public class NegotiationContractReportService {
                     changeUseCVDP(cid, uid, negotiationContractReport.getBiddingCode(), partCodes);
                 }
             }
-            if (state.equals("APPROVED") && (negotiationContractReport.getType().equals("CVDP") || negotiationContractReport.getType().equals("BCKQDP"))) {
 
-                evaluationDocumentService.sendNegotiation(cid, uid, new ArrayList<>(ids));
+            if (state.equals("APPROVED")) {
+                if (List.of("CVDP", "BCKQDP").contains(negotiationContractReport.getType())) {
+                    evaluationDocumentService.sendNegotiation(cid, uid, new ArrayList<>(ids));
+
+                    if (negotiationContractReport.getType().equals("BCKQDP")) {
+                        // kiểm tra xem có vượt dự toán ko, nếu vượt thì đồng bộ dữ liệu dự toán cho bidding-item, và part
+                        HashMap<String, Object> data = new HashMap<>(){{
+                           put("cid", cid);
+                           put("vendorCode", negotiationContractReport.getVendorCode());
+                           put("partCodes", partCodes);
+                           put("biddingPackageCode", negotiationContractReport.getBiddingCode());
+                        }};
+                        publisher.publishEvent(new AsyncAdjustAmountEvent(this, cid, 0, "syncAdjustAmount", data));
+                    }
+                }
+
+                // chot thong tin bao gia o bien ban dam phan
+                if (("BBDPHD").equals(negotiationContractReport.getType())) {
+                    confirmQuotationItems(negotiationContractReport);
+                }
             }
-//            chot thong tin bao gia o bien ban dam phan
-            if (("APPROVED").equals(state) && ("BBDPHD").equals(negotiationContractReport.getType())) {
-                confirmQuotationItems(negotiationContractReport);
-            }
+
             negotiationContractReport.setState(state);
+
         } else {
             throw new BusinessException(BusinessCode.final_evaluation_cannot_change_state);
         }

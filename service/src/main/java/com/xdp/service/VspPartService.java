@@ -62,9 +62,11 @@ public class VspPartService implements Loggable {
             VendorSelectionPlanPart vendorSelectionPlanPart = VendorSelectionPlanPart.builder()
                     .companyId(companyId)
                     .partCode(item.getPartCode())
+                    .biddingPackageCode(biddingPackageCode)
                     .generalNetPrice(item.getGeneralNetPrice())
                     .generalTaxAmount(item.getGeneralTaxAmount())
                     .generalTotalAmount(item.getGeneralTotalAmount())
+                    .finalTotalAmount(item.getGeneralTotalAmount())
                     .vendorSelectionPlanId(vendorSelectionPlanId)
                     .createBy(actor)
                     .build();
@@ -326,8 +328,6 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setNote(quo.getNote());
                             biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
                             biddingPackageItemQuotationDto.setType(quo.getType());
-                            biddingPackageItemQuotationDto.setOtherCost(quo.getOtherCost());
-                            biddingPackageItemQuotationDto.setPackCost(quo.getPackCost());
                             biddingPackageItemQuotationDto.setQuantity(item.getQuantity() != null ? BigDecimal.valueOf(item.getQuantity()) : BigDecimal.ZERO);
                             list.add(biddingPackageItemQuotationDto);
                         }
@@ -597,17 +597,9 @@ public class VspPartService implements Loggable {
             BigDecimal generalNetPrice = BigDecimal.ZERO;
             BigDecimal generalTotalAmount = BigDecimal.ZERO;
             BigDecimal generalPreAmount = BigDecimal.ZERO;
-            BigDecimal otherCost = BigDecimal.ZERO;
-            BigDecimal packCost = BigDecimal.ZERO;
+            BigDecimal otherCost = item.getOtherCost() == null ? BigDecimal.ZERO : item.getOtherCost();
+            BigDecimal packCost = item.getPackCost() == null ? BigDecimal.ZERO : item.getPackCost();
             BigDecimal generalTaxAmount = BigDecimal.ZERO;
-            if (item.getItems().size() > 0) {
-                if (item.getItems().get(0).getOtherCost() != null) {
-                    otherCost = item.getItems().get(0).getOtherCost();
-                }
-                if (item.getItems().get(0).getPackCost() != null) {
-                    packCost = item.getItems().get(0).getPackCost();
-                }
-            }
             for (BiddingPackageItemQuotationDto itemQuotationDto : item.getItems()) {
                 BigDecimal pricePerItem = itemQuotationDto.getPricePerItem() == null ? BigDecimal.ZERO : itemQuotationDto.getPricePerItem();
                 BigDecimal newPricePerItem = itemQuotationDto.getNewPricePerItem() == null ? pricePerItem : itemQuotationDto.getNewPricePerItem();
