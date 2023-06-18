@@ -14,10 +14,7 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
-import com.xdp.repository.BiddingPackageRepository;
-import com.xdp.repository.PolicyAndDeployRepository;
-import com.xdp.repository.PurchaseRequisitionRepository;
-import com.xdp.repository.VendorSelectionPlanRepository;
+import com.xdp.repository.*;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
@@ -49,11 +46,14 @@ public class BiddingPackageService implements Loggable {
     private final PolicyAndDeployRepository policyAndDeployRepository;
     private final StateService stateService;
     private final BiddingPackageItemService biddingPackageItemService;
+    private final BiddingPackageItemRepository biddingPackageItemRepository;
     private final BiddingPackageVendorService biddingPackageVendorService;
 
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
     private final ObjectMapper objectMapper;
     private final BpPartService bpPartService;
+    private final BiddingPackageItemQuotationRepository biddingPackageItemQuotationRepository;
+    private final VspPartRepository vspPartRepository;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
@@ -1044,5 +1044,61 @@ public class BiddingPackageService implements Loggable {
             getLogger().error(ex.getMessage());
             return new ArrayList<>();
         }
+    }
+
+    // cập nhật điều chỉnh dự toán cho phần và các item
+
+    /**
+     * * Về giá của từng item:
+     * báo giá item của nhà thầu kiến nghị trúng thầu từ field newPricePerItem với type = NEGOTIATION_PROTOCOL
+     * ở bảng bidding_package_item_quotation
+     * Lưu thông tin vào field price_per_unit_new bảng bidding_package_item
+     * * Về giá tổng chung:
+     * Tại bảng vendor_selection_part, cần lưu giá tổng điều chỉnh dự toán (thêm cột mới) tương đương với
+     * cột general_total_amount
+     * @param cid
+     * @param biddingPackageCode
+     * @param partCodes
+     */
+    public void syncAdjustAmount(Long cid, String biddingPackageCode, String vendorCode, Set<String> partCodes) {
+        // lấy danh sách item báo giá theo phần
+        List<BiddingPackageItemQuotation> biddingPackageItemQuotations = biddingPackageItemQuotationRepository.
+                findByVendorIdAndBiddingCodeAndPartCodeInAndType(vendorCode, biddingPackageCode, partCodes, QuotationTypeEnum.NEGOTIATION_PROTOCOL.getValue());
+
+        // apply tới biddingPackageItem
+        if (biddingPackageItemQuotations.isEmpty()) throw new BusinessException(BusinessCode.not_found);
+
+        HashMap<String, BigDecimal> newPricePerItemByItemId = new HashMap<>();
+        HashMap<String, BigDecimal> totalAmountByPartCode = new HashMap<>();
+
+        // @@@ FIXME: kiểm tra theo version, làm sao biết version nào cuối cùng ??
+        biddingPackageItemQuotations.forEach(item -> {
+            BigDecimal newPricePerItem = item.getNewPricePerItem() == null ? BigDecimal.ZERO : item.getNewPricePerItem();
+            newPricePerItemByItemId.put(item.getItemId(), newPricePerItem);
+
+            BigDecimal preAmount = item.getPreAmount() == null ? BigDecimal.ZERO : item.getPreAmount();
+            totalAmountByPartCode.put(item.getPartCode(),
+                    totalAmountByPartCode.getOrDefault(item.getPartCode(), BigDecimal.ZERO).add(preAmount));
+        });
+
+        // update price to package-item
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndIdInAndStatus(
+                cid, newPricePerItemByItemId.keySet(), Constants.ENTITY_ACTIVE);
+        biddingPackageItems.forEach(item -> {
+            if(newPricePerItemByItemId.containsKey(item.getId())) {
+                item.setPricePerUnitNew(newPricePerItemByItemId.get(item.getId()));
+            }
+        });
+        biddingPackageItemRepository.saveAll(biddingPackageItems);
+
+        // cập nhật tổng giá vào phần
+        List<VendorSelectionPlanPart> vendorSelectionPlanParts = vspPartRepository.findByBiddingPackageCodeAndPartCodeIn(
+                biddingPackageCode, totalAmountByPartCode.keySet());
+        vendorSelectionPlanParts.forEach(item -> {
+            if (totalAmountByPartCode.containsKey(item.getPartCode())) {
+                item.setFinalTotalAmount(totalAmountByPartCode.get(item.getPartCode()));
+            }
+        });
+        vspPartRepository.saveAll(vendorSelectionPlanParts);
     }
 }
