@@ -148,7 +148,7 @@ public class HandleSituationLetterService implements Loggable {
         List<HandleSituationLetter> handleSituationLetters = handleSituationLetterRepository.filter
                 (biddingPackageCode, Constants.ENTITY_ACTIVE, state);
         if(handleSituationLetters.isEmpty()){
-            throw new BusinessException("handle_situation_letter_not_found");
+            throw new BusinessException("handle_situation_letter_not_send");
         }
         if(StringUtils.isEmpty(method)){
             method = "RE_OFFER";
