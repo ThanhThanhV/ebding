@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.HsMethodEnum;
 import com.xdp.utils.enums.SituationStateEnum;
 import lombok.AllArgsConstructor;
@@ -9,6 +10,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Objects;
 
 @Data
@@ -21,6 +23,7 @@ public class PortalBiddingPackageDto {
     private Date closeBiddingDate; // thời gian phát hành
     private String biddingPackageCode;
     private String biddingPackageName;
+    private String biddingPackageState;
     private String biddingPackageVendorCode;
     private String formalName;
     private String taxIdentificationNumber;
@@ -42,14 +45,18 @@ public class PortalBiddingPackageDto {
     private String groupVersion;
 
     public Integer getAllowQuotion() {
-        // nếu xử lý tình huống là chào giá lại, hoăc ko có xử lý tình huống
-        // khi báo giá lần đầu, thì situation = NORMAL mặc định, groupVersion != null, = uuid
-        if ((situation == null || Objects.equals(situation, HsMethodEnum.NORMAL.getValue())) && groupVersion == null) {
-            return 1;
+        if (biddingPackageState == null) return 0;
+        if (!List.of(BiddingPackageEnum.INVITATION_BIDDING.getValue(),
+                BiddingPackageEnum.HANDLE_SITUATION.getValue()).contains(biddingPackageState))
 
-        } else if (Objects.equals(situation, HsMethodEnum.RE_OFFER.getValue())) {
-            if (Objects.equals(situationState, SituationStateEnum.REQUEST.getValue())) {
-                return 1;
+        if (BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackageState)) return 1;
+        if (BiddingPackageEnum.HANDLE_SITUATION.getValue().equals(biddingPackageState)) {
+            // nếu xử lý tình huống là chào giá lại, hoăc ko có xử lý tình huống
+            // khi báo giá lần đầu, thì situation = NORMAL mặc định, groupVersion != null, = uuid
+            if (Objects.equals(situation, HsMethodEnum.RE_OFFER.getValue())) {
+                if (Objects.equals(situationState, SituationStateEnum.REQUEST.getValue())) {
+                    return 1;
+                }
             }
         }
         return 0;

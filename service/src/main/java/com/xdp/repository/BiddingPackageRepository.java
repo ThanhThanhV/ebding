@@ -320,6 +320,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "       bp.id as biddingPackageId, " +
             "       bp.vendorSelectionMethod as vendorSelectionMethod, " +
             "       bp.currencyCode as currencyCode, " +
+            "       bp.state as biddingPackageState, " +
             "       bpv.code as biddingPackageVendorCode, " +
             "       bpv.formalName as formalName, " +
             "       bpv.taxIdentificationNumber as taxIdentificationNumber, " +

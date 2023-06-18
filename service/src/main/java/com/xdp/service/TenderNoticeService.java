@@ -50,6 +50,7 @@ import java.util.*;
 public class TenderNoticeService extends BaseService<TenderNotice, String, TenderNoticeRepository> implements Loggable {
 
     private static final String TENDER_INVITATION_NOTICE = "TBMT";
+    private static final String OPEN_BIDDING = "open";
     private static final String CLOSE_BIDDING = "complete";
     private static final String EXTEND_BIDDING = "reopen";
     private static final String CANCEL_BIDDING = "cancel";
@@ -538,7 +539,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         }
         TenderNotice result = check.get();
         result.setStatus(Constants.STATE_COMPLETED);
-        result.setStatusBidding("open");
+        result.setStatusBidding(OPEN_BIDDING);
         result.setUpdateBy(uid);
         Date now = new Date();
         result.setPostDate(now);
