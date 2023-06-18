@@ -54,10 +54,9 @@ public class TenderNoticeListDto {
     private Date createDate;
     private Boolean care;
     private Integer status;
-    private String statusBidding; // get list liên quan đến
+    private String statusBidding; // mapping tương ứng với trạng thái gói thầu để hiển thị trên portal
     private String state; // trạng thái gói thầu
     private String typeTenderNotice; // get list liên quan đến
     private Date closeNewBiddingDate;
     private Date openNewBiddingDate;
-    private String tenderNoticeState; // trạng thái của thông báo mời thầu
 }
