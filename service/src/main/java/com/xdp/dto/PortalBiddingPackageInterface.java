@@ -21,6 +21,7 @@ public interface PortalBiddingPackageInterface {
     String getVendorSelectionMethod();
     String getBiddingDocumentFeeUnit();
     String getCurrencyCode();
+    String getBiddingPackageState();
 
     // for situation
     String getSituation();
