@@ -62,9 +62,11 @@ public class VspPartService implements Loggable {
             VendorSelectionPlanPart vendorSelectionPlanPart = VendorSelectionPlanPart.builder()
                     .companyId(companyId)
                     .partCode(item.getPartCode())
+                    .biddingPackageCode(biddingPackageCode)
                     .generalNetPrice(item.getGeneralNetPrice())
                     .generalTaxAmount(item.getGeneralTaxAmount())
                     .generalTotalAmount(item.getGeneralTotalAmount())
+                    .finalTotalAmount(item.getGeneralTotalAmount())
                     .vendorSelectionPlanId(vendorSelectionPlanId)
                     .createBy(actor)
                     .build();

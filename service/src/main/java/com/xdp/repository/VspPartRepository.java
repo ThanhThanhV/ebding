@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface VspPartRepository extends BaseRepo<VendorSelectionPlanPart, String> {
@@ -13,4 +14,5 @@ public interface VspPartRepository extends BaseRepo<VendorSelectionPlanPart, Str
     List<VendorSelectionPlanPart> findByVendorSelectionPlanId(String vendorSelectionPlanId);
     Optional<VendorSelectionPlanPart> findByCompanyIdAndVendorSelectionPlanIdAndPartCode
             (Long companyId, String vendorSelectionPlanId, String partCode);
+    List<VendorSelectionPlanPart> findByBiddingPackageCodeAndPartCodeIn(String biddingPackageCode, Set<String> partCodes);
 }

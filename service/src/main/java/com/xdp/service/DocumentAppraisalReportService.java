@@ -79,6 +79,8 @@ public class DocumentAppraisalReportService implements Loggable {
                 .comment(command.getComment())
                 .propose(command.getPropose())
                 .createBy(actorId)
+                .code(command.getCode())
+                .reportDate(command.getReportDate())
                 .build();
         if(command.getBaseInfoLegalInfo() != null){
             report.setBaseInfoLegalInfo(convertObject(command.getBaseInfoLegalInfo()));
