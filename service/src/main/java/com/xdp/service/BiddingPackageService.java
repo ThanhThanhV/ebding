@@ -9,6 +9,7 @@ import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.BpCreateOrUpdateEvent;
 import com.xdp.event.BpDeleteEvent;
 import com.xdp.event.BpEvaluationCancelEvent;
+import com.xdp.event.BpStateChangeEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -464,18 +465,12 @@ public class BiddingPackageService implements Loggable {
             biddingPackage.setEvaluate(BpEvaluateEnum.ALLOW_OPEN.getValue());
         }
 
-//        update state of part by state of bidding package
-        List<String> exceptState = List.of(BiddingPackageEnum.TRANSFERRING_ASSIGNMENT.getValue()
-                , BiddingPackageEnum.TRANSFERRED_ASSIGNMENT.getValue()
-                , BiddingPackageEnum.HANDLE_SITUATION.getValue()
-                , BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue()
-        );
-        if (!exceptState.contains(nextState)) {
-            bpPartService.changeStateByBiddingPackage(companyId, biddingPackageCode, nextState);
-        }
-//        update state of tender notice
-        StaticContextAccessor.getBean(TenderNoticeService.class)
-                .changeStateByBiddingPackage(companyId, biddingPackageCode, nextState);
+        BpStateChangeDto data = BpStateChangeDto.builder()
+                .biddingPackageCode(biddingPackageCode)
+                .nextState(nextState)
+                .build();
+        applicationEventPublisher.publishEvent(new BpStateChangeEvent(companyId, data));
+
         return biddingPackageRepository.save(biddingPackage);
     }
 
