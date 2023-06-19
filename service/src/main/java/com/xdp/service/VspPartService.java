@@ -548,10 +548,11 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public Map<String, List<VspPartQuotationDto>> findQuotationOfVendor(Long companyId, String biddingPackageCode, List<String> type, String state) {
+    public Map<String, List<VspPartQuotationDto>> findQuotationOfVendor
+            (Long companyId, String biddingPackageCode, List<String> type, String state, String reOffer) {
 //  thực hiện tính toán báo giá của tất cả các nhà thầu của tất cả các phần ở hồ sơ nhà thầu
-        List<BiddingPackageItemQuotation> itemQuotations = biddingPackageItemQuotationRepository.findByBiddingCodeAndTypeInAndState
-                (biddingPackageCode, type, state);
+        List<BiddingPackageItemQuotation> itemQuotations = biddingPackageItemQuotationRepository.findByBiddingCodeAndTypeInAndStateAndReOffer
+                (biddingPackageCode, type, state, reOffer);
         List<BiddingPackageItemQuotation> finalItemQuotations = itemQuotations;
 //        lay du lieu bao gia de xu ly man hinh dieu chinh du toan
         if(List.of(QuotationTypeEnum.VENDOR_DOC.getValue(), QuotationTypeEnum.ADJUST.getValue()).containsAll(type)){
