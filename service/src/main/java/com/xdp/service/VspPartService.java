@@ -608,10 +608,10 @@ public class VspPartService implements Loggable {
             BigDecimal packCost = item.getPackCost() == null ? BigDecimal.ZERO : item.getPackCost();
             if(item.getItems() != null && item.getItems().size() > 0){
                 if(otherCost.compareTo(BigDecimal.ZERO) == 0){
-                    otherCost = item.getItems().get(0).getOtherCost();
+                    otherCost = item.getItems().get(0).getOtherCost() == null ? BigDecimal.ZERO : item.getItems().get(0).getOtherCost();
                 }
                 if(packCost.compareTo(BigDecimal.ZERO) == 0){
-                    packCost = item.getItems().get(0).getPackCost();
+                    packCost = item.getItems().get(0).getPackCost() == null ? BigDecimal.ZERO : item.getItems().get(0).getPackCost();
                 }
             }
             BigDecimal generalTaxAmount = BigDecimal.ZERO;
