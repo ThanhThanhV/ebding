@@ -2,19 +2,18 @@ package com.xdp.service;
 
 import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.xdp.ebiddinglib.services.NotificationService;
-import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
-import com.xdp.ebiddinglib.utils.enums.ContractTypeEnum;
-import com.xdp.ebiddinglib.utils.enums.TimeUnitEnum;
-import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.command.TenderNoticeCreateCommand;
 import com.xdp.command.TenderNoticeUpdateCommand;
 import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.FilterTenderNoticeDto;
 import com.xdp.dto.TenderNoticeListDto;
+import com.xdp.ebiddinglib.services.NotificationService;
+import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
+import com.xdp.ebiddinglib.utils.enums.ContractTypeEnum;
+import com.xdp.ebiddinglib.utils.enums.TimeUnitEnum;
+import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
@@ -619,10 +618,13 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     @Transactional
     public void changeStateByBiddingPackage(Long companyId, String biddingPackageCode, String state){
+        getLogger().info("change status bidding in tender notice by state '{}' of bidding package '{}' ",
+                state, biddingPackageCode);
         Optional<TenderNotice> tenderNoticeOptional = repository.findByBiddingCodeAndTypeAndStatusIn
                 (biddingPackageCode, TENDER_INVITATION_NOTICE, Set.of(Constants.STATE_COMPLETED));
 
         if (tenderNoticeOptional.isEmpty()) {
+            getLogger().info("Cannot find tender invitation notice of bidding package '{}' ", biddingPackageCode);
             return;
         }
         TenderNotice tenderNotice = tenderNoticeOptional.get();
