@@ -19,6 +19,7 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
     Page<BiddingPackageVendor> findByBiddingPackageCodeAndStatus(String biddingPackageCode, Integer status, Pageable pageable);
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndCode(String biddingPackageCode, String vendorCode);
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndCodeAndState(String biddingPackageCode, String vendorCode, String state);
+    Optional<BiddingPackageVendor> findTopByBiddingPackageCodeAndCodeAndStateIn(String biddingPackageCode, String vendorCode, Set<String> states);
 
     List<BiddingPackageVendor> findByBiddingPackageCodeAndIdNotIn(String biddingPackageCode, List<String> ids);
 

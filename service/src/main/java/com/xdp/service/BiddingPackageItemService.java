@@ -9,11 +9,15 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
 import com.xdp.model.BiddingPackageItem;
 import com.xdp.model.BiddingPackageItemQuotation;
+import com.xdp.model.BiddingPackageVendor;
 import com.xdp.repository.BiddingPackageItemQuotationRepository;
 import com.xdp.repository.BiddingPackageItemRepository;
+import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.PurchaseRequisitionItemRepository;
+import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.enums.BiddingPackageItemEnum;
+import com.xdp.utils.enums.BpVendorStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
@@ -33,6 +37,7 @@ public class BiddingPackageItemService implements Loggable {
     private final BiddingPackageItemRepository biddingPackageItemRepository;
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
     private final BiddingPackageItemQuotationRepository biddingPackageItemQuotationRepository;
+    private final BiddingPackageVendorRepository biddingPackageVendorRepository;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageItemDto> findByBiddingPackage(Long companyId, String biddingPackageCode, Pageable pageable) {
@@ -191,6 +196,14 @@ public class BiddingPackageItemService implements Loggable {
             createQuotationOfItemsByType(companyId, biddingPackageCode, idItems, vendorId, reOffer, type, vspPartCreateCommand);
         } else {
             updateQuotationOfItemsByType(biddingPackageCode, list, vspPartCreateCommand);
+        }
+
+        // update partCodes to biddingPackageVendor
+        BiddingPackageVendor biddingPackageVendor = biddingPackageVendorRepository.findTopByBiddingPackageCodeAndCodeAndStateIn(
+                biddingPackageCode, vendorId, BpVendorStateEnum.activation()).orElse(null);
+        if (biddingPackageVendor != null) {
+            biddingPackageVendor.setPartCodes(StringFormat.convertToString(partCodes, ";"));
+            biddingPackageVendorRepository.save(biddingPackageVendor);
         }
     }
 
