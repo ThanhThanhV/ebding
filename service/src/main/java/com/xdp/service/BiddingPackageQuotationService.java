@@ -26,25 +26,42 @@ public class BiddingPackageQuotationService implements Loggable {
 
     @Transactional(readOnly = true)
     public List<VendorAdjustQuotation> determineAdjustPrice(Long companyId, String biddingPackageCode, String reOffer, String biddingVersion) {
+//        function lay thong tin bao gia cua cac nha thau
+//        cau truc bao gia chi tiet: vendor code => List<Thông tin bao gia> theo phan
+//        cau truc bao gia chung tai bien ban mo ho so tai chinh/ ho so du thau: vendor code => List<Thong tin bao gia chung> theo phan
+//        neu cho chenh lech giưa bao gia chung va bao gia chi tiet thi tra ve vendor code => danh sach phan can dieu chịnh du toan
         List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsOpenReportService.findQuotationOfVendor(companyId, biddingPackageCode);
         Map<String, List<VspPartQuotationDto>> quotationInfoOfVendor = vspPartService.findQuotationOfVendor
-                (companyId, biddingPackageCode, QuotationTypeEnum.VENDOR_DOC.getValue(), QUOTED);
+                (companyId, biddingPackageCode, List.of(QuotationTypeEnum.VENDOR_DOC.getValue(),
+                        QuotationTypeEnum.ADJUST.getValue()), QUOTED, reOffer);
         Map<String, List<String>> map = new HashMap<>();
+
+        Map<String, List<BidsBaseInfoDto>> mapBids = new HashMap<>();
+        for(BidsBaseInfoDto item : bidsBaseInfoDtos){
+            if(!mapBids.containsKey(item.getVendorCode())){
+                mapBids.put(item.getVendorCode(), new ArrayList<>());
+            }
+            mapBids.get(item.getVendorCode()).add(item);
+        }
+
         for (Map.Entry<String, List<VspPartQuotationDto>> entry : quotationInfoOfVendor.entrySet()) {
-            for (BidsBaseInfoDto bidsBaseInfo : bidsBaseInfoDtos) {
+            for (Map.Entry<String, List<BidsBaseInfoDto>>  entryBids : mapBids.entrySet()) {
                 if (!map.containsKey(entry.getKey())) {
                     map.put(entry.getKey(), new ArrayList<>());
                 }
-                BigDecimal actualAmount = bidsBaseInfo.getActualAmount() == null ? BigDecimal.ZERO : bidsBaseInfo.getActualAmount();
                 for (VspPartQuotationDto quotationDto : entry.getValue()) {
-                    BigDecimal generalTotalAmount = quotationDto.getGeneralTotalAmount() == null ?
-                            BigDecimal.ZERO :
-                            quotationDto.getGeneralTotalAmount();
-                    if (CompareUtil.compare(bidsBaseInfo.getPartCode(), quotationDto.getPartCode())
-                            && actualAmount.compareTo(generalTotalAmount) != 0
-                            && CompareUtil.compare(entry.getKey(), quotationDto.getVendorCode())) {
-                        if(!map.get(entry.getKey()).contains(quotationDto.getPartCode())){
-                            map.get(entry.getKey()).add(quotationDto.getPartCode());
+                    for(BidsBaseInfoDto itemBids : entryBids.getValue()){
+                        BigDecimal generalTotalAmount = quotationDto.getGeneralTotalAmount() == null ?
+                                BigDecimal.ZERO :
+                                quotationDto.getGeneralTotalAmount();
+                        BigDecimal actualAmount = itemBids.getActualAmount() == null ? BigDecimal.ZERO :
+                                itemBids.getActualAmount();
+                        if (CompareUtil.compare(itemBids.getPartCode(), quotationDto.getPartCode())
+                                && CompareUtil.compare(entryBids.getKey(), quotationDto.getVendorCode())
+                                && actualAmount.compareTo(generalTotalAmount) != 0) {
+                            if (!map.get(entry.getKey()).contains(quotationDto.getPartCode())) {
+                                map.get(entry.getKey()).add(quotationDto.getPartCode());
+                            }
                         }
                     }
                 }
@@ -74,9 +91,9 @@ public class BiddingPackageQuotationService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public Map<String, List<VspPartQuotationDto>> findQuotationOfItems(Long companyId, String biddingPackageCode, String type) {
+    public Map<String, List<VspPartQuotationDto>> findQuotationOfItems(Long companyId, String biddingPackageCode, String type, String reOffer) {
         Map<String, List<VspPartQuotationDto>> quotationOfVendors = vspPartService.findQuotationOfVendor
-                (companyId, biddingPackageCode, type, QUOTED);
+                (companyId, biddingPackageCode, List.of(type), QUOTED, reOffer);
         Map<String, List<VspPartQuotationDto>> quotationOfPart = new HashMap<>();
         for (Map.Entry<String, List<VspPartQuotationDto>> entry : quotationOfVendors.entrySet()) {
             for (VspPartQuotationDto vspPartQuotationDto : entry.getValue()) {
