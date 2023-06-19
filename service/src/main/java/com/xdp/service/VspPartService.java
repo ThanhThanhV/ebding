@@ -548,13 +548,18 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public Map<String, List<VspPartQuotationDto>> findQuotationOfVendor(Long companyId, String biddingPackageCode, String type, String state) {
+    public Map<String, List<VspPartQuotationDto>> findQuotationOfVendor(Long companyId, String biddingPackageCode, List<String> type, String state) {
 //  thực hiện tính toán báo giá của tất cả các nhà thầu của tất cả các phần ở hồ sơ nhà thầu
-        List<BiddingPackageItemQuotation> itemQuotations = biddingPackageItemQuotationRepository.findByBiddingCodeAndTypeAndState
+        List<BiddingPackageItemQuotation> itemQuotations = biddingPackageItemQuotationRepository.findByBiddingCodeAndTypeInAndState
                 (biddingPackageCode, type, state);
+        List<BiddingPackageItemQuotation> finalItemQuotations = itemQuotations;
+//        lay du lieu bao gia de xu ly man hinh dieu chinh du toan
+        if(List.of(QuotationTypeEnum.VENDOR_DOC.getValue(), QuotationTypeEnum.ADJUST.getValue()).containsAll(type)){
+            finalItemQuotations = determineQuotationByLevelType(itemQuotations, QuotationTypeEnum.VENDOR_DOC.getValue());
+        }
         Map<String, Map<String, List<BiddingPackageItemQuotation>>> mapOfPart = new HashMap<>();
 
-        for (BiddingPackageItemQuotation itemQuotation : itemQuotations) {
+        for (BiddingPackageItemQuotation itemQuotation : finalItemQuotations) {
             if (!mapOfPart.containsKey(itemQuotation.getVendorId())) {
                 mapOfPart.put(itemQuotation.getVendorId(), new HashMap<>());
             }
@@ -597,8 +602,17 @@ public class VspPartService implements Loggable {
             BigDecimal generalNetPrice = BigDecimal.ZERO;
             BigDecimal generalTotalAmount = BigDecimal.ZERO;
             BigDecimal generalPreAmount = BigDecimal.ZERO;
+
             BigDecimal otherCost = item.getOtherCost() == null ? BigDecimal.ZERO : item.getOtherCost();
             BigDecimal packCost = item.getPackCost() == null ? BigDecimal.ZERO : item.getPackCost();
+            if(item.getItems() != null && item.getItems().size() > 0){
+                if(otherCost.compareTo(BigDecimal.ZERO) == 0){
+                    otherCost = item.getItems().get(0).getOtherCost();
+                }
+                if(packCost.compareTo(BigDecimal.ZERO) == 0){
+                    packCost = item.getItems().get(0).getPackCost();
+                }
+            }
             BigDecimal generalTaxAmount = BigDecimal.ZERO;
             for (BiddingPackageItemQuotationDto itemQuotationDto : item.getItems()) {
                 BigDecimal pricePerItem = itemQuotationDto.getPricePerItem() == null ? BigDecimal.ZERO : itemQuotationDto.getPricePerItem();
