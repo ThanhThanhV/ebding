@@ -4,6 +4,7 @@ import lombok.Getter;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 @Getter
 public enum BpVendorStateEnum {
@@ -36,6 +37,12 @@ public enum BpVendorStateEnum {
                 NO_CONTRACTOR.getValue(),
                 NO_ACCOUNT.getValue(),
                 PENDING.getValue(),
+                IN_PROGRESS.getValue(),
+                APPROVED.getValue());
+    }
+
+    public static Set<String> activation () {
+        return Set.of(
                 IN_PROGRESS.getValue(),
                 APPROVED.getValue());
     }
