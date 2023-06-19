@@ -32,7 +32,8 @@ public class BiddingPackageQuotationService implements Loggable {
 //        neu cho chenh lech giưa bao gia chung va bao gia chi tiet thi tra ve vendor code => danh sach phan can dieu chịnh du toan
         List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsOpenReportService.findQuotationOfVendor(companyId, biddingPackageCode);
         Map<String, List<VspPartQuotationDto>> quotationInfoOfVendor = vspPartService.findQuotationOfVendor
-                (companyId, biddingPackageCode, List.of(QuotationTypeEnum.VENDOR_DOC.getValue(), QuotationTypeEnum.ADJUST.getValue()), QUOTED);
+                (companyId, biddingPackageCode, List.of(QuotationTypeEnum.VENDOR_DOC.getValue(),
+                        QuotationTypeEnum.ADJUST.getValue()), QUOTED, reOffer);
         Map<String, List<String>> map = new HashMap<>();
 
         Map<String, List<BidsBaseInfoDto>> mapBids = new HashMap<>();
@@ -90,9 +91,9 @@ public class BiddingPackageQuotationService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public Map<String, List<VspPartQuotationDto>> findQuotationOfItems(Long companyId, String biddingPackageCode, String type) {
+    public Map<String, List<VspPartQuotationDto>> findQuotationOfItems(Long companyId, String biddingPackageCode, String type, String reOffer) {
         Map<String, List<VspPartQuotationDto>> quotationOfVendors = vspPartService.findQuotationOfVendor
-                (companyId, biddingPackageCode, List.of(type), QUOTED);
+                (companyId, biddingPackageCode, List.of(type), QUOTED, reOffer);
         Map<String, List<VspPartQuotationDto>> quotationOfPart = new HashMap<>();
         for (Map.Entry<String, List<VspPartQuotationDto>> entry : quotationOfVendors.entrySet()) {
             for (VspPartQuotationDto vspPartQuotationDto : entry.getValue()) {
