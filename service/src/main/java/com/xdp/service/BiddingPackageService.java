@@ -58,7 +58,7 @@ public class BiddingPackageService implements Loggable {
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
                                           List<String> vendorSelectionMethod, List<String> contractType,
-                                          List<String> biddingPackageType, Integer isCanceled, Integer canCancel,
+                                          List<String> biddingPackageType,List<String> prNumbers, Integer isCanceled, Integer canCancel,
                                           Boolean canCreateDocumentary,
                                           Pageable pageable) {
         if (StringUtils.isEmpty(query)) {
@@ -79,6 +79,11 @@ public class BiddingPackageService implements Loggable {
         if (biddingPackageType == null || biddingPackageType.isEmpty()) {
             biddingPackageType = null;
         }
+
+        if (prNumbers == null || prNumbers.isEmpty()) {
+            prNumbers = null;
+        }
+
         if (isCanceled != null && isCanceled != 1) isCanceled = null;
         if (canCancel != null && canCancel != 1) canCancel = null;
         String overCostEstimate;
@@ -89,7 +94,7 @@ public class BiddingPackageService implements Loggable {
         } else overCostEstimate = null;
 
         Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filter(companyId, query, state, biddingType,
-                vendorSelectionMethod, contractType, biddingPackageType, isCanceled, canCancel, overCostEstimate, pageable);
+                vendorSelectionMethod, contractType, biddingPackageType,  prNumbers,isCanceled, canCancel, overCostEstimate, pageable);
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 
