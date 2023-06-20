@@ -70,6 +70,7 @@ public class BiddingPackageApprovalService implements Loggable {
                 .evaluationTime(command.getEvaluationTime())
                 .partNumber(command.getPartNumber())
                 .type(command.getType())
+                .authorLevel(command.getAuthorLevel())
                 .createBy(actorId)
                 .build();
         BiddingPackageApproval savedApproval = approvalRepository.save(biddingPackageApproval);
@@ -131,6 +132,7 @@ public class BiddingPackageApprovalService implements Loggable {
         biddingPackageApproval.setAdditionalGrounds(command.getAdditionalGrounds());
         biddingPackageApproval.setUpdateBy(actorId);
         biddingPackageApproval.setModifiedDate(Date.from(Instant.now()));
+        biddingPackageApproval.setAuthorLevel(command.getAuthorLevel());
         approvalRepository.save(biddingPackageApproval);
 
         if (BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equalsIgnoreCase(biddingPackageApproval.getType())) {
