@@ -119,7 +119,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     BidsOpenReportStateEnum.APPROVED.getValue(), null);
         }
 
-        if (bidsBaseInfoDtos.isEmpty()) {
+        if(bidsBaseInfoDtos.isEmpty()){
             return new ArrayList<>();
         }
 
@@ -314,7 +314,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             createEvaluation(cid, uid, listEvaluationTech);
 
-        } else if (list.size() == 0 && !command.getReOffer().equals("0")) {
+        }
+        else if (list.size() == 0 && !command.getReOffer().equals("0")) {
             // Tạo đánh giá tài chính với loại là Chào giá lại
             List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
 
@@ -345,17 +346,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 vendorEvaluationIds.add(item.getVendorCode());
             }
 
-            List<VspPartQuotationDto> listPartAndVendor = new ArrayList<>();
-            for (String vendorCode : listVendorCode) {
-                 listPartAndVendor.addAll(vspPartService.filterItemsByBiddingCode(cid, uid, command.getBiddingCode(), vendorCode, command.getReOffer(), "RE_OFFER", new ArrayList<>()));
 
-            }
-//            List<BidsBaseInfoDto> listPartAndVendor = bidsOpenReportService.findQuotationOfVendor(cid, command.getBiddingCode());
+            List<BidsBaseInfoDto> listPartAndVendor = bidsOpenReportService.findQuotationOfVendor(cid, command.getBiddingCode());
             Map<String, BigDecimal> totalPriceQuotation = new HashMap<>();
-            for (VspPartQuotationDto check : listPartAndVendor) {
-                totalPriceQuotation.put(check.getVendorCode() + check.getPartCode(), check.getGeneralTotalAmount());
-
+            for (BidsBaseInfoDto check : listPartAndVendor) {
+                totalPriceQuotation.put(check.getVendorCode() + check.getPartCode(), check.getBidAmount());
             }
+
             for (EvaluationDocumentCheckDto vendor : listVendorFilter) {
 
                 //check xem part nào có vendor nào
@@ -502,7 +499,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         BidsOpenReportStateEnum.APPROVED.getValue(), null);
             }
 //          temp comment code
-            if (bidsBaseInfoDtos.isEmpty()) {
+            if(bidsBaseInfoDtos.isEmpty()){
                 return new ArrayList<>();
             }
 
