@@ -94,6 +94,8 @@ public class SingleContract extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(500)")
     private String bankB;
     @Column(columnDefinition = "nvarchar(500)")
+    private String bankOwner;
+    @Column(columnDefinition = "nvarchar(500)")
     private String bankBranchB;
     @Column(columnDefinition = "nvarchar(500)")
     private String bankAddressB;
