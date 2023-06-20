@@ -69,4 +69,6 @@ public class BiddingPackageApproval extends PersistableEntity<String> {
     private String type;
 
     private String task;
+
+    private String authorLevel;
 }
