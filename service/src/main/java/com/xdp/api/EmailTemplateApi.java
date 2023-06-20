@@ -78,6 +78,7 @@ public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity test(@RequestHeader("cid") Long cid,
                                @RequestHeader("uid") String uid,
+                               @RequestParam(name = "query",required = false) String query,
                                @RequestParam(required = false) Set<String> typeMail,
                                @RequestParam(required = false) Set<String> channel,
                                @RequestParam(required = false) Set<String> locale,
@@ -85,7 +86,7 @@ public class EmailTemplateApi extends BaseApi<EmailTemplate, String> {
                                @RequestParam(required = false) Integer status,
                                Pageable pageable
     ) {
-        return ResponseUtils.handlerSuccess(service.getAllEmailTemplate(cid, uid, status, typeMail, channel, locale, emailGroup, pageable));
+        return ResponseUtils.handlerSuccess(service.getAllEmailTemplate(cid ,uid ,query ,status , typeMail, channel, locale, emailGroup, pageable));
     }
 
     @PutMapping("/change-status/{id}")

@@ -7,6 +7,7 @@ import com.xdp.command.BidsOpenReportStateCommand;
 import com.xdp.dto.*;
 import com.xdp.event.BidsOpenReportCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -25,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -221,11 +223,20 @@ public class BidsOpenReportService implements Loggable {
     public List<BidsBaseInfoDto> findQuotationOfVendor(Long companyId, String biddingPackageCode) {
         List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.filterByBiddingPackageAndTypeV2
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, List.of(BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue(),
-                        BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue()), BidsOpenReportStateEnum.APPROVED.getValue());
+                        BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue(), BidsOpenReportTypeEnum.PRICE_RE_OFFER_REPORT.getValue()),
+                        BidsOpenReportStateEnum.APPROVED.getValue());
         if (bidsOpenReports.isEmpty()) {
             throw new BusinessException("bids_open_report_not_approved");
         }
+        List<String> typeOfBidsOpenReports = bidsOpenReports.stream().map(BidsOpenReport::getType).collect(Collectors.toList());
         BidsOpenReport bidsOpenReport = bidsOpenReports.get(0);
+        if (typeOfBidsOpenReports.contains(BidsOpenReportTypeEnum.PRICE_RE_OFFER_REPORT.getValue())) {
+            bidsOpenReport = bidsOpenReports
+                    .stream()
+                    .filter(o -> CompareUtil.compare(BidsOpenReportTypeEnum.PRICE_RE_OFFER_REPORT.getValue(), o.getType()))
+                    .findFirst()
+                    .get();
+        }
         return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId(), true);
     }
 

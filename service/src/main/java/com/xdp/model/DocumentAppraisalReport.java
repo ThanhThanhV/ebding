@@ -116,7 +116,7 @@ public class DocumentAppraisalReport extends PersistableEntity<String> {
     private String task;
 
     //Số báo cáo
-    private String code;
+    private String reportNumber;
 
     //Ngày tạo báo cáo
     private Date reportDate;

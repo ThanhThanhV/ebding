@@ -129,8 +129,11 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         return result;
     }
 
-    public Page getAllEmailTemplate(Long cid, String uid, Integer status, Set<String> typeMail,
+    public Page getAllEmailTemplate(Long cid, String uid,String query,Integer status, Set<String> typeMail,
                                     Set<String> channel, Set<String> locale, Set<String> emailGroup, Pageable pageable) {
+        if (query == null || query.isEmpty()){
+            query = null;
+        }
         if (typeMail == null || typeMail.size() == 0) {
             typeMail = null;
         }
@@ -144,7 +147,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
             emailGroup = null;
         }
 
-        return repository.filterAndFind(typeMail, channel, locale, emailGroup, status, pageable);
+        return repository.filterAndFind(typeMail, channel, locale, emailGroup, status, query, pageable);
     }
 
     @Transactional(readOnly = true)

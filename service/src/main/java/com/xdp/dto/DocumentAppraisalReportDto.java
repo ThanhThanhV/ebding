@@ -79,7 +79,7 @@ public class DocumentAppraisalReportDto {
 
     private String appraisalTeamNo;
 
-    private String code;
+    private String reportNumber;
 
     private Date reportDate;
 
