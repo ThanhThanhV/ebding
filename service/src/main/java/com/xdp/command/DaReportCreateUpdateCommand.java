@@ -78,7 +78,7 @@ public class DaReportCreateUpdateCommand implements Serializable {
 
     private List<ProposeContractorCommand> proposeContractor;
 
-    private String code;
+    private String reportNumber;
 
     private Date reportDate;
 }
