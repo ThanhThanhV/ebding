@@ -134,6 +134,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .bankNumberB(command.getBankNumberB())
                 .bankB(command.getBankB())
                 .bankBranchB(command.getBankBranchB())
+                .bankOwner(command.getBankOwner())
                 .taxCodeB(command.getTaxCodeB())
                 .bankAddressB(command.getBankAddressB())
 
@@ -240,6 +241,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         singleContract.setBankNumberB(command.getBankNumberB());
         singleContract.setBankB(command.getBankB());
         singleContract.setBankBranchB(command.getBankBranchB());
+        singleContract.setBankBranchB(command.getBankOwner());
         singleContract.setTaxCodeB(command.getTaxCodeB());
 
         singleContract.setJointName(command.getJointName());
@@ -435,6 +437,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     // push PO to SAP
     @Transactional
     public String integratePO(Long cid, String uid, String id) {
+        String statusSync = "";
         POPushCommand pushCommand = new POPushCommand();
         POHeaderCommand poHeader = new POHeaderCommand();
         List<POItemCommand> poItems = new ArrayList<>();
@@ -449,225 +452,229 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             throw new BusinessException(BusinessCode.cannot_sync_because_po_not_approved);
         }
         SingleContract singleContract = singleContractOptional.get();
-        BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, singleContract.getBiddingCode());
+        if (singleContract.getSyncStatus() == null || singleContract.getSyncStatus().equals("NOT_SYNC")) {
+            BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, singleContract.getBiddingCode());
 
-        String biddingTypeCode = BiddingTypeCodeEnum.findByAbbr(biddingPackage.getBiddingType());
-        List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatusOrderByPartCode(id, Constants.ENTITY_ACTIVE);
+            String biddingTypeCode = BiddingTypeCodeEnum.findByAbbr(biddingPackage.getBiddingType());
+            List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatusOrderByPartCode(id, Constants.ENTITY_ACTIVE);
 
-        Set<String> ids = new HashSet<>();
-        Map<String, String> mappingRequester = new HashMap<>();
-        Map<String, String> mappingRequesterUnit = new HashMap<>();
-        Map<String, String> mappingPR = new HashMap<>();
-        String buyer = "";
-        buyer = biddingPackage.getBuyer();
-        for (SingleContractItem item : items) {
-            ids.add(item.getItemId());
-        }
+            Set<String> ids = new HashSet<>();
+            Map<String, String> mappingRequester = new HashMap<>();
+            Map<String, String> mappingRequesterUnit = new HashMap<>();
+            Map<String, String> mappingPR = new HashMap<>();
+            String buyer = "";
+            buyer = biddingPackage.getBuyer();
+            for (SingleContractItem item : items) {
+                ids.add(item.getItemId());
+            }
 
-        List<PurchaseRequisitionDto> prs = pr.filterByPrNumbers(cid, new HashSet<>(Arrays.asList(biddingPackage.getPrNumbers().split(","))));
+            List<PurchaseRequisitionDto> prs = pr.filterByPrNumbers(cid, new HashSet<>(Arrays.asList(biddingPackage.getPrNumbers().split(","))));
 
-        for (PurchaseRequisitionDto i : prs) {
-            mappingRequester.put(i.getPrNumber(), i.getRequester());
-            mappingRequesterUnit.put(i.getPrNumber(), i.getRequesterUnit());
-
-        }
-
-        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndIdInAndStatus(cid, ids, Constants.ENTITY_ACTIVE);
-
-        for (BiddingPackageItem biddingPackageItem : biddingPackageItems) {
-            mappingRequester.put(biddingPackageItem.getId(), biddingPackageItem.getPrNumber());
-        }
-
-        StringBuilder requester = new StringBuilder();
-        StringBuilder requestUnit = new StringBuilder();
-        for (PurchaseRequisitionDto prNumber : prs) {
-            requester.append(prNumber.getRequester()).append(",");
-            requestUnit.append(prNumber.getRequesterUnit()).append(",");
-        }
-        String requesterString = String.valueOf(requester);
-        String requestUnitString = String.valueOf(requestUnit);
-        requesterString = requesterString.substring(0, requesterString.length() - 1);
-        requestUnitString = requestUnitString.substring(0, requestUnitString.length() - 1);
-
-        VendorSelectionPlanDetailDto vendorSelectionPlanDetailDto = vendorSelectionPlanService.getDetailFromBidding(cid, singleContract.getBiddingCode(), Constants.PART_LEVEL);
-
-        Date now = Date.from(Instant.now());
-        String POCode = "";
-        if (singleContract.getPoCode() == null) {
-            POCode = String.valueOf(now.getTime()).substring(3, 13);
-        } else POCode = singleContract.getPoCode();
-
-        singleContract.setPoCode(POCode);
-
-        BigDecimal totalCost = new BigDecimal(0);
-        Integer countLine = 0;
-        Integer number = 1;
-
-
-        // ITEMS
-        for (SingleContractItem item : items) {
-            Optional<BiddingPackageItem> biddingPackageItem = biddingPackageItemRepository.findByIdAndStatus(item.getItemId(), Constants.ENTITY_ACTIVE);
-            String prLine = "";
-            if (biddingPackageItem.isPresent()) {
-                prLine = biddingPackageItem.get().getItemNumber();
+            for (PurchaseRequisitionDto i : prs) {
+                mappingRequester.put(i.getPrNumber(), i.getRequester());
+                mappingRequesterUnit.put(i.getPrNumber(), i.getRequesterUnit());
 
             }
 
-            POItemCommand itemCommand = POItemCommand.builder()
-                    .collectiveNumber(POCode)
-                    .collectiveNumberItem(String.valueOf(number))
-                    .requistion(mappingRequester.get(mappingPR.get(item.getItemId())))
-                    .supplyCode(item.getSupplyCode())
-                    .quantity(String.valueOf(item.getQuantity()).substring(0, String.valueOf(item.getQuantity()).length() - 3))
-                    .unit(item.getBaseUnit())
-                    .requestDate(singleContract.getCreateDate())
-                    .price(item.getPricePerItem() == null ? "0.00" : String.valueOf(item.getPricePerItem()))
-                    .currency(singleContract.getBiddingCurrency())
-                    .orderUnit(mappingRequesterUnit.get(mappingPR.get(item.getItemId())))
-                    .ZPLANT("1200")
-                    .wareHouseInput(String.valueOf(singleContract.getWarehouse()))
-                    .equipmentCode(item.getEquipmentCode())
-                    .tagCode(item.getTagCode())
-                    .WOCode(item.getWOCode())
-                    .WODescription(item.getWOdescription())
-                    .refPR(biddingPackage.getPrNumbers())
-                    .refPRLine(prLine)
-                    .taxCode(String.valueOf(item.getTax()).substring(0, String.valueOf(item.getTax()).length() - 3))
-                    .ZDEL("")
-                    .conditionCode1("ZDL2")
-                    .priceConditionCode1("0.00")
+            List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndIdInAndStatus(cid, ids, Constants.ENTITY_ACTIVE);
 
-                    .itemCurrency(singleContract.getBiddingCurrency())
-                    .note1(item.getDescription())
-                    .note2("")
-                    .build();
-            if (singleContract.getBiddingCurrency().equals("VND")) {
-                if (item.getSalePrice() == null){
-                    itemCommand.setPriceConditionCode1(String.valueOf(0));
-                } else {
-                    itemCommand.setPriceConditionCode1(
-                            String.valueOf(item.getSalePrice()).substring(0, String.valueOf(item.getSalePrice() == null ? "0.00" : item.getSalePrice()).length() - 3));
+            for (BiddingPackageItem biddingPackageItem : biddingPackageItems) {
+                mappingRequester.put(biddingPackageItem.getId(), biddingPackageItem.getPrNumber());
+            }
+
+            StringBuilder requester = new StringBuilder();
+            StringBuilder requestUnit = new StringBuilder();
+            for (PurchaseRequisitionDto prNumber : prs) {
+                requester.append(prNumber.getRequester()).append(",");
+                requestUnit.append(prNumber.getRequesterUnit()).append(",");
+            }
+            String requesterString = String.valueOf(requester);
+            String requestUnitString = String.valueOf(requestUnit);
+            requesterString = requesterString.substring(0, requesterString.length() - 1);
+            requestUnitString = requestUnitString.substring(0, requestUnitString.length() - 1);
+
+            VendorSelectionPlanDetailDto vendorSelectionPlanDetailDto = vendorSelectionPlanService.getDetailFromBidding(cid, singleContract.getBiddingCode(), Constants.PART_LEVEL);
+
+            Date now = Date.from(Instant.now());
+            String POCode = "";
+            if (singleContract.getPoCode() == null) {
+                POCode = String.valueOf(now.getTime()).substring(3, 13);
+            } else POCode = singleContract.getPoCode();
+
+            singleContract.setPoCode(POCode);
+
+            BigDecimal totalCost = new BigDecimal(0);
+            Integer countLine = 0;
+            Integer number = 1;
+
+
+            // ITEMS
+            for (SingleContractItem item : items) {
+                Optional<BiddingPackageItem> biddingPackageItem = biddingPackageItemRepository.findByIdAndStatus(item.getItemId(), Constants.ENTITY_ACTIVE);
+                String prLine = "";
+                if (biddingPackageItem.isPresent()) {
+                    prLine = biddingPackageItem.get().getItemNumber();
+
                 }
 
-                itemCommand.setPrice(
-                        String.valueOf(item.getPricePerItem()).substring(0, String.valueOf(item.getPricePerItem()).length() - 3));
+                POItemCommand itemCommand = POItemCommand.builder()
+                        .collectiveNumber(POCode)
+                        .collectiveNumberItem(String.valueOf(number))
+                        .requistion(mappingRequester.get(mappingPR.get(item.getItemId())))
+                        .supplyCode(item.getSupplyCode())
+                        .quantity(String.valueOf(item.getQuantity()).substring(0, String.valueOf(item.getQuantity()).length() - 3))
+                        .unit(item.getBaseUnit())
+                        .requestDate(singleContract.getCreateDate())
+                        .price(item.getPricePerItem() == null ? "0.00" : String.valueOf(item.getPricePerItem()))
+                        .currency(singleContract.getBiddingCurrency())
+                        .orderUnit(mappingRequesterUnit.get(mappingPR.get(item.getItemId())))
+                        .ZPLANT("1200")
+                        .wareHouseInput(String.valueOf(singleContract.getWarehouse()))
+                        .equipmentCode(item.getEquipmentCode())
+                        .tagCode(item.getTagCode())
+                        .WOCode(item.getWOCode())
+                        .WODescription(item.getWOdescription())
+                        .refPR(biddingPackage.getPrNumbers())
+                        .refPRLine(prLine)
+                        .taxCode(String.valueOf(item.getTax()).substring(0, String.valueOf(item.getTax()).length() - 3))
+                        .ZDEL("")
+                        .conditionCode1("ZDL2")
+                        .priceConditionCode1("0.00")
+
+                        .itemCurrency(singleContract.getBiddingCurrency())
+                        .note1(item.getDescription())
+                        .note2("")
+                        .build();
+                if (singleContract.getBiddingCurrency().equals("VND")) {
+                    if (item.getSalePrice() == null){
+                        itemCommand.setPriceConditionCode1(String.valueOf(0));
+                    } else {
+                        itemCommand.setPriceConditionCode1(
+                                String.valueOf(item.getSalePrice()).substring(0, String.valueOf(item.getSalePrice() == null ? "0.00" : item.getSalePrice()).length() - 3));
+                    }
+
+                    itemCommand.setPrice(
+                            String.valueOf(item.getPricePerItem()).substring(0, String.valueOf(item.getPricePerItem()).length() - 3));
+                }
+                if (item.getSalePrice() != null) {
+                    itemCommand.setConditionCode1("ZDL2");
+                }
+
+                poItems.add(itemCommand);
+                // tính toán các phí cho HEADER
+                totalCost = totalCost.add(item.getOtherCost() == null ? new BigDecimal(0) : item.getOtherCost()).add(item.getPackCost() == null ? new BigDecimal(0) : item.getPackCost());
+                countLine++;
+                number++;
             }
-            if (item.getSalePrice() != null) {
-                itemCommand.setConditionCode1("ZDL2");
+            String departmentCode = "";
+            List<DepartmentDto> listDepartment = request.getDepartment(uid, cid, biddingPackage.getBuyerUnit(), "/department/filter");
+            if (listDepartment.size() > 0) {
+                departmentCode = listDepartment.get(0).getCenter();
             }
 
-            poItems.add(itemCommand);
-            // tính toán các phí cho HEADER
-            totalCost = totalCost.add(item.getOtherCost() == null ? new BigDecimal(0) : item.getOtherCost()).add(item.getPackCost() == null ? new BigDecimal(0) : item.getPackCost());
-            countLine++;
-            number++;
-        }
-        String departmentCode = "";
-        List<DepartmentDto> listDepartment = request.getDepartment(uid, cid, biddingPackage.getBuyerUnit(), "/department/filter");
-        if (listDepartment.size() > 0) {
-            departmentCode = listDepartment.get(0).getCenter();
-        }
+            poHeader = POHeaderCommand.builder()
+                    .contractType(singleContract.getContractType())
+                    .paymentType("")
+                    .vendorCode(singleContract.getVendorCode())
+                    .createDate(singleContract.getCreateDate())
+                    .POCode(POCode)
+                    .ZPGORG("1000")
+                    .officeCode(departmentCode)
+                    .description(singleContract.getNote())
+                    .letterNumber(singleContract.getLetterNumber())
+                    .signDay(singleContract.getSignDay())
+                    .requestBy(requesterString)
+                    .buyer(buyer)
+                    .officeRequest(singleContract.getRequestUnit())
+                    .incontermType(singleContract.getIncontermVersion())
+                    .incontermVersion(singleContract.getIncontermType())
 
-        poHeader = POHeaderCommand.builder()
-                .contractType(singleContract.getContractType())
-                .paymentType("")
-                .vendorCode(singleContract.getVendorCode())
-                .createDate(singleContract.getCreateDate())
-                .POCode(POCode)
-                .ZPGORG("1000")
-                .officeCode(departmentCode)
-                .description(singleContract.getNote())
-                .letterNumber(singleContract.getLetterNumber())
-                .signDay(singleContract.getSignDay())
-                .requestBy(requesterString)
-                .buyer(buyer)
-                .officeRequest(singleContract.getRequestUnit())
-                .incontermType(singleContract.getIncontermVersion())
-                .incontermVersion(singleContract.getIncontermType())
-
-                .surchargeHeader1(BigDecimal.valueOf(0).compareTo(totalCost) == 0 ? "" : "item") // luôn trả về string = "item"
-                .priceCondition1(String.valueOf(totalCost))
-                .surchargeHeader2("")
-                .priceCondition2("")
-                .surchargeHeader3("")
-                .priceCondition3("")
-                .surchargeHeader4("")
-                .priceCondition4("")
-                .currencyHeader(singleContract.getBiddingCurrency())
-                .lineNumber(String.valueOf(countLine))
-                .attachments(new ArrayList<>())
-                .zldb("")
-                .znqdpdkhlcnt(vendorSelectionPlanDetailDto.getSignDay())
-                .zndkkkhd(singleContract.getSignDay())
-                .ztotruong("")
-                .zlcnt(biddingTypeCode)
-                .build();
-        if (poHeader.getCurrencyHeader().equals("VND")) {
-            poHeader.setPriceCondition1(String.valueOf(new BigDecimal(poHeader.getPriceCondition1()).intValue()));
-        }
-
-        if (singleContract.getLocationRecieve() != null) {
-            int locationLength = singleContract.getLocationRecieve().length() - 1;
-            if (locationLength < 70) {
-                poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, locationLength));
-                poHeader.setLocation2("");
-            } else {
-                poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, 69));
-                poHeader.setLocation2(singleContract.getLocationRecieve().substring(79));
+                    .surchargeHeader1(BigDecimal.valueOf(0).compareTo(totalCost) == 0 ? "" : "item") // luôn trả về string = "item"
+                    .priceCondition1(String.valueOf(totalCost))
+                    .surchargeHeader2("")
+                    .priceCondition2("")
+                    .surchargeHeader3("")
+                    .priceCondition3("")
+                    .surchargeHeader4("")
+                    .priceCondition4("")
+                    .currencyHeader(singleContract.getBiddingCurrency())
+                    .lineNumber(String.valueOf(countLine))
+                    .attachments(new ArrayList<>())
+                    .zldb("")
+                    .znqdpdkhlcnt(vendorSelectionPlanDetailDto.getSignDay())
+                    .zndkkkhd(singleContract.getSignDay())
+                    .ztotruong("")
+                    .zlcnt(biddingTypeCode)
+                    .build();
+            if (poHeader.getCurrencyHeader().equals("VND")) {
+                poHeader.setPriceCondition1(String.valueOf(new BigDecimal(poHeader.getPriceCondition1()).intValue()));
             }
-        }
 
-        //FILES
+            if (singleContract.getLocationRecieve() != null) {
+                int locationLength = singleContract.getLocationRecieve().length() - 1;
+                if (locationLength < 70) {
+                    poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, locationLength));
+                    poHeader.setLocation2("");
+                } else {
+                    poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, 69));
+                    poHeader.setLocation2(singleContract.getLocationRecieve().substring(79));
+                }
+            }
 
-        List<ReceiveEOfficeItemCommand> listFiles = Arrays.asList(new Gson().fromJson(singleContract.getAttachments(), ReceiveEOfficeItemCommand[].class));
+            //FILES
 
-        for (ReceiveEOfficeItemCommand file : listFiles) {
-            AttachmentsDto attachmentsDto = new AttachmentsDto();
-            attachmentsDto.setID(file.getId());
-            attachmentsDto.setFileName(file.getFileName());
-            attachmentsDto.setFileUrl(file.getFileUrl());
-            poAttachment.add(attachmentsDto);
-        }
-        pushCommand.setPoHeader(poHeader);
-        pushCommand.setItems(poItems);
-        pushCommand.setFiles(poAttachment);
-        pushCommand.setError(poError);
+            List<ReceiveEOfficeItemCommand> listFiles = Arrays.asList(new Gson().fromJson(singleContract.getAttachments(), ReceiveEOfficeItemCommand[].class));
 
-        JsonObject payload = JsonObject.mapFrom(pushCommand);
+            for (ReceiveEOfficeItemCommand file : listFiles) {
+                AttachmentsDto attachmentsDto = new AttachmentsDto();
+                attachmentsDto.setID(file.getId());
+                attachmentsDto.setFileName(file.getFileName());
+                attachmentsDto.setFileUrl(file.getFileUrl());
+                poAttachment.add(attachmentsDto);
+            }
+            pushCommand.setPoHeader(poHeader);
+            pushCommand.setItems(poItems);
+            pushCommand.setFiles(poAttachment);
+            pushCommand.setError(poError);
 
-        ResponseEntity res = push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-po");
+            JsonObject payload = JsonObject.mapFrom(pushCommand);
 
-        BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
+            ResponseEntity res = push.pushData(cid, Constants.SYSTEM, "vi", payload, "/eprocure-to-sap/push-po");
+
+            BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
             Map<String, Object> data = (Map<String, Object>) response.getData();
-        Map<String, Object> dataBody = (Map<String, Object>) data.get("body");
-        Map<String, Object> dataData = (Map<String, Object>) dataBody.get("data");
-        List<Map<String, Object>> list = (List<Map<String, Object>>) dataData.get("content");
-        Integer statuscode = (Integer) list.get(0).get("statuscode");
-        String poNumber = "";
-        if (statuscode == 1) {
+            Map<String, Object> dataBody = (Map<String, Object>) data.get("body");
+            Map<String, Object> dataData = (Map<String, Object>) dataBody.get("data");
+            List<Map<String, Object>> list = (List<Map<String, Object>>) dataData.get("content");
+            Integer statuscode = (Integer) list.get(0).get("statuscode");
+            String poNumber = "";
+            if (statuscode == 1) {
 
-            List<Map<String, Object>> listData = (List) list.get(0).get("data");
-            if (listData.size() > 0) {
-                poNumber = String.valueOf(MapperUtils.map(listData.get(0), HashMap.class).get("ponumber"));
+                List<Map<String, Object>> listData = (List) list.get(0).get("data");
+                if (listData.size() > 0) {
+                    poNumber = String.valueOf(MapperUtils.map(listData.get(0), HashMap.class).get("ponumber"));
+                }
             }
+
+            PoReceiveCommand body = PoReceiveCommand.builder()
+                    .poCode(POCode)
+                    .poNumber(poNumber)
+                    .build();
+
+            if (statuscode == 1) {
+                body.setStatus("SYNCED");
+                statusSync = body.getStatus();
+                recievePONumber(cid, uid, body);
+            } else if (statuscode == 2) {
+                body.setStatus("NOT_SYNC");
+                statusSync = body.getStatus();
+                recievePONumber(cid, uid, body);
+            }
+
+            repository.save(singleContract);
         }
 
-        PoReceiveCommand body = PoReceiveCommand.builder()
-                .poCode(POCode)
-                .poNumber(poNumber)
-                .build();
-
-        if (statuscode == 1) {
-            body.setStatus("SYNCED");
-            recievePONumber(cid, uid, body);
-        } else if (statuscode == 2) {
-            body.setStatus("NOT_SYNC");
-            recievePONumber(cid, uid, body);
-        }
-
-        repository.save(singleContract);
-
-        return body.getStatus();
+        return statusSync;
     }
 
     @Transactional
@@ -683,6 +690,23 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
     @Transactional
     public void recievePONumber(Long cid, String uid, PoReceiveCommand command) {
+        Optional<SingleContract> singleContract = repository.findByPoCodeAndStatus(command.getPoCode(), Constants.ENTITY_ACTIVE);
+        if (singleContract.isEmpty()) {
+            getLogger("fail");
+        } else {
+            if (command.getPoNumber() != null) {
+                if (!command.getPoNumber().equals("")) {
+                    singleContract.get().setPoNumber(command.getPoNumber());
+                }
+            }
+            singleContract.get().setSyncStatus(command.getStatus());
+            repository.save(singleContract.get());
+        }
+
+    }
+
+    @Transactional
+    public void pushEPO(Long cid, String uid, PoReceiveCommand command) {
         Optional<SingleContract> singleContract = repository.findByPoCodeAndStatus(command.getPoCode(), Constants.ENTITY_ACTIVE);
         if (singleContract.isEmpty()) {
             getLogger("fail");
