@@ -957,7 +957,9 @@ public class NegotiationContractReportService {
 
 //        List<VendorEvaluationDto> evaDto = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
 
-        List<HsLetterShortDto> listHandle = handleSituationLetterService.filterVendorsByBiddingPackage(cid, biddingCode, "INVITE_NEGOTIATE", "PROPOSE", true, null, null, null);
+        List<HsLetterShortDto> listHandle = handleSituationLetterService.filterVendorsByBiddingPackage
+                (cid, biddingCode, "INVITE_NEGOTIATE",  "PROPOSE", true,
+                        "SENT", null, reOffer);
         List<HandleSituationVendorDto> evaDto = new ArrayList<>();
         if (listHandle.size() > 0) {
             evaDto = listHandle.get(0).getVendors();
@@ -976,6 +978,7 @@ public class NegotiationContractReportService {
                     dto.setRank(vendorDone.getRank());
                     dto.setVendorName(vendorDone.getVendorName());
                     dto.setVendorCode(vendorDone.getVendorCode());
+                    listVendor.add(dto);
                 }
             }
             part.setVendor(listVendor);
