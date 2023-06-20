@@ -155,6 +155,8 @@ public class DocumentAppraisalReportService implements Loggable {
         documentAppraisalReport.setComment(command.getComment());
         documentAppraisalReport.setAppraisalTeamPropose(command.getAppraisalTeamPropose());
         documentAppraisalReport.setUpdateBy(actorId);
+        documentAppraisalReport.setCode(command.getCode());
+        documentAppraisalReport.setReportDate(command.getReportDate());
         if(command.getBaseInfoLegalInfo() != null){
             documentAppraisalReport.setBaseInfoLegalInfo(convertObject(command.getBaseInfoLegalInfo()));
         }
