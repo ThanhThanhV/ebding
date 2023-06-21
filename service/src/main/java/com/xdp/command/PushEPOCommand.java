@@ -1,8 +1,7 @@
 package com.xdp.command;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.xdp.dto.AttachmentsDto;
-import com.xdp.dto.ErrorDto;
+import com.xdp.dto.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -10,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
 import java.util.List;
 
@@ -34,11 +34,11 @@ public class PushEPOCommand implements Serializable {
     @JsonProperty("PartnerCode")
     private String PartnerCode;
     @JsonProperty("DurationDate")
-    private SimpleDateFormat DurationDate;
+    private String DurationDate;
     @JsonProperty("Signer")
     private String Signer;
     @JsonProperty("SignedDate")
-    private SimpleDateFormat SignedDate;
+    private String SignedDate;
     @JsonProperty("DepartmentCode")
     private String DepartmentCode;
     @JsonProperty("Implementer")
@@ -50,13 +50,13 @@ public class PushEPOCommand implements Serializable {
     @JsonProperty("NoAmount")
     private Integer NoAmount;
     @JsonProperty("Amount")
-    private Integer Amount;
+    private BigDecimal Amount;
     @JsonProperty("CurrencyType")
     private String CurrencyType;
     @JsonProperty("Appendix")
     private String Appendix;
     @JsonProperty("File")
-    private String File;
+    private List<AttachmentsBtecDto> File;
     @JsonProperty("PartnerBankNumber")
     private String PartnerBankNumber;
     @JsonProperty("PartnerBankAccount")
@@ -64,7 +64,7 @@ public class PushEPOCommand implements Serializable {
     @JsonProperty("PartnerBankName")
     private String PartnerBankName;
     @JsonProperty("EstimatePlan")
-    private String EstimatePlan;
+    private List<PaymentTermDetailDto> PaymentPlans;
     @JsonProperty("Nothing")
-    private Integer Nothing;
+    private PaymentTermDetailDto EstimatePlan;
 }

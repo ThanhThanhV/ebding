@@ -46,17 +46,17 @@ public class TemplateGroupService extends BaseService<TemplateGroup, String, Tem
             throw new BusinessException("template_group_code_is_null");
         }
 
-        Optional<TemplateGroup> templateGroupCheck = repository.findByCompanyIdAndFunctionGroupAndTypeAndStatusIn(
-                cid, command.getFunctionGroup(), command.getType(), statusActive);
+        Optional<TemplateGroup> templateGroupCheck = repository.findByCompanyIdAndFunctionGroupAndTypeAndCodeAndStatusIn(
+                cid, command.getFunctionGroup(), command.getType(),command.getCode(), statusActive);
         if (templateGroupCheck.isPresent()) {
             throw new BusinessException("template_group_code_is_existed");
         }
 
-        Optional<TemplateGroup> templateGroupCheckCode = repository.findByCompanyIdAndCodeAndStatusIn(
-                cid, command.getCode(), statusActive);
-        if (templateGroupCheckCode.isPresent()) {
-            throw new BusinessException("template_group_code_is_existed");
-        }
+//        Optional<TemplateGroup> templateGroupCheckCode = repository.findByCompanyIdAndCodeAndStatusIn(
+//                cid, command.getCode(), statusActive);
+//        if (templateGroupCheckCode.isPresent()) {
+//            throw new BusinessException("template_group_code_is_existed");
+//        }
 
         templateGroup.setCode(command.getCode());
         templateGroup.setDescription(command.getDescription());

@@ -89,7 +89,7 @@ public class SingleContract extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(500)")
     private String roleB;
     private String faxB;
-    @Column(columnDefinition = "nvarchar(500)")
+        @Column(columnDefinition = "nvarchar(500)")
     private String bankNumberB;
     @Column(columnDefinition = "nvarchar(500)")
     private String bankB;
@@ -134,7 +134,7 @@ public class SingleContract extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(500)")
     private String paymentMethod;
     @Column(columnDefinition = "nvarchar(1000)")
-    private String deliveryTime; // thời hạn giao hàng
+    private String deliveryTime; // thời hạn thực hiện gợp đồng
     @Column(columnDefinition = "nvarchar(500)")
     private String deliveryUnit;
     @Column(columnDefinition = "nvarchar(500)")
@@ -156,11 +156,12 @@ public class SingleContract extends PersistableEntity<String> {
     //chi tiết điều khoản thanh toán
     @Column(columnDefinition = "nvarchar(500)")
     private String paymentDetail;
-    private Date signDay;
-    private String letterNumber;
+    private Date signDay; // ngày kí
+    private String letterNumber; // số công văn
     private String attachments;
     private String state;
     private String syncStatus;
+    private String syncEPOStatus;
     private String poCode;
     private String poNumber;
     private Boolean active;
