@@ -34,9 +34,10 @@ public class BiddingPackageQuotationApi {
     public ResponseEntity findQuotationOfItems(@RequestHeader(value = "cid") Long companyId,
                                                @RequestHeader(value = "uid") String userId,
                                                @PathVariable("code") String biddingPackageCode,
+                                               @RequestParam(required = false, defaultValue = "0") String reOffer,
                                                @RequestParam String type) {
         try {
-            return ResponseUtils.handlerSuccess(biddingPackageQuotationService.findQuotationOfItems(companyId, biddingPackageCode, type));
+            return ResponseUtils.handlerSuccess(biddingPackageQuotationService.findQuotationOfItems(companyId, biddingPackageCode, type, reOffer));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }

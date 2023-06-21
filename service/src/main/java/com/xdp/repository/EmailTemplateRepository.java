@@ -23,6 +23,8 @@ public interface EmailTemplateRepository extends BaseRepo<EmailTemplate, String>
     @Query(value = "SELECT d " +
             "from EmailTemplate d " +
             "where (d.typeMail IN :typeMail OR COALESCE(:typeMail, '#') = '#') " +
+            "and ( (lower(d.templateCode)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')" +
+            "or ( (lower(d.title)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')" +
             "and (d.channel IN :channel OR COALESCE(:channel, '#') = '#') " +
             "and (d.locale IN :locale OR COALESCE(:locale, '#') = '#') " +
             "and (d.emailGroup IN :emailGroup OR COALESCE(:emailGroup, '#') = '#') " +
@@ -30,5 +32,5 @@ public interface EmailTemplateRepository extends BaseRepo<EmailTemplate, String>
             "order by d.createDate desc " +
             "")
     Page filterAndFind(Set<String> typeMail, Set<String> channel,
-                       Set<String> locale, Set<String> emailGroup, Integer status, Pageable pageable);
+                       Set<String> locale, Set<String> emailGroup, Integer status,String query, Pageable pageable);
 }

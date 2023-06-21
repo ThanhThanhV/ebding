@@ -33,6 +33,7 @@ public class BpApprovalCreateUpdateCommand implements Serializable {
     private List<DecisionCommand> legalBase;
     private String additionalGrounds;
     private String evaluationTime;
+    private String authorLevel;
     @NotBlank
     private String type;
     private List<BpApprovalProposeCommand> proposes;

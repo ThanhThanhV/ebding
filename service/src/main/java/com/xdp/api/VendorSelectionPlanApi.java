@@ -111,7 +111,10 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.filterPartItemsByBiddingPackage(companyId, biddingPackageCode));
     }
 
+
     //    api lay danh sach hang hoa, dich vụ duoc bao gia theo nha thau de lam bien ban dam phan hop dong
+   //    KHONG SU DUNG
+    @Deprecated
     @GetMapping("/{biddingPackageCode}/part/items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getItemsByBiddingPackage(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,

@@ -61,6 +61,8 @@ public class BpApprovalDto {
 
     private List<BpApprovalPropose> proposes;
 
+    private String authorLevel;
+
     private String createBy;
 
     private Date createDate;

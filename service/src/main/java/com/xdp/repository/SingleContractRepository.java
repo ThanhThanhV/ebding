@@ -44,6 +44,7 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
             "   OR (lower(d.contractNumber) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +
             "   OR (lower(d.contractNumber) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +
             "   OR (lower(d.contractName) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +
+            "   OR (lower(d.poCode) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +
             ") " +
             "and ((d.createDate BETWEEN :start AND :end)) " +
             "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +

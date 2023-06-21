@@ -63,6 +63,7 @@ public class SingleContractCommand implements Serializable {
     private String bankNumberB;
     private String bankB;
     private String bankBranchB;
+    private String bankOwner;
     private String bankAddressB;
     private String taxCodeB;
     // liên danh

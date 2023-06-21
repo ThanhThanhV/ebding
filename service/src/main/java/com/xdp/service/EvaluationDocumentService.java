@@ -314,7 +314,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             createEvaluation(cid, uid, listEvaluationTech);
 
-        } else if (list.size() == 0 && !command.getReOffer().equals("0")) {
+        }
+        else if (list.size() == 0 && !command.getReOffer().equals("0")) {
             // Tạo đánh giá tài chính với loại là Chào giá lại
             List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
 
@@ -345,20 +346,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 vendorEvaluationIds.add(item.getVendorCode());
             }
 
-//            List<CalculateQuotationDto> listCalculate = new ArrayList<>();
-//            for (String vendorCode : listVendorCode) {
-//                //TODO check type
-//                listCalculate.addAll(vspPartService.calculatePrice(cid, uid, command.getBiddingCode(), vendorCode, command.getReOffer()));
-//            }
 
             List<BidsBaseInfoDto> listPartAndVendor = bidsOpenReportService.findQuotationOfVendor(cid, command.getBiddingCode());
+            Map<String, BigDecimal> totalPriceQuotation = new HashMap<>();
+            for (BidsBaseInfoDto check : listPartAndVendor) {
+                totalPriceQuotation.put(check.getVendorCode() + check.getPartCode(), check.getBidAmount());
+            }
 
             for (EvaluationDocumentCheckDto vendor : listVendorFilter) {
-                Map<String, BigDecimal> totalPriceQuotation = new HashMap<>();
-                for (BidsBaseInfoDto check : listPartAndVendor) {
-                    totalPriceQuotation.put(check.getVendorCode() + check.getPartCode(), check.getBidAmount());
 
-                }
                 //check xem part nào có vendor nào
                 for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
                     List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
