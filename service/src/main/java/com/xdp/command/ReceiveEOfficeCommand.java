@@ -27,10 +27,10 @@ public class ReceiveEOfficeCommand implements Serializable {
     private String documentNo;
     @NotNull
     private String type; //EP_123, 456
-    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss")
+    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss", timezone="Asia/Bangkok")
     private Date approvedDate;
     private String symbol;
-    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss")
+    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss", timezone="Asia/Bangkok")
     private Date currentStepDate;
     private String currentStepId;
     private String currentStepName;

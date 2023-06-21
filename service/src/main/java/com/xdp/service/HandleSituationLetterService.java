@@ -433,12 +433,13 @@ public class HandleSituationLetterService implements Loggable {
         if (!vendorsInPart.isEmpty()) {
             for(Map.Entry<String, HashMap<String, Object>> entry : vendorsInPart.entrySet()) {
                 String[] temp =  entry.getKey().split("___");
-                if (!proposePartVendors.containsKey(temp[0])) {
-                    proposePartVendors.put(temp[0], Collections.singletonList(entry.getValue()));
-
-                } else {
-                    proposePartVendors.get(temp[0]).add(entry.getValue());
-                }
+//                if (!proposePartVendors.containsKey(temp[0])) {
+//                    proposePartVendors.put(temp[0], Collections.singletonList(entry.getValue()));
+//
+//                } else {
+//                    proposePartVendors.put(temp[0], Collections.singletonList(entry.getValue()));
+//                }
+                proposePartVendors.put(temp[0], Collections.singletonList(entry.getValue()));
             }
         }
 
