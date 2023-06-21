@@ -46,10 +46,10 @@ public class PortalBiddingPackageDto {
 
     public Integer getAllowQuotion() {
         if (biddingPackageState == null) return 0;
-        if (!List.of(BiddingPackageEnum.INVITATION_BIDDING.getValue(),
+        if (!List.of(BiddingPackageEnum.INVITATION_BIDDING.getValue(), BiddingPackageEnum.EXTEND.getValue(),
                 BiddingPackageEnum.HANDLE_SITUATION.getValue()).contains(biddingPackageState)) return 0;
 
-        if (BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(biddingPackageState)) return 1;
+        if (List.of(BiddingPackageEnum.INVITATION_BIDDING.getValue(), BiddingPackageEnum.EXTEND.getValue()).contains(biddingPackageState)) return 1;
         if (BiddingPackageEnum.HANDLE_SITUATION.getValue().equals(biddingPackageState)) {
             // nếu xử lý tình huống là chào giá lại, hoăc ko có xử lý tình huống
             // khi báo giá lần đầu, thì situation = NORMAL mặc định, groupVersion != null, = uuid

@@ -42,7 +42,7 @@ public class MoveJoinBriefService implements Loggable {
      * @param uid
      * @return
      */
-    public Boolean moveFileAndGrand(Long companyId, String uid, HashMap<String, Object> cmd) {
+    public Boolean moveFileAndGrand(Long companyId, String uid, String destPath, HashMap<String, Object> cmd) {
 
         HashMap<String, List<String>> acl = new HashMap<String, List<String>>(){{
             put("eprocure2@dqre.int", List.of(
@@ -60,7 +60,7 @@ public class MoveJoinBriefService implements Loggable {
         JoinBriefContentDto file = JoinBriefContentDto.builder()
                 .id("ecb39c4bd8d54353b02a38191b98b9f0")
                 .name("hồ sơ mời thầu.rar")
-                .dest("2023/GT-123/NGS")  // nam_dong_thau/ma_goi_thau/ten_nha_thau
+                .dest(destPath)  // "2023/GT-123/NGS"
                 .acl(new HashMap<String, Object>(){{ put("add", acl); }})
                 .build();
 
