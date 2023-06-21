@@ -474,10 +474,16 @@ public class VspPartService implements Loggable {
         if (StringUtils.isEmpty(reOffer)) {
             reOffer = "0";
         }
-        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer
+        List<BiddingPackageItemQuotation> fullQuotationOfItems = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer
                 (vendorId, biddingPackageCode, reOffer);
 
-        List<BiddingPackageItemQuotation> quotationOfItemsByType = determineQuotationByLevelType(checkQuotation, type);
+//        TODO resolve logic filter by part code duplicate
+        if(partCodes != null && partCodes.size() > 0){
+            fullQuotationOfItems = fullQuotationOfItems.stream()
+                    .filter(o -> partCodes.contains(o.getPartCode()))
+                    .collect(Collectors.toList());
+        }
+        List<BiddingPackageItemQuotation> quotationOfItemsByType = determineQuotationByLevelType(fullQuotationOfItems, type);
 
         Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus
                 (biddingPackageCode, Constants.ENTITY_ACTIVE);
@@ -740,7 +746,8 @@ public class VspPartService implements Loggable {
         return result;
     }
 
-    private List<BiddingPackageItemQuotation> determineQuotationByLevelType(List<BiddingPackageItemQuotation> quotations, String type) {
+    private List<BiddingPackageItemQuotation> determineQuotationByLevelType(List<BiddingPackageItemQuotation> quotations,
+                                                                            String type) {
         List<String> level = new ArrayList<>();
         if (CompareUtil.compare(type, QuotationTypeEnum.COMMON.getValue())) {
             level.add("COMMON");
