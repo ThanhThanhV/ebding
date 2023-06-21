@@ -349,8 +349,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             List<BidsBaseInfoDto> listPartAndVendor = bidsOpenReportService.findQuotationOfVendor(cid, command.getBiddingCode());
             Map<String, BigDecimal> totalPriceQuotation = new HashMap<>();
+            Map<String, BigDecimal> salePriceQuotation = new HashMap<>();
             for (BidsBaseInfoDto check : listPartAndVendor) {
                 totalPriceQuotation.put(check.getVendorCode() + check.getPartCode(), check.getBidAmount());
+                salePriceQuotation.put(check.getVendorCode() + check.getPartCode(), check.getDiscountAmount());
             }
 
             for (EvaluationDocumentCheckDto vendor : listVendorFilter) {
@@ -391,6 +393,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     partQuotationFinanceDto.setStatus(Constants.NEW);
                     if (evaluationType.getEvaluationCode().equals("DGTC")) {
                         item.setQuotationPrice(totalPriceQuotation.get(vendor.getVendorCode() + vendor.getPartCode()));
+                        item.setSalePrice(salePriceQuotation.get(vendor.getVendorCode() + vendor.getPartCode()));
                     }
                     EvaluationDocumentCommand cmd = MapperUtils.map(item, EvaluationDocumentCommand.class);
                     listEvaluationTech.add(cmd);

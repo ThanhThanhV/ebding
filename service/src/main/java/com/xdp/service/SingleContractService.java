@@ -415,8 +415,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 try {
                     ObjectWriter ow = new ObjectMapper().writer().withDefaultPrettyPrinter();
                     json = ow.writeValueAsString(new ArrayList<>(Collections.singleton(singleContract.get(0).getContractType())));
-                }
-                catch (JsonProcessingException ex) {
+                } catch (JsonProcessingException ex) {
                     Log.error(ex.getMessage());
                     throw new BusinessException(BusinessCode.request_error);
                 }
@@ -452,6 +451,9 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             throw new BusinessException(BusinessCode.cannot_sync_because_po_not_approved);
         }
         SingleContract singleContract = singleContractOptional.get();
+        String departmentCode = "";
+        BigDecimal totalPriceItem = new BigDecimal(0);
+        List<ReceiveEOfficeItemCommand> listFiles = new ArrayList<>();
         if (singleContract.getSyncStatus() == null || singleContract.getSyncStatus().equals("NOT_SYNC")) {
             BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, singleContract.getBiddingCode());
 
@@ -504,6 +506,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             singleContract.setPoCode(POCode);
 
             BigDecimal totalCost = new BigDecimal(0);
+
             Integer countLine = 0;
             Integer number = 1;
 
@@ -514,7 +517,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 String prLine = "";
                 if (biddingPackageItem.isPresent()) {
                     prLine = biddingPackageItem.get().getItemNumber();
-
+                    totalPriceItem = totalPriceItem.add(biddingPackageItem.get().getTotalAmount());
                 }
 
                 POItemCommand itemCommand = POItemCommand.builder()
@@ -546,7 +549,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                         .note2("")
                         .build();
                 if (singleContract.getBiddingCurrency().equals("VND")) {
-                    if (item.getSalePrice() == null){
+                    if (item.getSalePrice() == null) {
                         itemCommand.setPriceConditionCode1(String.valueOf(0));
                     } else {
                         itemCommand.setPriceConditionCode1(
@@ -566,7 +569,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 countLine++;
                 number++;
             }
-            String departmentCode = "";
+
             List<DepartmentDto> listDepartment = request.getDepartment(uid, cid, biddingPackage.getBuyerUnit(), "/department/filter");
             if (listDepartment.size() > 0) {
                 departmentCode = listDepartment.get(0).getCenter();
@@ -623,7 +626,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
             //FILES
 
-            List<ReceiveEOfficeItemCommand> listFiles = Arrays.asList(new Gson().fromJson(singleContract.getAttachments(), ReceiveEOfficeItemCommand[].class));
+            listFiles = Arrays.asList(new Gson().fromJson(singleContract.getAttachments(), ReceiveEOfficeItemCommand[].class));
 
             for (ReceiveEOfficeItemCommand file : listFiles) {
                 AttachmentsDto attachmentsDto = new AttachmentsDto();
@@ -674,6 +677,68 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             repository.save(singleContract);
         }
 
+
+        if (singleContract.getSyncStatus() != null) {
+            if (singleContract.getSyncStatus().equals("SYNCED")) {
+                if (singleContract.getSyncEPOStatus() == null || singleContract.getSyncEPOStatus().equals("NOT_SYNC")) {
+                    SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+                    List<AttachmentsBtecDto> listFileBtecs = new ArrayList<>();
+                    for (ReceiveEOfficeItemCommand file : listFiles) {
+                        AttachmentsBtecDto attachmentsBtecDto = new AttachmentsBtecDto();
+                        attachmentsBtecDto.setId(file.getId());
+                        attachmentsBtecDto.setFileName(file.getFileName());
+                        attachmentsBtecDto.setFileUrl(file.getFileUrl());
+                        listFileBtecs.add(attachmentsBtecDto);
+                    }
+
+                    List<PaymentTermDetail> listPaymentTermDetail = Arrays.asList(new Gson().fromJson(singleContract.getPaymentDetail(), PaymentTermDetail[].class));
+                    List<PaymentTermDetailDto> paymentTermDetailDtos = new ArrayList<>();
+                    for (PaymentTermDetail payment : listPaymentTermDetail) {
+                        PaymentTermDetailDto dto = new PaymentTermDetailDto();
+                        dto.setNote(payment.getNote());
+                        dto.setAmount(payment.getPrice());
+                        dto.setDescription(payment.getTimeNo());
+                        paymentTermDetailDtos.add(dto);
+                    }
+
+                    PaymentTermDetailDto estimatePlan = new PaymentTermDetailDto();
+                    estimatePlan.setDescription("Giá trị dự toán");
+                    estimatePlan.setAmount(totalPriceItem);
+                    estimatePlan.setNote("");
+
+                    PushEPOCommand pushEPO = PushEPOCommand.builder()
+                            .Code(singleContract.getPoCode())
+                            .Number(singleContract.getLetterNumber()) // số trả về từ kí
+                            .PoNumber(singleContract.getPoNumber())
+                            .Name(singleContract.getContractName())
+                            .Type(0)
+                            .DurationText(singleContract.getDeliveryTime())
+                            .PartnerCode(singleContract.getTaxCodeB())
+                            .DurationDate("")
+                            .Signer(singleContract.getRepresentA())
+                            .SignedDate(formatter.format(singleContract.getSignDay())) //ngày kí
+                            .DepartmentCode(departmentCode)
+                            .Implementer(List.of(singleContract.getRepresentA()))
+                            .DepartmentFollower(List.of(singleContract.getRequestUnit()))
+                            .Follower(new ArrayList<>())
+                            .NoAmount(1)
+                            .Amount(singleContract.getBiddingPrice())
+                            .CurrencyType(singleContract.getBiddingCurrency())
+                            .Appendix(null)
+                            .File(listFileBtecs)
+                            .PartnerBankNumber(singleContract.getBankNumberB())
+                            .PartnerBankAccount(singleContract.getBankOwner())
+                            .PartnerBankName(singleContract.getBankB())
+                            .PaymentPlans(paymentTermDetailDtos)
+                            .EstimatePlan(estimatePlan)
+                            .build();
+
+                    JsonObject btec = JsonObject.mapFrom(pushEPO);
+//                    ResponseEntity res = push.pushData(cid, Constants.SYSTEM, "vi", btec, "/eprocure-to-sap/push-epo");
+                }
+
+            }
+        }
         return statusSync;
     }
 
@@ -706,19 +771,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     @Transactional
-    public void pushEPO(Long cid, String uid, PoReceiveCommand command) {
-        Optional<SingleContract> singleContract = repository.findByPoCodeAndStatus(command.getPoCode(), Constants.ENTITY_ACTIVE);
-        if (singleContract.isEmpty()) {
-            getLogger("fail");
-        } else {
-            if (command.getPoNumber() != null) {
-                if (!command.getPoNumber().equals("")) {
-                    singleContract.get().setPoNumber(command.getPoNumber());
-                }
-            }
-            singleContract.get().setSyncStatus(command.getStatus());
-            repository.save(singleContract.get());
-        }
+    public void pushEPO(Long cid, String uid, PushEPOCommand command) {
+
 
     }
 
@@ -743,14 +797,13 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             singleContract.setAttachments(new Gson().toJson(documentAction.getFiles()));
             singleContract = repository.save(singleContract);
             // event to integrate PO
-            Map<String, Object> data  = new HashMap<String, Object>() {{
+            Map<String, Object> data = new HashMap<String, Object>() {{
                 put("id", id);
                 put("uid", uid);
                 put("cid", cid);
             }};
             publisher.publishEvent(new AsyncIntegratePOEvent(this, cid, 2, "integratePO", data));
-        }
-        else {
+        } else {
             singleContract = repository.save(singleContract);
         }
         return singleContract;
