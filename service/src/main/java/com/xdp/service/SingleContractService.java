@@ -734,7 +734,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                             .build();
 
                     JsonObject btec = JsonObject.mapFrom(pushEPO);
-//                    ResponseEntity res = push.pushData(cid, Constants.SYSTEM, "vi", btec, "/eprocure-to-sap/push-btec");
+//                    ResponseEntity res = push.pushData(cid, Constants.SYSTEM, "vi", btec, "/eprocure-to-sap/push-epo");
                 }
 
             }
