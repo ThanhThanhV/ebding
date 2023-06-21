@@ -29,5 +29,6 @@ public interface TemplateGroupRepository extends BaseRepo<TemplateGroup, String>
     Optional<TemplateGroup> findByCompanyIdAndCodeAndStatusIn(Long companyId, String code, Set<Integer> status);
 
     Optional<TemplateGroup> findByCompanyIdAndFunctionGroupAndTypeAndStatusIn(Long companyId, String functionGroup, String type , Set<Integer> status);
+    Optional<TemplateGroup> findByCompanyIdAndFunctionGroupAndTypeAndCodeAndStatusIn(Long companyId, String functionGroup, String type, String code, Set<Integer> status);
 
 }
