@@ -635,7 +635,7 @@ public class NegotiationContractReportService {
 
             //lấy thông tin biên bản khác đã được tạo với trạng thái khác hủy
             List<NegotiationContractReport> checkReport =
-                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateNotInAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE", "APPROVED"));
+                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateNotInAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE", "CANCELED_VENDOR", "APPROVED"));
 
             if (check.isEmpty()) {
                 throw new BusinessException("appraisal_report_not_found");
@@ -676,7 +676,7 @@ public class NegotiationContractReportService {
 
             //lấy thông tin biên bản khác đã được tạo với trạng thái khác hủy
             List<NegotiationContractReport> checkReport =
-                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateNotInAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE", "APPROVED"));
+                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateNotInAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE","CANCELED_VENDOR", "APPROVED"));
 
             Set<String> idsReport = new HashSet<>();
             for (NegotiationContractReport report : checkReport) {
@@ -870,7 +870,7 @@ public class NegotiationContractReportService {
     //validate to create công văn
     public Set<PartNegoDto> checkPartPending(Long cid, String uid, String biddingCode, String reOffer) {
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeInAndBiddingCodeAndStateInAndTaskIsNull(List.of("BBDPHD", "CVDP"), biddingCode, Set.of("APPROVED", "NEW", "REJECT", "RETRIEVE", "PENDING"));
+                negotiationContractReportRepository.findByTypeInAndBiddingCodeAndStateInAndTaskIsNull(List.of("BBDPHD", "CVDP"), biddingCode, Set.of("APPROVED", "NEW", "PENDING_VENDOR", "APPROVED_VENDOR", "REJECT", "RETRIEVE", "PENDING"));
         Set<String> vendorCreate = new HashSet<>();
 
         Set<String> idsDone = new HashSet<>();
