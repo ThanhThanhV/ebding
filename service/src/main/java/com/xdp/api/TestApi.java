@@ -24,7 +24,8 @@ public class TestApi {
                                            @RequestHeader("uid") String uid,
                                            @RequestBody HashMap<String, Object> cmd) {
         try {
-            return ResponseUtils.handlerSuccess(moveJoinBriefService.moveFileAndGrand(cid, uid, cmd));
+//            return ResponseUtils.handlerSuccess(moveJoinBriefService.moveFileAndGrand(cid, uid, cmd));
+            return ResponseUtils.handlerSuccess(Boolean.TRUE);
 
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
