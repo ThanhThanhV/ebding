@@ -39,6 +39,7 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
     private List<BidsBaseInfoCreateUpdateCommand> bidsBaseInfos;
     private List<ReOfferVendors> reOfferVendors;
     private List<OfficeRepresentative> officeRepresentatives;
+    private String reOffer;
 
     @Data
     @Builder

@@ -38,6 +38,7 @@ public class BidsOpenReportDto {
     private List<BidsBaseInfoDto> bidsBaseInfos;
     private String reOfferVendors;
     private String officeRepresentatives;
+    private String reOffer;
     private Integer status;
     private String createBy;
     private Date createDate;
