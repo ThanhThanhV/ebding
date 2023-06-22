@@ -3,6 +3,8 @@ package com.xdp.event;
 import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.ReceiveEOfficeItemCommand;
+import com.xdp.command.SmbFileCommand;
+import com.xdp.command.SmbFolderCommand;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.DownFileFromEODto;
 import com.xdp.extern.DecideService;
@@ -12,7 +14,9 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.Document;
 import com.xdp.repository.DocumentRepository;
 import com.xdp.service.BiddingPackageService;
+import com.xdp.service.MoveJoinBriefService;
 import com.xdp.service.SingleContractService;
+import com.xdp.utils.enums.SmbActionEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -105,6 +109,27 @@ public class AsyncCommonListener {
             String vendorCode = (String) data.get("vendorCode");
 
             StaticContextAccessor.getBean(BiddingPackageService.class).syncAdjustAmount(cid, biddingPackageCode, vendorCode, partCodes);
+
+        } catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
+
+    @Async
+    @EventListener
+    public void grandBids(AsyncGrandBidsEvent event) throws Exception {
+        System.out.println("AsyncGrandBidsEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            Long cid = event.companyId;
+
+            if (event.eventKey.equals(SmbActionEnum.UPDATE_GRAND_FOLDER.getValue())) {
+                SmbFolderCommand cmd = MapperUtils.map(event.data, SmbFolderCommand.class);
+                StaticContextAccessor.getBean(MoveJoinBriefService.class).folderAction(event.eventKey, cid, cmd);
+            }
+            else { // grandFile
+                SmbFileCommand cmd = MapperUtils.map(event.data, SmbFileCommand.class);
+                StaticContextAccessor.getBean(MoveJoinBriefService.class).fileAction(event.eventKey, cid, cmd);
+            }
 
         } catch (Exception ex) {
             Log.error(ex.getMessage());

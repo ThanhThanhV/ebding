@@ -7,6 +7,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.factory.annotation.Value;
 
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
@@ -27,10 +28,12 @@ public class ReceiveEOfficeCommand implements Serializable {
     private String documentNo;
     @NotNull
     private String type; //EP_123, 456
-    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss", timezone="Asia/Bangkok")
+//    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss", timezone="Asia/Ho_Chi_Minh")
+    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss")
     private Date approvedDate;
     private String symbol;
-    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss", timezone="Asia/Bangkok")
+    private String promulgateNumber;
+    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "ddMMyyyyHHmmss")
     private Date currentStepDate;
     private String currentStepId;
     private String currentStepName;
