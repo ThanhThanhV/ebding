@@ -58,8 +58,9 @@ public class EvaluationDocumentApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity getEvaluationFinance(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
-                                               @RequestBody() EvaluationDocumentCommand command) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationFinance(cid, uid, command));
+                                               @RequestBody() EvaluationDocumentCommand command,
+                                               @RequestParam(required = false, defaultValue = "0") String reOffer) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationFinance(cid, uid, command, reOffer));
     }
 
     @PostMapping("/finance/{biddingCode}/create-update")

@@ -89,6 +89,9 @@ public class BidsOpenReportService implements Loggable {
         if(command.getOfficeRepresentatives() != null && command.getOfficeRepresentatives().size() > 0){
             officeRepresentatives = objectMapper.writeValueAsString(command.getOfficeRepresentatives());
         }
+        if(StringUtils.isEmpty(command.getReOffer())){
+            command.setReOffer("0");
+        }
         BidsOpenReport bidsOpenReport = BidsOpenReport.builder()
                 .companyId(companyId)
                 .biddingPackageCode(command.getBiddingPackageCode())
@@ -108,6 +111,7 @@ public class BidsOpenReportService implements Loggable {
                 .authorizationLevel(command.getAuthorizationLevel())
                 .reOfferVendors(reOfferVendors)
                 .officeRepresentatives(officeRepresentatives)
+                .reOffer(command.getReOffer())
                 .createBy(actorId)
                 .build();
         BidsOpenReport savedBidsOpenReport = bidsOpenReportRepository.save(bidsOpenReport);
@@ -220,7 +224,7 @@ public class BidsOpenReportService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<BidsBaseInfoDto> findQuotationOfVendor(Long companyId, String biddingPackageCode) {
+    public List<BidsBaseInfoDto> findQuotationOfVendor(Long companyId, String biddingPackageCode, String reOffer) {
         List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.filterByBiddingPackageAndTypeV2
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, List.of(BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue(),
                         BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue(), BidsOpenReportTypeEnum.PRICE_RE_OFFER_REPORT.getValue()),
@@ -233,7 +237,8 @@ public class BidsOpenReportService implements Loggable {
         if (typeOfBidsOpenReports.contains(BidsOpenReportTypeEnum.PRICE_RE_OFFER_REPORT.getValue())) {
             bidsOpenReport = bidsOpenReports
                     .stream()
-                    .filter(o -> CompareUtil.compare(BidsOpenReportTypeEnum.PRICE_RE_OFFER_REPORT.getValue(), o.getType()))
+                    .filter(o -> CompareUtil.compare(BidsOpenReportTypeEnum.PRICE_RE_OFFER_REPORT.getValue(), o.getType())
+                            && CompareUtil.compare(o.getReOffer(), reOffer))
                     .findFirst()
                     .get();
         }
