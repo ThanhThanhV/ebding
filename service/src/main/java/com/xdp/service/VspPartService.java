@@ -474,10 +474,16 @@ public class VspPartService implements Loggable {
         if (StringUtils.isEmpty(reOffer)) {
             reOffer = "0";
         }
-        List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer
+        List<BiddingPackageItemQuotation> fullQuotationOfItems = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer
                 (vendorId, biddingPackageCode, reOffer);
 
-        List<BiddingPackageItemQuotation> quotationOfItemsByType = determineQuotationByLevelType(checkQuotation, type);
+//        TODO resolve logic filter by part code duplicate
+        if(partCodes != null && partCodes.size() > 0){
+            fullQuotationOfItems = fullQuotationOfItems.stream()
+                    .filter(o -> partCodes.contains(o.getPartCode()))
+                    .collect(Collectors.toList());
+        }
+        List<BiddingPackageItemQuotation> quotationOfItemsByType = determineQuotationByLevelType(fullQuotationOfItems, type);
 
         Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository.findByBiddingPackageCodeAndStatus
                 (biddingPackageCode, Constants.ENTITY_ACTIVE);
@@ -683,20 +689,29 @@ public class VspPartService implements Loggable {
         }
         part.setPackCost(quo.getPackCost());
         part.setOtherCost(quo.getOtherCost());
-        biddingPackageItemQuotationDto.setPriceQuotation(quo.getPriceQuotation());
+        BigDecimal pricePerItem = quo.getPricePerItem() == null ? BigDecimal.ZERO : quo.getPricePerItem();
+        BigDecimal newPricePerItem = quo.getNewPricePerItem() == null ? pricePerItem : quo.getNewPricePerItem();
+        BigDecimal tax = quo.getTax() == null ? BigDecimal.ZERO : quo.getTax();
+        BigDecimal quantity = quo.getQuantity() == null ? BigDecimal.ZERO : quo.getQuantity();
+        BigDecimal salePrice = quo.getSalePrice() == null ? BigDecimal.ZERO : quo.getSalePrice();
+        BigDecimal preAmount = newPricePerItem.multiply(quantity).subtract(salePrice);
+        BigDecimal priceQuotation = (newPricePerItem.multiply(quantity).multiply(BigDecimal.valueOf(100).add(tax)))
+                .divide(BigDecimal.valueOf(100))
+                .subtract(salePrice);
+        biddingPackageItemQuotationDto.setPriceQuotation(priceQuotation);
         biddingPackageItemQuotationDto.setPricePerItem(quo.getPricePerItem());
         biddingPackageItemQuotationDto.setVendorId(quo.getVendorId());
         biddingPackageItemQuotationDto.setProducer(quo.getProducer());
         biddingPackageItemQuotationDto.setState(quo.getState());
         biddingPackageItemQuotationDto.setNewPricePerItemPortal(quo.getNewPricePerItemPortal());
-        biddingPackageItemQuotationDto.setQuantity(quo.getQuantity());
+        biddingPackageItemQuotationDto.setQuantity(quantity);
         biddingPackageItemQuotationDto.setPartCode(quo.getPartCode());
-        biddingPackageItemQuotationDto.setSalePrice(quo.getSalePrice());
+        biddingPackageItemQuotationDto.setSalePrice(salePrice);
         biddingPackageItemQuotationDto.setNote(quo.getNote());
         biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
-        biddingPackageItemQuotationDto.setTax(quo.getTax());
+        biddingPackageItemQuotationDto.setTax(tax);
         biddingPackageItemQuotationDto.setReOffer(quo.getReOffer());
-        biddingPackageItemQuotationDto.setPreAmount(quo.getPreAmount());
+        biddingPackageItemQuotationDto.setPreAmount(preAmount);
         biddingPackageItemQuotationDto.setNewPricePerItem(quo.getNewPricePerItem());
         biddingPackageItemQuotationDto.setType(quo.getType());
         biddingPackageItemQuotationDto.setItemId(item.getId());
@@ -731,7 +746,8 @@ public class VspPartService implements Loggable {
         return result;
     }
 
-    private List<BiddingPackageItemQuotation> determineQuotationByLevelType(List<BiddingPackageItemQuotation> quotations, String type) {
+    private List<BiddingPackageItemQuotation> determineQuotationByLevelType(List<BiddingPackageItemQuotation> quotations,
+                                                                            String type) {
         List<String> level = new ArrayList<>();
         if (CompareUtil.compare(type, QuotationTypeEnum.COMMON.getValue())) {
             level.add("COMMON");

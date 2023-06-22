@@ -67,18 +67,18 @@ public class AppraisalBiddingDocumentApi extends BaseApi<AppraisalBiddingDocumen
     }
 
     //API update
-//    @PutMapping("/update/{id}")
-//    public ResponseEntity updateAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
-//                                                @RequestHeader("uid") String uid,
-//                                                @PathVariable("id") String id,
-//                                                @RequestBody @Valid AppraisalBiddingDocumentCreateCommand command) {
-//
-//        try {
-//            return ResponseUtils.handlerSuccess(appraisalBiddingDocumentService.updateAppraisalBiddingDocument(cid, uid, id, command));
-//        } catch (Exception ex) {
-//            return EbiddingResponse.handlerException(ex);
-//        }
-//    }
+    @PutMapping("/update/{id}")
+    public ResponseEntity updateAppraisalBiddingDocument(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @PathVariable("id") String id,
+                                                @RequestBody @Valid AppraisalBiddingDocumentCreateCommand command) {
+
+        try {
+            return ResponseUtils.handlerSuccess(appraisalBiddingDocumentService.updateAppraisalBiddingDocument(cid, uid, id, command));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
 
     //API change state
     @PutMapping("/change-state/{id}")

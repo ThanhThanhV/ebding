@@ -81,13 +81,13 @@ public class HandleSituationVendorService implements Loggable {
                 .filter(item -> HsCategoryEnum.PROPOSE.getValue().equals(item.getCategoryCode()))
                 .collect(Collectors.toList());
 
+        String groupVersion = generateGroup();
         for (HsDetailCreateUpdateCommand command : validHsCommands) {
             if(HsMethodEnum.INVITE_NEGOTIATE.getValue().equals(command.getHandleSituationMethod())
                     || HsMethodEnum.RE_OFFER.getValue().equals(command.getHandleSituationMethod())){
                 if(command.getVendors() == null || command.getVendors().isEmpty()){
                     throw new BusinessException("list_vendor_empty");
                 }
-                String groupVersion = generateGroup();
                 for (HsVendorCommand item : command.getVendors()) {
                     HandleSituationVendor vendor = HandleSituationVendor.builder()
                             .companyId(companyId)
