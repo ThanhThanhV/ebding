@@ -594,6 +594,7 @@ public class NegotiationContractReportService {
         return response;
     }
 
+    //Lấy thông tin cua phần để lấy part dựa vào xem bị vượt hay k vượt dự toán
     @Transactional(readOnly = true)
     public Set<String> getAllPartForBCKQDP(Long cid, String uid, String biddingCode) {
         Set<String> parts = new HashSet<>();
@@ -601,7 +602,9 @@ public class NegotiationContractReportService {
         BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
         if (biddingPackageDto.getOverCostEstimate() == null) {
             return new HashSet<>();
-        } else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
+        } else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")
+                || biddingPackageDto.getState().equals("HANDLE_SITUATION")
+        ) {
             List<BiddingPackagePart> listPart = bpPartService.findByCompanyIdAndBiddingPackageCodeAndStateIn(cid, uid, biddingCode);
 
             for (BiddingPackagePart part : listPart) {
@@ -614,13 +617,21 @@ public class NegotiationContractReportService {
         return parts;
     }
 
+    //Lấy thông tin cho biên bản đàm phán: dựa vào có vượt dự toán hay k để check
+    // nếu k vượt dự toán thì lấy từ đánh giá tài chính
+    // nếu XLTH lần 1: Tạo XLTH là mời đàm phán, công văn sẽ lấy các phần có tragnj thái phần là Mời đàm phán
+    // nếu XLTH chào lại giá ->  đánh giá lại tài chính (k cần check vượt dự toán) -> tạo luôn công văn (Thông tin công văn thì lại láy từ đánh giá tài chính)
     @Transactional(readOnly = true)
     public List<NegotiationDateDto> getNewestNegoDate(Long cid, String uid, String biddingCode, String vendorCode, String reportId, String reOffer) {
         List<NegotiationDateDto> result = new ArrayList<>();
         BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
         if (biddingPackageDto.getOverCostEstimate() == null) {
             return new ArrayList<>();
-        } else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
+        }
+        else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")
+//                || biddingPackageDto.getState().equals("HANDLE_SITUATION")
+                )
+        {
 
             List<NegotiationContractReport> check =
                     negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNullOrderByCreateDateDesc("CVDP", biddingCode, "APPROVED");
@@ -667,7 +678,8 @@ public class NegotiationContractReportService {
                 }
                 result.add(dto);
             }
-        } else if (biddingPackageDto.getOverCostEstimate().equals("UNDER_ESTIMATE_COST")) {
+        }
+        else if (biddingPackageDto.getOverCostEstimate().equals("UNDER_ESTIMATE_COST")) {
             List<VspPartQuotationDto> check = vspPartService.filterItemsByBiddingCode(cid, uid, biddingCode, vendorCode, reOffer, "NEGOTIATION_PROTOCOL", null);
 
             if (check.isEmpty()) {

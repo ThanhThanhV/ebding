@@ -95,7 +95,7 @@ public class BiddingPackageService implements Loggable {
         } else overCostEstimate = null;
 
         Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filter(companyId, query, state, biddingType,
-                vendorSelectionMethod, contractType, biddingPackageType,  prNumbers,isCanceled, canCancel, overCostEstimate, pageable);
+                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate, pageable);
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 
@@ -470,6 +470,14 @@ public class BiddingPackageService implements Loggable {
                 .nextState(nextState)
                 .build();
         applicationEventPublisher.publishEvent(new BpStateChangeEvent(companyId, data));
+
+        // if invitation then update path for move bid files
+        if (BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(nextState)) {
+            if (biddingPackage.getFolderPath() == null && biddingPackage.getCloseTime() != null) {
+                String folderPath = String.format("%s/%s", biddingPackage.getCloseTime().getYear() + 1900, biddingPackage.getCode());
+                biddingPackage.setFolderPath(folderPath);
+            }
+        }
 
         return biddingPackageRepository.save(biddingPackage);
     }

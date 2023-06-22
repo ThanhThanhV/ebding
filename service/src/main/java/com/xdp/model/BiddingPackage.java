@@ -195,4 +195,7 @@ public class BiddingPackage extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(4000)")
     private String task;
     private String overCostEstimate;
+
+    @Column(columnDefinition = "nvarchar(500)")
+    private String folderPath;
 }

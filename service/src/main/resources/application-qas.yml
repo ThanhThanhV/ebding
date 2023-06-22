@@ -144,6 +144,7 @@ nspace:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/storage
+      URL2: ${ROUTE_CONTEXT}/bsr/storage
       PREVIEW_URL: "https://api.xdp.vn/xdp/storage"
     signature:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'

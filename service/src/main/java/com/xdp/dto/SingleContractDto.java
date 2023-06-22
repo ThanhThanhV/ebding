@@ -108,6 +108,7 @@ public class SingleContractDto {
     private BigDecimal plus;
     private BigDecimal vat;
     private BigDecimal total;
+    private Boolean active;
 
     public List<PaymentTermDetail> getPaymentDetail() {
         try {
