@@ -7,6 +7,8 @@ import java.util.Objects;
 @Getter
 public enum RequestHistoryTypeEnum {
     DRAFT("DRAFT"),
+    MOVE_FILE("MOVE_FILE"),
+    GRAND_ACL("GRAND_ACL"),
     SIGN_EOFFICE("SIGN_EOFFICE");
 
     private final String value;

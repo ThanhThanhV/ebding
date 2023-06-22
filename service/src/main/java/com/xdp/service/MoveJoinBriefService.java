@@ -1,13 +1,19 @@
 package com.xdp.service;
 
+import com.esotericsoftware.minlog.Log;
+import com.xdp.command.SmbFileCommand;
+import com.xdp.command.SmbFolderCommand;
 import com.xdp.dto.JoinBriefContentDto;
 import com.xdp.dto.MoveGrandJoinBriefDto;
+import com.xdp.dto.SmbResponseDto;
 import com.xdp.extern.StorageSmbService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.SmbActionEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.redisson.misc.Hash;
 import org.springframework.stereotype.Service;
 
 import java.util.HashMap;
@@ -39,41 +45,12 @@ public class MoveJoinBriefService implements Loggable {
      *     ]
      * }
      * @param companyId
-     * @param uid
      * @return
      */
-    public Boolean moveFileAndGrand(Long companyId, String uid, String destPath, HashMap<String, Object> cmd) {
+    public HashMap moveFileAndGrand(Long companyId, SmbFileCommand cmd) {
+        HashMap<String, HashMap<String, SmbResponseDto>> res = storageSmbService.postMoveFile(companyId, cmd);
 
-        HashMap<String, List<String>> acl = new HashMap<String, List<String>>(){{
-            put("eprocure2@dqre.int", List.of(
-                    Constants.ACL_PERMISSION_READ
-//                    Constants.ACL_PERMISSION_WRITE,
-//                    Constants.ACL_PERMISSION_FULL
-            ));
-            put("eprocure@dqre.int", List.of(
-                    Constants.ACL_PERMISSION_READ
-//                    Constants.ACL_PERMISSION_WRITE,
-//                    Constants.ACL_PERMISSION_FULL
-            ));
-        }};
-
-        JoinBriefContentDto file = JoinBriefContentDto.builder()
-                .id("ecb39c4bd8d54353b02a38191b98b9f0")
-                .name("hồ sơ mời thầu.rar")
-                .dest(destPath)  // "2023/GT-123/NGS"
-                .acl(new HashMap<String, Object>(){{ put("add", acl); }})
-                .build();
-
-        MoveGrandJoinBriefDto content = MoveGrandJoinBriefDto.builder()
-                .provider("bsr")
-                .file(List.of(file))
-                .build();
-
-        HashMap requestContent = MapperUtils.map(content, HashMap.class);
-
-        HashMap res = storageSmbService.postMoveFile(companyId, requestContent);
-
-        return true;
+        return res;
     }
 
     /**
@@ -87,22 +64,12 @@ public class MoveJoinBriefService implements Loggable {
      *     ]
      * }
      * @param companyId
-     * @param uid
      * @return
      */
-    public Boolean getInfo(Long companyId, String uid) {
+    public HashMap getInfo(Long companyId, SmbFileCommand cmd) {
+        HashMap<String, SmbResponseDto> res = storageSmbService.getInfo(companyId, cmd);
 
-        HashMap<String, String> file = new HashMap<>();
-        file.put("id", "ecb39c4bd8d54353b02a38191b98b9f0");
-        file.put("name", "hdsd.pdf");
-        file.put("dest", "2023/ngs/ngsc");
-
-        HashMap<String, List<Object>> requestContent = new HashMap<>();
-        requestContent.put("file", List.of(file));
-
-        HashMap res = storageSmbService.getInfo(companyId, requestContent);
-
-        return true;
+        return res;
     }
 
     /**
@@ -131,40 +98,38 @@ public class MoveJoinBriefService implements Loggable {
      *     ]
      * }
      * @param companyId
-     * @param uid
      * @return
      */
-    public Boolean updateGrand(Long companyId, String uid, HashMap<String, Object> cmd) {
+    public HashMap updateFileGrand(Long companyId, SmbFileCommand cmd) {
+        HashMap<String, SmbResponseDto> res = storageSmbService.putUpdateFilePermission(companyId, cmd);
 
-        HashMap<String, List<String>> acl = new HashMap<String, List<String>>(){{
-            put("eprocure2@dqre.int", List.of(
-                    Constants.ACL_PERMISSION_READ
-//                    Constants.ACL_PERMISSION_WRITE,
-//                    Constants.ACL_PERMISSION_FULL
-            ));
-            put("eprocure@dqre.int", List.of(
-                    Constants.ACL_PERMISSION_READ
-//                    Constants.ACL_PERMISSION_WRITE,
-//                    Constants.ACL_PERMISSION_FULL
-            ));
-        }};
+        return res;
+    }
 
-        JoinBriefContentDto file = JoinBriefContentDto.builder()
-                .id("ecb39c4bd8d54353b02a38191b98b9f0")
-                .name("hồ sơ mời thầu.rar")
-                .dest("2023/GT-123/NGS")  // nam_dong_thau/ma_goi_thau/ten_nha_thau
-                .acl(new HashMap<String, Object>(){{ put("add", acl); }})
-                .build();
+    public HashMap updateFolderGrand(Long companyId, SmbFolderCommand cmd) {
+        HashMap<String, SmbResponseDto> res = storageSmbService.putUpdateFolderPermission(companyId, cmd);
 
+        return res;
+    }
 
-        HashMap<String, List<Object>>  content = new HashMap<>(){{
-            put("file", List.of(file));
-        }};
+    public void folderAction(String type, Long companyId, SmbFolderCommand cmd) {
+        if (type.equals(SmbActionEnum.UPDATE_GRAND_FOLDER.getValue())) {
+            updateFolderGrand(companyId, cmd);
+        }
+    }
 
-        HashMap requestContent = MapperUtils.map(content, HashMap.class);
-
-        HashMap res = storageSmbService.putUpdatePermission(companyId, requestContent);
-
-        return true;
+    public void fileAction(String type, Long companyId, SmbFileCommand cmd) {
+        if (type.equals(SmbActionEnum.UPDATE_GRAND_FILE.getValue())) {
+            updateFileGrand(companyId, cmd);
+        }
+        else if (type.equals(SmbActionEnum.MOVE_FILE.getValue())) {
+            moveFileAndGrand(companyId, cmd);
+        }
+        else if (type.equals(SmbActionEnum.DETAIL_FILE.getValue())) {
+            getInfo(companyId, cmd);
+        }
+        else {
+            Log.warn("Smb fileAction " + type);
+        }
     }
 }
