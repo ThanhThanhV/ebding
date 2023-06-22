@@ -95,7 +95,7 @@ public class BiddingPackageService implements Loggable {
         } else overCostEstimate = null;
 
         Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filter(companyId, query, state, biddingType,
-                vendorSelectionMethod, contractType, biddingPackageType,  prNumbers,isCanceled, canCancel, overCostEstimate, pageable);
+                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate, pageable);
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 
