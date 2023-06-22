@@ -450,8 +450,8 @@ public class VspPartService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<VspPartQuotationDto> filterItemsByBiddingCode(Long companyId, String uid, String biddingPackageCode, String reOffer,
-                                                              String vendorId, String type, List<String> partCodes) {
+    public List<VspPartQuotationDto> filterItemsByBiddingCode(Long companyId, String uid, String biddingPackageCode,
+                                                              String vendorId, String reOffer, String type, List<String> partCodes) {
         //bài toán cần giải quyết
         //lấy dữ liệu báo giá theo lần thứ k
         //nếu không có dữ liệu thì so sánh k với 0
