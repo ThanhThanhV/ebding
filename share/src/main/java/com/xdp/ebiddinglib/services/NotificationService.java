@@ -86,6 +86,7 @@ public class NotificationService {
                                      Map<String, Object> mapper) {
         EventRequest eventRequest = new EventRequest();
         eventRequest.setEvent(channel);
+        eventRequest.setCompanyId(cid);
         EventCommand payload = new EventCommand();
         payload.setSubject(replace(mapper, subject));
         payload.setContent(replace(mapper, content));
