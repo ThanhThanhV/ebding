@@ -46,6 +46,7 @@ public class BiddingPackageVendorDto {
     private String hasFeedBack; // đã nộp hồ sơ
     private String groupVersion;
     private String vendorCode;
+    private String shortName;
 
     public List<String> getPartCodes() {
         try {
