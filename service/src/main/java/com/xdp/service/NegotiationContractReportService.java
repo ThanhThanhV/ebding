@@ -603,7 +603,7 @@ public class NegotiationContractReportService {
         if (biddingPackageDto.getOverCostEstimate() == null) {
             return new HashSet<>();
         } else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")
-//                || biddingPackageDto.getState().equals("HANDLE_SITUATION")
+                || biddingPackageDto.getState().equals("HANDLE_SITUATION")
         ) {
             List<BiddingPackagePart> listPart = bpPartService.findByCompanyIdAndBiddingPackageCodeAndStateIn(cid, uid, biddingCode);
 
