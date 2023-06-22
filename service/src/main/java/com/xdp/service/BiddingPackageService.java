@@ -471,6 +471,14 @@ public class BiddingPackageService implements Loggable {
                 .build();
         applicationEventPublisher.publishEvent(new BpStateChangeEvent(companyId, data));
 
+        // if invitation then update path for move bid files
+        if (BiddingPackageEnum.INVITATION_BIDDING.getValue().equals(nextState)) {
+            if (biddingPackage.getFolderPath() == null && biddingPackage.getCloseTime() != null) {
+                String folderPath = String.format("%s/%s", biddingPackage.getCloseTime().getYear() + 1900, biddingPackage.getCode());
+                biddingPackage.setFolderPath(folderPath);
+            }
+        }
+
         return biddingPackageRepository.save(biddingPackage);
     }
 
