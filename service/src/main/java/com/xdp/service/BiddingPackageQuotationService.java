@@ -30,7 +30,7 @@ public class BiddingPackageQuotationService implements Loggable {
 //        cau truc bao gia chi tiet: vendor code => List<Thông tin bao gia> theo phan
 //        cau truc bao gia chung tai bien ban mo ho so tai chinh/ ho so du thau: vendor code => List<Thong tin bao gia chung> theo phan
 //        neu cho chenh lech giưa bao gia chung va bao gia chi tiet thi tra ve vendor code => danh sach phan can dieu chịnh du toan
-        List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsOpenReportService.findQuotationOfVendor(companyId, biddingPackageCode);
+        List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsOpenReportService.findQuotationOfVendor(companyId, biddingPackageCode, reOffer);
         Map<String, List<VspPartQuotationDto>> quotationInfoOfVendor = vspPartService.findQuotationOfVendor
                 (companyId, biddingPackageCode, List.of(QuotationTypeEnum.VENDOR_DOC.getValue(),
                         QuotationTypeEnum.ADJUST.getValue()), QUOTED, reOffer);

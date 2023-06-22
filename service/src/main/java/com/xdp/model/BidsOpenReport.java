@@ -82,4 +82,7 @@ public class BidsOpenReport extends PersistableEntity<String> {
 
 //    luu id cua task thuc hien huy danh gia cua goi thau
     private String task;
+
+//    luu re offer (groupVersion = reOffer) lien quan den chao lai gia khi tao moi bien ban mo ho so chao lai gia
+    private String reOffer;
 }

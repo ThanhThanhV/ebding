@@ -465,7 +465,10 @@ public class VspPartService implements Loggable {
         //lấy dữ liệu theo type
         //nếu không có dữ liệu theo type thì lấy mức thấp hơn để trả về
         //cấu trúc bậc level
-        //báo giá trên web-portal < báo giá tại hồ sơ nhà thầu < hiệu chỉnh báo giá < biên bản đàm phán < báo giá lại
+        //        trường hợp báo giá lần 0
+        //báo giá trên web-portal < báo giá tại hồ sơ nhà thầu < hiệu chỉnh báo giá <  biên bản đàm phán
+        //        trường hợp chào lại giá
+        //báo giá trên web-portal <  báo giá tại hồ sơ nhà thầu <  báo giá lại < hiệu chỉnh báo giá  < biên bản đàm phán
         //kết hợp 2 bài toán trên để ra kết quả đúng
 
         if (StringUtils.isEmpty(type)) {
@@ -474,8 +477,14 @@ public class VspPartService implements Loggable {
         if (StringUtils.isEmpty(reOffer)) {
             reOffer = "0";
         }
-        List<BiddingPackageItemQuotation> fullQuotationOfItems = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndReOffer
-                (vendorId, biddingPackageCode, reOffer);
+        List<BiddingPackageItemQuotation> fullQuotationOfItems = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCode
+                (vendorId, biddingPackageCode);
+
+//        lay thong tin chao lai gia cua nha thau theo phan
+        if(CompareUtil.compare("RE_OFFER", type) && partCodes != null && partCodes.size() > 0){
+            fullQuotationOfItems = biddingPackageItemQuotationRepository.findByVendorIdAndBiddingCodeAndPartCodeInAndType
+                    (vendorId, biddingPackageCode, partCodes.stream().collect(Collectors.toSet()), type);
+        }
 
 //        TODO resolve logic filter by part code duplicate
         if(partCodes != null && partCodes.size() > 0){
@@ -761,20 +770,19 @@ public class VspPartService implements Loggable {
             level.add("COMMON");
         } else if (CompareUtil.compare(type, QuotationTypeEnum.ADJUST.getValue())) {
             level.add("ADJUST");
+            level.add("RE_OFFER");
             level.add("VENDOR_DOC");
             level.add("PORTAL");
             level.add("COMMON");
         } else if (CompareUtil.compare(type, QuotationTypeEnum.NEGOTIATION_PROTOCOL.getValue())) {
             level.add("NEGOTIATION_PROTOCOL");
             level.add("ADJUST");
+            level.add("RE_OFFER");
             level.add("VENDOR_DOC");
             level.add("PORTAL");
             level.add("COMMON");
         } else if (CompareUtil.compare(type, QuotationTypeEnum.RE_OFFER.getValue())) {
             level.add("RE_OFFER");
-//            TODO có nên lấy từ biên bản đàm phán không?
-//            level.add("NEGOTIATION_PROTOCOL");
-            level.add("ADJUST");
             level.add("VENDOR_DOC");
             level.add("PORTAL");
             level.add("COMMON");
