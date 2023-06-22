@@ -185,7 +185,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     }
 
     @Transactional
-    public List<PartQuotationFinanceDto> getEvaluationFinance(Long cid, String uid, EvaluationDocumentCommand command) {
+    public List<PartQuotationFinanceDto> getEvaluationFinance(Long cid, String uid, EvaluationDocumentCommand command, String reOffer) {
 
         //reoffer = 0 là đánh giá tài chính bình thường
         //reoffer = 1,2,3 là đánh giá lại tài chính
@@ -217,7 +217,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             // Lấy thông tin từng phần theo vendors
 //            List<VspPartQuotationDto> listPartAndVendor = vspPartService.filterItemsByBiddingCodeAndVendorIds(cid, command.getBiddingCode(), vendorEvaluationIds);
-            List<BidsBaseInfoDto> listPartAndVendor = bidsOpenReportService.findQuotationOfVendor(cid, command.getBiddingCode());
+            List<BidsBaseInfoDto> listPartAndVendor = bidsOpenReportService.findQuotationOfVendor(cid, command.getBiddingCode(), reOffer);
             List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
             Date now = new Date();
 
@@ -347,7 +347,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
 
 
-            List<BidsBaseInfoDto> listPartAndVendor = bidsOpenReportService.findQuotationOfVendor(cid, command.getBiddingCode());
+            List<BidsBaseInfoDto> listPartAndVendor = bidsOpenReportService.findQuotationOfVendor(cid, command.getBiddingCode(), reOffer);
             Map<String, BigDecimal> totalPriceQuotation = new HashMap<>();
             Map<String, BigDecimal> salePriceQuotation = new HashMap<>();
             for (BidsBaseInfoDto check : listPartAndVendor) {

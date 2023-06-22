@@ -25,8 +25,10 @@ public class BiddingPackageVendor extends PersistableEntity<String> {
     private String id;
     private String biddingPackageCode;
     private String code;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "nvarchar(1000)")
     private String formalName;
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String shortName;
     private String taxIdentificationNumber;
     @Column(columnDefinition = "nvarchar(255)")
     private String representative; // người đại diện

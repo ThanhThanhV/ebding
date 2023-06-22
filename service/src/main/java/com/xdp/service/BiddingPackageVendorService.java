@@ -210,6 +210,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 ).orElse(MapperUtils.map(item, BiddingPackageVendor.class));
 
                 vendor.setFormalName(item.getFormalName());
+                vendor.setShortName(item.getShortName());
                 vendor.setEmail(item.getEmail());
                 vendor.setPhoneNumber(item.getPhoneNumber());
                 vendor.setRepresentative(item.getRepresentative());
@@ -603,6 +604,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         if(biddingPackageVendors.size() > 0) {
             for (BiddingPackageVendor biddingPackageVendor: biddingPackageVendors) {
                 biddingPackageVendor.setCode(vendor.getCode());
+                biddingPackageVendor.setShortName(vendor.getShortName());
                 biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
             }
             repository.saveAll(biddingPackageVendors);
