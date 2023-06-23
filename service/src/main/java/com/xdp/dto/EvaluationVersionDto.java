@@ -17,6 +17,7 @@ import java.util.List;
 @Log4j2
 public class EvaluationVersionDto {
     private String id;
+    private String reOffer;
     private Integer task;
     private Date evaluationDate;
 }
