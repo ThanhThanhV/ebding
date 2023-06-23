@@ -136,6 +136,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 .description(command.getDescription())
                 .title(command.getTitle())
                 .type(Constants.NEW)
+                .authority(command.getAuthority())
                 .build();
 
         PolicyAndDeploy response = repository.save(result);
@@ -307,6 +308,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         bidding.setTeams(String.valueOf(teams));
         bidding.setDescription(command.getDescription());
         bidding.setTitle(command.getTitle());
+        bidding.setAuthority(command.getAuthority());
 
         repository.save(bidding);
         type = bidding.getType();
@@ -371,6 +373,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         result.setType(checkEbidding.get().getType());
         result.setTypeDecision(listTypeDecision);
         result.setTitle(checkEbidding.get().getTitle());
+        result.setAuthority(checkEbidding.get().getAuthority());
         return result;
     }
 
