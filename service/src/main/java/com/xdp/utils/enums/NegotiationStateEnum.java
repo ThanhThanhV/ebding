@@ -1,0 +1,22 @@
+package com.xdp.utils.enums;
+
+import lombok.Getter;
+
+@Getter
+public enum NegotiationStateEnum {
+    NEW("NEW"),
+    PENDING("PENDING"),
+    APPROVED("APPROVED"),
+    REJECT("REJECT"),
+    CANCELED_EOFFICE("CANCELED_EOFFICE"),
+    REJECT_VENDOR("CANCELED_VENDOR"),
+    PENDING_VENDOR("PENDING_VENDOR"),
+    APPROVED_VENDOR("PENDING_VENDOR"),
+    RETRIEVE("RETRIEVE");
+
+    private final String value;
+
+    NegotiationStateEnum(String value){
+        this.value = value;
+    }
+}
