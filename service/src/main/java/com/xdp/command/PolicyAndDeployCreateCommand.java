@@ -31,4 +31,5 @@ public class PolicyAndDeployCreateCommand implements Serializable {
     private List<String> prNumber;
     private String description;
     private String title;
+    private String authority;
 }
