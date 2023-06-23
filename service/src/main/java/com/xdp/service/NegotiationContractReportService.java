@@ -814,35 +814,43 @@ public class NegotiationContractReportService {
         if (state == EOStateEnum.APPROVED) {
             //APPROVED_VENDOR
             if (requestType.equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
-                nexState = BiddingDecisionNoteStateEnum.APPROVED.getValue();
+                nexState = NegotiationStateEnum.APPROVED_VENDOR.getValue();
             } else {
-                nexState = BiddingDecisionNoteStateEnum.APPROVED.getValue();
+                nexState = NegotiationStateEnum.APPROVED.getValue();
             }
 
         } else if (state == EOStateEnum.REJECTED) {
-            nexState = BiddingDecisionNoteStateEnum.CANCELED.getValue();
+            if (requestType.equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+                nexState = NegotiationStateEnum.REJECT_VENDOR.getValue();
+            } else {
+                nexState = NegotiationStateEnum.REJECT.getValue();
+            }
 
         } else if (state == EOStateEnum.CANCELED) {
-            nexState = BiddingDecisionNoteStateEnum.CANCELED.getValue();
+            if (requestType.equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+                nexState = NegotiationStateEnum.REJECT_VENDOR.getValue();
+            } else {
+                nexState = NegotiationStateEnum.REJECT.getValue();
+            }
 
         } else if (state == EOStateEnum.SIGNING) {
             // //APPROVED_VENDOR
             if (requestType.equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
-                nexState = BiddingDecisionNoteStateEnum.PENDING.getValue();
+                nexState = NegotiationStateEnum.PENDING_VENDOR.getValue();
             } else {
-                nexState = BiddingDecisionNoteStateEnum.PENDING.getValue();
+                nexState = NegotiationStateEnum.PENDING.getValue();
             }
 
         } else if (state == EOStateEnum.RETURNED) {
             // REJECTED_VENDOR
             if (requestType.equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
-                nexState = BiddingDecisionNoteStateEnum.REJECTED.getValue();
+                nexState = NegotiationStateEnum.REJECT_VENDOR.getValue();
             } else {
-                nexState = BiddingDecisionNoteStateEnum.REJECTED.getValue();
+                nexState = NegotiationStateEnum.REJECT.getValue();
             }
 
         } else if (state == EOStateEnum.DRAFT) {
-            nexState = BiddingDecisionNoteStateEnum.RECALL.getValue();
+            nexState = NegotiationStateEnum.RETRIEVE.getValue();
 
         } else {
             // nexState = null;

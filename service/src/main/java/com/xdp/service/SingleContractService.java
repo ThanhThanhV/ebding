@@ -838,7 +838,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
             if (requestType.equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
-                nexState = SingleContractStateEnum.APPROVED.getValue();
+                nexState = SingleContractStateEnum.APPROVED_VENDOR.getValue();
             } else {
                 nexState = SingleContractStateEnum.APPROVED.getValue();
             }
@@ -851,14 +851,14 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
         } else if (state == EOStateEnum.SIGNING) {
             if (requestType.equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
-                nexState = SingleContractStateEnum.PENDING.getValue();
+                nexState = SingleContractStateEnum.PENDING_VENDOR.getValue();
             } else {
                 nexState = SingleContractStateEnum.PENDING.getValue();
             }
 
         } else if (state == EOStateEnum.RETURNED) {
             if (requestType.equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
-                nexState = SingleContractStateEnum.REJECT.getValue();
+                nexState = SingleContractStateEnum.REJECT_VENDOR.getValue();
             } else {
                 nexState = SingleContractStateEnum.REJECT.getValue();
             }
