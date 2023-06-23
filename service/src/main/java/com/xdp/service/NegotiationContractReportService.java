@@ -209,16 +209,17 @@ public class NegotiationContractReportService {
     @Transactional
     public NegoReportCreateCommand createNegoReport(Long companyId, String actorId, NegoReportCreateCommand commands, String reOffer) {
         //        TODO validate condition to create
-//        Set<PartNegoDto> check = checkPartPending(companyId, actorId, commands.getBiddingCode(), reOffer);
-//        int count = 0;
-//        for (PartNegoDto dto : check) {
-//            if (!dto.getPartCode().equals(commands.getBiddingCode())) {
-//                count++;
-//            }
-//        }
-//        if (count == check.size()) {
-//            return new NegoReportCreateCommand();
-//        }
+        Set<PartNegoDto> check = checkPartPending(companyId, actorId, commands.getBiddingCode(), reOffer);
+        int count = 0;
+        for (PartNegoDto dto : check) {
+            if (!dto.getPartCode().equals(commands.getBiddingCode())) {
+                count++;
+            }
+        }
+        if (count == check.size()) {
+            return new NegoReportCreateCommand();
+        }
+
         Set<String> partCode = new HashSet<>();
         NegotiationContractReport report = NegotiationContractReport.builder()
                 .companyId(companyId)
@@ -629,7 +630,7 @@ public class NegotiationContractReportService {
             return new ArrayList<>();
         }
         else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")
-//                || biddingPackageDto.getState().equals("HANDLE_SITUATION")
+                || biddingPackageDto.getState().equals("HANDLE_SITUATION")
                 )
         {
 
