@@ -668,9 +668,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
 
             HashMap res = eofficeService.postSigning(companyId, eOfficePushCommand);
-            if (res.containsKey("MT_Document_Approval_RP_In")) {
-                HashMap eoState = MapperUtils.map(res.get("MT_Document_Approval_RP_In"), HashMap.class);
-                if ((Integer)eoState.get("statusCode") == 1) {
+            if (res.containsKey("statusCode")) {
+                if ((Integer)res.get("statusCode") == 1) {
                     // save to history
                     RequestHistory requestHistory = RequestHistory.builder()
                             .id(eoSession)
