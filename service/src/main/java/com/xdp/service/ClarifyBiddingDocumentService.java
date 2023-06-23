@@ -449,7 +449,8 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         // update decision after sign off
         if (documentAction != null && state.equals(ClarifyDocumentEnum.APPROVED.getValue())) {
             updatedClarifyBiddingDocuments.forEach(item -> {
-                item.setLetterCode(documentAction.getSymbol());
+                item.setLetterCode(
+                        documentAction.getPromulgateNumber() == null ? documentAction.getSymbol() : documentAction.getPromulgateNumber());
                 item.setSignDate(documentAction.getApprovedDate());
             });
         }

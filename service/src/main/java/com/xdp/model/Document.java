@@ -43,6 +43,7 @@ public class Document extends PersistableEntity<String> {
     private String payload; // ngày ký, số văn thư
     private String notes;
     private String code; // mã văn thư tương dương symbol
+    private Date approvedDate; // Ngày ban hành
     private String secret; // Mật khẩu
     private String authorLevel; // Cấp thẩm quyền
     private Date decodeSecretDate; // ngày giải mã mật khẩu

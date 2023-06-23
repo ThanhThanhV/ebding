@@ -21,6 +21,7 @@ public class PushEOfficeCommand implements Serializable {
     private String requester;
     @NotBlank
     private String type; //EP_123, 456
+    private String requestType; //--> RequestHistoryTypeEnum
     private String title;
     private String content;
     @JsonProperty("extends")
