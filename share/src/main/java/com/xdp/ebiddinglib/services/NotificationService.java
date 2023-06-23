@@ -91,6 +91,7 @@ public class NotificationService {
         payload.setSubject(replace(mapper, subject));
         payload.setContent(replace(mapper, content));
         payload.setCid(cid);
+        payload.setChannel(channel);
 
         for (Map.Entry<String, List<String>> item : to.entrySet()) {
             Set<String> val = new HashSet<>(item.getValue());

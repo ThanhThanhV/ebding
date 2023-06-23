@@ -169,6 +169,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .evaluationMethod(evaluationType.getEvaluationMethod())
                         .minScore(evaluationType.getMinScore())
                         .maxScore(evaluationType.getTotalScore())
+                        .numberEva(evaluationType.getNumber())
                         .active(true)
                         .task(0)
                         .type("KT")
@@ -291,6 +292,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 .evaluationType(evaluationType.getEvaluationCode())
                                 .evaluationName(evaluationType.getEvaluationName()) // tạm thời lưu id bên master, a Thắng đang luwu thêm tên
                                 .evaluationMethod(evaluationType.getEvaluationMethod())
+                                .numberEva(evaluationType.getNumber())
                                 .reOffer(command.getReOffer())
                                 .type("TC")
                                 .task(maxVersion)
@@ -384,6 +386,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .evaluationName(evaluationType.getEvaluationName()) // tạm thời lưu id bên master, a Thắng đang luwu thêm tên
                             .evaluationMethod(evaluationType.getEvaluationMethod())
                             .reOffer(command.getReOffer())
+                            .numberEva(evaluationType.getNumber())
                             .type("TC")
                             .active(true)
                             .task(maxVersion)
@@ -579,6 +582,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 .type(command.getType())
                                 .maxScore(evaluationType.getTotalScore())
                                 .minScore(evaluationType.getMinScore())
+                                .numberEva(evaluationType.getNumber())
                                 .state("NEW")
                                 .partCode(partCode)
                                 .finalEvaluation(true)
@@ -2390,15 +2394,20 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     public List<EvaluationVersionDto> getVersionFinance(Long cid, String uid, String biddingCode, String evaluationType, String reOffer) {
         List<EvaluationVersionDto> result = new ArrayList<>();
-        List<EvaluationDocument> list = repository.findByBiddingCodeAndTypeAndStatusAndEvaluationTypeAndReOfferAndActive(biddingCode, "TC", Constants.ENTITY_ACTIVE, evaluationType, reOffer, false);
+        List<EvaluationDocument> list = repository.findByBiddingCodeAndTypeAndStatusAndEvaluationTypeAndActive(biddingCode, "TC", Constants.ENTITY_ACTIVE, evaluationType, false);
         Set<Integer> listVersion = new HashSet<>();
+        Set<String> listReOffer = new HashSet<>();
 
         for (EvaluationDocument item : list) {
-            if (listVersion.contains(item.getTask())) {
+            if (listVersion.contains(item.getTask()) && listReOffer.contains(item.getReOffer())) {
                 continue;
-            } else listVersion.add(item.getTask());
+            } else {
+                listVersion.add(item.getTask());
+                listReOffer.add(item.getReOffer());
+            }
             EvaluationVersionDto dto = new EvaluationVersionDto();
             dto.setTask(item.getTask());
+            dto.setReOffer(item.getReOffer());
             dto.setEvaluationDate(item.getEvaluationDate());
             result.add(dto);
 
