@@ -42,7 +42,7 @@ public class DocumentDto {
     private Long version;
     private String secretDisplay;
     private Date decodeSecretDate;
-    private String approvedDate;
+    private Date approvedDate;
     private Integer downCount;
 
     public Integer getDownCount() {
