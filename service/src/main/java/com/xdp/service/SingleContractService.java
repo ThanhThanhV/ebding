@@ -305,7 +305,10 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     public SingleContractCheckBiddingDto checkBiddingDto(Long cid, String uid, String biddingCode, String vendorCode) {
-        List<SingleContract> list = repository.findByBiddingCodeAndStateInAndVendorCodeAndActive(biddingCode, Set.of(SingleContractStateEnum.NEW.getValue(), "PENDING", "APPROVED", "REJECT", "RETRIEVE"), vendorCode, true);
+        List<SingleContract> list = repository.findByBiddingCodeAndStateInAndVendorCodeAndActive(biddingCode, Set.of(SingleContractStateEnum.NEW.getValue(),
+                SingleContractStateEnum.PENDING.getValue(), SingleContractStateEnum.APPROVED.getValue(),
+                SingleContractStateEnum.PENDING_VENDOR.getValue(), SingleContractStateEnum.APPROVED_VENDOR.getValue(), SingleContractStateEnum.REJECT_VENDOR.getValue(),
+                SingleContractStateEnum.REJECT.getValue(), SingleContractStateEnum.RETRIEVE.getValue()), vendorCode, true);
         SingleContractCheckBiddingDto dto = new SingleContractCheckBiddingDto();
         Set<String> partRemain = new HashSet<>();
         Set<String> partNego = new HashSet<>();
@@ -449,7 +452,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (singleContractOptional.isEmpty()) {
             throw new BusinessException(ValidationCode.not_found);
         }
-        if (!singleContractOptional.get().getState().equals("APPROVED")) {
+        if (!singleContractOptional.get().getState().equals(SingleContractStateEnum.APPROVED.getValue())) {
             throw new BusinessException(BusinessCode.cannot_sync_because_po_not_approved);
         }
         SingleContract singleContract = singleContractOptional.get();

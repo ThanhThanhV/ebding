@@ -9,6 +9,9 @@ public enum SingleContractStateEnum {
     APPROVED("APPROVED"),
     REJECT("REJECT"),
     RETRIEVE("RETRIEVE"),
+    REJECT_VENDOR("CANCELED_VENDOR"),
+    PENDING_VENDOR("PENDING_VENDOR"),
+    APPROVED_VENDOR("PENDING_VENDOR"),
     CANCELED_EOFFICE("CANCELED_EOFFICE");
     private final String value;
 
