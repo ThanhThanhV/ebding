@@ -47,7 +47,7 @@ public class RequestHistory extends PersistableEntity<String> {
     private String biddingPackageCode;
     private String refId;
     private String state;
-    private String type; // SEND_EOFFICE / MOVE FILE
+    private String type; // SIGN_EOFFICE / MOVE FILE --> RequestHistoryTypeEnum
     @Column(columnDefinition = "nvarchar(MAX)")
     private String requestContent;
     @Column(columnDefinition = "nvarchar(MAX)")
