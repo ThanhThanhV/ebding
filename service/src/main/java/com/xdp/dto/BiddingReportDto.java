@@ -69,7 +69,8 @@ public class BiddingReportDto {
             }
 //            if (Objects.equals(this.type, BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue())){
             if (List.of(BiddingReportTypeEnum.EVALUATE_FINANCIAL_REPORT.getValue(),
-                    BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue()).contains(this.type)) {
+                    BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue(),
+                    BiddingReportTypeEnum.EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT.getValue()).contains(this.type)) {
                 return Arrays.asList(new Gson().fromJson(this.propose, BiddingReportProposeDto[].class));
             } else {
                 return this.propose;
