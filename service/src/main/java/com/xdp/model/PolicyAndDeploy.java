@@ -42,4 +42,7 @@ public class PolicyAndDeploy extends PersistableEntity<String> {
     private String type;
     @Column(columnDefinition = "nvarchar(1000)")
     private String title;
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String authority;
+
 }

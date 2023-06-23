@@ -34,6 +34,7 @@ public class PolicyAndDeployDto implements Comparable<PolicyAndDeployDto>{
     private String type; // điểu chỉnh, bổ sung
     private List<String> typeDecision; // loại quyết định
     private String title;
+    private String authority;
 
     @Override
     public int compareTo(PolicyAndDeployDto o) {
