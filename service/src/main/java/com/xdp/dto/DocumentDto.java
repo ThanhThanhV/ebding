@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.tomcat.util.json.JSONParser;
 
+import java.text.SimpleDateFormat;
 import java.util.Date;
 
 @Data
@@ -41,6 +42,7 @@ public class DocumentDto {
     private Long version;
     private String secretDisplay;
     private Date decodeSecretDate;
+    private String approvedDate;
     private Integer downCount;
 
     public Integer getDownCount() {
@@ -54,6 +56,19 @@ public class DocumentDto {
             }
             Object jsonData = new ObjectMapper().readValue(this.payload, Object.class);
             return MapperUtils.map(jsonData, PayloadSignResponseDto.class);
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+
+    public String getApprovedDate() {
+        try {
+            if (this.approvedDate == null) {
+                return null;
+            }
+            SimpleDateFormat formatter = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss");
+            return formatter.format(this.approvedDate).toString();
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

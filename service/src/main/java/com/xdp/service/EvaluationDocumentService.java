@@ -339,7 +339,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             createEvaluation(cid, uid, listEvaluationTech);
 
-        } else if (list.size() == 0 && !command.getReOffer().equals("0")) {
+        }
+        else if (list.size() == 0 && !command.getReOffer().equals("0")) {
             // Tạo đánh giá tài chính với loại là Chào giá lại
             List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
 
@@ -426,7 +427,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             }
             createEvaluation(cid, uid, listEvaluationTech);
-        } else {
+        }
+        else {
             Map<String, Boolean> evaluationStatus = new HashMap<>();
             Map<String, String> evaluationName = new HashMap<>();
             Map<String, String> evaluationMethod = new HashMap<>();
@@ -683,7 +685,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         int count = 0;
         for (PartQuotationFinanceDto eva : list) {
             for (PartQuotationFinanceDto item : list) {
-                if (item.getNumberEva() == min) {
+                if (item.getNumberEva() != null && item.getNumberEva() == min) {
                     sortList.add(item);
                     min++;
                 } else {
