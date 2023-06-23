@@ -23,6 +23,7 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.QuotationTypeEnum;
+import com.xdp.utils.enums.RequestHistoryTypeEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
@@ -800,13 +801,18 @@ public class NegotiationContractReportService {
         }
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason, String requestType) {
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.findById(id)
                 .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
-            nexState = BiddingDecisionNoteStateEnum.APPROVED.getValue();
+            //APPROVED_VENDOR
+            if (requestType.equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+                nexState = BiddingDecisionNoteStateEnum.APPROVED.getValue();
+            } else {
+                nexState = BiddingDecisionNoteStateEnum.APPROVED.getValue();
+            }
 
         } else if (state == EOStateEnum.REJECTED) {
             nexState = BiddingDecisionNoteStateEnum.CANCELED.getValue();
@@ -815,10 +821,20 @@ public class NegotiationContractReportService {
             nexState = BiddingDecisionNoteStateEnum.CANCELED.getValue();
 
         } else if (state == EOStateEnum.SIGNING) {
-            nexState = BiddingDecisionNoteStateEnum.PENDING.getValue();
+            // //APPROVED_VENDOR
+            if (requestType.equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+                nexState = BiddingDecisionNoteStateEnum.PENDING.getValue();
+            } else {
+                nexState = BiddingDecisionNoteStateEnum.PENDING.getValue();
+            }
 
         } else if (state == EOStateEnum.RETURNED) {
-            nexState = BiddingDecisionNoteStateEnum.REJECTED.getValue();
+            // REJECTED_VENDOR
+            if (requestType.equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+                nexState = BiddingDecisionNoteStateEnum.REJECTED.getValue();
+            } else {
+                nexState = BiddingDecisionNoteStateEnum.REJECTED.getValue();
+            }
 
         } else if (state == EOStateEnum.DRAFT) {
             nexState = BiddingDecisionNoteStateEnum.RECALL.getValue();

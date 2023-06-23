@@ -25,7 +25,9 @@ import com.xdp.repository.SingleContractRepository;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
+import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
+import com.xdp.utils.enums.RequestHistoryTypeEnum;
 import com.xdp.utils.enums.SingleContractStateEnum;
 import io.vertx.core.json.JsonObject;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -792,7 +794,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
         // decide date from eoffice
         if (nextState.equals(SingleContractStateEnum.APPROVED.getValue()) && documentAction != null) {
-            singleContract.setLetterNumber(documentAction.getSymbol());
+            singleContract.setLetterNumber(
+                    documentAction.getPromulgateNumber() == null ? documentAction.getSymbol() : documentAction.getPromulgateNumber());
             singleContract.setSignDay(documentAction.getApprovedDate());
             singleContract.setAttachments(new Gson().toJson(documentAction.getFiles()));
             singleContract = repository.save(singleContract);
@@ -824,12 +827,18 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         return changeState(companyId, actorId, id, nextState, null);
     }
 
-    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason, ReceiveEOfficeCommand documentAction) {
-        SingleContract singleContract = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason,
+                              ReceiveEOfficeCommand documentAction, String requestType) {
+        SingleContract singleContract = repository.findById(id)
+                .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
-            nexState = SingleContractStateEnum.APPROVED.getValue();
+            if (requestType.equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+                nexState = SingleContractStateEnum.APPROVED.getValue();
+            } else {
+                nexState = SingleContractStateEnum.APPROVED.getValue();
+            }
 
         } else if (state == EOStateEnum.REJECTED) {
             nexState = SingleContractStateEnum.CANCELED_EOFFICE.getValue();
@@ -838,10 +847,18 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             nexState = SingleContractStateEnum.CANCELED_EOFFICE.getValue();
 
         } else if (state == EOStateEnum.SIGNING) {
-            nexState = SingleContractStateEnum.PENDING.getValue();
+            if (requestType.equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+                nexState = SingleContractStateEnum.PENDING.getValue();
+            } else {
+                nexState = SingleContractStateEnum.PENDING.getValue();
+            }
 
         } else if (state == EOStateEnum.RETURNED) {
-            nexState = SingleContractStateEnum.REJECT.getValue();
+            if (requestType.equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+                nexState = SingleContractStateEnum.REJECT.getValue();
+            } else {
+                nexState = SingleContractStateEnum.REJECT.getValue();
+            }
 
         } else if (state == EOStateEnum.DRAFT) {
             nexState = SingleContractStateEnum.RETRIEVE.getValue();

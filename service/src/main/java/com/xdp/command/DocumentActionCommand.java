@@ -21,6 +21,7 @@ public class DocumentActionCommand implements Serializable {
     private String requester;
     @NonNull
     private String type; //EP_123, 456
+    private String requestType; //RequestHistoryType
     private String title;
     private String content;
     private String authorLevel; // cấp thẩm quyền
