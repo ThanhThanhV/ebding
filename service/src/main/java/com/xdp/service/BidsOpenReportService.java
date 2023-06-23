@@ -235,12 +235,14 @@ public class BidsOpenReportService implements Loggable {
         List<String> typeOfBidsOpenReports = bidsOpenReports.stream().map(BidsOpenReport::getType).collect(Collectors.toList());
         BidsOpenReport bidsOpenReport = bidsOpenReports.get(0);
         if (typeOfBidsOpenReports.contains(BidsOpenReportTypeEnum.PRICE_RE_OFFER_REPORT.getValue())) {
-            bidsOpenReport = bidsOpenReports
+            Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReports
                     .stream()
                     .filter(o -> CompareUtil.compare(BidsOpenReportTypeEnum.PRICE_RE_OFFER_REPORT.getValue(), o.getType())
                             && CompareUtil.compare(o.getReOffer(), reOffer))
-                    .findFirst()
-                    .get();
+                    .findFirst();
+            if(bidsOpenReportOptional.isPresent()){
+                bidsOpenReport = bidsOpenReportOptional.get();
+            }
         }
         return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId(), true);
     }
