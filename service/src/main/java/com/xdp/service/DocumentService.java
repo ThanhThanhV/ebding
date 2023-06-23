@@ -245,7 +245,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     }
 
     private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state, String reason,
-                                List<Document> docs, ReceiveEOfficeCommand documentAction) {
+                                List<Document> docs, ReceiveEOfficeCommand documentAction, RequestHistory requestHistory) {
         try {
             // chủ trương & tổ triển khai
             // PolicyAndDeploy
@@ -292,7 +292,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
                 // vòng loop
                 for (String _refType : refObjects.keySet()) {
-                    updateRefState(companyId, _refType, refObjects.get(_refType), state, docs, documentAction);
+                    updateRefState(companyId, _refType, refObjects.get(_refType), state, docs, documentAction, requestHistory);
                 }
             }
             // BiddingPackage QA
@@ -313,7 +313,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             // NegotiationContractReport
             else if (Objects.equals(refType, NegotiationContractReport.class.getSimpleName())) {
-                StaticContextAccessor.getBean(NegotiationContractReportService.class).handleEOffice(companyId, refId, state, reason);
+                StaticContextAccessor.getBean(NegotiationContractReportService.class).handleEOffice(companyId, refId, state, reason, requestHistory.getType());
             }
             // DocumentAppraisalReport
             else if (Objects.equals(refType, DocumentAppraisalReport.class.getSimpleName())) {
@@ -329,7 +329,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
             // SingleContract
             else if (Objects.equals(refType, SingleContract.class.getSimpleName())) {
-                StaticContextAccessor.getBean(SingleContractService.class).handleEOffice(companyId, refId, state, reason, documentAction);
+                StaticContextAccessor.getBean(SingleContractService.class).handleEOffice(companyId, refId, state, reason, documentAction, requestHistory.getType());
             }
             // BiddingPackageApproval
             else if (Objects.equals(refType, BiddingPackageApproval.class.getSimpleName())) {
@@ -506,8 +506,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     }
 
     private void updateRefState(Long companyId, String refType, String refId, EOStateEnum state, List<Document> docs
-            , ReceiveEOfficeCommand documentAction) {
-        this.updateRefState(companyId, refType, refId, state, null, docs, documentAction);
+            , ReceiveEOfficeCommand documentAction, RequestHistory requestHistory) {
+        this.updateRefState(companyId, refType, refId, state, null, docs, documentAction, requestHistory);
     }
 
     private void updateDocumentState(List<Document> docs, EOStateEnum state, ReceiveEOfficeCommand documentAction, RequestHistory requestHistory){
@@ -525,7 +525,6 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         docs.forEach(doc -> {
             doc.setState(state.getValue());
             doc.setPayload(finalPlayload);
-            doc.setCode(documentAction.getSymbol());
 
             // downfile --> không down ở sv này, do chỉ mở kết nối ở event.
             ReceiveEOfficeItemCommand file = documentAction.findFileById(doc.getId());
@@ -539,11 +538,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
             }
 
-            if (state == EOStateEnum.APPROVED) {
+            if (state == EOStateEnum.APPROVED && documentAction.getPromulgateNumber() != null) {
+                doc.setCode(documentAction.getPromulgateNumber());
+                doc.setApprovedDate(documentAction.getApprovedDate());
+
                 // Tạo số quyết định trong bảng Decision trong master data, gắn với refType, refId
                 DecideCreateDto dto = DecideCreateDto.builder()
-                        .ebiddingType("") // loại quyết định hoặc công văn
-                        .number(documentAction.getSymbol())
+                        .ebiddingType(doc.getType()) // loại quyết định hoặc công văn
+                        .number(documentAction.getPromulgateNumber())
                         .releaseDate(documentAction.getApprovedDate())
                         .releaseOffice(doc.getAuthorLevel()) // cấp thẩm quyền
                         .description(requestHistory.getTitle()) // or getContent
@@ -654,6 +656,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     .transactionId(eoSession)
                     .serial(eoSession)
                     .requester(documentAction.getRequester())
+                    .requestType(documentAction.getRequestType())
                     .type(documentAction.getType())
                     .title(documentAction.getTitle())
                     .content(documentAction.getContent())
@@ -679,7 +682,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             .biddingPackageCode(String.valueOf(biddingPackageCode)) // mã gói thầu
                             .title(eOfficePushCommand.getTitle())
                             .content(eOfficePushCommand.getContent())
-                            .type(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())
+                            .type(documentAction.getRequestType() == null? RequestHistoryTypeEnum.SIGN_EOFFICE.getValue() : documentAction.getRequestType())
                             .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
                             .filterOption(documentAction.getFilterOption())
                             .requestContent(payload.toString())
@@ -687,7 +690,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             .build();
                     requestHistoryRepository.save(requestHistory);
 
-                    updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING, documents, null);
+                    updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING, documents, null, requestHistory);
 
                     result.put("result", String.format("push to EO success [session=%s]", eoSession));
                     return result;
@@ -732,7 +735,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 //                    if (docs.size() != documentAction.getFiles().size()) {
 //                        throw new BusinessException(BusinessCode.count_of_files_not_enough);
 //                    }
-                    this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs, documentAction);
+                    this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs,
+                            documentAction, requestHistory);
                     this.updateDocumentState(docs, state, documentAction, requestHistory);
 
                 } catch (Exception ex) {
@@ -745,7 +749,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             case DRAFT:
                 log.info("[Debug - other] =" + state);
                 try {
-                    this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, documentAction.getReason(), docs, documentAction);
+                    this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state,
+                            documentAction.getReason(), docs, documentAction, requestHistory);
                     this.updateDocumentState(docs, state, documentAction, requestHistory);
                 } catch (Exception ex) {
                     log.error(ex.getMessage());
