@@ -685,7 +685,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         int count = 0;
         for (PartQuotationFinanceDto eva : list) {
             for (PartQuotationFinanceDto item : list) {
-                if (item.getNumberEva() == min) {
+                if (item.getNumberEva() != null && item.getNumberEva() == min) {
                     sortList.add(item);
                     min++;
                 } else {

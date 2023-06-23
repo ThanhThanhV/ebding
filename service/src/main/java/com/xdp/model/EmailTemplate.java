@@ -23,6 +23,7 @@ public class EmailTemplate extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String templateCode;
+    @Column(columnDefinition = "nvarchar(500)")
     private String title;
     private String noticeConfigId;
     private String typeMail; // auto or manual

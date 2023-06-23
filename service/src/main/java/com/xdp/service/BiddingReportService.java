@@ -157,6 +157,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT.getValue())) {
             validateLetter(command.getLetters());
             biddingReport.setLetters(new Gson().toJson(command.getLetters()));
+            biddingReport.setNegotiateContract(new Gson().toJson(command.getNegotiateContract()));
         }
 
         if(command.getEvaluationResult() != null) {
@@ -191,6 +192,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         if (Objects.equals(command.getType(), BiddingReportTypeEnum.EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT.getValue())) {
             validateLetter(command.getLetters());
             biddingReport.setLetters(new Gson().toJson(command.getLetters()));
+            biddingReport.setNegotiateContract(new Gson().toJson(command.getNegotiateContract()));
         }
 
         if(command.getEvaluationResult() != null) {
