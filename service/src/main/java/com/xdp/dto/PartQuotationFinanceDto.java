@@ -34,4 +34,5 @@ public class PartQuotationFinanceDto {
     private String status;
     private String state;
     private String reOffer;
+    private Integer numberEva;
 }
