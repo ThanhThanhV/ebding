@@ -523,13 +523,22 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         String finalPlayload = playload;
 
         docs.forEach(doc -> {
-            doc.setState(state.getValue());
             doc.setPayload(finalPlayload);
+
+            //nếu là trình ký nhà thầu, cập nhật trạng thái
+            if (requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+                doc.setAgreeState(state.getValue());
+            } else {
+                doc.setState(state.getValue());
+            }
 
             // downfile --> không down ở sv này, do chỉ mở kết nối ở event.
             ReceiveEOfficeItemCommand file = documentAction.findFileById(doc.getId());
             if (file != null) {
-                doc.setRef(file.getFileUrl());
+                // nếu là trình ký nhà thầu, vẫn giữ file ở trạng thái cũ
+                if (!requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+                    doc.setRef(file.getFileUrl());
+                }
                 doc.setName(file.getFileName());
 
                 // event to download
@@ -579,6 +588,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 throw new BusinessException(ValidationCode.document_not_found);
             }
 
+            String requestType = documentAction.getRequestType() == null? RequestHistoryTypeEnum.SIGN_EOFFICE.getValue() : documentAction.getRequestType();
+
             // if has not document to sign, raise error
             List<DocumentItemCommand> signDocuments = documentAction.getDocuments().stream().filter(
                     DocumentItemCommand::getSignRequired).collect(Collectors.toList());
@@ -623,7 +634,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 if (item.getSignRequired()
                         && !Objects.equals(doc.getState(), EOStateEnum.APPROVED.getValue())
                         && fileExtension.equals("pdf")) {
+
                     doc.setState(DocumentStatusEnum.SIGNING.getValue());
+                    doc.setSignSource(requestType);
                     isSign = "TRUE";
                 }
                 doc = repository.save(doc);
@@ -681,7 +694,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             .biddingPackageCode(String.valueOf(biddingPackageCode)) // mã gói thầu
                             .title(eOfficePushCommand.getTitle())
                             .content(eOfficePushCommand.getContent())
-                            .type(documentAction.getRequestType() == null? RequestHistoryTypeEnum.SIGN_EOFFICE.getValue() : documentAction.getRequestType())
+                            .type(requestType)
                             .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
                             .filterOption(documentAction.getFilterOption())
                             .requestContent(payload.toString())
