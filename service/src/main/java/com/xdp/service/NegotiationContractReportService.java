@@ -727,10 +727,9 @@ public class NegotiationContractReportService {
     public NegotiationContractReport changeState(Long cid, String uid, String id, String state) {
 
         Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByIdAndStateIn(id,
-                Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
-                        Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST,
-                        NegotiationStateEnum.PENDING_VENDOR.getValue(), NegotiationStateEnum.REJECT_VENDOR.getValue(), NegotiationStateEnum.APPROVED_VENDOR.getValue(),
-                        NegotiationStateEnum.REJECT.getValue(), Constants.RETRIEVE, Constants.ADJUST
+                Set.of(NegotiationStateEnum.NEW.getValue(), NegotiationStateEnum.PENDING.getValue(), NegotiationStateEnum.APPROVED.getValue(),
+                        NegotiationStateEnum.REJECT.getValue(), NegotiationStateEnum.RETRIEVE.getValue(), NegotiationStateEnum.ADJUST.getValue(),
+                        NegotiationStateEnum.PENDING_VENDOR.getValue(), NegotiationStateEnum.REJECT_VENDOR.getValue()
                 ));
         if (check.isEmpty()) {
             throw new BusinessException(BusinessCode.final_evaluation_is_not_existed);

@@ -55,18 +55,25 @@ public class BiddingPackageService implements Loggable {
     private final BpPartService bpPartService;
     private final BiddingPackageItemQuotationRepository biddingPackageItemQuotationRepository;
     private final VspPartRepository vspPartRepository;
+//    private final BiddingPackagePartRepository biddingPackagePartRepository;
 
     @Transactional(readOnly = true)
-    public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> biddingType,
-                                          List<String> vendorSelectionMethod, List<String> contractType,
-                                          List<String> biddingPackageType,List<String> prNumbers, Integer isCanceled, Integer canCancel,
-                                          Boolean canCreateDocumentary,
+    public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> partState,
+                                          List<String> code, List<String> biddingType, List<String> vendorSelectionMethod,
+                                          List<String> contractType, List<String> biddingPackageType,List<String> prNumbers,
+                                          Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary,
                                           Pageable pageable) {
         if (StringUtils.isEmpty(query)) {
             query = "#";
         }
         if (state == null || state.isEmpty()) {
             state = null;
+        }
+        if (partState == null || partState.isEmpty()) {
+            partState = null;
+        } else {
+            // get packageCode in PackageVendor
+//            List<String> _packageCodes = biddingPackageVendorRe
         }
         if (biddingType == null || biddingType.isEmpty()) {
             biddingType = null;

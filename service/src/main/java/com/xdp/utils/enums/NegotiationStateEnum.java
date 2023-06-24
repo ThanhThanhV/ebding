@@ -5,13 +5,14 @@ import lombok.Getter;
 @Getter
 public enum NegotiationStateEnum {
     NEW("NEW"),
+    ADJUST("ADJUST"),
     PENDING("PENDING"),
     APPROVED("APPROVED"),
     REJECT("REJECT"),
     CANCELED_EOFFICE("CANCELED_EOFFICE"),
     REJECT_VENDOR("CANCELED_VENDOR"),
     PENDING_VENDOR("PENDING_VENDOR"),
-    APPROVED_VENDOR("PENDING_VENDOR"),
+    APPROVED_VENDOR("APPROVED_VENDOR"),
     RETRIEVE("RETRIEVE");
 
     private final String value;
