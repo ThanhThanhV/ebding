@@ -62,10 +62,11 @@ public class HandleSituationLetterApi {
                                                   @RequestHeader("uid") String actorId,
                                                   @PathVariable String code,
                                                   @RequestParam(required = false, defaultValue = "PROPOSE") String cateGory,
-                                                  @RequestParam(required = false, defaultValue = "RE_OFFER") String method) {
+                                                  @RequestParam(required = false, defaultValue = "RE_OFFER") String method,
+                                                  @RequestParam(required = false) Boolean negotiateInvitation) {
         try {
             return ResponseUtils.handlerSuccess(handleSituationLetterService.getByBiddingPackageCode(
-                    companyId, actorId, code, cateGory, method));
+                    companyId, actorId, code, cateGory, method, negotiateInvitation));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
