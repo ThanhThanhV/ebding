@@ -48,6 +48,8 @@ public class Document extends PersistableEntity<String> {
     private String authorLevel; // Cấp thẩm quyền
     private Date decodeSecretDate; // ngày giải mã mật khẩu
 //    private Integer downCount; // số lần tải file
+    private String signSource; // null (eoffice) or agreement
+    private String agreeState; // trạng thái ký nhà thầu
 
     public Boolean getHasSecret() {
         if (secret != null) return Boolean.TRUE;
