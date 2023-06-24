@@ -349,7 +349,7 @@ public class HandleSituationLetterService implements Loggable {
     }
 
     public HashMap<String, Object> getByBiddingPackageCode(Long companyId, String userId, String biddingPackageCode,
-                                                           String cateGory, String method) {
+                                                           String cateGory, String method, Boolean negotiateInvitation) {
         HashMap<String, Object> result = new HashMap<>();
 
         HandleSituationLetter handleSituationLetters = handleSituationLetterRepository.findTopByCompanyIdAndBiddingPackageCodeAndStatusOrderByCreateDateDesc(
@@ -373,8 +373,14 @@ public class HandleSituationLetterService implements Loggable {
 
         List<String> handleSituationLetterIds = List.of(handleSituationLetters.getId());
 
-        List<HandleSituationVendor> handleSituationVendors = handleSituationVendorRepository.findByLetterAndCategory(
-                companyId, handleSituationLetterIds, cateGory, Constants.ENTITY_ACTIVE);
+        List<HandleSituationVendor> handleSituationVendors;
+        if(negotiateInvitation != null && negotiateInvitation){
+            handleSituationVendors = handleSituationVendorRepository.findByLetterAndCategoryAndNegotiateInvitation(
+                    companyId, handleSituationLetterIds, cateGory, Constants.ENTITY_ACTIVE);
+        }else{
+            handleSituationVendors = handleSituationVendorRepository.findByLetterAndCategory(
+                    companyId, handleSituationLetterIds, cateGory, Constants.ENTITY_ACTIVE);
+        }
 
         List<HandleSituationDetail> handleSituationDetails = handleSituationDetailRepository.findByLetterAndCategoryAndMethod(handleSituationLetterIds,
                 cateGory, method, Constants.ENTITY_ACTIVE);
