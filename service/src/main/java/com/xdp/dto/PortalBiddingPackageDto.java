@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.xdp.utils.StringFormat;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.HsMethodEnum;
 import com.xdp.utils.enums.SituationStateEnum;
@@ -42,6 +43,7 @@ public class PortalBiddingPackageDto {
     private String situation;
     private String situationState;
     private String partCodes;
+    private String partNumbers;
     private String groupVersion;
 
     public Integer getAllowQuotion() {
@@ -61,4 +63,21 @@ public class PortalBiddingPackageDto {
         }
         return 0;
     }
+
+    public List<String> getPartCodes() {
+        try {
+            if (this.partCodes == null) {
+                return null;
+            }
+            return StringFormat.parsToList(this.partCodes, ";");
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+
+    public List<String> getPartNumbers() {
+        return this.getPartCodes();
+    }
+
 }
