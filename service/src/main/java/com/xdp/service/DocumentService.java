@@ -151,6 +151,26 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             document = repository.save(document);
 
+            // Tạo số quyết định trong bảng Decision trong master data, gắn với refType, refId
+            if (document.getState().equals(EOStateEnum.APPROVED.getValue()) && document.getCode() != null) {
+                DecideCreateDto dto = DecideCreateDto.builder()
+                        .ebiddingType(document.getType()) // loại quyết định hoặc công văn
+                        .number(document.getCode())
+                        .releaseDate(document.getApprovedDate())
+                        .releaseOffice(document.getAuthorLevel()) // cấp thẩm quyền
+                        .description(document.getNotes()) // or getContent
+                        .effectDate(document.getApprovedDate())
+                        .refType(document.getRefType())
+                        .refId(document.getRefId())
+                        .biddingPackageCode(document.getBiddingPackageCode())
+//                        .filterOption(requestHistory.getFilterOption())
+                        .letterType(document.getType())
+//                        .refOption(requestHistory.getRefOption())
+                        .build();
+
+                publisher.publishEvent(new AsyncCreateDecisionEvent(this, document.getCompanyId(), 0, "CREATE_DECISION", dto));
+            }
+
             return document;
 
         } catch (Exception ex) {
