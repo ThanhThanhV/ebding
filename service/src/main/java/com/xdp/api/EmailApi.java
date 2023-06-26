@@ -46,6 +46,19 @@ public class EmailApi {
     @Value("${nspace.application:bidding-service}")
     public String applicationName;
 
+    @PostMapping("/send-test")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity testSend(@RequestHeader("cid") Long companyId,
+                               @RequestHeader("uid") String uid,
+                               @RequestBody EmailSendCommand cmd) {
+        try {
+            return ResponseUtils.handlerSuccess(_emailService.send(cmd));
+
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
     @PostMapping("/send")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity send(@RequestHeader("cid") Long companyId,
