@@ -78,6 +78,10 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
     public SingleContract createContract(Long cid, String uid, SingleContractCommand command) {
 
+        List<SingleContract> checkContractNumber = repository.findByContractNumberAndActive(command.getContractNumber(), true);
+        if (checkContractNumber.size() > 0 ) {
+            return new SingleContract();
+        }
         List<SingleContract> check = repository.findByBiddingCodeAndActive(command.getBiddingCode(), true);
 
         if (check.size() > 0) {
