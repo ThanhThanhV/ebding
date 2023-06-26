@@ -11,10 +11,7 @@ import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.BiddingPackageItem;
-import com.xdp.model.BiddingPackageItemQuotation;
-import com.xdp.model.VendorSelectionPlan;
-import com.xdp.model.VendorSelectionPlanPart;
+import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageItemQuotationRepository;
 import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
@@ -1117,5 +1114,25 @@ public class VspPartService implements Loggable {
             }
             biddingPackageItemQuotationRepository.saveAll(itemQuotations);
         }
+    }
+
+    @Transactional(readOnly = true)
+    public List<VspPartQuotationDto> findQuotationForContractorSelectionResult(Long companyId,
+                                                                               String actorId,
+                                                                               String biddingPackageCode,
+                                                                               String reOffer){
+//        lay danh sach nha thau kien nghi trung thau o bien ban dam phan
+        List<NegotiationContractReportDetailDto> successSuggestedVendors = StaticContextAccessor.getBean(NegotiationContractReportService.class)
+                .getListVendorSuccessInPart
+                (companyId, actorId, biddingPackageCode, reOffer);
+        List<VspPartQuotationDto> result = new ArrayList<>();
+//        TODO refactor code filter quotation of vendors by list code
+        for(NegotiationContractReportDetailDto item : successSuggestedVendors){
+            List<VspPartQuotationDto> vspPartQuotationDtos = filterItemsByBiddingCode
+                    (companyId, actorId, biddingPackageCode, item.getVendorCode(), reOffer,
+                            QuotationTypeEnum.NEGOTIATION_PROTOCOL.getValue(), null);
+            result.addAll(vspPartQuotationDtos);
+        }
+        return result;
     }
 }

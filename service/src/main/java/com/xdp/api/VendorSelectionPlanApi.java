@@ -218,4 +218,16 @@ public class VendorSelectionPlanApi {
         vspPartService.confirmQuotationOfItems(companyId, actorId, biddingPackageCode, command);
         return ResponseUtils.handlerSuccess();
     }
+
+//    api lấy thông tin báo giá của nhà thầu kiến nghị trúng thầu ở biên bản đàm phán để tạo
+//    tờ trình, phê duyệt kết quả lựa chọn nhà thầu
+    @GetMapping("/bidding-package/{code}/contractor-selection-result")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity findQuotationForContractorSelectionResult(@RequestHeader("cid") Long companyId,
+                                                                    @RequestHeader("cid") String actorId,
+                                                                    @PathVariable("code") String biddingPackageCode,
+                                                                    @RequestParam(required = false, defaultValue = "0") String reOffer){
+        return ResponseUtils.handlerSuccess(vspPartService.findQuotationForContractorSelectionResult
+                (companyId, actorId, biddingPackageCode, reOffer));
+    }
 }

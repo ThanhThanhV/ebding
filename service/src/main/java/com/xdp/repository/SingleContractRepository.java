@@ -33,6 +33,7 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
     List<SingleContract> findByBiddingCodeAndStatus(String biddingCode, Integer status);
 
     Optional<SingleContract> findByPoCodeAndStatus(String biddingCode, Integer status);
+    List<SingleContract> findByContractNumberAndActive(String contractNumber, Boolean active);
     List<SingleContract> findByBiddingCodeAndActive(String biddingCode, Boolean active);
 
     @Query(value = "SELECT d " +
