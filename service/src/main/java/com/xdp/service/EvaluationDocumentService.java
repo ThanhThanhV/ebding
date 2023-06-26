@@ -91,7 +91,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .reOffer(i.getReOffer())
                     .salePrice(i.getSalePrice())
                     .task(i.getTask())
-                    .numberEva(i.getNumberEva())
+                    .numberEva(i.getNumberEva() == null ? 1 : i.getNumberEva())
                     .active(true)
                     .build();
             result.add(item);
@@ -188,21 +188,19 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     public List<EvaluationDocument> sortEvaluation(List<EvaluationDocument> list) {
         List<EvaluationDocument> sortList = new ArrayList<>();
-        int min = 1;
-        int count = 0;
+        List<Integer> listNumber = new ArrayList<>();
         for (EvaluationDocument eva : list) {
-            for (EvaluationDocument item : list) {
-                if (item.getNumberEva() == min) {
-                    sortList.add(item);
-                    min++;
-                } else {
-                    count++;
-                }
-                if (count++ == list.size()) {
-                    min++;
+            listNumber.add(eva.getNumberEva());
+        }
+        Collections.sort(listNumber);
+        for (Integer i : listNumber) {
+            for (EvaluationDocument eva : list) {
+                if (Objects.equals(eva.getNumberEva(), i)) {
+                    sortList.add(eva);
                 }
             }
         }
+
         return sortList;
     }
 
@@ -339,8 +337,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             createEvaluation(cid, uid, listEvaluationTech);
 
-        }
-        else if (list.size() == 0 && !command.getReOffer().equals("0")) {
+        } else if (list.size() == 0 && !command.getReOffer().equals("0")) {
             // Tạo đánh giá tài chính với loại là Chào giá lại
             List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
 
@@ -427,8 +424,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             }
             createEvaluation(cid, uid, listEvaluationTech);
-        }
-        else {
+        } else {
             Map<String, Boolean> evaluationStatus = new HashMap<>();
             Map<String, String> evaluationName = new HashMap<>();
             Map<String, String> evaluationMethod = new HashMap<>();
@@ -681,18 +677,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     public List<PartQuotationFinanceDto> sortEvaluationFinalAndFinance(List<PartQuotationFinanceDto> list) {
         List<PartQuotationFinanceDto> sortList = new ArrayList<>();
-        int min = 1;
-        int count = 0;
+        List<Integer> listNumber = new ArrayList<>();
         for (PartQuotationFinanceDto eva : list) {
-            for (PartQuotationFinanceDto item : list) {
-                if (item.getNumberEva() != null && item.getNumberEva() == min) {
-                    sortList.add(item);
-                    min++;
-                } else {
-                    count++;
-                }
-                if (count++ == list.size()) {
-                    min++;
+            listNumber.add(eva.getNumberEva());
+        }
+        Collections.sort(listNumber);
+        for (Integer i : listNumber) {
+            for (PartQuotationFinanceDto eva : list) {
+                if (Objects.equals(eva.getNumberEva(), i)) {
+                    sortList.add(eva);
                 }
             }
         }
@@ -1869,7 +1862,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCode(biddingCode);
             BiddingPackage biddingPackage = biddingPackageOptional.get();
-            if (reOffer.equals("0")){
+            if (reOffer.equals("0")) {
                 String checkOverCostEstimate = checkOverEstimateCost(cid, uid, biddingCode, reOffer);
                 biddingPackage.setOverCostEstimate(checkOverCostEstimate);
             }
