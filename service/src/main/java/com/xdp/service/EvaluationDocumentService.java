@@ -188,12 +188,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     public List<EvaluationDocument> sortEvaluation(List<EvaluationDocument> list) {
         List<EvaluationDocument> sortList = new ArrayList<>();
-        List<Integer> listNumber = new ArrayList<>();
+        Set<Integer> listNumber = new HashSet<>();
         for (EvaluationDocument eva : list) {
             listNumber.add(eva.getNumberEva());
         }
-        Collections.sort(listNumber);
-        for (Integer i : listNumber) {
+        List<Integer> convertList = new ArrayList<>(listNumber);
+        Collections.sort(convertList);
+        for (Integer i : convertList) {
             for (EvaluationDocument eva : list) {
                 if (Objects.equals(eva.getNumberEva(), i)) {
                     sortList.add(eva);
