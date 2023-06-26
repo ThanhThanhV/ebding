@@ -31,6 +31,8 @@ public class BiddingPackageApi {
     public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
                                  @RequestParam(required = false) String query,
                                  @RequestParam(required = false) List<String> state,
+                                 @RequestParam(required = false) List<String> partState,
+                                 @RequestParam(required = false) List<String> code,
                                  @RequestParam(required = false) List<String> biddingType,
                                  @RequestParam(required = false) List<String> vendorSelectionMethod,
                                  @RequestParam(required = false) List<String> contractType,
@@ -40,7 +42,7 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) Integer canCancel,
                                  @RequestParam(required = false) Boolean canCreateDocumentary,
                                  Pageable pageable){
-        return ResponseUtils.handlerSuccess(biddingPackageService.filter(companyId, query, state, biddingType,
+        return ResponseUtils.handlerSuccess(biddingPackageService.filter(companyId, query, state, partState, code, biddingType,
                 vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel, canCreateDocumentary, pageable));
     }
 

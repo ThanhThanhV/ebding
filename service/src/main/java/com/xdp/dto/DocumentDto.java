@@ -44,6 +44,9 @@ public class DocumentDto {
     private Date decodeSecretDate;
     private Date approvedDate;
     private Integer downCount;
+    private String signSource; // null (eoffice) or agreement
+    private String agreeState; // trạng thái ký nhà thầu
+
 
     public Integer getDownCount() {
         if (downCount == null) return 0;

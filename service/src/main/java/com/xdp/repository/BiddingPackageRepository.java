@@ -46,6 +46,34 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
 
     @Query(value = "select pa " +
             "from BiddingPackage pa " +
+            "inner join BiddingPackagePart bpp " +
+            "on pa.code = bpp.biddingPackageCode " +
+            "where pa.companyId = :companyId " +
+            "  and pa.status = 1 " +
+            "  and (bpp.state in (:partState) or COALESCE(:partState, '#') = '#') " +
+            "  and (((lower(pa.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    or (lower(pa.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+            "  and (pa.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "  and (pa.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
+            "  and (pa.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
+            "  and (pa.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
+            "  and (pa.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
+            "  and (pa.prNumbers in (:prNumbers) or COALESCE(:prNumbers, '#') = '#')" +
+            "  and ((pa.partCodes <> pa.currentPartCodes or pa.state = 'CANCEL') or COALESCE(:isCanceled, 0) = 0) " +
+            "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
+            "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
+            "order by pa.createDate desc")
+    Page<BiddingPackage> filterByPart(@Param("companyId") Long companyId, @Param("query") String query,
+                                @Param("state") List<String> state, @Param("biddingType") List<String> biddingType, @Param("partState") List<String> partState,
+                                @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
+                                @Param("biddingPackageType") List<String> biddingPackageType, @Param("prNumbers") List<String> prNumbers,
+                                Integer isCanceled,
+                                Integer canCancel,
+                                String overCostEstimate,
+                                Pageable pageable);
+
+    @Query(value = "select pa " +
+            "from BiddingPackage pa " +
             "where pa.companyId = :companyId " +
             "  and pa.status = 1 " +
             "  and (((lower(pa.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +

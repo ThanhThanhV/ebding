@@ -479,7 +479,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return biddingPackageVendors;
     }
 
-    public void submitBiddingPackageDocument(Long companyId, String biddingPackageCode, String userId) {
+    public void submitBiddingPackageDocument(Long companyId, String biddingPackageCode, List<String> partCodes, String userId) {
         BiddingPackageVendor biddingPackageVendor = repository.findByBiddingPackageCodeAndUserId(biddingPackageCode, userId)
                 .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
@@ -495,6 +495,10 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         if (biddingPackageVendor.getEvaluationState() == null) {
             biddingPackageVendor.setEvaluationState(BpVendorEvaluationStateEnum.NOT_YET.getValue());
+        }
+
+        if (partCodes != null && !partCodes.isEmpty()) {
+            biddingPackageVendor.setPartCodes(StringFormat.convertToString(partCodes, ";"));
         }
 
         repository.save(biddingPackageVendor);
