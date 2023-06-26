@@ -117,6 +117,13 @@ nspace:
   application: ebidding-bsr-service
   database: qas_ebidding_service
   schema: ebidding_bsr_service
+  businessEmail:
+    user: hsdauthau
+    password: D@hs1$43
+    host: 192.168.11.61
+    from: hsdauthau
+    tls: true
+    port: 587
   service:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
