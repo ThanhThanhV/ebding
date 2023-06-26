@@ -214,9 +214,12 @@ public class NegotiationContractReportService {
         Set<PartNegoDto> check = checkPartPending(companyId, actorId, commands.getBiddingCode(), reOffer);
         int count = 0;
         for (PartNegoDto dto : check) {
-            if (!dto.getPartCode().equals(commands.getBiddingCode())) {
-                count++;
+            for (NegoReportDetailCreateUpdateCommand cmd : commands.getDetails()){
+                if (!dto.getPartCode().equals(cmd.getPartCode())) {
+                    count++;
+                }
             }
+
         }
         if (count == check.size()) {
             return new NegoReportCreateCommand();
@@ -678,8 +681,8 @@ public class NegotiationContractReportService {
                 NegotiationDateDto dto = new NegotiationDateDto();
                 if (CompareUtil.compare(detail.getVendorCode(), vendorCode)) {
                     dto.setPartCode(detail.getPartCode());
+                    result.add(dto);
                 }
-                result.add(dto);
             }
         }
         else if (biddingPackageDto.getOverCostEstimate().equals("UNDER_ESTIMATE_COST")) {
