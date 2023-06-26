@@ -116,4 +116,7 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String ACL_PERMISSION_FULL = "FULL";
     public static final String ACL_ACTION_ADD = "add";
     public static final String ACL_ACTION_DELETE = "delete";
+
+    public static final String SMB_PROVIDER = "bsr";
+
 }

@@ -3,6 +3,7 @@ package com.xdp.service;
 
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.RegistryBiddingPackageCommand;
+import com.xdp.command.SmbFileCommand;
 import com.xdp.command.SubmitBiddingPackageDocumentCommand;
 import com.xdp.dto.DocumentDto;
 import com.xdp.dto.DocumentPortalDto;
@@ -22,8 +23,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class PortalService extends BasePortalService implements Loggable {
@@ -77,9 +80,22 @@ public class PortalService extends BasePortalService implements Loggable {
     public List<DocumentPortalDto> submitBiddingPackageDocument(Long cid, String uid, SubmitBiddingPackageDocumentCommand cmd) {
         Long companyId = switchCompany(cid);
         // validate by biddingPackage
-        biddingPackageVendorService.submitBiddingPackageDocument(companyId, cmd.getBiddingPackageCode(), cmd.getPartNumbers(), uid);
+        BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.submitBiddingPackageDocument(
+                companyId, cmd.getBiddingPackageCode(), cmd.getPartNumbers(), uid);
 
         List<DocumentDto> documents = documentService.submitBiddingPackageDocument(companyId, new HashSet<String>(cmd.getDocuments()));
+
+        // event move file to file server
+        String dest = biddingPackageVendor.getShortName() != null ? biddingPackageVendor.getShortName() : biddingPackageVendor.getTaxIdentificationNumber();
+        List<SmbFileCommand.FileCommand> files = documents.stream().map(doc -> {
+            SmbFileCommand.FileCommand file = new SmbFileCommand.FileCommand();
+            file.setId(doc.getNotes());
+            file.setName(doc.getName());
+            file.setDest(dest);
+            return file;
+        }).collect(Collectors.toList());
+
+        StaticContextAccessor.getBean(BiddingPackageService.class).moveAndGrandBids(companyId, cmd.getBiddingPackageCode(), files);
 
         return MapperUtils.map(documents, DocumentPortalDto.class);
     }

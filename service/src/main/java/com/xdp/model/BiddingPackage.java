@@ -198,4 +198,12 @@ public class BiddingPackage extends PersistableEntity<String> {
 
     @Column(columnDefinition = "nvarchar(500)")
     private String folderPath;
+
+    public String getPath() {
+        if (this.getFolderPath() != null) return this.getFolderPath();
+        else {
+            if (this.getCloseTime() == null || this.getCode() == null) return null;
+            return String.format("%s/%s", this.getCloseTime().getYear() + 1900, this.getCode());
+        }
+    }
 }

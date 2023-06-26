@@ -122,13 +122,25 @@ public class AsyncCommonListener {
         try {
             Long cid = event.companyId;
 
+            HashMap<String, Object> data = MapperUtils.map(event.data, HashMap.class);
+            String biddingPackageCode = (String) data.get("biddingPackageCode");
+
+            HashMap res = new HashMap<>();
+
             if (event.eventKey.equals(SmbActionEnum.UPDATE_GRAND_FOLDER.getValue())) {
-                SmbFolderCommand cmd = MapperUtils.map(event.data, SmbFolderCommand.class);
-                StaticContextAccessor.getBean(MoveJoinBriefService.class).folderAction(event.eventKey, cid, cmd);
+                SmbFolderCommand cmd = MapperUtils.map(data.get("smbContent"), SmbFolderCommand.class);
+                res = StaticContextAccessor.getBean(MoveJoinBriefService.class).folderAction(event.eventKey, cid, cmd, biddingPackageCode);
             }
             else { // grandFile
-                SmbFileCommand cmd = MapperUtils.map(event.data, SmbFileCommand.class);
-                StaticContextAccessor.getBean(MoveJoinBriefService.class).fileAction(event.eventKey, cid, cmd);
+                SmbFileCommand cmd = MapperUtils.map(data.get("smbContent"), SmbFileCommand.class);
+                res = StaticContextAccessor.getBean(MoveJoinBriefService.class).fileAction(event.eventKey, cid, cmd, biddingPackageCode);
+            }
+
+            if (res.isEmpty()) {
+                if (event.loop > 0) {
+                    Thread.sleep(10000);
+                    publisher.publishEvent(new AsyncDownFileFromEOEvent(this, event.companyId, event.loop - 1, event.eventKey, event.data));
+                }
             }
 
         } catch (Exception ex) {
