@@ -6,10 +6,7 @@ import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
-import com.xdp.event.BpCreateOrUpdateEvent;
-import com.xdp.event.BpDeleteEvent;
-import com.xdp.event.BpEvaluationCancelEvent;
-import com.xdp.event.BpStateChangeEvent;
+import com.xdp.event.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -37,6 +34,10 @@ import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import javax.mail.*;
+import javax.mail.internet.*;
+
+import static io.vertx.core.http.impl.HttpClientConnection.log;
 
 @Service
 @RequiredArgsConstructor
@@ -1123,5 +1124,91 @@ public class BiddingPackageService implements Loggable {
             }
         });
         vspPartRepository.saveAll(vendorSelectionPlanParts);
+    }
+
+    public List<String> getDeploymentMembers(Long companyId, String uid, String biddingPackageCode) {
+        // kiểm tra xem đã trình move 1 file nào thành công chưa, nếu có rồi thì thực hiện phân quyền
+        PolicyAndDeployDto policyAndDeployDto = StaticContextAccessor.getBean(PolicyAndDeployService.class).getAllByTeamCode(
+                companyId, uid, biddingPackageCode, null);
+
+        List<String> memberNames = new ArrayList<>();
+
+        if (policyAndDeployDto != null && policyAndDeployDto.getDeploymentTeam() != null && !policyAndDeployDto.getDeploymentTeam().isEmpty()) {
+            policyAndDeployDto.getDeploymentTeam().forEach(member -> {
+                try {
+                    InternetAddress emailAddr = new InternetAddress(member.getEmail());
+                    emailAddr.validate();
+                    memberNames.add(emailAddr.getAddress().split("@")[0]);
+                } catch (AddressException e) {
+                    log.error(e);
+                }
+            });
+        }
+
+        return memberNames;
+    }
+
+    /**
+     * move file to file server and set permission
+     * @param biddingPackageCode
+     * @param files
+     */
+    public void moveAndGrandBids(Long companyId, String biddingPackageCode, List<SmbFileCommand.FileCommand> files) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+
+        String folderPath = biddingPackage.getPath();
+        if (folderPath == null) return;
+        if (biddingPackage.getFolderPath() == null) {
+            biddingPackage.setFolderPath(folderPath);
+            biddingPackageRepository.save(biddingPackage);
+        }
+
+        // create acl
+        HashMap<String, HashMap<String, List<String>>> acl = new HashMap<>();
+        List<String> memberNames = this.getDeploymentMembers(companyId, "system", biddingPackageCode);
+        if (!memberNames.isEmpty()) {
+            HashMap<String, List<String>> aclAdd = new HashMap<>();
+            memberNames.forEach(member -> {
+                aclAdd.put(member, List.of(Constants.ACL_PERMISSION_READ));
+            });
+            acl.put(Constants.ACL_ACTION_ADD, aclAdd);
+        }
+
+        files.forEach(file -> {
+            file.setDest(String.format("%s/%s", biddingPackage.getPath(), file.getDest()));
+            file.setAcl(acl);
+        });
+
+        SmbFileCommand smbFileCommand = SmbFileCommand.builder()
+                .provider(Constants.SMB_PROVIDER)
+                .file(files)
+                .build();
+
+        HashMap<String, Object> fileCmd = new HashMap<>(){{
+            put("biddingPackageCode", biddingPackageCode);
+            put("smbContent", smbFileCommand);
+        }};
+
+        applicationEventPublisher.publishEvent(new AsyncGrandBidsEvent(
+                this, companyId, 2, SmbActionEnum.MOVE_FILE.getValue(), fileCmd));
+
+
+        // grand folder
+        SmbFolderCommand smbFolderCommand = SmbFolderCommand.builder()
+                .provider(Constants.SMB_PROVIDER)
+                .folder(List.of(SmbFolderCommand.FolderCommand.builder()
+                        .dest(files.get(0).getDest())
+                        .acl(acl)
+                        .build()))
+                .build();
+
+        HashMap<String, Object> folderCmd = new HashMap<>(){{
+            put("biddingPackageCode", biddingPackageCode);
+            put("smbContent", smbFolderCommand);
+        }};
+
+        applicationEventPublisher.publishEvent(new AsyncGrandBidsEvent(
+                this, companyId, 2, SmbActionEnum.UPDATE_GRAND_FOLDER.getValue(), folderCmd));
+
     }
 }

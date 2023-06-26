@@ -37,4 +37,5 @@ dependencies {
     runtimeOnly "com.microsoft.sqlserver:mssql-jdbc"
     implementation 'org.javers:javers-core:6.8.0'
     implementation "com.xdp:ebidding-exception:${ebiddingLibVersion}"
+    implementation group: 'com.sun.mail', name: 'javax.mail', version: '1.6.2'
 }
