@@ -86,7 +86,7 @@ public class PortalService extends BasePortalService implements Loggable {
         List<DocumentDto> documents = documentService.submitBiddingPackageDocument(companyId, new HashSet<String>(cmd.getDocuments()));
 
         // event move file to file server
-        String dest = biddingPackageVendor.getShortName() != null ? biddingPackageVendor.getShortName() : biddingPackageVendor.getTaxIdentificationNumber();
+        String dest = biddingPackageVendor.getShortName() != null ? biddingPackageVendor.getShortName() : biddingPackageVendor.getFormalName();
         List<SmbFileCommand.FileCommand> files = documents.stream().map(doc -> {
             SmbFileCommand.FileCommand file = new SmbFileCommand.FileCommand();
             file.setId(doc.getNotes());
