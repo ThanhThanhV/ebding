@@ -61,7 +61,7 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity create(@RequestHeader("uid") String userId,
                                  @RequestHeader("cid") Long companyId,
-                                 @RequestBody @Valid ValidList< BiddingPackageVendorCreateCommand> payloads) {
+                                 @RequestBody @Valid ValidList<BiddingPackageVendorCreateCommand> payloads) {
         try {
             return ResponseUtils.handlerSuccess(
                     biddingPackageVendorService.bulkUpdateOrCreate(payloads, userId, companyId), this.defaultDto);

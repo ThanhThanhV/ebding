@@ -1197,7 +1197,7 @@ public class BiddingPackageService implements Loggable {
         SmbFolderCommand smbFolderCommand = SmbFolderCommand.builder()
                 .provider(Constants.SMB_PROVIDER)
                 .folder(List.of(SmbFolderCommand.FolderCommand.builder()
-                        .dest(files.get(0).getDest())
+                        .dest(biddingPackage.getPath())
                         .acl(acl)
                         .build()))
                 .build();
