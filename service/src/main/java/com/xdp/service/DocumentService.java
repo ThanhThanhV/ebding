@@ -750,11 +750,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         List<Document> docs = new ArrayList<>();
         if (requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
-            docs = repository.findBySessionAndStateAndStatus(
+            docs = repository.findBySessionAndAgreeStateAndStatus(
                     eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
         }
         else {
-            docs = repository.findBySessionAndAgreeStateAndStatus(
+            docs = repository.findBySessionAndStateAndStatus(
                     eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
         }
 
