@@ -29,13 +29,14 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.mail.internet.AddressException;
+import javax.mail.internet.InternetAddress;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.Year;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
-import javax.mail.*;
-import javax.mail.internet.*;
 
 import static io.vertx.core.http.impl.HttpClientConnection.log;
 
@@ -61,7 +62,7 @@ public class BiddingPackageService implements Loggable {
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> partState,
                                           List<String> code, List<String> biddingType, List<String> vendorSelectionMethod,
-                                          List<String> contractType, List<String> biddingPackageType,List<String> prNumbers,
+                                          List<String> contractType, List<String> biddingPackageType, List<String> prNumbers,
                                           Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary,
                                           Pageable pageable) {
         if (StringUtils.isEmpty(query)) {
@@ -107,8 +108,7 @@ public class BiddingPackageService implements Loggable {
         if (partState == null) {
             pagedBiddingPackage = biddingPackageRepository.filter(companyId, query, state, biddingType,
                     vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate, pageable);
-        }
-        else {
+        } else {
             pagedBiddingPackage = biddingPackageRepository.filterByPart(companyId, query, state, biddingType, partState,
                     vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate, pageable);
         }
@@ -408,9 +408,31 @@ public class BiddingPackageService implements Loggable {
                 .build();
     }
 
-    private String generateCode() {
-        Date now = Date.from(Instant.now());
-        return "GT-" + now.getTime();
+//    private String generateCode() {
+//        Date now = Date.from(Instant.now());
+//        return "GT-" + now.getTime();
+//    }
+
+    public String generateCode() {
+        List<BiddingPackage> list = biddingPackageRepository.getNewestBidding();
+        int year = Year.now().getValue();
+        BiddingPackage latest = list.get(0);
+        String code = latest.getCode();
+
+        List<String> arrayCode = new ArrayList<>(List.of(code.split("-")));
+        if (arrayCode.size() > 2) {
+            if (!arrayCode.get(1).equals(String.valueOf(year))) {
+                return "GT-" + year + "-0001";
+            } else {
+                int dem = 4;
+                String format = "%0" + dem + "d";
+
+                return "GT-" + year + String.format(format, Integer.parseInt(arrayCode.get(2)) + 1);
+            }
+        } else {
+            return "GT-" + year + "-0001";
+        }
+
     }
 
     @Transactional
@@ -907,7 +929,7 @@ public class BiddingPackageService implements Loggable {
 
 //            update state of part in bidding package
             List<BpPartCreateUpdateCommand> commands = new ArrayList<>();
-            for(String part : partCodes){
+            for (String part : partCodes) {
                 BpPartCreateUpdateCommand bpPartCreateUpdateCommand = BpPartCreateUpdateCommand.builder()
                         .state(BiddingPackageEnum.CANCEL.getValue())
                         .partCode(part)
@@ -1080,6 +1102,7 @@ public class BiddingPackageService implements Loggable {
      * * Về giá tổng chung:
      * Tại bảng vendor_selection_part, cần lưu giá tổng điều chỉnh dự toán (thêm cột mới) tương đương với
      * cột general_total_amount
+     *
      * @param cid
      * @param biddingPackageCode
      * @param partCodes
@@ -1109,7 +1132,7 @@ public class BiddingPackageService implements Loggable {
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndIdInAndStatus(
                 cid, newPricePerItemByItemId.keySet(), Constants.ENTITY_ACTIVE);
         biddingPackageItems.forEach(item -> {
-            if(newPricePerItemByItemId.containsKey(item.getId())) {
+            if (newPricePerItemByItemId.containsKey(item.getId())) {
                 item.setPricePerUnitNew(newPricePerItemByItemId.get(item.getId()));
             }
         });
@@ -1150,6 +1173,7 @@ public class BiddingPackageService implements Loggable {
 
     /**
      * move file to file server and set permission
+     *
      * @param biddingPackageCode
      * @param files
      */
@@ -1184,7 +1208,7 @@ public class BiddingPackageService implements Loggable {
                 .file(files)
                 .build();
 
-        HashMap<String, Object> fileCmd = new HashMap<>(){{
+        HashMap<String, Object> fileCmd = new HashMap<>() {{
             put("biddingPackageCode", biddingPackageCode);
             put("smbContent", smbFileCommand);
         }};
@@ -1202,7 +1226,7 @@ public class BiddingPackageService implements Loggable {
                         .build()))
                 .build();
 
-        HashMap<String, Object> folderCmd = new HashMap<>(){{
+        HashMap<String, Object> folderCmd = new HashMap<>() {{
             put("biddingPackageCode", biddingPackageCode);
             put("smbContent", smbFolderCommand);
         }};
