@@ -748,8 +748,15 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         RequestHistory requestHistory = StaticContextAccessor.getBean(RequestHistoryRepository.class).findById(eoSession)
                 .orElseThrow(() -> new BusinessException(BusinessCode.session_eoffice_not_match));
 
-        List<Document> docs = repository.findBySessionAndStateAndStatus(
-                eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
+        List<Document> docs = new ArrayList<>();
+        if (requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+            docs = repository.findBySessionAndStateAndStatus(
+                    eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
+        }
+        else {
+            docs = repository.findBySessionAndAgreeStateAndStatus(
+                    eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
+        }
 
         EOStateEnum state = EOStateEnum.of(documentAction.getStatus());
         switch (Objects.requireNonNull(state)) {
