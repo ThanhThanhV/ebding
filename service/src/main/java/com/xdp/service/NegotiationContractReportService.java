@@ -666,12 +666,32 @@ public class NegotiationContractReportService {
                 idsReport.add(report.getId());
             }
 
+            //lấy thông tin biên bản khác đã được tạo với trạng thái đã phê duyệt nhưng thành công
+            List<NegotiationContractReport> checkReportPass =
+                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("APPROVED"), Constants.ENTITY_ACTIVE);
+
+            if (check.isEmpty()) {
+                throw new BusinessException("appraisal_report_not_found");
+            }
+            Set<String> idsReportPass = new HashSet<>();
+            for (NegotiationContractReport report : checkReportPass) {
+                if (reportId != null && Objects.equals(report.getId(), reportId)) {
+                    continue;
+                }
+                idsReportPass.add(report.getId());
+            }
+
             List<NegotiationContractReportDetail> list = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatusAndIsUse(ids, Constants.ENTITY_ACTIVE, false);
             List<NegotiationContractReportDetail> listReportDetail = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatus(idsReport, Constants.ENTITY_ACTIVE);
+            List<NegotiationContractReportDetail> listReportDetailPass = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatusAndAccept(idsReportPass, Constants.ENTITY_ACTIVE, "SUCCESS");
 
             // check xem các part nào đang ở biên bản khác
             Set<String> partCreating = new HashSet<>();
             for (NegotiationContractReportDetail detail : listReportDetail) {
+                partCreating.add(detail.getPartCode());
+            }
+
+            for (NegotiationContractReportDetail detail : listReportDetailPass) {
                 partCreating.add(detail.getPartCode());
             }
 
@@ -697,6 +717,20 @@ public class NegotiationContractReportService {
             List<NegotiationContractReport> checkReport =
                     negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateNotInAndStatusAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE","CANCELED_VENDOR", "APPROVED"), Constants.ENTITY_ACTIVE);
 
+            //lấy thông tin biên bản khác đã được tạo với trạng thái đã phê duyệt nhưng thành công
+            List<NegotiationContractReport> checkReportPass =
+                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("APPROVED"), Constants.ENTITY_ACTIVE);
+
+            if (check.isEmpty()) {
+                throw new BusinessException("appraisal_report_not_found");
+            }
+            Set<String> idsReportPass = new HashSet<>();
+            for (NegotiationContractReport report : checkReportPass) {
+                if (reportId != null && Objects.equals(report.getId(), reportId)) {
+                    continue;
+                }
+                idsReportPass.add(report.getId());
+            }
             Set<String> idsReport = new HashSet<>();
             for (NegotiationContractReport report : checkReport) {
                 if (reportId != null && Objects.equals(report.getId(), reportId)) {
@@ -706,10 +740,15 @@ public class NegotiationContractReportService {
             }
 
             List<NegotiationContractReportDetail> listReportDetail = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatus(idsReport, Constants.ENTITY_ACTIVE);
+            List<NegotiationContractReportDetail> listReportDetailPass = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatusAndAccept(idsReportPass, Constants.ENTITY_ACTIVE, "SUCCESS");
 
             // check xem các part nào đang ở biên bản khác
             Set<String> partCreating = new HashSet<>();
             for (NegotiationContractReportDetail detail : listReportDetail) {
+                partCreating.add(detail.getPartCode());
+            }
+
+            for (NegotiationContractReportDetail detail : listReportDetailPass) {
                 partCreating.add(detail.getPartCode());
             }
 
