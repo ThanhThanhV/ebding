@@ -56,7 +56,7 @@ public class BiddingPackageService implements Loggable {
     private final BpPartService bpPartService;
     private final BiddingPackageItemQuotationRepository biddingPackageItemQuotationRepository;
     private final VspPartRepository vspPartRepository;
-//    private final BiddingPackagePartRepository biddingPackagePartRepository;
+    private final BiddingPackageVendorRepository biddingPackageVendorRepository;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> partState,
@@ -1210,5 +1210,19 @@ public class BiddingPackageService implements Loggable {
         applicationEventPublisher.publishEvent(new AsyncGrandBidsEvent(
                 this, companyId, 2, SmbActionEnum.UPDATE_GRAND_FOLDER.getValue(), folderCmd));
 
+    }
+
+    public void moveAndGrandBids(Long companyId, String uid, String biddingPackageCode, MoveAndGrandBidsCommand cmd) {
+        BiddingPackageVendor biddingPackageVendor = biddingPackageVendorRepository.findById(cmd.getBiddingPackageVendorId())
+                .orElseThrow(() -> new BusinessException(BusinessCode.not_found));
+
+        // event move file to file server
+        String dest = biddingPackageVendor.getShortName() != null ? biddingPackageVendor.getShortName() : biddingPackageVendor.getFormalName();
+        List<SmbFileCommand.FileCommand> files = cmd.getFile().stream().map(file -> {
+            file.setDest(dest);
+            return file;
+        }).collect(Collectors.toList());
+
+        this.moveAndGrandBids(companyId, biddingPackageCode, files);
     }
 }
