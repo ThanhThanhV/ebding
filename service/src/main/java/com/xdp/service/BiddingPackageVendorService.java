@@ -216,6 +216,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 vendor.setRepresentative(item.getRepresentative());
                 vendor.setUpdateBy(userId);
                 vendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
+                vendor.setPartCodes(StringFormat.convertToString(item.getPartCodes(), ";"));
 
                 if (vendor.isNew()) {
                     vendor.setCompanyId(companyId);
