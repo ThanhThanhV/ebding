@@ -1,9 +1,6 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
-import com.xdp.model.AppraisalBiddingDocument;
-import com.xdp.model.BiddingReport;
-import com.xdp.model.EvaluationDocument;
 import com.xdp.model.NegotiationContractReport;
 import org.apache.ibatis.annotations.Param;
 import org.springframework.data.domain.Page;
@@ -12,7 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -20,13 +16,13 @@ import java.util.Set;
 
 @Repository
 public interface NegotiationContractReportRepository extends JpaRepository<NegotiationContractReport, String>, BaseRepo<NegotiationContractReport, String> {
-    List<NegotiationContractReport> findByTypeAndBiddingCode(String type, String biddingCode);
-    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateAndTaskIsNull(String type, String biddingCode, String state);
-    List<NegotiationContractReport> findByTypeInAndBiddingCodeAndStateInAndTaskIsNull(List<String> type, String biddingCode, Set<String> state);
+    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStatus(String type, String biddingCode, int status);
+    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateAndStatusAndTaskIsNull(String type, String biddingCode, String state, int status);
+    List<NegotiationContractReport> findByTypeInAndBiddingCodeAndStateInAndStatusAndTaskIsNull(List<String> type, String biddingCode, Set<String> state, int status);
     List<NegotiationContractReport> findByTypeAndStateIn(String type, Set<String> state);
 //    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateAndVendorCode(String type, String biddingCode, String state, String vendorCode);
-    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, String state);
-    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateNotInAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, Set<String> state);
+    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateAndStatusAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, String state, int status);
+    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateNotInAndStatusAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, Set<String> state, int status);
 
     @Query(value = "select br " +
             "from NegotiationContractReport as br " +
@@ -50,7 +46,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
                                @Param("vendorSelectionType") List<String> vendorSelectionType,
                                Pageable pageable);
 
-    Optional<NegotiationContractReport> findByIdAndStateIn(String id, Set<String> states);
+    Optional<NegotiationContractReport> findByIdAndStateInAndStatus(String id, Set<String> states, int status);
 
     List<NegotiationContractReport> findByCompanyIdAndBiddingCodeAndStatusAndStateNot
             (Long companyId, String biddingCode, int status, String state);
