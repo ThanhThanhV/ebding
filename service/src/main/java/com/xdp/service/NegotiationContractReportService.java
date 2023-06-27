@@ -7,7 +7,6 @@ import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.event.AsyncAdjustAmountEvent;
-import com.xdp.event.AsyncDownFileFromEOEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.MapperUtils;
@@ -284,7 +283,7 @@ public class NegotiationContractReportService {
     }
 
     public void changeUseCVDP(Long cid, String uid, String biddingCode, Set<String> partCodes) {
-        List<NegotiationContractReport> listCVDP = negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("CVDP", biddingCode, "APPROVED");
+        List<NegotiationContractReport> listCVDP = negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndStatusAndTaskIsNull("CVDP", biddingCode, "APPROVED", Constants.ENTITY_ACTIVE);
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport report : listCVDP) {
@@ -576,7 +575,7 @@ public class NegotiationContractReportService {
     @Transactional(readOnly = true)
     public List<NegotiationContractReportResponseDto> getDetailOneNego(Long companyId, String actorId, String biddingCode) {
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeAndBiddingCode("BBDPHD", biddingCode);
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStatus("BBDPHD", biddingCode, Constants.ENTITY_ACTIVE);
 
         if (check.isEmpty()) {
             throw new BusinessException("appraisal_report_not_found");
@@ -642,7 +641,7 @@ public class NegotiationContractReportService {
         {
 
             List<NegotiationContractReport> check =
-                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNullOrderByCreateDateDesc("CVDP", biddingCode, "APPROVED");
+                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndStatusAndTaskIsNullOrderByCreateDateDesc("CVDP", biddingCode, "APPROVED", Constants.ENTITY_ACTIVE);
 
             if (check.isEmpty()) {
                 throw new BusinessException("appraisal_report_not_found");
@@ -654,7 +653,7 @@ public class NegotiationContractReportService {
 
             //lấy thông tin biên bản khác đã được tạo với trạng thái khác hủy
             List<NegotiationContractReport> checkReport =
-                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateNotInAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE", "CANCELED_VENDOR", "APPROVED"));
+                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateNotInAndStatusAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE", "CANCELED_VENDOR", "APPROVED"), Constants.ENTITY_ACTIVE);
 
             if (check.isEmpty()) {
                 throw new BusinessException("appraisal_report_not_found");
@@ -667,12 +666,32 @@ public class NegotiationContractReportService {
                 idsReport.add(report.getId());
             }
 
+            //lấy thông tin biên bản khác đã được tạo với trạng thái đã phê duyệt nhưng thành công
+            List<NegotiationContractReport> checkReportPass =
+                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("APPROVED"), Constants.ENTITY_ACTIVE);
+
+            if (check.isEmpty()) {
+                throw new BusinessException("appraisal_report_not_found");
+            }
+            Set<String> idsReportPass = new HashSet<>();
+            for (NegotiationContractReport report : checkReportPass) {
+                if (reportId != null && Objects.equals(report.getId(), reportId)) {
+                    continue;
+                }
+                idsReportPass.add(report.getId());
+            }
+
             List<NegotiationContractReportDetail> list = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatusAndIsUse(ids, Constants.ENTITY_ACTIVE, false);
             List<NegotiationContractReportDetail> listReportDetail = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatus(idsReport, Constants.ENTITY_ACTIVE);
+            List<NegotiationContractReportDetail> listReportDetailPass = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatusAndAccept(idsReportPass, Constants.ENTITY_ACTIVE, "SUCCESS");
 
             // check xem các part nào đang ở biên bản khác
             Set<String> partCreating = new HashSet<>();
             for (NegotiationContractReportDetail detail : listReportDetail) {
+                partCreating.add(detail.getPartCode());
+            }
+
+            for (NegotiationContractReportDetail detail : listReportDetailPass) {
                 partCreating.add(detail.getPartCode());
             }
 
@@ -696,8 +715,22 @@ public class NegotiationContractReportService {
 
             //lấy thông tin biên bản khác đã được tạo với trạng thái khác hủy
             List<NegotiationContractReport> checkReport =
-                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateNotInAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE","CANCELED_VENDOR", "APPROVED"));
+                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateNotInAndStatusAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE","CANCELED_VENDOR", "APPROVED"), Constants.ENTITY_ACTIVE);
 
+            //lấy thông tin biên bản khác đã được tạo với trạng thái đã phê duyệt nhưng thành công
+            List<NegotiationContractReport> checkReportPass =
+                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("APPROVED"), Constants.ENTITY_ACTIVE);
+
+            if (check.isEmpty()) {
+                throw new BusinessException("appraisal_report_not_found");
+            }
+            Set<String> idsReportPass = new HashSet<>();
+            for (NegotiationContractReport report : checkReportPass) {
+                if (reportId != null && Objects.equals(report.getId(), reportId)) {
+                    continue;
+                }
+                idsReportPass.add(report.getId());
+            }
             Set<String> idsReport = new HashSet<>();
             for (NegotiationContractReport report : checkReport) {
                 if (reportId != null && Objects.equals(report.getId(), reportId)) {
@@ -707,10 +740,15 @@ public class NegotiationContractReportService {
             }
 
             List<NegotiationContractReportDetail> listReportDetail = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatus(idsReport, Constants.ENTITY_ACTIVE);
+            List<NegotiationContractReportDetail> listReportDetailPass = negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndStatusAndAccept(idsReportPass, Constants.ENTITY_ACTIVE, "SUCCESS");
 
             // check xem các part nào đang ở biên bản khác
             Set<String> partCreating = new HashSet<>();
             for (NegotiationContractReportDetail detail : listReportDetail) {
+                partCreating.add(detail.getPartCode());
+            }
+
+            for (NegotiationContractReportDetail detail : listReportDetailPass) {
                 partCreating.add(detail.getPartCode());
             }
 
@@ -731,11 +769,11 @@ public class NegotiationContractReportService {
     @Transactional
     public NegotiationContractReport changeState(Long cid, String uid, String id, String state) {
 
-        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByIdAndStateIn(id,
+        Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByIdAndStateInAndStatus(id,
                 Set.of(NegotiationStateEnum.NEW.getValue(), NegotiationStateEnum.PENDING.getValue(), NegotiationStateEnum.APPROVED.getValue(),
                         NegotiationStateEnum.REJECT.getValue(), NegotiationStateEnum.RETRIEVE.getValue(), NegotiationStateEnum.ADJUST.getValue(),
                         NegotiationStateEnum.PENDING_VENDOR.getValue(), NegotiationStateEnum.REJECT_VENDOR.getValue(), NegotiationStateEnum.APPROVED_VENDOR.getValue()
-                ));
+                ), Constants.ENTITY_ACTIVE);
         if (check.isEmpty()) {
             throw new BusinessException(BusinessCode.final_evaluation_is_not_existed);
         }
@@ -867,7 +905,7 @@ public class NegotiationContractReportService {
 
     public Boolean checkPartSuccess(Long cid, String uid, String biddingCode) {
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("BBDPHD", biddingCode, "APPROVED");
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndStatusAndTaskIsNull("BBDPHD", biddingCode, "APPROVED", Constants.ENTITY_ACTIVE);
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : check) {
@@ -915,9 +953,9 @@ public class NegotiationContractReportService {
     //validate to create công văn
     public Set<PartNegoDto> checkPartPending(Long cid, String uid, String biddingCode, String reOffer) {
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeInAndBiddingCodeAndStateInAndTaskIsNull(List.of("BBDPHD", "CVDP"), biddingCode, Set.of(NegotiationStateEnum.APPROVED.getValue(),
+                negotiationContractReportRepository.findByTypeInAndBiddingCodeAndStateInAndStatusAndTaskIsNull(List.of("BBDPHD", "CVDP"), biddingCode, Set.of(NegotiationStateEnum.APPROVED.getValue(),
                         NegotiationStateEnum.NEW.getValue(), NegotiationStateEnum.PENDING_VENDOR.getValue(),NegotiationStateEnum.REJECT_VENDOR.getValue(),
-                        NegotiationStateEnum.APPROVED_VENDOR.getValue(), NegotiationStateEnum.REJECT.getValue(), NegotiationStateEnum.RETRIEVE.getValue(), NegotiationStateEnum.PENDING.getValue()));
+                        NegotiationStateEnum.APPROVED_VENDOR.getValue(), NegotiationStateEnum.REJECT.getValue(), NegotiationStateEnum.RETRIEVE.getValue(), NegotiationStateEnum.PENDING.getValue()), Constants.ENTITY_ACTIVE);
         Set<String> vendorCreate = new HashSet<>();
 
         Set<String> idsDone = new HashSet<>();
@@ -1123,7 +1161,7 @@ public class NegotiationContractReportService {
         List<VendorEvaluationDto> result = new ArrayList<>();
 
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("BBDPHD", biddingCode, NegotiationStateEnum.APPROVED.getValue());
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndStatusAndTaskIsNull("BBDPHD", biddingCode, NegotiationStateEnum.APPROVED.getValue(), Constants.ENTITY_ACTIVE);
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : check) {
@@ -1157,7 +1195,7 @@ public class NegotiationContractReportService {
     public List<NegotiationContractReportDetailDto> getListVendorSuccessInPart(Long cid, String uid, String biddingCode, String reOffer) {
 
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("BBDPHD", biddingCode, NegotiationStateEnum.APPROVED.getValue());
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndStatusAndTaskIsNull("BBDPHD", biddingCode, NegotiationStateEnum.APPROVED.getValue(), Constants.ENTITY_ACTIVE);
 
         Set<String> ids = new HashSet<>();
         String negoVendorName = "";
@@ -1220,7 +1258,7 @@ public class NegotiationContractReportService {
             throws JsonProcessingException {
 
         List<NegotiationContractReport> negotiationContractReports =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("BBDPHD", biddingCode, NegotiationStateEnum.APPROVED.getValue());
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndStatusAndTaskIsNull("BBDPHD", biddingCode, NegotiationStateEnum.APPROVED.getValue(), Constants.ENTITY_ACTIVE);
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : negotiationContractReports) {
@@ -1252,7 +1290,7 @@ public class NegotiationContractReportService {
         List<PartQuotationDto> partQuotationDtos = vspPartService.getPart(companyId, biddingCode);
         List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(partQuotationDtos, VendorEvaluationVSPDto.class);
         List<NegotiationContractReport> negotiationContractReports =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("BBDPHD", biddingCode, NegotiationStateEnum.APPROVED.getValue());
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndStatusAndTaskIsNull("BBDPHD", biddingCode, NegotiationStateEnum.APPROVED.getValue(), Constants.ENTITY_ACTIVE);
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : negotiationContractReports) {
@@ -1283,7 +1321,7 @@ public class NegotiationContractReportService {
         List<VendorEvaluationDto> eva = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
         List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(eva, VendorEvaluationVSPDto.class);
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("BBDPHD", biddingCode, NegotiationStateEnum.APPROVED.getValue());
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndStatusAndTaskIsNull("BBDPHD", biddingCode, NegotiationStateEnum.APPROVED.getValue(), Constants.ENTITY_ACTIVE);
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : check) {
@@ -1320,7 +1358,7 @@ public class NegotiationContractReportService {
         List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(evaluationDtos, VendorEvaluationVSPDto.class);
 
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("BBDPHD", biddingCode, NegotiationStateEnum.APPROVED.getValue());
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndStatusAndTaskIsNull("BBDPHD", biddingCode, NegotiationStateEnum.APPROVED.getValue(), Constants.ENTITY_ACTIVE);
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : check) {
@@ -1363,7 +1401,7 @@ public class NegotiationContractReportService {
         List<String> currentParts = biddingPackage.getCurrentPartCodes();
 
         List<NegotiationContractReport> negotiationContractReports =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndTaskIsNull("BBDPHD", biddingPackageCode, NegotiationStateEnum.APPROVED.getValue());
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndStatusAndTaskIsNull("BBDPHD", biddingPackageCode, NegotiationStateEnum.APPROVED.getValue(), Constants.ENTITY_ACTIVE);
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : negotiationContractReports) {
