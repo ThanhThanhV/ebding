@@ -8,7 +8,6 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.repository.query.Param;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -249,5 +248,11 @@ public class BiddingPackageApi {
         biddingPackageService.moveAndGrandBids(companyId, userId, biddingPackageCode, cmd);
 
         return ResponseUtils.handlerSuccess();
+    }
+
+    @GetMapping("/test")
+    public ResponseEntity test(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId) {
+        return ResponseUtils.handlerSuccess(biddingPackageService.generateCode());
     }
 }
