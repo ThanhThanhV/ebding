@@ -1,7 +1,6 @@
 package com.xdp.repository;
 
 import com.xdp.dto.BpBdInterface;
-import com.xdp.dto.PortalBiddingPackageDto;
 import com.xdp.dto.PortalBiddingPackageInterface;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingPackage;
@@ -11,9 +10,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.persistence.ColumnResult;
-import javax.persistence.ConstructorResult;
-import javax.persistence.SqlResultSetMapping;
 import java.util.List;
 import java.util.Optional;
 
@@ -64,13 +60,13 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
             "order by pa.createDate desc")
     Page<BiddingPackage> filterByPart(@Param("companyId") Long companyId, @Param("query") String query,
-                                @Param("state") List<String> state, @Param("biddingType") List<String> biddingType, @Param("partState") List<String> partState,
-                                @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
-                                @Param("biddingPackageType") List<String> biddingPackageType, @Param("prNumbers") List<String> prNumbers,
-                                Integer isCanceled,
-                                Integer canCancel,
-                                String overCostEstimate,
-                                Pageable pageable);
+                                      @Param("state") List<String> state, @Param("biddingType") List<String> biddingType, @Param("partState") List<String> partState,
+                                      @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
+                                      @Param("biddingPackageType") List<String> biddingPackageType, @Param("prNumbers") List<String> prNumbers,
+                                      Integer isCanceled,
+                                      Integer canCancel,
+                                      String overCostEstimate,
+                                      Pageable pageable);
 
     @Query(value = "select pa " +
             "from BiddingPackage pa " +
@@ -85,13 +81,15 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and (pa.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
             "order by pa.createDate desc")
-    Page<BiddingPackage> filterV2(@Param("companyId") Long companyId,  @Param("code") List<String> code,
-                                @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
-                                @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
-                                @Param("biddingPackageType") List<String> biddingPackageType, @Param("query") String query, Pageable pageable);
+    Page<BiddingPackage> filterV2(@Param("companyId") Long companyId, @Param("code") List<String> code,
+                                  @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
+                                  @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
+                                  @Param("biddingPackageType") List<String> biddingPackageType, @Param("query") String query, Pageable pageable);
 
     Optional<BiddingPackage> findByCompanyIdAndCodeAndStatus(Long companyId, String code, int status);
+
     Optional<BiddingPackage> findByCodeAndStatus(String code, int status);
+
     Optional<BiddingPackage> findByCodeAndStatusAndStateIn(String code, int status, List<String> states);
 
 
@@ -259,7 +257,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "where pa.companyId = :companyId " +
             "  and pa.status = 1 " +
             "  and vsp.status = 1 " +
-            "  and vsp.state = 'CONFIRMED' "+
+            "  and vsp.state = 'CONFIRMED' " +
             "  and (((lower(pa.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    or (lower(pa.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "  and (pa.state in (:biddingPackageState) or COALESCE(:biddingPackageState, '#') = '#') " +
@@ -387,6 +385,11 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     List<String> getPartCodeByBiddingPackageCode(@Param("biddingPackageCode") String biddingPackageCode);
 
     Optional<BiddingPackage> findByCode(String code);
+
+    @Query(value = "SELECT bp from BiddingPackage bp " +
+                    "WHERE bp.status = 1 " +
+                    "ORDER BY bp.createDate DESC ")
+    List<BiddingPackage> getNewestBidding();
 
 
 }

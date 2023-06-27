@@ -25,7 +25,6 @@ import com.xdp.repository.SingleContractRepository;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
-import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.RequestHistoryTypeEnum;
 import com.xdp.utils.enums.SingleContractStateEnum;
@@ -79,7 +78,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     public SingleContract createContract(Long cid, String uid, SingleContractCommand command) {
 
         List<SingleContract> checkContractNumber = repository.findByContractNumberAndActive(command.getContractNumber(), true);
-        if (checkContractNumber.size() > 0 ) {
+        if (checkContractNumber.size() > 0) {
             return new SingleContract();
         }
         List<SingleContract> check = repository.findByBiddingCodeAndActive(command.getBiddingCode(), true);
@@ -460,14 +459,39 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             throw new BusinessException(BusinessCode.cannot_sync_because_po_not_approved);
         }
         SingleContract singleContract = singleContractOptional.get();
+
+        BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, singleContract.getBiddingCode());
+
+        // lấy thông tin departmentCode
+        List<DepartmentDto> listDepartment = request.getDepartment(uid, cid, biddingPackage.getBuyerUnit(), "/department/filter");
         String departmentCode = "";
+        String departmentCodeEPO = "";
+        if (listDepartment.size() > 0) {
+            departmentCode = listDepartment.get(0).getCenter();
+            departmentCodeEPO = listDepartment.get(0).getCode();
+        }
+
+        // lấy thông tin về giá của item
+        List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatusOrderByPartCode(id, Constants.ENTITY_ACTIVE);
         BigDecimal totalPriceItem = new BigDecimal(0);
-        List<ReceiveEOfficeItemCommand> listFiles = new ArrayList<>();
+        for (SingleContractItem item : items) {
+            Optional<BiddingPackageItem> biddingPackageItem = biddingPackageItemRepository.findByIdAndStatus(item.getItemId(), Constants.ENTITY_ACTIVE);
+            String prLine = "";
+            if (biddingPackageItem.isPresent()) {
+                prLine = biddingPackageItem.get().getItemNumber();
+                totalPriceItem = totalPriceItem.add(biddingPackageItem.get().getTotalAmount());
+            }
+        }
+
+        // lấy thông tin về file
+        List<ReceiveEOfficeItemCommand> listFiles;
+        listFiles = Arrays.asList(new Gson().fromJson(singleContract.getAttachments(), ReceiveEOfficeItemCommand[].class));
+
+
+        // đồng bộ hợp đồng sang SAP
         if (singleContract.getSyncStatus() == null || singleContract.getSyncStatus().equals("NOT_SYNC")) {
-            BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, singleContract.getBiddingCode());
 
             String biddingTypeCode = BiddingTypeCodeEnum.findByAbbr(biddingPackage.getBiddingType());
-            List<SingleContractItem> items = singleContractItemRepository.findBySingleContractIdAndStatusOrderByPartCode(id, Constants.ENTITY_ACTIVE);
 
             Set<String> ids = new HashSet<>();
             Map<String, String> mappingRequester = new HashMap<>();
@@ -579,11 +603,6 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 number++;
             }
 
-            List<DepartmentDto> listDepartment = request.getDepartment(uid, cid, biddingPackage.getBuyerUnit(), "/department/filter");
-            if (listDepartment.size() > 0) {
-                departmentCode = listDepartment.get(0).getCenter();
-            }
-
             poHeader = POHeaderCommand.builder()
                     .contractType(singleContract.getContractType())
                     .paymentType("")
@@ -686,7 +705,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             repository.save(singleContract);
         }
 
-
+        // đồng bộ sang module trình kí điện tử
         if (singleContract.getSyncStatus() != null) {
             if (singleContract.getSyncStatus().equals("SYNCED")) {
                 if (singleContract.getSyncEPOStatus() == null || singleContract.getSyncEPOStatus().equals("NOT_SYNC")) {
@@ -726,9 +745,10 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                             .DurationDate("")
                             .Signer(singleContract.getRepresentA())
                             .SignedDate(formatter.format(singleContract.getSignDay())) //ngày kí
-                            .DepartmentCode(departmentCode)
-                            .Implementer(List.of(singleContract.getRepresentA()))
-                            .DepartmentFollower(List.of(singleContract.getRequestUnit()))
+                            .DepartmentCode(departmentCodeEPO)
+                            .Implementer(List.of(biddingPackage.getEmail()))
+//                            .DepartmentFollower(List.of(singleContract.getRequestUnit()))
+                            .DepartmentFollower(List.of(departmentCodeEPO))
                             .Follower(new ArrayList<>())
                             .NoAmount(1)
                             .Amount(singleContract.getBiddingPrice())
@@ -743,7 +763,22 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                             .build();
 
                     JsonObject btec = JsonObject.mapFrom(pushEPO);
-//                    ResponseEntity res = push.pushData(cid, Constants.SYSTEM, "vi", btec, "/eprocure-to-sap/push-epo");
+                    ResponseEntity res = push.pushData(cid, Constants.SYSTEM, "vi", btec, "/eprocure-to-sap/push-epo");
+                    BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
+                    Map<String, Object> data = (Map<String, Object>) response.getData();
+                    Map<String, Object> dataBody = (Map<String, Object>) data.get("body");
+                    Map<String, Object> dataData = (Map<String, Object>) dataBody.get("data");
+                    List<Map<String, Object>> list = (List<Map<String, Object>>) dataData.get("content");
+                    Integer statuscode = (Integer) list.get(0).get("statusCode");
+                    if (statuscode == 1) {
+                        singleContract.setSyncEPOStatus("SYNCED");
+                        statusSync = "SYNCED";
+                        repository.save(singleContract);
+                    } else {
+                        singleContract.setSyncEPOStatus("NOT_SYNC");
+                        statusSync = "NOT_SYNC";
+                        repository.save(singleContract);
+                    }
                 }
 
             }
