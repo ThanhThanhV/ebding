@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.xdp.lib.utils.Loggable;
 import com.xdp.model.BiddingPackageLetterDecision;
 import com.xdp.model.BiddingPackageLetterVendor;
 import com.xdp.model.BiddingPackageVendor;
@@ -9,6 +10,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
 
@@ -27,6 +29,7 @@ public class BiddingPackageLetterDto {
     private Date newCloseBiddingDate;
     private Date openedBiddingDate;
     private Date newOpenedBiddingDate;
+    private Long extensionDay;
     private String bidCoverValue;
     private String recipient;
     private Long effectiveBiddingDocumentTime;
@@ -75,4 +78,15 @@ public class BiddingPackageLetterDto {
     private String updateBy;
     private Date modifiedDate;
     private Long version;
+
+    public Long getExtensionDay(){
+        try{
+            if(this.newCloseBiddingDate != null && this.closedBiddingDate != null){
+                return ChronoUnit.DAYS.between(this.closedBiddingDate.toInstant(), this.newCloseBiddingDate.toInstant());
+            }
+        }catch(Exception exception){
+           return null;
+        }
+        return null;
+    }
 }

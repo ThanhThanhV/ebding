@@ -185,15 +185,19 @@ public class BiddingPackageLetterService implements Loggable {
                         (companyId, biddingPackageLetter.getBiddingPackageCode());
                 if(biddingPackageLetters.size() > 0){
                     Long currentExtensionNumber = biddingPackageLetters.get(0).getExtensionNumber();
+                    List<String> idsOfExtendLetters = biddingPackageLetters.stream()
+                            .map(BiddingPackageLetter::getId)
+                            .collect(Collectors.toList());
 
                     String currentNumber = currentExtensionNumber == null ?
                             "0" : currentExtensionNumber.toString();
                     getLogger().info(String.format("currentExtensionNumber '%s' in bidding package '%s' ", currentNumber, biddingPackageLetter.getBiddingPackageCode()));
 
-                    latestExtensionNumber = currentExtensionNumber == null ?
-                            Constants.INIT_EXTENSION_NUMBER :
-                            currentExtensionNumber + 1;
-
+                    if(!idsOfExtendLetters.contains(id)){
+                        latestExtensionNumber = currentExtensionNumber == null ?
+                                Constants.INIT_EXTENSION_NUMBER :
+                                currentExtensionNumber + 1;
+                    }
                     getLogger().info(String.format("latestExtensionNumber '%s' in bidding package '%s' " , latestExtensionNumber.toString(), biddingPackageLetter.getBiddingPackageCode()));
                 }else{
                     getLogger().info(String.format("when approving the first extension letter in bidding package '%s' ", biddingPackageLetter.getBiddingPackageCode()));
