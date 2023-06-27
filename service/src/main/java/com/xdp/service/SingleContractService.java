@@ -743,7 +743,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                             .DurationText(singleContract.getDeliveryTime())
                             .PartnerCode(singleContract.getTaxCodeB())
                             .DurationDate("")
-                            .Signer(singleContract.getRepresentA())
+                            .Signer(biddingPackage.getEmail())
                             .SignedDate(formatter.format(singleContract.getSignDay())) //ngày kí
                             .DepartmentCode(departmentCodeEPO)
                             .Implementer(List.of(biddingPackage.getEmail()))
@@ -825,8 +825,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                                       ReceiveEOfficeCommand documentAction) {
         SingleContract singleContract = repository.findById(id).orElseThrow(() -> new BusinessException(BusinessCode.bo_request_report_not_found));
 
-        boolean isExistNextState = stateService.checkNextState(com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT,
-                com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT, nextState);
+        boolean isExistNextState = stateService.checkNextState(com.xdp.utils.constant.Constants.SINGLE_CONTRACT,
+                com.xdp.utils.constant.Constants.SINGLE_CONTRACT, nextState);
 
         if (!isExistNextState) {
             throw new BusinessException("bo_request_report_state_invalid");
