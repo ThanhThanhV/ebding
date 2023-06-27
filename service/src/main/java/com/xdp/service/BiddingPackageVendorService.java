@@ -216,6 +216,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 vendor.setRepresentative(item.getRepresentative());
                 vendor.setUpdateBy(userId);
                 vendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
+                vendor.setPartCodes(StringFormat.convertToString(item.getPartCodes(), ";"));
 
                 if (vendor.isNew()) {
                     vendor.setCompanyId(companyId);
@@ -479,7 +480,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return biddingPackageVendors;
     }
 
-    public void submitBiddingPackageDocument(Long companyId, String biddingPackageCode, List<String> partCodes, String userId) {
+    public BiddingPackageVendor submitBiddingPackageDocument(Long companyId, String biddingPackageCode, List<String> partCodes, String userId) {
         BiddingPackageVendor biddingPackageVendor = repository.findByBiddingPackageCodeAndUserId(biddingPackageCode, userId)
                 .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
@@ -501,7 +502,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             biddingPackageVendor.setPartCodes(StringFormat.convertToString(partCodes, ";"));
         }
 
-        repository.save(biddingPackageVendor);
+        return repository.save(biddingPackageVendor);
     }
 
     @Transactional(readOnly = true)

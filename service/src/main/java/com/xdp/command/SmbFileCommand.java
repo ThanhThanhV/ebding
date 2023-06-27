@@ -72,7 +72,7 @@ public class SmbFileCommand implements Serializable {
         private String id;
         @NotNull
         private String name;
-        @NotNull
+//        @NotNull
         private String dest;
         private HashMap<String, HashMap<String, List<String>>> acl;
     }
