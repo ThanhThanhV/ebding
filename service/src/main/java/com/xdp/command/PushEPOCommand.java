@@ -63,8 +63,8 @@ public class PushEPOCommand implements Serializable {
     private String PartnerBankAccount;
     @JsonProperty("PartnerBankName")
     private String PartnerBankName;
-    @JsonProperty("EstimatePlan")
+    @JsonProperty("PaymentPlans")
     private List<PaymentTermDetailDto> PaymentPlans;
-    @JsonProperty("Nothing")
+    @JsonProperty("EstimatePlan")
     private PaymentTermDetailDto EstimatePlan;
 }
