@@ -678,12 +678,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     public List<PartQuotationFinanceDto> sortEvaluationFinalAndFinance(List<PartQuotationFinanceDto> list) {
         List<PartQuotationFinanceDto> sortList = new ArrayList<>();
-        List<Integer> listNumber = new ArrayList<>();
+        Set<Integer> listNumber = new HashSet<>();
         for (PartQuotationFinanceDto eva : list) {
             listNumber.add(eva.getNumberEva());
         }
-        Collections.sort(listNumber);
-        for (Integer i : listNumber) {
+        List<Integer> convertList = new ArrayList<>(listNumber);
+        Collections.sort(convertList);
+        for (Integer i : convertList) {
             for (PartQuotationFinanceDto eva : list) {
                 if (Objects.equals(eva.getNumberEva(), i)) {
                     sortList.add(eva);
