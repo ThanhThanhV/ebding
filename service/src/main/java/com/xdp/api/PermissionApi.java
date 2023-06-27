@@ -1,0 +1,41 @@
+package com.xdp.api;
+
+import com.xdp.command.SmbFileCommand;
+import com.xdp.command.SmbFolderCommand;
+import com.xdp.lib.annotation.ActionMapping;
+import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.service.MoveJoinBriefService;
+import com.xdp.service.PermissionService;
+import com.xdp.utils.constant.EBidPermission;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/permission")
+public class PermissionApi {
+    private final PermissionService permissionService;
+
+    @GetMapping("/list")
+    @ActionMapping(action = {EBidPermission.ADMIN, EBidPermission.SELF_CHECK})
+    public ResponseEntity list(@RequestHeader("cid") Long cid,
+                               @RequestHeader("uid") String uid) {
+        try {
+            return ResponseUtils.handlerSuccess(permissionService.list(cid, uid));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/check")
+    @ActionMapping(action = {EBidPermission.ADMIN})
+    public ResponseEntity check(@RequestHeader("cid") Long cid,
+                                @RequestHeader("uid") String uid) {
+        try {
+            return ResponseUtils.handlerSuccess(permissionService.check(cid, uid));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+}
