@@ -41,7 +41,7 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) Integer canceled,
                                  @RequestParam(required = false) Integer canCancel,
                                  @RequestParam(required = false) Boolean canCreateDocumentary,
-                                 Pageable pageable){
+                                 Pageable pageable) {
         return ResponseUtils.handlerSuccess(biddingPackageService.filter(companyId, query, state, partState, code, biddingType,
                 vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel, canCreateDocumentary, pageable));
     }
@@ -50,42 +50,42 @@ public class BiddingPackageApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
                                   @PathVariable("code") String code,
-                                  @RequestParam(required = false) String props){
+                                  @RequestParam(required = false) String props) {
         return ResponseUtils.handlerSuccess(biddingPackageService.findOneDetail(companyId, code, props));
     }
 
     @GetMapping("/{code}/items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterItemsByBiddingPackage(@RequestHeader("cid") Long companyId,
-                                                      @PathVariable("code") String code, Pageable pageable){
+                                                      @PathVariable("code") String code, Pageable pageable) {
         return ResponseUtils.handlerSuccess(biddingPackageItemService.findByBiddingPackage(companyId, code, pageable));
     }
 
     @GetMapping("/{code}/test")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity test(@RequestHeader("cid") Long companyId,
-                                                      @PathVariable("code") String code, Pageable pageable){
+                               @PathVariable("code") String code, Pageable pageable) {
         return ResponseUtils.handlerSuccess(biddingPackageItemService.test(code));
     }
 
     @GetMapping("/{code}/documents")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterDocumentsByBiddingPackage(@RequestHeader("cid") Long companyId,
-                                                          @PathVariable("code") String code, Pageable pageable){
+                                                          @PathVariable("code") String code, Pageable pageable) {
         return ResponseUtils.handlerSuccess(biddingPackageDocumentService.findByBiddingPackage(companyId, code, pageable));
     }
 
     @GetMapping("/{code}/vendor-shortlist")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterVendorShortlistByBiddingPackage(@RequestHeader("cid") Long companyId,
-                                                                @PathVariable("code") String code, Pageable pageable){
+                                                                @PathVariable("code") String code, Pageable pageable) {
         return ResponseUtils.handlerSuccess(vendorShortlistService.findByBiddingPackage(companyId, code, pageable));
     }
 
     @PostMapping
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                 @RequestBody @Valid BiddingPackageCreateUpdateCommand command) {
+                                         @RequestBody @Valid BiddingPackageCreateUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(biddingPackageService.createOrUpdate(companyId, userId, command));
         } catch (Exception exception) {
@@ -108,8 +108,8 @@ public class BiddingPackageApi {
     @PutMapping("/update/bidding-type-and-method/{code}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateBiddingTypeAndMethod(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                              @PathVariable("code") String code,
-                                              @RequestBody() BiddingTypeAndMethodUpdateCommand command) {
+                                                     @PathVariable("code") String code,
+                                                     @RequestBody() BiddingTypeAndMethodUpdateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(biddingPackageService.updateBiddingTypeAndMethod(companyId, userId, code, command));
         } catch (Exception exception) {
@@ -120,13 +120,13 @@ public class BiddingPackageApi {
     @PutMapping("/{code}/change-state")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeState(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                      @PathVariable("code") String code, @RequestBody BiddingPackageStateCommand command){
+                                      @PathVariable("code") String code, @RequestBody BiddingPackageStateCommand command) {
         return ResponseUtils.handlerSuccess(biddingPackageService.changeState(companyId, userId, code, command.getNextState(), command.getReason()));
     }
 
     @DeleteMapping("/{code}")
     public ResponseEntity delete(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                 @PathVariable("code") String code){
+                                 @PathVariable("code") String code) {
         biddingPackageService.delete(companyId, userId, code);
         return ResponseUtils.handlerSuccess();
     }
@@ -136,14 +136,14 @@ public class BiddingPackageApi {
     public ResponseEntity filterAvailableBiddingPackage(@RequestHeader("cid") Long companyId,
                                                         @RequestHeader("uid") String userId,
                                                         @RequestParam(required = false) String query,
-                                                        Pageable pageable){
+                                                        Pageable pageable) {
         return ResponseUtils.handlerSuccess(biddingPackageService.filterAvailableBiddingPackages(companyId, userId, query, pageable));
     }
 
     @PutMapping("/{code}/confirm-items")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity confirmItems(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                       @PathVariable("code") String code){
+                                       @PathVariable("code") String code) {
         return ResponseUtils.handlerSuccess(biddingPackageService.confirmItems(companyId, userId, code));
     }
 
@@ -151,7 +151,7 @@ public class BiddingPackageApi {
     @GetMapping("/tender-invitation-letter")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterBpForLetter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                            @RequestParam(required = false) String query){
+                                            @RequestParam(required = false) String query) {
         return ResponseUtils.handlerSuccess(biddingPackageService.filterBpForLetter(companyId, userId, query));
     }
 
@@ -160,7 +160,7 @@ public class BiddingPackageApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterGeneralBiddingPackage(@RequestHeader("cid") Long companyId,
                                                       BpGeneralCriteria criteria,
-                                                      Pageable pageable){
+                                                      Pageable pageable) {
         return ResponseUtils.handlerSuccess(biddingPackageService.filterGeneralBiddingPackage(companyId, criteria, pageable));
     }
 
@@ -178,23 +178,23 @@ public class BiddingPackageApi {
     public ResponseEntity filterInterestedBiddingPackage(@RequestHeader(value = "cid", required = false) Long companyId,
                                                          @RequestHeader(value = "uid", required = false) String userId,
                                                          @PathVariable("code") String biddingPackageCode,
-                                                         @PathVariable String vendorCode){
+                                                         @PathVariable String vendorCode) {
         return ResponseUtils.handlerSuccess(biddingPackageService.filterInterestedBiddingPackage(companyId, biddingPackageCode, vendorCode));
     }
 
     @GetMapping("/{code}/unusual-situation-docs")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterUnusualSituationDocs(@RequestHeader(value = "cid", required = false) Long companyId,
-                                                    @RequestHeader(value = "uid", required = false) String userId,
-                                                    @PathVariable("code") String biddingPackageCode){
+                                                     @RequestHeader(value = "uid", required = false) String userId,
+                                                     @PathVariable("code") String biddingPackageCode) {
         return ResponseUtils.handlerSuccess(bpUnusualSituationService.filterByBiddingPackage(companyId, biddingPackageCode));
     }
 
     @PostMapping("/schedule/test/{code}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity setScheduleTest(@RequestHeader(value = "cid", required = false) Long companyId,
-                                                     @RequestHeader(value = "uid", required = false) String userId,
-                                                     @PathVariable("code") String biddingPackageCode){
+                                          @RequestHeader(value = "uid", required = false) String userId,
+                                          @PathVariable("code") String biddingPackageCode) {
         Date now = new Date();
         Date closeTime = new Date(now.getTime() + 60000); // = 60 seconds ~ 1 minute
         biddingPackageService.reminderClosePackage(companyId, biddingPackageCode, closeTime);
@@ -212,7 +212,7 @@ public class BiddingPackageApi {
                                         @RequestParam(required = false) List<String> contractType,
                                         @RequestParam(required = false) List<String> biddingPackageType,
                                         @RequestParam(required = false) String query,
-                                        Pageable pageable){
+                                        Pageable pageable) {
         return ResponseUtils.handlerSuccess(biddingPackageService.filterByCodes
                 (companyId, codes, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, query, pageable));
     }
@@ -221,7 +221,7 @@ public class BiddingPackageApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findPRInfo(@RequestHeader(value = "cid", required = false) Long companyId,
                                      @RequestHeader(value = "uid", required = false) String userId,
-                                     @PathVariable("code") String biddingPackageCode){
+                                     @PathVariable("code") String biddingPackageCode) {
         return ResponseUtils.handlerSuccess();
     }
 
@@ -231,11 +231,23 @@ public class BiddingPackageApi {
                                            @RequestHeader(value = "uid") String userId,
                                            @PathVariable("code") String biddingPackageCode,
                                            @RequestBody BiddingPackageCancelCommand command) {
-        try{
+        try {
             biddingPackageService.cancelEvaluationInBiddingPackage(companyId, userId, biddingPackageCode, command, Constants.DIRECT_ACTION);
             return ResponseUtils.handlerSuccess();
-        }catch (Exception ex){
+        } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
+    }
+
+    @PostMapping("/move-and-grand-bids/{code}")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity moveAndGrandBids(@RequestHeader(value = "cid", required = false) Long companyId,
+                                           @RequestHeader(value = "uid", required = false) String userId,
+                                           @PathVariable("code") String biddingPackageCode,
+                                           @RequestBody MoveAndGrandBidsCommand cmd) {
+
+        biddingPackageService.moveAndGrandBids(companyId, userId, biddingPackageCode, cmd);
+
+        return ResponseUtils.handlerSuccess();
     }
 }

@@ -139,7 +139,7 @@ public class AsyncCommonListener {
             if (res.isEmpty()) {
                 if (event.loop > 0) {
                     Thread.sleep(10000);
-                    publisher.publishEvent(new AsyncDownFileFromEOEvent(this, event.companyId, event.loop - 1, event.eventKey, event.data));
+                    publisher.publishEvent(new AsyncGrandBidsEvent(this, event.companyId, event.loop - 1, event.eventKey, event.data));
                 }
             }
 
