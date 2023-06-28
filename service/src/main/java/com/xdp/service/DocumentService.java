@@ -634,6 +634,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 throw new BusinessException(ValidationCode.document_not_found);
             }
 
+            if (documentAction.getSignMethod() == null) documentAction.setSignMethod(SignMethodEnum.REMOTE.getValue());
             String requestType = documentAction.getRequestType() == null? RequestHistoryTypeEnum.SIGN_EOFFICE.getValue() : documentAction.getRequestType();
 
             // if has not document to sign, raise error
