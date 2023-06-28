@@ -1,9 +1,11 @@
 package com.xdp.command;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.*;
 import lombok.extern.log4j.Log4j2;
 
 import java.io.Serializable;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 
@@ -31,4 +33,9 @@ public class DocumentActionCommand implements Serializable {
     private String refOption; // điều kiện lọc bổ sung
     @NonNull
     private List<DocumentItemCommand> documents;
+
+    private String signMethod; // self_approval, remote --> SignMethodEnum
+    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
+    private Date approvedDate; // Ngày phê duyệt
+    private String promulgateNumber; // Ngày phê duyệt
 }
