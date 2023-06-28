@@ -19,6 +19,7 @@ public class PermissionDto {
     private String refId;
     private String name;
     private List<Scope> scopes;
+    private List<PermissionDto> childs;
 
     @Data
     @Builder

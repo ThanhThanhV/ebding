@@ -66,6 +66,7 @@ public class PermissionService implements Loggable {
                             .refType("BiddingPackage")
                             .refId("GT-0001")
                             .name("Tên gói thầu")
+                            .childs(new ArrayList<>())
                             .scopes(List.of(
                                     PermissionDto.Scope.builder().code("SELF_DATA").name("Chỉ dữ liệu của mình").build(),
                                     PermissionDto.Scope.builder().code("ALL_DATA").name("Tất cả dữ liệu").build()
