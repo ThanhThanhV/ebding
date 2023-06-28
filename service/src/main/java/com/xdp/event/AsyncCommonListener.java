@@ -2,6 +2,7 @@ package com.xdp.event;
 
 import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xdp.command.ReceiveEOfficeCommand;
 import com.xdp.command.ReceiveEOfficeItemCommand;
 import com.xdp.command.SmbFileCommand;
 import com.xdp.command.SmbFolderCommand;
@@ -14,6 +15,7 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.Document;
 import com.xdp.repository.DocumentRepository;
 import com.xdp.service.BiddingPackageService;
+import com.xdp.service.DocumentService;
 import com.xdp.service.MoveJoinBriefService;
 import com.xdp.service.SingleContractService;
 import com.xdp.utils.enums.SmbActionEnum;
@@ -143,6 +145,20 @@ public class AsyncCommonListener {
                 }
             }
 
+        } catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
+
+    @Async
+    @EventListener
+    public void selfSignOff(AsyncSelfSignOffEvent event) throws Exception {
+        System.out.println("AsyncSelfSignOffEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            ReceiveEOfficeCommand data = MapperUtils.map(event.data, ReceiveEOfficeCommand.class);
+            Long cid = event.companyId;
+            String uid = "system";
+            StaticContextAccessor.getBean(DocumentService.class).receiveEOffice(cid, uid, data);
         } catch (Exception ex) {
             Log.error(ex.getMessage());
         }
