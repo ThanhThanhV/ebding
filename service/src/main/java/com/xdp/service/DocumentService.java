@@ -645,11 +645,16 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 String fileExtension = FilenameUtils.getExtension(doc.getName());
                 if (fileExtension != null) fileExtension = fileExtension.toLowerCase();
 
-                if (item.getSignRequired()
-                        && !Objects.equals(doc.getState(), EOStateEnum.APPROVED.getValue())
-                        && fileExtension.equals("pdf")) {
+                String docState = requestType.equals(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue()) ? doc.getState() : doc.getAgreeState();
 
-                    doc.setState(DocumentStatusEnum.SIGNING.getValue());
+                if (item.getSignRequired()
+                        && !Objects.equals(docState, EOStateEnum.APPROVED.getValue())
+                        && fileExtension.equals("pdf")) {
+                    if (requestType.equals(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())) {
+                        doc.setState(DocumentStatusEnum.SIGNING.getValue());
+                    } else {
+                        doc.setAgreeState(DocumentStatusEnum.SIGNING.getValue());
+                    }
                     doc.setSignSource(requestType);
                     isSign = "TRUE";
                 }
@@ -750,11 +755,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         List<Document> docs = new ArrayList<>();
         if (requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
-            docs = repository.findBySessionAndStateAndStatus(
+            docs = repository.findBySessionAndAgreeStateAndStatus(
                     eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
         }
         else {
-            docs = repository.findBySessionAndAgreeStateAndStatus(
+            docs = repository.findBySessionAndStateAndStatus(
                     eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
         }
 
