@@ -27,6 +27,6 @@ public class BidsOpenReportCreateUpdateListener implements InternalEventListener
                 data.getBidsVendorCreateCommands());
 //        create or update bids base info
         bidsBaseInfoService.createOrUpdate(event.getCompanyId(), data.getActorId(), data.getBidsOpenReportId(),
-                data.getBidsBaseInfoCreateUpdateCommands(), data.getAction());
+                data.getBidsBaseInfoCreateUpdateCommands());
     }
 }
