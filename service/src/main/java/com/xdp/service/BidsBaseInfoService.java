@@ -32,12 +32,12 @@ public class BidsBaseInfoService implements Loggable {
 
     @Transactional
     public List<BidsBaseInfo> createOrUpdate(Long companyId, String actorId, String bidsOpenReportId,
-                                             List<BidsOpenReportCreateUpdateCommand.BidsBaseInfoCreateUpdateCommand> commands,
-                                             String action){
-        if(Constants.CMD_CREATE.equals(action)){
-            return create(companyId, actorId, bidsOpenReportId, commands);
-        }
-        return update(companyId, actorId, bidsOpenReportId, commands);
+                                             List<BidsOpenReportCreateUpdateCommand.BidsBaseInfoCreateUpdateCommand> commands) {
+//        remove all bids base info
+        removeAll(companyId, bidsOpenReportId);
+
+//       create or update
+        return create(companyId, actorId, bidsOpenReportId, commands);
     }
 
     private List<BidsBaseInfo> create(Long companyId, String actorId, String bidsOpenReportId,
@@ -77,41 +77,11 @@ public class BidsBaseInfoService implements Loggable {
         return bidsBaseInfoRepository.saveAll(bidsBaseInfos);
     }
 
-    private List<BidsBaseInfo> update(Long companyId, String actorId, String bidsOpenReportId,
-                                      List<BidsOpenReportCreateUpdateCommand.BidsBaseInfoCreateUpdateCommand> commands){
-//        TODO set value of fields by type of bids open report
-        List<BidsBaseInfo> bidsBaseInfos = bidsBaseInfoRepository.findAllByCompanyIdAndBidsOpenReportIdAndStatus
-                (companyId, bidsOpenReportId, Constants.ENTITY_ACTIVE);
-        Date now = Date.from(Instant.now());
-
-        for(BidsBaseInfo infoItem : bidsBaseInfos){
-            for(BidsOpenReportCreateUpdateCommand.BidsBaseInfoCreateUpdateCommand item : commands){
-                if(CompareUtil.compare(infoItem.getVendorCode(), item.getVendorCode()) &&
-                        CompareUtil.compare(infoItem.getPartCode(), item.getPartCode())){
-                    infoItem.setBidsOriginCopyNumber(item.getBidsOriginCopyNumber());
-                    infoItem.setEffectiveBids(item.getEffectiveBids());
-                    infoItem.setBidGuarantee(item.getBidGuarantee());
-                    infoItem.setDurationOfContract(item.getDurationOfContract());
-                    infoItem.setBidAmount(item.getBidAmount());
-                    infoItem.setDiscountAmount(item.getDiscountAmount());
-                    infoItem.setActualAmount(item.getActualAmount());
-                    infoItem.setRemark(item.getRemark());
-                    infoItem.setRequestWithdrawalBids(item.getRequestWithdrawalBids());
-                    infoItem.setSealingStatusBids(item.getSealingStatusBids());
-                    infoItem.setOriginalInfo(item.getOriginalInfo());
-                    infoItem.setCopyNumber(item.getCopyNumber());
-                    infoItem.setValidityPeriodProposal(item.getValidityPeriodProposal());
-                    infoItem.setTenderGuaranteeInfo(item.getTenderGuaranteeInfo());
-                    infoItem.setContractExecutionTime(item.getContractExecutionTime());
-                    infoItem.setSealStatusFp(item.getSealStatusFp());
-                    infoItem.setQualifiedTechnicalScore(item.getQualifiedTechnicalScore());
-                    infoItem.setBidFormUnderFp(item.getBidFormUnderFp());
-                    infoItem.setExtensionLetter(item.getExtensionLetter());
-                    infoItem.setUpdateBy(actorId);
-                    infoItem.setModifiedDate(now);
-                }
-            }
+    private void removeAll(Long companyId, String bidsOpenReportId){
+        List<BidsBaseInfo> bidsBaseInfo = bidsBaseInfoRepository
+                .findAllByCompanyIdAndBidsOpenReportIdAndStatus(companyId, bidsOpenReportId, Constants.ENTITY_ACTIVE);
+        if(bidsBaseInfo.size() > 0){
+            bidsBaseInfoRepository.deleteAll(bidsBaseInfo);
         }
-        return bidsBaseInfoRepository.saveAll(bidsBaseInfos);
     }
 }
