@@ -709,7 +709,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (singleContract.getSyncStatus() != null) {
             if (singleContract.getSyncStatus().equals("SYNCED")) {
                 if (singleContract.getSyncEPOStatus() == null || singleContract.getSyncEPOStatus().equals("NOT_SYNC")) {
-                    SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
+                    SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
                     List<AttachmentsBtecDto> listFileBtecs = new ArrayList<>();
                     for (ReceiveEOfficeItemCommand file : listFiles) {
                         AttachmentsBtecDto attachmentsBtecDto = new AttachmentsBtecDto();
@@ -733,8 +733,9 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     estimatePlan.setDescription("Giá trị dự toán");
                     estimatePlan.setAmount(totalPriceItem);
                     estimatePlan.setNote("");
-
+                    UUID uuid = UUID.randomUUID();
                     PushEPOCommand pushEPO = PushEPOCommand.builder()
+                            .TransactionId(String.valueOf(uuid))
                             .Code(singleContract.getPoCode())
                             .Number(singleContract.getLetterNumber()) // số trả về từ kí
                             .PoNumber(singleContract.getPoNumber())
@@ -759,7 +760,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                             .PartnerBankAccount(singleContract.getBankOwner())
                             .PartnerBankName(singleContract.getBankB())
                             .PaymentPlans(paymentTermDetailDtos)
-                            .EstimatePlan(estimatePlan)
+                            .EstimatePlans(estimatePlan)
                             .build();
 
                     JsonObject btec = JsonObject.mapFrom(pushEPO);
@@ -775,8 +776,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                         statusSync = "SYNCED";
                         repository.save(singleContract);
                     } else {
-                        singleContract.setSyncEPOStatus("NOT_SYNC");
-                        statusSync = "NOT_SYNC";
+                        singleContract.setSyncEPOStatus("NOT_SYNC_PO");
+                        statusSync = "NOT_SYNC_PO";
                         repository.save(singleContract);
                     }
                 }
