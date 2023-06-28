@@ -19,6 +19,8 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class PushEPOCommand implements Serializable {
+    @JsonProperty("TransactionId")
+    private String TransactionId;
     @JsonProperty("Code")
     private String Code;
     @JsonProperty("Number")
@@ -65,6 +67,6 @@ public class PushEPOCommand implements Serializable {
     private String PartnerBankName;
     @JsonProperty("PaymentPlans")
     private List<PaymentTermDetailDto> PaymentPlans;
-    @JsonProperty("EstimatePlan")
-    private PaymentTermDetailDto EstimatePlan;
+    @JsonProperty("EstimatePlans")
+    private PaymentTermDetailDto EstimatePlans;
 }
