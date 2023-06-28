@@ -60,13 +60,28 @@ public class PermissionService implements Loggable {
     }
 
     public List<PermissionDto> list(Long cid, String uid) {
+        List<PermissionDto> childs = new ArrayList<>(){{
+            add(
+                    PermissionDto.builder()
+                            .refType("BiddingPackage")
+                            .refId("GT-0002")
+                            .name("Tên gói thầu con")
+                            .childs(new ArrayList<>())
+                            .scopes(List.of(
+                                    PermissionDto.Scope.builder().code("SELF_DATA").name("Chỉ dữ liệu của mình").build(),
+                                    PermissionDto.Scope.builder().code("ALL_DATA").name("Tất cả dữ liệu").build()
+                            ))
+                            .build()
+            );
+        }};
+
         List<PermissionDto> permissionDtos = new ArrayList<>(){{
             add(
                     PermissionDto.builder()
                             .refType("BiddingPackage")
                             .refId("GT-0001")
                             .name("Tên gói thầu")
-                            .childs(new ArrayList<>())
+                            .childs(childs)
                             .scopes(List.of(
                                     PermissionDto.Scope.builder().code("SELF_DATA").name("Chỉ dữ liệu của mình").build(),
                                     PermissionDto.Scope.builder().code("ALL_DATA").name("Tất cả dữ liệu").build()
