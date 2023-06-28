@@ -427,7 +427,7 @@ public class BiddingPackageService implements Loggable {
                 int dem = 4;
                 String format = "%0" + dem + "d";
 
-                return "GT-" + year + String.format(format, Integer.parseInt(arrayCode.get(2)) + 1);
+                return "GT-" + year + "-" + String.format(format, Integer.parseInt(arrayCode.get(2)) + 1);
             }
         } else {
             return "GT-" + year + "-0001";
