@@ -73,14 +73,14 @@ public class TestApi {
         }
     }
 
-    @PostMapping("/permission")
-    @ActionMapping(action = {EBidPermission.ADMIN})
-    public ResponseEntity permission(@RequestHeader("cid") Long cid,
-                                     @RequestHeader("uid") String uid) {
-        try {
-            return ResponseUtils.handlerSuccess(permissionService.permission(cid, uid));
-        } catch (Exception ex) {
-            return ResponseUtils.handlerException(ex);
-        }
-    }
+//    @PostMapping("/permission")
+//    @ActionMapping(action = {EBidPermission.ADMIN})
+//    public ResponseEntity permission(@RequestHeader("cid") Long cid,
+//                                     @RequestHeader("uid") String uid) {
+//        try {
+//            return ResponseUtils.handlerSuccess(permissionService.permission(cid, uid));
+//        } catch (Exception ex) {
+//            return ResponseUtils.handlerException(ex);
+//        }
+//    }
 }
