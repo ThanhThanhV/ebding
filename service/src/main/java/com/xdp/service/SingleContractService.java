@@ -119,6 +119,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .addressA(command.getAddressA())
                 .pronounceA(command.getPronounceA())
                 .representA(command.getRepresentA())
+                .usernameA(command.getUsernameA())
                 .roleA(command.getRoleA())
                 .authorNumberA(command.getAuthorNumberA())
                 .authorDateA(command.getAuthorDateA())
@@ -230,6 +231,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         singleContract.setAuthorNumberA(command.getAuthorNumberA());
         singleContract.setAuthorDateA(command.getAuthorDateA());
         singleContract.setPhoneNumberA(command.getPhoneNumberA());
+        singleContract.setUsernameA(command.getUsernameA());
         singleContract.setFaxA(command.getFaxA());
         singleContract.setBankNumberA(command.getBankNumberA());
         singleContract.setBankA(command.getBankA());
@@ -444,7 +446,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     // push PO to SAP
     @Transactional
     public String integratePO(Long cid, String uid, String id) {
-        String statusSync = "";
+        String statusSync = "SYNCED";
         POPushCommand pushCommand = new POPushCommand();
         POHeaderCommand poHeader = new POHeaderCommand();
         List<POItemCommand> poItems = new ArrayList<>();
@@ -708,7 +710,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         // đồng bộ sang module trình kí điện tử
         if (singleContract.getSyncStatus() != null) {
             if (singleContract.getSyncStatus().equals("SYNCED")) {
-                if (singleContract.getSyncEPOStatus() == null || singleContract.getSyncEPOStatus().equals("NOT_SYNC")) {
+                if (singleContract.getSyncEPOStatus() == null || singleContract.getSyncEPOStatus().equals("NOT_SYNC_PO")) {
                     SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
                     List<AttachmentsBtecDto> listFileBtecs = new ArrayList<>();
                     for (ReceiveEOfficeItemCommand file : listFiles) {
@@ -744,7 +746,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                             .DurationText(singleContract.getDeliveryTime())
                             .PartnerCode(singleContract.getTaxCodeB())
                             .DurationDate("")
-                            .Signer(biddingPackage.getEmail())
+                            .Signer(singleContract.getUsernameA())
                             .SignedDate(formatter.format(singleContract.getSignDay())) //ngày kí
                             .DepartmentCode(departmentCodeEPO)
                             .Implementer(List.of(biddingPackage.getEmail()))
