@@ -56,7 +56,7 @@ public class PushEPOCommand implements Serializable {
     @JsonProperty("CurrencyType")
     private String CurrencyType;
     @JsonProperty("Appendix")
-    private String Appendix;
+    private List<String> Appendix;
     @JsonProperty("File")
     private List<AttachmentsBtecDto> File;
     @JsonProperty("PartnerBankNumber")
