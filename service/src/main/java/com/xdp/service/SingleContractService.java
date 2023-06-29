@@ -762,7 +762,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                             .PartnerBankAccount(singleContract.getBankOwner())
                             .PartnerBankName(singleContract.getBankB())
                             .PaymentPlans(paymentTermDetailDtos)
-                            .EstimatePlans(estimatePlan)
+                            .EstimatePlans(List.of(estimatePlan))
                             .build();
 
                     JsonObject btec = JsonObject.mapFrom(pushEPO);
