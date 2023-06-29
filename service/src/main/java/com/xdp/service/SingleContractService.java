@@ -756,7 +756,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                             .NoAmount(1)
                             .Amount(singleContract.getBiddingPrice())
                             .CurrencyType(singleContract.getBiddingCurrency())
-                            .Appendix(null)
+                            .Appendix(new ArrayList<>())
                             .File(listFileBtecs)
                             .PartnerBankNumber(singleContract.getBankNumberB())
                             .PartnerBankAccount(singleContract.getBankOwner())
