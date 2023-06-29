@@ -2241,8 +2241,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             listDone = repository.findByTypeAndDoneAndStatusAndReOfferAndActive("TC", true, Constants.ENTITY_ACTIVE, reOffer, true);
             listPending = repository.findByTypeAndDoneAndStatusAndReOfferAndActive("TC", false, Constants.ENTITY_ACTIVE, reOffer, true);
         } else {
-            listDone = repository.findByTypeAndFinalEvaluationAndStateAndStatusAndActive("KT", true, "APPROVED", Constants.ENTITY_ACTIVE, true);
-            listPending = repository.findByTypeAndFinalEvaluationAndStateNotAndStatusAndActive("KT", true, "APPROVED", Constants.ENTITY_ACTIVE, true);
+            listDone = repository.findByTypeAndFinalEvaluationAndStateIsNotNullAndStatusAndActive("KT", true, Constants.ENTITY_ACTIVE, true);
+            listPending = new ArrayList<>();
         }
 
         Set<String> biddingDone = new HashSet<>();
