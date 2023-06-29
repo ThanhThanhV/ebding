@@ -583,7 +583,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                         .note1(item.getDescription())
                         .note2("")
                         .build();
-                if (singleContract.getBiddingCurrency().equals("VND")) {
+                if (CompareUtil.compare(singleContract.getBiddingCurrency(), "VND")) {
                     if (item.getSalePrice() == null) {
                         itemCommand.setPriceConditionCode1(String.valueOf(0));
                     } else {
