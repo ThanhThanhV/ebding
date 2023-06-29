@@ -65,7 +65,7 @@ public class SingleContract extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(500)")
     private String representA; // đại diện
     @Column(columnDefinition = "nvarchar(500)")
-    private String usernameA;
+    private String userNameA;
     private String roleA;
     @Column(columnDefinition = "nvarchar(500)")
     private String authorNumberA; // Theo ủy quyền số
