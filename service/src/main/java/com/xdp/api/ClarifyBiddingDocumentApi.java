@@ -37,11 +37,12 @@ public class ClarifyBiddingDocumentApi extends BaseApi<ClarifyBiddingDocument, S
                                       @PathVariable("biddingCode") String biddingCode,
                                       @RequestParam(value = "type", required = false) String type,
                                       @RequestParam(value = "letter", required = false) String letter,
+                                      @RequestParam(value = "contentFileId", required = false) String contentFileId,
                                       @RequestBody(required = false) AppraisalBuyerCommand command,
                                       Pageable pageable) {
 
         try {
-            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyBuyer(cid, uid, type, biddingCode, command, letter, pageable));
+            return ResponseUtils.handlerSuccess(clarifyBiddingDocumentService.getClarifyBuyer(cid, uid, type, biddingCode, command, letter, contentFileId, pageable));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
