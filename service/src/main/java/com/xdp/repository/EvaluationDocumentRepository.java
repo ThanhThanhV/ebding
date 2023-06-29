@@ -69,6 +69,7 @@ public interface EvaluationDocumentRepository extends BaseRepo<EvaluationDocumen
     List<EvaluationDocument> findByGroupEvaluationAndActive(String groupEvaluation, Boolean active);
 
     List<EvaluationDocument> findByTypeAndFinalEvaluationAndStateAndStatusAndActive(String type, Boolean finalEvaluation, String state, int status, Boolean active);
+    List<EvaluationDocument> findByTypeAndFinalEvaluationAndStateIsNotNullAndStatusAndActive(String type, Boolean finalEvaluation, int status, Boolean active);
 
     List<EvaluationDocument> findByTypeAndFinalEvaluationAndStateNotAndStatusAndActive(String type, Boolean finalEvaluation, String state, int status, Boolean active);
 
