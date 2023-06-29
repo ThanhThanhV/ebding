@@ -9,10 +9,7 @@ import com.xdp.ebiddinglib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.DocumentDto;
-import com.xdp.event.AsyncCommonEvent;
-import com.xdp.event.AsyncCreateDecisionEvent;
-import com.xdp.event.AsyncDownFileFromEOEvent;
-import com.xdp.event.DecideCreateAfterSignOffEvent;
+import com.xdp.event.*;
 import com.xdp.extern.EofficeService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
@@ -557,7 +554,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
                 // event to download
                 if (state == EOStateEnum.APPROVED) {
-                    publisher.publishEvent(new AsyncDownFileFromEOEvent(this, doc.getCompanyId(), 3, "downfromEO", file));
+                    if (StringFormat.isHttpOrHttpsUrl(file.getFileUrl())) {
+                        publisher.publishEvent(new AsyncDownFileFromEOEvent(this, doc.getCompanyId(), 3, "downfromEO", file));
+                    }
+                    else {
+                        doc.setApprovalFileId(file.getFileUrl());
+                    }
                 }
             }
 
@@ -588,6 +590,36 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         repository.saveAll(docs);
     }
 
+    private void mockupApprove(Long companyId, String uid, String eoSession, String type, List<PushEOfficeItemCommand> pushFiles,
+                                                String promulgateNumber, Date approvedDate) {
+        ReceiveEOfficeCommand documentAction = ReceiveEOfficeCommand.builder()
+                .documentNo(eoSession)
+                .type(type)
+                .approvedDate(approvedDate)
+                .symbol(promulgateNumber)
+                .promulgateNumber(promulgateNumber)
+                .currentStepDate(approvedDate)
+                .currentStepId("1")
+                .currentStepName("SELF")
+                .nextStepId(null)
+                .nextStepName(null)
+                .stepState(EOStateEnum.APPROVED.getValue())
+                .reason(null)
+                .status(EOStateEnum.APPROVED.getValue())
+                .build();
+
+        List<ReceiveEOfficeItemCommand> files = new ArrayList<>();
+        pushFiles.forEach(file -> {
+            if (file.getIsSign().equals("TRUE")){
+                files.add(MapperUtils.map(file, ReceiveEOfficeItemCommand.class));
+            }
+        });
+        // ReceiveEOfficeItemCommand
+        documentAction.setFiles(files);
+
+        publisher.publishEvent(new AsyncSelfSignOffEvent(this, companyId, 0, "selfSignOff", documentAction));
+    }
+
     /**
      * send to E-Office
      * @param documentAction
@@ -602,6 +634,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 throw new BusinessException(ValidationCode.document_not_found);
             }
 
+            if (documentAction.getSignMethod() == null) documentAction.setSignMethod(SignMethodEnum.REMOTE.getValue());
             String requestType = documentAction.getRequestType() == null? RequestHistoryTypeEnum.SIGN_EOFFICE.getValue() : documentAction.getRequestType();
 
             // if has not document to sign, raise error
@@ -671,7 +704,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 // xử lý cho TH mà đã trình ký rồi
                 String fileLink = doc.getApprovalFileId() == null? item.getFileLink() : doc.getApprovalFileId();
                 if (!StringFormat.isHttpOrHttpsUrl(item.getFileLink())) {
-                    fileLink = String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, fileLink, companyId);
+                    if (!documentAction.getSignMethod().equals(SignMethodEnum.SELF_APPROVE.getValue())) {
+                        fileLink = String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, fileLink, companyId);
+                    }
                 }
 
                 files.add(PushEOfficeItemCommand.builder()
@@ -699,8 +734,15 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             JsonObject payload = JsonObject.mapFrom(eOfficePushCommand);
 
+            HashMap res;
 
-            HashMap res = eofficeService.postSigning(companyId, eOfficePushCommand);
+            if (documentAction.getSignMethod().equals(SignMethodEnum.SELF_APPROVE.getValue())) {
+                res = new HashMap<>(){{ put("statusCode", 1); }};
+            }
+            else {
+                res = eofficeService.postSigning(companyId, eOfficePushCommand);
+            }
+
             if (res.containsKey("statusCode")) {
                 if ((Integer)res.get("statusCode") == 1) {
                     // save to history
@@ -723,6 +765,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     requestHistoryRepository.save(requestHistory);
 
                     updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING, documents, null, requestHistory);
+
+                    // self approving
+                    if (documentAction.getSignMethod().equals(SignMethodEnum.SELF_APPROVE.getValue())) {
+                        // mockup approving
+                        this.mockupApprove(companyId, uid, eoSession, documentAction.getType(), files,
+                                documentAction.getPromulgateNumber(), documentAction.getApprovedDate());
+                    }
 
                     result.put("result", String.format("push to EO success [session=%s]", eoSession));
                     return result;

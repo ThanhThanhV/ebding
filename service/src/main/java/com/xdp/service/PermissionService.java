@@ -52,6 +52,7 @@ public class PermissionService implements Loggable {
         String refId = "";
 
 //        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, application, refType, refId);
+//        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, "", "", "");
         Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, "ebidding_bsr", refType, refId);
         // sử dụng policyData, phần phân quyền này là do FE add do cách tổ chức hệ thống.
         // Map<String, Object> userApiPermission = userService.getUserApiPermission(cid, uid,  application, refType, refId);
