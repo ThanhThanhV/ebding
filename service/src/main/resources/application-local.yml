@@ -121,7 +121,7 @@ nspace:
     expires: 0
     expireAfter: write
   application: ebidding-bsr-service
-  database: ebidding_service
+  database: ebidding_service_new
   schema: ebidding_bsr_service #cần thực hiện gắn schema tương úng mỗi khi up profile mới
   externService:
     storage:
