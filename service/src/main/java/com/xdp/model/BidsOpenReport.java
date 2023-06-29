@@ -85,4 +85,8 @@ public class BidsOpenReport extends PersistableEntity<String> {
 
 //    luu re offer (groupVersion = reOffer) lien quan den chao lai gia khi tao moi bien ban mo ho so chao lai gia
     private String reOffer;
+
+//    danh sách nhà thầu nộp hồ sơ dự thầu
+    @Column(columnDefinition = "nvarchar(MAX)")
+    private String vendorSubmissions;
 }
