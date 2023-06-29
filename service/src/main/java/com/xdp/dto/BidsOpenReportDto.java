@@ -2,6 +2,7 @@ package com.xdp.dto;
 
 import com.google.gson.Gson;
 import com.xdp.command.BidsOpenReportCreateUpdateCommand;
+import com.xdp.model.BiddingPackageVendor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -38,6 +39,7 @@ public class BidsOpenReportDto {
     private List<BidsBaseInfoDto> bidsBaseInfos;
     private String reOfferVendors;
     private String officeRepresentatives;
+    private String vendorSubmissions;
     private String reOffer;
     private Integer status;
     private String createBy;
@@ -65,6 +67,19 @@ public class BidsOpenReportDto {
             }
             return Arrays.asList(new Gson().fromJson(this.officeRepresentatives,
                     BidsOpenReportCreateUpdateCommand.OfficeRepresentative[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
+    }
+
+    public List<BiddingPackageVendor> getVendorSubmissions(){
+        try {
+            if (this.vendorSubmissions == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.vendorSubmissions,
+                    BiddingPackageVendor[].class));
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;
