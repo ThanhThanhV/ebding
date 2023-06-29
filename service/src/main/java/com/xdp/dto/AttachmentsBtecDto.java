@@ -13,7 +13,10 @@ import lombok.extern.log4j.Log4j2;
 @NoArgsConstructor
 @Log4j2
 public class AttachmentsBtecDto {
-    private String id;
-    private String fileUrl;
-    private String fileName;
+    @JsonProperty("Id")
+    private String Id;
+    @JsonProperty("FileUrl")
+    private String FileUrl;
+    @JsonProperty("FileName")
+    private String FileName;
 }
