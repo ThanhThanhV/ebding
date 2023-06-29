@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.xdp.model.BiddingPackageVendor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -40,6 +41,8 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
     private List<ReOfferVendors> reOfferVendors;
     private List<OfficeRepresentative> officeRepresentatives;
     private String reOffer;
+//    danh sách nhà thầu nộp hồ sơ dự thầu
+    private List<BiddingPackageVendor> vendorSubmissions;
 
     @Data
     @Builder
