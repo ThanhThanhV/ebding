@@ -119,7 +119,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 .addressA(command.getAddressA())
                 .pronounceA(command.getPronounceA())
                 .representA(command.getRepresentA())
-                .usernameA(command.getUsernameA())
+                .userNameA(command.getUserNameA())
                 .roleA(command.getRoleA())
                 .authorNumberA(command.getAuthorNumberA())
                 .authorDateA(command.getAuthorDateA())
@@ -231,7 +231,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         singleContract.setAuthorNumberA(command.getAuthorNumberA());
         singleContract.setAuthorDateA(command.getAuthorDateA());
         singleContract.setPhoneNumberA(command.getPhoneNumberA());
-        singleContract.setUsernameA(command.getUsernameA());
+        singleContract.setUserNameA(command.getUserNameA());
         singleContract.setFaxA(command.getFaxA());
         singleContract.setBankNumberA(command.getBankNumberA());
         singleContract.setBankA(command.getBankA());
@@ -746,7 +746,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                             .DurationText(singleContract.getDeliveryTime())
                             .PartnerCode(singleContract.getTaxCodeB())
                             .DurationDate("")
-                            .Signer(singleContract.getUsernameA())
+                            .Signer(singleContract.getUserNameA())
                             .SignedDate(formatter.format(singleContract.getSignDay())) //ngày kí
                             .DepartmentCode(departmentCodeEPO)
                             .Implementer(List.of(biddingPackage.getEmail()))
