@@ -565,20 +565,24 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
 
             if (state == EOStateEnum.APPROVED) {
-                doc.setApprovedDate(documentAction.getCurrentStepDate());
+                if (doc.getApprovedDate() == null) doc.setApprovedDate(documentAction.getCurrentStepDate());
 
+                // @@@FIXME: sửa lại khi trình ký
+//                if (documentAction.getPromulgateNumber() != null && !Objects.equals(file.getIsSign(), "True")) {
                 if (documentAction.getPromulgateNumber() != null) {
-                    doc.setCode(documentAction.getPromulgateNumber());
-                    doc.setApprovedDate(documentAction.getApprovedDate());
+                    if (doc.getCode() == null) doc.setCode(documentAction.getPromulgateNumber());
+                    if (doc.getApprovedDate() == null) doc.setApprovedDate(documentAction.getApprovedDate());
+                }
 
+                if (doc.getCode() != null && !Objects.equals(doc.getCreatedMasterData(), "TRUE")) {
                     // Tạo số quyết định trong bảng Decision trong master data, gắn với refType, refId
                     DecideCreateDto dto = DecideCreateDto.builder()
                             .ebiddingType(doc.getType()) // loại quyết định hoặc công văn
-                            .number(documentAction.getPromulgateNumber())
-                            .releaseDate(documentAction.getApprovedDate())
+                            .number(doc.getCode())
+                            .releaseDate(doc.getApprovedDate())
                             .releaseOffice(doc.getAuthorLevel()) // cấp thẩm quyền
                             .description(requestHistory.getTitle()) // or getContent
-                            .effectDate(documentAction.getApprovedDate())
+                            .effectDate(doc.getApprovedDate())
                             .refType(doc.getRefType())
                             .refId(doc.getRefId())
                             .biddingPackageCode(requestHistory.getBiddingPackageCode())
@@ -588,6 +592,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                             .build();
 
                     publisher.publishEvent(new AsyncCreateDecisionEvent(this, doc.getCompanyId(), 0, "CREATE_DECISION", dto));
+
+                    doc.setCreatedMasterData("TRUE");
                 }
             }
         });
@@ -611,6 +617,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 .stepState(EOStateEnum.APPROVED.getValue())
                 .reason(null)
                 .status(EOStateEnum.APPROVED.getValue())
+                .signSource(SignMethodEnum.SELF_APPROVE.getValue())
                 .build();
 
         List<ReceiveEOfficeItemCommand> files = new ArrayList<>();
@@ -801,7 +808,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     public HashMap<String, String> receiveEOffice(Long companyId, String uid, ReceiveEOfficeCommand documentAction) {
         log.info("[Debug - begin] eofficeSignOff=" + documentAction.toString());
 
+        if (documentAction.getSignSource() == null) documentAction.setSignSource(SignMethodEnum.REMOTE.getValue());
+
         HashMap<String, String> result = new HashMap<>();
+
         String eoSession = documentAction.getDocumentNo();
 
         RequestHistory requestHistory = StaticContextAccessor.getBean(RequestHistoryRepository.class).findById(eoSession)
@@ -825,11 +835,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     if (documentAction.getFiles().isEmpty()) {
                         throw new BusinessException(BusinessCode.file_is_empty);
                     }
-//                    if (docs.size() != documentAction.getFiles().size()) {
-//                        throw new BusinessException(BusinessCode.count_of_files_not_enough);
-//                    }
-                    this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs,
-                            documentAction, requestHistory);
+                    if (!Objects.equals(requestHistory.getState(), EOStateEnum.APPROVED.getValue())) {
+                        this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs,
+                                documentAction, requestHistory);
+                    }
                     this.updateDocumentState(docs, state, documentAction, requestHistory);
 
                 } catch (Exception ex) {

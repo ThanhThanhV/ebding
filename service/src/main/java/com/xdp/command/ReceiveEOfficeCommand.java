@@ -44,6 +44,7 @@ public class ReceiveEOfficeCommand implements Serializable {
     private String reason;
     @NotNull
     private String status;
+    private String signSource; // same signMethod : self_approval, remote --> SignMethodEnum
     @Valid
     private List<ReceiveEOfficeItemCommand> files;
 
