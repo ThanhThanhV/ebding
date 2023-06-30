@@ -43,6 +43,7 @@ public class SingleContractCommand implements Serializable {
     private String addressA;
     private String pronounceA; // danh xưng
     private String representA; // đại diện
+    private String userNameA; // đại diện
     private String roleA;
     private String authorNumberA; // Theo ủy quyền số
     private Date authorDateA; // ngày ủy quyền

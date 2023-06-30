@@ -49,6 +49,15 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     @Value("${nspace.schema:ebidding_service}")
     public String schema;
 
+    @Value("${spring.datasource.url:ebidding_service}")
+    public String url;
+
+    @Value("${spring.datasource.username:ebidding_service}")
+    public String username;
+
+    @Value("${spring.datasource.password:ebidding_service}")
+    public String password;
+
     public ClarifyBiddingDocumentService(ClarifyBiddingDocumentRepository repository, StateService stateService) {
         super(repository);
         this.stateService = stateService;
@@ -247,14 +256,14 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         return new PageImpl(result, pageable, list.getTotalElements());
     }
 
-    public Page getClarifyBuyer(Long cid, String uid, String type, String biddingCode, AppraisalBuyerCommand command, String letter, Pageable pageable) {
+    public Page getClarifyBuyer(Long cid, String uid, String type, String biddingCode, AppraisalBuyerCommand command, String letter, String contentFileId, Pageable pageable) {
         List<String> ids = new ArrayList<>();
         List<ClarifyBiddingDocumentDto> dtos = new ArrayList<>();
 
         Integer count = 0;
         try {
             Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
-            Connection con = DriverManager.getConnection("jdbc:sqlserver://172.16.101.45;databaseName=ebidding_service", "sa", "6th@E13ment");
+            Connection con = DriverManager.getConnection(url, username, password);
             Statement stmt = con.createStatement();
             if (letter == null) {
                 letter = "";
@@ -270,6 +279,9 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                     "   OR (lower(d.note) like concat ('%', lower('" + letter + "'), '%') or COALESCE('" + letter + "', '#') = '#')) " +
                     "and d.bidding_code = '" + biddingCode + "' " +
                     "and d.type = '" + type + "' ";
+            if (contentFileId != null){
+                sql1 = sql1 + "and d.content_file_id = '" + contentFileId + "' ";
+            }
             // kiểm tra xem state có rỗng không để format
             String states = "";
             if (command.getState().size() == 0) {

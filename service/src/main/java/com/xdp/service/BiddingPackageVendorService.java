@@ -215,8 +215,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 vendor.setPhoneNumber(item.getPhoneNumber());
                 vendor.setRepresentative(item.getRepresentative());
                 vendor.setUpdateBy(userId);
-                vendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
-                vendor.setPartCodes(StringFormat.convertToString(item.getPartCodes(), ";"));
+                if(StringUtils.isEmpty(item.getSubmitMethod())){
+                    item.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
+                }
+                vendor.setSubmitMethod(item.getSubmitMethod());
+                if(item.getPartCodes() != null && item.getPartCodes().size() > 0){
+                    vendor.setPartCodes(StringFormat.convertToString(item.getPartCodes(), ";"));
+                }
 
                 if (vendor.isNew()) {
                     vendor.setCompanyId(companyId);

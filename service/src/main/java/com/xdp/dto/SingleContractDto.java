@@ -41,6 +41,7 @@ public class SingleContractDto {
     //bên A
     private String companyNameA;
     private String addressA;
+    private String userNameA;
     private String pronounceA; // danh xưng
     private String representA; // đại diện
     private String roleA;
