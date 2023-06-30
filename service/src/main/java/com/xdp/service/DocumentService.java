@@ -140,6 +140,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
 
             if (document.getState() == null) document.setState(DocumentStatusEnum.DRAFT.getValue());
+            if (document.getAgreeState() == null) document.setAgreeState(DocumentStatusEnum.DRAFT.getValue());
 
             // encrypt password to aes
             if (entity.getSecret() != null) document.setSecret(encodeSecret(entity.getSecret()));
@@ -563,27 +564,31 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
             }
 
-            if (state == EOStateEnum.APPROVED && documentAction.getPromulgateNumber() != null) {
-                doc.setCode(documentAction.getPromulgateNumber());
-                doc.setApprovedDate(documentAction.getApprovedDate());
+            if (state == EOStateEnum.APPROVED) {
+                doc.setApprovedDate(documentAction.getCurrentStepDate());
 
-                // Tạo số quyết định trong bảng Decision trong master data, gắn với refType, refId
-                DecideCreateDto dto = DecideCreateDto.builder()
-                        .ebiddingType(doc.getType()) // loại quyết định hoặc công văn
-                        .number(documentAction.getPromulgateNumber())
-                        .releaseDate(documentAction.getApprovedDate())
-                        .releaseOffice(doc.getAuthorLevel()) // cấp thẩm quyền
-                        .description(requestHistory.getTitle()) // or getContent
-                        .effectDate(documentAction.getApprovedDate())
-                        .refType(doc.getRefType())
-                        .refId(doc.getRefId())
-                        .biddingPackageCode(requestHistory.getBiddingPackageCode())
-                        .filterOption(requestHistory.getFilterOption())
-                        .letterType(doc.getType())
-                        .refOption(requestHistory.getRefOption())
-                        .build();
+                if (documentAction.getPromulgateNumber() != null) {
+                    doc.setCode(documentAction.getPromulgateNumber());
+                    doc.setApprovedDate(documentAction.getApprovedDate());
 
-                publisher.publishEvent(new AsyncCreateDecisionEvent(this, doc.getCompanyId(), 0, "CREATE_DECISION", dto));
+                    // Tạo số quyết định trong bảng Decision trong master data, gắn với refType, refId
+                    DecideCreateDto dto = DecideCreateDto.builder()
+                            .ebiddingType(doc.getType()) // loại quyết định hoặc công văn
+                            .number(documentAction.getPromulgateNumber())
+                            .releaseDate(documentAction.getApprovedDate())
+                            .releaseOffice(doc.getAuthorLevel()) // cấp thẩm quyền
+                            .description(requestHistory.getTitle()) // or getContent
+                            .effectDate(documentAction.getApprovedDate())
+                            .refType(doc.getRefType())
+                            .refId(doc.getRefId())
+                            .biddingPackageCode(requestHistory.getBiddingPackageCode())
+                            .filterOption(requestHistory.getFilterOption())
+                            .letterType(doc.getType())
+                            .refOption(requestHistory.getRefOption())
+                            .build();
+
+                    publisher.publishEvent(new AsyncCreateDecisionEvent(this, doc.getCompanyId(), 0, "CREATE_DECISION", dto));
+                }
             }
         });
 
