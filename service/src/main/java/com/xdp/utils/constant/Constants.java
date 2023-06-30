@@ -119,4 +119,10 @@ public class Constants extends com.xdp.lib.utils.Constants{
 
     public static final String SMB_PROVIDER = "bsr";
 
+    public static final String PERMISSION_READ = "R";
+    public static final String PERMISSION_WRITE = "W";
+    public static final String PERMISSION_FULL = "F";
+    public static final String PERMISSION_DELETE = "D";
+    public static final String PERMISSION_CREATE = "C";
+
 }
