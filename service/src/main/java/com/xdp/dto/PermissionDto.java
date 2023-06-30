@@ -29,5 +29,6 @@ public class PermissionDto {
     public static class Scope {
         private String code;
         private String name;
+        private List<String> actions;
     }
 }
