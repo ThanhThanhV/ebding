@@ -73,13 +73,13 @@ public class BidsOpenReportDto {
         }
     }
 
-    public List<BiddingPackageVendor> getVendorSubmissions(){
+    public List<VendorSubmissionDto> getVendorSubmissions(){
         try {
             if (this.vendorSubmissions == null) {
                 return null;
             }
             return Arrays.asList(new Gson().fromJson(this.vendorSubmissions,
-                    BiddingPackageVendor[].class));
+                    VendorSubmissionDto[].class));
         } catch (Exception ex) {
             log.error(ex.getMessage());
             return null;

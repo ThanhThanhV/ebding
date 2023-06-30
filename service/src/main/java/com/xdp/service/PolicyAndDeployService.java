@@ -354,6 +354,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         List<String> listDecision = new ArrayList<>();
         List<String> listTypeDecision = new ArrayList<>();
         for (String i : listDecisionString) {
+            if (i == null || i.equals("")){
+                continue;
+            }
             List<String> a = List.of(i.split(";"));
             listDecision.add(a.get(1));
             listTypeDecision.add(a.get(0));

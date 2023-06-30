@@ -416,6 +416,9 @@ public class BiddingPackageService implements Loggable {
     public String generateCode() {
         List<BiddingPackage> list = biddingPackageRepository.getNewestBidding();
         int year = Year.now().getValue();
+        if (list.size() == 0 ) {
+            return "GT-" + year + "-0001";
+        }
         BiddingPackage latest = list.get(0);
         String code = latest.getCode();
 
