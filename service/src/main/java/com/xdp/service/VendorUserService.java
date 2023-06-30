@@ -93,9 +93,11 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         if (cmd.getBpVendorId() != null) {
             biddingPackageVendorService.validSentLetter(cid, cmd.getBpVendorId());
         }
+        String password = StringFormat.randomPassword();
+
         CreateUserCommand userCommand = MapperUtils.copy(cmd, new CreateUserCommand());
         userCommand.setPhone(cmd.getPhoneNumber());
-        userCommand.setPassword(StringFormat.randomPassword());
+        userCommand.setPassword(password);
 
 //        if (userCommand.getCompanyId() == null) userCommand.setCompanyId(cid);
 
@@ -114,7 +116,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         // if has packageCode --> update
         if (cmd.getBpVendorId() != null) {
             BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.updateUser(cid,
-                    cmd.getBpVendorId(), user.getId(), vendorUser.getVendorCode());
+                    cmd.getBpVendorId(), user.getId(), vendorUser.getVendorCode(), password);
             if (vendorUser.getName() == null) {
                 vendorUser.setName(biddingPackageVendor.getRepresentative());
                 repository.save(vendorUser);
