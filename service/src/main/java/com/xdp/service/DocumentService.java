@@ -707,8 +707,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 documents.add(doc);
 
                 // lấy thông tin
-                if (doc.getBiddingPackageCode() != null)
+                if (doc.getBiddingPackageCode() != null && biddingPackageCode == null)
                     biddingPackageCode.set(doc.getBiddingPackageCode());
+
+                if (doc.getBiddingPackageCode() == null) doc.setBiddingPackageCode(String.valueOf(biddingPackageCode));
 
                 if (doc.getAuthorLevel() != null)
                     authorLevel.set(doc.getAuthorLevel());
@@ -817,7 +819,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         RequestHistory requestHistory = StaticContextAccessor.getBean(RequestHistoryRepository.class).findById(eoSession)
                 .orElseThrow(() -> new BusinessException(BusinessCode.session_eoffice_not_match));
 
-        List<Document> docs = new ArrayList<>();
+        List<Document> docs;
         if (requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
             docs = repository.findBySessionAndAgreeStateAndStatus(
                     eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
