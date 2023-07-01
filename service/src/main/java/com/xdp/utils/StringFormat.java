@@ -79,4 +79,9 @@ public class StringFormat {
 //        return regex + String.join(regex, partCodes) + regex;
         return String.format("%s%s%s", regex, String.join(regex, partCodes.toString()), regex);
     }
+
+    public static String cleanSpace(String str) {
+        if (str == null) return null;
+        return str.replaceAll("\\s+", "_");
+    }
 }
