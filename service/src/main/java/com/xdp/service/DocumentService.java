@@ -4,6 +4,7 @@ import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
 import com.xdp.ebiddinglib.utils.AESUtil;
+import com.xdp.ebiddinglib.utils.enums.AuthorityLevelEnum;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.DocumentTypeEnum;
 import com.xdp.command.*;
@@ -843,7 +844,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
                     docs = repository.findByIdIn(new HashSet<>(ids));
 
-                    if (!Objects.equals(requestHistory.getState(), EOStateEnum.APPROVED.getValue())) {
+                    if (!Objects.equals(requestHistory.getState(), EOStateEnum.APPROVED.getValue())
+                            && !Objects.equals(requestHistory.getAuthorLevel(), AuthorityLevelEnum.AUTHORITY_LEVEL_GENERAL_ASSEMBLY.getValue())) {
+                        //@@@ nếu là cấp thẩm quyền HĐQT ký, thì ko chuyển trạng thái
                         this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs,
                                 documentAction, requestHistory);
                     }

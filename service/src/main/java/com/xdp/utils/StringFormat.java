@@ -11,8 +11,6 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 public class StringFormat {
-    @Value("${nspace.debugMode:false}")
-    public static Boolean debugMode;
 
     public static boolean isHttpOrHttpsUrl(String url) {
         return url.matches("^(http|https|ftp)://.*$");
@@ -58,7 +56,7 @@ public class StringFormat {
         return password;
     }
 
-    public static String randomPassword() {
+    public static String randomPassword(Boolean debugMode) {
         if (debugMode) return "123456";
         else return generateSecurePassword();
     }
