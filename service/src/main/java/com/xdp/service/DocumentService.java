@@ -819,24 +819,30 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         RequestHistory requestHistory = StaticContextAccessor.getBean(RequestHistoryRepository.class).findById(eoSession)
                 .orElseThrow(() -> new BusinessException(BusinessCode.session_eoffice_not_match));
 
-        List<Document> docs;
-        if (requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
-            docs = repository.findBySessionAndAgreeStateAndStatus(
-                    eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
-        }
-        else {
-            docs = repository.findBySessionAndStateAndStatus(
-                    eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
-        }
+        List<Document> docs = null;
 
         EOStateEnum state = EOStateEnum.of(documentAction.getStatus());
         switch (Objects.requireNonNull(state)) {
             case APPROVED:
                 log.info("[Debug - APPROVED] =" + documentAction.getFiles().toString());
                 try {
+//                    if (requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+//                        docs = repository.findByIdInAndSessionAndAgreeStateAndStatus(ids,
+//                                eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
+//                    }
+//                    else {
+//                        docs = repository.findByIdInAndSessionAndStateAndStatus(ids,
+//                                eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
+//                    }
+
                     if (documentAction.getFiles().isEmpty()) {
                         throw new BusinessException(BusinessCode.file_is_empty);
                     }
+
+                    List<String> ids = documentAction.getFiles().stream().map(ReceiveEOfficeItemCommand::getId).collect(Collectors.toList());
+
+                    docs = repository.findByIdIn(new HashSet<>(ids));
+
                     if (!Objects.equals(requestHistory.getState(), EOStateEnum.APPROVED.getValue())) {
                         this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state, docs,
                                 documentAction, requestHistory);
@@ -852,6 +858,16 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             case CANCELED:
             case DRAFT:
                 log.info("[Debug - other] =" + state);
+
+                if (requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+                    docs = repository.findBySessionAndAgreeStateAndStatus(
+                            eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
+                }
+                else {
+                    docs = repository.findBySessionAndStateAndStatus(
+                            eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
+                }
+
                 try {
                     this.updateRefState(companyId, requestHistory.getRefType(), requestHistory.getRefId(), state,
                             documentAction.getReason(), docs, documentAction, requestHistory);
