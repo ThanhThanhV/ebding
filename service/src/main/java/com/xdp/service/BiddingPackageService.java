@@ -1202,7 +1202,8 @@ public class BiddingPackageService implements Loggable {
         }
 
         files.forEach(file -> {
-            file.setDest(String.format("%s/%s", biddingPackage.getPath(), file.getDest()));
+            file.setDest(StringFormat.cleanSpace(String.format("%s/%s", biddingPackage.getPath(), file.getDest())));
+            file.setName(StringFormat.cleanSpace(file.getName()));
             file.setAcl(acl);
         });
 
@@ -1224,7 +1225,7 @@ public class BiddingPackageService implements Loggable {
         SmbFolderCommand smbFolderCommand = SmbFolderCommand.builder()
                 .provider(Constants.SMB_PROVIDER)
                 .folder(List.of(SmbFolderCommand.FolderCommand.builder()
-                        .dest(biddingPackage.getPath())
+                        .dest(StringFormat.cleanSpace(biddingPackage.getPath()))
                         .acl(acl)
                         .build()))
                 .build();
