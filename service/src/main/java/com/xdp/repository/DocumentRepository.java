@@ -45,6 +45,9 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
     List<Document> findBySessionAndStateAndStatus(String session, String state, Integer status);
     List<Document> findBySessionAndAgreeStateAndStatus(String session, String state, Integer status);
 
+    List<Document> findByIdInAndSessionAndStateAndStatus(List<String> ids, String session, String state, Integer status);
+    List<Document> findByIdInAndSessionAndAgreeStateAndStatus(List<String> ids, String session, String state, Integer status);
+
     @Query(value = "select doc from Document doc " +
             "where doc.biddingPackageCode = :biddingPackageCode " +
             "and doc.status = :status " +
