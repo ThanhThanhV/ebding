@@ -34,6 +34,10 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
     public String userUrl;
     @Value("${nspace.service.user.key:nothing}")
     public String userKey;
+
+    @Value("${nspace.debugMode:false}")
+    public Boolean debugMode;
+
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final HttpRequestService httpRequestService;
     private final SystemConfigService systemConfigService;
@@ -93,7 +97,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         if (cmd.getBpVendorId() != null) {
             biddingPackageVendorService.validSentLetter(cid, cmd.getBpVendorId());
         }
-        String password = StringFormat.randomPassword();
+        String password = StringFormat.randomPassword(debugMode);
 
         CreateUserCommand userCommand = MapperUtils.copy(cmd, new CreateUserCommand());
         userCommand.setPhone(cmd.getPhoneNumber());

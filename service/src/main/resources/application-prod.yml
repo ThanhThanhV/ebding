@@ -1,7 +1,7 @@
 dbschema: bus_data
 applicationName: ebidding-service
 DB_HOST: 192.168.99.40
-DB_URL: jdbc:sqlserver://192.168.99.40;databaseName=prod_test
+DB_URL: jdbc:sqlserver://192.168.99.40;databaseName=eprocure_migrate
 DB_USERNAME: sa
 DB_PASSWORD: JG7Ndx-7emKAhmJ
 KAFKA_URL: 192.168.98.46:9092
@@ -123,9 +123,7 @@ nspace:
   application: ebidding-bsr-service
   database: qas_ebidding_service
   schema: ebidding_bsr_service
-  externService:
-    storage:
-      previewUri: "https://api.xdp.vn/xdp/storage"
+  debugMode: false
   service:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
