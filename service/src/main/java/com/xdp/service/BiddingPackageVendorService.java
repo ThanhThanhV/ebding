@@ -389,7 +389,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return vendor;
     }
 
-    public BiddingPackageVendor updateUser(Long cid, String id, String userId, String vendorCode) {
+    public BiddingPackageVendor updateUser(Long cid, String id, String userId, String vendorCode, String password) {
         BiddingPackageVendor vendor = this.getById(id);
         if (vendorCode != null && !Objects.equals(vendor.getCode(), vendorCode)) {
             throw new BusinessException(ValidationCode.vendor_code_is_not_match);
@@ -402,7 +402,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         Map<String, Object> mappers = new HashMap<>();
         mappers.put("biddingId", vendor.getBiddingPackageCode());
         mappers.put("email", vendor.getEmail());
-        mappers.put("password", StringFormat.randomPassword());
+        mappers.put("password", password);
 
         Map<String, List<String>> to = new HashMap<>();
         to.put(EMAILS_KEY, Arrays.asList(vendor.getEmail()));
