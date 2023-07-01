@@ -199,18 +199,24 @@ public class MoveJoinBriefService implements Loggable {
     }
 
     public HashMap fileAction(String type, Long companyId, SmbFileCommand cmd, String biddingPackageCode) {
+        HashMap res = new HashMap<>();
         if (type.equals(SmbActionEnum.UPDATE_GRAND_FILE.getValue())) {
-            return updateFileGrand(companyId, cmd, biddingPackageCode);
+            res = updateFileGrand(companyId, cmd, biddingPackageCode);
         }
         else if (type.equals(SmbActionEnum.MOVE_FILE.getValue())) {
-            return moveFileAndGrand(companyId, cmd, biddingPackageCode);
+            SmbFileCommand smbNoAcl = MapperUtils.map(cmd, SmbFileCommand.class);
+            smbNoAcl.getFile().forEach(file -> {file.setAcl(new HashMap<>());});
+            //step 1: move file without acl
+            moveFileAndGrand(companyId, smbNoAcl, biddingPackageCode);
+            //step 2: update acl
+            res = updateFileGrand(companyId, cmd, biddingPackageCode);
         }
         else if (type.equals(SmbActionEnum.DETAIL_FILE.getValue())) {
-            return getInfo(companyId, cmd);
+            res = getInfo(companyId, cmd);
         }
         else {
             Log.warn("Smb fileAction " + type);
-            return new HashMap<>();
         }
+        return res;
     }
 }
