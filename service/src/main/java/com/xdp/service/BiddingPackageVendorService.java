@@ -351,13 +351,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 Map<String, Object> mappers = new HashMap<>();
                 mappers.put("biddingId", vendor.getBiddingPackageCode());
                 mappers.put("email", vendor.getEmail());
-                mappers.put("state", vendor.getState());
+                mappers.put("state", vendor.getStateDisplay());
 
                 Map<String, List<String>> to = new HashMap<>();
                 to.put(EMAILS_KEY, Arrays.asList(vendor.getEmail()));
 
                 // send to vendor
-                sendNotificationToVendor(companyId, "system", mappers, Set.of(EventActionEnum.CREATE_USER.getValue()), to);
+                sendNotificationToVendor(companyId, "system", mappers, Set.of(EventActionEnum.ADD_PACKAGE.getValue()), to);
 
             } else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
                 vendor.setState(BpVendorStateEnum.APPROVED.getValue());
@@ -420,7 +420,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         Map<String, List<String>> to = new HashMap<>();
         to.put(EMAILS_KEY, Arrays.asList(vendor.getEmail()));
 
-        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.ADD_PACKAGE.getValue()), to);
+        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.CREATE_USER.getValue()), to);
 
         return vendor;
     }
@@ -455,7 +455,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         Map<String, Object> mappers = new HashMap<>();
         mappers.put("biddingId", biddingPackageVendor.getBiddingPackageCode());
         mappers.put("email", biddingPackageVendor.getEmail());
-        mappers.put("state", biddingPackageVendor.getState());
+        mappers.put("state", biddingPackageVendor.getStateDisplay());
 
         Map<String, List<String>> vendorEmails = new HashMap<>();
         vendorEmails.put(EMAILS_KEY, Arrays.asList(biddingPackageVendor.getEmail()));
@@ -471,7 +471,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 Map<String, Object> buyerMappers = new HashMap<>();
                 buyerMappers.put("biddingId", biddingPackageVendor.getBiddingPackageCode());
                 buyerMappers.put("email", biddingPackageVendor.getEmail());
-                buyerMappers.put("state", biddingPackageVendor.getState());
+                buyerMappers.put("state", biddingPackageVendor.getStateDisplay());
                 buyerMappers.put("formalName", biddingPackageVendor.getFormalName());
                 buyerMappers.put("taxIdentificationNumber", biddingPackageVendor.getTaxIdentificationNumber());
                 buyerMappers.put("representative", biddingPackageVendor.getRepresentative());
