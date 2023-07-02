@@ -662,7 +662,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             List<PushEOfficeItemCommand> files = new ArrayList<>();
             List<Document> documents = new ArrayList<>();
             AtomicReference<String> biddingPackageCode = new AtomicReference<>(documentAction.getBiddingPackageCode());
-            AtomicReference<String> authorLevel = new AtomicReference<>("");
+            AtomicReference<String> authorLevel = new AtomicReference<>(documentAction.getAuthorLevel());
 
             documentAction.getDocuments().forEach(item -> {
                 Document doc;
@@ -713,8 +713,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
                 if (doc.getBiddingPackageCode() == null) doc.setBiddingPackageCode(String.valueOf(biddingPackageCode));
 
-                if (doc.getAuthorLevel() != null)
-                    authorLevel.set(doc.getAuthorLevel());
+                // @@@FIXME: cấp thẩm quyền đang ko thống nhất
+//                if (doc.getAuthorLevel() != null && authorLevel == null)
+//                    authorLevel.set(doc.getAuthorLevel());
 
                 // xử lý cho TH mà đã trình ký rồi
                 String fileLink = doc.getApprovalFileId() == null? item.getFileLink() : doc.getApprovalFileId();

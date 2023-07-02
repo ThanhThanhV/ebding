@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.esotericsoftware.minlog.Log;
 import com.xdp.ebiddinglib.command.SendEmailCommand;
 import com.xdp.ebiddinglib.services.EmailService;
 import com.xdp.ebiddinglib.services.NotificationService;
@@ -50,12 +51,18 @@ public class EventService implements Loggable {
 
     public Boolean send(Long companyId, String uid, SingleEventSentCommand command) {
         command.getChannels().forEach(channel -> {
+            Map<String, List<String>> to = command.getTo();
+            for (Map.Entry<String, List<String>> entry : to.entrySet()) {
+                if (entry.getValue() == null) entry.setValue(new ArrayList<>());
+            }
+            Log.info("check send email = " + to.toString());
+
             EventRequest event = notificationService.createNotice(
                     companyId,
                     channel,
                     command.getTitle(),
                     command.getContent(),
-                    command.getTo(),
+                    to,
                     command.getAttachments(),
                     command.getMappers());
             notificationService.sendNotice(event);
@@ -101,8 +108,9 @@ public class EventService implements Loggable {
 
                 if (noticeConfigTemplateDtos.size() > 0) {
                     noticeConfigTemplateDtos.forEach(tpl -> {
-                        if (command.getActions() != null && !command.getActions().contains(tpl.getAction())) {
-                            return;
+                        if (command.getActions() != null) {
+                            if (tpl.getAction() == null ) return;
+                            if (!command.getActions().contains(tpl.getAction())) return;
                         }
                         SingleEventSentCommand sendContent = SingleEventSentCommand.builder()
                                 .content(tpl.getContent())
