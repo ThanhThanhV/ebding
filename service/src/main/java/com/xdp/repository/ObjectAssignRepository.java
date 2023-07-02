@@ -14,6 +14,7 @@ import java.util.Optional;
 @Repository
 public interface ObjectAssignRepository extends BaseRepo<ObjectAssign, String> {
     Optional<ObjectAssign> findByCompanyIdAndRefTypeAndRefIdAndUserId(Long companyId, String refType, String refId, String userId);
+    Optional<ObjectAssign> findByCompanyIdAndRefTypeAndRefIdAndUserName(Long companyId, String refType, String refId, String userName);
     Page<ObjectAssign> findByCompanyId(Long companyId, Pageable pageable);
 
     @Query(value = "select oba.refId " +
@@ -24,4 +25,5 @@ public interface ObjectAssignRepository extends BaseRepo<ObjectAssign, String> {
             " and (oba.userId = :userId or COALESCE(:userId, '#') = '#') "
             )
     List<String> findByCompanyIdAndRefTypeAndUserId(Long companyId, String refType, String userId);
+    List<String> findByCompanyIdAndRefTypeAndUserName(Long companyId, String refType, String userName);
 }

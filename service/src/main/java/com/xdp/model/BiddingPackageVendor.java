@@ -59,6 +59,6 @@ public class BiddingPackageVendor extends PersistableEntity<String> {
     private String groupVersion; // phiên báo giá, số lượt báo giá
 
     public String getStateDisplay() {
-        return MessageContext.getMessage(BpVendorStateEnum.getLocaleKey(this.state), LocaleContextHolder.getLocale());
+        return BpVendorStateEnum.getLocaleKey(this.state);
     }
 }
