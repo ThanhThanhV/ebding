@@ -17,6 +17,7 @@ import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.redisson.misc.Hash;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
@@ -151,5 +152,14 @@ public class PermissionService implements Loggable {
         entity.setUpdateBy(uid);
         entity.setCompanyId(cid);
         return permissionDefineRepository.save(entity);
+    }
+
+    public List<HashMap<String, Object>> grandForMe(Long cid, String uid, Map<String, String> condition) {
+        String application = "";
+        String refType = condition.getOrDefault("refType", null);
+        String refId = condition.getOrDefault("refType", null);
+        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, application, refType, refId);
+        List<HashMap<String, Object>> policyData = MapperUtils.map(userDataPermission.get("policyData"), List.class);
+        return policyData;
     }
 }

@@ -12,6 +12,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.HashMap;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -48,6 +49,18 @@ public class PermissionApi {
                                 @RequestHeader("uid") String uid) {
         try {
             return ResponseUtils.handlerSuccess(permissionService.check(cid, uid));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @GetMapping("/grand-for-me")
+    @ActionMapping(action = {EBidPermission.PUBLIC})
+    public ResponseEntity grandForMe(@RequestHeader("cid") Long cid,
+                                     @RequestHeader("uid") String uid,
+                                     @RequestParam Map<String, String> condition) {
+        try {
+            return ResponseUtils.handlerSuccess(permissionService.grandForMe(cid, uid, condition));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
