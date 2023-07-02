@@ -46,4 +46,10 @@ public enum BpVendorStateEnum {
                 IN_PROGRESS.getValue(),
                 APPROVED.getValue());
     }
+
+    public static String getLocaleKey(String value) {
+        BpVendorStateEnum s = of(value);
+        if (s == null) return "state_is_not_defined";
+        return "vendor_state_" + s.getValue();
+    }
 }
