@@ -4,6 +4,7 @@ import com.esotericsoftware.minlog.Log;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
+import com.xdp.event.AsyncVerifyVendorEvent;
 import com.xdp.event.VerifyVendorEvent;
 import com.xdp.extern.DecideService;
 import com.xdp.extern.HttpRequestService;
@@ -131,8 +132,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setUpdateBy(userId);
             entity.setCompanyId(companyId);
             entity.setSituation(HsMethodEnum.NORMAL.getValue());
-            entity.setSubmitMethod(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue());
             entity.setPushLetterState(BpVendorPushStateEnum.WAITING.getValue());
+
+            if (entity.getSubmitMethod() == null) {
+                entity.setSubmitMethod(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue());
+            }
+
+
             if (payload.getCreateSource() != null)
                 entity.setCreateSource(payload.getCreateSource());
             else
@@ -144,6 +150,14 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
             if (existVendor) {
                 throw new BusinessException(ValidationCode.email_existed);
+            }
+
+            if (entity.getUserId() == null) {
+                Optional<VendorUser> vendorUser = vendorUserRepository.findByVendorCodeAndEmail(entity.getCode(), entity.getEmail());
+                vendorUser.ifPresent(user -> entity.setUserId(user.getUid()));
+            }
+            if (entity.getUserId() != null) {
+                entity.setState(BpVendorStateEnum.PENDING.getValue());
             }
 
             return this.repository.save(entity);
@@ -300,8 +314,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity = this.repository.save(entity);
 
             // event to check vendor exist
-//            applicationEventPublisher.publishEvent(new VerifyVendorEvent(entity, companyId, entity));
-            applicationEventPublisher.publishEvent(new VerifyVendorEvent(companyId, entity));
+            applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
 
             return entity;
 
@@ -429,6 +442,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
             biddingPackageVendor.setCode(vendorDto.getCode());
             biddingPackageVendor.setFormalName(vendorDto.getFormalName());
+            biddingPackageVendor.setShortName(vendorDto.getShortName());
 
         }
         // nếu không tồn tại mã số thuế, vendor không tồn tại

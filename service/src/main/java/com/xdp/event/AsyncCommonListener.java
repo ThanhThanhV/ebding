@@ -12,12 +12,10 @@ import com.xdp.extern.DecideService;
 import com.xdp.extern.EofficeService;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.Document;
 import com.xdp.repository.DocumentRepository;
-import com.xdp.service.BiddingPackageService;
-import com.xdp.service.DocumentService;
-import com.xdp.service.MoveJoinBriefService;
-import com.xdp.service.SingleContractService;
+import com.xdp.service.*;
 import com.xdp.utils.enums.SmbActionEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -159,6 +157,19 @@ public class AsyncCommonListener {
             Long cid = event.companyId;
             String uid = "system";
             StaticContextAccessor.getBean(DocumentService.class).receiveEOffice(cid, uid, data);
+        } catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
+
+    @Async
+    @EventListener
+    public void verifyVendor(AsyncVerifyVendorEvent event) throws Exception {
+        System.out.println("AsyncVerifyVendorEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            // nếu chưa có vendorCode --> check taxIdentificationNumber
+            BiddingPackageVendor biddingPackageVendor = MapperUtils.map(event.data, BiddingPackageVendor.class);
+            StaticContextAccessor.getBean(BiddingPackageVendorService.class).mappingVendor(event.companyId, biddingPackageVendor);
         } catch (Exception ex) {
             Log.error(ex.getMessage());
         }

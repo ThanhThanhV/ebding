@@ -6,8 +6,10 @@ import com.xdp.dto.VendorRfqUpdateDto;
 import com.xdp.event.common.InternalEventListener;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.service.BiddingPackageVendorService;
+import com.xdp.service.HandleSituationLetterService;
 import com.xdp.service.PurchaseRequisitionItemService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -21,17 +23,13 @@ import org.springframework.stereotype.Component;
 @Lazy(value = false)
 @RequiredArgsConstructor
 public class VerifyVendorListener implements InternalEventListener<VerifyVendorEvent>, Loggable {
-
-    private final BiddingPackageVendorService biddingPackageVendorService;
     @Override
     @EventListener
     public void onEvent(VerifyVendorEvent event) {
         getLogger().info("Processing event: '{}'", event.toString());
         Object data = event.getData();
-        if (data.getClass().getSimpleName().equals(BiddingPackageVendor.class.getSimpleName())) {
-            // nếu chưa có vendorCode --> check taxIdentificationNumber
-            BiddingPackageVendor biddingPackageVendor = MapperUtils.map(data, BiddingPackageVendor.class);
-            biddingPackageVendorService.mappingVendor(event.getCompanyId(), biddingPackageVendor);
-        }
+        // nếu chưa có vendorCode --> check taxIdentificationNumber
+        BiddingPackageVendor biddingPackageVendor = MapperUtils.map(data, BiddingPackageVendor.class);
+        StaticContextAccessor.getBean(BiddingPackageVendorService.class).mappingVendor(event.getCompanyId(), biddingPackageVendor);
     }
 }
