@@ -1,12 +1,15 @@
 package com.xdp.model;
 
 import com.xdp.lib.models.PersistableEntity;
+import com.xdp.lib.utils.MessageContext;
+import com.xdp.utils.enums.BpVendorStateEnum;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
+import org.springframework.context.i18n.LocaleContextHolder;
 
 import javax.persistence.*;
 import java.util.Date;
@@ -54,4 +57,8 @@ public class BiddingPackageVendor extends PersistableEntity<String> {
     private String situationSubmitMethod; // hình thức báo giá
     private String partCodes; // Số phần dạng ;1;2;3;4 là số phần theo xử lý tình huống
     private String groupVersion; // phiên báo giá, số lượt báo giá
+
+    public String getStateDisplay() {
+        return BpVendorStateEnum.getLocaleKey(this.state);
+    }
 }

@@ -30,6 +30,7 @@ import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
@@ -77,6 +78,10 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
     private Long getSystemConfig(Long companyId) {
         return systemConfigService.getSystemConfig(companyId, "system");
+    }
+
+    private String showLocale(String key) {
+        return MessageContext.getMessage(key, LocaleContextHolder.getLocale());
     }
 
     public Page<BiddingPackageVendorDto> findByBiddingPackage(Long cid, String biddingPackageCode, List<String> state,
@@ -128,6 +133,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     public BiddingPackageVendor create2(BiddingPackageVendorCreateCommand payload, String userId, Long companyId) {
         try {
             BiddingPackageVendor entity = MapperUtils.map(payload, BiddingPackageVendor.class);
+            entity.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
             entity.setCreateBy(userId);
             entity.setUpdateBy(userId);
             entity.setCompanyId(companyId);
@@ -163,7 +169,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             return this.repository.save(entity);
         } catch (Exception ex) {
             Log.error(ex.getMessage());
-            throw new  BusinessException(BusinessCode.request_error);
+            throw new BusinessException(ex.getMessage());
         }
     }
 
@@ -320,7 +326,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         } catch (Exception ex) {
             Log.error(ex.getMessage());
-            throw new BusinessException(BusinessCode.request_error);
+            throw new BusinessException(ex.getMessage());
         }
     }
 
@@ -351,13 +357,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 Map<String, Object> mappers = new HashMap<>();
                 mappers.put("biddingId", vendor.getBiddingPackageCode());
                 mappers.put("email", vendor.getEmail());
-                mappers.put("state", vendor.getState());
+                mappers.put("state", showLocale(vendor.getStateDisplay()));
 
                 Map<String, List<String>> to = new HashMap<>();
                 to.put(EMAILS_KEY, Arrays.asList(vendor.getEmail()));
 
                 // send to vendor
-                sendNotificationToVendor(companyId, "system", mappers, Set.of(EventActionEnum.CREATE_USER.getValue()), to);
+                sendNotificationToVendor(companyId, "system", mappers, Set.of(EventActionEnum.ADD_PACKAGE.getValue()), to);
 
             } else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
                 vendor.setState(BpVendorStateEnum.APPROVED.getValue());
@@ -420,7 +426,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         Map<String, List<String>> to = new HashMap<>();
         to.put(EMAILS_KEY, Arrays.asList(vendor.getEmail()));
 
-        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.ADD_PACKAGE.getValue()), to);
+        sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.CREATE_USER.getValue()), to);
 
         return vendor;
     }
@@ -455,7 +461,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         Map<String, Object> mappers = new HashMap<>();
         mappers.put("biddingId", biddingPackageVendor.getBiddingPackageCode());
         mappers.put("email", biddingPackageVendor.getEmail());
-        mappers.put("state", biddingPackageVendor.getState());
+        mappers.put("state", showLocale(biddingPackageVendor.getStateDisplay()));
 
         Map<String, List<String>> vendorEmails = new HashMap<>();
         vendorEmails.put(EMAILS_KEY, Arrays.asList(biddingPackageVendor.getEmail()));
@@ -471,7 +477,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 Map<String, Object> buyerMappers = new HashMap<>();
                 buyerMappers.put("biddingId", biddingPackageVendor.getBiddingPackageCode());
                 buyerMappers.put("email", biddingPackageVendor.getEmail());
-                buyerMappers.put("state", biddingPackageVendor.getState());
+                buyerMappers.put("state", showLocale(biddingPackageVendor.getStateDisplay()));
                 buyerMappers.put("formalName", biddingPackageVendor.getFormalName());
                 buyerMappers.put("taxIdentificationNumber", biddingPackageVendor.getTaxIdentificationNumber());
                 buyerMappers.put("representative", biddingPackageVendor.getRepresentative());

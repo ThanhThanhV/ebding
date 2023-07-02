@@ -14,6 +14,7 @@ import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.utils.Loggable;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
+import com.xdp.utils.constant.Constants;
 
 import java.util.*;
 
@@ -51,10 +52,16 @@ public class EventService implements Loggable {
 
     public Boolean send(Long companyId, String uid, SingleEventSentCommand command) {
         command.getChannels().forEach(channel -> {
-            Map<String, List<String>> to = command.getTo();
+            Map<String, List<String>> to = new HashMap<>();  // command.getTo()
+
             for (Map.Entry<String, List<String>> entry : to.entrySet()) {
                 if (entry.getValue() == null) entry.setValue(new ArrayList<>());
             }
+
+            Constants.EMAIL_KEY_LIST.forEach(key -> {
+                to.put(key, command.getTo().get(key) != null ? command.getTo().get(key) : new ArrayList<>());
+            });
+
             Log.info("check send email = " + to.toString());
 
             EventRequest event = notificationService.createNotice(
@@ -63,7 +70,7 @@ public class EventService implements Loggable {
                     command.getTitle(),
                     command.getContent(),
                     to,
-                    command.getAttachments(),
+                    command.getAttachments() != null ? command.getAttachments() : new ArrayList<>(),
                     command.getMappers());
             notificationService.sendNotice(event);
         });
