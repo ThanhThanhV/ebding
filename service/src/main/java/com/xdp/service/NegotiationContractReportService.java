@@ -1158,10 +1158,11 @@ public class NegotiationContractReportService {
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 
         for (BiddingPackageDto item : content) {
-            if (biddingType.contains(item.getBiddingType()) && item.getOverCostEstimate().equals("UNDER_ESTIMATE_COST")) {
+            if (biddingType.contains(item.getBiddingType()) &&
+                    CompareUtil.compare(item.getOverCostEstimate(), "UNDER_ESTIMATE_COST")) {
                 continue;
             }
-            biddingCodes.add(item.getBiddingType());
+            biddingCodes.add(item.getCode());
         }
 
         return biddingPackageService.filterByCodes(cid, biddingCodes, null, null,
