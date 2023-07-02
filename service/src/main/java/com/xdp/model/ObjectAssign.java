@@ -29,4 +29,5 @@ public class ObjectAssign extends PersistableEntity<String> {
     private String refType; // BiddingPackage
     private String refId; // 40
     private String userId; // user member
+    private String userName; // user member
 }

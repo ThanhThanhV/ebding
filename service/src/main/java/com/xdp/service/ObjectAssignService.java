@@ -23,10 +23,14 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import javax.mail.internet.AddressException;
+import javax.mail.internet.InternetAddress;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+
+import static io.vertx.core.http.impl.HttpClientConnection.log;
 
 @Log4j2
 @Service
@@ -55,8 +59,17 @@ public class ObjectAssignService implements Loggable {
     public ObjectAssign createOrUpdate(Long cid, String uid, byte[] payload) {
         JsonObject data = Buffer.buffer(payload).toJsonObject();
         ObjectAssign form = (ObjectAssign) data.mapTo(ObjectAssign.class);
-        ObjectAssign entity = objectAssignRepository.findByCompanyIdAndRefTypeAndRefIdAndUserId(cid,
-                form.getRefType(), form.getRefId(), form.getUserId()).orElse(form);
+        ObjectAssign entity;
+        if (form.getUserId() != null){
+            entity = objectAssignRepository.findByCompanyIdAndRefTypeAndRefIdAndUserId(cid,
+                    form.getRefType(), form.getRefId(), form.getUserId()).orElse(form);
+            entity.setUserName(form.getUserName());
+        }
+        else {
+            entity = objectAssignRepository.findByCompanyIdAndRefTypeAndRefIdAndUserName(cid,
+                    form.getRefType(), form.getRefId(), form.getUserName()).orElse(form);
+        }
+
         if (entity.isNew()) {
             entity.setCreateBy(uid);
             entity.setCompanyId(cid);
@@ -73,7 +86,13 @@ public class ObjectAssignService implements Loggable {
         return null;
     }
 
-    public List<String> getRefIdByCondition(Long cid, String uid, String refType, String userId) {
-        return objectAssignRepository.findByCompanyIdAndRefTypeAndUserId(cid, refType, userId);
+    public List<String> getRefIdByUser(Long cid, String uid, String refType, String user) {
+        try {
+            InternetAddress emailAddr = new InternetAddress(user);
+            emailAddr.validate();
+            return objectAssignRepository.findByCompanyIdAndRefTypeAndUserName(cid, refType, user);
+        } catch (AddressException e) {
+            return objectAssignRepository.findByCompanyIdAndRefTypeAndUserId(cid, refType, user);
+        }
     }
 }
