@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.esotericsoftware.minlog.Log;
 import com.xdp.ebiddinglib.command.SendEmailCommand;
 import com.xdp.ebiddinglib.services.EmailService;
 import com.xdp.ebiddinglib.services.NotificationService;
@@ -54,6 +55,7 @@ public class EventService implements Loggable {
             for (Map.Entry<String, List<String>> entry : to.entrySet()) {
                 if (entry.getValue() == null) entry.setValue(new ArrayList<>());
             }
+            Log.info("check send email = " + to.toString());
 
             EventRequest event = notificationService.createNotice(
                     companyId,
