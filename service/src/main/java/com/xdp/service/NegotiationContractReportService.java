@@ -11,6 +11,7 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.BiddingPackagePart;
 import com.xdp.model.NegotiationContractReport;
 import com.xdp.model.NegotiationContractReportDetail;
@@ -19,11 +20,7 @@ import com.xdp.repository.NegotiationContractReportRepository;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
-import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
-import com.xdp.utils.enums.EOStateEnum;
-import com.xdp.utils.enums.NegotiationStateEnum;
-import com.xdp.utils.enums.QuotationTypeEnum;
-import com.xdp.utils.enums.RequestHistoryTypeEnum;
+import com.xdp.utils.enums.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
@@ -97,7 +94,7 @@ public class NegotiationContractReportService {
 
     @Transactional
     public NegoCreateUpdateCommand createNego(Long companyId, String actorId, NegoCreateUpdateCommand commands) {
-         NegotiationContractReport report = NegotiationContractReport.builder()
+        NegotiationContractReport report = NegotiationContractReport.builder()
                 .companyId(companyId)
                 .biddingCode(commands.getBiddingCode())
                 .biddingName(commands.getBiddingName())
@@ -211,11 +208,11 @@ public class NegotiationContractReportService {
     public NegoReportCreateCommand createNegoReport(Long companyId, String actorId, NegoReportCreateCommand commands, String reOffer) {
         //        TODO validate condition to create
         BiddingPackageDto biddingPackage = biddingPackageService.findOne(companyId, commands.getBiddingCode());
-        if (biddingPackage.getOverCostEstimate().equals("OVER_ESTIMATE_COST")){
+        if (biddingPackage.getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
             Set<PartNegoDto> check = checkPartPending(companyId, actorId, commands.getBiddingCode(), reOffer);
             int count = 0;
             for (PartNegoDto dto : check) {
-                for (NegoReportDetailCreateUpdateCommand cmd : commands.getDetails()){
+                for (NegoReportDetailCreateUpdateCommand cmd : commands.getDetails()) {
                     if (!dto.getPartCode().equals(cmd.getPartCode())) {
                         count++;
                     }
@@ -634,11 +631,9 @@ public class NegotiationContractReportService {
         BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
         if (biddingPackageDto.getOverCostEstimate() == null) {
             return new ArrayList<>();
-        }
-        else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")
+        } else if (biddingPackageDto.getOverCostEstimate().equals("OVER_ESTIMATE_COST")
                 || biddingPackageDto.getState().equals("HANDLE_SITUATION")
-                )
-        {
+        ) {
 
             List<NegotiationContractReport> check =
                     negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndStatusAndTaskIsNullOrderByCreateDateDesc("CVDP", biddingCode, "APPROVED", Constants.ENTITY_ACTIVE);
@@ -705,8 +700,7 @@ public class NegotiationContractReportService {
                     result.add(dto);
                 }
             }
-        }
-        else if (biddingPackageDto.getOverCostEstimate().equals("UNDER_ESTIMATE_COST")) {
+        } else if (biddingPackageDto.getOverCostEstimate().equals("UNDER_ESTIMATE_COST")) {
             List<VspPartQuotationDto> check = vspPartService.filterItemsByBiddingCode(cid, uid, biddingCode, vendorCode, reOffer, "NEGOTIATION_PROTOCOL", null);
 
             if (check.isEmpty()) {
@@ -715,7 +709,7 @@ public class NegotiationContractReportService {
 
             //lấy thông tin biên bản khác đã được tạo với trạng thái khác hủy
             List<NegotiationContractReport> checkReport =
-                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateNotInAndStatusAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE","CANCELED_VENDOR", "APPROVED"), Constants.ENTITY_ACTIVE);
+                    negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateNotInAndStatusAndTaskIsNullOrderByCreateDateDesc("BBDPHD", biddingCode, Set.of("CANCELED_EOFFICE", "CANCELED_VENDOR", "APPROVED"), Constants.ENTITY_ACTIVE);
 
             //lấy thông tin biên bản khác đã được tạo với trạng thái đã phê duyệt nhưng thành công
             List<NegotiationContractReport> checkReportPass =
@@ -806,11 +800,11 @@ public class NegotiationContractReportService {
 
                     if (negotiationContractReport.getType().equals("BCKQDP")) {
                         // kiểm tra xem có vượt dự toán ko, nếu vượt thì đồng bộ dữ liệu dự toán cho bidding-item, và part
-                        HashMap<String, Object> data = new HashMap<>(){{
-                           put("cid", cid);
-                           put("vendorCode", negotiationContractReport.getVendorCode());
-                           put("partCodes", partCodes);
-                           put("biddingPackageCode", negotiationContractReport.getBiddingCode());
+                        HashMap<String, Object> data = new HashMap<>() {{
+                            put("cid", cid);
+                            put("vendorCode", negotiationContractReport.getVendorCode());
+                            put("partCodes", partCodes);
+                            put("biddingPackageCode", negotiationContractReport.getBiddingCode());
                         }};
                         publisher.publishEvent(new AsyncAdjustAmountEvent(this, cid, 0, "syncAdjustAmount", data));
                     }
@@ -954,7 +948,7 @@ public class NegotiationContractReportService {
     public Set<PartNegoDto> checkPartPending(Long cid, String uid, String biddingCode, String reOffer) {
         List<NegotiationContractReport> check =
                 negotiationContractReportRepository.findByTypeInAndBiddingCodeAndStateInAndStatusAndTaskIsNull(List.of("BBDPHD", "CVDP"), biddingCode, Set.of(NegotiationStateEnum.APPROVED.getValue(),
-                        NegotiationStateEnum.NEW.getValue(), NegotiationStateEnum.PENDING_VENDOR.getValue(),NegotiationStateEnum.REJECT_VENDOR.getValue(),
+                        NegotiationStateEnum.NEW.getValue(), NegotiationStateEnum.PENDING_VENDOR.getValue(), NegotiationStateEnum.REJECT_VENDOR.getValue(),
                         NegotiationStateEnum.APPROVED_VENDOR.getValue(), NegotiationStateEnum.REJECT.getValue(), NegotiationStateEnum.RETRIEVE.getValue(), NegotiationStateEnum.PENDING.getValue()), Constants.ENTITY_ACTIVE);
         Set<String> vendorCreate = new HashSet<>();
 
@@ -1043,7 +1037,7 @@ public class NegotiationContractReportService {
 //        List<VendorEvaluationDto> evaDto = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
 
         List<HsLetterShortDto> listHandle = handleSituationLetterService.filterVendorsByBiddingPackage
-                (cid, biddingCode, "INVITE_NEGOTIATE",  "PROPOSE", true,
+                (cid, biddingCode, "INVITE_NEGOTIATE", "PROPOSE", true,
                         "SENT", null, reOffer);
         List<HandleSituationVendorDto> evaDto = new ArrayList<>();
         if (listHandle.size() > 0) {
@@ -1151,7 +1145,26 @@ public class NegotiationContractReportService {
             return new PageImpl<>(new ArrayList<>(), pageable, 0);
         }
 
-        return biddingPackageService.filterByCodes(cid, new ArrayList<>(ids), null, null,
+        //check xem gói thầu có thuộc 4 hình thức đặc biệt và vượt dự toán k?
+        Pageable page = PageRequest.of(0, 100000);
+        Page<BiddingPackage> pagedBiddingPackage = biddingPackageService.filterByCodes(cid, new ArrayList<>(ids), null, null,
+                null, null, null, null, page);
+
+        List<String> biddingCodes = new ArrayList<>();
+        List<String> biddingType = List.of("DOMESTIC_OPEN_BIDDING", "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_LIMITED_BIDDING", "INTERNATIONAL_LIMITED_BIDDING",
+                "DOMESTIC_NORMAL_COMPETITIVE_OFFER", "REGULAR_FOREIGN_COMPETITIVE_OFFER",
+                "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER", "INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER");
+
+        List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
+
+        for (BiddingPackageDto item : content) {
+            if (biddingType.contains(item.getBiddingType()) && item.getOverCostEstimate().equals("UNDER_ESTIMATE_COST")) {
+                continue;
+            }
+            biddingCodes.add(item.getBiddingType());
+        }
+
+        return biddingPackageService.filterByCodes(cid, biddingCodes, null, null,
                 null, null, null, null, pageable);
 
     }
