@@ -11,6 +11,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Map;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/object-assign")
@@ -42,7 +44,7 @@ public class ObjectAssignApi {
     }
 
     @PostMapping("/create_or_update")
-    @ActionMapping(action = {EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.ADMIN, EBidPermission.SELF_CHECK})
     public ResponseEntity createOrUpdate(@RequestHeader("cid") Long cid,
                                          @RequestHeader("uid") String uid,
                                          @RequestBody byte[] payload) {
@@ -52,4 +54,17 @@ public class ObjectAssignApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @GetMapping("/filter")
+    @ActionMapping(action = {EBidPermission.ADMIN, EBidPermission.SELF_CHECK})
+    public ResponseEntity filter(@RequestHeader("cid") Long cid,
+                                 @RequestHeader("uid") String uid,
+                                 @RequestParam Map<String, Object> condition) {
+        try {
+            return ResponseUtils.handlerSuccess(objectAssignService.filter(cid, uid, condition));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
 }
