@@ -739,7 +739,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     PushEPOCommand pushEPO = PushEPOCommand.builder()
                             .TransactionId(String.valueOf(uuid))
                             .Code(singleContract.getPoCode())
-                            .Number(singleContract.getLetterNumber()) // số trả về từ kí
+                            .Number(singleContract.getPromulgateNumber() == null ? singleContract.getLetterNumber() : singleContract.getPromulgateNumber()) // số trả về từ kí
                             .PoNumber(singleContract.getPoNumber())
                             .Name(singleContract.getContractName())
                             .Type(0)
@@ -842,6 +842,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             singleContract.setLetterNumber(
                     documentAction.getPromulgateNumber() == null ? documentAction.getSymbol() : documentAction.getPromulgateNumber());
             singleContract.setSignDay(documentAction.getApprovedDate());
+            singleContract.setPromulgateNumber(documentAction.getPromulgateNumber());
             singleContract.setAttachments(new Gson().toJson(documentAction.getFiles()));
             singleContract = repository.save(singleContract);
             // event to integrate PO
