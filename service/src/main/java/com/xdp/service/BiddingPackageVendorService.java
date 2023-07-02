@@ -128,6 +128,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     public BiddingPackageVendor create2(BiddingPackageVendorCreateCommand payload, String userId, Long companyId) {
         try {
             BiddingPackageVendor entity = MapperUtils.map(payload, BiddingPackageVendor.class);
+            entity.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
             entity.setCreateBy(userId);
             entity.setUpdateBy(userId);
             entity.setCompanyId(companyId);
@@ -163,7 +164,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             return this.repository.save(entity);
         } catch (Exception ex) {
             Log.error(ex.getMessage());
-            throw new  BusinessException(BusinessCode.request_error);
+            throw new BusinessException(ex.getMessage());
         }
     }
 
@@ -320,7 +321,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         } catch (Exception ex) {
             Log.error(ex.getMessage());
-            throw new BusinessException(BusinessCode.request_error);
+            throw new BusinessException(ex.getMessage());
         }
     }
 
