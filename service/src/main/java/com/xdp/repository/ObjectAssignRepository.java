@@ -4,8 +4,10 @@ import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.ObjectAssign;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 
 
@@ -13,4 +15,13 @@ import java.util.Optional;
 public interface ObjectAssignRepository extends BaseRepo<ObjectAssign, String> {
     Optional<ObjectAssign> findByCompanyIdAndRefTypeAndRefIdAndUserId(Long companyId, String refType, String refId, String userId);
     Page<ObjectAssign> findByCompanyId(Long companyId, Pageable pageable);
+
+    @Query(value = "select oba.refId " +
+            "from ObjectAssign oba " +
+            "where oba.companyId = :companyId " +
+            " and oba.status = 1 " +
+            " and (oba.refType = :refType or COALESCE(:refType, '#') = '#') " +
+            " and (oba.userId = :userId or COALESCE(:userId, '#') = '#') "
+            )
+    List<String> findByCompanyIdAndRefTypeAndUserId(Long companyId, String refType, String userId);
 }

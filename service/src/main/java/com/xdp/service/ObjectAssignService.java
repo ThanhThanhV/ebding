@@ -64,4 +64,16 @@ public class ObjectAssignService implements Loggable {
         entity.setUpdateBy(uid);
         return objectAssignRepository.save(entity);
     }
+
+    public List<ObjectAssign> filter(Long cid, String uid, Map<String, Object> condition) {
+        String refType = (String) condition.getOrDefault("refType", null);
+        String refId = (String) condition.getOrDefault("refType", null);
+        String userId = (String) condition.getOrDefault("refType", null);
+
+        return null;
+    }
+
+    public List<String> getRefIdByCondition(Long cid, String uid, String refType, String userId) {
+        return objectAssignRepository.findByCompanyIdAndRefTypeAndUserId(cid, refType, userId);
+    }
 }
