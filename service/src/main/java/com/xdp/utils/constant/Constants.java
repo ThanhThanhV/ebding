@@ -3,6 +3,7 @@ package com.xdp.utils.constant;
 import com.xdp.lib.utils.BusinessState;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public class Constants extends com.xdp.lib.utils.Constants{
     public static final String ACTIVE = "active";
@@ -124,5 +125,7 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String PERMISSION_FULL = "F";
     public static final String PERMISSION_DELETE = "D";
     public static final String PERMISSION_CREATE = "C";
+
+    public static final List<String> EMAIL_KEY_LIST = List.of(TO, CC, BCC, EMAILS_KEY, CC_EMAILS_KEY, BCC_EMAILS_KEY);
 
 }
