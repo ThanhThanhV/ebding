@@ -159,6 +159,7 @@ public class SingleContract extends PersistableEntity<String> {
     private String paymentDetail;
     private Date signDay; // ngày kí
     private String letterNumber; // số công văn
+    private String promulgateNumber; // số công văn
     private String attachments;
     private String state;
     private String syncStatus;
