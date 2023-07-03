@@ -36,7 +36,8 @@ public class DocumentActionCommand implements Serializable {
 
     private String signMethod; // self_approval, remote --> SignMethodEnum
 //    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd'T'HH:mm:ss")
-    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+//    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonFormat(shape=JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
     private Date approvedDate; // Ngày phê duyệt
     private String promulgateNumber; // Ngày phê duyệt
 }
