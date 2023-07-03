@@ -58,13 +58,41 @@ public class BiddingPackageService implements Loggable {
     private final BiddingPackageItemQuotationRepository biddingPackageItemQuotationRepository;
     private final VspPartRepository vspPartRepository;
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
+    private final PermissionService permissionService;
+
+    private PermissionResultDto checkPermission(Long companyId, String userId) {
+        // check permission
+        HashMap<String, List<String>> scopes = permissionService.getScopeByRef(companyId, userId, BiddingPackage.class.getSimpleName());
+
+        List<String> userIds = new ArrayList<>();
+        Integer full = 0;
+
+        if (scopes.containsKey(PolicyScopeEnum.VIEW_ALL.getValue())) {
+            full = 1;
+        }
+        else if(scopes.containsKey(PolicyScopeEnum.CREATE_BY_ME.getValue())) {
+            // được tạo bởi tôi
+            userIds.add(userId);
+        }
+        else if(scopes.containsKey(PolicyScopeEnum.FOLLOW_PACKAGE.getValue())) {
+            // has, lấy được đanh sách PR theo gói thầu, nhưng khá phức tạp
+        }
+
+        return PermissionResultDto.builder()
+                .full(full)
+                .allowItems(userIds)
+                .build();
+    }
 
     @Transactional(readOnly = true)
-    public Page<BiddingPackageDto> filter(Long companyId, String query, List<String> state, List<String> partState,
+    public Page<BiddingPackageDto> filter(Long companyId, String userId, String query, List<String> state, List<String> partState,
                                           List<String> code, List<String> biddingType, List<String> vendorSelectionMethod,
                                           List<String> contractType, List<String> biddingPackageType, List<String> prNumbers,
                                           Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary,
                                           Pageable pageable) {
+
+
+
         if (StringUtils.isEmpty(query)) {
             query = "#";
         }
@@ -77,6 +105,7 @@ public class BiddingPackageService implements Loggable {
             // get packageCode in PackageVendor
 //            List<String> _packageCodes = biddingPackageVendorRe
         }
+
         if (biddingType == null || biddingType.isEmpty()) {
             biddingType = null;
         }
@@ -103,14 +132,20 @@ public class BiddingPackageService implements Loggable {
             overCostEstimate = "UNDER_ESTIMATE_COST";
         } else overCostEstimate = null;
 
-        Page<BiddingPackage> pagedBiddingPackage = null;
+        Page<BiddingPackage> pagedBiddingPackage;
+
+        PermissionResultDto res = checkPermission(companyId, userId);
 
         if (partState == null) {
             pagedBiddingPackage = biddingPackageRepository.filter(companyId, query, state, biddingType,
-                    vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate, pageable);
+                    vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
+                    res.getFull(), res.getAllowItems(),
+                    pageable);
         } else {
             pagedBiddingPackage = biddingPackageRepository.filterByPart(companyId, query, state, biddingType, partState,
-                    vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate, pageable);
+                    vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
+                    res.getFull(), res.getAllowItems(),
+                    pageable);
         }
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
@@ -119,7 +154,7 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public Page filterByCodes(Long companyId, List<String> codes, List<String> state, List<String> biddingType,
+    public Page filterByCodes(Long companyId, String userId, List<String> codes, List<String> state, List<String> biddingType,
                               List<String> vendorSelectionMethod,
                               List<String> contractType, List<String> biddingPackageType, String query,
                               Pageable pageable) {
@@ -144,14 +179,18 @@ public class BiddingPackageService implements Loggable {
         if (org.apache.commons.lang3.StringUtils.isEmpty(query)) {
             query = null;
         }
-        Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filterV2
-                (companyId, codes, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, query, pageable);
+        PermissionResultDto res = checkPermission(companyId, userId);
+
+        Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filterV2(companyId, codes, state, biddingType,
+                vendorSelectionMethod, contractType, biddingPackageType, query,
+                res.getFull(), res.getAllowItems(),
+                pageable);
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
         return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
     }
 
     @Transactional(readOnly = true)
-    public Page filterByCodesCVDP(Long companyId, List<String> codes, List<String> state, List<String> biddingType,
+    public Page filterByCodesCVDP(Long companyId, String userId, List<String> codes, List<String> state, List<String> biddingType,
                                   List<String> vendorSelectionMethod,
                                   List<String> contractType, List<String> biddingPackageType, String query,
                                   Map<String, List<String>> partCode,
@@ -177,12 +216,19 @@ public class BiddingPackageService implements Loggable {
         if (org.apache.commons.lang3.StringUtils.isEmpty(query)) {
             query = null;
         }
-        Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filterV2
-                (companyId, codes, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, query, pageable);
+        PermissionResultDto res = checkPermission(companyId, userId);
+
+        Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filterV2(companyId, codes, state,
+                biddingType, vendorSelectionMethod, contractType, biddingPackageType, query,
+                res.getFull(), res.getAllowItems(),
+                pageable);
+
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
+
         for (BiddingPackageDto dto : content) {
             dto.setPartCodeCVDP(partCode.get(dto.getCode()));
         }
+
         return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
     }
 

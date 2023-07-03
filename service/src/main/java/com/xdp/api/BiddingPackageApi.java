@@ -41,7 +41,7 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) Integer canCancel,
                                  @RequestParam(required = false) Boolean canCreateDocumentary,
                                  Pageable pageable) {
-        return ResponseUtils.handlerSuccess(biddingPackageService.filter(companyId, query, state, partState, code, biddingType,
+        return ResponseUtils.handlerSuccess(biddingPackageService.filter(companyId, userId, query, state, partState, code, biddingType,
                 vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel, canCreateDocumentary, pageable));
     }
 
@@ -212,8 +212,9 @@ public class BiddingPackageApi {
                                         @RequestParam(required = false) List<String> biddingPackageType,
                                         @RequestParam(required = false) String query,
                                         Pageable pageable) {
-        return ResponseUtils.handlerSuccess(biddingPackageService.filterByCodes
-                (companyId, codes, state, biddingType, vendorSelectionMethod, contractType, biddingPackageType, query, pageable));
+        return ResponseUtils.handlerSuccess(biddingPackageService.filterByCodes(companyId, userId, codes, state, biddingType,
+                vendorSelectionMethod, contractType, biddingPackageType, query,
+                pageable));
     }
 
     @GetMapping("/{code}/bidding-package-info")

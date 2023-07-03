@@ -22,10 +22,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import com.xdp.user.share.UserService;
 
@@ -36,7 +33,7 @@ import javax.mail.internet.InternetAddress;
 @RequiredArgsConstructor
 public class PermissionService implements Loggable {
 
-    @Value("${nspace.application}")
+    @Value("${nspace.ebidding.application:ebidding_bsr}")
     public String application;
 
     final private UserService userService;
@@ -70,40 +67,6 @@ public class PermissionService implements Loggable {
         return res;
     }
 
-    /*
-    public List<PermissionDto> list(Long cid, String uid) {
-        List<PermissionDto> childs = new ArrayList<>(){{
-            add(
-                    PermissionDto.builder()
-                            .refType("BiddingPackage")
-                            .refId("GT-0002")
-                            .name("Tên gói thầu con")
-                            .childs(new ArrayList<>())
-                            .scopes(List.of(
-                                    PermissionDto.Scope.builder().code("SELF_DATA").name("Chỉ dữ liệu của mình").build(),
-                                    PermissionDto.Scope.builder().code("ALL_DATA").name("Tất cả dữ liệu").build()
-                            ))
-                            .build()
-            );
-        }};
-
-        List<PermissionDto> permissionDtos = new ArrayList<>(){{
-            add(
-                    PermissionDto.builder()
-                            .refType("BiddingPackage")
-                            .refId("GT-0001")
-                            .name("Tên gói thầu")
-                            .childs(childs)
-                            .scopes(List.of(
-                                    PermissionDto.Scope.builder().code("SELF_DATA").name("Chỉ dữ liệu của mình").build(),
-                                    PermissionDto.Scope.builder().code("ALL_DATA").name("Tất cả dữ liệu").build()
-                            ))
-                            .build()
-            );
-        }};
-
-        return permissionDtos;
-    }*/
     public List<PermissionDto> list(Long cid, String uid) {
         List<PermissionDefine> permissionDefines = permissionDefineRepository.findAll();
 
@@ -161,5 +124,28 @@ public class PermissionService implements Loggable {
         Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, application, refType, refId);
         List<HashMap<String, Object>> policyData = MapperUtils.map(userDataPermission.get("policyData"), List.class);
         return policyData;
+    }
+
+    public HashMap<String, List<String>> getScopeByRef(Long cid, String uid, String refType) {
+        HashMap<String, List<String>> res = new HashMap<>();
+
+        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, application, refType, "");
+
+        List<HashMap<String, Object>> policyData = MapperUtils.map(userDataPermission.get("policyData"), List.class);
+
+        if (policyData.isEmpty()) return res;
+
+        policyData.forEach(policy -> {
+            String scope = (String) policy.get("scope");
+            List<String> parts = Arrays.asList(scope.split("\\."));
+            if (parts.size() == 1) {
+                res.put(parts.get(0), new ArrayList<>());
+            }
+            else {
+                res.put(parts.get(0), parts.subList(1, parts.size()));
+            }
+        });
+
+        return res;
     }
 }
