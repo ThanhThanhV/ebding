@@ -218,7 +218,7 @@ public class PurchaseRequisitionService implements Loggable {
         else {
             purchaseRequisition = purchaseRequisitionOptional.get();
             if (Constants.DIRECT_ACTION.equals(source)) {
-                update(actor, prCommand, purchaseRequisition, taxPercent, necessaryDocument, priority, contractType);
+                update(actor, prCommand, purchaseRequisition, taxPercent, necessaryDocument, priority, contractType, companyId);
             }
             if (Constants.INDIRECT_ACTION.equals(source)) {
                 updateAfterPullRfq(purchaseRequisition);
@@ -289,7 +289,7 @@ public class PurchaseRequisitionService implements Loggable {
     }
 
     private void update(String actor, PRCreateCommand prCommand, PurchaseRequisition pr, BigDecimal taxPercent,
-                        String necessaryDocument, String priority, String contractType) {
+                        String necessaryDocument, String priority, String contractType, Long cid) {
         if (Constants.DELETED_OBJECT.equalsIgnoreCase(prCommand.getStatus())) {
 //            TODO add event to notify pr which is deleted in SAP
             getLogger().info("PR '{}' is deleted ", prCommand.getPrNumber());
@@ -300,6 +300,14 @@ public class PurchaseRequisitionService implements Loggable {
         }
         String costEstimateProcessing = determineCostEstimateProcessing(prCommand.getTotalBaseAmount(),
                 pr.getCostEstimateProcessing());
+
+        String url = "/employee/" + prCommand.getRequester() + "/detail";
+        EmployeeDto employee = request.getEmployee(actor, cid, url);
+        String departmentCodeEPO = "";
+        if (employee.getCode() != null) {
+            departmentCodeEPO = employee.getDepartment();
+        } else departmentCodeEPO = prCommand.getRequesterUnit();
+
         pr.setCostEstimateProcessing(costEstimateProcessing);
 
         pr.setDivisionRefNo(prCommand.getDivisionRefNo());
@@ -307,7 +315,7 @@ public class PurchaseRequisitionService implements Loggable {
         pr.setRequestDate(prCommand.getRequestDate());
         pr.setPrType(prCommand.getPrType());
         pr.setPriority(priority);
-        pr.setRequesterUnit(prCommand.getRequesterUnit());
+        pr.setRequesterUnit(departmentCodeEPO);
         pr.setRequester(prCommand.getRequester());
         pr.setBuyer(prCommand.getBuyer());
         pr.setState(prCommand.getState());
@@ -358,7 +366,7 @@ public class PurchaseRequisitionService implements Loggable {
         if (StringUtils.isEmpty(prCommand.getState())) {
             prCommand.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());
         }
-        String url = "/employee/" + prCommand.getRequesterUnit() + "/detail";
+        String url = "/employee/" + prCommand.getRequester() + "/detail";
         EmployeeDto employee = request.getEmployee(actor, companyId, url);
         String departmentCodeEPO = "";
         if (employee.getCode() != null) {
