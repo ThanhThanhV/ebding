@@ -28,7 +28,7 @@ public class ReceiveEOfficeItemCommand implements Serializable {
     private String isSign;
 
     public String getIsSign() {
-        if (this.isSign == null) return "True";
+        if (this.isSign == null) return "TRUE";
         return this.isSign;
     }
 }

@@ -569,7 +569,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 if (doc.getApprovedDate() == null) doc.setApprovedDate(documentAction.getCurrentStepDate());
 
                 // @@@FIXME: sửa lại khi trình ký
-                if (documentAction.getPromulgateNumber() != null && Objects.equals(file.getIsSign(), "True")) {
+                if (documentAction.getPromulgateNumber() != null && Objects.equals(file.getIsSign(), "TRUE")) {
 //                if (documentAction.getPromulgateNumber() != null) {
                     if (doc.getCode() == null) doc.setCode(documentAction.getPromulgateNumber());
                     if (doc.getApprovedDate() == null) doc.setApprovedDate(documentAction.getApprovedDate());
