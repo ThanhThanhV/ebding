@@ -64,15 +64,15 @@ public class BiddingPackageService implements Loggable {
         // check permission
         HashMap<String, List<String>> scopes = permissionService.getScopeByRef(companyId, userId, BiddingPackage.class.getSimpleName());
 
-        List<String> userIds = new ArrayList<>();
-        Integer full = 0;
+        List<String> allowItems = new ArrayList<>();
+        int full = 0;
 
         if (scopes.containsKey(PolicyScopeEnum.VIEW_ALL.getValue())) {
             full = 1;
         }
         else if(scopes.containsKey(PolicyScopeEnum.CREATE_BY_ME.getValue())) {
             // được tạo bởi tôi
-            userIds.add(userId);
+            allowItems.add(userId);
         }
         else if(scopes.containsKey(PolicyScopeEnum.FOLLOW_PACKAGE.getValue())) {
             // has, lấy được đanh sách PR theo gói thầu, nhưng khá phức tạp
@@ -80,7 +80,7 @@ public class BiddingPackageService implements Loggable {
 
         return PermissionResultDto.builder()
                 .full(full)
-                .allowItems(userIds)
+                .allowItems(allowItems)
                 .build();
     }
 

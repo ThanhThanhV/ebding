@@ -13,6 +13,7 @@ import com.xdp.extern.UserExternService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.EstimateAppraisal;
 import com.xdp.model.PurchaseRequisition;
 import com.xdp.model.PurchaseRequisitionItem;
@@ -55,6 +56,31 @@ public class PurchaseRequisitionService implements Loggable {
     private final EmployeeExternService employeeExternService;
     private final UserExternService userExternService;
 
+    private PermissionResultDto checkPermission(Long companyId, String userId) {
+        // check permission
+        HashMap<String, List<String>> scopes = permissionService.getScopeByRef(companyId, userId, PurchaseRequisition.class.getSimpleName());
+
+        List<String> allowItems = new ArrayList<>();
+        int full = 0;
+
+        if (scopes.containsKey(PolicyScopeEnum.VIEW_ALL.getValue())) {
+            full = 1;
+        }
+        else if(scopes.containsKey(PolicyScopeEnum.ASSIGNEE_ME.getValue())) {
+            // get user by uid --> get email
+            String userEmail = userExternService.getLocalCacheUserById(companyId, userId);
+            if (userEmail != null) allowItems.add(userEmail);
+        }
+        else if(scopes.containsKey(PolicyScopeEnum.FOLLOW_PACKAGE.getValue())) {
+            // has, lấy được đanh sách PR theo gói thầu, nhưng khá phức tạp
+        }
+
+        return PermissionResultDto.builder()
+                .full(full)
+                .allowItems(allowItems)
+                .build();
+    }
+
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
                                                List<String> prType, List<String> requester, List<String> state, String from, String to,
@@ -95,32 +121,11 @@ public class PurchaseRequisitionService implements Loggable {
             costEstimateProcessing = null;
         }
 
-        // check permission
-        HashMap<String, List<String>> scopes = permissionService.getScopeByRef(companyId, userId, PurchaseRequisition.class.getSimpleName());
-
-        if (scopes.size() == 0) {
-            // denied
-            return new PageImpl<>(new ArrayList<>());
-        }
-
-        List<String> userEmails = new ArrayList<>();
-        Integer full = 0;
-
-        if (scopes.containsKey(PolicyScopeEnum.VIEW_ALL.getValue())) {
-            full = 1;
-        }
-        else if(scopes.containsKey(PolicyScopeEnum.ASSIGNEE_ME.getValue())) {
-            // get user by uid --> get email
-            String userEmail = userExternService.getLocalCacheUserById(companyId, userId);
-            if (userEmail != null) userEmails.add(userEmail);
-        }
-        else if(scopes.containsKey(PolicyScopeEnum.FOLLOW_PACKAGE.getValue())) {
-            // has, lấy được đanh sách PR theo gói thầu, nhưng khá phức tạp
-        }
+        PermissionResultDto perm = checkPermission(companyId, userId);
 
         Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filter
                 (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate,
-                        costEstimateProcessing, full, userEmails, pageable);
+                        costEstimateProcessing, perm.getFull(), perm.getAllowItems(), pageable);
 
         List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
