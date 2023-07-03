@@ -108,5 +108,10 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     PurchaseRequisition findTopByCompanyIdAndPrNumberInAndStatusOrderByTotalBaseAmountDesc(Long companyId, List<String> prNumber, int status);
     Boolean existsByCompanyIdAndPrNumberInAndPriorityInAndStatus(Long companyId, List<String> prNumber, List<String> priorities, int status);
 
+    @Query(value = "select pr " +
+            " from PurchaseRequisition pr " +
+            "where pr.companyId = :companyId "  +
+            "and pr.buyerEmail is null " +
+            "and pr.status = 1 ")
     List<PurchaseRequisition> findByCompanyId(Long companyId);
 }
