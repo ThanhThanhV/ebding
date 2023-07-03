@@ -107,4 +107,6 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
 
     PurchaseRequisition findTopByCompanyIdAndPrNumberInAndStatusOrderByTotalBaseAmountDesc(Long companyId, List<String> prNumber, int status);
     Boolean existsByCompanyIdAndPrNumberInAndPriorityInAndStatus(Long companyId, List<String> prNumber, List<String> priorities, int status);
+
+    List<PurchaseRequisition> findByCompanyId(Long companyId);
 }

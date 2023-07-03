@@ -33,6 +33,7 @@ public class EmployeeExternService implements Loggable {
         if (data instanceof List<?>) {
             return MapperUtils.map(((ArrayList<?>) data).get(0), HashMap.class);
         }
+        if (data == null) return null;
         return MapperUtils.map(data, HashMap.class);
     }
 }
