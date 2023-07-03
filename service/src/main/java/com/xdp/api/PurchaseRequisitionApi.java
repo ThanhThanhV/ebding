@@ -15,13 +15,14 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.text.ParseException;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/purchase-requisition")
-public class PurchaseRequisitionApi{
+public class PurchaseRequisitionApi {
     private final PurchaseRequisitionService purchaseRequisitionService;
     private final PurchaseRequisitionItemService purchaseRequisitionItemService;
 
@@ -33,10 +34,10 @@ public class PurchaseRequisitionApi{
                                  @RequestParam(required = false) List<String> requester, @RequestParam(required = false) List<String> state,
                                  @RequestParam(required = false) String from, @RequestParam(required = false) String to,
                                  @RequestParam(required = false) List<String> costEstimateProcessing, Pageable pageable) {
-        try{
+        try {
             return ResponseUtils.handlerSuccess(purchaseRequisitionService.filter(companyId, uid, query, priority,
                     requesterUnit, prType, requester, state, from, to, costEstimateProcessing, pageable));
-        }catch (ParseException ex){
+        } catch (ParseException ex) {
             return ResponseUtils.handlerException(ex);
         }
     }
@@ -52,7 +53,7 @@ public class PurchaseRequisitionApi{
                                       Pageable pageable) {
         try {
             return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterPREnquireRFQ
-           (companyId, uid, query, priority, requesterUnit, prType, estimator, processState, estimateReceivingFrom, estimateReceivingTo, pageable));
+                    (companyId, uid, query, priority, requesterUnit, prType, estimator, processState, estimateReceivingFrom, estimateReceivingTo, pageable));
         } catch (ParseException ex) {
             return ResponseUtils.handlerException(ex);
         }
@@ -62,15 +63,15 @@ public class PurchaseRequisitionApi{
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findItemsByPR(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
                                         @PathVariable("id") String purchaseRequisitionId,
-                                        Pageable pageable){
+                                        Pageable pageable) {
         return ResponseUtils.handlerSuccess(purchaseRequisitionItemService.findByIdOfPurchaseRequisition
-                                                                        (companyId, purchaseRequisitionId, pageable));
+                (companyId, purchaseRequisitionId, pageable));
     }
 
     @GetMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                  @PathVariable("id") String purchaseRequisitionId){
+                                  @PathVariable("id") String purchaseRequisitionId) {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.findOne(companyId, userId, purchaseRequisitionId));
     }
 
@@ -93,7 +94,7 @@ public class PurchaseRequisitionApi{
                                                       @RequestParam("prIds") Set<String> prIds,
                                                       @RequestParam(name = "notInIds", required = false) Set<String> ignoreIds,
                                                       String query,
-                                                      Pageable pageable){
+                                                      Pageable pageable) {
         return ResponseUtils.handlerSuccess(
                 purchaseRequisitionItemService.filterAvailablePrItems(companyId, prIds, ignoreIds, query, pageable)
         );
@@ -101,14 +102,14 @@ public class PurchaseRequisitionApi{
 
     @GetMapping("/available/{prType}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity findAvailablePrByType(@RequestHeader("cid") Long companyId, @PathVariable("prType") String prType){
+    public ResponseEntity findAvailablePrByType(@RequestHeader("cid") Long companyId, @PathVariable("prType") String prType) {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.findAvailablePrByType(companyId, prType));
     }
 
     @GetMapping("/filter")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterByPrNumbers(@RequestHeader("cid") Long companyId,
-                                            @RequestParam(value = "prNumbers", required = false) Set<String> prNumbers){
+                                            @RequestParam(value = "prNumbers", required = false) Set<String> prNumbers) {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterByPrNumbers(companyId, prNumbers));
     }
 
@@ -126,20 +127,20 @@ public class PurchaseRequisitionApi{
     @PutMapping("/{prNumber}/process/{eaState}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateProcessByEA(@RequestHeader("cid") Long companyId,
-                                                    @RequestHeader("uid") String userId,
-                                                    @PathVariable("eaState") String eaState,
-                                                    @PathVariable String prNumber){
+                                            @RequestHeader("uid") String userId,
+                                            @PathVariable("eaState") String eaState,
+                                            @PathVariable String prNumber) {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.updateProcessByEstimateAppraisal
                 (companyId, eaState, prNumber));
     }
 
-//    demo test v2
+    //    demo test v2
     @PutMapping("/{prNumber}/cost-estimate-process-v2/{cetState}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateProcessByCET(@RequestHeader("cid") Long companyId,
                                              @RequestHeader("uid") String userId,
                                              @PathVariable("cetState") String costEstimateTeamState,
-                                             @PathVariable Set<String> prNumber){
+                                             @PathVariable Set<String> prNumber) {
         purchaseRequisitionService.updateCostEstimateProcessV2(companyId, costEstimateTeamState, prNumber);
         return ResponseUtils.handlerSuccess();
     }
@@ -148,8 +149,16 @@ public class PurchaseRequisitionApi{
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                  @RequestHeader("uid") String userId,
-                                                 @PathVariable("code") String biddingPackageCode){
+                                                 @PathVariable("code") String biddingPackageCode) {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.findPrRelateBiddingPackage(companyId, userId, biddingPackageCode));
+    }
+
+    @PostMapping("/update-buyer")
+    @ActionMapping(action = {EBidPermission.ADMIN})
+    public ResponseEntity updateBuyerForPR(@RequestHeader("cid") Long companyId,
+                                           @RequestHeader("uid") String userId,
+                                           @RequestBody Object cmd) {
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.updateBuyerForPR(companyId, cmd));
     }
 }
 

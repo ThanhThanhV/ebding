@@ -1,12 +1,17 @@
 package com.xdp.service;
 
+import com.esotericsoftware.minlog.Log;
 import com.xdp.ebiddinglib.utils.enums.ContractTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.PolicyAndDeployDto;
 import com.xdp.dto.PurchaseRequisitionCreateDto;
 import com.xdp.dto.PurchaseRequisitionDto;
 import com.xdp.dto.*;
+import com.xdp.event.AsyncIntegratePOEvent;
+import com.xdp.event.AsyncUpdateBuyerForPREvent;
 import com.xdp.event.PrCreateEvent;
+import com.xdp.extern.EmployeeExternService;
+import com.xdp.extern.UserExternService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -24,6 +29,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.xdp.cache.service.RedisCacheManager;
 
 import java.math.BigDecimal;
 import java.text.ParseException;
@@ -42,6 +48,10 @@ public class PurchaseRequisitionService implements Loggable {
 //    private final DocumentRepository documentRepository;
     private final DocumentService documentService;
     private final BiddingPackageService biddingPackageService;
+    private final PermissionService permissionService;
+
+    private final EmployeeExternService employeeExternService;
+    private final UserExternService userExternService;
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
@@ -82,9 +92,33 @@ public class PurchaseRequisitionService implements Loggable {
         if(costEstimateProcessing == null || costEstimateProcessing.isEmpty()){
             costEstimateProcessing = null;
         }
+
+        // check permission
+        HashMap<String, List<String>> scopes = permissionService.getScopeByRef(companyId, userId, PurchaseRequisition.class.getSimpleName());
+
+        if (scopes.size() == 0) {
+            // denied
+            return new PageImpl<>(new ArrayList<>());
+        }
+
+        List<String> userEmails = new ArrayList<>();
+        Integer full = 0;
+
+        if (scopes.containsKey(PolicyScopeEnum.VIEW_ALL.getValue())) {
+            full = 1;
+        }
+        else if(scopes.containsKey(PolicyScopeEnum.ASSIGNEE_ME.getValue())) {
+            // get user by uid --> get email
+            String userEmail = userExternService.getLocalCacheUserById(companyId, userId);
+            if (userEmail != null) userEmails.add(userEmail);
+        }
+        else if(scopes.containsKey(PolicyScopeEnum.FOLLOW_PACKAGE.getValue())) {
+            // has, lấy được đanh sách PR theo gói thầu, nhưng khá phức tạp
+        }
+
         Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filter
                 (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate,
-                        costEstimateProcessing, pageable);
+                        costEstimateProcessing, full, userEmails, pageable);
 
         List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
@@ -178,7 +212,8 @@ public class PurchaseRequisitionService implements Loggable {
         if(purchaseRequisitionOptional.isEmpty()){
             purchaseRequisition = create(companyId, prCommand, necessaryDocument, taxPercent, actor,
                     priority, source, contractType);
-        }else {
+        }
+        else {
             purchaseRequisition = purchaseRequisitionOptional.get();
             if(Constants.DIRECT_ACTION.equals(source)){
                 update(actor, prCommand, purchaseRequisition, taxPercent, necessaryDocument, priority, contractType);
@@ -187,6 +222,10 @@ public class PurchaseRequisitionService implements Loggable {
                 updateAfterPullRfq(purchaseRequisition);
             }
         }
+
+        // update email, uid for buyer
+        HashMap<String, String> cmd = new HashMap<>(){{put("prNumber", purchaseRequisition.getPrNumber());}};
+        applicationEventPublisher.publishEvent(new AsyncUpdateBuyerForPREvent(this, companyId, 2, "updateBuyerForPR", cmd));
 
         // save attachment to document
         List<PRAttachmentCommand> attachmentCommands = command.getPrAttachmentCommand();
@@ -538,23 +577,6 @@ public class PurchaseRequisitionService implements Loggable {
         purchaseRequisitionRepository.saveAll(purchaseRequisitions);
     }
 
-//    @Transactional
-//    public void updateCostEstimateProcess(Long companyId, String costEstimateTeamState, String prNumber){
-//        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
-//                (companyId, prNumber);
-//        if (purchaseRequisitionOptional.isEmpty()) {
-//            throw new BusinessException("pr_not_found");
-//        }
-//        PurchaseRequisition pr = purchaseRequisitionOptional.get();
-//
-//        String costEstProcessState = determineProcessByEstimateTeam(companyId, costEstimateTeamState, pr);
-//        if(!StringUtils.isEmpty(costEstProcessState)){
-//            pr.setCostEstimateProcessing(costEstProcessState);
-//            pr.setModifiedDate(Date.from(Instant.now()));
-//            purchaseRequisitionRepository.save(pr);
-//        }
-//    }
-
     @Transactional
     public void updateCostEstimateProcessV2(Long companyId, String costEstimateTeamState, Set<String> prNumbers){
         List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndStatusAndPrNumberIn
@@ -605,30 +627,6 @@ public class PurchaseRequisitionService implements Loggable {
         Set<String> prNumbers = Arrays.asList(biddingPackage.getPrNumbers().split(",")).stream().collect(Collectors.toSet());
         return filterByPrNumbers(companyId, prNumbers);
     }
-
-//    private String determineProcessByEstimateTeam(Long companyId, String costEstimateTeamState, PurchaseRequisition pr){
-//        if(Constants.REMOVED_ESTIMATE_TEAM.equals(costEstimateTeamState)){
-//            return PrCostEstimateEnum.PENDING.getValue();
-//        }
-//
-////        if estimate team has state equal CANCELED_EOFFICE then retrieve state of before estimate team
-////        if before one is null then default value state is PENDING
-//        if(Constants.CANCELED_EOFFICE.equals(costEstimateTeamState)){
-//            PolicyAndDeployDto latestEstimationTeam = deploymentTeamService.findLatestEstimationTeamByPrNumber
-//                    (companyId, pr.getPrNumber());
-//            if(StringUtils.isEmpty(latestEstimationTeam.getId())){
-//                return PrCostEstimateEnum.PENDING.getValue();
-//            }
-//            return determineCostEstimateProcess(latestEstimationTeam.getState(), null, pr);
-////            get state of cost estimate team
-//        }
-//        EstimateAppraisalDto estimateAppraisal = estimateAppraisalService.findActiveEstimateAppraisal
-//                (companyId, null, pr.getPrNumber());
-//        if(StringUtils.isEmpty(estimateAppraisal.getId())){
-//            estimateAppraisal.setState(null);
-//        }
-//        return determineCostEstimateProcess(costEstimateTeamState, estimateAppraisal.getState(), pr);
-//    }
 
     private Map<String, String> determineProcessByEstimateTeamV2(Long companyId, String costEstimateTeamState,
                                                                  List<PurchaseRequisition> purchaseRequisitions) {
@@ -726,6 +724,36 @@ public class PurchaseRequisitionService implements Loggable {
             if (EstimateAppraisalEnum.APPROVED.getValue().equals(estimateAppraisalState)) {
                 return PrCostEstimateEnum.ESTIMATED_VALID.getValue();
             }
+        }
+        return null;
+    }
+
+    public Object updateBuyerForPR(Long companyId, Object cmd) {
+        HashMap<String, Object> data = MapperUtils.map(cmd, HashMap.class);
+        String prNumber = (String) data.getOrDefault("prNumber", null);
+
+        if (prNumber == null) {
+            Log.error("PurchaseRequisition prNumber not found");
+            return null;
+        }
+
+        PurchaseRequisition purchaseRequisition = purchaseRequisitionRepository.findByCompanyIdAndPrNumber(companyId, prNumber).orElse(null);
+
+        if (purchaseRequisition == null) {
+            Log.error("PurchaseRequisition not found");
+            return null;
+        }
+        if (purchaseRequisition.getBuyerEmail() == null) {
+            HashMap res = employeeExternService.getDetailByCode(companyId, purchaseRequisition.getBuyer());
+            if (res != null) {
+                String email = (String) res.getOrDefault("email", null);
+                if (email != null) {
+                    purchaseRequisition.setBuyerEmail(email);
+                    purchaseRequisitionRepository.save(purchaseRequisition);
+                    return email;
+                }
+            }
+            Log.info(res.toString());
         }
         return null;
     }

@@ -44,6 +44,8 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private String actor;
 //    người mua hàng
     private String buyer;
+    private String buyerEmail;
+    private String buyerUid;
     private String state;
     private BigDecimal durationOfContract;
     private Date approvedDate;

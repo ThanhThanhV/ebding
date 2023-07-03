@@ -70,7 +70,7 @@ public class DocumentDto {
             if (this.approvedDate == null) {
                 return null;
             }
-            SimpleDateFormat formatter = new SimpleDateFormat("dd-MM-yyyy HH:mm:ss");
+            SimpleDateFormat formatter = new SimpleDateFormat("dd-MM-yyyy");
             return formatter.format(this.approvedDate).toString();
         } catch (Exception ex) {
             log.error(ex.getMessage());

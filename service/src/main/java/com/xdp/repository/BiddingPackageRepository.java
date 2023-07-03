@@ -30,6 +30,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and ((pa.partCodes <> pa.currentPartCodes or pa.state = 'CANCEL') or COALESCE(:isCanceled, 0) = 0) " +
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
+            "  and (COALESCE(:full, 0) = 1 or pa.createBy in (:userIds)) " +
             "order by pa.createDate desc")
     Page<BiddingPackage> filter(@Param("companyId") Long companyId, @Param("query") String query,
                                 @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
@@ -38,6 +39,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                 Integer isCanceled,
                                 Integer canCancel,
                                 String overCostEstimate,
+                                Integer full,
+                                List<String> userIds,
                                 Pageable pageable);
 
     @Query(value = "select pa " +
@@ -58,6 +61,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and ((pa.partCodes <> pa.currentPartCodes or pa.state = 'CANCEL') or COALESCE(:isCanceled, 0) = 0) " +
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
+            "  and (COALESCE(:full, 0) = 1 or pa.createBy in (:userIds)) " +
             "order by pa.createDate desc")
     Page<BiddingPackage> filterByPart(@Param("companyId") Long companyId, @Param("query") String query,
                                       @Param("state") List<String> state, @Param("biddingType") List<String> biddingType, @Param("partState") List<String> partState,
@@ -66,6 +70,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                       Integer isCanceled,
                                       Integer canCancel,
                                       String overCostEstimate,
+                                      Integer full,
+                                      List<String> userIds,
                                       Pageable pageable);
 
     @Query(value = "select pa " +
@@ -80,11 +86,15 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (pa.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and (pa.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
+            "  and (COALESCE(:full, 0) = 1 or pa.createBy in (:userIds)) " +
             "order by pa.createDate desc")
     Page<BiddingPackage> filterV2(@Param("companyId") Long companyId, @Param("code") List<String> code,
                                   @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
                                   @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
-                                  @Param("biddingPackageType") List<String> biddingPackageType, @Param("query") String query, Pageable pageable);
+                                  @Param("biddingPackageType") List<String> biddingPackageType, @Param("query") String query,
+                                  Integer full,
+                                  List<String> userIds,
+                                  Pageable pageable);
 
     Optional<BiddingPackage> findByCompanyIdAndCodeAndStatus(Long companyId, String code, int status);
 

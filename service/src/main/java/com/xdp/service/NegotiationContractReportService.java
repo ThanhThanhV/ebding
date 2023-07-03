@@ -1104,7 +1104,7 @@ public class NegotiationContractReportService {
         }
 
 
-        return biddingPackageService.filterByCodesCVDP(cid, new ArrayList<>(ids), null, null,
+        return biddingPackageService.filterByCodesCVDP(cid, uid, new ArrayList<>(ids), null, null,
                 null, null, null, null, partCode, pageable);
 
     }
@@ -1147,7 +1147,7 @@ public class NegotiationContractReportService {
 
         //check xem gói thầu có thuộc 4 hình thức đặc biệt và vượt dự toán k?
         Pageable page = PageRequest.of(0, 100000);
-        Page<BiddingPackage> pagedBiddingPackage = biddingPackageService.filterByCodes(cid, new ArrayList<>(ids), null, null,
+        Page<BiddingPackage> pagedBiddingPackage = biddingPackageService.filterByCodes(cid, uid, new ArrayList<>(ids), null, null,
                 null, null, null, null, page);
 
         List<String> biddingCodes = new ArrayList<>();
@@ -1165,7 +1165,7 @@ public class NegotiationContractReportService {
             biddingCodes.add(item.getCode());
         }
 
-        return biddingPackageService.filterByCodes(cid, biddingCodes, null, null,
+        return biddingPackageService.filterByCodes(cid, uid, biddingCodes, null, null,
                 null, null, null, null, pageable);
 
     }

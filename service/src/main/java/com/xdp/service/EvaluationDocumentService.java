@@ -2265,7 +2265,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         Pageable pageable = PageRequest.of(0, 10000000);
 
-        return biddingPackageService.filterByCodes(cid, differences, new ArrayList<>(), new ArrayList<>(),
+        return biddingPackageService.filterByCodes(cid, uid, differences, new ArrayList<>(), new ArrayList<>(),
                 List.of(vendorSelectionMethod), new ArrayList<>(), new ArrayList<>(), query, pageable);
     }
 

@@ -174,4 +174,15 @@ public class AsyncCommonListener {
             Log.error(ex.getMessage());
         }
     }
+
+    @Async
+    @EventListener
+    public void updateBuyerForPR(AsyncUpdateBuyerForPREvent event) throws Exception {
+        System.out.println("AsyncUpdateBuyerForPREvent Listener : " + event.getClass().getSimpleName());
+        try {
+            StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateBuyerForPR(event.companyId, event.data);
+        } catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
 }

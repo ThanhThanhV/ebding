@@ -65,4 +65,16 @@ public class PermissionApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @GetMapping("/grand-for-me/by-ref/{refType}")
+    @ActionMapping(action = {EBidPermission.PUBLIC})
+    public ResponseEntity grandForMe(@RequestHeader("cid") Long cid,
+                                     @RequestHeader("uid") String uid,
+                                     @PathVariable("refType") String refType) {
+        try {
+            return ResponseUtils.handlerSuccess(permissionService.getScopeByRef(cid, uid, refType));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }

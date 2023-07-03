@@ -142,7 +142,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         }
 
 
-        Page biddingInfo = biddingPackageService.filterByCodes(cid, new ArrayList<>(ids), null,null,
+        Page biddingInfo = biddingPackageService.filterByCodes(cid, uid, new ArrayList<>(ids), null,null,
                 null,null, null, null, pageable);
         List<BiddingPackageDto> content = biddingInfo.getContent();
         Map<String, String> biddingMap = new HashMap<>();
