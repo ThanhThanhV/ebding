@@ -113,11 +113,11 @@ public class PurchaseRequisitionApi {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterByPrNumbers(companyId, prNumbers));
     }
 
-//    demo test
+    //    demo test
     @PutMapping("/test")
     public ResponseEntity updateProcessByCET(@RequestHeader("cid") Long companyId,
-                                                    @RequestHeader("uid") String userId,
-                                                    @RequestParam String requestUnit){
+                                             @RequestHeader("uid") String userId,
+                                             @RequestParam String requestUnit) {
         purchaseRequisitionService.test(companyId, userId, requestUnit);
         return ResponseUtils.handlerSuccess();
     }
@@ -158,6 +158,13 @@ public class PurchaseRequisitionApi {
                                            @RequestHeader("uid") String userId,
                                            @RequestBody Object cmd) {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.updateBuyerForPR(companyId, cmd));
+    }
+
+    @PostMapping("/update-all-buyer")
+    @ActionMapping(action = {EBidPermission.ADMIN})
+    public ResponseEntity updateAllBuyerForPR(@RequestHeader("cid") Long companyId,
+                                              @RequestHeader("uid") String userId) {
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.updateAllBuyerForPR(companyId));
     }
 }
 

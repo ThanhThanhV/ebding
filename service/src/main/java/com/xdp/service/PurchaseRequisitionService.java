@@ -787,4 +787,21 @@ public class PurchaseRequisitionService implements Loggable {
         }
         return null;
     }
+
+    public Object updateAllBuyerForPR(Long companyId) {
+        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyId(companyId);
+        purchaseRequisitions.forEach(purchaseRequisition -> {
+            if (purchaseRequisition.getBuyerEmail() == null) {
+                HashMap res = employeeExternService.getDetailByCode(companyId, purchaseRequisition.getBuyer());
+                if (res != null) {
+                    String email = (String) res.getOrDefault("email", null);
+                    if (email != null) {
+                        purchaseRequisition.setBuyerEmail(email);
+                        purchaseRequisitionRepository.save(purchaseRequisition);
+                    }
+                }
+            }
+        });
+        return null;
+    }
 }
