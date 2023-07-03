@@ -1212,17 +1212,17 @@ public class NegotiationContractReportService {
                 negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateAndStatusAndTaskIsNull("BBDPHD", biddingCode, NegotiationStateEnum.APPROVED.getValue(), Constants.ENTITY_ACTIVE);
 
         Set<String> ids = new HashSet<>();
-        String negoVendorName = "";
+        Map<String, String> negoVendorName = new HashMap<>();
         for (NegotiationContractReport partDone : check) {
             ids.add(partDone.getId());
-            negoVendorName = partDone.getNegotiationVendorName();
+            negoVendorName.put(partDone.getId(), partDone.getNegotiationVendorName());
         }
         List<NegotiationContractReportDetailDto> result = new ArrayList<>();
         List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus(ids, "SUCCESS", Constants.ENTITY_ACTIVE);
         for (NegotiationContractReportDetail detail : list) {
             NegotiationContractReportDetailDto detailDtos = MapperUtils.map(detail, NegotiationContractReportDetailDto.class);
-            detailDtos.setNegotiationVendorName(negoVendorName);
+            detailDtos.setNegotiationVendorName(negoVendorName.get(detail.getNegotiationContractReportId()));
             detailDtos.setSuccess(true);
             result.add(detailDtos);
         }
