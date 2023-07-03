@@ -31,10 +31,15 @@ public class PurchaseRequisitionItemService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionItemDto> findByIdOfPurchaseRequisition(Long companyId, String purchaseRequisitionId, Pageable pageable){
-        Page<PurchaseRequisitionItem> page = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionId
+        Page<PurchaseRequisitionItem> page = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionIdOrderByItemNumberAsc
                 (companyId, purchaseRequisitionId, pageable);
         List<PurchaseRequisitionItemDto> dtos = MapperUtils.map(page.getContent(), PurchaseRequisitionItemDto.class);
-        return new PageImpl<>(dtos, pageable, page.getTotalElements());
+        List<PurchaseRequisitionItemDto> result = new ArrayList<>();
+        for (PurchaseRequisitionItemDto dto : dtos){
+            dto.setMaterialCode(dto.getMaterialCode().replaceFirst("^0+(?!$)", ""));
+            result.add(dto);
+        }
+        return new PageImpl<>(result, pageable, page.getTotalElements());
     }
 
     @Transactional
@@ -128,7 +133,7 @@ public class PurchaseRequisitionItemService implements Loggable {
                     .companyId(companyId)
                     .purchaseRequisitionId(purchaseRequisitionId)
                     .itemNumber(item.getItemNumber())
-                    .materialCode(item.getMaterialCode())
+                    .materialCode(item.getMaterialCode().replaceFirst("^0+(?!$)", ""))
                     .materialName(item.getMaterialName())
                     .partNumber(item.getPartNumber())
                     .currencyCode(currencyCode)
@@ -181,7 +186,7 @@ public class PurchaseRequisitionItemService implements Loggable {
                         BigDecimal taxPrice = preTaxAmount.multiply(taxAmount).divide(BigDecimal.valueOf(100));
                         totalAmount = preTaxAmount.add(taxPrice);
                     }
-                    item.setMaterialCode(itemCreateCommand.getMaterialCode());
+                    item.setMaterialCode(itemCreateCommand.getMaterialCode().replaceFirst("^0+(?!$)", ""));
                     item.setMaterialName(itemCreateCommand.getMaterialName());
                     item.setPartNumber(itemCreateCommand.getPartNumber());
                     item.setCurrencyCode(currencyCode);

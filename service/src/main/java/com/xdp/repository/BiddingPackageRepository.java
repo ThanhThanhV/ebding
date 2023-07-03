@@ -4,6 +4,7 @@ import com.xdp.dto.BpBdInterface;
 import com.xdp.dto.PortalBiddingPackageInterface;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingPackage;
+import com.xdp.model.PolicyDeployAndTeam;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
@@ -400,6 +401,12 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                     "WHERE bp.status = 1 " +
                     "ORDER BY bp.createDate DESC ")
     List<BiddingPackage> getNewestBidding();
+
+    @Query(value = "SELECT bd " +
+            "from BiddingPackage bd " +
+            "where ((lower(bd.prNumbers) like concat ('%', lower(:prNumber), '%') or COALESCE(:prNumber, '#') = '#')) " +
+            "and bd.state <> 'CANCEL' and bd.status = 1 ")
+    List<BiddingPackage> findByPrNumberLike(String prNumber);
 
 
 }

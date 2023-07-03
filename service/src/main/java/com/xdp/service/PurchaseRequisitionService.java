@@ -1,11 +1,9 @@
 package com.xdp.service;
 
 import com.esotericsoftware.minlog.Log;
-import com.xdp.ebiddinglib.utils.enums.ContractTypeEnum;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.ContractTypeEnum;
-import com.xdp.event.AsyncIntegratePOEvent;
 import com.xdp.event.AsyncUpdateBuyerForPREvent;
 import com.xdp.event.PrCreateEvent;
 import com.xdp.extern.EmployeeExternService;
@@ -17,6 +15,7 @@ import com.xdp.model.BiddingPackage;
 import com.xdp.model.EstimateAppraisal;
 import com.xdp.model.PurchaseRequisition;
 import com.xdp.model.PurchaseRequisitionItem;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
@@ -30,7 +29,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.xdp.cache.service.RedisCacheManager;
 
 import java.math.BigDecimal;
 import java.text.ParseException;
@@ -51,6 +49,7 @@ public class PurchaseRequisitionService implements Loggable {
     private final PushToSap request;
     private final DocumentService documentService;
     private final BiddingPackageService biddingPackageService;
+    private final BiddingPackageRepository biddingPackageRepository;
     private final PermissionService permissionService;
 
     private final EmployeeExternService employeeExternService;
@@ -65,13 +64,11 @@ public class PurchaseRequisitionService implements Loggable {
 
         if (scopes.containsKey(PolicyScopeEnum.VIEW_ALL.getValue())) {
             full = 1;
-        }
-        else if(scopes.containsKey(PolicyScopeEnum.ASSIGNEE_ME.getValue())) {
+        } else if (scopes.containsKey(PolicyScopeEnum.ASSIGNEE_ME.getValue())) {
             // get user by uid --> get email
             String userEmail = userExternService.getLocalCacheUserById(companyId, userId);
             if (userEmail != null) allowItems.add(userEmail);
-        }
-        else if(scopes.containsKey(PolicyScopeEnum.FOLLOW_PACKAGE.getValue())) {
+        } else if (scopes.containsKey(PolicyScopeEnum.FOLLOW_PACKAGE.getValue())) {
             // has, lấy được đanh sách PR theo gói thầu, nhưng khá phức tạp
         }
 
@@ -199,6 +196,13 @@ public class PurchaseRequisitionService implements Loggable {
         purchaseRequisitionRepository.save(pr);
     }
 
+    public Boolean checkPRInBiddingPackage(String prNumber) {
+        List<BiddingPackage> check = biddingPackageRepository.findByPrNumberLike(prNumber);
+        if (check.size() > 0) {
+            return true;
+        } else return false;
+    }
+
     @Transactional
     public PurchaseRequisitionDto createOrUpdate(Long companyId, String actor, PurchaseRequisitionCreateCommand command, String source) {
         PRCreateCommand prCommand = command.getPrCommand();
@@ -214,13 +218,21 @@ public class PurchaseRequisitionService implements Loggable {
                 (companyId, prCommand.getPrNumber());
         PurchaseRequisition purchaseRequisition;
 
+        // check xem PR đã được dùng ở gói thầu nào chưa
+        if (purchaseRequisitionOptional.isPresent()) {
+            if (purchaseRequisitionOptional.get().getState().equals(PurchaseRequisitionStateEnum.PURCHASED.getValue()) ||
+                    checkPRInBiddingPackage(purchaseRequisitionOptional.get().getPrNumber())) {
+                return new PurchaseRequisitionDto();
+            }
+
+        }
+
 //        if pr is not exist then create new pr
 //        else pr is already exist then update pr
         if (purchaseRequisitionOptional.isEmpty()) {
             purchaseRequisition = create(companyId, prCommand, necessaryDocument, taxPercent, actor,
                     priority, source, contractType);
-        }
-        else {
+        } else {
             purchaseRequisition = purchaseRequisitionOptional.get();
             if (Constants.DIRECT_ACTION.equals(source)) {
                 update(actor, prCommand, purchaseRequisition, taxPercent, necessaryDocument, priority, contractType, companyId);
@@ -231,7 +243,9 @@ public class PurchaseRequisitionService implements Loggable {
         }
 
         // update email, uid for buyer
-        HashMap<String, String> cmd = new HashMap<>(){{put("prNumber", purchaseRequisition.getPrNumber());}};
+        HashMap<String, String> cmd = new HashMap<>() {{
+            put("prNumber", purchaseRequisition.getPrNumber());
+        }};
         applicationEventPublisher.publishEvent(new AsyncUpdateBuyerForPREvent(this, companyId, 2, "updateBuyerForPR", cmd));
 
         // save attachment to document
@@ -357,7 +371,7 @@ public class PurchaseRequisitionService implements Loggable {
         purchaseRequisitionRepository.save(pr);
     }
 
-    public String test(Long companyId, String actor, String requestUnit){
+    public String test(Long companyId, String actor, String requestUnit) {
         String url = "/employee/" + requestUnit + "/detail";
         EmployeeDto employee = request.getEmployee(actor, companyId, url);
         String departmentCodeEPO = "";
