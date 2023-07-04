@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.TenderNoticeCreateCommand;
 import com.xdp.command.TenderNoticeUpdateCommand;
 import com.xdp.dto.BiddingPackageDto;
+import com.xdp.dto.EmployeeDto;
 import com.xdp.dto.FilterTenderNoticeDto;
 import com.xdp.dto.TenderNoticeListDto;
 import com.xdp.ebiddinglib.services.NotificationService;
@@ -65,7 +66,9 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     private final BiddingPackageService biddingPackageService;
     private final BiddingPackageRepository biddingPackageRepository;
 
-    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, ServletRequest servletRequest, BiddingDocumentService biddingDocumentService, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository) {
+    private final PushToSap request;
+
+    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, ServletRequest servletRequest, BiddingDocumentService biddingDocumentService, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, PushToSap request) {
         super(repository);
         this.stateService = stateService;
         this.mapper = mapper;
@@ -74,6 +77,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         this.biddingPackageVendorRepository = biddingPackageVendorRepository;
         this.biddingPackageService = biddingPackageService;
         this.biddingPackageRepository = biddingPackageRepository;
+        this.request = request;
     }
 
 
@@ -449,6 +453,10 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             openBiddingDate = DateToViet.formatDate(tenderNotice.getOpenNewBiddingDate(), "MINUTE", lanuage);
             closeBiddingDate = DateToViet.formatDate(tenderNotice.getCloseNewBiddingDate(), "MINUTE", lanuage);
         }
+        String releaseDate = "";
+        if (tenderNotice.getReleaseDate() != null ) {
+            releaseDate = DateToViet.formatDate(tenderNotice.getReleaseDate(), "DATE", lanuage);
+        }
 
         String postDate = "";
         if (tenderNotice.getPostDate() != null) {
@@ -478,13 +486,22 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             typeContract = MessageContext.getMessage(valueTypeContract, LocaleUtils.toLocale(lanuage));
         } else typeContract = "";
 
+        String url = "/employee/" + tenderNotice.getContact() + "/detail";
+        EmployeeDto employee = request.getEmployee(uid, cid, url);
+        String contact = "";
+        if (employee.getCode() != null) {
+            contact = employee.getDepartment();
+        }
+
 
         map.put("releaseBiddingDocumentDate", releaseBiddingDocumentDate);
         map.put("openBiddingDate", openBiddingDate);
+        map.put("releaseDate", releaseDate);
         map.put("closeBiddingDate", closeBiddingDate);
         map.put("selectVendorMethod", selectVendorMethod);
         map.put("selectVendorType", selectVendorType);
         map.put("typeContract", typeContract);
+        map.put("contact", contact);
         map.put("numberToText", numberToText);
         map.put("biddingDocumentFee", String.format("%,d", tenderNotice.getBiddingDocumentFee()).replace(",", "."));
         map.put("postDate", postDate);
