@@ -41,7 +41,7 @@ public class BiddingPackageItemService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageItemDto> findByBiddingPackage(Long companyId, String biddingPackageCode, Pageable pageable) {
-        Page<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
+        Page<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCodeAndStatusOrderByItemNumberAsc
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, pageable);
 
 
