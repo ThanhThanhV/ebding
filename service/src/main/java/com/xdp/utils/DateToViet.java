@@ -45,7 +45,7 @@ public class DateToViet {
     }
 
     public static String minuteToString(Date date, String language) {
-        SimpleDateFormat formatter = new SimpleDateFormat("hh-mm-dd-MM-yyyy");
+        SimpleDateFormat formatter = new SimpleDateFormat("kk-mm-dd-MM-yyyy");
         List<String> cutDate = List.of(formatter.format(date).split("-"));
         if (language.equals("vi")) {
             return cutDate.get(0) + " giờ " + cutDate.get(1) + " phút," +  " ngày " + cutDate.get(2) + " tháng " + cutDate.get(3) + " năm " + cutDate.get(4);
