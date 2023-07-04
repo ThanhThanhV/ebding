@@ -369,6 +369,7 @@ public class VendorSelectionPlanService implements Loggable {
         vsp.setRequiredProfile(vspCreateUpdateCommand.getRequiredProfile());
         vsp.setDeliveryTerm(vspCreateUpdateCommand.getDeliveryTerm());
         vsp.setWarrantyPeriod(vspCreateUpdateCommand.getWarrantyPeriod());
+        vsp.setOtherContent(vspCreateUpdateCommand.getOtherContent());
         vsp.setUpdateBy(actor);
         vsp.setModifiedDate(Date.from(Instant.now()));
         return vendorSelectionPlanRepository.save(vsp);
@@ -410,6 +411,7 @@ public class VendorSelectionPlanService implements Loggable {
                 .requiredProfile(command.getRequiredProfile())
                 .deliveryTerm(command.getDeliveryTerm())
                 .warrantyPeriod(command.getWarrantyPeriod())
+                .otherContent(command.getOtherContent())
                 .createBy(actor)
                 .build();
     }
