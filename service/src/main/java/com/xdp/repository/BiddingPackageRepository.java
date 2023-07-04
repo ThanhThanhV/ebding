@@ -21,6 +21,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "where pa.companyId = :companyId " +
             "  and pa.status = 1 " +
             "  and (((lower(pa.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    or ((lower(pa.email)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')" +
+            "    or ((lower(pa.buyerFullName)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')" +
             "    or (lower(pa.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "  and (pa.state in (:state) or COALESCE(:state, '#') = '#') " +
             "  and (pa.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
@@ -52,6 +54,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and pa.status = 1 " +
             "  and (bpp.state in (:partState) or COALESCE(:partState, '#') = '#') " +
             "  and (((lower(pa.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    or ((lower(pa.email)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')" +
+            "    or ((lower(pa.buyerFullName)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')" +
             "    or (lower(pa.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "  and (pa.state in (:state) or COALESCE(:state, '#') = '#') " +
             "  and (pa.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
