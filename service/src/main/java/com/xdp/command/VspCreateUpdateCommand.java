@@ -48,6 +48,7 @@ public class VspCreateUpdateCommand implements Serializable {
     private String requiredProfile;
     private String deliveryTerm;
     private String warrantyPeriod;
+    private String otherContent;
 
     @Valid
     private List<VspPartCreateCommand> parts;

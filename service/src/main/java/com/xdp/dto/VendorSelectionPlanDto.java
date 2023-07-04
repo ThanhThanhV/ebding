@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
+import org.apache.kafka.common.protocol.types.Field;
 
 import java.math.BigDecimal;
 import java.util.Date;
@@ -44,4 +45,5 @@ public class VendorSelectionPlanDto {
     private String updateBy;
     private Date modifiedDate;
     private Long version;
+    private String otherContent;
 }

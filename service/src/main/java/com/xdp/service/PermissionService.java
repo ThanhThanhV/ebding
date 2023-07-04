@@ -136,6 +136,8 @@ public class PermissionService implements Loggable {
         if (policyData.isEmpty()) return res;
 
         policyData.forEach(policy -> {
+            if (refType != null && !policy.get("refType").equals(refType)) return;
+
             String scope = (String) policy.get("scope");
             List<String> parts = Arrays.asList(scope.split("\\."));
             if (parts.size() == 1) {

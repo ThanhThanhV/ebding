@@ -50,4 +50,5 @@ public class VendorSelectionPlanDetailDto {
     private Date signDay;
     private List<Object> decisions;
     private List<VspPartDto> vspParts;
+    private String otherContent;
 }
