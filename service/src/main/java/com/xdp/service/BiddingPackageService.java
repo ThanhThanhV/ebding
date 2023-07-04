@@ -91,8 +91,6 @@ public class BiddingPackageService implements Loggable {
                                           Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary,
                                           Pageable pageable) {
 
-
-
         if (StringUtils.isEmpty(query)) {
             query = "#";
         }
