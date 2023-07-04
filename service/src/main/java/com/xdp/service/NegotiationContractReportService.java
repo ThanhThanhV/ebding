@@ -1081,7 +1081,7 @@ public class NegotiationContractReportService {
         return result;
     }
 
-    public Page canCreateCVDP(Long cid, String uid, Pageable pageable) {
+    public Page canCreateCVDP(Long cid, String uid,String query, Pageable pageable) {
         Set<String> ids = new HashSet<>();
         Map<String, List<String>> partCode = new HashMap<>();
         List<BiddingPackagePart> listPart = bpPartService.findByCompanyIdAndStateIn(cid, uid);
@@ -1105,11 +1105,11 @@ public class NegotiationContractReportService {
 
 
         return biddingPackageService.filterByCodesCVDP(cid, uid, new ArrayList<>(ids), null, null,
-                null, null, null, null, partCode, pageable);
+                null, null, null,query, partCode,pageable);
 
     }
 
-    public Page canCreateBCKQDP(Long cid, String uid, Pageable pageable) {
+    public Page canCreateBCKQDP(Long cid, String uid,String query ,Pageable pageable) {
         Set<String> ids = new HashSet<>();
         List<NegotiationContractReport> listAll
                 = negotiationContractReportRepository.findByCompanyIdAndTypeAndTaskIsNullAndStatus(cid, "BBDPHD", Constants.ENTITY_ACTIVE);
@@ -1148,7 +1148,7 @@ public class NegotiationContractReportService {
         //check xem gói thầu có thuộc 4 hình thức đặc biệt và vượt dự toán k?
         Pageable page = PageRequest.of(0, 100000);
         Page<BiddingPackage> pagedBiddingPackage = biddingPackageService.filterByCodes(cid, uid, new ArrayList<>(ids), null, null,
-                null, null, null, null, page);
+                null, null, null, query, pageable);
 
         List<String> biddingCodes = new ArrayList<>();
         List<String> biddingType = List.of("DOMESTIC_OPEN_BIDDING", "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_LIMITED_BIDDING", "INTERNATIONAL_LIMITED_BIDDING",
