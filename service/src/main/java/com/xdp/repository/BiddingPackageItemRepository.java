@@ -12,7 +12,7 @@ import java.util.*;
 
 @Repository
 public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageItem, String> {
-    Page<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String biddingPackageCode, int status, Pageable pageable);
+    Page<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndStatusOrderByItemNumberAsc(Long companyId, String biddingPackageCode, int status, Pageable pageable);
 
     List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String biddingPackageCode, int status);
     List<BiddingPackageItem> findByBiddingPackageCodeAndStatus(String biddingPackageCode, int status);
