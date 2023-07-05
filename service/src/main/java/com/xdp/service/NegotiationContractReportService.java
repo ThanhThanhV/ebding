@@ -1109,7 +1109,7 @@ public class NegotiationContractReportService {
 
     }
 
-    public Page canCreateBCKQDP(Long cid, String uid,String query ,Pageable pageable) {
+    public Page canCreateBCKQDP(Long cid, String uid,List<String> code,String query ,Pageable pageable) {
         Set<String> ids = new HashSet<>();
         List<NegotiationContractReport> listAll
                 = negotiationContractReportRepository.findByCompanyIdAndTypeAndTaskIsNullAndStatus(cid, "BBDPHD", Constants.ENTITY_ACTIVE);
@@ -1166,7 +1166,7 @@ public class NegotiationContractReportService {
         }
 
         return biddingPackageService.filterByCodes(cid, uid, biddingCodes, null, null,
-                null, null, null, null, pageable);
+                null, null, null, query, pageable);
 
     }
 
