@@ -21,6 +21,7 @@ import com.xdp.utils.enums.*;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -43,6 +44,10 @@ import static io.vertx.core.http.impl.HttpClientConnection.log;
 @Service
 @RequiredArgsConstructor
 public class BiddingPackageService implements Loggable {
+
+    @Value("${nspace.service.storage.SMB_PREFIX:''}")
+    public String SMB_PREFIX;
+
     private final BiddingPackageRepository biddingPackageRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
 
@@ -1246,8 +1251,9 @@ public class BiddingPackageService implements Loggable {
      * @param biddingPackageCode
      * @param files
      */
-    public void moveAndGrandBids(Long companyId, String biddingPackageCode, List<SmbFileCommand.FileCommand> files) {
-        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+    public void moveAndGrantBids(Long companyId, String biddingPackageCode, List<SmbFileCommand.FileCommand> files) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
+                .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
 
         String folderPath = biddingPackage.getPath();
         if (folderPath == null) return;
@@ -1283,11 +1289,11 @@ public class BiddingPackageService implements Loggable {
             put("smbContent", smbFileCommand);
         }};
 
-        applicationEventPublisher.publishEvent(new AsyncGrandBidsEvent(
+        applicationEventPublisher.publishEvent(new AsyncGrantBidsEvent(
                 this, companyId, 2, SmbActionEnum.MOVE_FILE.getValue(), fileCmd));
 
 
-        // grand folder
+        // grant folder
         SmbFolderCommand smbFolderCommand = SmbFolderCommand.builder()
                 .provider(Constants.SMB_PROVIDER)
                 .folder(List.of(SmbFolderCommand.FolderCommand.builder()
@@ -1301,12 +1307,12 @@ public class BiddingPackageService implements Loggable {
             put("smbContent", smbFolderCommand);
         }};
 
-        applicationEventPublisher.publishEvent(new AsyncGrandBidsEvent(
-                this, companyId, 2, SmbActionEnum.UPDATE_GRAND_FOLDER.getValue(), folderCmd));
+        applicationEventPublisher.publishEvent(new AsyncGrantBidsEvent(
+                this, companyId, 2, SmbActionEnum.UPDATE_GRANT_FOLDER.getValue(), folderCmd));
 
     }
 
-    public void moveAndGrandBids(Long companyId, String uid, String biddingPackageCode, MoveAndGrandBidsCommand cmd) {
+    public void moveAndGrantBids(Long companyId, String uid, String biddingPackageCode, MoveAndGrantBidsCommand cmd) {
         BiddingPackageVendor biddingPackageVendor = biddingPackageVendorRepository.findById(cmd.getBiddingPackageVendorId())
                 .orElseThrow(() -> new BusinessException(BusinessCode.not_found));
 
@@ -1317,6 +1323,17 @@ public class BiddingPackageService implements Loggable {
             return file;
         }).collect(Collectors.toList());
 
-        this.moveAndGrandBids(companyId, biddingPackageCode, files);
+        this.moveAndGrantBids(companyId, biddingPackageCode, files);
+    }
+
+    public void moveAndGrantBidsByPackage(Long companyId, String biddingPackageCode) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, biddingPackageCode)
+                .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+
+        // lấy all vendor
+        // lấy all file of each vendor
+        // cấu trúc folder, phân quyền theo key
+        // @@@FIXME: SMB_PREFIX --> bổ sung prefix = "" mặc định, ="2024" define trong cấu hình, nếu đường dẫn file thay đổi
+        //
     }
 }

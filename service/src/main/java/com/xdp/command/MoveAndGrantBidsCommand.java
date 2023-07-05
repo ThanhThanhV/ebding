@@ -15,7 +15,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Log4j2
-public class MoveAndGrandBidsCommand implements Serializable {
+public class MoveAndGrantBidsCommand implements Serializable {
     @NotNull
     private String biddingPackageVendorId;
     @NotNull

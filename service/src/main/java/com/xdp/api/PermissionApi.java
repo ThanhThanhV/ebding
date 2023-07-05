@@ -54,21 +54,21 @@ public class PermissionApi {
         }
     }
 
-    @GetMapping("/grand-for-me")
+    @GetMapping("/grant-for-me")
     @ActionMapping(action = {EBidPermission.PUBLIC})
-    public ResponseEntity grandForMe(@RequestHeader("cid") Long cid,
+    public ResponseEntity grantForMe(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
                                      @RequestParam Map<String, String> condition) {
         try {
-            return ResponseUtils.handlerSuccess(permissionService.grandForMe(cid, uid, condition));
+            return ResponseUtils.handlerSuccess(permissionService.grantForMe(cid, uid, condition));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
     }
 
-    @GetMapping("/grand-for-me/by-ref/{refType}")
+    @GetMapping("/grant-for-me/by-ref/{refType}")
     @ActionMapping(action = {EBidPermission.PUBLIC})
-    public ResponseEntity grandForMe(@RequestHeader("cid") Long cid,
+    public ResponseEntity grantForMe(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
                                      @PathVariable("refType") String refType) {
         try {

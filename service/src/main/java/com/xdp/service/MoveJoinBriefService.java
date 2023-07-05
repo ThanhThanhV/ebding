@@ -5,7 +5,7 @@ import com.google.gson.Gson;
 import com.xdp.command.SmbFileCommand;
 import com.xdp.command.SmbFolderCommand;
 import com.xdp.dto.JoinBriefContentDto;
-import com.xdp.dto.MoveGrandJoinBriefDto;
+import com.xdp.dto.MoveGrantJoinBriefDto;
 import com.xdp.dto.SmbResponseDto;
 import com.xdp.extern.StorageSmbService;
 import com.xdp.lib.utils.Loggable;
@@ -55,7 +55,7 @@ public class MoveJoinBriefService implements Loggable {
      * @param companyId
      * @return
      */
-    public HashMap moveFileAndGrand(Long companyId, SmbFileCommand cmd, String biddingPackageCode) {
+    public HashMap moveFileAndGrant(Long companyId, SmbFileCommand cmd, String biddingPackageCode) {
         HashMap<String, HashMap<String, SmbResponseDto>> res = new HashMap<>();
         RequestHistory requestHistory = RequestHistory.builder()
                 .id(StringGeneratorUtils.getUUID())
@@ -131,7 +131,7 @@ public class MoveJoinBriefService implements Loggable {
      * @param companyId
      * @return
      */
-    public HashMap updateFileGrand(Long companyId, SmbFileCommand cmd, String biddingPackageCode) {
+    public HashMap updateFileGrant(Long companyId, SmbFileCommand cmd, String biddingPackageCode) {
         HashMap<String, SmbResponseDto> res = new HashMap<>();
         RequestHistory requestHistory = RequestHistory.builder()
                 .id(StringGeneratorUtils.getUUID())
@@ -140,8 +140,8 @@ public class MoveJoinBriefService implements Loggable {
 //                .refId(documentAction.getRefId())
                 .refType(Document.class.getSimpleName())
                 .biddingPackageCode(biddingPackageCode) // mã gói thầu
-                .title(SmbActionEnum.UPDATE_GRAND_FILE.getValue())
-                .type(RequestHistoryTypeEnum.GRAND_ACL.getValue())
+                .title(SmbActionEnum.UPDATE_GRANT_FILE.getValue())
+                .type(RequestHistoryTypeEnum.GRANT_ACL.getValue())
                 .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
                 .requestContent(new Gson().toJson(cmd))
                 .build();
@@ -160,7 +160,7 @@ public class MoveJoinBriefService implements Loggable {
         return res;
     }
 
-    public HashMap updateFolderGrand(Long companyId, SmbFolderCommand cmd, String biddingPackageCode) {
+    public HashMap updateFolderGrant(Long companyId, SmbFolderCommand cmd, String biddingPackageCode) {
         HashMap<String, SmbResponseDto> res = new HashMap<>();
 
         RequestHistory requestHistory = RequestHistory.builder()
@@ -170,8 +170,8 @@ public class MoveJoinBriefService implements Loggable {
 //                .refId(documentAction.getRefId())
                 .refType(Document.class.getSimpleName())
                 .biddingPackageCode(biddingPackageCode) // mã gói thầu
-                .title(SmbActionEnum.UPDATE_GRAND_FOLDER.getValue())
-                .type(RequestHistoryTypeEnum.GRAND_ACL.getValue())
+                .title(SmbActionEnum.UPDATE_GRANT_FOLDER.getValue())
+                .type(RequestHistoryTypeEnum.GRANT_ACL.getValue())
                 .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
                 .requestContent(new Gson().toJson(cmd))
                 .build();
@@ -192,24 +192,24 @@ public class MoveJoinBriefService implements Loggable {
     }
 
     public HashMap folderAction(String type, Long companyId, SmbFolderCommand cmd, String biddingPackageCode) {
-        if (type.equals(SmbActionEnum.UPDATE_GRAND_FOLDER.getValue())) {
-            return updateFolderGrand(companyId, cmd, biddingPackageCode);
+        if (type.equals(SmbActionEnum.UPDATE_GRANT_FOLDER.getValue())) {
+            return updateFolderGrant(companyId, cmd, biddingPackageCode);
         }
         return new HashMap<>();
     }
 
     public HashMap fileAction(String type, Long companyId, SmbFileCommand cmd, String biddingPackageCode) {
         HashMap res = new HashMap<>();
-        if (type.equals(SmbActionEnum.UPDATE_GRAND_FILE.getValue())) {
-            res = updateFileGrand(companyId, cmd, biddingPackageCode);
+        if (type.equals(SmbActionEnum.UPDATE_GRANT_FILE.getValue())) {
+            res = updateFileGrant(companyId, cmd, biddingPackageCode);
         }
         else if (type.equals(SmbActionEnum.MOVE_FILE.getValue())) {
             SmbFileCommand smbNoAcl = MapperUtils.map(cmd, SmbFileCommand.class);
             smbNoAcl.getFile().forEach(file -> {file.setAcl(new HashMap<>());});
             //step 1: move file without acl
-            moveFileAndGrand(companyId, smbNoAcl, biddingPackageCode);
+            moveFileAndGrant(companyId, smbNoAcl, biddingPackageCode);
             //step 2: update acl
-            res = updateFileGrand(companyId, cmd, biddingPackageCode);
+            res = updateFileGrant(companyId, cmd, biddingPackageCode);
         }
         else if (type.equals(SmbActionEnum.DETAIL_FILE.getValue())) {
             res = getInfo(companyId, cmd);
