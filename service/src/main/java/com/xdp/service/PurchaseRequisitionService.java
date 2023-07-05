@@ -312,7 +312,6 @@ public class PurchaseRequisitionService implements Loggable {
         if (Constants.DELETED_OBJECT.equalsIgnoreCase(prCommand.getStatus())) {
 //            TODO add event to notify pr which is deleted in SAP
             getLogger().info("PR '{}' is deleted ", prCommand.getPrNumber());
-            return;
         }
         if (StringUtils.isEmpty(prCommand.getState())) {
             prCommand.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());

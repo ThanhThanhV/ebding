@@ -1,6 +1,5 @@
 package com.xdp.repository;
 
-import com.xdp.dto.PurchaseRequisitionItemDto;
 import com.xdp.dto.PurchaseRequisitionItemInterface;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.PurchaseRequisitionItem;
@@ -15,14 +14,14 @@ import java.util.Set;
 
 @Repository
 public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequisitionItem, String> {
-    Page<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdOrderByItemNumberAsc
-            (Long companyId, String purchaseRequisitionId, Pageable pageable);
+    Page<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdAndStatusOrderByItemNumberAsc
+            (Long companyId, String purchaseRequisitionId, Integer status, Pageable pageable);
 
     List<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdAndItemNumberIn
             (Long companyId, String purchaseRequisitionId, List<String> itemNumbers);
 
-    Page<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdIn
-            (Long companyId, Set<String> purchaseRequisitionIds, Pageable pageable);
+    Page<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdInAndStatus
+            (Long companyId, Set<String> purchaseRequisitionIds, Integer status, Pageable pageable);
 
     @Query(value = "select r.id as id, r.purchase_requisition_id as purchaseRequisitionId, r.company_id as companyId, r.pr_number as prNumber, r.material_code as materialCode, " +
                     "r.material_name as materialName, r.part_number as partNumber, r.manufacturer, r.specifications, " +
@@ -49,6 +48,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "join {h-schema}purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
                     "where pr.company_id = :companyId " +
                     "and pr.id in (:prIds) " +
+                    "and puri.status = 1" +
                     "and (puri.id in (:prItemIds) or COALESCE(:prItemIds, '#') = '#') " +
                     "and (puri.id not in (:ignoreIds) or COALESCE(:ignoreIds, '#') = '#') " +
                     "and (((lower(puri.material_code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -73,6 +73,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "on p1.id = puri.id " +
                     "join {h-schema}purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
                     "where pr.company_id = :companyId " +
+                    "and puri.status = 1" +
                     "and pr.id in (:prIds) " +
                     "and (puri.id in (:prItemIds) or COALESCE(:prItemIds, '#') = '#') " +
                     "and (puri.id not in (:ignoreIds) or COALESCE(:ignoreIds, '#') = '#') " +
@@ -112,6 +113,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "on p1.id = puri.id " +
                     "join {h-schema}purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
                     "where pr.company_id = :companyId " +
+                    "and puri.status = 1" +
                     "and puri.id in (:prItemIds) " +
                     "and pr.status = 1) r", nativeQuery = true)
     List<PurchaseRequisitionItemInterface> findAvailablePrItemLimit(@Param("companyId") Long companyId,

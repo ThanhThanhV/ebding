@@ -490,7 +490,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         EmployeeDto employee = request.getEmployee(uid, cid, url);
         String contact = "";
         if (employee.getCode() != null) {
-            contact = employee.getDepartment();
+            contact = employee.getFullName();
         }
 
 
