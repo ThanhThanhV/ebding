@@ -17,8 +17,8 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
     Page<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdAndStatusOrderByItemNumberAsc
             (Long companyId, String purchaseRequisitionId, Integer status, Pageable pageable);
 
-    List<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdAndItemNumberInAndStatus
-            (Long companyId, String purchaseRequisitionId, List<String> itemNumbers, Integer status);
+    List<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdAndItemNumberIn
+            (Long companyId, String purchaseRequisitionId, List<String> itemNumbers);
 
     Page<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdInAndStatus
             (Long companyId, Set<String> purchaseRequisitionIds, Integer status, Pageable pageable);
