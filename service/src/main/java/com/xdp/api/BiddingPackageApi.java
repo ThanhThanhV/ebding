@@ -240,14 +240,14 @@ public class BiddingPackageApi {
         }
     }
 
-    @PostMapping("/move-and-grand-bids/{code}")
+    @PostMapping("/move-and-grant-bids/{code}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
-    public ResponseEntity moveAndGrandBids(@RequestHeader(value = "cid", required = false) Long companyId,
+    public ResponseEntity moveAndGrantBids(@RequestHeader(value = "cid", required = false) Long companyId,
                                            @RequestHeader(value = "uid", required = false) String userId,
                                            @PathVariable("code") String biddingPackageCode,
-                                           @RequestBody MoveAndGrandBidsCommand cmd) {
+                                           @RequestBody MoveAndGrantBidsCommand cmd) {
 
-        biddingPackageService.moveAndGrandBids(companyId, userId, biddingPackageCode, cmd);
+        biddingPackageService.moveAndGrantBids(companyId, userId, biddingPackageCode, cmd);
 
         return ResponseUtils.handlerSuccess();
     }

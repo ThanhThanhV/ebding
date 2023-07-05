@@ -953,10 +953,10 @@ public class VspPartService implements Loggable {
                                 BigDecimal newPriceQuotation = quo.getNewPriceQuotation() == null ?
                                         BigDecimal.ZERO :
                                         quo.getNewPriceQuotation();
-                                BigDecimal grandAdjustPrice = adjustPrice.add(newPriceQuotation
+                                BigDecimal grantAdjustPrice = adjustPrice.add(newPriceQuotation
                                         .add(BigDecimal.valueOf(100L).add(tax))
                                         .divide(BigDecimal.valueOf(100L)));
-                                adjustedEstimatePrice.put(quo.getVendorId(), grandAdjustPrice);
+                                adjustedEstimatePrice.put(quo.getVendorId(), grantAdjustPrice);
                             }
                         }
                     }

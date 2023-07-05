@@ -117,7 +117,7 @@ public class PermissionService implements Loggable {
         return permissionDefineRepository.save(entity);
     }
 
-    public List<HashMap<String, Object>> grandForMe(Long cid, String uid, Map<String, String> condition) {
+    public List<HashMap<String, Object>> grantForMe(Long cid, String uid, Map<String, String> condition) {
         String application = "";
         String refType = condition.getOrDefault("refType", null);
         String refId = condition.getOrDefault("refType", null);
