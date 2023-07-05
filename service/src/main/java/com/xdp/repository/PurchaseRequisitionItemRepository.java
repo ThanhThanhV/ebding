@@ -48,6 +48,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "join {h-schema}purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
                     "where pr.company_id = :companyId " +
                     "and pr.id in (:prIds) " +
+                    "and puri.status = 1" +
                     "and (puri.id in (:prItemIds) or COALESCE(:prItemIds, '#') = '#') " +
                     "and (puri.id not in (:ignoreIds) or COALESCE(:ignoreIds, '#') = '#') " +
                     "and (((lower(puri.material_code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -72,6 +73,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "on p1.id = puri.id " +
                     "join {h-schema}purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
                     "where pr.company_id = :companyId " +
+                    "and puri.status = 1" +
                     "and pr.id in (:prIds) " +
                     "and (puri.id in (:prItemIds) or COALESCE(:prItemIds, '#') = '#') " +
                     "and (puri.id not in (:ignoreIds) or COALESCE(:ignoreIds, '#') = '#') " +
@@ -111,6 +113,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "on p1.id = puri.id " +
                     "join {h-schema}purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
                     "where pr.company_id = :companyId " +
+                    "and puri.status = 1" +
                     "and puri.id in (:prItemIds) " +
                     "and pr.status = 1) r", nativeQuery = true)
     List<PurchaseRequisitionItemInterface> findAvailablePrItemLimit(@Param("companyId") Long companyId,
