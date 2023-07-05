@@ -1,6 +1,5 @@
 package com.xdp.repository;
 
-import com.xdp.dto.PurchaseRequisitionItemDto;
 import com.xdp.dto.PurchaseRequisitionItemInterface;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.PurchaseRequisitionItem;
@@ -15,14 +14,14 @@ import java.util.Set;
 
 @Repository
 public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequisitionItem, String> {
-    Page<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdOrderByItemNumberAsc
-            (Long companyId, String purchaseRequisitionId, Pageable pageable);
+    Page<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdAndStatusOrderByItemNumberAsc
+            (Long companyId, String purchaseRequisitionId, Integer status, Pageable pageable);
 
-    List<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdAndItemNumberIn
-            (Long companyId, String purchaseRequisitionId, List<String> itemNumbers);
+    List<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdAndItemNumberInAndStatus
+            (Long companyId, String purchaseRequisitionId, List<String> itemNumbers, Integer status);
 
-    Page<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdIn
-            (Long companyId, Set<String> purchaseRequisitionIds, Pageable pageable);
+    Page<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdInAndStatus
+            (Long companyId, Set<String> purchaseRequisitionIds, Integer status, Pageable pageable);
 
     @Query(value = "select r.id as id, r.purchase_requisition_id as purchaseRequisitionId, r.company_id as companyId, r.pr_number as prNumber, r.material_code as materialCode, " +
                     "r.material_name as materialName, r.part_number as partNumber, r.manufacturer, r.specifications, " +
