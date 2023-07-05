@@ -7,6 +7,7 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.PurchaseRequisitionItem;
 import com.xdp.repository.PurchaseRequisitionItemRepository;
+import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.TaxCodeHeaderEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
@@ -31,8 +32,8 @@ public class PurchaseRequisitionItemService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionItemDto> findByIdOfPurchaseRequisition(Long companyId, String purchaseRequisitionId, Pageable pageable){
-        Page<PurchaseRequisitionItem> page = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionIdOrderByItemNumberAsc
-                (companyId, purchaseRequisitionId, pageable);
+        Page<PurchaseRequisitionItem> page = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionIdAndStatusOrderByItemNumberAsc
+                (companyId, purchaseRequisitionId, Constants.ENTITY_ACTIVE, pageable);
         List<PurchaseRequisitionItemDto> dtos = MapperUtils.map(page.getContent(), PurchaseRequisitionItemDto.class);
         List<PurchaseRequisitionItemDto> result = new ArrayList<>();
         for (PurchaseRequisitionItemDto dto : dtos){
@@ -82,8 +83,8 @@ public class PurchaseRequisitionItemService implements Loggable {
             result.add(item);
         }
 //        TODO confirm if pr items have deleted in SAP whether  pr items have deleted in Ebidding
-        List<PurchaseRequisitionItem> existPRItem = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionIdAndItemNumberIn
-                (companyId, purchaseRequisitionId, distinctPrItemNumbers);
+        List<PurchaseRequisitionItem> existPRItem = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionIdAndItemNumberInAndStatus
+                (companyId, purchaseRequisitionId, distinctPrItemNumbers, Constants.ENTITY_ACTIVE);
         if (existPRItem.size() > 0) {
             List<String> existPrItemNumbers = existPRItem.stream()
                     .map(PurchaseRequisitionItem::getItemNumber)
@@ -155,6 +156,8 @@ public class PurchaseRequisitionItemService implements Loggable {
                     .createBy(actor)
                     .createDate(now)
                     .updateBy(actor)
+                    .statusItem(item.getStatus())
+                    .status(item.getStatus() == null ? 1 : 0)
                     .build();
         }).collect(Collectors.toList());
         return purchaseRequisitionItemRepository.saveAll(listPRItems);
@@ -204,9 +207,13 @@ public class PurchaseRequisitionItemService implements Loggable {
                     item.setTotalAmount(totalAmount);
                     item.setPricePerUnit(pricePerUnit);
                     item.setDivisionRefNo(divisionRefNo);
+                    item.setStatusItem(itemCreateCommand.getStatus() == null ? null : itemCreateCommand.getStatus());
                     item.setPrNumber(prNumber);
                     item.setUpdateBy(actor);
                     item.setModifiedDate(now);
+                    if (itemCreateCommand.getStatus() != null ) {
+                        item.setStatus(0);
+                    }
                 }
             }
         }
