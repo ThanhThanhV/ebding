@@ -261,9 +261,10 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity canCreateBCKQDP(@RequestHeader("cid") Long companyId,
                                           @RequestHeader("uid") String userId,
+                                          @RequestParam(required = false) List<String > code,
                                           @RequestParam(required = false) String query,
                                           Pageable pageable) {
-        return ResponseUtils.handlerSuccess(negotiationContractReportService.canCreateBCKQDP(companyId, userId,query, pageable));
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.canCreateBCKQDP(companyId, userId,code,query, pageable));
     }
 
     @GetMapping("/letter/list-bidding")
