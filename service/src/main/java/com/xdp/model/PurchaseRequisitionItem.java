@@ -48,4 +48,5 @@ public class PurchaseRequisitionItem extends PersistableEntity<String> {
     private String itemNumber;
     private String prNumber;
     private String divisionRefNo;
+    private String statusItem;
 }
