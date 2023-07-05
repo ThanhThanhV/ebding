@@ -2,6 +2,8 @@ package com.xdp.utils.enums;
 
 import lombok.Getter;
 
+import java.util.List;
+
 @Getter
 public enum BiddingPackageEnum {
     NEW("NEW"),
@@ -33,5 +35,14 @@ public enum BiddingPackageEnum {
     private final String value;
     BiddingPackageEnum(String value){
         this.value = value;
+    }
+
+    public static List<String> getStateCanHardCanceled() {
+        return List.of(
+                NEW.getValue(),
+                TRANSFERRING_ASSIGNMENT.getValue(),
+                TRANSFERRED_ASSIGNMENT.getValue(),
+                VENDOR_SELECTION_PLAN.getValue()
+        );
     }
 }

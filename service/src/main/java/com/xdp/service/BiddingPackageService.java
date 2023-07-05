@@ -334,6 +334,9 @@ public class BiddingPackageService implements Loggable {
             command.setBuyerFullName(buyer.getFullName());
             command.setEmail(buyer.getEmail());
         }
+        // default partCode has one part
+        command.setPartCodes(";1;");
+        command.setCurrentPartCodes(";1;");
 
         BiddingPackage biddingPackage = biddingPackageRepository.save(command);
 
@@ -995,6 +998,25 @@ public class BiddingPackageService implements Loggable {
         //TODO: liệt kê tất cả các đối tượng thuộc gói thầu
         // BiddingPackageLetterService
         StaticContextAccessor.getBean(BiddingPackageLetterService.class).cancelIfNotCompleteYetByPackage(companyId, code);
+    }
+
+    /**
+     * only canncel package when have not plan for select vendor
+     * @param companyId
+     * @param userId
+     * @param code
+     * @param partCodes
+     */
+    public void hardCancelPartOf(Long companyId, String userId, String code, List<String> partCodes) {
+        // check status of package befor cancel
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(code, Constants.ENTITY_ACTIVE)
+                .orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
+        if (!BiddingPackageEnum.getStateCanHardCanceled().contains(biddingPackage.getState())) {
+            throw new BusinessException(BusinessCode.bidding_package_state_invalid_for_cancel);
+        }
+
+        this.cancelPartOf(companyId, userId, code, partCodes);
+        this.cancelObjectRelationNotCompletedYet(companyId, code);
     }
 
     // Kiểm tra gói thầu có đơn hàng > 5 tỉ
