@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 
 @RestController
@@ -255,5 +256,19 @@ public class BiddingPackageApi {
     public ResponseEntity test(@RequestHeader("cid") Long companyId,
                                  @RequestHeader("uid") String userId) {
         return ResponseUtils.handlerSuccess(biddingPackageService.generateCode());
+    }
+
+    @PostMapping("/hard-cancel-part-of/{code}")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity cancelPartOf(@RequestHeader(value = "cid", required = false) Long companyId,
+                                           @RequestHeader(value = "uid", required = false) String userId,
+                                           @PathVariable("code") String biddingPackageCode,
+                                           @RequestBody HashMap<String, Object> cmd) {
+
+        List<String> partCodes = (List<String>) cmd.get("partCodes");
+
+        biddingPackageService.hardCancelPartOf(companyId, userId, biddingPackageCode, partCodes);
+
+        return ResponseUtils.handlerSuccess();
     }
 }
