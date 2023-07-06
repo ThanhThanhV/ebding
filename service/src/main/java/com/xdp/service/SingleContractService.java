@@ -741,8 +741,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     UUID uuid = UUID.randomUUID();
                     PushEPOCommand pushEPO = PushEPOCommand.builder()
                             .TransactionId(String.valueOf(uuid))
-                            .Code(singleContract.getPoCode())
-                            .Number(singleContract.getPromulgateNumber() == null ? singleContract.getLetterNumber() : singleContract.getPromulgateNumber()) // số trả về từ kí
+                            .Number(singleContract.getContractNumber())
+                            .Code(singleContract.getPromulgateNumber() == null ? singleContract.getLetterNumber() : singleContract.getPromulgateNumber()) // số trả về từ kí
                             .PoNumber(singleContract.getPoNumber())
                             .Name(singleContract.getContractName())
                             .Type(0)
