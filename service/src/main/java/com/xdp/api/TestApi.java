@@ -8,6 +8,7 @@ import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.MoveJoinBriefService;
 import com.xdp.service.PermissionService;
+import com.xdp.service.TestService;
 import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -21,6 +22,7 @@ import java.util.HashMap;
 public class TestApi {
     private final MoveJoinBriefService moveJoinBriefService;
     private final PermissionService permissionService;
+    private final TestService testService;
 
     @PostMapping("/smb/move")
     @ActionMapping(action = {EBidPermission.ADMIN})
@@ -73,14 +75,14 @@ public class TestApi {
         }
     }
 
-//    @PostMapping("/permission")
-//    @ActionMapping(action = {EBidPermission.ADMIN})
-//    public ResponseEntity permission(@RequestHeader("cid") Long cid,
-//                                     @RequestHeader("uid") String uid) {
-//        try {
-//            return ResponseUtils.handlerSuccess(permissionService.permission(cid, uid));
-//        } catch (Exception ex) {
-//            return ResponseUtils.handlerException(ex);
-//        }
-//    }
+    @PostMapping("/round/number")
+    @ActionMapping(action = {EBidPermission.ADMIN})
+    public ResponseEntity permission(@RequestHeader("cid") Long cid,
+                                     @RequestHeader("uid") String uid) {
+        try {
+            return ResponseUtils.handlerSuccess(testService.round(cid, uid));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }
