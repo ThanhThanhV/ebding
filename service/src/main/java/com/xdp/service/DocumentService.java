@@ -837,13 +837,15 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 //                                eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
 //                    }
 
-                    if (documentAction.getFiles().isEmpty()) {
-                        throw new BusinessException(BusinessCode.file_is_empty);
+                    if (!documentAction.getFiles().isEmpty()) {
+//                        throw new BusinessException(BusinessCode.file_is_empty);
+                        List<String> ids = documentAction.getFiles().stream().map(ReceiveEOfficeItemCommand::getId).collect(Collectors.toList());
+
+                        docs = repository.findByIdIn(new HashSet<>(ids));
                     }
-
-                    List<String> ids = documentAction.getFiles().stream().map(ReceiveEOfficeItemCommand::getId).collect(Collectors.toList());
-
-                    docs = repository.findByIdIn(new HashSet<>(ids));
+                    else {
+                        docs = new ArrayList<>();
+                    }
 
                     if (!Objects.equals(requestHistory.getState(), EOStateEnum.APPROVED.getValue())
                             && !Objects.equals(requestHistory.getAuthorLevel(), AuthorityLevelEnum.AUTHORITY_LEVEL_GENERAL_ASSEMBLY.getValue())) {
