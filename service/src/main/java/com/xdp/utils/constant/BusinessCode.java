@@ -40,6 +40,7 @@ public enum BusinessCode implements BusinessState {
     cannot_create_deployment_team_type_expertise_estimates("5000", "business_exception", "cannot_create_deployment_team_type_expertise_estimates"),
     bidding_package_not_found("5000", "business_exception", "bidding_package_not_found"),
     bidding_package_state_invalid("5000", "business_exception", "bidding_package_state_invalid"),
+    bidding_package_state_invalid_for_cancel("5000", "business_exception", "bidding_package_state_invalid_for_cancel"),
     next_state_not_invalid("5000", "business_exception", "next_state_not_invalid"),
     evaluation_method_is_not_valid("5000", "business_exception", "evaluation_method_is_not_valid"),
     evaluation_type_is_not_valid("5000", "business_exception", "evaluation_type_is_not_valid"),
@@ -67,6 +68,7 @@ public enum BusinessCode implements BusinessState {
     appraisal_bidding_document_can_not_update("5000", "business_exception", "appraisal_bidding_document_can_not_update"),
     appraisal_bidding_document_is_not_exist("5000", "business_exception", "appraisal_bidding_document_is_not_exist"),
     file_is_empty("5000", "business_exception", "file_is_empty");
+
     @Getter
     String code;
     @Getter

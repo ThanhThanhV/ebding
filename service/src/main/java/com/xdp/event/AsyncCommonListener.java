@@ -117,8 +117,8 @@ public class AsyncCommonListener {
 
     @Async
     @EventListener
-    public void grandBids(AsyncGrandBidsEvent event) throws Exception {
-        System.out.println("AsyncGrandBidsEvent Listener : " + event.getClass().getSimpleName());
+    public void grantBids(AsyncGrantBidsEvent event) throws Exception {
+        System.out.println("AsyncGrantBidsEvent Listener : " + event.getClass().getSimpleName());
         try {
             Long cid = event.companyId;
 
@@ -127,11 +127,11 @@ public class AsyncCommonListener {
 
             HashMap res = new HashMap<>();
 
-            if (event.eventKey.equals(SmbActionEnum.UPDATE_GRAND_FOLDER.getValue())) {
+            if (event.eventKey.equals(SmbActionEnum.UPDATE_GRANT_FOLDER.getValue())) {
                 SmbFolderCommand cmd = MapperUtils.map(data.get("smbContent"), SmbFolderCommand.class);
                 res = StaticContextAccessor.getBean(MoveJoinBriefService.class).folderAction(event.eventKey, cid, cmd, biddingPackageCode);
             }
-            else { // grandFile
+            else { // grantFile
                 SmbFileCommand cmd = MapperUtils.map(data.get("smbContent"), SmbFileCommand.class);
                 res = StaticContextAccessor.getBean(MoveJoinBriefService.class).fileAction(event.eventKey, cid, cmd, biddingPackageCode);
             }
@@ -139,7 +139,7 @@ public class AsyncCommonListener {
             if (res.isEmpty()) {
                 if (event.loop > 0) {
                     Thread.sleep(10000);
-                    publisher.publishEvent(new AsyncGrandBidsEvent(this, event.companyId, event.loop - 1, event.eventKey, event.data));
+                    publisher.publishEvent(new AsyncGrantBidsEvent(this, event.companyId, event.loop - 1, event.eventKey, event.data));
                 }
             }
 

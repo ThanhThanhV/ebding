@@ -8,6 +8,7 @@ import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.MoveJoinBriefService;
 import com.xdp.service.PermissionService;
+import com.xdp.service.TestService;
 import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -21,15 +22,16 @@ import java.util.HashMap;
 public class TestApi {
     private final MoveJoinBriefService moveJoinBriefService;
     private final PermissionService permissionService;
+    private final TestService testService;
 
     @PostMapping("/smb/move")
     @ActionMapping(action = {EBidPermission.ADMIN})
-    public ResponseEntity moveFileAndGrand(@RequestHeader("cid") Long cid,
+    public ResponseEntity moveFileAndGrant(@RequestHeader("cid") Long cid,
                                            @RequestHeader("uid") String uid,
                                            @RequestParam(required = false) String biddingPackageCode,
                                            @RequestBody SmbFileCommand cmd) {
         try {
-            return ResponseUtils.handlerSuccess(moveJoinBriefService.moveFileAndGrand(cid, cmd, biddingPackageCode));
+            return ResponseUtils.handlerSuccess(moveJoinBriefService.moveFileAndGrant(cid, cmd, biddingPackageCode));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
@@ -47,40 +49,40 @@ public class TestApi {
         }
     }
 
-    @PostMapping("/smb/grand/file")
+    @PostMapping("/smb/grant/file")
     @ActionMapping(action = {EBidPermission.ADMIN})
-    public ResponseEntity updateFileGrand(@RequestHeader("cid") Long cid,
+    public ResponseEntity updateFileGrant(@RequestHeader("cid") Long cid,
                                           @RequestHeader("uid") String uid,
                                           @RequestParam(required = false) String biddingPackageCode,
                                           @RequestBody SmbFileCommand cmd) {
         try {
-            return ResponseUtils.handlerSuccess(moveJoinBriefService.updateFileGrand(cid, cmd, biddingPackageCode));
+            return ResponseUtils.handlerSuccess(moveJoinBriefService.updateFileGrant(cid, cmd, biddingPackageCode));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
     }
 
-    @PostMapping("/smb/grand/folder")
+    @PostMapping("/smb/grant/folder")
     @ActionMapping(action = {EBidPermission.ADMIN})
-    public ResponseEntity updateFolderGrand(@RequestHeader("cid") Long cid,
+    public ResponseEntity updateFolderGrant(@RequestHeader("cid") Long cid,
                                             @RequestHeader("uid") String uid,
                                             @RequestParam(required = false) String biddingPackageCode,
                                             @RequestBody SmbFolderCommand cmd) {
         try {
-            return ResponseUtils.handlerSuccess(moveJoinBriefService.updateFolderGrand(cid, cmd, biddingPackageCode));
+            return ResponseUtils.handlerSuccess(moveJoinBriefService.updateFolderGrant(cid, cmd, biddingPackageCode));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
     }
 
-//    @PostMapping("/permission")
-//    @ActionMapping(action = {EBidPermission.ADMIN})
-//    public ResponseEntity permission(@RequestHeader("cid") Long cid,
-//                                     @RequestHeader("uid") String uid) {
-//        try {
-//            return ResponseUtils.handlerSuccess(permissionService.permission(cid, uid));
-//        } catch (Exception ex) {
-//            return ResponseUtils.handlerException(ex);
-//        }
-//    }
+    @PostMapping("/round/number")
+    @ActionMapping(action = {EBidPermission.ADMIN})
+    public ResponseEntity permission(@RequestHeader("cid") Long cid,
+                                     @RequestHeader("uid") String uid) {
+        try {
+            return ResponseUtils.handlerSuccess(testService.round(cid, uid));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }

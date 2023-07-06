@@ -13,6 +13,8 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.ENumberUtils;
+import com.xdp.utils.NumToViet;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
@@ -21,6 +23,7 @@ import com.xdp.utils.enums.*;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -43,6 +46,10 @@ import static io.vertx.core.http.impl.HttpClientConnection.log;
 @Service
 @RequiredArgsConstructor
 public class BiddingPackageService implements Loggable {
+
+    @Value("${nspace.service.storage.SMB_PREFIX:''}")
+    public String SMB_PREFIX;
+
     private final BiddingPackageRepository biddingPackageRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
 
@@ -335,6 +342,10 @@ public class BiddingPackageService implements Loggable {
             command.setEmail(buyer.getEmail());
         }
 
+        // default partCode has one part
+        command.setPartCodes(";1;");
+        command.setCurrentPartCodes(";1;");
+
         BiddingPackage biddingPackage = biddingPackageRepository.save(command);
 
         // create vendor short list
@@ -386,14 +397,17 @@ public class BiddingPackageService implements Loggable {
         Set<String> changedPrNumbers = new HashSet<>(originalPrNumberList);
         String name = createCommand.getName().replace("\n", " ");
 
+        BigDecimal totalAmount = ENumberUtils.roundUp(0, createCommand.getTotalAmount());
+        BigDecimal estimateCost = ENumberUtils.roundUp(0, createCommand.getEstimatedCost());
+
         biddingPackage.setName(name);
         biddingPackage.setBiddingType(createCommand.getBiddingType());
         biddingPackage.setBiddingPackageType(createCommand.getBiddingPackageType());
         biddingPackage.setVendorSelectionMethod(createCommand.getVendorSelectionMethod());
-        biddingPackage.setTotalAmount(createCommand.getTotalAmount());
-        biddingPackage.setTotalAmountInWord(createCommand.getTotalAmountInWord());
-        biddingPackage.setEstimatedCost(createCommand.getEstimatedCost());
-        biddingPackage.setEstimatedCostInWord(createCommand.getEstimatedCostInWord());
+        biddingPackage.setTotalAmount(totalAmount);
+        biddingPackage.setTotalAmountInWord(NumToViet.num2String(totalAmount.longValue()));
+        biddingPackage.setEstimatedCost(estimateCost);
+        biddingPackage.setEstimatedCostInWord(NumToViet.num2String(estimateCost.longValue()));
         biddingPackage.setTaxAmount(createCommand.getTaxAmount());
         biddingPackage.setPrNumbers(createCommand.getPrNumbers());
         biddingPackage.setCurrencyCode(createCommand.getCurrencyCode());
@@ -426,6 +440,10 @@ public class BiddingPackageService implements Loggable {
 
     private BiddingPackage build(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
         String name = createCommand.getName().replace("\n", " ");
+
+        BigDecimal totalAmount = ENumberUtils.roundUp(0, createCommand.getTotalAmount());
+        BigDecimal estimateCost = ENumberUtils.roundUp(0, createCommand.getEstimatedCost());
+
         return BiddingPackage.builder()
                 .companyId(companyId)
                 .code(generateCode())
@@ -433,10 +451,10 @@ public class BiddingPackageService implements Loggable {
                 .biddingType(createCommand.getBiddingType())
                 .vendorSelectionMethod(createCommand.getVendorSelectionMethod())
                 .biddingPackageType(createCommand.getBiddingPackageType())
-                .totalAmount(createCommand.getTotalAmount())
-                .totalAmountInWord(createCommand.getTotalAmountInWord())
-                .estimatedCost(createCommand.getEstimatedCost())
-                .estimatedCostInWord(createCommand.getEstimatedCostInWord())
+                .totalAmount(totalAmount)
+                .totalAmountInWord(NumToViet.num2String(totalAmount.longValue()))
+                .estimatedCost(estimateCost)
+                .estimatedCostInWord(NumToViet.num2String(estimateCost.longValue()))
                 .taxAmount(createCommand.getTaxAmount())
                 .state(BiddingPackageEnum.NEW.getValue())
                 .prNumbers(createCommand.getPrNumbers())
@@ -451,11 +469,6 @@ public class BiddingPackageService implements Loggable {
                 .updateBy(actor)
                 .build();
     }
-
-//    private String generateCode() {
-//        Date now = Date.from(Instant.now());
-//        return "GT-" + now.getTime();
-//    }
 
     public String generateCode() {
         List<BiddingPackage> list = biddingPackageRepository.getNewestBidding();
@@ -997,6 +1010,25 @@ public class BiddingPackageService implements Loggable {
         StaticContextAccessor.getBean(BiddingPackageLetterService.class).cancelIfNotCompleteYetByPackage(companyId, code);
     }
 
+    /**
+     * only canncel package when have not plan for select vendor
+     * @param companyId
+     * @param userId
+     * @param code
+     * @param partCodes
+     */
+    public void hardCancelPartOf(Long companyId, String userId, String code, List<String> partCodes) {
+        // check status of package befor cancel
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(code, Constants.ENTITY_ACTIVE)
+                .orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
+        if (!BiddingPackageEnum.getStateCanHardCanceled().contains(biddingPackage.getState())) {
+            throw new BusinessException(BusinessCode.bidding_package_state_invalid_for_cancel);
+        }
+
+        this.cancelPartOf(companyId, userId, code, partCodes);
+        this.cancelObjectRelationNotCompletedYet(companyId, code);
+    }
+
     // Kiểm tra gói thầu có đơn hàng > 5 tỉ
     public Boolean hasPrOverPriceCeiling(Long companyId, String userId, String code) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
@@ -1224,8 +1256,9 @@ public class BiddingPackageService implements Loggable {
      * @param biddingPackageCode
      * @param files
      */
-    public void moveAndGrandBids(Long companyId, String biddingPackageCode, List<SmbFileCommand.FileCommand> files) {
-        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+    public void moveAndGrantBids(Long companyId, String biddingPackageCode, List<SmbFileCommand.FileCommand> files) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
+                .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
 
         String folderPath = biddingPackage.getPath();
         if (folderPath == null) return;
@@ -1261,11 +1294,11 @@ public class BiddingPackageService implements Loggable {
             put("smbContent", smbFileCommand);
         }};
 
-        applicationEventPublisher.publishEvent(new AsyncGrandBidsEvent(
+        applicationEventPublisher.publishEvent(new AsyncGrantBidsEvent(
                 this, companyId, 2, SmbActionEnum.MOVE_FILE.getValue(), fileCmd));
 
 
-        // grand folder
+        // grant folder
         SmbFolderCommand smbFolderCommand = SmbFolderCommand.builder()
                 .provider(Constants.SMB_PROVIDER)
                 .folder(List.of(SmbFolderCommand.FolderCommand.builder()
@@ -1279,12 +1312,12 @@ public class BiddingPackageService implements Loggable {
             put("smbContent", smbFolderCommand);
         }};
 
-        applicationEventPublisher.publishEvent(new AsyncGrandBidsEvent(
-                this, companyId, 2, SmbActionEnum.UPDATE_GRAND_FOLDER.getValue(), folderCmd));
+        applicationEventPublisher.publishEvent(new AsyncGrantBidsEvent(
+                this, companyId, 2, SmbActionEnum.UPDATE_GRANT_FOLDER.getValue(), folderCmd));
 
     }
 
-    public void moveAndGrandBids(Long companyId, String uid, String biddingPackageCode, MoveAndGrandBidsCommand cmd) {
+    public void moveAndGrantBids(Long companyId, String uid, String biddingPackageCode, MoveAndGrantBidsCommand cmd) {
         BiddingPackageVendor biddingPackageVendor = biddingPackageVendorRepository.findById(cmd.getBiddingPackageVendorId())
                 .orElseThrow(() -> new BusinessException(BusinessCode.not_found));
 
@@ -1295,6 +1328,22 @@ public class BiddingPackageService implements Loggable {
             return file;
         }).collect(Collectors.toList());
 
-        this.moveAndGrandBids(companyId, biddingPackageCode, files);
+        this.moveAndGrantBids(companyId, biddingPackageCode, files);
+    }
+
+    /**
+     * move files that the vendor submitted: has
+     * @param companyId
+     * @param biddingPackageCode
+     */
+    public void moveAndGrantBidsByPackage(Long companyId, String biddingPackageCode) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, biddingPackageCode)
+                .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+
+        // lấy all vendor
+        // lấy all file of each vendor
+        // cấu trúc folder, phân quyền theo key
+        // @@@FIXME: SMB_PREFIX --> bổ sung prefix = "" mặc định, ="2024" define trong cấu hình, nếu đường dẫn file thay đổi
+        //
     }
 }
