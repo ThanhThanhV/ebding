@@ -723,28 +723,31 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         Map<String, NoticeInfoDto> noticeTemps = new HashMap<>();
         // add user-id
         members.forEach(item -> {
-            if (!Objects.equals(item.getEmail(), null)) {
-                // action theo mã tổ triển khai + trạng thái
-                String action = item.getDeploymentTeamId() + "." + data.getState();
-                Map<String, Object> mapper = new HashMap<>(){{
-                    put("biddingId", item.getBiddingId());
-                    put("time", item.getTime());
-                }};
+            try {
+                if (!Objects.equals(item.getEmail(), null)) {
+                    // action theo mã tổ triển khai + trạng thái
+                    String action = item.getDeploymentTeamId() + "." + data.getState();
+                    Map<String, Object> mapper = new HashMap<>() {{
+                        put("biddingId", item.getBiddingId());
+                        put("time", item.getTime());
+                    }};
 
-                if (noticeTemps.containsKey(action)) {
-                    // add user
-                    List<String> users = noticeTemps.get(action).getUsers();
-                    users.add(item.getEmail());
-                    noticeTemps.get(action).setUsers(users);
-                    noticeTemps.get(action).setMapper(mapper);
+                    if (noticeTemps.containsKey(action)) {
+                        // add user
+                        List<String> users = new ArrayList<>(noticeTemps.get(action).getUsers());
+                        users.add(item.getEmail());
+                        noticeTemps.get(action).setUsers(users);
+                        noticeTemps.get(action).setMapper(mapper);
+                    } else {
+                        NoticeInfoDto content = NoticeInfoDto.builder()
+                                .users(Arrays.asList(item.getEmail()))
+                                .mapper(mapper)
+                                .build();
+                        noticeTemps.put(action, content);
+                    }
                 }
-                else {
-                    NoticeInfoDto content = NoticeInfoDto.builder()
-                    .users(List.of(item.getEmail()))
-                    .mapper(mapper)
-                    .build();
-                    noticeTemps.put(action, content);
-                }
+            } catch (Exception ex) {
+                log.error(ex.getMessage());
             }
         });
 
