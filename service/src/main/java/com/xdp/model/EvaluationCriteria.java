@@ -28,7 +28,7 @@ public class EvaluationCriteria extends PersistableEntity<String> {
     private String description; //mô tả
     @Column(columnDefinition = "nvarchar(1000)")
     private String request; //yêu cầu
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String evaluationContent;//nội dung đánh giá
     @Column(columnDefinition = "nvarchar(1000)")
     private String evaluationRequest;//nội dung yêu cầu
@@ -37,7 +37,7 @@ public class EvaluationCriteria extends PersistableEntity<String> {
     private Integer score; //mức điểm
     @Column(columnDefinition = "nvarchar(1000)")
     private String note; //ghi chú
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String criteria;// tiêu chí
     @Column(columnDefinition = "nvarchar(255)")
     private String role; // vị trí
