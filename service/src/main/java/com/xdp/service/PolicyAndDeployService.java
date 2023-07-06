@@ -34,6 +34,9 @@ import com.xdp.utils.enums.EventCodeEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -751,6 +754,17 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             }
         });
 
+        // get all document did signed
+        Page<DocumentDto> docs = StaticContextAccessor.getBean(DocumentService.class).filterSignedByRef(
+                PolicyAndDeploy.class.getSimpleName(), data.getId(), null, null, PageRequest.of(0, 20));
+
+        List<String> attachments = new ArrayList<>();
+        if (docs.hasContent()) {
+            docs.getContent().forEach(doc -> {
+                if (doc.getApprovalFileId() != null) attachments.add(doc.getApprovalFileId());
+            });
+        }
+
         // send
         for (Map.Entry<String, NoticeInfoDto> entry : noticeTemps.entrySet()) {
             if (entry.getValue().getUsers().isEmpty()) continue;
@@ -767,6 +781,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .channels(Set.of(Constants.EMAIL))
                     .mappers(entry.getValue().getMapper())
                     .to(to)
+                    .attachments(attachments) // lấy danh sách id của file
                     .build();
 
             eventService.sendByTemplates(companyId, "system", command);

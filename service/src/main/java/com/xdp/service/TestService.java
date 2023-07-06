@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.cache.service.XdpCacheManager;
 import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MessageContext;
 import com.xdp.utils.ENumberUtils;
 import com.xdp.utils.NumToViet;
 import lombok.extern.log4j.Log4j2;
@@ -11,10 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
+import java.util.*;
 
 @Service
 @Log4j2
@@ -30,6 +28,8 @@ public class TestService implements Loggable {
     }
 
     public Object round(Long cid, String uid){
+        String a =  MessageContext.getMessage("vendor_state_NO_ACCOUNT", new Locale("vi", "VI"));
+
         List<String> res = new ArrayList<>();
         List<String> textRes = new ArrayList<>();
         List<BigDecimal> bigDecimals =
