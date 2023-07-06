@@ -8,6 +8,7 @@ import com.xdp.command.SmbFileCommand;
 import com.xdp.command.SmbFolderCommand;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.DownFileFromEODto;
+import com.xdp.dto.PolicyAndDeployNoticeDto;
 import com.xdp.extern.DecideService;
 import com.xdp.extern.EofficeService;
 import com.xdp.lib.utils.MapperUtils;
@@ -181,6 +182,18 @@ public class AsyncCommonListener {
         System.out.println("AsyncUpdateBuyerForPREvent Listener : " + event.getClass().getSimpleName());
         try {
             StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateBuyerForPR(event.companyId, event.data);
+        } catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
+
+    @Async
+    @EventListener
+    public void sendMailDeploymentMember(AsyncSendMailDeploymentMemberEvent event) throws Exception {
+        System.out.println("AsyncSendMailDeploymentMemberEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            PolicyAndDeployNoticeDto data = MapperUtils.map(event.data, PolicyAndDeployNoticeDto.class);
+            StaticContextAccessor.getBean(PolicyAndDeployService.class).sendNotification(event.companyId, data);
         } catch (Exception ex) {
             Log.error(ex.getMessage());
         }
