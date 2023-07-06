@@ -764,6 +764,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                             .PaymentPlans(paymentTermDetailDtos)
                             .EstimatePlans(List.of(estimatePlan))
                             .build();
+                    System.out.println("promulgate ==> " + singleContract.getPromulgateNumber());
+                    System.out.println("letterNumber ==> " + singleContract.getLetterNumber());
 
                     JsonObject btec = JsonObject.mapFrom(pushEPO);
                     ResponseEntity res = push.pushData(cid, Constants.SYSTEM, "vi", btec, "/eprocure-to-sap/push-epo");
