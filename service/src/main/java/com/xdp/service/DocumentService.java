@@ -693,9 +693,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
                 String docState = requestType.equals(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue()) ? doc.getState() : doc.getAgreeState();
 
-                if (item.getSignRequired()
-                        && !Objects.equals(docState, EOStateEnum.APPROVED.getValue())
-                        && fileExtension.equals("pdf")) {
+                if (item.getSignRequired() && !Objects.equals(docState, EOStateEnum.APPROVED.getValue())) {
+                    if (!fileExtension.equals("pdf")) throw new BusinessException(BusinessCode.only_support_sign_with_file_type_is_pdf);
+
                     if (requestType.equals(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())) {
                         doc.setState(DocumentStatusEnum.SIGNING.getValue());
                     } else {
