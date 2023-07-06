@@ -81,7 +81,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     }
 
     private String showLocale(String key) {
-        return MessageContext.getMessage(key, LocaleContextHolder.getLocale());
+//        return MessageContext.getMessage(key, LocaleContextHolder.getLocale());
+        return MessageContext.getMessage(key, new Locale("vi", "VI"));
     }
 
     public Page<BiddingPackageVendorDto> findByBiddingPackage(Long cid, String biddingPackageCode, List<String> state,
