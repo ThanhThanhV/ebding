@@ -17,6 +17,6 @@ import java.util.Map;
 public class NoticeInfoDto {
     private String title;
     private String content;
-    private Map<String, String> users;
+    private List<String> users;
     private Map<String, Object> mapper;
 }
