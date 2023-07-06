@@ -13,6 +13,8 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.utils.ENumberUtils;
+import com.xdp.utils.NumToViet;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
@@ -339,6 +341,7 @@ public class BiddingPackageService implements Loggable {
             command.setBuyerFullName(buyer.getFullName());
             command.setEmail(buyer.getEmail());
         }
+
         // default partCode has one part
         command.setPartCodes(";1;");
         command.setCurrentPartCodes(";1;");
@@ -394,14 +397,17 @@ public class BiddingPackageService implements Loggable {
         Set<String> changedPrNumbers = new HashSet<>(originalPrNumberList);
         String name = createCommand.getName().replace("\n", " ");
 
+        BigDecimal totalAmount = ENumberUtils.roundUp(0, createCommand.getTotalAmount());
+        BigDecimal estimateCost = ENumberUtils.roundUp(0, createCommand.getEstimatedCost());
+
         biddingPackage.setName(name);
         biddingPackage.setBiddingType(createCommand.getBiddingType());
         biddingPackage.setBiddingPackageType(createCommand.getBiddingPackageType());
         biddingPackage.setVendorSelectionMethod(createCommand.getVendorSelectionMethod());
-        biddingPackage.setTotalAmount(createCommand.getTotalAmount());
-        biddingPackage.setTotalAmountInWord(createCommand.getTotalAmountInWord());
-        biddingPackage.setEstimatedCost(createCommand.getEstimatedCost());
-        biddingPackage.setEstimatedCostInWord(createCommand.getEstimatedCostInWord());
+        biddingPackage.setTotalAmount(totalAmount);
+        biddingPackage.setTotalAmountInWord(NumToViet.num2String(totalAmount.longValue()));
+        biddingPackage.setEstimatedCost(estimateCost);
+        biddingPackage.setEstimatedCostInWord(NumToViet.num2String(estimateCost.longValue()));
         biddingPackage.setTaxAmount(createCommand.getTaxAmount());
         biddingPackage.setPrNumbers(createCommand.getPrNumbers());
         biddingPackage.setCurrencyCode(createCommand.getCurrencyCode());
@@ -434,6 +440,10 @@ public class BiddingPackageService implements Loggable {
 
     private BiddingPackage build(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
         String name = createCommand.getName().replace("\n", " ");
+
+        BigDecimal totalAmount = ENumberUtils.roundUp(0, createCommand.getTotalAmount());
+        BigDecimal estimateCost = ENumberUtils.roundUp(0, createCommand.getEstimatedCost());
+
         return BiddingPackage.builder()
                 .companyId(companyId)
                 .code(generateCode())
@@ -441,10 +451,10 @@ public class BiddingPackageService implements Loggable {
                 .biddingType(createCommand.getBiddingType())
                 .vendorSelectionMethod(createCommand.getVendorSelectionMethod())
                 .biddingPackageType(createCommand.getBiddingPackageType())
-                .totalAmount(createCommand.getTotalAmount())
-                .totalAmountInWord(createCommand.getTotalAmountInWord())
-                .estimatedCost(createCommand.getEstimatedCost())
-                .estimatedCostInWord(createCommand.getEstimatedCostInWord())
+                .totalAmount(totalAmount)
+                .totalAmountInWord(NumToViet.num2String(totalAmount.longValue()))
+                .estimatedCost(estimateCost)
+                .estimatedCostInWord(NumToViet.num2String(estimateCost.longValue()))
                 .taxAmount(createCommand.getTaxAmount())
                 .state(BiddingPackageEnum.NEW.getValue())
                 .prNumbers(createCommand.getPrNumbers())
@@ -459,11 +469,6 @@ public class BiddingPackageService implements Loggable {
                 .updateBy(actor)
                 .build();
     }
-
-//    private String generateCode() {
-//        Date now = Date.from(Instant.now());
-//        return "GT-" + now.getTime();
-//    }
 
     public String generateCode() {
         List<BiddingPackage> list = biddingPackageRepository.getNewestBidding();
@@ -1326,6 +1331,11 @@ public class BiddingPackageService implements Loggable {
         this.moveAndGrantBids(companyId, biddingPackageCode, files);
     }
 
+    /**
+     * move files that the vendor submitted: has
+     * @param companyId
+     * @param biddingPackageCode
+     */
     public void moveAndGrantBidsByPackage(Long companyId, String biddingPackageCode) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, biddingPackageCode)
                 .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
