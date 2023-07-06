@@ -357,6 +357,9 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (command.getState() == null || command.getState().isEmpty()) {
             command.setState(null);
         }
+        if (command.getSyncStatus() == null || command.getSyncStatus().isEmpty()) {
+            command.setSyncStatus(null);
+        }
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
         Date start;
         Date end;
@@ -379,7 +382,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             throw new BusinessException(ex.getMessage());
         }
 
-        Page list = repository.filterAndFind(command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), pageable);
+        Page list = repository.filterAndFind(command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), command.getSyncStatus(), pageable);
         return list;
     }
 
@@ -738,8 +741,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     UUID uuid = UUID.randomUUID();
                     PushEPOCommand pushEPO = PushEPOCommand.builder()
                             .TransactionId(String.valueOf(uuid))
-                            .Code(singleContract.getPoCode())
-                            .Number(singleContract.getPromulgateNumber() == null ? singleContract.getLetterNumber() : singleContract.getPromulgateNumber()) // số trả về từ kí
+                            .Number(singleContract.getContractNumber())
+                            .Code(singleContract.getPromulgateNumber() == null ? singleContract.getLetterNumber() : singleContract.getPromulgateNumber()) // số trả về từ kí
                             .PoNumber(singleContract.getPoNumber())
                             .Name(singleContract.getContractName())
                             .Type(0)
