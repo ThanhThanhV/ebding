@@ -429,8 +429,12 @@ public class BiddingPackageService implements Loggable {
         Set<String> changedPrNumbers = new HashSet<>(originalPrNumberList);
         String name = createCommand.getName().replace("\n", " ");
 
-        BigDecimal totalAmount = ENumberUtils.roundUp(0, createCommand.getTotalAmount());
-        BigDecimal estimateCost = ENumberUtils.roundUp(0, createCommand.getEstimatedCost());
+        BigDecimal totalAmount = createCommand.getTotalAmount();
+        BigDecimal estimateCost = createCommand.getEstimatedCost();
+        if (CurrencyCodeEnum.VND.getValue().equals(createCommand.getCurrencyCode())) {
+            totalAmount = ENumberUtils.roundUp(0, createCommand.getTotalAmount());
+            estimateCost = ENumberUtils.roundUp(0, createCommand.getEstimatedCost());
+        }
 
         biddingPackage.setName(name);
         biddingPackage.setBiddingType(createCommand.getBiddingType());
@@ -473,8 +477,12 @@ public class BiddingPackageService implements Loggable {
     private BiddingPackage build(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
         String name = createCommand.getName().replace("\n", " ");
 
-        BigDecimal totalAmount = ENumberUtils.roundUp(0, createCommand.getTotalAmount());
-        BigDecimal estimateCost = ENumberUtils.roundUp(0, createCommand.getEstimatedCost());
+        BigDecimal totalAmount = createCommand.getTotalAmount();
+        BigDecimal estimateCost = createCommand.getEstimatedCost();
+        if (CurrencyCodeEnum.VND.getValue().equals(createCommand.getCurrencyCode())) {
+            totalAmount = ENumberUtils.roundUp(0, createCommand.getTotalAmount());
+            estimateCost = ENumberUtils.roundUp(0, createCommand.getEstimatedCost());
+        }
 
         return BiddingPackage.builder()
                 .companyId(companyId)
