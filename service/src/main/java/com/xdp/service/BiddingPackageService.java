@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xdp.cache.service.LocalCache;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
@@ -32,6 +33,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.PostConstruct;
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 import java.math.BigDecimal;
@@ -50,6 +52,13 @@ public class BiddingPackageService implements Loggable {
     @Value("${nspace.service.storage.SMB_PREFIX:''}")
     public String SMB_PREFIX;
 
+    public final static String BIDDING_PACKAGE_CACHE_PREFIX = "bidding_package";
+
+    @Value("${nspace.cache.expires}")
+    public Long duration;
+    @Value("${nspace.cache.expireAfter}")
+    public String expireAfter;
+
     private final BiddingPackageRepository biddingPackageRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
 
@@ -66,6 +75,29 @@ public class BiddingPackageService implements Loggable {
     private final VspPartRepository vspPartRepository;
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
     private final PermissionService permissionService;
+
+    private LocalCache<String, String> biddingPackageCache;
+
+    @PostConstruct
+    public void init() {
+        biddingPackageCache = new LocalCache(30L, expireAfter);
+    }
+
+    public String getBiddingPackageNameByCode(Long companyId, String code) {
+        String biddingPackageName = biddingPackageCache.get(code);
+        if (biddingPackageName == null) {
+            try {
+                biddingPackageName = biddingPackageRepository.getNameByCode(companyId, code)
+                        .orElseThrow(() -> new BusinessException(BusinessCode.not_found));
+                return biddingPackageName;
+            }
+            catch (Exception ex) {
+                log.error(ex.getMessage());
+                //return code;
+            }
+        }
+        return biddingPackageName;
+    }
 
     private PermissionResultDto checkPermission(Long companyId, String userId) {
         // check permission

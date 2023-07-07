@@ -12,7 +12,6 @@ import com.xdp.event.EstimateTeamCreateEvent;
 import com.xdp.event.EstimateTeamDeletedEvent;
 import com.xdp.extern.NoticeConfigService;
 import com.xdp.extern.UserExternService;
-import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -21,6 +20,7 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.model.PolicyDeployAndTeam;
 import com.xdp.model.PolicyDeployAndVendor;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.DeploymentTeamRepository;
 import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.PolicyDeployAndVendorRepository;
@@ -36,7 +36,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -78,7 +77,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                                   NotificationService _notificationService,
                                   BiddingPackageVendorService _biddingPackageVendorService,
                                   BiddingPackageService biddingPackageService,
-                                  ApplicationEventPublisher applicationEventPublisher, DeploymentTeamService deploymentTeamService, EmailConfigService email, EventService eventService) {
+                                  ApplicationEventPublisher applicationEventPublisher, DeploymentTeamService deploymentTeamService, EmailConfigService email, EventService eventService, BiddingPackageRepository biddingPackageRepository) {
         super(repository);
         this.deploymentTeamRepository = deploymentTeamRepository;
         this.policyDeployAndVendorRepository = policyDeployAndVendorRepository;
@@ -731,7 +730,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     // action theo mã tổ triển khai + trạng thái
                     String action = item.getDeploymentTeamId() + "." + data.getState();
                     Map<String, Object> mapper = new HashMap<>() {{
-                        put("biddingId", item.getBiddingId());
+                        put("biddingPackageCode", item.getBiddingId());
+//                        put("biddingPackageName", biddingPackageName);
                         put("time", item.getTime());
                     }};
 

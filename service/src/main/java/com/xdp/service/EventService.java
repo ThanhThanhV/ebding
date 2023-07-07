@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.esotericsoftware.minlog.Log;
+import com.xdp.cache.service.LocalCache;
 import com.xdp.ebiddinglib.command.SendEmailCommand;
 import com.xdp.ebiddinglib.services.EmailService;
 import com.xdp.ebiddinglib.services.NotificationService;
@@ -11,11 +12,17 @@ import com.xdp.command.SingleSendEmailCommand;
 import com.xdp.dto.NoticeConfigTemplateDto;
 import com.xdp.extern.NoticeConfigService;
 import com.xdp.kafka.dto.EventRequest;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.utils.constant.BusinessCode;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import com.xdp.utils.constant.Constants;
 
+import javax.annotation.PostConstruct;
 import java.util.*;
 
 @Service
@@ -50,6 +57,7 @@ public class EventService implements Loggable {
         return noticeConfigService.getTemplates(userId, companyId, application, channel, code, locale);
     }
 
+
     public Boolean send(Long companyId, String uid, SingleEventSentCommand command) {
         command.getChannels().forEach(channel -> {
             Map<String, List<String>> to = new HashMap<>();  // command.getTo()
@@ -62,7 +70,12 @@ public class EventService implements Loggable {
                 to.put(key, command.getTo().get(key) != null ? command.getTo().get(key) : new ArrayList<>());
             });
 
-            Log.info("check send email = " + to.toString());
+            // get name of package if it has not yet
+            if (command.getMappers().containsKey("biddingPackageCode") && !command.getMappers().containsKey("biddingPackageName")) {
+                String biddingPackageName = StaticContextAccessor.getBean(BiddingPackageService.class)
+                        .getBiddingPackageNameByCode(companyId, (String) command.getMappers().get("biddingPackageCode"));
+                command.getMappers().put("biddingPackageName", biddingPackageName);
+            }
 
             EventRequest event = notificationService.createNotice(
                     companyId,
