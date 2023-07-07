@@ -413,5 +413,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "and bd.state <> 'CANCEL' and bd.status = 1 ")
     List<BiddingPackage> findByPrNumberLike(String prNumber);
 
-
+    @Query(value = "SELECT bd.name " +
+            "from BiddingPackage bd " +
+            "where bd.companyId = :companyId " +
+            "and bd.code = :code " +
+            "and bd.status = 1 ")
+    Optional<String> getNameByCode(Long companyId, String code);
 }
