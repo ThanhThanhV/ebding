@@ -589,11 +589,18 @@ public class BiddingPackageService implements Loggable {
         }
 
         biddingPackage.setState(nextState);
+
         if (BiddingPackageEnum.CANCEL.getValue().equals(nextState)) {
             biddingPackage.setReason(reason);
             // disable all item
             biddingPackageItemService.changeStateByBiddingPackageCode(companyId, userId, biddingPackageCode,
                     BiddingPackageItemEnum.CANCELED.getValue());
+            // check pr for change state
+            HashMap<String, Object> cmd = new HashMap<>(){{
+                put("prNumbers", Arrays.asList(biddingPackage.getPrNumbers().split(",")));
+                put("biddingPackageCode", biddingPackage.getCode());
+            }};
+            applicationEventPublisher.publishEvent(new AsyncRevertPrEvent(this, companyId, 0, "revertPr", cmd));
         }
 //        if open bidding package then update field evaluation is ALLOW OPEN
         if (BiddingPackageEnum.OPEN_BIDDING.getValue().equals(nextState)) {
