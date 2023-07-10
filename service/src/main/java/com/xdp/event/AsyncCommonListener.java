@@ -8,6 +8,7 @@ import com.xdp.command.SmbFileCommand;
 import com.xdp.command.SmbFolderCommand;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.DownFileFromEODto;
+import com.xdp.dto.PolicyAndDeployNoticeDto;
 import com.xdp.extern.DecideService;
 import com.xdp.extern.EofficeService;
 import com.xdp.lib.utils.MapperUtils;
@@ -27,6 +28,7 @@ import org.springframework.scheduling.annotation.EnableAsync;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @EnableAsync
@@ -181,6 +183,31 @@ public class AsyncCommonListener {
         System.out.println("AsyncUpdateBuyerForPREvent Listener : " + event.getClass().getSimpleName());
         try {
             StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateBuyerForPR(event.companyId, event.data);
+        } catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
+
+    @Async
+    @EventListener
+    public void sendMailDeploymentMember(AsyncSendMailDeploymentMemberEvent event) throws Exception {
+        System.out.println("AsyncSendMailDeploymentMemberEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            PolicyAndDeployNoticeDto data = MapperUtils.map(event.data, PolicyAndDeployNoticeDto.class);
+            StaticContextAccessor.getBean(PolicyAndDeployService.class).sendNotification(event.companyId, data);
+        } catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
+
+    @Async
+    @EventListener
+    public void revertPr(AsyncRevertPrEvent event) throws Exception {
+        System.out.println("AsyncRevertPrEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            HashMap<String, Object> cmd = MapperUtils.map(event.data, HashMap.class);
+            List<String> prNumbers = (List<String>) cmd.get("prNumbers");
+            StaticContextAccessor.getBean(PurchaseRequisitionService.class).revert(event.companyId, prNumbers);
         } catch (Exception ex) {
             Log.error(ex.getMessage());
         }

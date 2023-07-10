@@ -693,9 +693,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
                 String docState = requestType.equals(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue()) ? doc.getState() : doc.getAgreeState();
 
-                if (item.getSignRequired()
-                        && !Objects.equals(docState, EOStateEnum.APPROVED.getValue())
-                        && fileExtension.equals("pdf")) {
+                if (item.getSignRequired() && !Objects.equals(docState, EOStateEnum.APPROVED.getValue())) {
+                    if (!fileExtension.equals("pdf")) throw new BusinessException(BusinessCode.only_support_sign_with_file_type_is_pdf);
+
                     if (requestType.equals(RequestHistoryTypeEnum.SIGN_EOFFICE.getValue())) {
                         doc.setState(DocumentStatusEnum.SIGNING.getValue());
                     } else {
@@ -837,13 +837,15 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 //                                eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
 //                    }
 
-                    if (documentAction.getFiles().isEmpty()) {
-                        throw new BusinessException(BusinessCode.file_is_empty);
+                    if (!documentAction.getFiles().isEmpty()) {
+//                        throw new BusinessException(BusinessCode.file_is_empty);
+                        List<String> ids = documentAction.getFiles().stream().map(ReceiveEOfficeItemCommand::getId).collect(Collectors.toList());
+
+                        docs = repository.findByIdIn(new HashSet<>(ids));
                     }
-
-                    List<String> ids = documentAction.getFiles().stream().map(ReceiveEOfficeItemCommand::getId).collect(Collectors.toList());
-
-                    docs = repository.findByIdIn(new HashSet<>(ids));
+                    else {
+                        docs = new ArrayList<>();
+                    }
 
                     if (!Objects.equals(requestHistory.getState(), EOStateEnum.APPROVED.getValue())
                             && !Objects.equals(requestHistory.getAuthorLevel(), AuthorityLevelEnum.AUTHORITY_LEVEL_GENERAL_ASSEMBLY.getValue())) {

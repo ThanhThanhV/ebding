@@ -18,6 +18,7 @@ import com.xdp.repository.EvaluationTypeRepository;
 import com.xdp.utils.NumToViet;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.CurrencyCodeEnum;
 import com.xdp.utils.enums.EvaluationEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
@@ -164,8 +165,8 @@ public class EvaluationTypeService implements Loggable {
 
         Optional<BiddingFormInterface> biddingFormInterface = evaluationFormRepository.findInfoByBiddingPackage
                 (companyId, evaluationTypeDto.getEvaluationFormId());
-        String currencyCode = "VND";
-        if (biddingFormInterface.isPresent()) {
+        String currencyCode = CurrencyCodeEnum.VND.getValue();
+        if(biddingFormInterface.isPresent()){
             currencyCode = biddingFormInterface.get().getCurrencyCode();
         }
 
@@ -196,7 +197,7 @@ public class EvaluationTypeService implements Loggable {
                 .findByCompanyIdAndEvaluationFormIdAndEvaluationCodeInAndStatusAndIsForBidding
                         (companyId, evaluationFormId, List.of(EvaluationEnum.DGNTPDB.getValue(), EvaluationEnum.DGTHLNLKN.getValue()),
                                 Constants.ENTITY_ACTIVE, true);
-        String currencyCode = "VND";
+        String currencyCode = CurrencyCodeEnum.VND.getValue();
         Optional<BiddingFormInterface> biddingFormInterface = evaluationFormRepository.findInfoByBiddingPackage(companyId, evaluationFormId);
         if (biddingFormInterface.isPresent()) {
             currencyCode = biddingFormInterface.get().getCurrencyCode();

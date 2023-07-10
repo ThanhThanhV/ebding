@@ -1,21 +1,17 @@
 package com.xdp.service;
 
-import com.xdp.command.BiddingPackageVendorCreateCommand;
-import com.xdp.command.EmailSendCommand;
-import com.xdp.command.PolicyAndDeployCreateCommand;
-import com.xdp.command.PolicyAndDeployUpdateCommand;
+import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.command.MailTemplateCommand;
 import com.xdp.ebiddinglib.services.NotificationService;
 import com.xdp.ebiddinglib.services.dto.MailTemplateDto;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.TeamTypeEnum;
+import com.xdp.event.AsyncSendMailDeploymentMemberEvent;
 import com.xdp.event.EstimateTeamCreateEvent;
 import com.xdp.event.EstimateTeamDeletedEvent;
-import com.xdp.event.PolicyAnDeployEvent;
 import com.xdp.extern.NoticeConfigService;
 import com.xdp.extern.UserExternService;
-import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -24,6 +20,7 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.model.PolicyDeployAndTeam;
 import com.xdp.model.PolicyDeployAndVendor;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.DeploymentTeamRepository;
 import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.PolicyDeployAndVendorRepository;
@@ -35,17 +32,25 @@ import com.xdp.utils.enums.CreateSourceEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.EventCodeEnum;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.xdp.utils.constant.Constants.EMAILS_KEY;
+
 
 @Service
 @Log4j2
 public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String, PolicyAndDeployRepository> implements Loggable {
+
+    @Value("${nspace.application:bidding-service}")
+    public String applicationName;
 
     private final DeploymentTeamRepository deploymentTeamRepository;
     private final PolicyDeployAndVendorRepository policyDeployAndVendorRepository;
@@ -61,6 +66,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
     private final DeploymentTeamService deploymentTeamService;
     private final EmailConfigService email;
+    private final EventService eventService;
 
     public PolicyAndDeployService(PolicyAndDeployRepository repository,
                                   DeploymentTeamRepository deploymentTeamRepository,
@@ -71,7 +77,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                                   NotificationService _notificationService,
                                   BiddingPackageVendorService _biddingPackageVendorService,
                                   BiddingPackageService biddingPackageService,
-                                  ApplicationEventPublisher applicationEventPublisher, DeploymentTeamService deploymentTeamService, EmailConfigService email) {
+                                  ApplicationEventPublisher applicationEventPublisher, DeploymentTeamService deploymentTeamService, EmailConfigService email, EventService eventService, BiddingPackageRepository biddingPackageRepository) {
         super(repository);
         this.deploymentTeamRepository = deploymentTeamRepository;
         this.policyDeployAndVendorRepository = policyDeployAndVendorRepository;
@@ -84,6 +90,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         this.applicationEventPublisher = applicationEventPublisher;
         this.deploymentTeamService = deploymentTeamService;
         this.email = email;
+        this.eventService = eventService;
     }
 
     @Transactional
@@ -704,67 +711,80 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return check;
     }
 
-    public void sendNotification(PolicyAndDeployNoticeDto data) {
+
+    /**
+     * Gửi email cho toạn bộ tổ chuyên gia khi có thay đổi trạng thái tổ
+     * @param companyId
+     * @param data
+     */
+    public void sendNotification(Long companyId, PolicyAndDeployNoticeDto data) {
         List<PolicyDeployAndTeam> members = deploymentTeamRepository.findByPolicyDeployIdAndStatus(data.getId(), Constants.ENTITY_ACTIVE);
         if (members.isEmpty()) return;
 
-        // get list of notification template
-        final String requester = "system";
-        final String application = "ebidding-service";
-        final String chanel = "email";
-        Long companyId = data.getCompanyId();
-
-        List<NoticeConfigTemplateDto> temps = noticeConfigService.getTemplates(requester, companyId,
-                application, chanel, EventCodeEnum.POLICY_DEPLOYMENT.getValue(), "vi");
-
-        if (temps.isEmpty()) throw new BusinessException(BusinessCode.notice_template_not_found);
-
         // add notice template
         Map<String, NoticeInfoDto> noticeTemps = new HashMap<>();
-        temps.forEach(tmp -> {
-            // action  = tempId + "." + status
-            NoticeInfoDto content = NoticeInfoDto.builder()
-                    .title(tmp.getTitle())
-                    .content(tmp.getContent())
-                    .users(new HashMap<>())
-                    .mapper(new HashMap<>())
-                    .build();
-            noticeTemps.put(tmp.getAction(), content);
-        });
-
         // add user-id
         members.forEach(item -> {
-            if (!Objects.equals(item.getEmail(), null)) {
-                // get uid of member by userName
-                UserInfoDto userInfo = userExternService.getUserInfoByUserName(requester, companyId, item.getEmail());
-                if (userInfo.getId() != null && !userInfo.getId().isEmpty()) {
-                    // action  = tempId + "." + status
+            try {
+                if (!Objects.equals(item.getEmail(), null)) {
+                    // action theo mã tổ triển khai + trạng thái
                     String action = item.getDeploymentTeamId() + "." + data.getState();
+                    Map<String, Object> mapper = new HashMap<>() {{
+                        put("biddingPackageCode", item.getBiddingId());
+//                        put("biddingPackageName", biddingPackageName);
+                        put("time", item.getTime());
+                    }};
+
                     if (noticeTemps.containsKey(action)) {
                         // add user
-                        Map<String, String> users = noticeTemps.get(action).getUsers();
-                        users.put(userInfo.getId(), userInfo.getFullName());
+                        List<String> users = new ArrayList<>(noticeTemps.get(action).getUsers());
+                        users.add(item.getEmail());
                         noticeTemps.get(action).setUsers(users);
-
-                        // add mapper
-                        Map<String, Object> mapper = noticeTemps.get(action).getMapper();
-                        mapper.put("biddingId", item.getBiddingId());
-                        mapper.put("time", item.getTime());
                         noticeTemps.get(action).setMapper(mapper);
+                    } else {
+                        NoticeInfoDto content = NoticeInfoDto.builder()
+                                .users(Arrays.asList(item.getEmail()))
+                                .mapper(mapper)
+                                .build();
+                        noticeTemps.put(action, content);
                     }
                 }
+            } catch (Exception ex) {
+                log.error(ex.getMessage());
             }
         });
 
+        // get all document did signed
+        Page<DocumentDto> docs = StaticContextAccessor.getBean(DocumentService.class).filterSignedByRef(
+                PolicyAndDeploy.class.getSimpleName(), data.getId(), null, null, PageRequest.of(0, 20));
+
+        List<String> attachments = new ArrayList<>();
+        if (docs.hasContent()) {
+            docs.getContent().forEach(doc -> {
+                if (doc.getApprovalFileId() != null) attachments.add(doc.getApprovalFileId());
+            });
+        }
 
         // send
         for (Map.Entry<String, NoticeInfoDto> entry : noticeTemps.entrySet()) {
             if (entry.getValue().getUsers().isEmpty()) continue;
-            Set<String> toUserIds = entry.getValue().getUsers().keySet();
 
-            EventRequest event = notificationService.createNotice(companyId, chanel, entry.getValue().getTitle(),
-                    entry.getValue().getContent(), toUserIds, entry.getValue().getMapper());
-            notificationService.sendNotice(event);
+            Map<String, List<String>> to = new HashMap<>();
+            to.put(EMAILS_KEY, entry.getValue().getUsers());
+
+            SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                    .userId("system")
+                    .application(applicationName)
+                    .code(EventCodeEnum.POLICY_DEPLOYMENT.getValue())
+                    .locale("vi")
+                    .actions(new HashSet<>(List.of(entry.getKey())))
+                    .channels(Set.of(Constants.EMAIL))
+                    .mappers(entry.getValue().getMapper())
+                    .to(to)
+                    .attachments(attachments) // lấy danh sách id của file
+                    .build();
+
+            eventService.sendByTemplates(companyId, "system", command);
         }
     }
 
@@ -1112,7 +1132,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .state(nexState)
                     .companyId(companyId)
                     .build();
-            applicationEventPublisher.publishEvent(new PolicyAnDeployEvent(companyId, data));
+            applicationEventPublisher.publishEvent(new AsyncSendMailDeploymentMemberEvent(this, companyId, 0, "sendMailDeploymentMember", data));
         }
     }
 }

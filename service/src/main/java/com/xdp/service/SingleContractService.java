@@ -25,6 +25,7 @@ import com.xdp.repository.SingleContractRepository;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
+import com.xdp.utils.enums.CurrencyCodeEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.RequestHistoryTypeEnum;
 import com.xdp.utils.enums.SingleContractStateEnum;
@@ -596,7 +597,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                         .note1(item.getDescription())
                         .note2("")
                         .build();
-                if (CompareUtil.compare(singleContract.getBiddingCurrency(), "VND")) {
+                if (CompareUtil.compare(singleContract.getBiddingCurrency(), CurrencyCodeEnum.VND.getValue())) {
                     if (item.getSalePrice() == null) {
                         itemCommand.setPriceConditionCode1(String.valueOf(0));
                     } else {
@@ -652,7 +653,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     .ztotruong("")
                     .zlcnt(biddingTypeCode)
                     .build();
-            if (poHeader.getCurrencyHeader().equals("VND")) {
+            if (poHeader.getCurrencyHeader().equals(CurrencyCodeEnum.VND.getValue())) {
                 poHeader.setPriceCondition1(String.valueOf(new BigDecimal(poHeader.getPriceCondition1()).intValue()));
             }
 

@@ -7,6 +7,7 @@ public enum BusinessCode implements BusinessState {
     // mã - loại lỗi - message thông báo
     signing_failed("5000", "business_exception", "signing_failed"),
     session_eoffice_not_match("5000", "business_exception", "session_eoffice_not_match"),
+    only_support_sign_with_file_type_is_pdf("5000", "business_exception", "only_support_sign_with_file_type_is_pdf"),
     cannot_create_tender_notice("5000", "business_exception", "cannot_create_tender_notice"),
     request_error("5000", "business_exception", "request_error"),
     not_found("400", "business_exception", "not_found"),

@@ -90,9 +90,17 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     )
     List<PurchaseRequisition> findAvailablePrByType(@Param("companyId") Long companyId, @Param("prIds") List<String> prIds);
 
-    List<PurchaseRequisition> findByCompanyIdAndStatusAndDivisionRefNoNotNullAndIdInAndStateIn(Long companyId, int status,
-                                                                                               List<String> prIds, List<String> state);
-
+    @Query(value = "select pr " +
+            "from PurchaseRequisition pr " +
+            "where pr.companyId = :companyId " +
+            "   and pr.status = :status " +
+            "   and pr.divisionRefNo is not null " +
+            "   and pr.id in (:prIds) " +
+            "   and pr.state in (:state) " +
+            "   and (COALESCE(:full, 0) = 1 or pr.buyerEmail in (:emails)) " +
+            "order by pr.createDate desc")
+    List<PurchaseRequisition> findByCompanyIdAndStatusAndDivisionRefNoNotNullAndIdInAndStateIn(
+            Long companyId, int status, List<String> prIds, List<String> state, Integer full, List<String> emails);
 
     List<PurchaseRequisition> findByCompanyIdAndIdIn(Long companyId, Set<String> ids);
 

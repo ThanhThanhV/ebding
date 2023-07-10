@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xdp.cache.service.LocalCache;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
@@ -32,6 +33,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.PostConstruct;
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 import java.math.BigDecimal;
@@ -50,6 +52,13 @@ public class BiddingPackageService implements Loggable {
     @Value("${nspace.service.storage.SMB_PREFIX:''}")
     public String SMB_PREFIX;
 
+    public final static String BIDDING_PACKAGE_CACHE_PREFIX = "bidding_package";
+
+    @Value("${nspace.cache.expires}")
+    public Long duration;
+    @Value("${nspace.cache.expireAfter}")
+    public String expireAfter;
+
     private final BiddingPackageRepository biddingPackageRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
 
@@ -66,6 +75,29 @@ public class BiddingPackageService implements Loggable {
     private final VspPartRepository vspPartRepository;
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
     private final PermissionService permissionService;
+
+    private LocalCache<String, String> biddingPackageCache;
+
+    @PostConstruct
+    public void init() {
+        biddingPackageCache = new LocalCache(30L, expireAfter);
+    }
+
+    public String getBiddingPackageNameByCode(Long companyId, String code) {
+        String biddingPackageName = biddingPackageCache.get(code);
+        if (biddingPackageName == null) {
+            try {
+                biddingPackageName = biddingPackageRepository.getNameByCode(companyId, code)
+                        .orElseThrow(() -> new BusinessException(BusinessCode.not_found));
+                return biddingPackageName;
+            }
+            catch (Exception ex) {
+                log.error(ex.getMessage());
+                //return code;
+            }
+        }
+        return biddingPackageName;
+    }
 
     private PermissionResultDto checkPermission(Long companyId, String userId) {
         // check permission
@@ -397,8 +429,12 @@ public class BiddingPackageService implements Loggable {
         Set<String> changedPrNumbers = new HashSet<>(originalPrNumberList);
         String name = createCommand.getName().replace("\n", " ");
 
-        BigDecimal totalAmount = ENumberUtils.roundUp(0, createCommand.getTotalAmount());
-        BigDecimal estimateCost = ENumberUtils.roundUp(0, createCommand.getEstimatedCost());
+        BigDecimal totalAmount = createCommand.getTotalAmount();
+        BigDecimal estimateCost = createCommand.getEstimatedCost();
+        if (CurrencyCodeEnum.VND.getValue().equals(createCommand.getCurrencyCode())) {
+            totalAmount = ENumberUtils.roundUp(0, createCommand.getTotalAmount());
+            estimateCost = ENumberUtils.roundUp(0, createCommand.getEstimatedCost());
+        }
 
         biddingPackage.setName(name);
         biddingPackage.setBiddingType(createCommand.getBiddingType());
@@ -441,8 +477,12 @@ public class BiddingPackageService implements Loggable {
     private BiddingPackage build(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
         String name = createCommand.getName().replace("\n", " ");
 
-        BigDecimal totalAmount = ENumberUtils.roundUp(0, createCommand.getTotalAmount());
-        BigDecimal estimateCost = ENumberUtils.roundUp(0, createCommand.getEstimatedCost());
+        BigDecimal totalAmount = createCommand.getTotalAmount();
+        BigDecimal estimateCost = createCommand.getEstimatedCost();
+        if (CurrencyCodeEnum.VND.getValue().equals(createCommand.getCurrencyCode())) {
+            totalAmount = ENumberUtils.roundUp(0, createCommand.getTotalAmount());
+            estimateCost = ENumberUtils.roundUp(0, createCommand.getEstimatedCost());
+        }
 
         return BiddingPackage.builder()
                 .companyId(companyId)
@@ -549,11 +589,18 @@ public class BiddingPackageService implements Loggable {
         }
 
         biddingPackage.setState(nextState);
+
         if (BiddingPackageEnum.CANCEL.getValue().equals(nextState)) {
             biddingPackage.setReason(reason);
             // disable all item
             biddingPackageItemService.changeStateByBiddingPackageCode(companyId, userId, biddingPackageCode,
                     BiddingPackageItemEnum.CANCELED.getValue());
+            // check pr for change state
+            HashMap<String, Object> cmd = new HashMap<>(){{
+                put("prNumbers", Arrays.asList(biddingPackage.getPrNumbers().split(",")));
+                put("biddingPackageCode", biddingPackage.getCode());
+            }};
+            applicationEventPublisher.publishEvent(new AsyncRevertPrEvent(this, companyId, 0, "revertPr", cmd));
         }
 //        if open bidding package then update field evaluation is ALLOW OPEN
         if (BiddingPackageEnum.OPEN_BIDDING.getValue().equals(nextState)) {

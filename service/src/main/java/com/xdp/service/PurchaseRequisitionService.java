@@ -11,6 +11,7 @@ import com.xdp.extern.UserExternService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.EstimateAppraisal;
 import com.xdp.model.PurchaseRequisition;
@@ -196,8 +197,8 @@ public class PurchaseRequisitionService implements Loggable {
         purchaseRequisitionRepository.save(pr);
     }
 
-    public Boolean checkPRInBiddingPackage(String prNumber) {
-        List<BiddingPackage> check = biddingPackageRepository.findByPrNumberLike(prNumber);
+    public Boolean checkPRInBiddingPackage(Long companyId, String prNumber) {
+        List<BiddingPackage> check = biddingPackageRepository.findByPrNumberLike(companyId, prNumber);
         if (check.size() > 0) {
             return true;
         } else return false;
@@ -218,13 +219,12 @@ public class PurchaseRequisitionService implements Loggable {
                 (companyId, prCommand.getPrNumber());
         PurchaseRequisition purchaseRequisition;
 
-        // check xem PR đã được dùng ở gói thầu nào chưa
+        // check xem PR đã được dùng ở gói thầu nào chưa, nếu đã được dùng thì ko đc cập nhật
         if (purchaseRequisitionOptional.isPresent()) {
             if (purchaseRequisitionOptional.get().getState().equals(PurchaseRequisitionStateEnum.PURCHASED.getValue()) ||
-                    checkPRInBiddingPackage(purchaseRequisitionOptional.get().getPrNumber())) {
+                    checkPRInBiddingPackage(companyId, purchaseRequisitionOptional.get().getPrNumber())) {
                 return new PurchaseRequisitionDto();
             }
-
         }
 
 //        if pr is not exist then create new pr
@@ -282,7 +282,7 @@ public class PurchaseRequisitionService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<PurchaseRequisitionDto> findAvailablePrByType(Long companyId, String prType) {
+    public List<PurchaseRequisitionDto> findAvailablePrByType(Long companyId, String userId, String prType) {
         List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrTypeAndStateNotLike
                 (companyId, prType, PurchaseRequisitionStateEnum.DELETED.getValue());
         List<String> prIds = purchaseRequisitions.stream()
@@ -291,11 +291,20 @@ public class PurchaseRequisitionService implements Loggable {
 //        FIXME get pr have items which have remain quantity greater than 0
 //        List<PurchaseRequisition> availablePrByType = purchaseRequisitionRepository.findAvailablePrByType
 //                (companyId, prIds);
-        List<PurchaseRequisition> availablePrByType = purchaseRequisitionRepository.findByCompanyIdAndStatusAndDivisionRefNoNotNullAndIdInAndStateIn
-                (companyId, Constants.ENTITY_ACTIVE, prIds,
-                        List.of(PurchaseRequisitionStateEnum.PURCHASING.getValue(),
-                                PurchaseRequisitionStateEnum.PURCHASED.getValue())
-                );
+
+        PermissionResultDto perm = checkPermission(companyId, userId);
+
+        List<PurchaseRequisition> availablePrByType = purchaseRequisitionRepository.findByCompanyIdAndStatusAndDivisionRefNoNotNullAndIdInAndStateIn(
+                companyId,
+                Constants.ENTITY_ACTIVE,
+                prIds,
+                List.of(
+                        PurchaseRequisitionStateEnum.PURCHASING.getValue(),
+                        PurchaseRequisitionStateEnum.PURCHASED.getValue()
+                ),
+                perm.getFull(),
+                perm.getAllowItems()
+        );
         return MapperUtils.map(availablePrByType, PurchaseRequisitionDto.class);
     }
 
@@ -816,5 +825,22 @@ public class PurchaseRequisitionService implements Loggable {
             }
         });
         return null;
+    }
+
+    public void revert(Long companyId, List<String> prNumbers) {
+        prNumbers.forEach(prNumber -> {
+            Boolean exist = checkPRInBiddingPackage(companyId, prNumber);
+            if (!exist) {
+                // revert PR
+                PurchaseRequisition purchaseRequisition = purchaseRequisitionRepository.findByCompanyIdAndPrNumber(companyId, prNumber).orElse(null);
+                if (purchaseRequisition != null) {
+                    //@@@cập nhật lại trạng thái PR nếu chưa được sử dụng ở đâu hoặc gói thầu có sử dụng bị hủy hết
+                    if (!purchaseRequisition.getState().equals(PurchaseRequisitionStateEnum.PURCHASING.getValue())) {
+                        purchaseRequisition.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());
+                        purchaseRequisitionRepository.save(purchaseRequisition);
+                    }
+                }
+            }
+        });
     }
 }

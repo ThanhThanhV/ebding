@@ -102,8 +102,10 @@ public class PurchaseRequisitionApi {
 
     @GetMapping("/available/{prType}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity findAvailablePrByType(@RequestHeader("cid") Long companyId, @PathVariable("prType") String prType) {
-        return ResponseUtils.handlerSuccess(purchaseRequisitionService.findAvailablePrByType(companyId, prType));
+    public ResponseEntity findAvailablePrByType(@RequestHeader("cid") Long companyId,
+                                                @RequestHeader("uid") String userId,
+                                                @PathVariable("prType") String prType) {
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.findAvailablePrByType(companyId, userId, prType));
     }
 
     @GetMapping("/filter")
