@@ -936,11 +936,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return documentDtos;
     }
 
-    public List<DocumentDto> submitBiddingPackageDocument(Long cid, Set<String> ids) {
+    public List<DocumentDto> submitBiddingPackageDocument(Long cid, Set<String> ids, String vendorCode) {
         List<Document> docs = repository.findByIdIn(ids);
         // check enough type of document
         for(Document doc: docs) {
             doc.setState(DocumentStatusEnum.ATTENDED.getValue());
+            doc.setSubmitPerson(vendorCode);
         }
         docs = repository.saveAll(docs);
 
