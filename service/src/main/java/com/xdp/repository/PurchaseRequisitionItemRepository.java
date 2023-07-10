@@ -14,6 +14,13 @@ import java.util.Set;
 
 @Repository
 public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequisitionItem, String> {
+    @Query(value = "select bpi " +
+            "from PurchaseRequisitionItem bpi " +
+            "where bpi.companyId = :companyId " +
+            "and bpi.purchaseRequisitionId = :purchaseRequisitionId " +
+            "and bpi.status = :status " +
+            "ORDER BY cast(bpi.itemNumber as integer) " +
+            "")
     Page<PurchaseRequisitionItem> findByCompanyIdAndPurchaseRequisitionIdAndStatusOrderByItemNumberAsc
             (Long companyId, String purchaseRequisitionId, Integer status, Pageable pageable);
 
