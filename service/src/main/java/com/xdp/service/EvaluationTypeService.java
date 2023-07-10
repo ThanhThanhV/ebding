@@ -11,10 +11,8 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.BiddingPackage;
 import com.xdp.model.EvaluationForm;
 import com.xdp.model.EvaluationType;
-import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.EvaluationFormRepository;
 import com.xdp.repository.EvaluationTypeRepository;
 import com.xdp.utils.NumToViet;
@@ -72,10 +70,10 @@ public class EvaluationTypeService implements Loggable {
         List<EvaluationType> list = evaluationTypeRepository.findByCompanyIdAndEvaluationFormIdAndStatusAndIsForBidding(companyId, evaFormId, Constants.ENTITY_ACTIVE, true);
         String techScore = "";
         for (EvaluationType item : list) {
-            if (item.getEvaluationMethod().equals("KHKTG")){
+            if (item.getEvaluationMethod().equals("KHKTG")) {
                 result = MapperUtils.map(item, EvaluationTypeDto.class);
             }
-            if (item.getEvaluationCode().equals("DGKT")){
+            if (item.getEvaluationCode().equals("DGKT")) {
                 techScore = item.getTotalScore() == null ? null : item.getTotalScore().toString();
             }
         }
@@ -104,7 +102,7 @@ public class EvaluationTypeService implements Loggable {
 
     @Transactional(readOnly = true)
     public EvaluationTypeDto findGeneralInfoById(Long companyId, String evaluationTypeId,
-                                                       Pageable pageable) {
+                                                 Pageable pageable) {
         Optional<EvaluationType> evaluationTypeOptional = evaluationTypeRepository.findByCompanyIdAndIdAndStatus
                 (companyId, evaluationTypeId, Constants.ENTITY_ACTIVE);
         if (evaluationTypeOptional.isEmpty()) {
@@ -158,16 +156,16 @@ public class EvaluationTypeService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public PageResponse<EvaluationCriteriaDto> previewEvaluationType(Long companyId, String id, Pageable pageable){
+    public PageResponse<EvaluationCriteriaDto> previewEvaluationType(Long companyId, String id, Pageable pageable) {
         EvaluationTypeDto evaluationTypeDto = findGeneralInfoById(companyId, id, pageable);
-        if(evaluationTypeDto.getId() == null){
+        if (evaluationTypeDto.getId() == null) {
             throw new BusinessException("evaluation_type_not_found");
         }
 
         Optional<BiddingFormInterface> biddingFormInterface = evaluationFormRepository.findInfoByBiddingPackage
                 (companyId, evaluationTypeDto.getEvaluationFormId());
         String currencyCode = "VND";
-        if(biddingFormInterface.isPresent()){
+        if (biddingFormInterface.isPresent()) {
             currencyCode = biddingFormInterface.get().getCurrencyCode();
         }
 
@@ -179,10 +177,10 @@ public class EvaluationTypeService implements Loggable {
         List<String> previewedEvaluationType = List.of(EvaluationEnum.DGNTPDB.getValue(),
                 EvaluationEnum.DGTHLNLKN.getValue());
 
-        if(previewedEvaluationType.contains(evaluationTypeDto.getEvaluationCode())){
+        if (previewedEvaluationType.contains(evaluationTypeDto.getEvaluationCode())) {
             List<EvaluationCriteriaDto> criteriaDtos = evaluationTypeDto.getCriteria().getContent();
-            for(EvaluationCriteriaDto item : criteriaDtos){
-                if(!StringUtils.isEmpty(item.getRequest())){
+            for (EvaluationCriteriaDto item : criteriaDtos) {
+                if (!StringUtils.isEmpty(item.getRequest())) {
                     String request = replace(map, item.getRequest());
                     item.setRequest(request);
                 }
@@ -192,18 +190,18 @@ public class EvaluationTypeService implements Loggable {
     }
 
     @Transactional
-    public void fillDataFromApprovingForm(Long companyId, String evaluationFormId){
+    public void fillDataFromApprovingForm(Long companyId, String evaluationFormId) {
         getLogger().info("Fill data for request of criteria of form '{}'", evaluationFormId);
         List<EvaluationType> evaluationTypes = evaluationTypeRepository
                 .findByCompanyIdAndEvaluationFormIdAndEvaluationCodeInAndStatusAndIsForBidding
-                        (companyId, evaluationFormId, List.of(EvaluationEnum.DGNTPDB.getValue(),EvaluationEnum.DGTHLNLKN.getValue()),
+                        (companyId, evaluationFormId, List.of(EvaluationEnum.DGNTPDB.getValue(), EvaluationEnum.DGTHLNLKN.getValue()),
                                 Constants.ENTITY_ACTIVE, true);
         String currencyCode = "VND";
         Optional<BiddingFormInterface> biddingFormInterface = evaluationFormRepository.findInfoByBiddingPackage(companyId, evaluationFormId);
-        if(biddingFormInterface.isPresent()){
+        if (biddingFormInterface.isPresent()) {
             currencyCode = biddingFormInterface.get().getCurrencyCode();
         }
-        if(evaluationTypes.size() > 0){
+        if (evaluationTypes.size() > 0) {
             evaluationCriteriaService.fillDataAfterApprovingForm(companyId, evaluationTypes, currencyCode);
         }
     }
@@ -265,7 +263,9 @@ public class EvaluationTypeService implements Loggable {
                         .build();
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKT.getValue()) ||
                     (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKTDVPAKTTT.getValue()))) {
-                if (!(CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL") || CompareUtil.compare(command.getEvaluationMethod(), "MARK"))) {
+                if (!(CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")
+                        || CompareUtil.compare(command.getEvaluationMethod(), "MARK")
+                        || CompareUtil.compare(command.getEvaluationMethod(), "COMBINE"))) {
                     throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
                 }
                 builder = EvaluationType.builder()
@@ -419,7 +419,9 @@ public class EvaluationTypeService implements Loggable {
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKT.getValue()) ||
                     CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKTDVPAKTTT.getValue())) {
-                if (!(CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL") || CompareUtil.compare(command.getEvaluationMethod(), "MARK"))) {
+                if (!(CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")
+                        || CompareUtil.compare(command.getEvaluationMethod(), "MARK")
+                        || CompareUtil.compare(command.getEvaluationMethod(), "COMBINE"))) {
                     throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
                 }
                 evaluationType.setNumber(command.getNumber());
@@ -468,11 +470,11 @@ public class EvaluationTypeService implements Loggable {
     }
 
     private Map<String, Object> formatCurrencyInCriteria(BigDecimal averageAnnualRevenue, BigDecimal financialResource,
-                                                         BigDecimal sameContractPrice, String currencyCode){
-        try{
+                                                         BigDecimal sameContractPrice, String currencyCode) {
+        try {
             Map<String, Object> map = new HashMap<>();
             BigDecimal evaluationAnnualRevenue = averageAnnualRevenue == null
-                    ? BigDecimal.ZERO:
+                    ? BigDecimal.ZERO :
                     averageAnnualRevenue;
             BigDecimal financialResourceAmount = financialResource == null ?
                     BigDecimal.ZERO :
@@ -502,10 +504,10 @@ public class EvaluationTypeService implements Loggable {
                     .replace(",", ".");
 
             map.put("averageIncome", formattedEvaluationAnnualRevenue + " " + currencyCode + " (" + evaluationAnnualRevenueInVie + ") ");
-            map.put("financeResource", formatFinancialResourceAmount + " " + currencyCode  + " (" + financialResourceAmountInVie + ") ");
-            map.put("equalValuation", formatSameContractAmount + " " + currencyCode  + " (" + sameContractAmountInVie + ") ");
+            map.put("financeResource", formatFinancialResourceAmount + " " + currencyCode + " (" + financialResourceAmountInVie + ") ");
+            map.put("equalValuation", formatSameContractAmount + " " + currencyCode + " (" + sameContractAmountInVie + ") ");
             return map;
-        }catch (Exception exception){
+        } catch (Exception exception) {
             throw new BusinessException("Error in format currency " + exception.getMessage());
         }
     }

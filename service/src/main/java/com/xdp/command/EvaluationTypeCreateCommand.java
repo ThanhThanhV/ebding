@@ -80,5 +80,6 @@ public class EvaluationTypeCreateCommand  implements Serializable {
         private String certificate;
 //        so thu tu
         private Integer number;
+        private Integer belong;
     }
 }
