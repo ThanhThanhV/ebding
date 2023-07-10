@@ -163,6 +163,7 @@ public class EvaluationCriteriaService {
                     .biddingForm(item.getBiddingForm())
                     .certificate(item.getCertificate())
                     .number(item.getNumber())
+                    .belong(item.getBelong())
                     .createBy(actorId)
                     .build()
         ).collect(Collectors.toList());
