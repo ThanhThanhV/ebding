@@ -734,6 +734,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .companyId(cid)
                             .createBy(uid)
                             .createDate(now)
+                            .belong(i.getBelong())
                             .build();
                     result.add(evaluationDocumentDetail);
                 }
@@ -851,6 +852,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .partCode(i.getPartCode())
                         .companyId(cid)
                         .createBy(uid)
+                        .belong(i.getBelong())
                         .createDate(now)
                         .build();
                 result.add(evaluationDocumentDetail);
@@ -1429,6 +1431,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     EvaluationDocumentDetail evaluationDocumentDetail = EvaluationDocumentDetail.builder()
                             .evaluationDocumentId(evaluationDocumentId)
                             .evaluationId(i.getId())
+                            .belong(i.getBelong())
                             .evaluationCode(i.getEvaluationContent())
                             .vendorCode(vendor)
                             .build();
@@ -1564,6 +1567,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .vendorCode(evaluationDocumentIds.get(evaluationId).getVendorCode())
                             .partCode(evaluationDocumentIds.get(evaluationId).getPartCode())
                             .keyFinance(i.getShortenCode())
+                            .belong(i.getBelong())
                             .build();
 
 
@@ -1780,6 +1784,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .evaluationDocumentId(evaluationId)
                             .evaluationId(i.getId())
                             .evaluationCode(i.getEvaluationContent())
+                            .belong(i.getBelong())
                             .vendorCode(evaluationDocumentIds.get(evaluationId).getVendorCode())
                             .build();
 
