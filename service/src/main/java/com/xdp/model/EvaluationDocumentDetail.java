@@ -36,4 +36,5 @@ public class EvaluationDocumentDetail extends PersistableEntity<String> {
     private BigDecimal value; //lưu về giá
     private String keyFinance;
     private String partCode;
+    private Integer belong;
 }

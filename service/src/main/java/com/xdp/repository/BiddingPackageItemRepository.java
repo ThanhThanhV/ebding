@@ -12,6 +12,14 @@ import java.util.*;
 
 @Repository
 public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageItem, String> {
+
+    @Query(value = "select bpi " +
+            "from BiddingPackageItem bpi " +
+            "where bpi.companyId = :companyId " +
+            "and bpi.biddingPackageCode = :biddingPackageCode " +
+            "and bpi.status = :status " +
+            "ORDER BY cast(bpi.itemNumber as integer) " +
+            "")
     Page<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndStatusOrderByItemNumberAsc(Long companyId, String biddingPackageCode, int status, Pageable pageable);
 
     List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String biddingPackageCode, int status);

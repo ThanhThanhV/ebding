@@ -358,8 +358,18 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (command.getState() == null || command.getState().isEmpty()) {
             command.setState(null);
         }
+        Set<String> sync = new HashSet<>();
         if (command.getSyncStatus() == null || command.getSyncStatus().isEmpty()) {
             command.setSyncStatus(null);
+        }
+        if (command.getSyncStatus() != null || !command.getSyncStatus().isEmpty()) {
+            if(command.getSyncStatus().contains("FAIL")) {
+                sync.add("NOT_SYNC");
+                sync.add("NOT_SYNC_PO");
+            }
+            if(command.getSyncStatus().contains("SUCCESS")) {
+                sync.add("SYNCED");
+            }
         }
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
         Date start;
@@ -383,7 +393,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             throw new BusinessException(ex.getMessage());
         }
 
-        Page list = repository.filterAndFind(command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), command.getSyncStatus(), pageable);
+        Page list = repository.filterAndFind(command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), sync, pageable);
         return list;
     }
 
