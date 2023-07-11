@@ -15,6 +15,7 @@ import com.xdp.ebiddinglib.utils.enums.TimeUnitEnum;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
+import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
@@ -146,11 +147,11 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         }
 
 
-        Page biddingInfo = biddingPackageService.filterByCodes(cid, uid, new ArrayList<>(ids), null,null,
-                null,null, null, null, pageable);
+        Page biddingInfo = biddingPackageService.filterByCodes(cid, uid, new ArrayList<>(ids), null, null,
+                null, null, null, null, pageable);
         List<BiddingPackageDto> content = biddingInfo.getContent();
         Map<String, String> biddingMap = new HashMap<>();
-        for (BiddingPackageDto i : content){
+        for (BiddingPackageDto i : content) {
             biddingMap.put(i.getCode(), i.getState());
         }
 
@@ -168,7 +169,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             }
         }
 
-        for (TenderNoticeListDto i : result){
+        for (TenderNoticeListDto i : result) {
             i.setState(biddingMap.get(i.getBiddingCode()));
         }
         return new PageImpl(result, pageable, data.getTotalElements());
@@ -268,7 +269,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             if (statusBidding.contains(item.getBiddingCode()) && item.getType().equals("TBMT")) {
                 item.setStatusBidding("cancel");
             }
-            if (item.getStatusBidding().equals("open") && item.getReleaseBiddingDocumentDate().after(new Date())) {
+            if (CompareUtil.compare(item.getStatusBidding(), "open") && item.getReleaseBiddingDocumentDate().after(new Date())) {
                 item.setStatusBidding("before_open");
             }
         }
@@ -454,7 +455,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             closeBiddingDate = DateToViet.formatDate(tenderNotice.getCloseNewBiddingDate(), "MINUTE", lanuage);
         }
         String releaseDate = "";
-        if (tenderNotice.getReleaseDate() != null ) {
+        if (tenderNotice.getReleaseDate() != null) {
             releaseDate = DateToViet.formatDate(tenderNotice.getReleaseDate(), "DATE", lanuage);
         }
 
@@ -634,7 +635,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     }
 
     @Transactional
-    public void changeStateByBiddingPackage(Long companyId, String biddingPackageCode, String state){
+    public void changeStateByBiddingPackage(Long companyId, String biddingPackageCode, String state) {
         getLogger().info("change status bidding in tender notice by state '{}' of bidding package '{}' ",
                 state, biddingPackageCode);
         Optional<TenderNotice> tenderNoticeOptional = repository.findByBiddingCodeAndTypeAndStatusIn
@@ -652,9 +653,10 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             tenderNotice.setStatusBidding(EXTEND_BIDDING);
         } else if (BiddingPackageEnum.CANCEL.getValue().equals(state)) {
             tenderNotice.setStatusBidding(CANCEL_BIDDING);
-        }else if (BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue().equals(state)) {
+        } else if (BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue().equals(state)) {
             tenderNotice.setStatusBidding(VENDOR_SELECTION_COMPLETE);
-        }if (BiddingPackageEnum.OPEN_TECHNICAL_PROPOSAL.getValue().equals(state)
+        }
+        if (BiddingPackageEnum.OPEN_TECHNICAL_PROPOSAL.getValue().equals(state)
                 || BiddingPackageEnum.OPEN_BIDDING.getValue().equals(state)) {
             tenderNotice.setStatusBidding(CONTRACTOR_EVALUATION);
         }

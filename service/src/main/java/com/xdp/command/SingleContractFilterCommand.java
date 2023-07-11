@@ -24,5 +24,5 @@ public class SingleContractFilterCommand implements Serializable {
     private Set<String> state;
     private Date start;
     private Date end;
-    private Set<String> syncStatus;
+    private String syncStatus;
 }
