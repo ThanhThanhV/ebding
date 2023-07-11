@@ -4,7 +4,6 @@ import com.xdp.dto.BpBdInterface;
 import com.xdp.dto.PortalBiddingPackageInterface;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingPackage;
-import com.xdp.model.PolicyDeployAndTeam;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
@@ -23,6 +22,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (((lower(pa.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    or ((lower(pa.email)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')" +
             "    or ((lower(pa.buyerFullName)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')" +
+            "    or ((lower(pa.prNumbers)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')" +
             "    or (lower(pa.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "  and (pa.state in (:state) or COALESCE(:state, '#') = '#') " +
             "  and (pa.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
