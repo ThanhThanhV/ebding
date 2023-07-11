@@ -1391,6 +1391,11 @@ public class BiddingPackageService implements Loggable {
         // lấy all file of each vendor
         // cấu trúc folder, phân quyền theo key
         // @@@FIXME: SMB_PREFIX --> bổ sung prefix = "" mặc định, ="2024" define trong cấu hình, nếu đường dẫn file thay đổi
-        //
+        List<BiddingPackageVendor> biddingPackageVendors = biddingPackageVendorRepository.filterByMilestone(
+                companyId, biddingPackageCode, BpVendorStateEnum.available(), null);
+
+        if (biddingPackageVendors.size() == 0) return;
+
+
     }
 }
