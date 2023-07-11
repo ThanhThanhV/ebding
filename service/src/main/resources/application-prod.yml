@@ -49,7 +49,7 @@ spring:
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: update
+      ddl-auto: none
     properties:
       hibernate:
         show_sql: true
@@ -121,8 +121,8 @@ nspace:
     expires: 0
     expireAfter: write
   application: ebidding-bsr-service
-  database: qas_ebidding_service
-  schema: ebidding_bsr_service
+  database: eprocure_migrate
+  schema: bus_data
   debugMode: false
   service:
     bsr:

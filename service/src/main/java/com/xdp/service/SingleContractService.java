@@ -362,12 +362,12 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (command.getSyncStatus() == null || command.getSyncStatus().isEmpty()) {
             command.setSyncStatus(null);
         }
-        if (command.getSyncStatus() != null || !command.getSyncStatus().isEmpty()) {
-            if(command.getSyncStatus().contains("FAIL")) {
+        else if (command.getSyncStatus() != null || !command.getSyncStatus().isEmpty()) {
+            if(command.getSyncStatus().equals("FAIL")) {
                 sync.add("NOT_SYNC");
                 sync.add("NOT_SYNC_PO");
             }
-            if(command.getSyncStatus().contains("SUCCESS")) {
+            if(command.getSyncStatus().equals("SUCCESS")) {
                 sync.add("SYNCED");
             }
         }
