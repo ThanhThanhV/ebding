@@ -70,6 +70,7 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private Date costEstUpdate;
     //    exchange rate information
     private BigDecimal exchangeRate;
+    // ngày tỷ giá
     private Date exchangeRateDate;
     @Column(columnDefinition = "nvarchar(255)")
     private String remark;
