@@ -78,4 +78,9 @@ public class DocumentDto {
             return null;
         }
     }
+
+    public Integer getIsPublic() {
+        if (isPublic == null) return 0;
+        return this.isPublic;
+    }
 }
