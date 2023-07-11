@@ -46,6 +46,7 @@ public class DocumentDto {
     private Integer downCount;
     private String signSource; // null (eoffice) or agreement
     private String agreeState; // trạng thái ký nhà thầu
+    private Integer isPublic;
 
 
     public Integer getDownCount() {

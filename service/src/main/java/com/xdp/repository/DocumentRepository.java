@@ -84,7 +84,7 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
 
     @Query(value = "select doc from Document doc " +
             "where doc.biddingPackageCode = :biddingPackageCode " +
-            "and doc.refType in :refTypes " +
+            "and (doc.refType in :refTypes or doc.isPublic = 1) " +
             "and doc.status = :status " +
             "and doc.ref is not null " +
             "order by doc.createDate asc ")
