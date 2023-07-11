@@ -80,4 +80,5 @@ public class EvaluationCriteria extends PersistableEntity<String> {
     private String certificate;
 
     private Integer number;
+    private Integer belong;
 }

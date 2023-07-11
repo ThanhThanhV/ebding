@@ -32,7 +32,7 @@ public class TenderNotice extends PersistableEntity<String> {
     private String biddingName;
     @Column(columnDefinition = "nvarchar(255)")
     private String typeBidding;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String name; //tên dự án/dự toán mua sắm
     private String typeContract; // loại hợp đồng
     @Column(columnDefinition = "nvarchar(255)")

@@ -51,6 +51,7 @@ public class Document extends PersistableEntity<String> {
     private String signSource; // null (eoffice) or agreement
     private String agreeState; // trạng thái ký nhà thầu
     private String createdMasterData; // TRUE / FALSE
+    private String submitPerson; // người submit: nếu do admin thì "system", nếu do vendor submit --> mã vendorCode
 
     public Boolean getHasSecret() {
         if (secret != null) return Boolean.TRUE;

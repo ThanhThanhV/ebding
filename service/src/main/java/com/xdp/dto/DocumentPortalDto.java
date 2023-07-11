@@ -32,6 +32,7 @@ public class DocumentPortalDto {
     private String state;
     private String notes;
     private String code;
+    private String approvalFileId;
     private Integer downCount;
 
     public Integer getDownCount() {

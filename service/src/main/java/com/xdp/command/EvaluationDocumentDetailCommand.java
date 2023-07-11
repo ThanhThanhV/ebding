@@ -28,4 +28,5 @@ public class EvaluationDocumentDetailCommand implements Serializable {
     private String keyFinance;
     private String vendorCode;
     private String partCode;
+    private Integer belong;
 }
