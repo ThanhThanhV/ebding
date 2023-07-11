@@ -116,4 +116,16 @@ public class PortalApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @PostMapping(value = "/document/update-or-create")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity updateOrCreate(@RequestHeader("uid") String userId,
+                                         @RequestHeader("cid") Long companyId,
+                                         @RequestBody byte[] payload) {
+        try {
+            return ResponseUtils.handlerSuccess(portalService.updateOrCreate(companyId, userId, payload));
+        } catch (Exception var5) {
+            return ResponseUtils.handlerException(var5);
+        }
+    }
 }

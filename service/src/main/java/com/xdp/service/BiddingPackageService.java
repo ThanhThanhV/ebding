@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.cache.service.LocalCache;
@@ -1383,7 +1384,7 @@ public class BiddingPackageService implements Loggable {
      * @param companyId
      * @param biddingPackageCode
      */
-    public void moveAndGrantBidsByPackage(Long companyId, String biddingPackageCode) {
+    public void moveAndGrantBidsByPackage(Long companyId, String uid, String biddingPackageCode) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, biddingPackageCode)
                 .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
 
@@ -1392,10 +1393,27 @@ public class BiddingPackageService implements Loggable {
         // cấu trúc folder, phân quyền theo key
         // @@@FIXME: SMB_PREFIX --> bổ sung prefix = "" mặc định, ="2024" define trong cấu hình, nếu đường dẫn file thay đổi
         List<BiddingPackageVendor> biddingPackageVendors = biddingPackageVendorRepository.filterByMilestone(
-                companyId, biddingPackageCode, BpVendorStateEnum.available(), null);
+                companyId, biddingPackageCode, List.of(BpVendorStateEnum.APPROVED.getValue()), null);
 
         if (biddingPackageVendors.size() == 0) return;
 
+        // lấy ra danh sách file, kèm uid,
+        Set<String> docTypeSubmitPortal = new HashSet<>(Arrays.asList(
+                "DOC_TYPE_ADDITIONAL_ATTEND_BIDDING_DOCUMENTARY",
+                "DOC_TYPE_ATTEND_BIDDING_DOCUMENTARY",
+                "DOC_TYPE_TECHNICAL_ATTEND_BIDDING_DOCUMENTARY",
+                "DOC_TYPE_FINANCIAL_ATTEND_BIDDING_DOCUMENTARY",
+                "DOC_TYPE_REOFFER_DOCUMENTARY",
+                "DOC_TYPE_OFFER_PRICE_LIST"
 
+        ));
+        String refType = "BiddingPackagePortal";
+        String refId = biddingPackageCode;
+
+        List<Document> docs = StaticContextAccessor.getBean(DocumentRepository.class).getAllByVendorSubmit(
+                companyId, refType, refId, null, Constants.ENTITY_ACTIVE, docTypeSubmitPortal);
+
+        // gom các document theo createBy, những file ko thể move sang, thì thực hiện gửi lại link storage
+        Log.info("move");
     }
 }

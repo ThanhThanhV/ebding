@@ -118,4 +118,11 @@ public class PortalService extends BasePortalService implements Loggable {
 
         return MapperUtils.map(documentService.trackingDownload(companyId, uid, id, payload, source), DocumentPortalDto.class);
     }
+
+    public DocumentPortalDto updateOrCreate(Long cid, String uid, byte[] payload) {
+        Long companyId = switchCompany(cid);
+//        String source = FromSourceEnum.PORTAL.getValue();
+
+        return MapperUtils.map(documentService.updateOrCreate(payload, uid, companyId), DocumentPortalDto.class);
+    }
 }

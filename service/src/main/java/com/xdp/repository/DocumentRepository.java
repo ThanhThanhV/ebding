@@ -140,4 +140,14 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "order by doc.createDate asc ")
     Page<Document> fitler(Long companyId, String biddingPackageCode, String refId, String refType, String contentType,
                           String type, String state, Pageable pageable);
+
+    @Query(value = "select doc from Document doc " +
+            "where doc.companyId = :companyId " +
+            "and doc.refType = :refType " +
+            "and doc.refId = :refId " +
+            "and (doc.createBy in (:createBy) or COALESCE(:createBy, '#') = '#') " +
+            "and doc.status = :status " +
+            "and doc.type in :docTypeSubmitPortal " +
+            "order by doc.createDate asc ")
+    List<Document> getAllByVendorSubmit(Long companyId, String refType, String refId, List<String> createBy, Integer status, Set<String> docTypeSubmitPortal);
 }
