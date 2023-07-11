@@ -16,7 +16,10 @@ import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.Document;
 import com.xdp.model.VendorUser;
 import com.xdp.repository.TenderNoticeRepository;
+import com.xdp.utils.StringFormat;
 import com.xdp.utils.enums.FromSourceEnum;
+import com.xdp.utils.enums.SignMethodEnum;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -30,6 +33,9 @@ import java.util.stream.Collectors;
 
 @Service
 public class PortalService extends BasePortalService implements Loggable {
+
+    @Value("${nspace.service.storage.PREVIEW_URL:nothing}")
+    public String storagePreviewPublicUrl;
 
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final VendorUserService vendorUserService;
@@ -73,7 +79,18 @@ public class PortalService extends BasePortalService implements Loggable {
     public List<DocumentPortalDto> getDocuments(Long cid, String uid, String refType, String refId) {
         Long companyId = switchCompany(cid);
 
-        return MapperUtils.map(documentService.getForPortal(companyId, uid, refType, refId), DocumentPortalDto.class);
+        List<DocumentDto> documentDtos = documentService.getForPortal(companyId, uid, refType, refId);
+        if (documentDtos.size() > 0) {
+            documentDtos.forEach(doc -> {
+                String fileLink = doc.getApprovalFileId() == null? doc.getRef() : doc.getApprovalFileId();
+                if (!StringFormat.isHttpOrHttpsUrl(fileLink)) {
+                    fileLink = String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, fileLink, companyId);
+                    doc.setRef(fileLink);
+                }
+            });
+        }
+
+        return MapperUtils.map(documentDtos, DocumentPortalDto.class);
     }
 
     @Transactional
