@@ -271,4 +271,15 @@ public class BiddingPackageApi {
 
         return ResponseUtils.handlerSuccess();
     }
+
+    @PostMapping("/move-and-grant/{code}")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity moveAndGrantBidsByPackage(@RequestHeader(value = "cid", required = false) Long companyId,
+                                       @RequestHeader(value = "uid", required = false) String userId,
+                                       @PathVariable("code") String biddingPackageCode) {
+
+        biddingPackageService.moveAndGrantBidsByPackage(companyId, userId, biddingPackageCode);
+
+        return ResponseUtils.handlerSuccess();
+    }
 }
