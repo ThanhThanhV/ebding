@@ -168,5 +168,18 @@ public class DocumentApi extends BaseApi<Document, String> {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @PostMapping(value = "/public/{id}")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
+    public ResponseEntity putPublic(@RequestHeader("cid") Long cid,
+                                       @RequestHeader("uid") String uid,
+                                       @PathVariable("id") String id,
+                                       @RequestBody HashMap<String, Object> payload) {
+        try {
+            return ResponseUtils.handlerSuccess(documentService.putPublic(cid, uid, id, payload));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }
 

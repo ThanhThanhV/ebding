@@ -1055,5 +1055,16 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 //        publisher.publishEvent(new AsyncTestEvent(this));
         return true;
     }
+
+    public DocumentDto putPublic(Long cid, String uid, String id, HashMap<String, Object> payload) {
+        Document document = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+
+        int isPublic = (int) payload.get("isPublic");
+        document.setIsPublic(isPublic);
+        repository.save(document);
+
+        DocumentDto documentDto = MapperUtils.map(document, DocumentDto.class);
+        return documentDto;
+    }
 }
 

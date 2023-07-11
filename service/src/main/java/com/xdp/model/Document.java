@@ -52,6 +52,8 @@ public class Document extends PersistableEntity<String> {
     private String agreeState; // trạng thái ký nhà thầu
     private String createdMasterData; // TRUE / FALSE
     private String submitPerson; // người submit: nếu do admin thì "system", nếu do vendor submit --> mã vendorCode
+    private String movedToServer; // SUCCESS, FAILED, NULL - OR - YET --> DocumentMovedStatusEnum
+    private Integer isPublic; // default null - 0 - unpublic
 
     public Boolean getHasSecret() {
         if (secret != null) return Boolean.TRUE;
