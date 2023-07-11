@@ -198,11 +198,13 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 docs = repository.findByBiddingPackageCodeAndEstimatedAndStatus(refId, ids, Constants.ENTITY_ACTIVE, pageable);
             }
         } else {
+            // loại đi các file do nhà thầu up lên nếu hiển thị trong admin hoặc chỉ hiển thị portal
             Set<String> docTypeSubmitPortal = new HashSet<>(Arrays.asList(
 //                    "DOC_TYPE_ADDITIONAL_ATTEND_BIDDING_DOCUMENTARY",
                     "DOC_TYPE_ATTEND_BIDDING_DOCUMENTARY",
                     "DOC_TYPE_TECHNICAL_ATTEND_BIDDING_DOCUMENTARY",
                     "DOC_TYPE_FINANCIAL_ATTEND_BIDDING_DOCUMENTARY"));
+
             docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId, createBy, Constants.ENTITY_ACTIVE, docTypeSubmitPortal, pageable);
         }
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);

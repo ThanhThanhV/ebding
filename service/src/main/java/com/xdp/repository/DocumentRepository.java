@@ -51,6 +51,7 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
     @Query(value = "select doc from Document doc " +
             "where doc.biddingPackageCode = :biddingPackageCode " +
             "and doc.status = :status " +
+            "and doc.refType <> 'BiddingPackagePortal' " +
             "and doc.state <> 'Completed' " +
             "order by doc.createDate asc ")
     Page<Document> findByBiddingPackageCodeAndStatus(String biddingPackageCode, Integer status, Pageable pageable);
@@ -59,6 +60,7 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "where ((doc.biddingPackageCode = :biddingPackageCode) " +
             "           or (doc.refType = 'EstimateAppraisal' and doc.refId in :ids)) " +
             "and doc.status = :status " +
+            "and doc.refType <> 'BiddingPackagePortal' " +
             "and doc.state <> 'Completed' " +
             "order by doc.createDate asc ")
     Page<Document> findByBiddingPackageCodeAndEstimatedAndStatus(String biddingPackageCode, List<String> ids, Integer status, Pageable pageable);
