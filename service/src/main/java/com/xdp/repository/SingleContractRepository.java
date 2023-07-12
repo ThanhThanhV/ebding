@@ -17,24 +17,11 @@ import java.util.Set;
 @Repository
 public interface SingleContractRepository extends JpaRepository<SingleContract, String>, BaseRepo<SingleContract, String> {
 
+    List<SingleContract> findByCompanyIdAndBiddingCodeAndStateInAndVendorCodeAndActive(Long cid, String biddingCode, Set<String> state, String vendorCode, Boolean active);
 
-    @Query(value = "select doc from SingleContract doc " +
-            "where doc.biddingCode = :biddingCode " +
-            "and doc.status = :status " +
-            "and (lower(doc.partCode) like concat('%', lower(:partCode), '%') or COALESCE(:partCode, '#') = '#') ")
-    List<SingleContract> findByBiddingCodeAndPartCode(String biddingCode, String partCode, Integer status);
-
-    List<SingleContract> findByBiddingCodeAndOrderTypeAndContractType(String biddingCode, String orderType, String contractType);
-
-    List<SingleContract> findByBiddingCodeAndStateIn(String biddingCode, Set<String> state);
-
-    List<SingleContract> findByBiddingCodeAndStateInAndVendorCodeAndActive(String biddingCode, Set<String> state, String vendorCode, Boolean active);
-
-    List<SingleContract> findByBiddingCodeAndStatus(String biddingCode, Integer status);
-
-    Optional<SingleContract> findByPoCodeAndStatus(String biddingCode, Integer status);
-    List<SingleContract> findByContractNumberAndActive(String contractNumber, Boolean active);
-    List<SingleContract> findByBiddingCodeAndActive(String biddingCode, Boolean active);
+    Optional<SingleContract> findByCompanyIdAndPoCodeAndStatus(Long cid, String biddingCode, Integer status);
+    List<SingleContract> findByCompanyIdAndContractNumberAndActive(Long cid, String contractNumber, Boolean active);
+    List<SingleContract> findByCompanyIdAndBiddingCodeAndActive(Long cid, String biddingCode, Boolean active);
 
     @Query(value = "SELECT d " +
             "from SingleContract d " +
@@ -48,11 +35,12 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
             "   OR (lower(d.poCode) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +
             ") " +
             "and ((d.createDate BETWEEN :start AND :end)) " +
+            "and (d.companyId = :companyId) " +
             "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
             "and (d.syncStatus IN :syncStatus OR COALESCE(:syncStatus, '#') = '#') " +
             "and (d.syncEPOStatus IN :syncStatus OR COALESCE(:syncStatus, '#') = '#') " +
             "and (d.versionBidding = :versionBidding OR COALESCE(:versionBidding, '#') = '#') " +
             "order by d.createDate desc " +
             "")
-    Page filterAndFind(String letter, Date start, Date end, Set<String> state, String character, String versionBidding, Set<String> syncStatus, Pageable pageable);
+    Page filterAndFind(Long companyId, String letter, Date start, Date end, Set<String> state, String character, String versionBidding, Set<String> syncStatus, Pageable pageable);
 }
