@@ -772,11 +772,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 } else evaluationDocument.setResult("FAIL");
             } else if (evaluationMethod.equals("COMBINE")) {
                 // check xem đủ điểm kxi thuật k
-                if (evaluationDocument.getMinScore() <= totalScore && totalScore <= totalMaxScore) {
-                    evaluationDocument.setResult("PASS");
-                } else evaluationDocument.setResult("FAIL");
-                // check xem có đánh giá đạt hết k
-                if (countPass == countTotal) {
+                if (evaluationDocument.getMinScore() <= totalScore && totalScore <= totalMaxScore && countPass == countTotal) {
                     evaluationDocument.setResult("PASS");
                 } else evaluationDocument.setResult("FAIL");
             } else {//{ (evaluationMethod.equals("PASS_OR_FAIL")) {
@@ -906,11 +902,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 } else newEvaluationDocument.setResult("FAIL");
             } else if (evaluationMethod.equals("COMBINE")) {
                 // check xem đủ điểm kxi thuật k
-                if (newEvaluationDocument.getMinScore() <= totalScore && totalScore <= totalMaxScore) {
-                    newEvaluationDocument.setResult("PASS");
-                } else newEvaluationDocument.setResult("FAIL");
-                // check xem có đánh giá đạt hết k
-                if (countPass == countTotal) {
+                if (newEvaluationDocument.getMinScore() <= totalScore && totalScore <= totalMaxScore  && countPass == countTotal) {
                     newEvaluationDocument.setResult("PASS");
                 } else newEvaluationDocument.setResult("FAIL");
             } else {//{ (evaluationMethod.equals("PASS_OR_FAIL")) {
