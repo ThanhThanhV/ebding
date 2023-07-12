@@ -746,7 +746,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
                 } else if (evaluationMethod.equals("PASS_OR_FAIL") && evaluationDocument.getEvaluationType().contains("KTTHL")) {
                     countPass++;
-                } else if (evaluationMethod.equals("COMBINE") && i.getPass() == null) {
+                } else if (evaluationMethod.equals("COMBINE") && (i.getBelong() == null ? 0 : i.getBelong()) == 2) {
                     totalScore += i.getScore() == null ? 0 : i.getScore();
                     totalMaxScore += i.getMaxScore() == null ? 1 : i.getMaxScore();
                 } else { //if (evaluationMethod.equals("PASS_OR_FAIL")) {

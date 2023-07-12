@@ -23,8 +23,6 @@ public interface EvaluationDocumentRepository extends BaseRepo<EvaluationDocumen
 
     List<EvaluationDocument> findByCompanyIdAndVendorCodeAndEmployeeIdAndBiddingCodeAndTypeAndActiveAndStatus(Long companyId, String vendorCode, String employeeId, String biddingCode, String type, Boolean active, int status);
 
-    List<EvaluationDocument> findByVendorCodeAndEmployeeIdAndBiddingCodeAndTypeAndTaskAndStatus(String vendorCode, String employeeId, String biddingCode, String type, Integer task, int status);
-
     List<EvaluationDocument> findByCompanyIdAndBiddingCodeAndTypeAndFinalEvaluationAndStatusAndActive(Long companyId, String biddingCode, String type, Boolean finalEvaluation, int status, Boolean active);
 
     List<EvaluationDocument> findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActive(Long companyId, String biddingCode, String type, String evaluationType, int status, String reOffer, Boolean active);
@@ -47,8 +45,6 @@ public interface EvaluationDocumentRepository extends BaseRepo<EvaluationDocumen
 
     List<EvaluationDocument> findByCompanyIdAndBiddingCodeAndTypeAndStatusAndEvaluationTypeAndActive(Long companyId, String biddingCode, String type, int status, String evaluationType, Boolean active);
 
-    List<EvaluationDocument> findByBiddingCodeAndTypeAndStatusAndEvaluationTypeAndReOfferAndActive(String biddingCode, String type, int status, String evaluationType, String reOffer, Boolean active);
-
     List<EvaluationDocument> findByCompanyIdAndBiddingCodeAndStateAndFinalEvaluationAndStatusAndActive(Long companyId, String biddingCode, String state, Boolean finalEvaluation, int status, Boolean active);
 
     List<EvaluationDocument> findByCompanyIdAndBiddingCodeAndStateNotAndFinalEvaluationAndStatusAndActive(Long companyId, String biddingCode, String state, Boolean finalEvaluation, int status, Boolean active);
@@ -59,13 +55,9 @@ public interface EvaluationDocumentRepository extends BaseRepo<EvaluationDocumen
 
     List<EvaluationDocument> findByCompanyIdAndBiddingCodeAndStateAndTypeAndFinalEvaluationAndStatusAndActive(Long companyId, String biddingCode, String state, String type, Boolean finalEvaluation, int status, Boolean active);
 
-    List<EvaluationDocument> findByBiddingCodeAndStateAndEvaluationTypeAndFinalEvaluationAndVendorCodeAndStatus(String biddingCode, String state, String evaluationType, Boolean finalEvaluation, String vendorCode, int status);
-
     List<EvaluationDocument> findByCompanyIdAndStateAndFinalEvaluationAndStatusAndActive(Long companyId, String state, Boolean finalEvaluation, int status, Boolean active);
 
     List<EvaluationDocument> findByCompanyIdAndBiddingCodeAndEvaluationTypeAndVendorCodeAndTypeAndStatusAndActiveOrderByEvaluationDateDesc(Long companyId, String biddingCode, String evaluationType, String vendorCode, String type, int status, Boolean active);
-
-    List<EvaluationDocument> findByBiddingCodeAndEvaluationTypeAndTypeAndStatus(String biddingCode, String evaluationType, String type, int status);
 
     List<EvaluationDocument> findByCompanyIdAndBiddingCodeAndEvaluationTypeAndTypeAndStatusAndReOfferAndActive(Long companyId, String biddingCode, String evaluationType, String type, int status, String reOffer, Boolean active);
 
@@ -73,11 +65,7 @@ public interface EvaluationDocumentRepository extends BaseRepo<EvaluationDocumen
 
     List<EvaluationDocument> findByCompanyIdAndGroupEvaluationAndActive(Long companyId, String groupEvaluation, Boolean active);
 
-    List<EvaluationDocument> findByTypeAndFinalEvaluationAndStateAndStatusAndActive(String type, Boolean finalEvaluation, String state, int status, Boolean active);
-
     List<EvaluationDocument> findByCompanyIdAndTypeAndFinalEvaluationAndStateIsNotNullAndStatusAndActive(Long companyId, String type, Boolean finalEvaluation, int status, Boolean active);
-
-    List<EvaluationDocument> findByTypeAndFinalEvaluationAndStateNotAndStatusAndActive(String type, Boolean finalEvaluation, String state, int status, Boolean active);
 
     List<EvaluationDocument> findByCompanyIdAndBiddingCodeAndTypeAndStatusAndReOfferAndActive(Long companyId, String biddingCode, String type, int status, String reOffer, Boolean active);
 }
