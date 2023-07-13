@@ -25,6 +25,7 @@ import com.xdp.utils.enums.*;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -76,6 +77,7 @@ public class BiddingPackageService implements Loggable {
     private final VspPartRepository vspPartRepository;
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
     private final PermissionService permissionService;
+    private final MoveJoinBriefService moveJoinBriefService;
 
     private LocalCache<String, String> biddingPackageCache;
 
@@ -1395,7 +1397,7 @@ public class BiddingPackageService implements Loggable {
         List<BiddingPackageVendor> biddingPackageVendors = biddingPackageVendorRepository.filterByMilestone(
                 companyId, biddingPackageCode, List.of(BpVendorStateEnum.APPROVED.getValue()), null);
 
-        if (biddingPackageVendors.size() == 0) return;
+        if (biddingPackageVendors.size() == 0) throw new BusinessException("vendor_not_found_for_move_file");
 
         // lấy ra danh sách file, kèm uid,
         Set<String> docTypeSubmitPortal = new HashSet<>(Arrays.asList(
@@ -1413,7 +1415,134 @@ public class BiddingPackageService implements Loggable {
         List<Document> docs = StaticContextAccessor.getBean(DocumentRepository.class).getAllByVendorSubmit(
                 companyId, refType, refId, null, Constants.ENTITY_ACTIVE, docTypeSubmitPortal);
 
+        if (docs.size() == 0) throw new BusinessException("document_is_empty_for_move_file");
         // gom các document theo createBy, những file ko thể move sang, thì thực hiện gửi lại link storage
+
+        String rootPath = String.format("%s%s", SMB_PREFIX, biddingPackage.getPath());
+        List<SmbFolderCommand.FolderCommand> smbFolder = new ArrayList<>();
+        List<SmbFileCommand.FileCommand> files = new ArrayList<>();
+        HashMap<String, HashMap<String, List<String>>> acl = new HashMap<>();
+
+        // create acl
+        List<String> memberNames = this.getDeploymentMembers(companyId, "system", biddingPackageCode);
+        if (!memberNames.isEmpty()) {
+            HashMap<String, List<String>> aclAdd = new HashMap<>();
+            memberNames.forEach(member -> {
+                aclAdd.put(member, List.of(Constants.ACL_PERMISSION_READ_EXECUTE)); // "RX - permission"
+            });
+            // add to buyer --> RX and W
+            aclAdd.put(biddingPackage.getEmail().split("@")[0], List.of(Constants.ACL_PERMISSION_READ_EXECUTE, Constants.ACL_PERMISSION_WRITE));
+            acl.put(Constants.ACL_ACTION_ADD, aclAdd);
+        }
+
+        // <userid, path>
+        HashMap<String, String> vendorMap = new HashMap<>();
+        HashMap<String, String> docMap = new HashMap<>();
+        // <fileId(notes), object>
+        HashMap<String, Document> docLog = new HashMap<>();
+        vendorMap.put("0", rootPath);
+
+        biddingPackageVendors.forEach(vendor -> {
+            String vendorAlias = vendor.getShortName() != null? vendor.getShortName() : vendor.getFormalName();
+            vendorMap.put(vendor.getUserId(), String.format("%s/%s", rootPath, vendorAlias));
+        });
+
+        for(Map.Entry<String, String> entry : vendorMap.entrySet()) {
+            smbFolder.add(
+                    SmbFolderCommand.FolderCommand.builder()
+                            .dest(entry.getValue())
+                            .acl(acl)
+                            .build()
+            );
+        }
+        // folder for grant
+        SmbFolderCommand smbFolderCommand = SmbFolderCommand.builder()
+                .provider(Constants.SMB_PROVIDER)
+                .folder(smbFolder)
+                .build();
+
+        // group files for move and grant
+        docs.forEach(doc -> {
+            if (DocumentMovedStatusEnum.SUCCESS.getValue().equals(doc.getMovedToServer())) return;
+            if (!vendorMap.containsKey(doc.getCreateBy())) return;
+            if (docLog.containsKey(doc.getNotes())) return;
+
+            //String filePath = String.format("%s/%s", vendorMap.get(doc.getCreateBy()), doc.getName());
+            files.add(
+                    SmbFileCommand.FileCommand.builder()
+                            .id(doc.getNotes()) // fileId
+                            .name(doc.getName())
+                            .dest(vendorMap.get(doc.getCreateBy()))
+//                                .acl(acl)
+                            .acl(new HashMap<>()) // set no acl when move file
+                            .build()
+            );
+            docLog.put(doc.getNotes(), doc);
+        });
+
+        if (files.isEmpty()) throw new BusinessException("have_been_not_files_to_move");
+        // file for grant
+        SmbFileCommand smbFileCommand = SmbFileCommand.builder()
+                .provider(Constants.SMB_PROVIDER)
+                .file(files)
+                .build();
+
+        //step 1: move file without acl
+        int loop = 1;
+        boolean grant = false;
+        SmbFileCommand movingSmbFileCommand = MapperUtils.map(smbFileCommand, SmbFileCommand.class);
+        while (loop >= 0) {
+            // process move and grant file/folder
+            HashMap<String, HashMap<String, SmbResponseDto>> result = new HashMap<>();
+
+            result = moveJoinBriefService.moveFileAndGrant(companyId, movingSmbFileCommand, biddingPackageCode);
+            if (result.isEmpty()) {
+                loop -= 1;
+                continue;
+            }
+
+            HashMap<String, SmbResponseDto> successFiles = result.getOrDefault("success", new HashMap<>());
+            HashMap<String, SmbResponseDto> failedFiles = result.getOrDefault("error", new HashMap<>());
+
+            if (successFiles.isEmpty()) {
+                loop -= 1;
+                continue;
+            }
+            for(Map.Entry<String, SmbResponseDto> _file : successFiles.entrySet()) {
+                docLog.get(_file.getKey()).setMovedToServer(DocumentMovedStatusEnum.SUCCESS.getValue());
+            }
+
+            grant = true;
+
+            if (failedFiles.isEmpty()) {
+                // nếu ko có file lỗi khi moving, thực hiện sang step 2: phân quyền
+                break;
+            }
+            else {
+                // nếu có lỗi move file, thực hiện move lại các file lỗi
+                List<SmbFileCommand.FileCommand> smbFiles = new ArrayList<>();
+                movingSmbFileCommand.getFile().forEach(f -> {
+                    if (failedFiles.containsKey(f.getId())) {
+                        smbFiles.add(f);
+                        docLog.get(f.getId()).setMovedToServer(DocumentMovedStatusEnum.FAILED.getValue());
+                    }
+                });
+                movingSmbFileCommand.setFile(smbFiles);
+            }
+        }
+
+        if (grant) {
+            // save docLog --> status of document
+//            StaticContextAccessor.getBean(DocumentRepository.class).saveAll(docs);
+            //step 2: update acl
+            SmbFileCommand smbHasAcl = MapperUtils.map(smbFileCommand, SmbFileCommand.class);
+            smbHasAcl.getFile().forEach(file -> {
+                file.setAcl(acl);
+            });
+            moveJoinBriefService.updateFileGrant(companyId, smbFileCommand, biddingPackageCode);
+            //step 3: grant folder
+            moveJoinBriefService.updateFolderGrant(companyId, smbFolderCommand, biddingPackageCode);
+        }
         Log.info("move");
     }
 }
