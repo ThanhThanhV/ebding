@@ -53,12 +53,12 @@ public class PortalService extends BasePortalService implements Loggable {
     }
 
     public BiddingPackageVendor registryBiddingPackage(Long cid, String uid, RegistryBiddingPackageCommand cmd) {
-        Long companyId = switchCompany(cid);
+        Long companyId = getCacheCompanyByCompanyId(cid);
         return biddingPackageVendorService.registryBiddingPackage(companyId, uid, cmd);
     }
 
     public Page<PortalTenderNoticeDto> getBiddingPackage(Long cid, String uid, String query, List<String> state, Pageable pageable) {
-        Long companyId = switchCompany(cid);
+        Long companyId = getCacheCompanyByCompanyId(cid);
 
         if (state == null || state.isEmpty()) {
             state = null;
@@ -71,13 +71,13 @@ public class PortalService extends BasePortalService implements Loggable {
     }
 
     public VendorUser getVendorByUser(Long cid, String uid, String portalUserId) {
-        Long companyId = switchCompany(cid);
+        Long companyId = getCacheCompanyByCompanyId(cid);
 
         return vendorUserService.getByUser(companyId, uid, portalUserId);
     }
 
     public List<DocumentPortalDto> getDocuments(Long cid, String uid, String refType, String refId) {
-        Long companyId = switchCompany(cid);
+        Long companyId = getCacheCompanyByCompanyId(cid);
 
         List<DocumentDto> documentDtos = documentService.getForPortal(companyId, uid, refType, refId);
         if (documentDtos.size() > 0) {
@@ -95,7 +95,7 @@ public class PortalService extends BasePortalService implements Loggable {
 
     @Transactional
     public List<DocumentPortalDto> submitBiddingPackageDocument(Long cid, String uid, SubmitBiddingPackageDocumentCommand cmd) {
-        Long companyId = switchCompany(cid);
+        Long companyId = getCacheCompanyByCompanyId(cid);
         // validate by biddingPackage
         BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.submitBiddingPackageDocument(
                 companyId, cmd.getBiddingPackageCode(), cmd.getPartNumbers(), uid);
@@ -107,20 +107,20 @@ public class PortalService extends BasePortalService implements Loggable {
 
     public List<DocumentPortalDto> getDocumentSubmits(Long cid, String uid, String refType, String refId,
                                                       String createBy, List<String> docTypes) {
-        Long companyId = switchCompany(cid);
+        Long companyId = getCacheCompanyByCompanyId(cid);
 
         return MapperUtils.map(documentService.getForPortalByDocType(companyId, refType, refId, createBy, docTypes), DocumentPortalDto.class);
     }
 
     public DocumentPortalDto trackingDownload(Long cid, String uid, String id, Object payload) {
-        Long companyId = switchCompany(cid);
+        Long companyId = getCacheCompanyByCompanyId(cid);
         String source = FromSourceEnum.PORTAL.getValue();
 
         return MapperUtils.map(documentService.trackingDownload(companyId, uid, id, payload, source), DocumentPortalDto.class);
     }
 
     public DocumentPortalDto updateOrCreate(Long cid, String uid, byte[] payload) {
-        Long companyId = switchCompany(cid);
+        Long companyId = getCacheCompanyByCompanyId(cid);
 //        String source = FromSourceEnum.PORTAL.getValue();
 
         return MapperUtils.map(documentService.updateOrCreate(payload, uid, companyId), DocumentPortalDto.class);
