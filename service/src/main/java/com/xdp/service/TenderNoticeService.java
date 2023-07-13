@@ -556,7 +556,9 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         }
         TenderNotice result = check.get();
         result.setStatus(Constants.STATE_COMPLETED);
-        result.setStatusBidding(OPEN_BIDDING);
+        if (result.getStatusBidding() == null){
+            result.setStatusBidding(OPEN_BIDDING);
+        }
         result.setUpdateBy(uid);
         Date now = new Date();
         result.setPostDate(now);

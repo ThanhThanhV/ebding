@@ -1,5 +1,7 @@
 package com.xdp.service;
 
+import com.esotericsoftware.minlog.Log;
+import com.xdp.cache.service.LocalCache;
 import com.xdp.cache.service.RedisCache;
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.dto.SystemConfigContentDto;
@@ -8,7 +10,9 @@ import com.xdp.kafka.service.EventPublish;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.repository.SystemConfigRepository;
+import org.springframework.beans.factory.annotation.Value;
 
+import javax.annotation.PostConstruct;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -16,6 +20,13 @@ public abstract class BasePortalService {
     public final static String SYSTEM_CACHE_PREFIX = "system_config";
     private final Long masterCompanyId;
     private RedisCacheManager redisCacheManager;
+    private Map<Long, Long> cacheGroup;
+
+    @PostConstruct
+    public void init() {
+        cacheGroup = new HashMap<>();
+    }
+
     public BasePortalService(RedisCacheManager _redisCacheManager) {
         this.masterCompanyId = null;
         this.redisCacheManager = _redisCacheManager;
@@ -44,6 +55,21 @@ public abstract class BasePortalService {
         } else {
             return config.getSource();
         }
+    }
+
+    public Long getCacheCompanyByCompanyId(Long companyId) {
+        //set cache
+        if (!cacheGroup.containsKey(companyId)) {
+            try {
+                Long response = switchCompany(companyId);
+                if (response != null) {
+                    cacheGroup.put(companyId, response);
+                }
+            } catch (Exception ex) {
+                Log.error(ex.getMessage());
+            }
+        }
+        return cacheGroup.get(companyId);
     }
 
     public <ID> Map<ID, Map<String, Object>> fetchData(RedisCache<ID, Map<String, Object>> redisCache, Map<ID, Map<String, Object>> dataFetch, Map<ID, Map<String, Object>> results) {

@@ -191,6 +191,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         for (SingleContractItem detail : command.getItems()) {
             SingleContractItem itemSave = MapperUtils.map(detail, SingleContractItem.class);
             itemSave.setWOdescription(detail.getWOdescription());
+            itemSave.setCompanyId(cid);
             itemSave.setWOCode(detail.getWOCode());
             itemSave.setSingleContractId(result.getId());
             itemList.add(itemSave);
@@ -359,16 +360,22 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             command.setState(null);
         }
         Set<String> sync = new HashSet<>();
+        Set<String> syncPO = new HashSet<>();
         if (command.getSyncStatus() == null || command.getSyncStatus().isEmpty()) {
             command.setSyncStatus(null);
         }
-        else if (command.getSyncStatus() != null || !command.getSyncStatus().isEmpty()) {
+        else if (command.getSyncStatus() != null && !command.getSyncStatus().isEmpty()) {
             if(command.getSyncStatus().equals("FAIL")) {
                 sync.add("NOT_SYNC");
-                sync.add("NOT_SYNC_PO");
+                sync.add("");
+                sync.add("SYNCED");
+
+                syncPO.add("");
+                syncPO.add("NOT_SYNC_PO");
             }
             if(command.getSyncStatus().equals("SUCCESS")) {
                 sync.add("SYNCED");
+                syncPO.add("SYNCED");
             }
         }
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
@@ -392,8 +399,18 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         } catch (ParseException ex) {
             throw new BusinessException(ex.getMessage());
         }
+        Page list;
+        if (command.getSyncStatus() == null){
+            sync = null;
+            syncPO = null;
+            list = repository.filterAndFindSuccess(cid, command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), sync, syncPO, pageable);
+        }
+        else if (command.getSyncStatus().equals("FAIL")) {
+            list = repository.filterAndFindFail(cid, command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), sync, syncPO, pageable);
+        }
+        else
+            list = repository.filterAndFindSuccess(cid, command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), sync, syncPO, pageable);
 
-        Page list = repository.filterAndFind(cid, command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), sync, pageable);
         return list;
     }
 

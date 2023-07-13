@@ -17,7 +17,7 @@ public class TestPortalService extends BasePortalService implements Loggable {
 
     @SwitchCompany
     public boolean testSwitchCid(Long cid, Pageable pageable) throws Exception {
-        Long masterCompanyId = this.switchCompany(cid);
+        Long masterCompanyId = this.getCacheCompanyByCompanyId(cid);
         return false;
     }
 }
