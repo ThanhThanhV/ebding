@@ -693,6 +693,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Long totalScore = 0L; //
             Long totalMaxScore = 0L;
             int countPass = 0;  // số tiêu chi đánh giá đạt trong 1 tiêu
+            int countTotal = 0;  // số tiêu chi đánh giá đạt trong 1 tiêu
             Date now = new Date();
             String evaluationMethod = evaluationDocument.getEvaluationMethod();
 
@@ -746,9 +747,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
                 } else if (evaluationMethod.equals("PASS_OR_FAIL") && evaluationDocument.getEvaluationType().contains("KTTHL")) {
                     countPass++;
-                } else if (evaluationMethod.equals("COMBINE") && i.getPass() == null) {
+                } else if (evaluationMethod.equals("COMBINE") && (i.getBelong() == null ? 0 : i.getBelong()) == 2) {
                     totalScore += i.getScore() == null ? 0 : i.getScore();
                     totalMaxScore += i.getMaxScore() == null ? 1 : i.getMaxScore();
+                } else if (evaluationMethod.equals("COMBINE") && (i.getBelong() == null ? 0 : i.getBelong()) == 1) {
+                    countTotal++;
+                    if (i.getPass() == null) continue;
+                    if (List.of("YES", "NA").contains(i.getPass().toUpperCase())) {
+                        countPass++;
+                    }
                 } else { //if (evaluationMethod.equals("PASS_OR_FAIL")) {
                     // check loại đánh giá là đat/không đạt
                     if (i.getPass() == null) continue;
@@ -759,8 +766,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             }
 
-            if (evaluationMethod.equals("MARK") || evaluationMethod.equals("COMBINE")) {
+            if (evaluationMethod.equals("MARK")) {
                 if (evaluationDocument.getMinScore() <= totalScore && totalScore <= totalMaxScore) {
+                    evaluationDocument.setResult("PASS");
+                } else evaluationDocument.setResult("FAIL");
+            } else if (evaluationMethod.equals("COMBINE")) {
+                // check xem đủ điểm kxi thuật k
+                if (evaluationDocument.getMinScore() <= totalScore && totalScore <= totalMaxScore && countPass == countTotal) {
                     evaluationDocument.setResult("PASS");
                 } else evaluationDocument.setResult("FAIL");
             } else {//{ (evaluationMethod.equals("PASS_OR_FAIL")) {
@@ -828,6 +840,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Long totalScore = 0L; //
             Long totalMaxScore = 0L;
             int countPass = 0;  // số tiêu chi đánh giá đạt trong 1 tiêu
+            int countTotal = 0;  // số tiêu chi đánh giá đạt trong 1 tiêu
             Date now = new Date();
             String evaluationMethod = newEvaluationDocument.getEvaluationMethod();
 
@@ -865,9 +878,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
                 } else if (evaluationMethod.equals("PASS_OR_FAIL") && newEvaluationDocument.getEvaluationType().contains("KTTHL")) {
                     countPass++;
-                } else if (evaluationMethod.equals("COMBINE") && i.getPass() == null) {
+                } else if (evaluationMethod.equals("COMBINE") && (i.getBelong() == null ? 0 : i.getBelong()) == 2) {
                     totalScore += i.getScore() == null ? 0 : i.getScore();
                     totalMaxScore += i.getMaxScore() == null ? 1 : i.getMaxScore();
+                } else if (evaluationMethod.equals("COMBINE") && (i.getBelong() == null ? 0 : i.getBelong()) == 1) {
+                    countTotal++;
+                    if (i.getPass() == null) continue;
+                    if (List.of("YES", "NA").contains(i.getPass().toUpperCase())) {
+                        countPass++;
+                    }
                 } else { //if (evaluationMethod.equals("PASS_OR_FAIL")) {
                     // check loại đánh giá là đat/không đạt
                     if (i.getPass() == null) continue;
@@ -877,8 +896,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 }
             }
 
-            if (evaluationMethod.equals("MARK") || evaluationMethod.equals("COMBINE")) {
+            if (evaluationMethod.equals("MARK")) {
                 if (newEvaluationDocument.getMinScore() <= totalScore && totalScore <= totalMaxScore) {
+                    newEvaluationDocument.setResult("PASS");
+                } else newEvaluationDocument.setResult("FAIL");
+            } else if (evaluationMethod.equals("COMBINE")) {
+                // check xem đủ điểm kxi thuật k
+                if (newEvaluationDocument.getMinScore() <= totalScore && totalScore <= totalMaxScore  && countPass == countTotal) {
                     newEvaluationDocument.setResult("PASS");
                 } else newEvaluationDocument.setResult("FAIL");
             } else {//{ (evaluationMethod.equals("PASS_OR_FAIL")) {
