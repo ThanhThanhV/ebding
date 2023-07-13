@@ -38,9 +38,30 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
             "and (d.companyId = :companyId) " +
             "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
             "and ((d.syncStatus IN :syncStatus OR COALESCE(:syncStatus, '#') = '#') " +
-            "or (d.syncEPOStatus IN :syncStatus OR COALESCE(:syncStatus, '#') = '#')) " +
+            "or (d.syncEPOStatus IN :syncStatusPO OR COALESCE(:syncStatus, '#') = '#')) " +
             "and (d.versionBidding = :versionBidding OR COALESCE(:versionBidding, '#') = '#') " +
             "order by d.createDate desc " +
             "")
-    Page filterAndFind(Long companyId, String letter, Date start, Date end, Set<String> state, String character, String versionBidding, Set<String> syncStatus, Pageable pageable);
+    Page filterAndFindFail(Long companyId, String letter, Date start, Date end, Set<String> state, String character, String versionBidding, Set<String> syncStatus, Set<String> syncStatusPO, Pageable pageable);
+
+    @Query(value = "SELECT d " +
+            "from SingleContract d " +
+            "where (((lower(d.biddingCode) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
+            "   OR (lower(d.biddingName) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
+            "and (((lower(d.biddingCode) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')) " +
+            "   OR (lower(d.biddingName) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +
+            "   OR (lower(d.contractNumber) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +
+            "   OR (lower(d.contractNumber) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +
+            "   OR (lower(d.contractName) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +
+            "   OR (lower(d.poCode) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +
+            ") " +
+            "and ((d.createDate BETWEEN :start AND :end)) " +
+            "and (d.companyId = :companyId) " +
+            "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
+            "and (d.syncStatus IN :syncStatus OR COALESCE(:syncStatus, '#') = '#') " +
+            "and (d.syncEPOStatus IN :syncStatusPO OR COALESCE(:syncStatus, '#') = '#') " +
+            "and (d.versionBidding = :versionBidding OR COALESCE(:versionBidding, '#') = '#') " +
+            "order by d.createDate desc " +
+            "")
+    Page filterAndFindSuccess(Long companyId, String letter, Date start, Date end, Set<String> state, String character, String versionBidding, Set<String> syncStatus, Set<String> syncStatusPO, Pageable pageable);
 }
