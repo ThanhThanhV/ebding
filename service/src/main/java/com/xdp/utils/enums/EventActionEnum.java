@@ -12,7 +12,8 @@ public enum EventActionEnum {
     UPDATE("UPDATE"),
     LIKE("LIKE"),
     APPROVE("APPROVE"),
-    REJECT("REJECT");
+    REJECT("REJECT"),
+    MOVE_FILE_TO_SERVER("MOVE_FILE_TO_SERVER");
 
     private final String value;
     EventActionEnum(String value){

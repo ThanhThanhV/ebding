@@ -9,6 +9,7 @@ import lombok.extern.log4j.Log4j2;
 
 import javax.validation.constraints.NotNull;
 import java.io.Serializable;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 
@@ -52,6 +53,7 @@ public class SmbBiddingInfoCommand implements Serializable {
     private String provider;
     private String rootPath; // mã số thuế
     private List<VendorCommand> vendors;
+    private HashMap<String, HashMap<String, List<String>>> acl;
 
     @Data
     @Builder
@@ -63,6 +65,7 @@ public class SmbBiddingInfoCommand implements Serializable {
         private String shortName;
         @NotNull
         private String formalName;
+        private String userId;
         private String taxCode; // mã số thuế
         private String folderPath; // mã số thuế
         private List<FileCommand> files;
@@ -74,12 +77,12 @@ public class SmbBiddingInfoCommand implements Serializable {
     @Log4j2
     public static class FileCommand implements Serializable{
         @NotNull
-        private String id;
-        @NotNull
+        private String docId;
+        private String fileId;
         private String name;
-        private String folderPath;
+//        private String folderPath;
         private String copiedStatus;
-        private String copiedDate;
+        private Date copiedDate;
         private String manualUrl;
     }
 }

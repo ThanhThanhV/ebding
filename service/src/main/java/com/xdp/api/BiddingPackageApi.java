@@ -278,8 +278,10 @@ public class BiddingPackageApi {
                                        @RequestHeader(value = "uid", required = false) String userId,
                                        @PathVariable("code") String biddingPackageCode) {
 
-        biddingPackageService.moveAndGrantBidsByPackage(companyId, userId, biddingPackageCode);
-
-        return ResponseUtils.handlerSuccess();
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageService.moveAndGrantBidsByPackage(companyId, userId, biddingPackageCode));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
     }
 }
