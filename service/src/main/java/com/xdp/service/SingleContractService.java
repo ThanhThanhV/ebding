@@ -365,17 +365,17 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             command.setSyncStatus(null);
         }
         else if (command.getSyncStatus() != null && !command.getSyncStatus().isEmpty()) {
-            if(command.getSyncStatus().equals("FAIL")) {
+            if(command.getSyncStatus().equals("NOT_SYNC")) {
                 sync.add("NOT_SYNC");
-                sync.add("");
-                sync.add("SYNCED");
-
-                syncPO.add("");
-                syncPO.add("NOT_SYNC_PO");
+                syncPO = null;
             }
-            if(command.getSyncStatus().equals("SUCCESS")) {
-                sync.add("SYNCED");
+            if(command.getSyncStatus().equals("NOT_SYNC_PO")) {
+                syncPO.add("NOT_SYNC_PO");
+                sync = null;
+            }
+            if(command.getSyncStatus().equals("SYNCED")) {
                 syncPO.add("SYNCED");
+                sync.add("SYNCED");
             }
         }
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
@@ -404,9 +404,6 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             sync = null;
             syncPO = null;
             list = repository.filterAndFindSuccess(cid, command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), sync, syncPO, pageable);
-        }
-        else if (command.getSyncStatus().equals("FAIL")) {
-            list = repository.filterAndFindFail(cid, command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), sync, syncPO, pageable);
         }
         else
             list = repository.filterAndFindSuccess(cid, command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), sync, syncPO, pageable);
