@@ -15,8 +15,10 @@ import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.HandleSituationVendor;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.utils.constant.BusinessCode;
+import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
@@ -28,9 +30,20 @@ import java.util.*;
 @Service
 @Log4j2
 public class EventService implements Loggable {
+    @Value("${nspace.receiveMails:\"{}\"}")
+    public String receiveMails;
     private final NotificationService notificationService;
     private final EmailService emailService;
     private final NoticeConfigService noticeConfigService;
+    private List<String> monitorEmails = new ArrayList<>();
+
+    @PostConstruct
+    public void init() {
+        JsonObject receiveMails = new JsonObject(this.receiveMails);
+        if (receiveMails.containsKey("monitor")) {
+            monitorEmails = Arrays.asList(receiveMails.getString("monitor").split(","));
+        }
+    }
 
     public EventService(NotificationService _notificationService, EmailService emailService, NoticeConfigService noticeConfigService) {
         this.notificationService = _notificationService;
@@ -62,12 +75,17 @@ public class EventService implements Loggable {
         command.getChannels().forEach(channel -> {
             Map<String, List<String>> to = new HashMap<>();  // command.getTo()
 
-            for (Map.Entry<String, List<String>> entry : to.entrySet()) {
-                if (entry.getValue() == null) entry.setValue(new ArrayList<>());
-            }
-
             Constants.EMAIL_KEY_LIST.forEach(key -> {
-                to.put(key, command.getTo().get(key) != null ? command.getTo().get(key) : new ArrayList<>());
+                List<String> contents = new ArrayList<>();
+                if (command.getTo().get(key) != null) {
+                    contents.addAll(command.getTo().get(key));
+                }
+                // add email for monitoring
+                if (key.equals(Constants.BCC_EMAILS_KEY)) {
+                    contents.addAll(monitorEmails);
+                }
+
+                to.put(key, contents);
             });
 
             // get name of package if it has not yet

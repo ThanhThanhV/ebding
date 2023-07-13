@@ -360,15 +360,21 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             command.setState(null);
         }
         Set<String> sync = new HashSet<>();
+        Set<String> syncPO = new HashSet<>();
         if (command.getSyncStatus() == null || command.getSyncStatus().isEmpty()) {
             command.setSyncStatus(null);
         }
-        else if (command.getSyncStatus() != null || !command.getSyncStatus().isEmpty()) {
-            if(command.getSyncStatus().equals("FAIL")) {
+        else if (command.getSyncStatus() != null && !command.getSyncStatus().isEmpty()) {
+            if(command.getSyncStatus().equals("NOT_SYNC")) {
                 sync.add("NOT_SYNC");
-                sync.add("NOT_SYNC_PO");
+                syncPO = null;
             }
-            if(command.getSyncStatus().equals("SUCCESS")) {
+            if(command.getSyncStatus().equals("NOT_SYNC_PO")) {
+                syncPO.add("NOT_SYNC_PO");
+                sync = null;
+            }
+            if(command.getSyncStatus().equals("SYNCED")) {
+                syncPO.add("SYNCED");
                 sync.add("SYNCED");
             }
         }
@@ -393,8 +399,15 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         } catch (ParseException ex) {
             throw new BusinessException(ex.getMessage());
         }
+        Page list;
+        if (command.getSyncStatus() == null){
+            sync = null;
+            syncPO = null;
+            list = repository.filterAndFindSuccess(cid, command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), sync, syncPO, pageable);
+        }
+        else
+            list = repository.filterAndFindSuccess(cid, command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), sync, syncPO, pageable);
 
-        Page list = repository.filterAndFind(cid, command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), sync, pageable);
         return list;
     }
 
