@@ -191,6 +191,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         for (SingleContractItem detail : command.getItems()) {
             SingleContractItem itemSave = MapperUtils.map(detail, SingleContractItem.class);
             itemSave.setWOdescription(detail.getWOdescription());
+            itemSave.setCompanyId(cid);
             itemSave.setWOCode(detail.getWOCode());
             itemSave.setSingleContractId(result.getId());
             itemList.add(itemSave);
