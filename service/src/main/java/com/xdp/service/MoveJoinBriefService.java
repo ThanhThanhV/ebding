@@ -81,7 +81,7 @@ public class MoveJoinBriefService implements Loggable {
         }
         requestHistoryRepository.save(requestHistory);
 
-        return new HashMap<>();
+        return res;
     }
 
     /**

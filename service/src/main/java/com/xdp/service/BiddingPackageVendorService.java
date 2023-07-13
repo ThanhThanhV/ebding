@@ -356,7 +356,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
                 // gửi email thông báo tới email
                 Map<String, Object> mappers = new HashMap<>();
-                mappers.put("biddingId", vendor.getBiddingPackageCode());
+                mappers.put("biddingPackageCode", vendor.getBiddingPackageCode());
                 mappers.put("email", vendor.getEmail());
                 mappers.put("state", showLocale(vendor.getStateDisplay()));
 
@@ -420,7 +420,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         // send email
         Map<String, Object> mappers = new HashMap<>();
-        mappers.put("biddingId", vendor.getBiddingPackageCode());
+        mappers.put("biddingPackageCode", vendor.getBiddingPackageCode());
         mappers.put("email", vendor.getEmail());
         mappers.put("password", password);
 
@@ -460,7 +460,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         // gửi email thông báo tới email vendor chưa có tài khoản
         Map<String, Object> mappers = new HashMap<>();
-        mappers.put("biddingId", biddingPackageVendor.getBiddingPackageCode());
+        mappers.put("biddingPackageCode", biddingPackageVendor.getBiddingPackageCode());
         mappers.put("email", biddingPackageVendor.getEmail());
         mappers.put("state", showLocale(biddingPackageVendor.getStateDisplay()));
 
@@ -476,7 +476,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         if (biddingPackage.isPresent()) {
             if (biddingPackage.get().getEmail() != null) {
                 Map<String, Object> buyerMappers = new HashMap<>();
-                buyerMappers.put("biddingId", biddingPackageVendor.getBiddingPackageCode());
+                buyerMappers.put("biddingPackageCode", biddingPackageVendor.getBiddingPackageCode());
                 buyerMappers.put("email", biddingPackageVendor.getEmail());
                 buyerMappers.put("state", showLocale(biddingPackageVendor.getStateDisplay()));
                 buyerMappers.put("formalName", biddingPackageVendor.getFormalName());
