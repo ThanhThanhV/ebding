@@ -364,9 +364,13 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (command.getSyncStatus() == null || command.getSyncStatus().isEmpty()) {
             command.setSyncStatus(null);
         }
-        else if (command.getSyncStatus() != null || !command.getSyncStatus().isEmpty()) {
+        else if (command.getSyncStatus() != null && !command.getSyncStatus().isEmpty()) {
             if(command.getSyncStatus().equals("FAIL")) {
                 sync.add("NOT_SYNC");
+                sync.add("");
+                sync.add("SYNCED");
+
+                syncPO.add("");
                 syncPO.add("NOT_SYNC_PO");
             }
             if(command.getSyncStatus().equals("SUCCESS")) {
@@ -396,10 +400,15 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             throw new BusinessException(ex.getMessage());
         }
         Page list;
-        if (command.getSyncStatus().equals("FAIL")) {
+        if (command.getSyncStatus() == null){
+            sync = null;
+            syncPO = null;
+            list = repository.filterAndFindSuccess(cid, command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), sync, syncPO, pageable);
+        }
+        else if (command.getSyncStatus().equals("FAIL")) {
             list = repository.filterAndFindFail(cid, command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), sync, syncPO, pageable);
-
-        } else
+        }
+        else
             list = repository.filterAndFindSuccess(cid, command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), sync, syncPO, pageable);
 
         return list;

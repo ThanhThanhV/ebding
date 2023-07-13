@@ -59,7 +59,7 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
             "and (d.companyId = :companyId) " +
             "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
             "and (d.syncStatus IN :syncStatus OR COALESCE(:syncStatus, '#') = '#') " +
-            "and (d.syncEPOStatus IN :syncStatusPO OR COALESCE(:syncStatus, '#') = '#') " +
+            "and (d.syncEPOStatus IN :syncStatusPO OR COALESCE(:syncStatusPO, '#') = '#') " +
             "and (d.versionBidding = :versionBidding OR COALESCE(:versionBidding, '#') = '#') " +
             "order by d.createDate desc " +
             "")
