@@ -214,16 +214,16 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "and (bip.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
             "order by bip.createDate desc ")
     Page<BpBdInterface> filterByBiddingPackageAndBiddingDocument(@Param("companyId") Long companyId,
-                                                            @Param("query") String query,
-                                                            @Param("biddingDocumentState") List<String> biddingDocumentState,
-                                                            @Param("biddingPackageState") List<String> biddingPackageState,
-                                                            @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
-                                                            @Param("contractType") List<String> contractType,
-                                                            @Param("biddingType") List<String> biddingType,
-                                                            @Param("typeDocument") List<String> typeDocument,
-                                                            @Param("biddingPackageType") List<String> biddingPackageType,
-                                                            @Param("type") String type,
-                                                            Pageable pageable);
+                                                                 @Param("query") String query,
+                                                                 @Param("biddingDocumentState") List<String> biddingDocumentState,
+                                                                 @Param("biddingPackageState") List<String> biddingPackageState,
+                                                                 @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+                                                                 @Param("contractType") List<String> contractType,
+                                                                 @Param("biddingType") List<String> biddingType,
+                                                                 @Param("typeDocument") List<String> typeDocument,
+                                                                 @Param("biddingPackageType") List<String> biddingPackageType,
+                                                                 @Param("type") String type,
+                                                                 Pageable pageable);
 
     @Query(value = "select distinct bpl.biddingPackageCode " +
             "from BiddingPackage bip join BiddingPackageLetter bpl " +
@@ -384,11 +384,13 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "where bp.status = 1 " +
             "  and bpv.status = 1 " +
             "  and bp.code = :biddingPackageCode " +
-            "  and bpv.code = :vendorCode " +
+            "  and bpv.code = :vendorCode and bpv.state in (:vendorStates) " +
             "order by bp.createDate desc")
-    List<PortalBiddingPackageInterface> filterPortalBiddingPackage(@Param("biddingPackageCode") String biddingPackageCode,
-                                                            @Param("vendorCode") String vendorCode,
-                                                            Pageable pageable);
+    List<PortalBiddingPackageInterface> filterPortalBiddingPackage(
+            @Param("biddingPackageCode") String biddingPackageCode,
+            @Param("vendorCode") String vendorCode,
+            @Param("vendorStates") List<String> availableVendorState,
+            Pageable pageable);
 
 
     @Query(value = "select bpi.partCode from BiddingPackageItem bpi " +
@@ -400,11 +402,12 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     List<String> getPartCodeByBiddingPackageCode(@Param("biddingPackageCode") String biddingPackageCode);
 
     Optional<BiddingPackage> findByCode(String code);
+
     Optional<BiddingPackage> findByCompanyIdAndCode(Long companyId, String code);
 
     @Query(value = "SELECT bp from BiddingPackage bp " +
-                    "WHERE bp.status = 1 " +
-                    "ORDER BY bp.createDate DESC ")
+            "WHERE bp.status = 1 " +
+            "ORDER BY bp.createDate DESC ")
     List<BiddingPackage> getNewestBidding();
 
     @Query(value = "SELECT bd " +

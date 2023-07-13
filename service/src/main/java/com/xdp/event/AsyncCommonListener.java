@@ -212,4 +212,17 @@ public class AsyncCommonListener {
             Log.error(ex.getMessage());
         }
     }
+
+    @Async
+    @EventListener
+    public void moveAndGrantFileToServer(AsyncMoveBidsEvent event) throws Exception {
+        System.out.println("AsyncMoveBidsEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            HashMap<String, Object> cmd = MapperUtils.map(event.data, HashMap.class);
+            String biddingPackageCode = (String) cmd.get("biddingPackageCode");
+            StaticContextAccessor.getBean(BiddingPackageService.class).moveAndGrantBidsByPackage(event.companyId, "system", biddingPackageCode);
+        } catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
 }

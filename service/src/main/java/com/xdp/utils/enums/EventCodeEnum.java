@@ -8,7 +8,8 @@ public enum EventCodeEnum {
     TENDER_NOTICE("ebidding.tender-notice"),  // thông báo mời thầu
     PORTAL_MOTION("ebidding.portal_motion"), // vendor tương tác với hệ thống
     VENDOR_ACTION("ebidding.vendor_action"), // thao tác với vendor: tạo, gán, .., tùy theo action
-    PACKAGE_ACTION("ebidding.package_action"); // cho hủy thầu, mời thầu, chào lại giá ..
+    PACKAGE_ACTION("ebidding.package_action"), // cho hủy thầu, mời thầu, chào lại giá ..
+    MOVE_FILE("ebidding.move_file_to_server"); // move file
 
     private final String value;
     EventCodeEnum(String value){

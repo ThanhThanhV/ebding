@@ -48,15 +48,6 @@ public abstract class BasePortalService {
     }
 
     public Long switchCompany(Long cid) {
-//        RedisCache<String, Map<String, Object>> systemConfigCache = redisCacheManager.getCache(SYSTEM_CACHE_PREFIX);
-//        Map<String, Map<String, Object>> results = getFromCache(systemConfigCache, cid);
-//        Set<String> diff = Sets.difference(users, results.keySet());
-//        if (!diff.isEmpty()) {
-//            results = fetchData(userCache, fetchUserInfo(cid, props, diff), results);
-//        }
-//        return results;
-//        return cid;
-        //@@@FIXME: gia lập để xử lý sau
         // nếu chưa có cached:
         SystemConfigContentDto config = MapperUtils.map(getConfig(cid), SystemConfigContentDto.class);
         if (Objects.equals(config.getSource(), cid)) {
