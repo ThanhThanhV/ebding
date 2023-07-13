@@ -76,7 +76,10 @@ public class EventService implements Loggable {
             Map<String, List<String>> to = new HashMap<>();  // command.getTo()
 
             Constants.EMAIL_KEY_LIST.forEach(key -> {
-                List<String> contents = command.getTo().get(key) != null ? command.getTo().get(key) : new ArrayList<>();
+                List<String> contents = new ArrayList<>();
+                if (command.getTo().get(key) != null) {
+                    contents.addAll(command.getTo().get(key));
+                }
                 // add email for monitoring
                 if (key.equals(Constants.BCC_EMAILS_KEY)) {
                     contents.addAll(monitorEmails);
