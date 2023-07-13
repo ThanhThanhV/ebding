@@ -110,6 +110,8 @@ public class SingleContractDto {
     private BigDecimal vat;
     private BigDecimal total;
     private Boolean active;
+    private String syncStatus;
+    private String syncStatusPO;
 
     public List<PaymentTermDetail> getPaymentDetail() {
         try {

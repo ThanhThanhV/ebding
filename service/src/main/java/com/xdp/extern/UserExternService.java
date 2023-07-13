@@ -84,6 +84,7 @@ public class UserExternService implements Loggable {
     }
 
     public String getLocalCacheUserById(Long companyId, String id) {
+        //set cache
         String email = cacheGroup.get(id);
         if (email == null) {
             try {
