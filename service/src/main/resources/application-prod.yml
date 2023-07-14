@@ -104,6 +104,7 @@ cache:
   expries: 5
   expireAfter: write
 nspace:
+  receiveMails: '{"monitor":"hsdauthau@bsr.com.vn","to":"vudc@bsr.com.vn,nhatdm@bsr.com.vn,kienhv@bsr.com.vn","cc":"", "bcc": ""}'
   tenant:
     service: true
     default: true
