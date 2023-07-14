@@ -4,11 +4,11 @@ import camundajar.impl.scala.Int;
 import org.apache.commons.lang.RandomStringUtils;
 import org.springframework.beans.factory.annotation.Value;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
+import java.util.*;
+import java.util.regex.Matcher;
 import java.util.stream.Collectors;
+
+import static com.xdp.lib.utils.Constants.PATTERN_URI;
 
 public class StringFormat {
 
@@ -81,5 +81,26 @@ public class StringFormat {
     public static String cleanSpace(String str) {
         if (str == null) return null;
         return str.replaceAll("\\s+", "_");
+    }
+
+    public static String mapperReplace(String temp, Map<String, Object> mapper) {
+        StringBuffer buffer = new StringBuffer();
+        if (temp != null && !temp.isEmpty()) {
+            Matcher matcher = PATTERN_URI.matcher(temp);
+            while (matcher.find()) {
+                String name = matcher.group("name");
+                if (mapper != null && mapper.containsKey(name)) {
+                    Object value = mapper.get(name);
+                    if (value == null) {
+                        value = "";
+                    }
+                    matcher.appendReplacement(buffer, value.toString());
+                } else {
+                    matcher.appendReplacement(buffer, "N/A");
+                }
+            }
+            matcher.appendTail(buffer);
+        }
+        return buffer.toString();
     }
 }

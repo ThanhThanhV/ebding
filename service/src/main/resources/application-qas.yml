@@ -147,7 +147,7 @@ nspace:
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/storage
       URL2: ${ROUTE_CONTEXT}/bsr/storage
-      SMB_PREFIX: '2024/'
+      #SMB_PREFIX: '2024/'
       PREVIEW_URL: "https://api.xdp.vn/xdp/storage"
     signature:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'

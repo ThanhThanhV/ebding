@@ -52,7 +52,7 @@ import static io.vertx.core.http.impl.HttpClientConnection.log;
 @Service
 @RequiredArgsConstructor
 public class BiddingPackageService implements Loggable {
-    @Value("${nspace.service.storage.SMB_PREFIX:''}")
+    @Value("${nspace.service.storage.SMB_PREFIX:}")
     public String SMB_PREFIX;
     @Value("${nspace.service.storage.PREVIEW_URL:nothing}")
     public String storagePreviewPublicUrl;
@@ -1411,6 +1411,85 @@ public class BiddingPackageService implements Loggable {
         this.moveAndGrantBids(companyId, biddingPackageCode, files);
     }
 
+    private void sendNotice(Long companyId, String uid, SmbBiddingInfoCommand smbBiddingInfoCommand) {
+        // send mail to IT
+        StringBuilder content = new StringBuilder();
+
+        String packageHtml = "<p><span style=\"font-family: 'times new roman', times, serif;\">G&oacute;i thầu: [${biddingPackageCode}], ${biddingPackageName}</span>\n" +
+                "    <br><span style=\"font-family: 'times new roman', times, serif;\">Buyer: ${buyer}</span>\n" +
+                "    <br><span style=\"font-family: 'times new roman', times, serif;\">Ng&agrave;y đ&oacute;ng thầu: ${closePackageDate}</span>\n" +
+                "    <br><span style=\"font-family: 'times new roman', times, serif;\">Ng&agrave;y mở thầu: ${openPackageDate}</span>\n" +
+                "    <br><span style=\"font-family: 'times new roman', times, serif;\">Ng&agrave;y thực hiện: ${movedDate}</span>\n" +
+                "    <br><span style=\"font-family: 'times new roman', times, serif;\">Đường dẫn: ${rootPath}</span>\n" +
+                "    <br><span style=\"font-family: 'times new roman', times, serif;\">C&oacute; ${countSuccess} file th&agrave;nh c&ocirc;ng</span>\n" +
+                "    <br><span style=\"font-family: 'times new roman', times, serif;\">C&oacute; ${countFailed} file thất bại</span></p>\n" +
+                "<p>&nbsp;</p>";
+        String vendorHtml = "<p><span style=\"font-family: 'times new roman', times, serif;\">&nbsp; &nbsp; ${stt} Nh&agrave; thầu (${count} file): ${formalName}</span></p>\n" +
+                "<p>&nbsp;</p>";
+        String fileHtml = "<p><span style=\"font-family: 'times new roman', times, serif;\">&nbsp; &nbsp; M&atilde;: ${fileId}</span>\n" +
+                "    <br><span style=\"font-family: 'times new roman', times, serif;\">&nbsp; &nbsp; T&ecirc;n file: ${name}</span>\n" +
+                "    <br><span style=\"font-family: 'times new roman', times, serif;\">&nbsp; &nbsp; Đường dẫn: ${folderPath}</span>\n" +
+                "    <br><span style=\"font-family: 'times new roman', times, serif;\">&nbsp; &nbsp; Trạng th&aacute;i Copied: ${copiedStatus}</span>\n" +
+                "    <br><span style=\"font-family: 'times new roman', times, serif;\">&nbsp; &nbsp; Ng&agrave;y thực hiện: ${copiedDate}</span>\n" +
+                "    <br><span style=\"font-family: 'times new roman', times, serif;\">&nbsp; &nbsp; Đường dẫn gốc: ${manualUrl}</span>\n" +
+                "    <br><span style=\"font-family: 'times new roman', times, serif;\">&nbsp; &nbsp; ---------------------------------</span></p>";
+
+        content.append(StringFormat.mapperReplace(
+                packageHtml,
+                new HashMap<>(){{
+                    put("biddingPackageCode", smbBiddingInfoCommand.getBiddingPackageCode());
+                    put("buyer", smbBiddingInfoCommand.getBuyer());
+                    put("closePackageDate", smbBiddingInfoCommand.getClosePackageDate());
+                    put("openPackageDate", smbBiddingInfoCommand.getOpenPackageDate());
+                    put("movedDate", smbBiddingInfoCommand.getMovedDate());
+                    put("rootPath", smbBiddingInfoCommand.getRootPath());
+                    put("countSuccess", 0);
+                    put("countFailed", 0);
+                }}));
+        for(int i = 0; i < smbBiddingInfoCommand.getVendors().size(); i++) {
+            SmbBiddingInfoCommand.VendorCommand v = smbBiddingInfoCommand.getVendors().get(i);
+
+            int stt = i + 1;
+            content.append(StringFormat.mapperReplace(
+                    fileHtml,
+                    new HashMap<>(){{
+                        put("stt", stt);
+                        put("countFile", v.getFiles().size());
+                        put("formalName", v.getFormalName());
+                    }}));
+
+            v.getFiles().forEach(f -> {
+                content.append(StringFormat.mapperReplace(
+                        vendorHtml,
+                        new HashMap<>(){{
+                            put("fileId", f.getFileId());
+                            put("name", f.getName());
+                            put("folderPath", v.getFolderPath());
+                            put("copiedStatus", f.getCopiedStatus());
+                            put("copiedDate", f.getCopiedDate());
+                            put("manualUrl", f.getManualUrl());
+                        }}));
+            });
+        }
+
+        Map<String, Object> mappers = new HashMap<>();
+        mappers.put("payload", content.toString());
+        mappers.put("biddingPackageCode", smbBiddingInfoCommand.getBiddingPackageCode());
+
+        SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                .userId("system")
+                .application(applicationName)
+                .code(EventCodeEnum.MOVE_FILE.getValue())
+                .locale("vi")
+                .actions(Set.of(EventActionEnum.MOVE_FILE_TO_SERVER.getValue()))
+                .channels(Set.of(Constants.EMAIL))
+                .mappers(mappers)
+                .to(itEmails)
+                .build();
+
+        eventService.sendByTemplates(companyId, uid, command);
+    }
+
     /**
      * move files that the vendor submitted: has
      * @param companyId
@@ -1619,22 +1698,7 @@ public class BiddingPackageService implements Loggable {
             moveJoinBriefService.updateFolderGrant(companyId, smbFolderCommand, biddingPackageCode);
         }
 
-        Map<String, Object> mappers = new HashMap<>();
-        mappers.put("payload", new Gson().toJson(smbBiddingInfoCommand));
-
-        // send mail to IT
-        SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
-                .userId("system")
-                .application(applicationName)
-                .code(EventCodeEnum.MOVE_FILE.getValue())
-                .locale("vi")
-                .actions(Set.of(EventActionEnum.MOVE_FILE_TO_SERVER.getValue()))
-                .channels(Set.of(Constants.EMAIL))
-                .mappers(mappers)
-                .to(itEmails)
-                .build();
-
-        eventService.sendByTemplates(companyId, uid, command);
+        this.sendNotice(companyId, uid, smbBiddingInfoCommand);
 
         return smbBiddingInfoCommand;
     }
