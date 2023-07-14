@@ -51,6 +51,7 @@ import java.util.List;
 public class SmbBiddingInfoCommand implements Serializable {
     @NotNull
     private String provider;
+    private String buyer;
     private String biddingPackageCode;
     private Date closePackageDate;
     private Date openPackageDate;
