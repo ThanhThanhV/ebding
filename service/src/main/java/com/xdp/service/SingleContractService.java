@@ -414,7 +414,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     public SingleContractDto findById(Long cid, String uid, String id) {
         Optional<SingleContract> list = repository.findById(id);
         SingleContractDto result = MapperUtils.map(list.get(), SingleContractDto.class);
-
+        result.setSyncStatusPO(list.get().getSyncEPOStatus());
         List<SingleContractItem> items = singleContractItemRepository.findByCompanyIdAndSingleContractIdAndStatusOrderByPartCode(cid, id, Constants.ENTITY_ACTIVE);
         result.setItems(items);
         BigDecimal plus = new BigDecimal(0);
