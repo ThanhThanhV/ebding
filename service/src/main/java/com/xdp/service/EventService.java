@@ -30,7 +30,7 @@ import java.util.*;
 @Service
 @Log4j2
 public class EventService implements Loggable {
-    @Value("${nspace.receiveMails:\"{}\"}")
+    @Value("${nspace.receiveMails:{}}")
     public String receiveMails;
     private final NotificationService notificationService;
     private final EmailService emailService;

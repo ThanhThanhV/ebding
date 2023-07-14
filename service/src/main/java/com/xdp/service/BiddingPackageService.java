@@ -66,7 +66,7 @@ public class BiddingPackageService implements Loggable {
     @Value("${nspace.cache.expireAfter}")
     public String expireAfter;
 
-    @Value("${nspace.receiveMails:\"{}\"}")
+    @Value("${nspace.receiveMails:{}}")
     public String receiveMails;
 
     private final BiddingPackageRepository biddingPackageRepository;
