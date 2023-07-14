@@ -1500,6 +1500,11 @@ public class BiddingPackageService implements Loggable {
 
         // total infos
         SmbBiddingInfoCommand smbBiddingInfoCommand = SmbBiddingInfoCommand.builder()
+                .biddingPackageCode(biddingPackageCode)
+                .buyer((String.format("(%s) %s", biddingPackage.getEmail(), biddingPackage.getBuyerFullName())))
+                .closePackageDate(biddingPackage.getLastCloseDate())
+                .openPackageDate(biddingPackage.getLastOpenDate())
+                .movedDate(new Date())
                 .provider(Constants.SMB_PROVIDER)
                 .rootPath(rootPath)
                 .acl(acl)

@@ -206,4 +206,12 @@ public class BiddingPackage extends PersistableEntity<String> {
             return String.format("%s/%s", this.getCloseTime().getYear() + 1900, this.getCode());
         }
     }
+
+    public Date getLastOpenDate() {
+        return this.getNewOpenTime() != null ? this.getNewOpenTime() : this.getOpenTime();
+    }
+
+    public Date getLastCloseDate() {
+        return this.getNewCloseTime() != null ? this.getNewCloseTime() : this.getCloseTime();
+    }
 }
