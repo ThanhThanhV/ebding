@@ -2047,7 +2047,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         if (Objects.equals(state, Constants.APPROVED)) {
             String biddingPackageCode = check.get(0).getBiddingCode();
-            if (!isApprovedAll(cid, biddingPackageCode)) return check;
+            if (isApprovedAll(cid, biddingPackageCode)) return check;
 
             // check is approval --> update evaluation state of vendor in package
             List<String> evaluationPassVendors = new ArrayList<>();
