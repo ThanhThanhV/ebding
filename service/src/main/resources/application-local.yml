@@ -120,6 +120,7 @@ nspace:
     config: ${REDIS_CONFIG}
     expires: 0
     expireAfter: write
+  receiveMails: '{"monitor":"hsdauthau@bsr.com.vn","to":"vudc@bsr.com.vn,nhatdm@bsr.com.vn,kienhv@bsr.com.vn","cc":"", "bcc": ""}'
   application: ebidding-bsr-service
   database: ebidding_service_new
   schema: ebidding_bsr_service #cần thực hiện gắn schema tương úng mỗi khi up profile mới
