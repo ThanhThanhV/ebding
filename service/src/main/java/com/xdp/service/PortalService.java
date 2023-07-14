@@ -82,7 +82,10 @@ public class PortalService extends BasePortalService implements Loggable {
         List<DocumentDto> documentDtos = documentService.getForPortal(companyId, uid, refType, refId);
         if (documentDtos.size() > 0) {
             documentDtos.forEach(doc -> {
-                String fileLink = doc.getApprovalFileId() == null? doc.getRef() : doc.getApprovalFileId();
+                String fileLink = doc.getApprovalFileId() == null ? doc.getRef() : doc.getApprovalFileId();
+                if (fileLink == null) {
+                    fileLink = doc.getNotes();
+                }
                 if (!StringFormat.isHttpOrHttpsUrl(fileLink)) {
                     fileLink = String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, fileLink, companyId);
                     doc.setRef(fileLink);
