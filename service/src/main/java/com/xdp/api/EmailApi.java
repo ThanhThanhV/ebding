@@ -1,11 +1,13 @@
 package com.xdp.api;
 
 import com.xdp.command.EmailSendCommand;
+import com.xdp.command.RawEmailSendCommand;
 import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.ebiddinglib.command.MailTemplateCommand;
 import com.xdp.ebiddinglib.command.SendEmailCommand;
 import com.xdp.ebiddinglib.services.EmailService;
 import com.xdp.lib.annotation.ActionMapping;
+import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.NegotiationContractReportDetail;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
@@ -50,9 +52,45 @@ public class EmailApi {
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity testSend(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String uid,
-                               @RequestBody EmailSendCommand cmd) {
+                               @RequestBody RawEmailSendCommand cmd) {
         try {
-            return ResponseUtils.handlerSuccess(_emailService.send(cmd));
+            // return url download/preview file
+            List<String> fileLinks = new ArrayList<>();
+            if (cmd.getAttachmentId() != null) {
+                for (String link : cmd.getAttachmentId()) {
+                    try {
+                        URL url = new URL(link);
+                        fileLinks.add(url.toURI().toString());
+                    } catch (Exception e) {
+                        fileLinks.add(String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, link, companyId));
+                    }
+                }
+            }
+
+            Map<String, Object> mappers = MapperUtils.map(cmd.getMapper(), Map.class);
+
+            Map<String, List<String>> to = new HashMap<>();
+            to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
+            if (cmd.getCc() != null)
+                to.put(CC_EMAILS_KEY, new ArrayList<>(cmd.getCc()));
+            if (cmd.getBcc() != null)
+                to.put(BCC_EMAILS_KEY, new ArrayList<>(cmd.getBcc()));
+
+            SingleEventSentByTemplateCommand mainContent = SingleEventSentByTemplateCommand.builder()
+                    .userId(uid)
+                    .application(applicationName)
+                    .code(cmd.getCode())
+                    .actions(cmd.getActions())
+                    .locale("vi")
+                    .channels(Set.of(Constants.EMAIL))
+                    .content(cmd.getContent())
+                    .title(cmd.getTitle())
+                    .mappers(mappers)
+                    .to(to)
+                    .attachments(fileLinks)
+                    .build();
+
+            return ResponseUtils.handlerSuccess(eventService.sendByTemplates(companyId, uid, mainContent));
 
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
