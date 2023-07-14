@@ -2053,7 +2053,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             List<String> evaluationPassVendors = new ArrayList<>();
             List<EvaluationDocumentCheckDto> listVendors = getByBiddingCode(cid, uid, biddingPackageCode);
             for (EvaluationDocumentCheckDto item : listVendors) {
-                if (item.getStatus().equals("PASS") && item.getIsDone()) {
+                if (item.getStatus().equals("PASS")) {
                     evaluationPassVendors.add(item.getVendorCode());
                 }
             }
