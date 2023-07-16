@@ -1415,29 +1415,28 @@ public class BiddingPackageService implements Loggable {
         // send mail to IT
         StringBuilder content = new StringBuilder();
 
-        String packageHtml = "<p><span style=\"font-family: 'times new roman', times, serif;\">G&oacute;i thầu: [${biddingPackageCode}], ${biddingPackageName}</span>\n" +
-                "    <br><span style=\"font-family: 'times new roman', times, serif;\">Buyer: ${buyer}</span>\n" +
-                "    <br><span style=\"font-family: 'times new roman', times, serif;\">Ng&agrave;y đ&oacute;ng thầu: ${closePackageDate}</span>\n" +
-                "    <br><span style=\"font-family: 'times new roman', times, serif;\">Ng&agrave;y mở thầu: ${openPackageDate}</span>\n" +
-                "    <br><span style=\"font-family: 'times new roman', times, serif;\">Ng&agrave;y thực hiện: ${movedDate}</span>\n" +
-                "    <br><span style=\"font-family: 'times new roman', times, serif;\">Đường dẫn: ${rootPath}</span>\n" +
-                "    <br><span style=\"font-family: 'times new roman', times, serif;\">C&oacute; ${countSuccess} file th&agrave;nh c&ocirc;ng</span>\n" +
-                "    <br><span style=\"font-family: 'times new roman', times, serif;\">C&oacute; ${countFailed} file thất bại</span></p>\n" +
-                "<p>&nbsp;</p>";
-        String vendorHtml = "<p><span style=\"font-family: 'times new roman', times, serif;\">&nbsp; &nbsp; ${stt} Nh&agrave; thầu (${count} file): ${formalName}</span></p>\n" +
-                "<p>&nbsp;</p>";
-        String fileHtml = "<p><span style=\"font-family: 'times new roman', times, serif;\">&nbsp; &nbsp; M&atilde;: ${fileId}</span>\n" +
-                "    <br><span style=\"font-family: 'times new roman', times, serif;\">&nbsp; &nbsp; T&ecirc;n file: ${name}</span>\n" +
-                "    <br><span style=\"font-family: 'times new roman', times, serif;\">&nbsp; &nbsp; Đường dẫn: ${folderPath}</span>\n" +
-                "    <br><span style=\"font-family: 'times new roman', times, serif;\">&nbsp; &nbsp; Trạng th&aacute;i Copied: ${copiedStatus}</span>\n" +
-                "    <br><span style=\"font-family: 'times new roman', times, serif;\">&nbsp; &nbsp; Ng&agrave;y thực hiện: ${copiedDate}</span>\n" +
-                "    <br><span style=\"font-family: 'times new roman', times, serif;\">&nbsp; &nbsp; Đường dẫn gốc: ${manualUrl}</span>\n" +
-                "    <br><span style=\"font-family: 'times new roman', times, serif;\">&nbsp; &nbsp; ---------------------------------</span></p>";
+        String packageHtml = "<p><span >Gói thầu: [${biddingPackageCode}], ${biddingPackageName}</span>\n" +
+                "    <br><span >Buyer: ${buyer}</span>\n" +
+                "    <br><span >Thời gian đóng thầu: ${closePackageDate}</span>\n" +
+                "    <br><span >Thời gian mở thầu: ${openPackageDate}</span>\n" +
+                "    <br><span >Thời gian thực hiện: ${movedDate}</span>\n" +
+                "    <br><span >Đường dẫn: ${rootPath}</span>\n" +
+                "    <br><span >Có ${countSuccess} file thành công</span>\n" +
+                "    <br><span >Có ${countFailed} file thất bại</span></p>\n";
+        String vendorHtml = "<p><span >${stt}. Nhà thầu (${count} file): ${formalName}</span></p>\n";
+        String fileHtml = "<p><span >&nbsp; &nbsp; Mã: ${fileId}</span>\n" +
+                "    <br><span >&nbsp; &nbsp; Tên: ${name}</span>\n" +
+                "    <br><span >&nbsp; &nbsp; Đường dẫn: ${folderPath}</span>\n" +
+                "    <br><span >&nbsp; &nbsp; Trạng thái Copied: ${copiedStatus}</span>\n" +
+                "    <br><span >&nbsp; &nbsp; Thời gian thực hiện: ${copiedDate}</span>\n" +
+                "    <br><span >&nbsp; &nbsp; Đường dẫn gốc: ${manualUrl}</span>\n" +
+                "    <br><span >&nbsp; &nbsp; ---------------------------------</span></p>\n";
 
         content.append(StringFormat.mapperReplace(
                 packageHtml,
                 new HashMap<>(){{
                     put("biddingPackageCode", smbBiddingInfoCommand.getBiddingPackageCode());
+                    put("biddingPackageName", getBiddingPackageNameByCode(companyId, smbBiddingInfoCommand.getBiddingPackageCode()));
                     put("buyer", smbBiddingInfoCommand.getBuyer());
                     put("closePackageDate", smbBiddingInfoCommand.getClosePackageDate());
                     put("openPackageDate", smbBiddingInfoCommand.getOpenPackageDate());
@@ -1451,16 +1450,16 @@ public class BiddingPackageService implements Loggable {
 
             int stt = i + 1;
             content.append(StringFormat.mapperReplace(
-                    fileHtml,
+                    vendorHtml,
                     new HashMap<>(){{
                         put("stt", stt);
-                        put("countFile", v.getFiles().size());
+                        put("count", v.getFiles().size());
                         put("formalName", v.getFormalName());
                     }}));
 
             v.getFiles().forEach(f -> {
                 content.append(StringFormat.mapperReplace(
-                        vendorHtml,
+                        fileHtml,
                         new HashMap<>(){{
                             put("fileId", f.getFileId());
                             put("name", f.getName());
@@ -1635,67 +1634,70 @@ public class BiddingPackageService implements Loggable {
                 .file(files)
                 .build();
 
-        //step 1: move file without acl
-        int loop = 1;
-        boolean grant = false;
-        SmbFileCommand movingSmbFileCommand = MapperUtils.map(smbFileCommand, SmbFileCommand.class);
-        while (loop >= 0) {
-            // process move and grant file/folder
-            HashMap<String, HashMap<String, SmbResponseDto>> result = new HashMap<>();
+        try {
+            //step 1: move file without acl
+            int loop = 1;
+            boolean grant = false;
+            SmbFileCommand movingSmbFileCommand = MapperUtils.map(smbFileCommand, SmbFileCommand.class);
+            while (loop >= 0) {
+                // process move and grant file/folder
+                HashMap<String, HashMap<String, SmbResponseDto>> result = new HashMap<>();
 
-            result = moveJoinBriefService.moveFileAndGrant(companyId, movingSmbFileCommand, biddingPackageCode);
-            if (result.isEmpty()) {
-                loop -= 1;
-                continue;
+                result = moveJoinBriefService.moveFileAndGrant(companyId, movingSmbFileCommand, biddingPackageCode);
+                if (result.isEmpty()) {
+                    loop -= 1;
+                    continue;
+                }
+
+                HashMap<String, SmbResponseDto> successFiles = result.getOrDefault("success", new HashMap<>());
+                HashMap<String, SmbResponseDto> failedFiles = result.getOrDefault("error", new HashMap<>());
+
+                if (successFiles.isEmpty()) {
+                    loop -= 1;
+                    continue;
+                }
+                for (Map.Entry<String, SmbResponseDto> _file : successFiles.entrySet()) {
+                    docLog.get(_file.getKey()).setCopiedStatus(DocumentMovedStatusEnum.SUCCESS.getValue());
+                }
+
+                grant = true;
+
+                if (failedFiles.isEmpty()) {
+                    // nếu ko có file lỗi khi moving, thực hiện sang step 2: phân quyền
+                    break;
+                } else {
+                    // nếu có lỗi move file, thực hiện move lại các file lỗi
+                    List<SmbFileCommand.FileCommand> smbFiles = new ArrayList<>();
+                    movingSmbFileCommand.getFile().forEach(f -> {
+                        if (failedFiles.containsKey(f.getId())) {
+                            smbFiles.add(f);
+                            docLog.get(f.getId()).setCopiedStatus(DocumentMovedStatusEnum.FAILED.getValue());
+                        }
+                    });
+                    movingSmbFileCommand.setFile(smbFiles);
+                }
             }
 
-            HashMap<String, SmbResponseDto> successFiles = result.getOrDefault("success", new HashMap<>());
-            HashMap<String, SmbResponseDto> failedFiles = result.getOrDefault("error", new HashMap<>());
-
-            if (successFiles.isEmpty()) {
-                loop -= 1;
-                continue;
-            }
-            for(Map.Entry<String, SmbResponseDto> _file : successFiles.entrySet()) {
-                docLog.get(_file.getKey()).setCopiedStatus(DocumentMovedStatusEnum.SUCCESS.getValue());
-            }
-
-            grant = true;
-
-            if (failedFiles.isEmpty()) {
-                // nếu ko có file lỗi khi moving, thực hiện sang step 2: phân quyền
-                break;
-            }
-            else {
-                // nếu có lỗi move file, thực hiện move lại các file lỗi
-                List<SmbFileCommand.FileCommand> smbFiles = new ArrayList<>();
-                movingSmbFileCommand.getFile().forEach(f -> {
-                    if (failedFiles.containsKey(f.getId())) {
-                        smbFiles.add(f);
-                        docLog.get(f.getId()).setCopiedStatus(DocumentMovedStatusEnum.FAILED.getValue());
-                    }
-                });
-                movingSmbFileCommand.setFile(smbFiles);
-            }
-        }
-
-        if (grant) {
-            // save docLog --> status of document
-            //@@@FIXME: need save state of document after move success
+            if (grant) {
+                // save docLog --> status of document
+                //@@@FIXME: need save state of document after move success
 //            StaticContextAccessor.getBean(DocumentRepository.class).saveAll(docs);
-            //step 2: update acl
-            SmbFileCommand smbHasAcl = MapperUtils.map(smbFileCommand, SmbFileCommand.class);
-            smbHasAcl.getFile().forEach(file -> {
-                file.setAcl(smbBiddingInfoCommand.getAcl());
-            });
-            moveJoinBriefService.updateFileGrant(companyId, smbFileCommand, biddingPackageCode);
-            //step 3: grant folder
-            // folder for grant
-            SmbFolderCommand smbFolderCommand = SmbFolderCommand.builder()
-                    .provider(smbBiddingInfoCommand.getProvider())
-                    .folder(smbFolder)
-                    .build();
-            moveJoinBriefService.updateFolderGrant(companyId, smbFolderCommand, biddingPackageCode);
+                //step 2: update acl
+                SmbFileCommand smbHasAcl = MapperUtils.map(smbFileCommand, SmbFileCommand.class);
+                smbHasAcl.getFile().forEach(file -> {
+                    file.setAcl(smbBiddingInfoCommand.getAcl());
+                });
+                moveJoinBriefService.updateFileGrant(companyId, smbFileCommand, biddingPackageCode);
+                //step 3: grant folder
+                // folder for grant
+                SmbFolderCommand smbFolderCommand = SmbFolderCommand.builder()
+                        .provider(smbBiddingInfoCommand.getProvider())
+                        .folder(smbFolder)
+                        .build();
+                moveJoinBriefService.updateFolderGrant(companyId, smbFolderCommand, biddingPackageCode);
+            }
+        } catch (Exception ex) {
+            Log.error(ex.getMessage());
         }
 
         this.sendNotice(companyId, uid, smbBiddingInfoCommand);
