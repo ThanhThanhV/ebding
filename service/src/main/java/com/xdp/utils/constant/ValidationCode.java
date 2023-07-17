@@ -36,7 +36,8 @@ public enum ValidationCode implements BusinessState {
     tax_identification_number_is_empty("5000", "business_exception", "tax_identification_number_is_empty"),
     vendor_code_is_not_match("5000", "business_exception", "vendor_code_is_not_match"),
     only_allow_active_one_same_condition("5000", "business_exception", "only_allow_active_one_same_condition"),
-    not_yet_choice_document_to_sign("5500","validate_input","not_yet_choice_document_to_sign");
+    not_yet_choice_document_to_sign("5500","validate_input","not_yet_choice_document_to_sign"),
+    not_allow_change_email_when_has_account("5500","validate_input","not_allow_change_email_when_has_account");
     String code;
     String title;
     String msg;

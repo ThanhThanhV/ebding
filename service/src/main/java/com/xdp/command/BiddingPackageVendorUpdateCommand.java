@@ -24,6 +24,6 @@ public class BiddingPackageVendorUpdateCommand implements Serializable {
 //    private String state;
 //    private String policyDeployId;
     private String userId;
-//    private Date submitDate;
-//    private String submitMethod;
+    private Date submitDate;
+    private String submitMethod;
 }
