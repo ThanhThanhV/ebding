@@ -41,6 +41,7 @@ import javax.annotation.PostConstruct;
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.Year;
 import java.util.*;
@@ -1558,7 +1559,7 @@ public class BiddingPackageService implements Loggable {
                             .name(doc.getName())
 //                            .folderPath(doc.getNotes())
                             .copiedStatus(DocumentMovedStatusEnum.FAILED.getValue())
-                            .copiedDate(new Date())
+                            .copiedDate(new Timestamp((new Date()).getTime()))
                             .manualUrl(String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, doc.getNotes(), companyId))
                             .build()
             );
@@ -1586,9 +1587,11 @@ public class BiddingPackageService implements Loggable {
                 .buyer((String.format("(%s) %s", biddingPackage.getEmail(), biddingPackage.getBuyerFullName())))
                 .closePackageDate(biddingPackage.getLastCloseDate())
                 .openPackageDate(biddingPackage.getLastOpenDate())
-                .movedDate(new Date())
+                .movedDate(new Timestamp((new Date()).getTime()))
                 .provider(Constants.SMB_PROVIDER)
                 .rootPath(rootPath)
+                .successTotal(0)
+                .failedTotal(0)
                 .acl(acl)
                 .vendors(vendors)
                 .build();
@@ -1701,24 +1704,24 @@ public class BiddingPackageService implements Loggable {
                 moveJoinBriefService.updateFolderGrant(companyId, smbFolderCommand, biddingPackageCode);
             }
 
-            // count and update state of file
-            smbBiddingInfoCommand.getVendors().forEach(v -> {
-                if (v.getFiles().isEmpty()) return;
-                v.getFiles().forEach(f -> {
-                    if (docLog.containsKey(f.getFileId())) {
-                        f.setCopiedStatus(docLog.get(f.getFileId()).getCopiedStatus());
-                        if (f.getCopiedStatus().equals(DocumentMovedStatusEnum.SUCCESS.getValue())) {
-                            smbBiddingInfoCommand.setSuccessTotal(smbBiddingInfoCommand.getSuccessTotal() + 1);
-                        } else {
-                            smbBiddingInfoCommand.setFailedTotal(smbBiddingInfoCommand.getFailedTotal() + 1);
-                        }
-                    };
-                });
-            });
-
         } catch (Exception ex) {
             Log.error(ex.getMessage());
         }
+
+        // count and update state of file
+        smbBiddingInfoCommand.getVendors().forEach(v -> {
+            if (v.getFiles().isEmpty()) return;
+            v.getFiles().forEach(f -> {
+                if (docLog.containsKey(f.getFileId())) {
+                    f.setCopiedStatus(docLog.get(f.getFileId()).getCopiedStatus());
+                    if (f.getCopiedStatus().equals(DocumentMovedStatusEnum.SUCCESS.getValue())) {
+                        smbBiddingInfoCommand.setSuccessTotal(smbBiddingInfoCommand.getSuccessTotal() + 1);
+                    } else {
+                        smbBiddingInfoCommand.setFailedTotal(smbBiddingInfoCommand.getFailedTotal() + 1);
+                    }
+                };
+            });
+        });
 
         this.sendNotice(companyId, uid, smbBiddingInfoCommand);
 
