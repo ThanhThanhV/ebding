@@ -41,6 +41,7 @@ import javax.annotation.PostConstruct;
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.Year;
 import java.util.*;
@@ -1422,8 +1423,11 @@ public class BiddingPackageService implements Loggable {
                 "    <br><span >Thời gian thực hiện: ${movedDate}</span>\n" +
                 "    <br><span >Đường dẫn: ${rootPath}</span>\n" +
                 "    <br><span >Có ${countSuccess} file thành công</span>\n" +
-                "    <br><span >Có ${countFailed} file thất bại</span></p>\n";
+                "    <br><span >Có ${countFailed} file thất bại</span></p>\n" +
+                "    <br><span >ACL ${acl}</span></p>\n";
+
         String vendorHtml = "<p><span >${stt}. Nhà thầu (${count} file): ${formalName}</span></p>\n";
+
         String fileHtml = "<p><span >&nbsp; &nbsp; Mã: ${fileId}</span>\n" +
                 "    <br><span >&nbsp; &nbsp; Tên: ${name}</span>\n" +
                 "    <br><span >&nbsp; &nbsp; Đường dẫn: ${folderPath}</span>\n" +
@@ -1442,8 +1446,9 @@ public class BiddingPackageService implements Loggable {
                     put("openPackageDate", smbBiddingInfoCommand.getOpenPackageDate());
                     put("movedDate", smbBiddingInfoCommand.getMovedDate());
                     put("rootPath", smbBiddingInfoCommand.getRootPath());
-                    put("countSuccess", 0);
-                    put("countFailed", 0);
+                    put("countSuccess", smbBiddingInfoCommand.getSuccessTotal());
+                    put("countFailed", smbBiddingInfoCommand.getFailedTotal());
+                    put("acl", new Gson().toJson(smbBiddingInfoCommand.getAcl()));
                 }}));
         for(int i = 0; i < smbBiddingInfoCommand.getVendors().size(); i++) {
             SmbBiddingInfoCommand.VendorCommand v = smbBiddingInfoCommand.getVendors().get(i);
@@ -1554,7 +1559,7 @@ public class BiddingPackageService implements Loggable {
                             .name(doc.getName())
 //                            .folderPath(doc.getNotes())
                             .copiedStatus(DocumentMovedStatusEnum.FAILED.getValue())
-                            .copiedDate(new Date())
+                            .copiedDate(new Timestamp((new Date()).getTime()))
                             .manualUrl(String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, doc.getNotes(), companyId))
                             .build()
             );
@@ -1582,9 +1587,11 @@ public class BiddingPackageService implements Loggable {
                 .buyer((String.format("(%s) %s", biddingPackage.getEmail(), biddingPackage.getBuyerFullName())))
                 .closePackageDate(biddingPackage.getLastCloseDate())
                 .openPackageDate(biddingPackage.getLastOpenDate())
-                .movedDate(new Date())
+                .movedDate(new Timestamp((new Date()).getTime()))
                 .provider(Constants.SMB_PROVIDER)
                 .rootPath(rootPath)
+                .successTotal(0)
+                .failedTotal(0)
                 .acl(acl)
                 .vendors(vendors)
                 .build();
@@ -1696,9 +1703,25 @@ public class BiddingPackageService implements Loggable {
                         .build();
                 moveJoinBriefService.updateFolderGrant(companyId, smbFolderCommand, biddingPackageCode);
             }
+
         } catch (Exception ex) {
             Log.error(ex.getMessage());
         }
+
+        // count and update state of file
+        smbBiddingInfoCommand.getVendors().forEach(v -> {
+            if (v.getFiles().isEmpty()) return;
+            v.getFiles().forEach(f -> {
+                if (docLog.containsKey(f.getFileId())) {
+                    f.setCopiedStatus(docLog.get(f.getFileId()).getCopiedStatus());
+                    if (f.getCopiedStatus().equals(DocumentMovedStatusEnum.SUCCESS.getValue())) {
+                        smbBiddingInfoCommand.setSuccessTotal(smbBiddingInfoCommand.getSuccessTotal() + 1);
+                    } else {
+                        smbBiddingInfoCommand.setFailedTotal(smbBiddingInfoCommand.getFailedTotal() + 1);
+                    }
+                };
+            });
+        });
 
         this.sendNotice(companyId, uid, smbBiddingInfoCommand);
 
