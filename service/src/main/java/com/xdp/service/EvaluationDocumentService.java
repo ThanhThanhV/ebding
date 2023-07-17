@@ -826,6 +826,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .state("NEW")
                     .groupEvaluation(evaluationDocument.getGroupEvaluation())
                     .reOffer(evaluationDocument.getReOffer())
+                    .numberEva(evaluationDocument.getNumberEva())
                     .active(true)
                     .build();
 
