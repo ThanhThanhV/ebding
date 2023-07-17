@@ -767,12 +767,12 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
 
             if (evaluationMethod.equals("MARK")) {
-                if (evaluationDocument.getMinScore() <= totalScore && totalScore <= totalMaxScore) {
+                if (evaluationDocument.getMinScore() <= totalScore && totalScore <= evaluationDocument.getMaxScore()) {
                     evaluationDocument.setResult("PASS");
                 } else evaluationDocument.setResult("FAIL");
             } else if (evaluationMethod.equals("COMBINE")) {
                 // check xem đủ điểm kxi thuật k
-                if (evaluationDocument.getMinScore() <= totalScore && totalScore <= totalMaxScore && countPass == countTotal) {
+                if (evaluationDocument.getMinScore() <= totalScore && totalScore <= evaluationDocument.getMaxScore() && countPass == countTotal) {
                     evaluationDocument.setResult("PASS");
                 } else evaluationDocument.setResult("FAIL");
             } else {//{ (evaluationMethod.equals("PASS_OR_FAIL")) {
@@ -897,12 +897,12 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
 
             if (evaluationMethod.equals("MARK")) {
-                if (newEvaluationDocument.getMinScore() <= totalScore && totalScore <= totalMaxScore) {
+                if (newEvaluationDocument.getMinScore() <= totalScore && totalScore <= evaluationDocument.getMaxScore()) {
                     newEvaluationDocument.setResult("PASS");
                 } else newEvaluationDocument.setResult("FAIL");
             } else if (evaluationMethod.equals("COMBINE")) {
                 // check xem đủ điểm kxi thuật k
-                if (newEvaluationDocument.getMinScore() <= totalScore && totalScore <= totalMaxScore  && countPass == countTotal) {
+                if (newEvaluationDocument.getMinScore() <= totalScore && totalScore <= evaluationDocument.getMaxScore()  && countPass == countTotal) {
                     newEvaluationDocument.setResult("PASS");
                 } else newEvaluationDocument.setResult("FAIL");
             } else {//{ (evaluationMethod.equals("PASS_OR_FAIL")) {

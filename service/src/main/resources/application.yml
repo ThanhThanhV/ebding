@@ -31,7 +31,7 @@ spring:
   application:
     name: ebidding-bsr-service
   profiles:
-    active: prod
+    active: qas2
   output:
     ansi:
       enabled: never
