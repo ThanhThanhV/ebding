@@ -189,11 +189,16 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 }
             }
 
-            vendor.setEmail(payload.getEmail());
+            if (BpVendorStateEnum.hasAccount().contains(vendor.getState()) && !Objects.equals(vendor.getEmail(), payload.getEmail())) {
+                throw new BusinessException(ValidationCode.not_allow_change_email_when_has_account);
+            }
+
             vendor.setPhoneNumber(payload.getPhoneNumber());
             vendor.setRepresentative(payload.getRepresentative());
-            vendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
+            vendor.setSubmitMethod(payload.getSubmitMethod());
+            vendor.setSubmitDate(payload.getSubmitDate());
             vendor.setUserId(payload.getUserId());
+            vendor.setEmail(payload.getEmail());
 
             if (vendor.getUserId() == null) {
                 Optional<VendorUser> vendorUser = vendorUserRepository.findByVendorCodeAndEmail(vendor.getCode(), vendor.getEmail());
