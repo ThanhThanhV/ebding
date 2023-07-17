@@ -209,7 +209,7 @@ public class BoRequestReportService implements Loggable {
             nexState = BoRequestReportStateEnum.REJECTED.getValue();
 
         } else if (state == EOStateEnum.DRAFT) {
-//                nexState = BoRequestReportStateEnum.RETRIEVE;
+            nexState = BoRequestReportStateEnum.RECALL.getValue();
 
         } else {
             // nexState = null;
