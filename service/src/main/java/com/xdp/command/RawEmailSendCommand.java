@@ -28,6 +28,7 @@ public class RawEmailSendCommand extends SendEmailCommand {
     private Map<String, Object> mapper = new HashMap<>();
 
     private String code;
+    private String biddingCode;
     private String locale;
     private Set<String> actions;
     private String title; // nếu trường này có, thì sẽ gửi theo trường content, ko thì theo template (locale, code, action))
