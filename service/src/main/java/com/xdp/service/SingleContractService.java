@@ -869,10 +869,16 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
         // decide date from eoffice
         if (nextState.equals(SingleContractStateEnum.APPROVED.getValue()) && documentAction != null) {
-            singleContract.setLetterNumber(
-                    documentAction.getPromulgateNumber() == null ? documentAction.getSymbol() : documentAction.getPromulgateNumber());
-            singleContract.setSignDay(documentAction.getApprovedDate());
-            singleContract.setPromulgateNumber(documentAction.getPromulgateNumber());
+            if (singleContract.getLetterNumber() == null) {
+                singleContract.setLetterNumber(
+                        documentAction.getPromulgateNumber() == null ? documentAction.getSymbol() : documentAction.getPromulgateNumber());
+            }
+            if (singleContract.getSignDay() == null) {
+                singleContract.setSignDay(documentAction.getApprovedDate());
+            }
+            if (singleContract.getPromulgateNumber() == null) {
+                singleContract.setPromulgateNumber(documentAction.getPromulgateNumber());
+            }
             singleContract.setAttachments(new Gson().toJson(documentAction.getFiles()));
             singleContract = repository.save(singleContract);
             // event to integrate PO
