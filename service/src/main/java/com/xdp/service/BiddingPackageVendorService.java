@@ -4,6 +4,7 @@ import com.esotericsoftware.minlog.Log;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncVerifyVendorEvent;
 import com.xdp.event.VerifyVendorEvent;
 import com.xdp.extern.DecideService;
@@ -39,6 +40,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
@@ -391,6 +393,16 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             String str = String.format("state: %s invalid to change", vendor.getState());
             throw new BusinessException(str);
         }
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", BiddingPackageVendor.class.getSimpleName());
+            put("refId", id);
+            put("state", vendor.getState());
+            put("executedPerson", userId);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
+
         return this.repository.save(vendor);
     }
 

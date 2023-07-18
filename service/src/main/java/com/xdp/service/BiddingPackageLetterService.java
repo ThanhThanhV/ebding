@@ -5,6 +5,7 @@ import com.xdp.command.BpLetterCreateUpdateCommand;
 import com.xdp.command.BpLetterCriteria;
 import com.xdp.command.BpLetterStateCommand;
 import com.xdp.dto.BiddingPackageLetterDto;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -22,12 +23,14 @@ import com.xdp.utils.enums.EOStateEnum;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
@@ -44,6 +47,7 @@ public class BiddingPackageLetterService implements Loggable {
     private final BiddingDocumentService biddingDocumentService;
     private final BpLetterVendorService bpLetterVendorService;
     private final BiddingPackageVendorService biddingPackageVendorService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
@@ -215,6 +219,15 @@ public class BiddingPackageLetterService implements Loggable {
         biddingPackageLetter.setModifiedDate(now);
         biddingPackageLetter.setUpdateBy(actorId);
         biddingPackageLetterRepository.save(biddingPackageLetter);
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", BiddingPackageLetter.class.getSimpleName());
+            put("refId", id);
+            put("state", biddingPackageLetter.getState());
+            put("executedPerson", actorId);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 
         return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
     }

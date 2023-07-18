@@ -6,6 +6,7 @@ import com.xdp.command.NoticeConfigCreateOrUpdateCommand;
 import com.xdp.command.NoticeConfigItemCreateOrUpdateCommand;
 import com.xdp.dto.NoticeConfigDto;
 import com.xdp.dto.NoticeConfigItemDto;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
@@ -21,9 +22,11 @@ import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.CommonStateEnum;
 import org.springframework.beans.BeanUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -31,10 +34,12 @@ import java.util.stream.Collectors;
 public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String, NoticeConfigRepository> implements Loggable {
 
     private final NoticeConfigItemRepository noticeConfigItemRepository;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
-    public BiddingNoticeConfigService(NoticeConfigRepository noticeConfigRepository, NoticeConfigItemRepository noticeConfigItemRepository) {
+    public BiddingNoticeConfigService(NoticeConfigRepository noticeConfigRepository, NoticeConfigItemRepository noticeConfigItemRepository, ApplicationEventPublisher applicationEventPublisher) {
         super(noticeConfigRepository);
         this.noticeConfigItemRepository = noticeConfigItemRepository;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -181,10 +186,19 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
         else {
             noticeConfig.setState(CommonStateEnum.NO.getValue());
         }
-        noticeConfig = repository.save(noticeConfig);
+        NoticeConfig newNoticeConfig = repository.save(noticeConfig);
 
-        NoticeConfigDto noticeConfigDto = MapperUtils.map(noticeConfig, NoticeConfigDto.class);
-//        noticeConfigDto.setItems(MapperUtils.map(noticeConfigItems, NoticeConfigItemDto.class));
+        NoticeConfigDto noticeConfigDto = MapperUtils.map(newNoticeConfig, NoticeConfigDto.class);
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", NoticeConfig.class.getSimpleName());
+            put("refId", id);
+            put("state", newNoticeConfig.getState());
+            put("executedPerson", uid);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
+
         return noticeConfigDto;
     }
 }

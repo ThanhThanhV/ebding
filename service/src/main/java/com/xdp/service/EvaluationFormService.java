@@ -4,6 +4,7 @@ import com.xdp.command.EvaluationFormCreateCommand;
 import com.xdp.command.EvaluationFormUpdateCommand;
 import com.xdp.dto.EvaluationFormDto;
 import com.xdp.command.EvaluationFormCriteria;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 
@@ -16,12 +17,14 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.EvaluationFormStateEnum;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.util.*;
@@ -30,12 +33,14 @@ import java.util.*;
 public class EvaluationFormService extends BaseService<EvaluationForm, String, EvaluationFormRepository> implements Loggable {
     private final StateService stateService;
     private final EvaluationTypeService evaluationTypeService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     public EvaluationFormService(EvaluationFormRepository repository, StateService stateService,
-                                 EvaluationTypeService evaluationTypeService) {
+                                 EvaluationTypeService evaluationTypeService, ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
         this.stateService = stateService;
         this.evaluationTypeService = evaluationTypeService;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     @Transactional
@@ -201,6 +206,16 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         if(EvaluationFormStateEnum.CONFIRMED.getValue().equals(nextState)){
             evaluationTypeService.fillDataFromApprovingForm(companyId, evaluationForm.getId());
         }
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", EvaluationForm.class.getSimpleName());
+            put("refId", evaluationForm.getId());
+            put("state", nextState);
+            put("executedPerson", actorId);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
+
         return MapperUtils.map(repository.save(evaluationForm), EvaluationFormDto.class);
     }
 }

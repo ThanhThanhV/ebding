@@ -6,6 +6,7 @@ import com.xdp.command.EvaluationDocumentDetailCreateCommand;
 import com.xdp.command.EvaluationDocumentDetailFinanceCreateCommand;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.CompareUtil;
@@ -20,6 +21,7 @@ import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -27,6 +29,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -44,8 +47,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     private final HandleSituationLetterService handleSituationLetterService;
     private final BidsOpenReportService bidsOpenReportService;
     private final BiddingPackageVendorService biddingPackageVendorService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
-    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, VendorSelectionPlanService vendorSelectionPlanService, HandleSituationLetterService handleSituationLetterService, BidsOpenReportService bidsOpenReportService, BiddingPackageVendorService biddingPackageVendorService) {
+    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, VendorSelectionPlanService vendorSelectionPlanService, HandleSituationLetterService handleSituationLetterService, BidsOpenReportService bidsOpenReportService, BiddingPackageVendorService biddingPackageVendorService, ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
         this.stateService = stateService;
         this.vspPartService = vspPartService;
@@ -58,6 +62,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         this.handleSituationLetterService = handleSituationLetterService;
         this.bidsOpenReportService = bidsOpenReportService;
         this.biddingPackageVendorService = biddingPackageVendorService;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     @Transactional
@@ -2045,6 +2050,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
 
         repository.saveAll(check);
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", EvaluationDocument.class.getSimpleName());
+            put("refId", check.get(0).getId());
+            put("state", state);
+            put("executedPerson", uid);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
 
         if (Objects.equals(state, Constants.APPROVED)) {
             String biddingPackageCode = check.get(0).getBiddingCode();

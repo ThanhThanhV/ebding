@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.BidsOpenReportCreateUpdateCommand;
 import com.xdp.command.BidsOpenReportStateCommand;
 import com.xdp.dto.*;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.BidsOpenReportCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
@@ -21,11 +22,9 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -220,7 +219,18 @@ public class BidsOpenReportService implements Loggable {
         }
         bidsOpenReport.setUpdateBy(actorId);
         bidsOpenReport.setModifiedDate(Date.from(Instant.now()));
-        return bidsOpenReportRepository.save(bidsOpenReport);
+        BidsOpenReport newBidsOpenReport = bidsOpenReportRepository.save(bidsOpenReport);
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", BidsOpenReport.class.getSimpleName());
+            put("refId", id);
+            put("state", newBidsOpenReport.getState());
+            put("executedPerson", actorId);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
+
+        return newBidsOpenReport;
     }
 
     @Transactional(readOnly = true)

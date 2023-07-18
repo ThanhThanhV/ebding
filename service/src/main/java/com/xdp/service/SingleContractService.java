@@ -9,6 +9,7 @@ import com.google.gson.Gson;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeCodeEnum;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncIntegratePOEvent;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
@@ -39,6 +40,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
@@ -58,10 +60,11 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     private final NegotiationContractReportService nego;
     private final PushToSap request;
     private final ObjectMapper mapper;
+    private final ApplicationEventPublisher applicationEventPublisher;
     @Autowired
     ApplicationEventPublisher publisher;
 
-    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService, BiddingPackageService biddingPackageService, BiddingPackageItemService biddingPackageItemService, PurchaseRequisitionService pr, VendorSelectionPlanService vendorSelectionPlanService, BiddingPackageItemRepository biddingPackageItemRepository, NegotiationContractReportService nego, PushToSap request, ObjectMapper mapper) {
+    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService, BiddingPackageService biddingPackageService, BiddingPackageItemService biddingPackageItemService, PurchaseRequisitionService pr, VendorSelectionPlanService vendorSelectionPlanService, BiddingPackageItemRepository biddingPackageItemRepository, NegotiationContractReportService nego, PushToSap request, ObjectMapper mapper, ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
         this.push = push;
         this.singleContractItemRepository = singleContractItemRepository;
@@ -74,6 +77,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         this.nego = nego;
         this.request = request;
         this.mapper = mapper;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     public SingleContract createContract(Long cid, String uid, SingleContractCommand command) {
@@ -854,8 +858,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     @Transactional
-    public SingleContract changeState(Long cid, String uid, String id, String nextState,
-                                      ReceiveEOfficeCommand documentAction) {
+    public SingleContract changeState(Long cid, String uid, String id, String nextState, ReceiveEOfficeCommand documentAction) {
         SingleContract singleContract = repository.findById(id).orElseThrow(() -> new BusinessException(BusinessCode.bo_request_report_not_found));
 
         boolean isExistNextState = stateService.checkNextState(com.xdp.utils.constant.Constants.SINGLE_CONTRACT,
@@ -891,6 +894,16 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         } else {
             singleContract = repository.save(singleContract);
         }
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", SingleContract.class.getSimpleName());
+            put("refId", id);
+            put("state", nextState);
+            put("executedPerson", uid);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
+
         return singleContract;
     }
 

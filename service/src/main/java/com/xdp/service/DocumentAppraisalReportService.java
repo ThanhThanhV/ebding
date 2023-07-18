@@ -8,6 +8,7 @@ import com.xdp.command.DecisionCommand;
 import com.xdp.dto.AppraisalContentDto;
 import com.xdp.dto.DaReportShortlistDto;
 import com.xdp.dto.DocumentAppraisalReportDto;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
@@ -22,6 +23,7 @@ import com.xdp.utils.enums.EOStateEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -32,12 +34,10 @@ import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
+import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 @Service
 @Log4j2
@@ -46,6 +46,7 @@ public class DocumentAppraisalReportService implements Loggable {
     private final DaReportRepository daReportRepository;
     private final AppraisalContentService appraisalContentService;
     private final ObjectMapper objectMapper;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional
     public DocumentAppraisalReportDto create(Long companyId, String actorId, DaReportCreateUpdateCommand command) throws JsonProcessingException {
@@ -220,6 +221,16 @@ public class DocumentAppraisalReportService implements Loggable {
         documentAppraisalReport.setState(command.getNextState());
         documentAppraisalReport.setAppraisalTeamNo(actorId);
         documentAppraisalReport.setModifiedDate(Date.from(Instant.now()));
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", DocumentAppraisalReport.class.getSimpleName());
+            put("refId", documentAppraisalReport.getId());
+            put("state", documentAppraisalReport.getState());
+            put("executedPerson", actorId);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
+
         return daReportRepository.save(documentAppraisalReport);
     }
 
