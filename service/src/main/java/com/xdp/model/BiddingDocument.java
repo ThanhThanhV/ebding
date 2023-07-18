@@ -69,5 +69,6 @@ public class BiddingDocument extends PersistableEntity<String> {
     private String rangeWorking; // phạm vi công việc
     private String state;
     private String vendorSelectionId;
+    @Column(columnDefinition = "nvarchar(2001)")
     private String otherSourceFund;
 }
