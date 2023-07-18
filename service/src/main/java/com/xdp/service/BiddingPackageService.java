@@ -901,6 +901,17 @@ public class BiddingPackageService implements Loggable {
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
+
+        // nếu gói thầu đang ở trạng thái mời thầu hoặc gia hạn thì chỉ update
+        String cmd;
+        if (List.of(BiddingPackageEnum.EXTEND.getValue(),
+                BiddingPackageEnum.INVITATION_BIDDING.getValue()).contains(biddingPackage.getState())) {
+            cmd = Constants.CMD_UPDATE;
+        }
+        else {
+            cmd = Constants.CMD_CREATE;
+        }
+
         biddingPackage.setOpenTime(openBiddingDate);
         biddingPackage.setCloseTime(closeBiddingDate);
         if (!StringUtils.isEmpty(nextState)) {
@@ -918,7 +929,7 @@ public class BiddingPackageService implements Loggable {
         biddingPackageRepository.save(biddingPackage);
 
         // send schedule to close package
-        reminderClosePackage(companyId, biddingPackageCode, closeBiddingDate, Constants.CMD_UPDATE);
+        reminderClosePackage(companyId, biddingPackageCode, closeBiddingDate, cmd);
     }
 
     @Transactional
@@ -929,7 +940,19 @@ public class BiddingPackageService implements Loggable {
         if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
+
         BiddingPackage biddingPackage = biddingPackageOptional.get();
+
+        // nếu gói thầu đang ở trạng thái mời thầu hoặc gia hạn thì chỉ update
+        String cmd;
+        if (List.of(BiddingPackageEnum.EXTEND.getValue(),
+                BiddingPackageEnum.INVITATION_BIDDING.getValue()).contains(biddingPackage.getState())) {
+            cmd = Constants.CMD_UPDATE;
+        }
+        else {
+            cmd = Constants.CMD_CREATE;
+        }
+
         biddingPackage.setNewCloseTime(newCloseDate);
         biddingPackage.setNewOpenTime(newOpenDate);
         biddingPackage.setExtensionNumber(latestExtensionNumber);
@@ -948,7 +971,7 @@ public class BiddingPackageService implements Loggable {
                     biddingPackageCode, null, newOpenDate, newCloseDate);
         }
         // send schedule to close package
-        reminderClosePackage(companyId, biddingPackageCode, newCloseDate, Constants.CMD_CREATE);
+        reminderClosePackage(companyId, biddingPackageCode, newCloseDate, cmd);
     }
 
     @Transactional
