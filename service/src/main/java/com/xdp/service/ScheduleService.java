@@ -61,7 +61,8 @@ public class ScheduleService implements Loggable {
     public Boolean createReminder(ScheduleJobDto payload) {
         ScheduleRequestBidding taskReq = new ScheduleRequestBidding();
 
-        taskReq.setCmd(Constants.CMD_UPDATE);
+//        taskReq.setCmd(Constants.CMD_UPDATE);
+        taskReq.setCmd(Constants.CMD_CREATE);
         taskReq.setExecuteTime(payload.getDateSchedule());
 
         taskReq.setChannel(scheduleTopic); // kenh nhận - cần giống bên handle
