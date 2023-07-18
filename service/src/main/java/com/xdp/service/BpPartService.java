@@ -2,23 +2,25 @@ package com.xdp.service;
 
 
 import com.xdp.command.BpPartCreateUpdateCommand;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.model.BiddingPackagePart;
 import com.xdp.repository.BpPartRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
+import java.sql.Timestamp;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
 public class BpPartService implements Loggable {
     private final BpPartRepository bpPartRepository;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional
     public void create(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> commands){
@@ -47,6 +49,15 @@ public class BpPartService implements Loggable {
             for(BpPartCreateUpdateCommand command : commands){
                 if(CompareUtil.compare(item.getPartCode(), command.getPartCode())){
                     item.setState(command.getState());
+
+                    HashMap<String, Object> changeCmd = new HashMap<>() {{
+                        put("refType", BiddingPackagePart.class.getSimpleName());
+                        put("refId", item.getId());
+                        put("state", item.getState());
+                        put("executedPerson", "system");
+                        put("executedAt", new Timestamp((new Date()).getTime()));
+                    }};
+                    applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
                 }
             }
         }

@@ -5,6 +5,7 @@ import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.BoRequestReportCreateUpdateDto;
 import com.xdp.dto.BoRequestReportDto;
 import com.xdp.dto.BoRequestReportVendorDto;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.BoRequestReportCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
@@ -25,8 +26,10 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
@@ -186,6 +189,16 @@ public class BoRequestReportService implements Loggable {
             biddingPackageService.changeState(companyId, actorId, bidOpenRequestReport.getBiddingPackageCode(),
                     BiddingPackageEnum.REQUEST_OPEN_BIDDING.getValue(), null);
         }
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", BidOpenRequestReport.class.getSimpleName());
+            put("refId", id);
+            put("state", bidOpenRequestReport.getState());
+            put("executedPerson", actorId);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
+
         return boRequestReportRepository.save(bidOpenRequestReport);
     }
 

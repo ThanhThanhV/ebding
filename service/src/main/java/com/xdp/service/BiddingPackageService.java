@@ -566,6 +566,8 @@ public class BiddingPackageService implements Loggable {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(biddingPackageCode,
                 Constants.ENTITY_ACTIVE).orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
 
+        if (biddingPackage.getState().equals(nextState)) return biddingPackage;
+
         if (Objects.equals(biddingPackage.getState(), BiddingPackageEnum.CANCEL.getValue())) {
             throw new BusinessException(BusinessCode.bidding_package_state_invalid);
         }
@@ -657,7 +659,17 @@ public class BiddingPackageService implements Loggable {
             }
         }
 
-        return biddingPackageRepository.save(biddingPackage);
+        BiddingPackage newBiddingPackage = biddingPackageRepository.save(biddingPackage);
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", BiddingPackage.class.getSimpleName());
+            put("refId", biddingPackageCode);
+            put("state", newBiddingPackage.getState());
+            put("executedPerson", userId);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
+
+        return newBiddingPackage;
     }
 
     @Transactional

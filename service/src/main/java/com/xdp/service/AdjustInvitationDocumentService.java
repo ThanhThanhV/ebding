@@ -4,6 +4,7 @@ import com.google.gson.Gson;
 import com.xdp.command.*;
 import com.xdp.dto.AdjustInvitationDocumentDto;
 import com.xdp.dto.AdjustInvitationDocumentItemDto;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
@@ -16,24 +17,27 @@ import com.xdp.repository.AdjustInvitationDocumentRepository;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.AdjustInvitationDocumentStateEnum;
-import com.xdp.utils.enums.BiddingReportStateEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import org.springframework.beans.BeanUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 public class AdjustInvitationDocumentService extends BaseService<AdjustInvitationDocument, String, AdjustInvitationDocumentRepository> implements Loggable {
 
     private AdjustInvitationDocumentItemRepository adjustInvitationDocumentItemRepository;
+    private ApplicationEventPublisher applicationEventPublisher;
 
     public AdjustInvitationDocumentService(AdjustInvitationDocumentRepository repository,
-                                           AdjustInvitationDocumentItemRepository adjustInvitationDocumentItemRepository) {
+                                           AdjustInvitationDocumentItemRepository adjustInvitationDocumentItemRepository,
+                                           ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
         this.adjustInvitationDocumentItemRepository = adjustInvitationDocumentItemRepository;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     @Transactional
@@ -135,6 +139,16 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
         AdjustInvitationDocument adjustInvitationDocument = repository.findById(id).orElseThrow(() -> new BusinessException(BusinessCode.not_found));
         //@@@FIXME: check state
         adjustInvitationDocument.setState(state);
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", AdjustInvitationDocument.class.getSimpleName());
+            put("refId", id);
+            put("state", state);
+            put("executedPerson", actorId);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
+
         return repository.save(adjustInvitationDocument);
     }
 

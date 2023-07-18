@@ -6,6 +6,7 @@ import com.xdp.dto.EaCreateDto;
 import com.xdp.dto.EaCreateUpdateDto;
 import com.xdp.dto.EaDecisionDto;
 import com.xdp.dto.EstimateAppraisalDto;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.EaCreateEvent;
 import com.xdp.event.EaCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
@@ -24,6 +25,7 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
@@ -98,6 +100,16 @@ public class EstimateAppraisalService implements Loggable {
         estimateAppraisal.setModifiedDate(Date.from(Instant.now()));
         estimateAppraisal.setUpdateBy(actorId);
         EstimateAppraisal savedEA = estimateAppraisalRepository.save(estimateAppraisal);
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", EstimateAppraisal.class.getSimpleName());
+            put("refId", id);
+            put("state", savedEA.getState());
+            put("executedPerson", actorId);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
+
         return MapperUtils.map(savedEA, EstimateAppraisalDto.class);
     }
 

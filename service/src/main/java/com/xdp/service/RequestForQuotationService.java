@@ -7,6 +7,7 @@ import com.xdp.command.*;
 import com.xdp.dto.RequestForQuotationDto;
 import com.xdp.dto.RequestForQuotationCreateDto;
 import com.xdp.dto.VendorRfqUpdateDto;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.RfqCreateEvent;
 import com.xdp.event.VendorRfqUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
@@ -35,6 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.validation.Valid;
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -343,6 +345,16 @@ public class RequestForQuotationService implements Loggable {
         rfq.setState(nextState);
         rfq.setUpdateBy(actorId);
         rfq.setModifiedDate(Date.from(Instant.now()));
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", RequestForQuotation.class.getSimpleName());
+            put("refId", id);
+            put("state", nextState);
+            put("executedPerson", actorId);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
+
         return MapperUtils.map(requestForQuotationRepository.save(rfq), RequestForQuotationDto.class);
     }
 

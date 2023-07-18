@@ -7,6 +7,7 @@ import com.xdp.command.BpApprovalCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.dto.BpApprovalDto;
 import com.xdp.dto.BpApprovalVendorReportDto;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -18,14 +19,13 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.time.Instant;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -35,6 +35,7 @@ public class BiddingPackageApprovalService implements Loggable {
     private final ObjectMapper objectMapper;
     private final BpApprovalVendorReportService bpApprovalVendorReportService;
     private final BiddingPackageService biddingPackageService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional
     public BiddingPackageApproval create(Long companyId, String actorId, BpApprovalCreateUpdateCommand command)
@@ -169,6 +170,16 @@ public class BiddingPackageApprovalService implements Loggable {
             biddingPackageService.cancelEvaluationInBiddingPackage(companyId, actorId,
                     biddingPackageApproval.getBiddingPackageCode(), command, Constants.INDIRECT_ACTION);
         }
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", BiddingPackageApproval.class.getSimpleName());
+            put("refId", id);
+            put("state", biddingPackageApproval.getState());
+            put("executedPerson", actorId);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
+
         return approvalRepository.save(biddingPackageApproval);
     }
 

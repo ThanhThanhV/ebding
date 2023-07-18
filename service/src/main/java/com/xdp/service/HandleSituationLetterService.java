@@ -8,6 +8,7 @@ import com.xdp.command.DecisionCommand;
 import com.xdp.command.HsCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.dto.*;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
 import com.xdp.model.BiddingPackageVendor;
@@ -25,6 +26,7 @@ import com.xdp.utils.enums.SituationStateEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -32,6 +34,7 @@ import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -47,6 +50,7 @@ public class HandleSituationLetterService implements Loggable {
     private final ObjectMapper objectMapper;
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final BiddingPackageService biddingPackageService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional
     public HandleSituationLetter create(Long companyId, String actorId, HsCreateUpdateCommand command) throws JsonProcessingException {
@@ -279,6 +283,15 @@ public class HandleSituationLetterService implements Loggable {
 //            cap nhat thong tin cho cac nha thau khi duoc yeu cau chao lai gia
             updateVendorsInBiddingPackage(biddingPackageCode, details);
         }
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", HandleSituationLetter.class.getSimpleName());
+            put("refId", id);
+            put("state", handleSituationLetter.getState());
+            put("executedPerson", actorId);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 
         return handleSituationLetterDto;
     }
