@@ -34,5 +34,6 @@ public class BiddingDocumentListDto {
     private String createBy;
     private String processTime;
     private Boolean haveTeam;
+    private String otherSourceFund;
     private String contractMethod;
 }
