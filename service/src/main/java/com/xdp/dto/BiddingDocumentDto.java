@@ -58,5 +58,6 @@ public class BiddingDocumentDto {
     private String rangeWorking; // phạm vi công việc
     private String state;
     private String vendorSelectionId;
+    private String otherSourceFund;
     private List<BiddingDocumentPartDto> biddingDocumentPartDto;
 }

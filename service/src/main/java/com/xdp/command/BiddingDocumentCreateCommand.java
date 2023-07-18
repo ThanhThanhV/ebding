@@ -54,5 +54,6 @@ public class BiddingDocumentCreateCommand implements Serializable {
     private String evaluationId; // tiêu chuẩn đánh giá
     private String rangeWorking; // phạm vi công việc
     private String vendorSelectionId;
+    private String otherSourceFund;
     private List<BiddingDocumentPartDto> biddingDocumentPartDto;
 }
