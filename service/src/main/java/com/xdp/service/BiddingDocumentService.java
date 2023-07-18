@@ -130,6 +130,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         biddingDocument.setAlternativeTechnicalPlan(command.getAlternativeTechnicalPlan());
         biddingDocument.setSpecialSubvendor(command.getSpecialSubvendor());
         biddingDocument.setRangeWorkingForSubvendor(command.getRangeWorkingForSubvendor());
+        biddingDocument.setOtherSourceFund(command.getOtherSourceFund());
         biddingDocument.setUpdateBy(uid);
 
         for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
