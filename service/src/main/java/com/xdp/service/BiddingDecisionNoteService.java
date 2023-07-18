@@ -5,6 +5,7 @@ import com.xdp.command.BiddingDecisionNoteCommand;
 import com.xdp.command.BiddingDecisionNotePatchUpdateCommand;
 import com.xdp.dto.BiddingDecisionNoteDto;
 import com.xdp.dto.BiddingDecisionNoteListDto;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
@@ -19,18 +20,21 @@ import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.text.ParseException;
 import java.util.*;
 
 @Service
 public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote, String, BiddingDecisionNoteRepository> implements Loggable {
     private final BiddingPackageRepository biddingPackageRepository;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     final HashMap<String, String> CODE_PREFIX = new HashMap<String, String>(){{
         put("HARD_CANCEL", "QĐHUYTHAU_");
@@ -38,9 +42,10 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
     }};
 
     public BiddingDecisionNoteService(BiddingDecisionNoteRepository repository,
-                                      BiddingPackageRepository biddingPackageRepository) {
+                                      BiddingPackageRepository biddingPackageRepository, ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
         this.biddingPackageRepository = biddingPackageRepository;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -181,6 +186,15 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
             StaticContextAccessor.getBean(BiddingPackageService.class).cancelObjectRelationNotCompletedYet(companyId,
                     biddingDecisionNote.getBiddingPackageCode());
         }
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", BiddingDecisionNote.class.getSimpleName());
+            put("refId", id);
+            put("state", state);
+            put("executedPerson", actorId);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 
         return biddingDecisionNote;
     }

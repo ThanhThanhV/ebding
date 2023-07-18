@@ -6,6 +6,7 @@ import com.xdp.command.ReceiveEOfficeCommand;
 import com.xdp.command.VspCreateUpdateCommand;
 import com.xdp.command.VspPartCreateCommand;
 import com.xdp.dto.*;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
 import com.xdp.model.VendorSelectionPlan;
@@ -21,6 +22,7 @@ import com.xdp.utils.enums.QuotationTypeEnum;
 import com.xdp.utils.enums.VspStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -28,6 +30,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -43,6 +46,7 @@ public class VendorSelectionPlanService implements Loggable {
     private final VspDecisionService vspDecisionService;
     private final StateService stateService;
     private final BpPartService bpPartService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional(readOnly = true)
     public Page<VendorSelectionPlanDto> filter(Long companyId, String actor, String query, List<String> state,
@@ -255,6 +259,15 @@ public class VendorSelectionPlanService implements Loggable {
                     (vsp.getBiddingPackageCode(), strPartCodes, vsp.getDurationOfContract(),
                             vsp.getDeliveryTerm(), vsp.getWarrantyPeriod());
         }
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", VendorSelectionPlan.class.getSimpleName());
+            put("refId", id);
+            put("state", nextState);
+            put("executedPerson", userId);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 
         return vsp;
     }

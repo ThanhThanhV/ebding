@@ -4,19 +4,19 @@ import com.google.gson.Gson;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.command.*;
 import com.xdp.dto.*;
-import com.xdp.extern.DecideService;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -27,6 +27,7 @@ import javax.validation.ConstraintViolation;
 import javax.validation.Validation;
 import javax.validation.Validator;
 import javax.validation.ValidatorFactory;
+import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
@@ -41,9 +42,11 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         put("EVALUATE_BRIEF_REPORT", "BCHSDT_");
     }};
     private final BiddingPackageService biddingPackageService;
-    public BiddingReportService(BiddingReportRepository repository, BiddingPackageService biddingPackageService) {
+    private final ApplicationEventPublisher applicationEventPublisher;
+    public BiddingReportService(BiddingReportRepository repository, BiddingPackageService biddingPackageService, ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
         this.biddingPackageService = biddingPackageService;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     @Transactional(readOnly = true)
@@ -217,6 +220,15 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         //@@@FIXME: check state
         biddingReport.setState(state);
         biddingReport =  repository.save(biddingReport);
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", BiddingReport.class.getSimpleName());
+            put("refId", id);
+            put("state", state);
+            put("executedPerson", actorId);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 
         return biddingReport;
     }

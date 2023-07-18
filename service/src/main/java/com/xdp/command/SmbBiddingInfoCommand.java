@@ -57,6 +57,8 @@ public class SmbBiddingInfoCommand implements Serializable {
     private Date openPackageDate;
     private Date movedDate;
     private String rootPath; // mã số thuế
+    private Integer successTotal = 0; // số file thành công
+    private Integer failedTotal = 0; // số file lỗi
     private List<VendorCommand> vendors;
     private HashMap<String, HashMap<String, List<String>>> acl;
 

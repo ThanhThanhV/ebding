@@ -7,6 +7,7 @@ import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.event.AsyncAdjustAmountEvent;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.MapperUtils;
@@ -33,6 +34,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
@@ -55,6 +57,7 @@ public class NegotiationContractReportService {
     private final ObjectMapper objectMapper;
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final HandleSituationLetterService handleSituationLetterService;
+    private final ApplicationEventPublisher applicationEventPublisher;
     @Autowired
     ApplicationEventPublisher publisher;
 
@@ -822,6 +825,16 @@ public class NegotiationContractReportService {
             throw new BusinessException(BusinessCode.final_evaluation_cannot_change_state);
         }
         negotiationContractReportRepository.save(negotiationContractReport);
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", NegotiationContractReport.class.getSimpleName());
+            put("refId", id);
+            put("state", state);
+            put("executedPerson", uid);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
+
         return negotiationContractReport;
     }
 

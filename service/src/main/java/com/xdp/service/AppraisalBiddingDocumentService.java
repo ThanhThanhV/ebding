@@ -1,30 +1,24 @@
 package com.xdp.service;
 
 import com.xdp.command.AppraisalBiddingDocumentCreateCommand;
-import com.xdp.command.BiddingDocumentCreateCommand;
 import com.xdp.dto.AppraisalBiddingDocumentDto;
-import com.xdp.dto.BiddingDocumentDto;
-import com.xdp.dto.BiddingDocumentPartDto;
+import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.AppraisalBiddingDocument;
-import com.xdp.model.BiddingDocument;
-import com.xdp.model.BiddingDocumentPart;
-import com.xdp.model.VendorSelectionPlan;
 import com.xdp.repository.AppraisalBiddingDocumentRepository;
-import com.xdp.repository.BiddingDocumentPartRepository;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.EOStateEnum;
-import com.xdp.utils.enums.VspStateEnum;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.sql.Timestamp;
 import java.util.*;
 
 
@@ -33,10 +27,12 @@ import java.util.*;
 public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddingDocument, String, AppraisalBiddingDocumentRepository> implements Loggable {
 
     private final StateService stateService;
+    private final ApplicationEventPublisher applicationEventPublisher;
 
-    public AppraisalBiddingDocumentService(AppraisalBiddingDocumentRepository repository, StateService stateService) {
+    public AppraisalBiddingDocumentService(AppraisalBiddingDocumentRepository repository, StateService stateService, ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
         this.stateService = stateService;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     @Transactional
@@ -183,6 +179,16 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         result.setLegalGround(List.of(bidding.getLegalGround().split(";")));
         result.setBiddingDocumentContent(List.of(bidding.getBiddingDocumentContent().split(";")));
         result.setEmployee(List.of(bidding.getEmployee().split(";")));
+
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", AppraisalBiddingDocument.class.getSimpleName());
+            put("refId", id);
+            put("state", state);
+            put("executedPerson", uid);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
+
         return result;
     }
 
