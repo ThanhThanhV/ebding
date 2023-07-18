@@ -25,6 +25,8 @@ public class ScheduleJobDto {
     private String requesterId;
     @NotNull
     private String action;
+    @NotNull
+    private String cmd;
     private String objectId;
     private Object payload;
 }

@@ -1,6 +1,7 @@
 package com.xdp.api;
 
 import com.xdp.dto.ScheduleJobDto;
+import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.ScheduleService;
 import com.xdp.utils.enums.ScheduleEventEnum;
@@ -38,6 +39,7 @@ public class ScheduleApi {
                 .transactionId("123456")
                 .dateSchedule(time)
                 .event(ScheduleEventEnum.SCHEDULE_EVENT_BIDDING_PACKAGE.getValue())
+                .cmd(Constants.CMD_CREATE)
                 .payload(null)
                 .build();
 

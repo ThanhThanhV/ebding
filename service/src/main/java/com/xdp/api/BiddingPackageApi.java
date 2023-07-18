@@ -4,6 +4,7 @@ import com.xdp.command.*;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.*;
+import com.xdp.utils.ValidList;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +13,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -190,14 +193,19 @@ public class BiddingPackageApi {
         return ResponseUtils.handlerSuccess(bpUnusualSituationService.filterByBiddingPackage(companyId, biddingPackageCode));
     }
 
-    @PostMapping("/schedule/test/{code}")
+    @PostMapping("/schedule/config/{code}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity setScheduleTest(@RequestHeader(value = "cid", required = false) Long companyId,
                                           @RequestHeader(value = "uid", required = false) String userId,
-                                          @PathVariable("code") String biddingPackageCode) {
-        Date now = new Date();
-        Date closeTime = new Date(now.getTime() + 60000); // = 60 seconds ~ 1 minute
-        biddingPackageService.reminderClosePackage(companyId, biddingPackageCode, closeTime);
+                                          @PathVariable("code") String biddingPackageCode,
+                                          @RequestBody HashMap<String, Object> payloads) throws ParseException {
+//        Date now = new Date();
+//        Date closeTime = new Date(now.getTime() + 60000); // = 60 seconds ~ 1 minute
+
+        Date closeTime = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss").parse(payloads.get("closeTime").toString());
+        String action = payloads.get("action").toString(); // Constants.CMD_CREATE
+
+        biddingPackageService.reminderClosePackage(companyId, biddingPackageCode, closeTime, action);
 
         return ResponseUtils.handlerSuccess();
     }
