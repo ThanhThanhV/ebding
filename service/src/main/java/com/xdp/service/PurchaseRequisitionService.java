@@ -197,8 +197,8 @@ public class PurchaseRequisitionService implements Loggable {
         purchaseRequisitionRepository.save(pr);
     }
 
-    public Boolean checkPRInBiddingPackage(Long companyId, String prNumber) {
-        List<BiddingPackage> check = biddingPackageRepository.findByPrNumberLike(companyId, prNumber);
+    public Boolean checkPRInBiddingPackage(Long companyId, String prNumber, String biddingPackageCode) {
+        List<BiddingPackage> check = biddingPackageRepository.findByPrNumberLike(companyId, prNumber, biddingPackageCode);
         if (check.size() > 0) {
             return true;
         } else return false;
@@ -222,7 +222,7 @@ public class PurchaseRequisitionService implements Loggable {
         // check xem PR đã được dùng ở gói thầu nào chưa, nếu đã được dùng thì ko đc cập nhật
         if (purchaseRequisitionOptional.isPresent()) {
             if (purchaseRequisitionOptional.get().getState().equals(PurchaseRequisitionStateEnum.PURCHASED.getValue()) ||
-                    checkPRInBiddingPackage(companyId, purchaseRequisitionOptional.get().getPrNumber())) {
+                    checkPRInBiddingPackage(companyId, purchaseRequisitionOptional.get().getPrNumber(), null)) {
                 return new PurchaseRequisitionDto();
             }
         }
@@ -827,9 +827,9 @@ public class PurchaseRequisitionService implements Loggable {
         return null;
     }
 
-    public void revert(Long companyId, List<String> prNumbers) {
+    public void revert(Long companyId, String biddingPackageCode, List<String> prNumbers) {
         prNumbers.forEach(prNumber -> {
-            Boolean exist = checkPRInBiddingPackage(companyId, prNumber);
+            Boolean exist = checkPRInBiddingPackage(companyId, prNumber, biddingPackageCode);
             if (!exist) {
                 // revert PR
                 PurchaseRequisition purchaseRequisition = purchaseRequisitionRepository.findByCompanyIdAndPrNumber(companyId, prNumber).orElse(null);

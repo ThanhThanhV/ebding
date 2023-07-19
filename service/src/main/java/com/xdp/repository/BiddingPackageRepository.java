@@ -413,9 +413,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     @Query(value = "SELECT bd " +
             "from BiddingPackage bd " +
             "where bd.companyId = :companyId " +
+            "and (bd.code <> :biddingPackageCode or COALESCE(:biddingPackageCode, '#') = '#' ) " +
             "and ((lower(bd.prNumbers) like concat ('%', lower(:prNumber), '%') or COALESCE(:prNumber, '#') = '#')) " +
             "and bd.state <> 'CANCEL' and bd.status = 1 ")
-    List<BiddingPackage> findByPrNumberLike(Long companyId, String prNumber);
+    List<BiddingPackage> findByPrNumberLike(Long companyId, String prNumber, String biddingPackageCode);
 
     @Query(value = "SELECT bd.name " +
             "from BiddingPackage bd " +
