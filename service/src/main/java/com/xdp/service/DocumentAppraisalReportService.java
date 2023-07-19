@@ -79,6 +79,7 @@ public class DocumentAppraisalReportService implements Loggable {
                 .biddingType(command.getBiddingType())
                 .comment(command.getComment())
                 .propose(command.getPropose())
+                .note(command.getNote())
                 .createBy(actorId)
                 .reportNumber(command.getReportNumber())
                 .reportDate(command.getReportDate())
@@ -158,6 +159,7 @@ public class DocumentAppraisalReportService implements Loggable {
         documentAppraisalReport.setUpdateBy(actorId);
         documentAppraisalReport.setReportNumber(command.getReportNumber());
         documentAppraisalReport.setReportDate(command.getReportDate());
+        documentAppraisalReport.setNote(command.getNote());
         if(command.getBaseInfoLegalInfo() != null){
             documentAppraisalReport.setBaseInfoLegalInfo(convertObject(command.getBaseInfoLegalInfo()));
         }
