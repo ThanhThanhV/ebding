@@ -62,7 +62,7 @@ public class ScheduleService implements Loggable {
         ScheduleRequestBidding taskReq = new ScheduleRequestBidding();
 
 //        taskReq.setCmd(Constants.CMD_UPDATE);
-        taskReq.setCmd(Constants.CMD_CREATE);
+        taskReq.setCmd(payload.getCmd());
         taskReq.setExecuteTime(payload.getDateSchedule());
 
         taskReq.setChannel(scheduleTopic); // kenh nhận - cần giống bên handle
