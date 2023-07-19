@@ -207,7 +207,8 @@ public class AsyncCommonListener {
         try {
             HashMap<String, Object> cmd = MapperUtils.map(event.data, HashMap.class);
             List<String> prNumbers = (List<String>) cmd.get("prNumbers");
-            StaticContextAccessor.getBean(PurchaseRequisitionService.class).revert(event.companyId, prNumbers);
+            String biddingPackageCode = (String) cmd.get("biddingPackageCode");
+            StaticContextAccessor.getBean(PurchaseRequisitionService.class).revert(event.companyId, biddingPackageCode, prNumbers);
         } catch (Exception ex) {
             Log.error(ex.getMessage());
         }
