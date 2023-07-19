@@ -120,4 +120,5 @@ public class DocumentAppraisalReport extends PersistableEntity<String> {
 
     //Ngày tạo báo cáo
     private Date reportDate;
+    private String note;
 }
