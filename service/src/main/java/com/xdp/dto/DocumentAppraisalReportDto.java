@@ -80,6 +80,7 @@ public class DocumentAppraisalReportDto {
     private String appraisalTeamNo;
 
     private String reportNumber;
+    private String note;
 
     private Date reportDate;
 

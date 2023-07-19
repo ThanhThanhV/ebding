@@ -2,13 +2,11 @@ package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingDocument;
-import com.xdp.model.Document;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Date;
@@ -19,7 +17,7 @@ import java.util.Set;
 
 @Repository
 public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument, String>, BaseRepo<BiddingDocument, String> {
-    Optional<BiddingDocument> findByBiddingIdAndStateIn(String biddingId, Set<String> state);
+    Optional<BiddingDocument> findByBiddingIdAndStateInAndStatus(String biddingId, Set<String> state, Integer status);
     Optional<BiddingDocument> findByBiddingCodeAndStateNotIn(String biddingId, Set<String> state);
 
     @Query(value = "SELECT bd " +
