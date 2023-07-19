@@ -19,9 +19,11 @@ import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
+import com.xdp.model.BiddingDocument;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.TenderNotice;
+import com.xdp.repository.BiddingDocumentRepository;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.TenderNoticeRepository;
@@ -62,6 +64,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     private final ServletRequest servletRequest;
     private final BiddingDocumentService biddingDocumentService;
+    private final BiddingDocumentRepository biddingDocumentRepository;
 
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
     private final BiddingPackageService biddingPackageService;
@@ -69,12 +72,13 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     private final PushToSap request;
 
-    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, ServletRequest servletRequest, BiddingDocumentService biddingDocumentService, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, PushToSap request) {
+    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, ServletRequest servletRequest, BiddingDocumentService biddingDocumentService, BiddingDocumentRepository biddingDocumentRepository, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, PushToSap request) {
         super(repository);
         this.stateService = stateService;
         this.mapper = mapper;
         this.servletRequest = servletRequest;
         this.biddingDocumentService = biddingDocumentService;
+        this.biddingDocumentRepository = biddingDocumentRepository;
         this.biddingPackageVendorRepository = biddingPackageVendorRepository;
         this.biddingPackageService = biddingPackageService;
         this.biddingPackageRepository = biddingPackageRepository;
@@ -474,6 +478,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 throw new BusinessException(BusinessCode.request_error);
             }
         }
+        Optional<BiddingDocument> biddingDocument = biddingDocumentRepository.findByBiddingIdAndStateInAndStatus(tenderNotice.getBiddingCode(), Set.of("APPROVED"), Constants.ENTITY_ACTIVE);
         String valueSelectVendorMethod = String.valueOf(VendorSelectionMethodEnum.valueOf(tenderNotice.getSelectVendorMethod()).getValue());
         String selectVendorMethod = MessageContext.getMessage(valueSelectVendorMethod, LocaleUtils.toLocale(lanuage));
 
@@ -506,7 +511,9 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         map.put("numberToText", numberToText);
         map.put("biddingDocumentFee", String.format("%,d", tenderNotice.getBiddingDocumentFee()).replace(",", "."));
         map.put("postDate", postDate);
-
+        if (biddingDocument.isPresent()){
+            map.put("otherSourceFund", biddingDocument.get().getOtherSourceFund());
+        }
         if (tenderNotice.getTimeCoverValue() != null) {
             List<String> time = List.of(tenderNotice.getTimeCoverValue().split(";"));
             String timeValue = String.valueOf(TimeUnitEnum.valueOf(time.get(1)).getValue());
