@@ -6,6 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
+import javax.validation.constraints.NotNull;
 import java.io.Serializable;
 import java.util.List;
 
@@ -15,9 +16,21 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class EmailConfigCreateCommand implements Serializable {
-    private String type;
-    private String refId;
-    private String refType;
-    private Object config;
-    private List<String> props;
+    @NotNull
+    private String application;
+    @NotNull
+    private String tempCode; // ma mau mail
+    @NotNull
+    private String tempAction; // action mau mail
+    @NotNull
+    List<FieldCommand> fields; // danh sach field
+    @Data
+    @Builder
+    @AllArgsConstructor
+    @NoArgsConstructor
+    @Log4j2
+    public static class FieldCommand implements Serializable {
+        private String field;
+        private String fieldName; // ten truong
+    }
 }
