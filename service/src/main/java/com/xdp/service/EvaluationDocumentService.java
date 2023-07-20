@@ -2175,7 +2175,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 }
 
                 //Map DGKT vào trong kết quả trả về
-                if (item.getEvaluationType().equals("DGKT")) {
+                if (item.getEvaluationType().equals(evaluationType)) {
                     result.add(MapperUtils.map(item, VendorEvaluationDto.class));
                 }
             }
@@ -2554,5 +2554,58 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         result.setCheckOverEstimate(check);
 
         return result;
+    }
+
+    @Transactional
+    public List<EvaluationDocument> changeStateFinalEvaluation(Long cid, String uid, String biddingCode, String state) {
+        List<EvaluationDocument> check = repository.findByCompanyIdAndBiddingCodeAndTypeAndFinalEvaluationAndStatusAndActive
+                        (cid, biddingCode, "KT", true, Constants.ENTITY_ACTIVE, true);
+
+        if (check.isEmpty()) {
+            throw new BusinessException(BusinessCode.final_evaluation_is_not_existed);
+        }
+        if (!check.get(0).getFinalEvaluation()) {
+            throw new BusinessException(BusinessCode.cannot_change_state);
+        }
+
+        for (EvaluationDocument evaluationDocument : check) {
+            evaluationDocument.setState(state);
+        }
+
+        repository.saveAll(check);
+        HashMap<String, Object> changeCmd = new HashMap<>() {{
+            put("refType", EvaluationDocument.class.getSimpleName());
+            put("refId", check.get(0).getId());
+            put("state", state);
+            put("executedPerson", uid);
+            put("executedAt", new Timestamp((new Date()).getTime()));
+        }};
+        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
+
+        if (Objects.equals(state, Constants.APPROVED)) {
+            String biddingPackageCode = check.get(0).getBiddingCode();
+            if (!isApprovedAll(cid, biddingPackageCode)) return check;
+
+            // check is approval --> update evaluation state of vendor in package
+            List<String> evaluationPassVendors = new ArrayList<>();
+            List<EvaluationDocumentCheckDto> listVendors = getByBiddingCode(cid, uid, biddingPackageCode);
+            for (EvaluationDocumentCheckDto item : listVendors) {
+                if (item.getStatus().equals("PASS")) {
+                    evaluationPassVendors.add(item.getVendorCode());
+                }
+            }
+
+            StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
+                    cid, biddingPackageCode, evaluationPassVendors,
+                    BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
+                    BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
+
+            if (CompareUtil.compare(check.get(0).getType(), "KT") && check.get(0).getFinalEvaluation()) {
+                biddingPackageService.changeState(cid, uid, biddingPackageCode,
+                        BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue(), null);
+            }
+        }
+
+        return check;
     }
 }
