@@ -150,4 +150,13 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "and doc.type in :docTypeSubmitPortal " +
             "order by doc.createDate asc ")
     List<Document> getAllByVendorSubmit(Long companyId, String refType, String refId, List<String> createBy, Integer status, Set<String> docTypeSubmitPortal);
+
+    @Query(value = "select doc from Document doc " +
+            "where doc.companyId = :companyId " +
+            "and doc.refType = :refType " +
+            "and doc.refId = :refId " +
+            "and doc.type = :type " +
+            "and doc.status = :status " +
+            "order by doc.createDate asc ")
+    List<Document> findByRefTypeAndRefIdAndStatus2(Long companyId, String refType, String refId, String type,Integer status);
 }

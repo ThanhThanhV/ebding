@@ -28,7 +28,7 @@ public class PortalApi {
     @PostMapping(value = "/registry")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity registryBiddingPackage(@RequestHeader(name = "cid", required = false) Long cid,
-                                                 @RequestHeader(name= "uid", required = false) String uid,
+                                                 @RequestHeader(name = "uid", required = false) String uid,
                                                  @RequestBody @Valid RegistryBiddingPackageCommand cmd) {
         try {
             return ResponseUtils.handlerSuccess(portalService.registryBiddingPackage(cid, uid, cmd));
@@ -44,7 +44,7 @@ public class PortalApi {
                                             @RequestHeader("uid") String uid,
                                             @RequestParam(required = false) List<String> state,
                                             @RequestParam(required = false) String query,
-                                                 Pageable pageable) {
+                                            Pageable pageable) {
         try {
             return ResponseUtils.handlerSuccess(portalService.getBiddingPackage(cid, uid, query, state, pageable));
         } catch (Exception ex) {
@@ -80,7 +80,7 @@ public class PortalApi {
     @PostMapping(value = "/submit-bidding-package")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity submitBiddingPackageDocument(@RequestHeader(name = "cid", required = false) Long cid,
-                                                       @RequestHeader(name= "uid", required = false) String uid,
+                                                       @RequestHeader(name = "uid", required = false) String uid,
                                                        @RequestBody @Valid SubmitBiddingPackageDocumentCommand cmd) {
         try {
             return ResponseUtils.handlerSuccess(portalService.submitBiddingPackageDocument(cid, uid, cmd));
@@ -92,11 +92,11 @@ public class PortalApi {
     @GetMapping(value = "/documents/{refType}/{refId}/submited")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDocumentSubmits(@RequestHeader("cid") Long cid,
-                                       @RequestHeader("uid") String uid,
-                                       @PathVariable("refType") String refType,
-                                       @PathVariable("refId") String refId,
-                                       @RequestParam(required = true) String createBy,
-                                       @RequestParam(required = true) List<String> docTypes) {
+                                             @RequestHeader("uid") String uid,
+                                             @PathVariable("refType") String refType,
+                                             @PathVariable("refId") String refId,
+                                             @RequestParam(required = true) String createBy,
+                                             @RequestParam(required = true) List<String> docTypes) {
         try {
             return ResponseUtils.handlerSuccess(portalService.getDocumentSubmits(cid, uid, refType, refId, createBy, docTypes));
         } catch (Exception ex) {
@@ -126,6 +126,17 @@ public class PortalApi {
             return ResponseUtils.handlerSuccess(portalService.updateOrCreate(companyId, userId, payload));
         } catch (Exception var5) {
             return ResponseUtils.handlerException(var5);
+        }
+    }
+
+    @GetMapping(value = "/user-guide")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK})
+    public ResponseEntity userGuide(@RequestHeader(name = "cid", required = false) Long cid,
+                                    @RequestHeader(name = "uid", required = false) String uid) {
+        try {
+            return ResponseUtils.handlerSuccess(portalService.userGuide(cid, uid));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
         }
     }
 }
