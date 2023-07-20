@@ -180,10 +180,10 @@ public class PurchaseRequisitionItemService implements Loggable {
                     }
                     BigDecimal preTaxAmount = null;
                     BigDecimal totalAmount = null;
-                    BigDecimal pricePerUnit = itemCreateCommand.getPricePerUnit();
+                    BigDecimal valuationPrice = itemCreateCommand.getValuationPrice();
 
-                    if(pricePerUnit != null && itemCreateCommand.getQuantity() != null){
-                        preTaxAmount = pricePerUnit.multiply(itemCreateCommand.getQuantity());
+                    if(valuationPrice != null && itemCreateCommand.getQuantity() != null){
+                        preTaxAmount = valuationPrice.multiply(itemCreateCommand.getQuantity());
                     }
                     if(preTaxAmount != null && taxAmount != null){
                         BigDecimal taxPrice = preTaxAmount.multiply(taxAmount).divide(BigDecimal.valueOf(100));
@@ -205,7 +205,7 @@ public class PurchaseRequisitionItemService implements Loggable {
                     item.setPerUnit(itemCreateCommand.getPerUnit());
                     item.setPreTaxAmount(preTaxAmount);
                     item.setTotalAmount(totalAmount);
-                    item.setPricePerUnit(pricePerUnit);
+                    item.setPricePerUnit(valuationPrice);
                     item.setDivisionRefNo(divisionRefNo);
                     item.setStatusItem(itemCreateCommand.getStatus() == null ? null : itemCreateCommand.getStatus());
                     item.setPrNumber(prNumber);
