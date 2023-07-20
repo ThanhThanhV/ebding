@@ -5,10 +5,7 @@ import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.RegistryBiddingPackageCommand;
 import com.xdp.command.SmbFileCommand;
 import com.xdp.command.SubmitBiddingPackageDocumentCommand;
-import com.xdp.dto.DocumentDto;
-import com.xdp.dto.DocumentPortalDto;
-import com.xdp.dto.PortalTenderNoticeDto;
-import com.xdp.dto.PortalTenderNoticeDtoInterface;
+import com.xdp.dto.*;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
@@ -127,5 +124,10 @@ public class PortalService extends BasePortalService implements Loggable {
 //        String source = FromSourceEnum.PORTAL.getValue();
 
         return MapperUtils.map(documentService.updateOrCreate(payload, uid, companyId), DocumentPortalDto.class);
+    }
+
+    public List<DocumentPortalPublicDto> userGuide(Long cid, String uid) {
+        Long companyId = getCacheCompanyByCompanyId(cid);
+        return documentService.getUserGuideForPortal(companyId, uid);
     }
 }

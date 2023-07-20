@@ -65,4 +65,7 @@ public class Document extends PersistableEntity<String> {
         else return "";
     }
 
+    public String getFileId() {
+        return approvalFileId != null? approvalFileId : notes;
+    }
 }

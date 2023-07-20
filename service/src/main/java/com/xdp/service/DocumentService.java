@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
+import com.xdp.dto.DocumentPortalPublicDto;
 import com.xdp.ebiddinglib.utils.AESUtil;
 import com.xdp.ebiddinglib.utils.enums.AuthorityLevelEnum;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
@@ -1067,6 +1068,14 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         DocumentDto documentDto = MapperUtils.map(document, DocumentDto.class);
         return documentDto;
+    }
+
+    public List<DocumentPortalPublicDto> getUserGuideForPortal(Long cid, String uid) {
+        String refId = "VendorUserGuide";
+        String refType = "VendorUserGuide";
+        String type = "DOC_TYPE_USER_GUIDE";
+        List<Document> docs = repository.findByRefTypeAndRefIdAndStatus2(cid, refType, refId, type, Constants.ENTITY_ACTIVE);
+        return MapperUtils.map(docs, DocumentPortalPublicDto.class);
     }
 }
 
