@@ -121,6 +121,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "where bpv.userId = :uid " +
             "and bp.status <> 0 " +
             "and bpv.status <> 0 " +
+            "and bpv.state <> 'REJECTED' " +
             "and ((lower(bp.name) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "   or (lower(bp.code) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))" +
             "and (bpv.state in (:state) or COALESCE(:state, '#') = '#') " +
