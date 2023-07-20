@@ -383,6 +383,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "       on bp.code = ten.biddingCode " +
             "where bp.status = 1 " +
             "  and bpv.status = 1 " +
+            "  and bpv.state <> 'REJECTED' " +
             "  and bp.code = :biddingPackageCode " +
             "  and bpv.code = :vendorCode and bpv.state in (:vendorStates) " +
             "order by bp.createDate desc")
