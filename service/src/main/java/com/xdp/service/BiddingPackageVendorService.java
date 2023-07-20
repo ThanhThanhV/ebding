@@ -387,6 +387,21 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
         } else if (Objects.equals(cmd.getState(), "Rejected")) {
             vendor.setState(BpVendorStateEnum.REJECTED.getValue());
+            vendor.setRejectReason(cmd.getRejectReason());
+
+            // send email to vendor
+            // gửi email thông báo tới email
+            Map<String, Object> mappers = new HashMap<>();
+            mappers.put("biddingPackageCode", vendor.getBiddingPackageCode());
+            mappers.put("email", vendor.getEmail());
+            mappers.put("reason", vendor.getRejectReason());
+            mappers.put("state", showLocale(vendor.getStateDisplay()));
+
+            Map<String, List<String>> to = new HashMap<>();
+            to.put(EMAILS_KEY, Arrays.asList(vendor.getEmail()));
+
+            // send to vendor
+            sendNotificationToVendor(companyId, "system", mappers, Set.of(EventActionEnum.REJECT.getValue()), to);
 
         } else {
            // nothing ?
