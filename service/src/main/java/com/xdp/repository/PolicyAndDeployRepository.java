@@ -14,30 +14,30 @@ import java.util.Set;
 @Repository
 public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, String> {
 
-    List<PolicyAndDeploy> findByBiddingIdOrderByCreateDateDesc(String biddingId);
+    List<PolicyAndDeploy> findByBiddingIdAndStatusOrderByCreateDateDesc(String biddingId, Integer status);
 
-    List<PolicyAndDeploy> findByBiddingIdInAndStateIn(List<String> biddingId, List<String> state);
-    List<PolicyAndDeploy> findByBiddingIdAndStateIn(String biddingId, List<String> state);
-    List<PolicyAndDeploy> findByBiddingIdAndStateAndType(String biddingId, String state, String type);
-    List<PolicyAndDeploy> findByBiddingIdAndStateNotAndType(String biddingId, String state, String type);
-    List<PolicyAndDeploy> findByBiddingIdAndStateInOrderByCreateDateDesc(String biddingId, List<String> state);
-    Optional<PolicyAndDeploy> findByIdAndStateIn(String id, List<String> state);
-    List<PolicyAndDeploy> findByIdInAndStateNotIn(Set<String> id, Set<String> state);
-    Optional<PolicyAndDeploy> findByPrNumberAndStateIn(String prNumber, Set<String> state);
+    List<PolicyAndDeploy> findByBiddingIdInAndStateInAndStatus(List<String> biddingId, List<String> state, Integer status);
+    List<PolicyAndDeploy> findByBiddingIdAndStateInAndStatus(String biddingId, List<String> state, Integer status);
+    List<PolicyAndDeploy> findByBiddingIdAndStateAndTypeAndStatus(String biddingId, String state, String type, Integer status);
+    List<PolicyAndDeploy> findByBiddingIdAndStateNotAndTypeAndStatus(String biddingId, String state, String type, Integer status);
+    List<PolicyAndDeploy> findByBiddingIdAndStateInAndStatusOrderByCreateDateDesc(String biddingId, List<String> state, Integer status);
+    Optional<PolicyAndDeploy> findByIdAndStateInAndStatus(String id, List<String> state, Integer status);
+    List<PolicyAndDeploy> findByIdInAndStateNotInAndStatus(Set<String> id, Set<String> state, Integer status);
+    Optional<PolicyAndDeploy> findByPrNumberAndStateInAndStatus(String prNumber, Set<String> state, Integer status);
 
-    List<PolicyAndDeploy> findByPrNumber(String prNumber);
+    List<PolicyAndDeploy> findByPrNumberAndStatus(String prNumber, Integer status);
 
-    Optional<PolicyAndDeploy> findByIdOrderByCreateDateDesc(String id);
+    Optional<PolicyAndDeploy> findByIdAndStatusOrderByCreateDateDesc(String id, Integer status);
 
-    Optional<PolicyAndDeploy> findByPrNumberAndState(String prNumber, String state);
+    Optional<PolicyAndDeploy> findByPrNumberAndStateAndStatus(String prNumber, String state, Integer status);
 
-    Optional<PolicyAndDeploy> findByBiddingIdAndStateNotInAndRefIsNull(String biddingId, List<String> state);
+    Optional<PolicyAndDeploy> findByBiddingIdAndStateNotInAndRefIsNullAndStatus(String biddingId, List<String> state, Integer status);
 
     Optional<PolicyAndDeploy> findByPrNumberAndStateNotInAndRefIsNull(String biddingId, List<String> state);
-    List<PolicyAndDeploy> findByPrNumberAndStateNotInOrderByCreateDateDesc(String biddingId, List<String> state);
+    List<PolicyAndDeploy> findByPrNumberAndStateNotInAndStatusOrderByCreateDateDesc(String biddingId, List<String> state, Integer status);
 
-    List<PolicyAndDeploy> findByPrNumberInAndStateIn(Set<String> prNumber, Set<String> state);
-    List<PolicyAndDeploy> findByPrNumberInAndStateInOrderByCreateDateDesc(Set<String> prNumber, Set<String> state);
+    List<PolicyAndDeploy> findByPrNumberInAndStateInAndStatus(Set<String> prNumber, Set<String> state, Integer status);
+    List<PolicyAndDeploy> findByPrNumberInAndStateInAndStatusOrderByCreateDateDesc(Set<String> prNumber, Set<String> state, Integer status);
 
     @Query(value = "select pad " +
             "from PolicyAndDeploy pad " +

@@ -27,7 +27,6 @@ import io.vertx.core.json.JsonObject;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang3.ArrayUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -377,8 +376,8 @@ public class BiddingPackageService implements Loggable {
             throw new BusinessException("bidding_package_not_found");
         }
 
-        List<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByBiddingIdAndStateIn(code,
-                List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT));
+        List<PolicyAndDeploy> checkEbidding = policyAndDeployRepository.findByBiddingIdAndStateInAndStatus(code,
+                List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT), Constants.ENTITY_ACTIVE);
 
         if (checkEbidding.size() == 0) {
             throw new BusinessException(ValidationCode.policy_deploy_is_not_existed);

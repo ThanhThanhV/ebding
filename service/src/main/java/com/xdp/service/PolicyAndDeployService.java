@@ -101,8 +101,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         List<PolicyDeployAndTeam> listTeam = new ArrayList<>();
         List<PolicyDeployAndVendor> listVendor = new ArrayList<>();
 
-        List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndStateIn(command.getBiddingId(),
-                List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE));
+        List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndStateInAndStatus(command.getBiddingId(),
+                List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE), Constants.ENTITY_ACTIVE);
         if (checkEbidding.size() > 0) {
             throw new BusinessException(ValidationCode.policy_deploy_is_existed);
         }
@@ -225,8 +225,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             }
         }
 
-        Optional<PolicyAndDeploy> checkEbidding = repository.findByIdAndStateIn(id,
-                List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT, Constants.ADD, Constants.ADJUST));
+        Optional<PolicyAndDeploy> checkEbidding = repository.findByIdAndStateInAndStatus(id,
+                List.of(Constants.NEW, Constants.RETRIEVE, Constants.REJECT, Constants.ADD, Constants.ADJUST), Constants.ENTITY_ACTIVE);
 
         if (checkEbidding.isEmpty()) {
             throw new BusinessException(ValidationCode.policy_deploy_is_not_existed);
@@ -389,7 +389,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
     public List getPolicyAndDeploy(Long cid, String uid, String id) {
         List<PolicyAndDeployDto> response = new ArrayList<>();
-        List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdOrderByCreateDateDesc(id);
+        List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndStatusOrderByCreateDateDesc(id, Constants.ENTITY_ACTIVE);
 
         if (checkEbidding.isEmpty()) {
             return new ArrayList();
@@ -436,8 +436,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     @Transactional
     public PolicyAndDeployDto changeStatePolicyAndDeploy(Long cid, String uid, String id, String state, String cancelReason) {
         PolicyAndDeployDto result;
-        Optional<PolicyAndDeploy> checkEbidding = repository.findByIdAndStateIn(id,
-                List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST, Constants.ADD));
+        Optional<PolicyAndDeploy> checkEbidding = repository.findByIdAndStateInAndStatus(id,
+                List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST, Constants.ADD), Constants.ENTITY_ACTIVE);
 
         if (checkEbidding.isEmpty()) {
             throw new BusinessException(ValidationCode.policy_deploy_is_not_existed);
@@ -579,7 +579,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
     public List<PolicyDeployAndTeam> getEmployeePolicyAndDeploy(Long cid, String uid, String biddingId, String teamCode, String biddingType) {
         List<PolicyDeployAndTeam> check = new ArrayList<>();
-        List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateInOrderByCreateDateDesc(biddingId, List.of("APPROVED"));
+        List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateInAndStatusOrderByCreateDateDesc(biddingId, List.of("APPROVED"), Constants.ENTITY_ACTIVE);
 
         if (list.size() == 0) {
             return check;
@@ -609,7 +609,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
     public PolicyAndDeployDto getAllByTeamCode(Long cid, String uid, String biddingId, String teamCode) {
         PolicyAndDeployDto check = new PolicyAndDeployDto();
-        List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateInOrderByCreateDateDesc(biddingId, List.of("APPROVED"));
+        List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateInAndStatusOrderByCreateDateDesc(biddingId, List.of("APPROVED"), Constants.ENTITY_ACTIVE);
 
         if (list.size() == 0) {
             return check;
@@ -793,8 +793,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         PolicyAndDeployDto responseResult = new PolicyAndDeployDto();
         String id;
         String type;
-        Optional<PolicyAndDeploy> optional = repository.findByBiddingIdAndStateNotInAndRefIsNull
-                (biddingId, List.of("CANCELED_EPROCURE", "CANCELED_EOFFICE"));
+        Optional<PolicyAndDeploy> optional = repository.findByBiddingIdAndStateNotInAndRefIsNullAndStatus
+                (biddingId, List.of("CANCELED_EPROCURE", "CANCELED_EOFFICE"), Constants.ENTITY_ACTIVE);
         if (optional.isEmpty()) {
             throw new BusinessException(ValidationCode.not_found);
         }
@@ -948,7 +948,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     }
 
     public Set<String> getTeamEmpty(Long cid, String uid, String biddingId, List<String> prNumber) {
-        List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateIn(biddingId, List.of("APPROVED"));
+        List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateInAndStatus(biddingId, List.of("APPROVED"), Constants.ENTITY_ACTIVE);
         List<String> policyIds = new ArrayList<>();
         Set<String> team = new HashSet<>();
         List<PolicyDeployAndTeam> listTeamPolicy;
@@ -981,7 +981,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     }
 
     public Set<String> getTeamCreated(Long cid, String uid, String biddingId) {
-        List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateIn(biddingId, List.of("APPROVED"));
+        List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateInAndStatus(biddingId, List.of("APPROVED"), Constants.ENTITY_ACTIVE);
         List<String> policyIds = new ArrayList<>();
         Set<String> team = new HashSet<>();
         List<PolicyDeployAndTeam> listTeam;
@@ -1004,7 +1004,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     public Map<String, Boolean> getPolicyAndDeployInBiddingIds(List<String> biddingId) {
         Map<String, Boolean> response = new HashMap<>();
         List<String> policyDeployIds = new ArrayList<>();
-        List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdInAndStateIn(biddingId, List.of("APPROVED"));
+        List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdInAndStateInAndStatus(biddingId, List.of("APPROVED"), Constants.ENTITY_ACTIVE);
         for (String i : biddingId) {
             CheckTeamPolicyAndDeployDto check = new CheckTeamPolicyAndDeployDto();
             response.put(i, false);
@@ -1027,11 +1027,11 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
     @Transactional
     public void deleteIfBiddingDelete(String biddingCode) {
-        List<PolicyAndDeploy> checkExist = repository.findByBiddingIdAndStateNotAndType(biddingCode,
-                "CANCELED_EOFFICE", "NEW");
+        List<PolicyAndDeploy> checkExist = repository.findByBiddingIdAndStateNotAndTypeAndStatus(biddingCode,
+                "CANCELED_EOFFICE", "NEW", Constants.ENTITY_ACTIVE);
         if (checkExist.size() == 0) {
-            List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateAndType(biddingCode,
-                    "CANCELED_EOFFICE", "NEW");
+            List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateAndTypeAndStatus(biddingCode,
+                    "CANCELED_EOFFICE", "NEW", Constants.ENTITY_ACTIVE);
             if (list.size() > 0) {
                 for (PolicyAndDeploy i : list) {
                     policyDeployAndVendorRepository.deleteByBiddingIdAndPolicyDeployId(i.getBiddingId(), i.getId());
