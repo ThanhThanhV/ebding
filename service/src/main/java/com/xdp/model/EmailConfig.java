@@ -22,10 +22,9 @@ public class EmailConfig extends PersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
-    private String type;
-    private String refId;
-    private String refType;
-    @Column(columnDefinition = "nvarchar(MAX)") // lưu n varchar như bình thường thay vì @Column(columnDefinition = "JSON")
-    private String props;
-//    private String state;
+    private String tempCode;
+    private String application;
+    private String field;
+    private String fieldName;
+    private String tempAction;
 }

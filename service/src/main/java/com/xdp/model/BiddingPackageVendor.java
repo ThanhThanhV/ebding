@@ -57,6 +57,8 @@ public class BiddingPackageVendor extends PersistableEntity<String> {
     private String situationSubmitMethod; // hình thức báo giá
     private String partCodes; // Số phần dạng ;1;2;3;4 là số phần theo xử lý tình huống
     private String groupVersion; // phiên báo giá, số lượt báo giá
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String rejectReason; // lý do từ chối
 
     public String getStateDisplay() {
         return BpVendorStateEnum.getLocaleKey(this.state);

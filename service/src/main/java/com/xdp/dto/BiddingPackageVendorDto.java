@@ -47,6 +47,7 @@ public class BiddingPackageVendorDto {
     private String groupVersion;
     private String vendorCode;
     private String shortName;
+    private String rejectReason;
 
     public List<String> getPartCodes() {
         try {

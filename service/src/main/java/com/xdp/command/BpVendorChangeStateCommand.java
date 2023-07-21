@@ -19,4 +19,5 @@ import java.io.Serializable;
 public class BpVendorChangeStateCommand implements Serializable {
     @NotNull
     private String state;
+    private String rejectReason;
 }
