@@ -13,6 +13,7 @@ public enum NegotiationStateEnum {
     REJECT_VENDOR("CANCELED_VENDOR"),
     PENDING_VENDOR("PENDING_VENDOR"),
     APPROVED_VENDOR("APPROVED_VENDOR"),
+    RETRIEVE_VENDOR("RETRIEVE_VENDOR"),
     RETRIEVE("RETRIEVE");
 
     private final String value;

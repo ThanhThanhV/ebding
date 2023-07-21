@@ -52,7 +52,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
 
     Optional<NegotiationContractReport> findByIdAndStateInAndStatusAndConfirm(String id, Set<String> states, int status, Boolean confirm);
     Optional<NegotiationContractReport> findByIdAndStateNotInAndStatusAndConfirm(String id, Set<String> states, int status, Boolean confirm);
-    List<NegotiationContractReport> findByStateNotInAndStatusAndConfirm(Set<String> states, int status, Boolean confirm);
+    List<NegotiationContractReport> findByCompanyIdAndBiddingCodeAndStateNotInAndStatusAndConfirm(Long companyId, String biddingCode, Set<String> states, int status, Boolean confirm);
 
     List<NegotiationContractReport> findByCompanyIdAndBiddingCodeAndStatusAndStateNot
             (Long companyId, String biddingCode, int status, String state);

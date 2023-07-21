@@ -838,11 +838,12 @@ public class NegotiationContractReportService {
         return negotiationContractReport;
     }
 
-    public void confirm(Long cid, String uid, String id) {
+    public NegotiationContractReport confirm(Long cid, String uid, String id) {
         Optional<NegotiationContractReport> check = negotiationContractReportRepository.findByIdAndStateNotInAndStatusAndConfirm(id, Set.of("CANCELED_EOFFICE"), Constants.ENTITY_ACTIVE, false);
         if (check.isPresent()) {
             NegotiationContractReport negotiationContractReport = check.get();
             negotiationContractReport.setConfirm(true);
+            negotiationContractReport.setState(NegotiationStateEnum.PENDING.getValue());
 
             NegotiationContractReportDto dto = findOneNego(cid, uid, negotiationContractReport.getId());
 
@@ -855,30 +856,7 @@ public class NegotiationContractReportService {
                 changeUseCVDP(cid, uid, check.get().getBiddingCode(), partCodes);
             }
 
-            Set<String> ids = new HashSet<>();
-            for (NegotiationContractReportDetailDto detailDto : dto.getDetails()) {
-                ids.add(detailDto.getEvaluationId());
-            }
-
-            if (List.of("CVDP", "BCKQDP").contains(negotiationContractReport.getType())) {
-                evaluationDocumentService.sendNegotiation(cid, uid, new ArrayList<>(ids));
-
-                if (negotiationContractReport.getType().equals("BCKQDP")) {
-                    // kiểm tra xem có vượt dự toán ko, nếu vượt thì đồng bộ dữ liệu dự toán cho bidding-item, và part
-                    HashMap<String, Object> data = new HashMap<>() {{
-                        put("cid", cid);
-                        put("vendorCode", negotiationContractReport.getVendorCode());
-                        put("partCodes", partCodes);
-                        put("biddingPackageCode", negotiationContractReport.getBiddingCode());
-                    }};
-                    publisher.publishEvent(new AsyncAdjustAmountEvent(this, cid, 0, "syncAdjustAmount", data));
-                }
-            }
-
-            // chot thong tin bao gia o bien ban dam phan
-            if (("BBDPHD").equals(negotiationContractReport.getType())) {
-                confirmQuotationItems(negotiationContractReport);
-            }
+            return negotiationContractReportRepository.save(negotiationContractReport);
 
         } else {
             throw new BusinessException(BusinessCode.final_evaluation_cannot_change_state);
@@ -887,26 +865,118 @@ public class NegotiationContractReportService {
     }
 
 
-    @Transactional
-    public NegotiationContractReport changeStateMerge(Long cid, String uid, String id, String state) {
-
-        List<NegotiationContractReport> check = negotiationContractReportRepository.findByStateNotInAndStatusAndConfirm(
-                Set.of(NegotiationStateEnum.CANCELED_EOFFICE.getValue()), Constants.ENTITY_ACTIVE, true);
-        if (check.isEmpty()) {
-            throw new BusinessException(BusinessCode.final_evaluation_is_not_existed);
-        }
-
-        HashMap<String, Object> changeCmd = new HashMap<>() {{
-            put("refType", NegotiationContractReport.class.getSimpleName());
-            put("refId", id);
-            put("state", state);
-            put("executedPerson", uid);
-            put("executedAt", new Timestamp((new Date()).getTime()));
-        }};
-        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
-
-        return new NegotiationContractReport();
-    }
+//    @Transactional
+//    public NegotiationContractReport changeStateMerge(Long cid, String uid, String biddingCode, String state) {
+//
+//        List<NegotiationContractReport> check = negotiationContractReportRepository.findByCompanyIdAndBiddingCodeAndStateNotInAndStatusAndConfirm(
+//                cid, biddingCode, Set.of(NegotiationStateEnum.CANCELED_EOFFICE.getValue()), Constants.ENTITY_ACTIVE, true);
+//        if (check.isEmpty()) {
+//            throw new BusinessException(BusinessCode.final_evaluation_is_not_existed);
+//        }
+//        if (state.equals(NegotiationStateEnum.APPROVED.getValue())) {
+//            for (NegotiationContractReport negotiationContractReport : check) {
+//                NegotiationContractReportDto dto = findOneNego(cid, uid, negotiationContractReport.getId());
+//                Set<String> partCodes = new HashSet<>();
+//
+//                for (NegotiationContractReportDetailDto item : dto.getDetails()) {
+//                    partCodes.add(item.getPartCode());
+//                }
+//
+//                if (negotiationContractReport.getType().equals("BBDPHD")) {
+//                    changeUseCVDP(cid, uid, negotiationContractReport.getBiddingCode(), partCodes);
+//                }
+//
+//                Set<String> ids = new HashSet<>();
+//                for (NegotiationContractReportDetailDto detailDto : dto.getDetails()) {
+//                    ids.add(detailDto.getEvaluationId());
+//                }
+//
+//                negotiationContractReport.setState(state);
+//
+//                if (List.of("CVDP", "BCKQDP").contains(negotiationContractReport.getType())) {
+//
+//                    evaluationDocumentService.sendNegotiation(cid, uid, new ArrayList<>(ids));
+//
+//                    if (negotiationContractReport.getType().equals("BCKQDP")) {
+//                        // kiểm tra xem có vượt dự toán ko, nếu vượt thì đồng bộ dữ liệu dự toán cho bidding-item, và part
+//                        HashMap<String, Object> data = new HashMap<>() {{
+//                            put("cid", cid);
+//                            put("vendorCode", negotiationContractReport.getVendorCode());
+//                            put("partCodes", partCodes);
+//                            put("biddingPackageCode", negotiationContractReport.getBiddingCode());
+//                        }};
+//                        publisher.publishEvent(new AsyncAdjustAmountEvent(this, cid, 0, "syncAdjustAmount", data));
+//                    }
+//                }
+//
+//                // chot thong tin bao gia o bien ban dam phan
+//                if (("BBDPHD").equals(negotiationContractReport.getType())) {
+//                    confirmQuotationItems(negotiationContractReport);
+//                }
+//
+//                //Lưu log
+//                HashMap<String, Object> changeCmd = new HashMap<>() {{
+//                    put("refType", NegotiationContractReport.class.getSimpleName());
+//                    put("refId", negotiationContractReport.getId());
+//                    put("state", state);
+//                    put("executedPerson", uid);
+//                    put("executedAt", new Timestamp((new Date()).getTime()));
+//                }};
+//                applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
+//            }
+//
+//        }
+//
+//        if (state.equals(NegotiationStateEnum.APPROVED_VENDOR.getValue())) {
+//            for (NegotiationContractReport negotiationContractReport : check) {
+//                if (("BBDPHD").equals(negotiationContractReport.getType())) {
+//                    negotiationContractReport.setState(state);
+//
+//                    //Lưu log
+//                    HashMap<String, Object> changeCmd = new HashMap<>() {{
+//                        put("refType", NegotiationContractReport.class.getSimpleName());
+//                        put("refId", negotiationContractReport.getId());
+//                        put("state", state);
+//                        put("executedPerson", uid);
+//                        put("executedAt", new Timestamp((new Date()).getTime()));
+//                    }};
+//                    applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
+//                }
+//            }
+//
+//        }
+//
+//        if (state.equals(NegotiationStateEnum.CANCELED_EOFFICE.getValue())
+//                || state.equals(NegotiationStateEnum.REJECT_VENDOR.getValue())
+//                || state.equals(NegotiationStateEnum.REJECT.getValue())
+//                || state.equals(NegotiationStateEnum.RETRIEVE_VENDOR.getValue())
+//                || state.equals(NegotiationStateEnum.RETRIEVE.getValue())
+//        ) {
+//            for (NegotiationContractReport negotiationContractReport : check) {
+//                if (state.equals(NegotiationStateEnum.REJECT_VENDOR.getValue())
+//                        || state.equals(NegotiationStateEnum.RETRIEVE_VENDOR.getValue())) {
+//                    if (("BBDPHD").equals(negotiationContractReport.getType())) {
+//                        negotiationContractReport.setState(NegotiationStateEnum.CANCELED_EOFFICE.getValue());
+//                        //Lưu log
+//                        HashMap<String, Object> changeCmd = new HashMap<>() {{
+//                            put("refType", NegotiationContractReport.class.getSimpleName());
+//                            put("refId", negotiationContractReport.getId());
+//                            put("state", state);
+//                            put("executedPerson", uid);
+//                            put("executedAt", new Timestamp((new Date()).getTime()));
+//                        }};
+//                        applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
+//                    }
+//                } else {
+//                    negotiationContractReport.setState(NegotiationStateEnum.CANCELED_EOFFICE.getValue());
+//                }
+//
+//            }
+//
+//        }
+//        negotiationContractReportRepository.saveAll(check);
+//        return new NegotiationContractReport();
+//    }
 
     private void doingWhenMerge() {
 
@@ -973,7 +1043,11 @@ public class NegotiationContractReportService {
             }
 
         } else if (state == EOStateEnum.DRAFT) {
-            nexState = NegotiationStateEnum.RETRIEVE.getValue();
+            if (requestType.equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+                nexState = NegotiationStateEnum.RETRIEVE_VENDOR.getValue();
+            } else {
+                nexState = NegotiationStateEnum.RETRIEVE.getValue();
+            }
 
         } else {
             // nexState = null;
