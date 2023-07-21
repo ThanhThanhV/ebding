@@ -67,6 +67,7 @@ public class AppraisalContentDetailService implements Loggable {
                             .mediaMethod(item.getMediaMethod())
                             .mediaRefNo(item.getMediaRefNo())
                             .result(item.getResult())
+                            .note(item.getNote())
                             .createDate(now)
                             .createBy(actorId)
                             .build();
