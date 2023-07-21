@@ -137,5 +137,18 @@ public class SingleContractApi extends BaseApi<Document, String> {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @PostMapping(value = "confirm/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity confirm(@RequestHeader("uid") String userId,
+                                 @RequestHeader("cid") Long companyId,
+                                 @PathVariable("id") String id) {
+        try {
+            service.confirm(companyId, userId, id);
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }
 

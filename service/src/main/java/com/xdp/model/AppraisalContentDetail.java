@@ -48,6 +48,8 @@ public class AppraisalContentDetail extends PersistableEntity<String> {
     //    so bao/ngay dang tai
     @Column(columnDefinition = "nvarchar(255)")
     private String mediaRefNo;
+
+    @Column(columnDefinition = "nvarchar(500)")
     private String note;
 
     private Boolean result;

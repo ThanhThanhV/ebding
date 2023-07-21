@@ -161,9 +161,17 @@ public class NegotiationContractReportApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity test(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String userId,
-                               @RequestParam String vendorCode,
+                               @RequestParam(required = false) String id,
                                @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(negotiationContractReportService.changeState(companyId, userId, vendorCode, "APPROVED"));
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.changeState(companyId, userId, id, "APPROVED"));
+    }
+
+    @PostMapping("/confirm/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity confirmNegotiation(@RequestHeader("cid") Long companyId,
+                               @RequestHeader("uid") String userId,
+                               @PathVariable("id") String id) {
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.confirm(companyId, userId, id));
     }
 
     @GetMapping("/check-part/{biddingCode}")

@@ -18,6 +18,7 @@ import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageItem;
+import com.xdp.model.NegotiationContractReport;
 import com.xdp.model.SingleContract;
 import com.xdp.model.SingleContractItem;
 import com.xdp.repository.BiddingPackageItemRepository;
@@ -26,10 +27,7 @@ import com.xdp.repository.SingleContractRepository;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
-import com.xdp.utils.enums.CurrencyCodeEnum;
-import com.xdp.utils.enums.EOStateEnum;
-import com.xdp.utils.enums.RequestHistoryTypeEnum;
-import com.xdp.utils.enums.SingleContractStateEnum;
+import com.xdp.utils.enums.*;
 import io.vertx.core.json.JsonObject;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
@@ -851,9 +849,18 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
     }
 
-    @Transactional
-    public void pushEPO(Long cid, String uid, PushEPOCommand command) {
+    public SingleContract confirm(Long cid, String uid, String id) {
+        Optional<SingleContract> check = repository.findById(id);
+        if (check.isPresent()) {
+            SingleContract singleContract = check.get();
+            singleContract.setConfirm(true);
+            singleContract.setState(SingleContractStateEnum.PENDING.getValue());
 
+            return repository.save(singleContract);
+
+        } else {
+            throw new BusinessException(BusinessCode.final_evaluation_cannot_change_state);
+        }
 
     }
 
@@ -956,7 +963,11 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             }
 
         } else if (state == EOStateEnum.DRAFT) {
-            nexState = SingleContractStateEnum.RETRIEVE.getValue();
+            if (requestType.equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+                nexState = NegotiationStateEnum.RETRIEVE_VENDOR.getValue();
+            } else {
+                nexState = NegotiationStateEnum.RETRIEVE.getValue();
+            }
 
         } else {
             // nexState = null;
