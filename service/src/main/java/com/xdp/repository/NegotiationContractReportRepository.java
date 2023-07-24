@@ -17,13 +17,11 @@ import java.util.Set;
 @Repository
 public interface NegotiationContractReportRepository extends JpaRepository<NegotiationContractReport, String>, BaseRepo<NegotiationContractReport, String> {
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndStatus(String type, String biddingCode, int status);
-    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateAndStatusAndTaskIsNull(String type, String biddingCode, String state, int status);
+    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateNotAndStatusAndTaskIsNull(String type, String biddingCode, String state, int status);
+    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNull(String type, String biddingCode, Set<String> state, int status);
     List<NegotiationContractReport> findByTypeInAndBiddingCodeAndStateInAndStatusAndTaskIsNull(List<String> type, String biddingCode, Set<String> state, int status);
-    List<NegotiationContractReport> findByTypeAndStateIn(String type, Set<String> state);
-//    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateAndVendorCode(String type, String biddingCode, String state, String vendorCode);
-    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateAndStatusAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, String state, int status);
-    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateNotInAndStatusAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, Set<String> state, int status);
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, Set<String> state, int status);
+    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateNotInAndStatusAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, Set<String> state, int status);
 
     @Query(value = "select br " +
             "from NegotiationContractReport as br " +
@@ -48,7 +46,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
                                Pageable pageable);
 
     Optional<NegotiationContractReport> findByIdAndStateInAndStatus(String id, Set<String> states, int status);
-
+    Optional<NegotiationContractReport> findByIdAndStateNotInAndStatus(String id, Set<String> states, int status);
     List<NegotiationContractReport> findByCompanyIdAndBiddingCodeAndStatusAndStateNot
             (Long companyId, String biddingCode, int status, String state);
 

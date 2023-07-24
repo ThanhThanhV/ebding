@@ -99,6 +99,15 @@ public class SingleContractApi extends BaseApi<Document, String> {
         }
     }
 
+    @PostMapping("/change-state/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity test(@RequestHeader("cid") Long companyId,
+                               @RequestHeader("uid") String userId,
+                               @RequestParam() String state,
+                               @PathVariable("id") String id) {
+        return ResponseUtils.handlerSuccess(service.changeState(companyId, userId, id, state));
+    }
+
     @PostMapping(value = "/{id}/sync-po")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity sync(@RequestHeader("uid") String userId,
@@ -132,6 +141,19 @@ public class SingleContractApi extends BaseApi<Document, String> {
                                  @PathVariable("id") String id) {
         try {
             service.delete(companyId, userId, id);
+            return ResponseUtils.handlerSuccess();
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping(value = "confirm/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity confirm(@RequestHeader("uid") String userId,
+                                 @RequestHeader("cid") Long companyId,
+                                 @PathVariable("id") String id) {
+        try {
+            service.confirm(companyId, userId, id);
             return ResponseUtils.handlerSuccess();
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);

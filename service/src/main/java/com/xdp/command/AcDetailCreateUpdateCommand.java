@@ -35,6 +35,7 @@ public class AcDetailCreateUpdateCommand implements Serializable {
 
 //    so bao/ngay dang tai
     private String mediaRefNo;
+    private String note;
 
     private Boolean result;
 }
