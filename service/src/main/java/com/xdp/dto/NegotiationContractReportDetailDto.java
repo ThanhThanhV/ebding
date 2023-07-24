@@ -48,6 +48,7 @@ public class NegotiationContractReportDetailDto {
     private Boolean success; // xử lí tình huôngs
     private Boolean checkBudgetAdjust;
     private String allVendorQuote;
+    private String executedContract;
     private String prDecision;
     public List<NegotiationBuyerDto> getNegotiationBuyer() {
         try {
