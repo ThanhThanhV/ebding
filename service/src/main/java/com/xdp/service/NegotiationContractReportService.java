@@ -843,7 +843,7 @@ public class NegotiationContractReportService {
         if (check.isPresent()) {
             NegotiationContractReport negotiationContractReport = check.get();
             negotiationContractReport.setConfirm(true);
-            negotiationContractReport.setState(NegotiationStateEnum.PENDING.getValue());
+//            negotiationContractReport.setState(NegotiationStateEnum.PENDING.getValue());
 
             NegotiationContractReportDto dto = findOneNego(cid, uid, negotiationContractReport.getId());
 
@@ -859,7 +859,7 @@ public class NegotiationContractReportService {
             return negotiationContractReportRepository.save(negotiationContractReport);
 
         } else {
-            throw new BusinessException(BusinessCode.final_evaluation_cannot_change_state);
+            throw new BusinessException(BusinessCode.negotiation_cannot_change_state);
         }
 
     }

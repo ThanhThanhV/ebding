@@ -854,7 +854,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         if (check.isPresent()) {
             SingleContract singleContract = check.get();
             singleContract.setConfirm(true);
-            singleContract.setState(SingleContractStateEnum.PENDING.getValue());
+//            singleContract.setState(SingleContractStateEnum.PENDING.getValue());
 
             return repository.save(singleContract);
 
