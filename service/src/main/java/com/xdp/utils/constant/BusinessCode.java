@@ -38,6 +38,7 @@ public enum BusinessCode implements BusinessState {
     team_was_created("5000", "business_exception", "team_was_created"),
     final_evaluation_is_not_existed("5000", "business_exception", "final_evaluation_is_not_existed"),
     final_evaluation_cannot_change_state("5000", "business_exception", "final_evaluation_cannot_change_state"),
+    negotiation_cannot_change_state("5000", "business_exception", "cannot_change_state"),
     cannot_create_deployment_team_type_expertise_estimates("5000", "business_exception", "cannot_create_deployment_team_type_expertise_estimates"),
     bidding_package_not_found("5000", "business_exception", "bidding_package_not_found"),
     bidding_package_state_invalid("5000", "business_exception", "bidding_package_state_invalid"),
