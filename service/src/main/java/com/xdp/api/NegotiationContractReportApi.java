@@ -157,13 +157,13 @@ public class NegotiationContractReportApi {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.getNewestNegoDate(companyId, userId, biddingCode, vendorCode, reportId, reOffer));
     }
 
-    @GetMapping("/test/{biddingCode}")
+    @PostMapping("/change-state/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity test(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String userId,
-                               @RequestParam(required = false) String id,
-                               @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(negotiationContractReportService.changeState(companyId, userId, id, "APPROVED"));
+                               @RequestParam() String state,
+                               @PathVariable("id") String id) {
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.changeState(companyId, userId, id, state));
     }
 
     @PostMapping("/confirm/{id}")

@@ -6,6 +6,7 @@ import lombok.Getter;
 public enum NegotiationStateEnum {
     NEW("NEW"),
     ADJUST("ADJUST"),
+    CONFIRM("CONFIRM"),
     PENDING("PENDING"),
     APPROVED("APPROVED"),
     REJECT("REJECT"),
