@@ -57,5 +57,4 @@ public class NegotiationContractReport extends PersistableEntity<String> {
     private String task;
     private String versionBidding;
     private Date negotiationDate;
-    private Boolean confirm;
 }

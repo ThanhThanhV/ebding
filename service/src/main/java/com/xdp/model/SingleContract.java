@@ -167,6 +167,5 @@ public class SingleContract extends PersistableEntity<String> {
     private String poCode;
     private String poNumber;
     private Boolean active;
-    private Boolean confirm;
     private String versionBidding;
 }
