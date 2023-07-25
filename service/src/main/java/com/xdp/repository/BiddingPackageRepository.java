@@ -35,10 +35,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.prNumbers in (:prNumbers) or COALESCE(:prNumbers, '#') = '#')" +
             "  and ((pa.partCodes <> pa.currentPartCodes or pa.state = 'CANCEL') or COALESCE(:isCanceled, 0) = 0) " +
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
+            "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
             "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
-            "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
             "  and (COALESCE(:full, 0) = 1 or pa.createBy in (:userIds)) " +
             "order by pa.filterCloseTime desc")
     Page<BiddingPackage> filterDesc(@Param("companyId") Long companyId, @Param("query") String query,
@@ -74,10 +74,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.prNumbers in (:prNumbers) or COALESCE(:prNumbers, '#') = '#')" +
             "  and ((pa.partCodes <> pa.currentPartCodes or pa.state = 'CANCEL') or COALESCE(:isCanceled, 0) = 0) " +
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
+            "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
             "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
-            "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
             "  and (COALESCE(:full, 0) = 1 or pa.createBy in (:userIds)) " +
             "order by pa.filterCloseTime asc")
     Page<BiddingPackage> filterAsc(@Param("companyId") Long companyId, @Param("query") String query,
@@ -120,7 +120,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (COALESCE(:full, 0) = 1 or pa.createBy in (:userIds)) " +
             "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
-            "order by pa.createDate desc")
+            "order by pa.filterCloseTime desc")
     Page<BiddingPackage> filterByPartDesc(@Param("companyId") Long companyId, @Param("query") String query,
                                       @Param("state") List<String> state, @Param("biddingType") List<String> biddingType, @Param("partState") List<String> partState,
                                       @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
@@ -161,7 +161,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (COALESCE(:full, 0) = 1 or pa.createBy in (:userIds)) " +
             "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
-            "order by pa.createDate asc")
+            "order by pa.filterCloseTime asc")
     Page<BiddingPackage> filterByPartAsc(@Param("companyId") Long companyId, @Param("query") String query,
                                       @Param("state") List<String> state, @Param("biddingType") List<String> biddingType, @Param("partState") List<String> partState,
                                       @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
