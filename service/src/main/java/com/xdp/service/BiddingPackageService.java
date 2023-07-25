@@ -10,7 +10,6 @@ import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.*;
-import com.xdp.extern.UserExternService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -36,7 +35,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.annotation.PostConstruct;
 import javax.mail.internet.AddressException;
@@ -119,8 +117,7 @@ public class BiddingPackageService implements Loggable {
                 // save cache
                 biddingPackageCache.put(code, biddingPackageName);
                 return biddingPackageName;
-            }
-            catch (Exception ex) {
+            } catch (Exception ex) {
                 log.error(ex.getMessage());
                 //return code;
             }
@@ -135,6 +132,7 @@ public class BiddingPackageService implements Loggable {
                                           Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary,
                                           Date closeTimeStart,
                                           Date closeTimeEnd,
+                                          Integer sort,
                                           Pageable pageable) {
 
         if (StringUtils.isEmpty(query)) {
@@ -172,11 +170,9 @@ public class BiddingPackageService implements Loggable {
         String overCostEstimate;
         if (canCreateDocumentary != null && canCreateDocumentary) {
             overCostEstimate = "OVER_ESTIMATE_COST";
-        }
-        else if (canCreateDocumentary != null) {
+        } else if (canCreateDocumentary != null) {
             overCostEstimate = "UNDER_ESTIMATE_COST";
-        }
-        else overCostEstimate = null;
+        } else overCostEstimate = null;
 
         Page<BiddingPackage> pagedBiddingPackage;
 
@@ -204,21 +200,38 @@ public class BiddingPackageService implements Loggable {
         } catch (ParseException ex) {
             throw new BusinessException(ex.getMessage());
         }
+        if (sort == 0) {
+            if (partState == null) {
+                pagedBiddingPackage = biddingPackageRepository.filterDesc(companyId, query, state, biddingType,
+                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
+                        perm.getFull(), perm.getAllowItems(), userId, perm.getGroups(),
+                        start, end,
+                        pageable);
+            } else {
+                pagedBiddingPackage = biddingPackageRepository.filterByPartDesc(companyId, query, state, biddingType, partState,
+                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
+                        perm.getFull(), perm.getAllowItems(),
+                        start, end,
+                        userId, perm.getGroups(),
+                        pageable);
+            }
+        } else if (sort == 1) {
+            if (partState == null) {
+                pagedBiddingPackage = biddingPackageRepository.filterAsc(companyId, query, state, biddingType,
+                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
+                        perm.getFull(), perm.getAllowItems(), userId, perm.getGroups(),
+                        start, end,
+                        pageable);
+            } else {
+                pagedBiddingPackage = biddingPackageRepository.filterByPartAsc(companyId, query, state, biddingType, partState,
+                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
+                        perm.getFull(), perm.getAllowItems(),
+                        start, end,
+                        userId, perm.getGroups(),
+                        pageable);
+            }
+        } else pagedBiddingPackage = new PageImpl<>(new ArrayList<>(), pageable, 0);
 
-        if (partState == null) {
-            pagedBiddingPackage = biddingPackageRepository.filter(companyId, query, state, biddingType,
-                    vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
-                    perm.getFull(), perm.getAllowItems(), userId, perm.getGroups(),
-                    start, end,
-                    pageable);
-        } else {
-            pagedBiddingPackage = biddingPackageRepository.filterByPart(companyId, query, state, biddingType, partState,
-                    vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
-                    perm.getFull(), perm.getAllowItems(),
-                    start, end,
-                    userId, perm.getGroups(),
-                    pageable);
-        }
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 
@@ -549,7 +562,7 @@ public class BiddingPackageService implements Loggable {
     public String generateCode() {
         List<BiddingPackage> list = biddingPackageRepository.getNewestBidding();
         int year = Year.now().getValue();
-        if (list.size() == 0 ) {
+        if (list.size() == 0) {
             return "GT-" + year + "-0001";
         }
         BiddingPackage latest = list.get(0);
@@ -641,7 +654,7 @@ public class BiddingPackageService implements Loggable {
             biddingPackageItemService.changeStateByBiddingPackageCode(companyId, userId, biddingPackageCode,
                     BiddingPackageItemEnum.CANCELED.getValue());
             // check pr for change state
-            HashMap<String, Object> cmd = new HashMap<>(){{
+            HashMap<String, Object> cmd = new HashMap<>() {{
                 put("prNumbers", Arrays.asList(biddingPackage.getPrNumbers().split(",")));
                 put("biddingPackageCode", biddingPackage.getCode());
             }};
@@ -917,8 +930,7 @@ public class BiddingPackageService implements Loggable {
         if (List.of(BiddingPackageEnum.EXTEND.getValue(),
                 BiddingPackageEnum.INVITATION_BIDDING.getValue()).contains(biddingPackage.getState())) {
             cmd = Constants.CMD_UPDATE;
-        }
-        else {
+        } else {
             cmd = Constants.CMD_CREATE;
         }
 
@@ -959,8 +971,7 @@ public class BiddingPackageService implements Loggable {
         if (List.of(BiddingPackageEnum.EXTEND.getValue(),
                 BiddingPackageEnum.INVITATION_BIDDING.getValue()).contains(biddingPackage.getState())) {
             cmd = Constants.CMD_UPDATE;
-        }
-        else {
+        } else {
             cmd = Constants.CMD_CREATE;
         }
 
@@ -1141,6 +1152,7 @@ public class BiddingPackageService implements Loggable {
 
     /**
      * only canncel package when have not plan for select vendor
+     *
      * @param companyId
      * @param userId
      * @param code
@@ -1486,7 +1498,7 @@ public class BiddingPackageService implements Loggable {
 
         content.append(StringFormat.mapperReplace(
                 packageHtml,
-                new HashMap<>(){{
+                new HashMap<>() {{
                     put("biddingPackageCode", smbBiddingInfoCommand.getBiddingPackageCode());
                     put("biddingPackageName", getBiddingPackageNameByCode(companyId, smbBiddingInfoCommand.getBiddingPackageCode()));
                     put("buyer", smbBiddingInfoCommand.getBuyer());
@@ -1498,13 +1510,13 @@ public class BiddingPackageService implements Loggable {
                     put("countFailed", smbBiddingInfoCommand.getFailedTotal());
                     put("acl", new Gson().toJson(smbBiddingInfoCommand.getAcl()));
                 }}));
-        for(int i = 0; i < smbBiddingInfoCommand.getVendors().size(); i++) {
+        for (int i = 0; i < smbBiddingInfoCommand.getVendors().size(); i++) {
             SmbBiddingInfoCommand.VendorCommand v = smbBiddingInfoCommand.getVendors().get(i);
 
             int stt = i + 1;
             content.append(StringFormat.mapperReplace(
                     vendorHtml,
-                    new HashMap<>(){{
+                    new HashMap<>() {{
                         put("stt", stt);
                         put("count", v.getFiles().size());
                         put("formalName", v.getFormalName());
@@ -1513,7 +1525,7 @@ public class BiddingPackageService implements Loggable {
             v.getFiles().forEach(f -> {
                 content.append(StringFormat.mapperReplace(
                         fileHtml,
-                        new HashMap<>(){{
+                        new HashMap<>() {{
                             put("fileId", f.getFileId());
                             put("name", f.getName());
                             put("folderPath", v.getFolderPath());
@@ -1544,6 +1556,7 @@ public class BiddingPackageService implements Loggable {
 
     /**
      * move files that the vendor submitted: has
+     *
      * @param companyId
      * @param biddingPackageCode
      */
@@ -1615,7 +1628,7 @@ public class BiddingPackageService implements Loggable {
         });
 
         biddingPackageVendors.forEach(vendor -> {
-            String vendorAlias = vendor.getShortName() != null? vendor.getShortName() : vendor.getFormalName();
+            String vendorAlias = vendor.getShortName() != null ? vendor.getShortName() : vendor.getFormalName();
 
             vendors.add(
                     SmbBiddingInfoCommand.VendorCommand.builder()
@@ -1767,7 +1780,8 @@ public class BiddingPackageService implements Loggable {
                     } else {
                         smbBiddingInfoCommand.setFailedTotal(smbBiddingInfoCommand.getFailedTotal() + 1);
                     }
-                };
+                }
+                ;
             });
         });
 
