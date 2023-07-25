@@ -1598,4 +1598,9 @@ public class NegotiationContractReportService {
         }
         negotiationContractReportRepository.saveAll(negotiationContractReports);
     }
+
+    public Boolean test(){
+
+        return true;
+    }
 }

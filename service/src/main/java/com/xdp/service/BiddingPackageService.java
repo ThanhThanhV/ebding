@@ -35,12 +35,15 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.annotation.PostConstruct;
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.time.Year;
 import java.util.*;
@@ -153,6 +156,8 @@ public class BiddingPackageService implements Loggable {
                                           List<String> code, List<String> biddingType, List<String> vendorSelectionMethod,
                                           List<String> contractType, List<String> biddingPackageType, List<String> prNumbers,
                                           Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary,
+                                          Date closeTimeStart,
+                                          Date closeTimeEnd,
                                           Pageable pageable) {
 
         if (StringUtils.isEmpty(query)) {
@@ -198,15 +203,38 @@ public class BiddingPackageService implements Loggable {
 
         PermissionResultDto res = checkPermission(companyId, userId);
 
+        // format time to filter
+        SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
+        Date start;
+        Date end;
+        try {
+            if (closeTimeStart == null) {
+                start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
+            } else {
+                start = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(closeTimeStart));
+            }
+            if (closeTimeEnd == null) {
+                end = new SimpleDateFormat("yyyy-MM-dd").parse("4000-12-12");
+            } else {
+                Calendar c = Calendar.getInstance();
+                c.setTime(closeTimeEnd);
+                c.add(Calendar.DATE, 1);
+                closeTimeEnd = c.getTime();
+                end = new SimpleDateFormat("yyyy-MM-dd").parse(formatter.format(closeTimeEnd));
+            }
+        } catch (ParseException ex) {
+            throw new BusinessException(ex.getMessage());
+        }
+
         if (partState == null) {
             pagedBiddingPackage = biddingPackageRepository.filter(companyId, query, state, biddingType,
                     vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
-                    res.getFull(), res.getAllowItems(),
+                    res.getFull(), res.getAllowItems(), start, end,
                     pageable);
         } else {
             pagedBiddingPackage = biddingPackageRepository.filterByPart(companyId, query, state, biddingType, partState,
                     vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
-                    res.getFull(), res.getAllowItems(),
+                    res.getFull(), res.getAllowItems(), start, end,
                     pageable);
         }
 
@@ -365,6 +393,7 @@ public class BiddingPackageService implements Loggable {
             throw new BusinessException(BusinessCode.next_state_not_invalid);
         }
         biddingPackage.setNewCloseTime(command.getRenewTime());
+        biddingPackage.setFilterCloseTime(command.getRenewTime());
         biddingPackage.setState(command.getState());
         return biddingPackageRepository.save(biddingPackage);
     }
@@ -913,6 +942,7 @@ public class BiddingPackageService implements Loggable {
 
         biddingPackage.setOpenTime(openBiddingDate);
         biddingPackage.setCloseTime(closeBiddingDate);
+        biddingPackage.setFilterCloseTime(closeBiddingDate);
         if (!StringUtils.isEmpty(nextState)) {
             if (!BiddingPackageEnum.EXTEND.getValue().equals(biddingPackage.getState())) {
                 biddingPackage.setState(nextState);
@@ -953,6 +983,7 @@ public class BiddingPackageService implements Loggable {
         }
 
         biddingPackage.setNewCloseTime(newCloseDate);
+        biddingPackage.setFilterCloseTime(newCloseDate);
         biddingPackage.setNewOpenTime(newOpenDate);
         biddingPackage.setExtensionNumber(latestExtensionNumber);
         biddingPackage.setState(BiddingPackageEnum.EXTEND.getValue());

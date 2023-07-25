@@ -291,4 +291,10 @@ public class NegotiationContractReportApi {
                                               @PathVariable("biddingCode") String biddingCode) {
         return ResponseUtils.handlerSuccess(negotiationContractReportService.getAllPartForBCKQDP(companyId, userId, biddingCode));
     }
+
+    @GetMapping("/test")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity test() {
+        return ResponseUtils.handlerSuccess(negotiationContractReportService.test());
+    }
 }
