@@ -27,7 +27,8 @@ public class VendorSelectionPlanApi {
 
     @GetMapping
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+    public ResponseEntity filter(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
                                  @RequestParam(required = false) String query,
                                  @RequestParam(required = false) List<String> state,
                                  @RequestParam(required = false) List<String> biddingType,
@@ -66,14 +67,16 @@ public class VendorSelectionPlanApi {
 
     @PostMapping
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
-    public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+    public ResponseEntity createOrUpdate(@RequestHeader("cid") Long companyId,
+                                         @RequestHeader("uid") String actorId,
                                          @RequestBody @Valid VspCreateUpdateCommand command) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.createOrUpdate(companyId, actorId, command));
     }
 
     @GetMapping("/{id}/part-items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity getItemsByParts(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+    public ResponseEntity getItemsByParts(@RequestHeader("cid") Long companyId,
+                                          @RequestHeader("uid") String actorId,
                                           @PathVariable String id, @RequestParam(required = false) String query,
                                           @RequestParam(required = false) String level) {
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByParts(companyId, id, query, level));
@@ -82,7 +85,8 @@ public class VendorSelectionPlanApi {
 
     @DeleteMapping("/{id}")
     @ActionMapping(action = {EBidPermission.DELETE, EBidPermission.ADMIN})
-    public ResponseEntity delete(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+    public ResponseEntity delete(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String actorId,
                                  @PathVariable String id) {
         vendorSelectionPlanService.delete(companyId, actorId, id);
         return ResponseUtils.handlerSuccess();
@@ -90,7 +94,8 @@ public class VendorSelectionPlanApi {
 
     @PutMapping("/{id}/change-state")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.SWITCH_PLAN, EBidPermission.ADMIN})
-    public ResponseEntity changeState(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+    public ResponseEntity changeState(@RequestHeader("cid") Long companyId,
+                                      @RequestHeader("uid") String actorId,
                                       @PathVariable String id, @RequestBody VspStateCommand command) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.changeState(companyId, actorId, id,
                 command.getNextState(), command.getReason(), null));
@@ -98,7 +103,8 @@ public class VendorSelectionPlanApi {
 
     @GetMapping("/{id}/items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity getItemsByPartsV2(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+    public ResponseEntity getItemsByPartsV2(@RequestHeader("cid") Long companyId,
+                                            @RequestHeader("uid") String actorId,
                                             @PathVariable String id, @RequestParam(required = false) String query,
                                             @RequestParam(required = false) String part, Pageable pageable) {
         return ResponseUtils.handlerSuccess(vspPartService.filterItemsByPartsV2(companyId, id, query, part, pageable));
@@ -106,7 +112,8 @@ public class VendorSelectionPlanApi {
 
     @GetMapping("/items/bidding-package/{biddingPackageCode}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity filterItemsByBiddingPackage(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+    public ResponseEntity filterItemsByBiddingPackage(@RequestHeader("cid") Long companyId,
+                                                      @RequestHeader("uid") String actorId,
                                                       @PathVariable String biddingPackageCode) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.filterPartItemsByBiddingPackage(companyId, biddingPackageCode));
     }
@@ -117,7 +124,8 @@ public class VendorSelectionPlanApi {
     @Deprecated
     @GetMapping("/{biddingPackageCode}/part/items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity getItemsByBiddingPackage(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+    public ResponseEntity getItemsByBiddingPackage(@RequestHeader("cid") Long companyId,
+                                                   @RequestHeader("uid") String actorId,
                                                    @RequestParam(required = false) String vendorCode,
                                                    @RequestParam(required = false) List<String> partCodes,
                                                    @RequestParam(required = false, defaultValue = "0") String partCode,
@@ -129,7 +137,8 @@ public class VendorSelectionPlanApi {
 
     @GetMapping("/all-part/{biddingPackageCode}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity getAllPart(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+    public ResponseEntity getAllPart(@RequestHeader("cid") Long companyId,
+                                     @RequestHeader("uid") String actorId,
                                      @PathVariable String biddingPackageCode) {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getAllPart(companyId, biddingPackageCode));
     }
@@ -137,7 +146,8 @@ public class VendorSelectionPlanApi {
 //    api lay thong tin bao gia dung chung cho cac man bao gia tren web portal, ho so nha thau, hieu chinh bao gia, bien ban dam phan
     @GetMapping("bidding/{id}/part-items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actorId,
+    public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId,
+                                                @RequestHeader("uid") String actorId,
                                                 @PathVariable String id,
                                                 @RequestParam() String vendorId,
                                                 @RequestParam(required = false, defaultValue = "0") String reOffer,
@@ -148,7 +158,8 @@ public class VendorSelectionPlanApi {
 
     @PostMapping("/{biddingPackageCode}/items/update")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
-    public ResponseEntity updatePart(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actorId,
+    public ResponseEntity updatePart(@RequestHeader("cid") Long companyId,
+                                     @RequestHeader("uid") String actorId,
                                      @PathVariable("biddingPackageCode") String biddingPackageCode,
                                      @RequestParam String vendorId,
                                      @RequestParam(required = false, defaultValue = "0") String reOffer,
@@ -160,7 +171,8 @@ public class VendorSelectionPlanApi {
     @Deprecated
     @PostMapping("/{biddingCode}/items/new-price")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
-    public ResponseEntity updateNewPrice(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+    public ResponseEntity updateNewPrice(@RequestHeader("cid") Long companyId,
+                                         @RequestHeader("uid") String actorId,
                                          @PathVariable("biddingCode") String biddingCode,
                                          @RequestBody @Valid List<VspPartCreateCommand> command) {
         return ResponseUtils.handlerSuccess(vspPartService.updateNewPricePerUnit(companyId, actorId, biddingCode, command));
@@ -168,7 +180,8 @@ public class VendorSelectionPlanApi {
 
     @PostMapping("/bidding-package/{biddingCode}/vendor/{vendorCode}/confirm-quotation")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
-    public ResponseEntity updatePriceAfterNegotiate(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+    public ResponseEntity updatePriceAfterNegotiate(@RequestHeader("cid") Long companyId,
+                                                    @RequestHeader("uid") String actorId,
                                                     @PathVariable("biddingCode") String biddingCode,
                                                     @PathVariable("vendorCode") String vendorCode,
                                                     @RequestBody @Valid List<VspPartCreateCommand> command) {
@@ -178,7 +191,8 @@ public class VendorSelectionPlanApi {
 
     @GetMapping("bidding/{id}/calculate-price")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity calculatePrice(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+    public ResponseEntity calculatePrice(@RequestHeader("cid") Long companyId,
+                                         @RequestHeader("uid") String actorId,
                                          @PathVariable String id,
                                          @RequestParam() String vendorId,
                                          @RequestParam(required = false, defaultValue = "0") String reOffer,
@@ -189,7 +203,8 @@ public class VendorSelectionPlanApi {
 //    api lấy thông tin liên quan đấu thầu của phần điều chỉnh dự toán => lấy từ hồ sơ nhà thầu hoặc hiệu chỉnh báo giá
     @GetMapping("/bidding-package/{code}/enquire-quotation-info")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity enquireQuotationInfo(@RequestHeader("cid") Long companyId, @RequestHeader("cid") String actorId,
+    public ResponseEntity enquireQuotationInfo(@RequestHeader("cid") Long companyId,
+                                               @RequestHeader("uid") String actorId,
                                                @RequestParam(required = false, defaultValue = "0") String reOffer,
                                                @PathVariable("code") String biddingPackageCode) {
         return ResponseUtils.handlerSuccess(vspPartService.findQuotationInfo(companyId, biddingPackageCode, reOffer));
@@ -200,7 +215,7 @@ public class VendorSelectionPlanApi {
     @GetMapping("/bidding-package/{code}/enquire-for-negotiation")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findQuotationItemsForNegotiateReport(@RequestHeader("cid") Long companyId,
-                                                               @RequestHeader("cid") String actorId,
+                                                               @RequestHeader("uid") String actorId,
                                                                @RequestParam(required = false, defaultValue = "0") String reOffer,
                                                                @PathVariable("code") String biddingPackageCode,
                                                                @RequestParam List<String> type) {
@@ -212,7 +227,7 @@ public class VendorSelectionPlanApi {
     @PutMapping("/bidding-package/{code}/confirm-quotation")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity confirmQuotation(@RequestHeader("cid") Long companyId,
-                                           @RequestHeader("cid") String actorId,
+                                           @RequestHeader("uid") String actorId,
                                            @PathVariable("code") String biddingPackageCode,
                                            @RequestBody @Valid QuotationItemConfirmCommand command){
         vspPartService.confirmQuotationOfItems(companyId, actorId, biddingPackageCode, command);
@@ -224,7 +239,7 @@ public class VendorSelectionPlanApi {
     @GetMapping("/bidding-package/{code}/contractor-selection-result")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findQuotationForContractorSelectionResult(@RequestHeader("cid") Long companyId,
-                                                                    @RequestHeader("cid") String actorId,
+                                                                    @RequestHeader("uid") String actorId,
                                                                     @PathVariable("code") String biddingPackageCode,
                                                                     @RequestParam(required = false, defaultValue = "0") String reOffer){
         return ResponseUtils.handlerSuccess(vspPartService.findQuotationForContractorSelectionResult
