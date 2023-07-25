@@ -3,6 +3,7 @@ package com.xdp.api;
 import com.xdp.command.BiddingReportCommand;
 import com.xdp.command.BidsOpenReportCreateUpdateCommand;
 import com.xdp.command.BpLetterCriteria;
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.BiddingReportService;
@@ -93,5 +94,18 @@ public class BiddingReportApi {
                                  @PathVariable("code") String code,
                                  @RequestParam(required = true) String vendorSelectionMethod) throws Exception {
         return ResponseUtils.handlerSuccess(biddingReportService.getByPackage(companyId, userId, code, vendorSelectionMethod));
+    }
+
+    @PostMapping("/change-state/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity changeStateBiddingDocument(@RequestHeader("cid") Long cid,
+                                                     @RequestHeader("uid") String uid,
+                                                     @PathVariable(value = "id") String id,
+                                                     @RequestParam() String state) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingReportService.changeState(cid, uid, id, state));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
     }
 }
