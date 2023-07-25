@@ -4,14 +4,20 @@ import com.esotericsoftware.minlog.Log;
 import com.xdp.command.SmbFileCommand;
 import com.xdp.command.SmbFolderCommand;
 import com.xdp.dto.PermissionDto;
+import com.xdp.dto.PermissionResultDto;
 import com.xdp.dto.SmbResponseDto;
 import com.xdp.extern.StorageSmbService;
+import com.xdp.extern.UserExternService;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.PermissionDefine;
+import com.xdp.model.PurchaseRequisition;
 import com.xdp.repository.PermissionDefineRepository;
+import com.xdp.utils.enums.GrantActionEnum;
+import com.xdp.utils.enums.PolicyScopeEnum;
 import com.xdp.utils.enums.SmbActionEnum;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
@@ -25,6 +31,7 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 
 import com.xdp.user.share.UserService;
+import org.springframework.transaction.annotation.Transactional;
 
 import javax.mail.internet.InternetAddress;
 
@@ -37,6 +44,7 @@ public class PermissionService implements Loggable {
     public String application;
 
     final private UserService userService;
+    private final UserExternService userExternService;
     private final PermissionDefineRepository permissionDefineRepository;
 
     /**
@@ -66,6 +74,39 @@ public class PermissionService implements Loggable {
 
         return res;
     }
+
+    public PermissionResultDto checkPermission(Long companyId, String userId, String refType) {
+        // check permission
+        HashMap<String, List<String>> scopes = getScopeByRef(companyId, userId, refType);
+
+        List<String> allowItems = new ArrayList<>(){{add(userId);}};
+        int full = 0;
+
+        if (scopes.containsKey(PolicyScopeEnum.VIEW_ALL.getValue())) {
+            full = 1;
+        } else if (scopes.containsKey(PolicyScopeEnum.ASSIGNEE_ME.getValue())) {
+            // get user by uid --> get email
+            if ((PurchaseRequisition.class.getSimpleName()).equals(refType)) {
+                String userEmail = userExternService.getLocalCacheUserById(companyId, userId);
+                if (userEmail != null) allowItems.add(userEmail);
+            }
+            else {
+                allowItems.add(userId);
+            }
+        }
+        else if (scopes.containsKey(PolicyScopeEnum.FOLLOW_PACKAGE.getValue())) {
+            // has, lấy được đanh sách PR theo gói thầu, nhưng khá phức tạp
+        }
+
+        List<String> groups = userExternService.getUserGroups(companyId, userId);
+
+        return PermissionResultDto.builder()
+                .full(full)
+                .allowItems(allowItems)
+                .groups(groups)
+                .build();
+    }
+
 
     public List<PermissionDto> list(Long cid, String uid) {
         List<PermissionDefine> permissionDefines = permissionDefineRepository.findAll();
@@ -131,6 +172,8 @@ public class PermissionService implements Loggable {
 
         Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, application, refType, "");
 
+        if (userDataPermission.isEmpty()) return res;
+
         List<HashMap<String, Object>> policyData = MapperUtils.map(userDataPermission.get("policyData"), List.class);
 
         if (policyData.isEmpty()) return res;
@@ -149,5 +192,13 @@ public class PermissionService implements Loggable {
         });
 
         return res;
+    }
+
+    @Transactional(readOnly = true)
+    public void switchPermissionGrant(Long companyId, String eventKey, HashMap<String, Object> cmd){
+        if (GrantActionEnum.CREATE_GROUP.getValue().equals(eventKey)) {
+            Map<String, Object> payload = new HashMap<>();
+            userService.createGroup(companyId, payload);
+        }
     }
 }
