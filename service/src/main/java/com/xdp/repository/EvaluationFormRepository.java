@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -21,6 +22,8 @@ public interface EvaluationFormRepository extends BaseRepo<EvaluationForm, Strin
 
     @Query(value = "SELECT d " +
             "from EvaluationForm d " +
+            "left join Share s " +
+            "on d.id = s.refId and s.refType = 'EvaluationForm' " +
             "where " +
             "d.companyId = :companyId " +
             "and d.status = 1 " +
@@ -30,11 +33,15 @@ public interface EvaluationFormRepository extends BaseRepo<EvaluationForm, Strin
             "and (d.biddingCode IN (:biddingCode) OR COALESCE(:biddingCode, '#') = '#') " +
             "and (d.createBy IN (:users) OR COALESCE(:users, '#') = '#' ) " +
             "and (d.state IN (:state) OR COALESCE(:state, '#') = '#' ) " +
+            "and ((s.grantType = 'User' and s.grantId in (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or d.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by d.createDate desc " +
             "")
     Page filter(@Param("companyId") Long companyId,@Param("letter") String letter, @Param("start") Date start,
                 @Param("end") Date end, @Param("biddingName") Set<String> biddingCode,
-                @Param("users") Set<String> users, @Param("state") Set<String> state, Pageable pageable);
+                @Param("users") Set<String> users, @Param("state") Set<String> state,
+                Integer full, List<String> userIds, List<String> groups,
+                Pageable pageable);
 
     Optional<EvaluationForm> findByCompanyIdAndBiddingCodeAndStatus(Long companyId, String biddingCode, int status);
 

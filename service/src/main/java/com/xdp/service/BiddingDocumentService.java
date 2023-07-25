@@ -42,8 +42,9 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
     private final StateService stateService;
     private final BiddingPackageService biddingPackageService;
     private final EvaluationFormService evaluationFormService;
+    private final PermissionService permissionService;
 
-    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService, BiddingPackageService biddingPackageService, EvaluationFormService evaluationFormService) {
+    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService, BiddingPackageService biddingPackageService, EvaluationFormService evaluationFormService, PermissionService permissionService) {
         super(repository);
         this.biddingDocumentPartRepository = biddingDocumentPartRepository;
         this.evaluationFormRepository = evaluationFormRepository;
@@ -53,6 +54,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         this.stateService = stateService;
         this.biddingPackageService = biddingPackageService;
         this.evaluationFormService = evaluationFormService;
+        this.permissionService = permissionService;
     }
 
     @Transactional
@@ -174,10 +176,14 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             throw new BusinessException(ex.getMessage());
         }
 
+        PermissionResultDto perm = permissionService.checkPermission(cid, uid, BiddingDocument.class.getSimpleName());
+
         Page<BiddingDocument> list = repository.filterAndFind(
                 letter, start, end
                 , filter.getBiddingIds(), filter.getTypeDocument(), filter.getCreateBy(),
-                filter.getState(), filter.getBiddingType(), filter.getBiddingMethod(), pageable
+                filter.getState(), filter.getBiddingType(), filter.getBiddingMethod(),
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                pageable
         );
         List<BiddingDocumentListDto> result = new ArrayList<>();
         List<String> biddingCode = new ArrayList<>();

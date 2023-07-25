@@ -4,6 +4,7 @@ import com.xdp.command.EvaluationFormCreateCommand;
 import com.xdp.command.EvaluationFormUpdateCommand;
 import com.xdp.dto.EvaluationFormDto;
 import com.xdp.command.EvaluationFormCriteria;
+import com.xdp.dto.PermissionResultDto;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
@@ -12,6 +13,7 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EvaluationForm;
 import com.xdp.model.EvaluationType;
+import com.xdp.model.VendorSelectionPlan;
 import com.xdp.repository.EvaluationFormRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
@@ -33,13 +35,15 @@ import java.util.*;
 public class EvaluationFormService extends BaseService<EvaluationForm, String, EvaluationFormRepository> implements Loggable {
     private final StateService stateService;
     private final EvaluationTypeService evaluationTypeService;
+    private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
 
     public EvaluationFormService(EvaluationFormRepository repository, StateService stateService,
-                                 EvaluationTypeService evaluationTypeService, ApplicationEventPublisher applicationEventPublisher) {
+                                 EvaluationTypeService evaluationTypeService, PermissionService permissionService, ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
         this.stateService = stateService;
         this.evaluationTypeService = evaluationTypeService;
+        this.permissionService = permissionService;
         this.applicationEventPublisher = applicationEventPublisher;
     }
 
@@ -129,12 +133,18 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         } catch (java.text.ParseException ex) {
             throw new BusinessException(ex.getMessage());
         }
+
+        PermissionResultDto perm = permissionService.checkPermission(cid, uid, EvaluationForm.class.getSimpleName());
+
         if (criteria == null) {
             evaluationForms = repository.filter(
-                    cid, letter, start, end
-                    , null, null, null
-                    , pageable);
+                    cid, letter, start, end,
+                    null, null, null,
+                    perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                    pageable);
+
             dto = MapperUtils.map(evaluationForms.getContent(), EvaluationFormDto.class);
+
             return new PageImpl(dto, pageable, evaluationForms.getTotalElements());
         }
         if (criteria.getState() == null || criteria.getState().size() == 0) {
@@ -146,10 +156,14 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         if (criteria.getBiddingCode() == null || criteria.getBiddingCode().size() == 0) {
             criteria.setBiddingCode(null);
         }
+
         evaluationForms = repository.filter(
-                cid, letter, start, end,
-                criteria.getBiddingCode(), criteria.getCreateBy(), criteria.getState(), pageable);
+                cid, letter, start, end, criteria.getBiddingCode(), criteria.getCreateBy(), criteria.getState(),
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                pageable);
+
         dto = MapperUtils.map(evaluationForms.getContent(), EvaluationFormDto.class);
+
         return new PageImpl(dto, pageable, evaluationForms.getTotalElements());
     }
 

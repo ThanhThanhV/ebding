@@ -18,7 +18,9 @@ import java.util.Set;
 @Repository
 public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument, String>, BaseRepo<BiddingDocument, String> {
     Optional<BiddingDocument> findByBiddingIdAndStateInAndStatus(String biddingId, Set<String> state, Integer status);
+
     Optional<BiddingDocument> findByBiddingCodeAndStateInAndStatus(String biddingCode, Set<String> state, Integer status);
+
     Optional<BiddingDocument> findByBiddingCodeAndStateNotIn(String biddingId, Set<String> state);
 
     @Query(value = "SELECT bd " +
@@ -30,6 +32,8 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
 
     @Query(value = "SELECT d " +
             "from BiddingDocument d " +
+            "left join Share s " +
+            "on d.id = s.refId and s.refType = 'BiddingDocument' " +
             "where ((lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "and ((d.createDate BETWEEN :start AND :end)) " +
             "and (d.biddingId IN :biddingIds OR COALESCE(:biddingIds, '#') = '#') " +
@@ -38,11 +42,15 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
             "and (d.biddingType IN :biddingType OR COALESCE(:biddingType, '#') = '#') " +
             "and (d.biddingMethod IN :biddingMethod OR COALESCE(:biddingMethod, '#') = '#') " +
+            "and ((s.grantType = 'User' and s.grantId in (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or d.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by d.createDate desc " +
             "")
-    Page filterAndFind(String letter, Date start, Date end, Set<String> biddingIds ,
-                                        String typeDocument, Set<String> users, Set<String> state,
-                                        Set<String> biddingType, Set<String> biddingMethod, Pageable pageable);
+    Page filterAndFind(String letter, Date start, Date end, Set<String> biddingIds,
+                       String typeDocument, Set<String> users, Set<String> state,
+                       Set<String> biddingType, Set<String> biddingMethod,
+                       Integer full, List<String> userIds, List<String> groups,
+                       Pageable pageable);
 
     Optional<BiddingDocument> findByIdAndStateIn(String id, Set<String> state);
 

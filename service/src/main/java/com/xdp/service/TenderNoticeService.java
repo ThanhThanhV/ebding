@@ -4,10 +4,7 @@ import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.TenderNoticeCreateCommand;
 import com.xdp.command.TenderNoticeUpdateCommand;
-import com.xdp.dto.BiddingPackageDto;
-import com.xdp.dto.EmployeeDto;
-import com.xdp.dto.FilterTenderNoticeDto;
-import com.xdp.dto.TenderNoticeListDto;
+import com.xdp.dto.*;
 import com.xdp.ebiddinglib.services.NotificationService;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.ContractTypeEnum;
@@ -69,10 +66,11 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
     private final BiddingPackageService biddingPackageService;
     private final BiddingPackageRepository biddingPackageRepository;
+    private final PermissionService permissionService;
 
     private final PushToSap request;
 
-    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, ServletRequest servletRequest, BiddingDocumentService biddingDocumentService, BiddingDocumentRepository biddingDocumentRepository, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, PushToSap request) {
+    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, ServletRequest servletRequest, BiddingDocumentService biddingDocumentService, BiddingDocumentRepository biddingDocumentRepository, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, PermissionService permissionService, PushToSap request) {
         super(repository);
         this.stateService = stateService;
         this.mapper = mapper;
@@ -82,6 +80,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         this.biddingPackageVendorRepository = biddingPackageVendorRepository;
         this.biddingPackageService = biddingPackageService;
         this.biddingPackageRepository = biddingPackageRepository;
+        this.permissionService = permissionService;
         this.request = request;
     }
 
@@ -132,15 +131,20 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             letter = null;
         }
 
+        PermissionResultDto perm = permissionService.checkPermission(cid, uid, TenderNotice.class.getSimpleName());
+
         List<TenderNoticeListDto> result = new ArrayList<>();
         Set<String> ids = new HashSet<>();
         if (filter.getStartPost() == null && filter.getEndPost() == null) {
             data = repository.filterAndFindWithoutPostDate(letter, start, end,
                     filter.getBiddingCode(), filter.getStatus(),
+                    perm.getFull(), perm.getAllowItems(), perm.getGroups(),
                     pageable);
         } else {
             data = repository.filterAndFind(letter, start, end, startPost, endPost,
-                    filter.getBiddingCode(), filter.getStatus(), pageable);
+                    filter.getBiddingCode(), filter.getStatus(),
+                    perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                    pageable);
         }
 
         for (int i = 0; i < data.getNumberOfElements(); i++) {
