@@ -295,6 +295,7 @@ public class NegotiationContractReportApi {
     @GetMapping("/test")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity test() {
+
         return ResponseUtils.handlerSuccess(negotiationContractReportService.test());
     }
 }
