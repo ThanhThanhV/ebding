@@ -17,6 +17,8 @@ import java.util.Optional;
 public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, String> {
     @Query(value = "select pa " +
             "from BiddingPackage pa " +
+            "left join Share s " +
+            "on pa.code = s.refId and s.refType = 'BiddingPackage' " +
             "where pa.companyId = :companyId " +
             "  and pa.status = 1 " +
             "  and (((lower(pa.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -33,7 +35,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and ((pa.partCodes <> pa.currentPartCodes or pa.state = 'CANCEL') or COALESCE(:isCanceled, 0) = 0) " +
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
-            "  and (COALESCE(:full, 0) = 1 or pa.createBy in (:userIds)) " +
+            "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pa.createDate desc")
     Page<BiddingPackage> filter(@Param("companyId") Long companyId, @Param("query") String query,
                                 @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
@@ -44,12 +47,16 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                 String overCostEstimate,
                                 Integer full,
                                 List<String> userIds,
+                                String userId,
+                                List<String> groups,
                                 Pageable pageable);
 
     @Query(value = "select pa " +
             "from BiddingPackage pa " +
             "inner join BiddingPackagePart bpp " +
             "on pa.code = bpp.biddingPackageCode " +
+            "left join Share s " +
+            "on pa.code = s.refId and s.refType = 'BiddingPackage' " +
             "where pa.companyId = :companyId " +
             "  and pa.status = 1 " +
             "  and (bpp.state in (:partState) or COALESCE(:partState, '#') = '#') " +
@@ -66,7 +73,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and ((pa.partCodes <> pa.currentPartCodes or pa.state = 'CANCEL') or COALESCE(:isCanceled, 0) = 0) " +
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
-            "  and (COALESCE(:full, 0) = 1 or pa.createBy in (:userIds)) " +
+            "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "       or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pa.createDate desc")
     Page<BiddingPackage> filterByPart(@Param("companyId") Long companyId, @Param("query") String query,
                                       @Param("state") List<String> state, @Param("biddingType") List<String> biddingType, @Param("partState") List<String> partState,
@@ -77,10 +85,14 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                       String overCostEstimate,
                                       Integer full,
                                       List<String> userIds,
+                                      String userId,
+                                      List<String> groups,
                                       Pageable pageable);
 
     @Query(value = "select pa " +
             "from BiddingPackage pa " +
+            "left join Share s " +
+            "on pa.code = s.refId and s.refType = 'BiddingPackage' " +
             "where pa.companyId = :companyId " +
             "  and pa.status = 1 " +
             "  and (((lower(pa.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -91,7 +103,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (pa.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and (pa.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
-            "  and (COALESCE(:full, 0) = 1 or pa.createBy in (:userIds)) " +
+            "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pa.createDate desc")
     Page<BiddingPackage> filterV2(@Param("companyId") Long companyId, @Param("code") List<String> code,
                                   @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
@@ -99,6 +112,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                   @Param("biddingPackageType") List<String> biddingPackageType, @Param("query") String query,
                                   Integer full,
                                   List<String> userIds,
+                                  String userId,
+                                  List<String> groups,
                                   Pageable pageable);
 
     Optional<BiddingPackage> findByCompanyIdAndCodeAndStatus(Long companyId, String code, int status);

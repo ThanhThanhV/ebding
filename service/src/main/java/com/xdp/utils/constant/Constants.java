@@ -130,4 +130,12 @@ public class Constants extends com.xdp.lib.utils.Constants{
 
     public static final List<String> EMAIL_KEY_LIST = List.of(TO, CC, BCC, EMAILS_KEY, CC_EMAILS_KEY, BCC_EMAILS_KEY);
 
+    public static final String SHARE_ACCESS_READ = "R";
+    public static final String SHARE_ACCESS_WRITE = "W";
+    public static final String SHARE_ACCESS_FULL = "F";
+    public static final String SHARE_ACCESS_DELETE = "D";
+    public static final String SHARE_ACCESS_OWNER = "OWNER";
+
+    public static final String SHARE_GRANT_USER = "User";
+    public static final String SHARE_GRANT_GROUP = "Group";
 }

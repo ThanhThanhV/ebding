@@ -18,6 +18,8 @@ import java.util.Set;
 public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisition, String> {
     @Query(value = "select pr " +
             "from PurchaseRequisition pr " +
+            "left join Share s " +
+            "on pr.prNumber = s.refId and s.refType = 'PurchaseRequisition' " +
             "where pr.companyId = :companyId " +
             "  and ((lower(pr.divisionRefNo) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    or (lower(pr.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -32,7 +34,8 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "  and (pr.costEstimateProcessing in (:costEstimateProcessing) or COALESCE(:costEstimateProcessing, '#') = '#') " +
             "  and (pr.requestDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (pr.requestDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "  and (COALESCE(:full, 0) = 1 or pr.buyerEmail in (:emails)) " +
+            "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or pr.buyerEmail in (:emails) or COALESCE(:full, 0) = 1) " +
             "order by pr.createDate desc")
     Page<PurchaseRequisition> filter(@Param("companyId") Long companyId, @Param("query") String query,
                                      @Param("priority") List<String> priority, @Param("prType") List<String> prType,
@@ -41,6 +44,8 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
                                      @Param("costEstimateProcessing") List<String> costEstimateProcessing,
                                      @Param("full") Integer full,
                                      @Param("emails") List<String> emails,
+                                     String userId,
+                                     List<String> groups,
                                      Pageable pageable);
 
     @Query(value = "select distinct pr " +
@@ -92,15 +97,19 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
 
     @Query(value = "select pr " +
             "from PurchaseRequisition pr " +
+            "left join Share s " +
+            "on pr.prNumber = s.refId and s.refType = 'PurchaseRequisition' " +
             "where pr.companyId = :companyId " +
             "   and pr.status = :status " +
             "   and pr.divisionRefNo is not null " +
             "   and pr.id in (:prIds) " +
             "   and pr.state in (:state) " +
-            "   and (COALESCE(:full, 0) = 1 or pr.buyerEmail in (:emails)) " +
+            "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or pr.buyerEmail in (:emails) or COALESCE(:full, 0) = 1) " +
             "order by pr.createDate desc")
     List<PurchaseRequisition> findByCompanyIdAndStatusAndDivisionRefNoNotNullAndIdInAndStateIn(
-            Long companyId, int status, List<String> prIds, List<String> state, Integer full, List<String> emails);
+            Long companyId, int status, List<String> prIds, List<String> state, Integer full, List<String> emails,
+            String userId, List<String> groups);
 
     List<PurchaseRequisition> findByCompanyIdAndIdIn(Long companyId, Set<String> ids);
 

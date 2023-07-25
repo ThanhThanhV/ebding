@@ -226,4 +226,16 @@ public class AsyncCommonListener {
             Log.error(ex.getMessage());
         }
     }
+
+    @Async
+    @EventListener
+    public void permissionGrant(AsyncPermissionEvent event) throws Exception {
+        System.out.println("AsyncPermissionEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            HashMap<String, Object> cmd = MapperUtils.map(event.data, HashMap.class);
+            StaticContextAccessor.getBean(PermissionService.class).switchPermissionGrant(event.companyId, event.eventKey, cmd);
+        } catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
 }

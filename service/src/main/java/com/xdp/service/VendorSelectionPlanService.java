@@ -9,6 +9,7 @@ import com.xdp.dto.*;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.VendorSelectionPlan;
 import com.xdp.model.VendorSelectionPlanDecision;
 import com.xdp.repository.VendorSelectionPlanDecisionRepository;
@@ -46,10 +47,11 @@ public class VendorSelectionPlanService implements Loggable {
     private final VspDecisionService vspDecisionService;
     private final StateService stateService;
     private final BpPartService bpPartService;
+    private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional(readOnly = true)
-    public Page<VendorSelectionPlanDto> filter(Long companyId, String actor, String query, List<String> state,
+    public Page<VendorSelectionPlanDto> filter(Long companyId, String userId, String query, List<String> state,
                                                List<String> biddingType, List<String> vendorSelectionMethod,
                                                List<String> contractType, String from, String to, Pageable pageable) {
 
@@ -67,9 +69,14 @@ public class VendorSelectionPlanService implements Loggable {
             throw new BusinessException(BusinessCode.request_error);
         }
 
-        Page<VendorSelectionPlan> page = vendorSelectionPlanRepository.filter
-                (companyId, query, state, biddingType, vendorSelectionMethod, contractType, pageable);
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, VendorSelectionPlan.class.getSimpleName());
+
+        Page<VendorSelectionPlan> page = vendorSelectionPlanRepository.filter(
+                companyId, query, state, biddingType, vendorSelectionMethod, contractType,
+                perm.getFull(), perm.getAllowItems(), userId, perm.getGroups(), pageable);
+
         List<VendorSelectionPlanDto> dto = MapperUtils.map(page.getContent(), VendorSelectionPlanDto.class);
+
         return new PageImpl<>(dto, pageable, page.getTotalElements());
     }
 

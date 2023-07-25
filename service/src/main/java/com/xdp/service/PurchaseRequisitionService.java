@@ -52,32 +52,7 @@ public class PurchaseRequisitionService implements Loggable {
     private final BiddingPackageService biddingPackageService;
     private final BiddingPackageRepository biddingPackageRepository;
     private final PermissionService permissionService;
-
     private final EmployeeExternService employeeExternService;
-    private final UserExternService userExternService;
-
-    private PermissionResultDto checkPermission(Long companyId, String userId) {
-        // check permission
-        HashMap<String, List<String>> scopes = permissionService.getScopeByRef(companyId, userId, PurchaseRequisition.class.getSimpleName());
-
-        List<String> allowItems = new ArrayList<>();
-        int full = 0;
-
-        if (scopes.containsKey(PolicyScopeEnum.VIEW_ALL.getValue())) {
-            full = 1;
-        } else if (scopes.containsKey(PolicyScopeEnum.ASSIGNEE_ME.getValue())) {
-            // get user by uid --> get email
-            String userEmail = userExternService.getLocalCacheUserById(companyId, userId);
-            if (userEmail != null) allowItems.add(userEmail);
-        } else if (scopes.containsKey(PolicyScopeEnum.FOLLOW_PACKAGE.getValue())) {
-            // has, lấy được đanh sách PR theo gói thầu, nhưng khá phức tạp
-        }
-
-        return PermissionResultDto.builder()
-                .full(full)
-                .allowItems(allowItems)
-                .build();
-    }
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
@@ -88,8 +63,6 @@ public class PurchaseRequisitionService implements Loggable {
         Date fromDate = null;
 //        to date of creating pr
         Date toDate = null;
-        Date costEstReceivingTo = null;
-        Date costEstReceivingFrom = null;
 
         if (StringUtils.isEmpty(query)) {
             query = "#";
@@ -119,11 +92,11 @@ public class PurchaseRequisitionService implements Loggable {
             costEstimateProcessing = null;
         }
 
-        PermissionResultDto perm = checkPermission(companyId, userId);
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, PurchaseRequisition.class.getSimpleName());
 
         Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filter
                 (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate,
-                        costEstimateProcessing, perm.getFull(), perm.getAllowItems(), pageable);
+                        costEstimateProcessing, perm.getFull(), perm.getAllowItems(), userId, perm.getGroups(), pageable);
 
         List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
@@ -292,7 +265,7 @@ public class PurchaseRequisitionService implements Loggable {
 //        List<PurchaseRequisition> availablePrByType = purchaseRequisitionRepository.findAvailablePrByType
 //                (companyId, prIds);
 
-        PermissionResultDto perm = checkPermission(companyId, userId);
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, PurchaseRequisition.class.getSimpleName());
 
         List<PurchaseRequisition> availablePrByType = purchaseRequisitionRepository.findByCompanyIdAndStatusAndDivisionRefNoNotNullAndIdInAndStateIn(
                 companyId,
@@ -303,7 +276,9 @@ public class PurchaseRequisitionService implements Loggable {
                         PurchaseRequisitionStateEnum.PURCHASED.getValue()
                 ),
                 perm.getFull(),
-                perm.getAllowItems()
+                perm.getAllowItems(),
+                userId,
+                perm.getGroups()
         );
         return MapperUtils.map(availablePrByType, PurchaseRequisitionDto.class);
     }
