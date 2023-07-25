@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
@@ -37,6 +38,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
             "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
+            "  and (COALESCE(:full, 0) = 1 or pa.createBy in (:userIds)) " +
             "order by pa.createDate desc")
     Page<BiddingPackage> filter(@Param("companyId") Long companyId, @Param("query") String query,
                                 @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
@@ -49,6 +52,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                 List<String> userIds,
                                 String userId,
                                 List<String> groups,
+                                Date closeTimeStart, Date closeTimeEnd,
                                 Pageable pageable);
 
     @Query(value = "select pa " +
@@ -73,6 +77,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and ((pa.partCodes <> pa.currentPartCodes or pa.state = 'CANCEL') or COALESCE(:isCanceled, 0) = 0) " +
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
+            "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
+            "  and (COALESCE(:full, 0) = 1 or pa.createBy in (:userIds)) " +
             "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pa.createDate desc")
@@ -85,6 +91,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                       String overCostEstimate,
                                       Integer full,
                                       List<String> userIds,
+                                      Date closeTimeStart, Date closeTimeEnd,
                                       String userId,
                                       List<String> groups,
                                       Pageable pageable);
