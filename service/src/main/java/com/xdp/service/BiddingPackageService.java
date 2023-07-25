@@ -770,13 +770,18 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public Page<BpBdInterface> filterGeneralBiddingPackage(Long companyId, BpGeneralCriteria criteria,
+    public Page<BpBdInterface> filterGeneralBiddingPackage(Long companyId, String userId, BpGeneralCriteria criteria,
                                                            Pageable pageable) {
         Page<BpBdInterface> bpBdInterfaces;
+
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingPackage.class.getSimpleName());
+
         if (criteria == null) {
-            bpBdInterfaces = biddingPackageRepository.filterByBiddingPackageAndBiddingDocument
-                    (companyId, null, null, null, null,
-                            null, null, null, null, null, pageable);
+            bpBdInterfaces = biddingPackageRepository.filterByBiddingPackageAndBiddingDocument(
+                    companyId, null, null, null, null,
+                    null, null, null, null, null,
+                    perm.getFull(), perm.getAllowItems(), userId, perm.getGroups(),
+                    pageable);
             return new PageImpl<>(bpBdInterfaces.getContent(), pageable, bpBdInterfaces.getTotalElements());
         }
         if (StringUtils.isEmpty(criteria.getQuery())) {
@@ -803,11 +808,14 @@ public class BiddingPackageService implements Loggable {
         if (StringUtils.isEmpty(criteria.getType())) {
             criteria.setType(null);
         }
+
         bpBdInterfaces = biddingPackageRepository.filterByBiddingPackageAndBiddingDocument
                 (companyId, criteria.getQuery(), criteria.getBiddingDocumentState(),
                         criteria.getBiddingPackageState(), criteria.getVendorSelectionMethod(),
                         criteria.getContractType(), criteria.getBiddingType(),
-                        criteria.getTypeDocument(), criteria.getBiddingPackageType(), criteria.getType(), pageable);
+                        criteria.getTypeDocument(), criteria.getBiddingPackageType(), criteria.getType(),
+                        perm.getFull(), perm.getAllowItems(), userId, perm.getGroups(),
+                        pageable);
         return new PageImpl<>(bpBdInterfaces.getContent(), pageable, bpBdInterfaces.getTotalElements());
     }
 

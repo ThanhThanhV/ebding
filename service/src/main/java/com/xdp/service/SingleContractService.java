@@ -17,10 +17,7 @@ import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.BiddingPackageItem;
-import com.xdp.model.NegotiationContractReport;
-import com.xdp.model.SingleContract;
-import com.xdp.model.SingleContractItem;
+import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.SingleContractItemRepository;
 import com.xdp.repository.SingleContractRepository;
@@ -58,11 +55,20 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     private final NegotiationContractReportService nego;
     private final PushToSap request;
     private final ObjectMapper mapper;
+    private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
     @Autowired
     ApplicationEventPublisher publisher;
 
-    public SingleContractService(SingleContractRepository repository, PushToSap push, SingleContractItemRepository singleContractItemRepository, StateService stateService, BiddingPackageService biddingPackageService, BiddingPackageItemService biddingPackageItemService, PurchaseRequisitionService pr, VendorSelectionPlanService vendorSelectionPlanService, BiddingPackageItemRepository biddingPackageItemRepository, NegotiationContractReportService nego, PushToSap request, ObjectMapper mapper, ApplicationEventPublisher applicationEventPublisher) {
+    public SingleContractService(SingleContractRepository repository, PushToSap push,
+                                 SingleContractItemRepository singleContractItemRepository, StateService stateService,
+                                 BiddingPackageService biddingPackageService,
+                                 BiddingPackageItemService biddingPackageItemService, PurchaseRequisitionService pr,
+                                 VendorSelectionPlanService vendorSelectionPlanService,
+                                 BiddingPackageItemRepository biddingPackageItemRepository,
+                                 NegotiationContractReportService nego, PushToSap request, ObjectMapper mapper,
+                                 PermissionService permissionService,
+                                 ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
         this.push = push;
         this.singleContractItemRepository = singleContractItemRepository;
@@ -75,6 +81,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         this.nego = nego;
         this.request = request;
         this.mapper = mapper;
+        this.permissionService = permissionService;
         this.applicationEventPublisher = applicationEventPublisher;
     }
 
@@ -402,13 +409,22 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             throw new BusinessException(ex.getMessage());
         }
         Page list;
+
+        PermissionResultDto perm = permissionService.checkPermission(cid, uid, SingleContract.class.getSimpleName());
+
         if (command.getSyncStatus() == null){
             sync = null;
             syncPO = null;
-            list = repository.filterAndFindSuccess(cid, command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), sync, syncPO, pageable);
+            list = repository.filterAndFindSuccess(cid, command.getBiddingCode(), start, end, command.getState(),
+                    command.getLetter(), command.getVersionBidding(), sync, syncPO,
+                    perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                    pageable);
         }
         else
-            list = repository.filterAndFindSuccess(cid, command.getBiddingCode(), start, end, command.getState(), command.getLetter(), command.getVersionBidding(), sync, syncPO, pageable);
+            list = repository.filterAndFindSuccess(cid, command.getBiddingCode(), start, end, command.getState(),
+                    command.getLetter(), command.getVersionBidding(), sync, syncPO,
+                    perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                    pageable);
 
         return list;
     }

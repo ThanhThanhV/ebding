@@ -18,6 +18,8 @@ import java.util.Optional;
 public interface BiddingReportRepository extends BaseRepo<BiddingReport, String> {
     @Query(value = "select br " +
             "from BiddingReport as br " +
+            "left join Share s " +
+            "on br.id = s.refId and s.refType = 'BiddingReport' " +
             "where br.companyId = :companyId " +
             "  and br.status = 1 " +
             "  and ((lower(br.biddingPackageCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -32,6 +34,8 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
             "  and (br.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and (br.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (br.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "and ((s.grantType = 'User' and s.grantId in (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or br.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by br.createDate desc")
     Page<BiddingReport> filter(@Param("companyId") Long companyId,
                                @Param("query") String query,
@@ -43,6 +47,9 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
                                @Param("contractType") List<String> contractType,
                                @Param("from") Date from,
                                @Param("to") Date to,
+                               Integer full,
+                               List<String> userIds,
+                               List<String> groups,
                                Pageable pageable);
 
 

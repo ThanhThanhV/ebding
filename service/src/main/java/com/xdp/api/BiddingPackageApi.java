@@ -157,7 +157,8 @@ public class BiddingPackageApi {
     @Deprecated
     @GetMapping("/tender-invitation-letter")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity filterBpForLetter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+    public ResponseEntity filterBpForLetter(@RequestHeader("cid") Long companyId,
+                                            @RequestHeader("uid") String userId,
                                             @RequestParam(required = false) String query) {
         return ResponseUtils.handlerSuccess(biddingPackageService.filterBpForLetter(companyId, userId, query));
     }
@@ -167,8 +168,9 @@ public class BiddingPackageApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterGeneralBiddingPackage(@RequestHeader("cid") Long companyId,
                                                       BpGeneralCriteria criteria,
+                                                      @RequestHeader("uid") String userId,
                                                       Pageable pageable) {
-        return ResponseUtils.handlerSuccess(biddingPackageService.filterGeneralBiddingPackage(companyId, criteria, pageable));
+        return ResponseUtils.handlerSuccess(biddingPackageService.filterGeneralBiddingPackage(companyId, userId, criteria, pageable));
     }
 
     @GetMapping("/apply-letter")

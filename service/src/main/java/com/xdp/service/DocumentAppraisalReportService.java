@@ -8,11 +8,13 @@ import com.xdp.command.DecisionCommand;
 import com.xdp.dto.AppraisalContentDto;
 import com.xdp.dto.DaReportShortlistDto;
 import com.xdp.dto.DocumentAppraisalReportDto;
+import com.xdp.dto.PermissionResultDto;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingReport;
 import com.xdp.model.DocumentAppraisalReport;
 import com.xdp.repository.DaReportRepository;
 import com.xdp.utils.constant.Constants;
@@ -46,6 +48,7 @@ public class DocumentAppraisalReportService implements Loggable {
     private final DaReportRepository daReportRepository;
     private final AppraisalContentService appraisalContentService;
     private final ObjectMapper objectMapper;
+    private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional
@@ -284,8 +287,14 @@ public class DocumentAppraisalReportService implements Loggable {
         if(type == null || type.isEmpty()){
             type = null;
         }
-        paged = daReportRepository.filter(companyId, query, biddingPackageCode, state, type, vendorSelectionMethod,
-                biddingType, contractType, null, null, pageable);
+
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingReport.class.getSimpleName());
+
+        paged = daReportRepository.filter(
+                companyId, query, biddingPackageCode, state, type, vendorSelectionMethod,
+                biddingType, contractType, null, null,
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                pageable);
         dto = MapperUtils.map(paged.getContent(), DaReportShortlistDto.class);
         return new PageImpl<>(dto, pageable, paged.getTotalElements());
     }

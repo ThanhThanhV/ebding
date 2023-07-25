@@ -12,10 +12,7 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.BiddingPackage;
-import com.xdp.model.BiddingPackagePart;
-import com.xdp.model.NegotiationContractReport;
-import com.xdp.model.NegotiationContractReportDetail;
+import com.xdp.model.*;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
 import com.xdp.repository.NegotiationContractReportRepository;
 import com.xdp.utils.constant.BusinessCode;
@@ -57,6 +54,7 @@ public class NegotiationContractReportService {
     private final ObjectMapper objectMapper;
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final HandleSituationLetterService handleSituationLetterService;
+    private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
     @Autowired
     ApplicationEventPublisher publisher;
@@ -89,9 +87,13 @@ public class NegotiationContractReportService {
         if (vendorSelectionType == null || vendorSelectionType.isEmpty()) {
             vendorSelectionType = null;
         }
-        paged = negotiationContractReportRepository.filter(companyId, letter, biddingPackageCode, state, type, vendorSelectionMethod, vendorSelectionType, pageable);
-//        dto = MapperUtils.map(paged.getContent(), BiddingReportListDto.class);
-//        return new PageImpl<>(dto, pageable, paged.getTotalElements());
+
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingReport.class.getSimpleName());
+
+        paged = negotiationContractReportRepository.filter(
+                companyId, letter, biddingPackageCode, state, type, vendorSelectionMethod, vendorSelectionType,
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                pageable);
         return paged;
     }
 
