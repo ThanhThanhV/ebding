@@ -10,6 +10,7 @@ import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.*;
+import com.xdp.extern.UserExternService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -127,30 +128,6 @@ public class BiddingPackageService implements Loggable {
         return biddingPackageName;
     }
 
-    private PermissionResultDto checkPermission(Long companyId, String userId) {
-        // check permission
-        HashMap<String, List<String>> scopes = permissionService.getScopeByRef(companyId, userId, BiddingPackage.class.getSimpleName());
-
-        List<String> allowItems = new ArrayList<>();
-        int full = 0;
-
-        if (scopes.containsKey(PolicyScopeEnum.VIEW_ALL.getValue())) {
-            full = 1;
-        }
-        else if(scopes.containsKey(PolicyScopeEnum.CREATE_BY_ME.getValue())) {
-            // được tạo bởi tôi
-            allowItems.add(userId);
-        }
-        else if(scopes.containsKey(PolicyScopeEnum.FOLLOW_PACKAGE.getValue())) {
-            // has, lấy được đanh sách PR theo gói thầu, nhưng khá phức tạp
-        }
-
-        return PermissionResultDto.builder()
-                .full(full)
-                .allowItems(allowItems)
-                .build();
-    }
-
     @Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String userId, String query, List<String> state, List<String> partState,
                                           List<String> code, List<String> biddingType, List<String> vendorSelectionMethod,
@@ -195,13 +172,15 @@ public class BiddingPackageService implements Loggable {
         String overCostEstimate;
         if (canCreateDocumentary != null && canCreateDocumentary) {
             overCostEstimate = "OVER_ESTIMATE_COST";
-        } else if (canCreateDocumentary != null) {
+        }
+        else if (canCreateDocumentary != null) {
             overCostEstimate = "UNDER_ESTIMATE_COST";
-        } else overCostEstimate = null;
+        }
+        else overCostEstimate = null;
 
         Page<BiddingPackage> pagedBiddingPackage;
 
-        PermissionResultDto res = checkPermission(companyId, userId);
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingPackage.class.getSimpleName());
 
         // format time to filter
         SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
@@ -229,12 +208,15 @@ public class BiddingPackageService implements Loggable {
         if (partState == null) {
             pagedBiddingPackage = biddingPackageRepository.filter(companyId, query, state, biddingType,
                     vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
-                    res.getFull(), res.getAllowItems(), start, end,
+                    perm.getFull(), perm.getAllowItems(), userId, perm.getGroups(),
+                    start, end,
                     pageable);
         } else {
             pagedBiddingPackage = biddingPackageRepository.filterByPart(companyId, query, state, biddingType, partState,
                     vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
-                    res.getFull(), res.getAllowItems(), start, end,
+                    perm.getFull(), perm.getAllowItems(),
+                    start, end,
+                    userId, perm.getGroups(),
                     pageable);
         }
 
@@ -269,11 +251,11 @@ public class BiddingPackageService implements Loggable {
         if (org.apache.commons.lang3.StringUtils.isEmpty(query)) {
             query = null;
         }
-        PermissionResultDto res = checkPermission(companyId, userId);
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingPackage.class.getSimpleName());
 
         Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filterV2(companyId, codes, state, biddingType,
                 vendorSelectionMethod, contractType, biddingPackageType, query,
-                res.getFull(), res.getAllowItems(),
+                perm.getFull(), perm.getAllowItems(), userId, perm.getGroups(),
                 pageable);
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
         return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
@@ -306,11 +288,11 @@ public class BiddingPackageService implements Loggable {
         if (org.apache.commons.lang3.StringUtils.isEmpty(query)) {
             query = null;
         }
-        PermissionResultDto res = checkPermission(companyId, userId);
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingPackage.class.getSimpleName());
 
         Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filterV2(companyId, codes, state,
                 biddingType, vendorSelectionMethod, contractType, biddingPackageType, query,
-                res.getFull(), res.getAllowItems(),
+                perm.getFull(), perm.getAllowItems(), userId, perm.getGroups(),
                 pageable);
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);

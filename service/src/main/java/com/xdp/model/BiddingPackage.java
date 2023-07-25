@@ -201,6 +201,7 @@ public class BiddingPackage extends PersistableEntity<String> {
 
     @Column(columnDefinition = "nvarchar(500)")
     private String folderPath;
+    private Long grantGroupId; // nhóm quyền
 
     public String getPath() {
         if (this.getFolderPath() != null) return this.getFolderPath();

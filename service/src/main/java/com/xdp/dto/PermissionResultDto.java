@@ -17,4 +17,5 @@ import java.util.List;
 public class PermissionResultDto {
     private Integer full;
     private List<String> allowItems;
+    private List<String> groups;
 }
