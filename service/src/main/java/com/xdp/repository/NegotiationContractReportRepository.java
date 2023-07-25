@@ -17,14 +17,21 @@ import java.util.Set;
 @Repository
 public interface NegotiationContractReportRepository extends JpaRepository<NegotiationContractReport, String>, BaseRepo<NegotiationContractReport, String> {
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndStatus(String type, String biddingCode, int status);
+
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateNotAndStatusAndTaskIsNull(String type, String biddingCode, String state, int status);
+
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNull(String type, String biddingCode, Set<String> state, int status);
+
     List<NegotiationContractReport> findByTypeInAndBiddingCodeAndStateInAndStatusAndTaskIsNull(List<String> type, String biddingCode, Set<String> state, int status);
+
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, Set<String> state, int status);
+
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateNotInAndStatusAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, Set<String> state, int status);
 
     @Query(value = "select br " +
             "from NegotiationContractReport as br " +
+            "left join Share s " +
+            "on br.id = s.refId and s.refType = 'NegotiationContractReport' " +
             "where br.companyId = :companyId " +
             "  and br.status = 1 " +
             "  and ((lower(br.biddingCode) like concat('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
@@ -35,18 +42,25 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
             "  and (br.type = :type or COALESCE(:type, '#') = '#') " +
             "  and (br.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (br.vendorSelectionType in (:vendorSelectionType) or COALESCE(:vendorSelectionType, '#') = '#') " +
+            "and ((s.grantType = 'User' and s.grantId in (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or br.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by br.createDate desc")
     Page<NegotiationContractReport> filter(@Param("companyId") Long companyId,
-                               @Param("letter") String letter,
-                               @Param("biddingCode") String biddingCode,
-                               @Param("state") List<String> state,
-                               @Param("type") String type,
-                               @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
-                               @Param("vendorSelectionType") List<String> vendorSelectionType,
-                               Pageable pageable);
+                                           @Param("letter") String letter,
+                                           @Param("biddingCode") String biddingCode,
+                                           @Param("state") List<String> state,
+                                           @Param("type") String type,
+                                           @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+                                           @Param("vendorSelectionType") List<String> vendorSelectionType,
+                                           Integer full,
+                                           List<String> userIds,
+                                           List<String> groups,
+                                           Pageable pageable);
 
     Optional<NegotiationContractReport> findByIdAndStateInAndStatus(String id, Set<String> states, int status);
+
     Optional<NegotiationContractReport> findByIdAndStateNotInAndStatus(String id, Set<String> states, int status);
+
     List<NegotiationContractReport> findByCompanyIdAndBiddingCodeAndStatusAndStateNot
             (Long companyId, String biddingCode, int status, String state);
 

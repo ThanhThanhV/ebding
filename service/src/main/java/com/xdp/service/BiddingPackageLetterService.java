@@ -5,10 +5,12 @@ import com.xdp.command.BpLetterCreateUpdateCommand;
 import com.xdp.command.BpLetterCriteria;
 import com.xdp.command.BpLetterStateCommand;
 import com.xdp.dto.BiddingPackageLetterDto;
+import com.xdp.dto.PermissionResultDto;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingDocument;
 import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BiddingPackageLetterDecision;
 import com.xdp.model.BiddingPackageVendor;
@@ -47,15 +49,21 @@ public class BiddingPackageLetterService implements Loggable {
     private final BiddingDocumentService biddingDocumentService;
     private final BpLetterVendorService bpLetterVendorService;
     private final BiddingPackageVendorService biddingPackageVendorService;
+    private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
         Page<BiddingPackageLetter> paged;
         List<BiddingPackageLetterDto> dto;
+
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingPackageLetter.class.getSimpleName());
+
         if (criteria == null) {
-            paged = biddingPackageLetterRepository.filter
-                    (companyId, null, null, null, null, null, null, pageable);
+            paged = biddingPackageLetterRepository.filter(
+                    companyId, null, null, null, null, null, null,
+                    perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                    pageable);
             dto = MapperUtils.map(paged.getContent(), BiddingPackageLetterDto.class);
             return new PageImpl<>(dto, pageable, paged.getTotalElements());
         }
@@ -91,8 +99,9 @@ public class BiddingPackageLetterService implements Loggable {
             toDate = calendar.getTime();
         }
         paged = biddingPackageLetterRepository.filter(companyId, criteria.getQuery(),
-                criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(),
-                fromDate, toDate, pageable);
+                criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                pageable);
         dto = MapperUtils.map(paged.getContent(), BiddingPackageLetterDto.class);
         return new PageImpl<>(dto, pageable, paged.getTotalElements());
     }

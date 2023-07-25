@@ -16,6 +16,8 @@ import java.util.Optional;
 public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageLetter, String> {
     @Query(value = "select bpl " +
             "from BiddingPackageLetter as bpl " +
+            "left join Share s " +
+            "on bpl.id = s.refId and s.refType = 'BiddingPackageLetter' " +
             "where bpl.companyId = :companyId " +
             "  and bpl.status = 1 " +
             "  and ((lower(bpl.description) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -26,6 +28,8 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
             "  and (bpl.type in (:type) or COALESCE(:type, '#') = '#') " +
             "  and (bpl.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (bpl.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "and ((s.grantType = 'User' and s.grantId in (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or bpl.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by bpl.createDate desc")
     Page<BiddingPackageLetter> filter(@Param("companyId") Long companyId, @Param("query") String query,
                                       @Param("biddingPackageCode") List<String> biddingPackageCode,
@@ -33,6 +37,9 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
                                       @Param("type") List<String> type,
                                       @Param("from") Date from,
                                       @Param("to") Date to,
+                                      Integer full,
+                                      List<String> userIds,
+                                      List<String> groups,
                                       Pageable pageable);
 
     Optional<BiddingPackageLetter> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);

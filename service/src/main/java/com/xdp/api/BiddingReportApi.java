@@ -37,9 +37,9 @@ public class BiddingReportApi {
                                  @RequestParam(required = false) List<String> type,
                                  Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(biddingReportService.filter
-                    (companyId, userId, query, biddingPackageCode, state, biddingType, vendorSelectionMethod,
-                            contractType, type, pageable));
+            return ResponseUtils.handlerSuccess(biddingReportService.filter(
+                    companyId, userId, query, biddingPackageCode, state, biddingType, vendorSelectionMethod,
+                    contractType, type, pageable));
 
         } catch (ParseException parseException) {
             return ResponseUtils.handlerException(parseException);

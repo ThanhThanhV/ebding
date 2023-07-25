@@ -158,7 +158,6 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
             "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
-            "  and (COALESCE(:full, 0) = 1 or pa.createBy in (:userIds)) " +
             "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pa.filterCloseTime asc")
@@ -296,6 +295,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "from BiddingPackage bip " +
             "join BiddingDocument bid " +
             "on bip.code = bid.biddingCode " +
+            "left join Share s " +
+            "on bip.code = s.refId and s.refType = 'BiddingPackage' " +
             "where bip.code not in ( " +
             "   select tn.biddingCode from TenderNotice tn " +
             "   where tn.status <> 0 " +
@@ -314,6 +315,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "and (bid.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
             "and (bid.typeDocument in (:typeDocument) or COALESCE(:typeDocument, '#') = '#') " +
             "and (bip.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
+            "and ((s.grantType = 'User' and s.grantId in (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or bip.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by bip.createDate desc ")
     Page<BpBdInterface> filterByBiddingPackageAndBiddingDocument(@Param("companyId") Long companyId,
                                                                  @Param("query") String query,
@@ -325,6 +328,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                                                  @Param("typeDocument") List<String> typeDocument,
                                                                  @Param("biddingPackageType") List<String> biddingPackageType,
                                                                  @Param("type") String type,
+                                                                 Integer full,
+                                                                 List<String> userIds,
+                                                                 String userId,
+                                                                 List<String> groups,
                                                                  Pageable pageable);
 
     @Query(value = "select distinct bpl.biddingPackageCode " +

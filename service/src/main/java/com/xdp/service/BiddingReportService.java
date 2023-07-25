@@ -42,10 +42,12 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         put("EVALUATE_BRIEF_REPORT", "BCHSDT_");
     }};
     private final BiddingPackageService biddingPackageService;
+    private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
-    public BiddingReportService(BiddingReportRepository repository, BiddingPackageService biddingPackageService, ApplicationEventPublisher applicationEventPublisher) {
+    public BiddingReportService(BiddingReportRepository repository, BiddingPackageService biddingPackageService, PermissionService permissionService, ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
         this.biddingPackageService = biddingPackageService;
+        this.permissionService = permissionService;
         this.applicationEventPublisher = applicationEventPublisher;
     }
 
@@ -81,8 +83,14 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         if(type == null || type.isEmpty()){
             type = null;
         }
-        paged = repository.filter(companyId, query, biddingPackageCode, state, type, vendorSelectionMethod,
-                biddingType, contractType, null, null, pageable);
+
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingReport.class.getSimpleName());
+
+        paged = repository.filter(
+                companyId, query, biddingPackageCode, state, type, vendorSelectionMethod,
+                biddingType, contractType, null, null,
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                pageable);
         dto = MapperUtils.map(paged.getContent(), BiddingReportListDto.class);
         return new PageImpl<>(dto, pageable, paged.getTotalElements());
     }

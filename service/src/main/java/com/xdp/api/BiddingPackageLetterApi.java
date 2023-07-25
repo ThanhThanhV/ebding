@@ -23,13 +23,12 @@ public class BiddingPackageLetterApi {
 
     @GetMapping
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+    public ResponseEntity filter(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
                                  BpLetterCriteria bpLetterCriteria, Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(biddingPackageLetterService.filter(companyId,
-                    userId,
-                    bpLetterCriteria,
-                    pageable));
+            return ResponseUtils.handlerSuccess(biddingPackageLetterService.filter(
+                    companyId, userId, bpLetterCriteria, pageable));
 
         } catch (ParseException parseException) {
             return ResponseUtils.handlerException(parseException);
