@@ -588,9 +588,12 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         response.setTypeTenderNotice(tenderNotice.getTypeTenderNotice());
         List<BiddingPackageVendor> mapping = biddingPackageVendorRepository.findByBiddingPackageCodeIn(Set.of(optional.get().getBiddingCode()));
         for (int j = 0; j < mapping.size(); j++) {
-            if (mapping.get(j).getBiddingPackageCode().equals(tenderNotice.getBiddingCode())) {
+            if (mapping.get(j).getBiddingPackageCode().equals(tenderNotice.getBiddingCode()) ) {
                 if (mapping.get(j).getUserId() != null && mapping.get(j).getUserId().equals(uid)) {
                     response.setCare(true);
+                    if (mapping.get(j).getState().equals("REJECTED")) {
+                        response.setCare(false);
+                    }
                 }
             }
         }

@@ -5,6 +5,7 @@ import lombok.Getter;
 @Getter
 public enum SingleContractStateEnum {
     NEW("NEW"),
+    CONFIRM("CONFIRM"),
     PENDING("PENDING"),
     APPROVED("APPROVED"),
     REJECT("REJECT"),
