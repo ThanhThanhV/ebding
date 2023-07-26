@@ -37,23 +37,21 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
-            "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
-            "  and (COALESCE(:full, 0) = 1 or pa.createBy in (:userIds)) " +
             "order by pa.filterCloseTime desc")
     Page<BiddingPackage> filterDesc(@Param("companyId") Long companyId, @Param("query") String query,
-                                @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
-                                @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
-                                @Param("biddingPackageType") List<String> biddingPackageType, @Param("prNumbers") List<String> prNumbers,
-                                Integer isCanceled,
-                                Integer canCancel,
-                                String overCostEstimate,
-                                Integer full,
-                                List<String> userIds,
-                                String userId,
-                                List<String> groups,
-                                Date closeTimeStart, Date closeTimeEnd,
-                                Pageable pageable);
+                                    @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
+                                    @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
+                                    @Param("biddingPackageType") List<String> biddingPackageType, @Param("prNumbers") List<String> prNumbers,
+                                    Integer isCanceled,
+                                    Integer canCancel,
+                                    String overCostEstimate,
+                                    Integer full,
+                                    List<String> userIds,
+                                    List<String> groups,
+                                    Date closeTimeStart, Date closeTimeEnd,
+                                    Pageable pageable);
 
     @Query(value = "select pa " +
             "from BiddingPackage pa " +
@@ -76,23 +74,21 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
-            "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
-            "  and (COALESCE(:full, 0) = 1 or pa.createBy in (:userIds)) " +
             "order by pa.filterCloseTime asc")
     Page<BiddingPackage> filterAsc(@Param("companyId") Long companyId, @Param("query") String query,
-                                @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
-                                @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
-                                @Param("biddingPackageType") List<String> biddingPackageType, @Param("prNumbers") List<String> prNumbers,
-                                Integer isCanceled,
-                                Integer canCancel,
-                                String overCostEstimate,
-                                Integer full,
-                                List<String> userIds,
-                                String userId,
-                                List<String> groups,
-                                Date closeTimeStart, Date closeTimeEnd,
-                                Pageable pageable);
+                                   @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
+                                   @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
+                                   @Param("biddingPackageType") List<String> biddingPackageType, @Param("prNumbers") List<String> prNumbers,
+                                   Integer isCanceled,
+                                   Integer canCancel,
+                                   String overCostEstimate,
+                                   Integer full,
+                                   List<String> userIds,
+                                   List<String> groups,
+                                   Date closeTimeStart, Date closeTimeEnd,
+                                   Pageable pageable);
 
     @Query(value = "select pa " +
             "from BiddingPackage pa " +
@@ -117,23 +113,21 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
             "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
-            "  and (COALESCE(:full, 0) = 1 or pa.createBy in (:userIds)) " +
-            "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pa.filterCloseTime desc")
     Page<BiddingPackage> filterByPartDesc(@Param("companyId") Long companyId, @Param("query") String query,
-                                      @Param("state") List<String> state, @Param("biddingType") List<String> biddingType, @Param("partState") List<String> partState,
-                                      @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
-                                      @Param("biddingPackageType") List<String> biddingPackageType, @Param("prNumbers") List<String> prNumbers,
-                                      Integer isCanceled,
-                                      Integer canCancel,
-                                      String overCostEstimate,
-                                      Integer full,
-                                      List<String> userIds,
-                                      Date closeTimeStart, Date closeTimeEnd,
-                                      String userId,
-                                      List<String> groups,
-                                      Pageable pageable);
+                                          @Param("state") List<String> state, @Param("biddingType") List<String> biddingType, @Param("partState") List<String> partState,
+                                          @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
+                                          @Param("biddingPackageType") List<String> biddingPackageType, @Param("prNumbers") List<String> prNumbers,
+                                          Integer isCanceled,
+                                          Integer canCancel,
+                                          String overCostEstimate,
+                                          Integer full,
+                                          List<String> userIds,
+                                          List<String> groups,
+                                          Date closeTimeStart, Date closeTimeEnd,
+                                          Pageable pageable);
 
     @Query(value = "select pa " +
             "from BiddingPackage pa " +
@@ -158,22 +152,21 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
             "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
-            "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pa.filterCloseTime asc")
     Page<BiddingPackage> filterByPartAsc(@Param("companyId") Long companyId, @Param("query") String query,
-                                      @Param("state") List<String> state, @Param("biddingType") List<String> biddingType, @Param("partState") List<String> partState,
-                                      @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
-                                      @Param("biddingPackageType") List<String> biddingPackageType, @Param("prNumbers") List<String> prNumbers,
-                                      Integer isCanceled,
-                                      Integer canCancel,
-                                      String overCostEstimate,
-                                      Integer full,
-                                      List<String> userIds,
-                                      Date closeTimeStart, Date closeTimeEnd,
-                                      String userId,
-                                      List<String> groups,
-                                      Pageable pageable);
+                                         @Param("state") List<String> state, @Param("biddingType") List<String> biddingType, @Param("partState") List<String> partState,
+                                         @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
+                                         @Param("biddingPackageType") List<String> biddingPackageType, @Param("prNumbers") List<String> prNumbers,
+                                         Integer isCanceled,
+                                         Integer canCancel,
+                                         String overCostEstimate,
+                                         Integer full,
+                                         List<String> userIds,
+                                         List<String> groups,
+                                         Date closeTimeStart, Date closeTimeEnd,
+                                         Pageable pageable);
 
     @Query(value = "select pa " +
             "from BiddingPackage pa " +
@@ -189,7 +182,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (pa.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and (pa.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
-            "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pa.createDate desc")
     Page<BiddingPackage> filterV2(@Param("companyId") Long companyId, @Param("code") List<String> code,
@@ -198,7 +191,6 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                   @Param("biddingPackageType") List<String> biddingPackageType, @Param("query") String query,
                                   Integer full,
                                   List<String> userIds,
-                                  String userId,
                                   List<String> groups,
                                   Pageable pageable);
 
@@ -330,7 +322,6 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                                                  @Param("type") String type,
                                                                  Integer full,
                                                                  List<String> userIds,
-                                                                 String userId,
                                                                  List<String> groups,
                                                                  Pageable pageable);
 
