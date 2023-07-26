@@ -350,7 +350,7 @@ public class RequestForQuotationService implements Loggable {
             put("refType", RequestForQuotation.class.getSimpleName());
             put("refId", id);
             put("state", nextState);
-            put("executedPerson", actorId);
+            put("executedPerson", rfq.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));

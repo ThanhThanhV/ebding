@@ -101,7 +101,7 @@ public class UserExternService implements Loggable {
     }
 
 
-    public HashMap putGrantGroupUsers(long companyId, long groupId, HashMap requestData) {
+    public HashMap putGrantGroupUsers(long companyId, long groupId, List<HashMap> requestData) {
         String uri = UserURL + "/group/grant-group-users/" + groupId;
         Object data = httpRequestService.putRequest(UserKey, companyId, "system", uri, requestData);
         if (data instanceof List<?>) {

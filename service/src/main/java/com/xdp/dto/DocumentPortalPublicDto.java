@@ -15,4 +15,5 @@ public class DocumentPortalPublicDto {
     private String id;
     private String name;
     private String fileId;
+    private String fileUrl;
 }

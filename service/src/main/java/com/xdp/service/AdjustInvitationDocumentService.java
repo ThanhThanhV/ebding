@@ -144,7 +144,7 @@ public class AdjustInvitationDocumentService extends BaseService<AdjustInvitatio
             put("refType", AdjustInvitationDocument.class.getSimpleName());
             put("refId", id);
             put("state", state);
-            put("executedPerson", actorId);
+            put("executedPerson", adjustInvitationDocument.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));

@@ -340,6 +340,7 @@ public class BiddingPackageService implements Loggable {
         if (propList.contains("plan")) {
             Optional<VendorSelectionPlan> vendorSelectionPlan = StaticContextAccessor.getBean(VendorSelectionPlanRepository.class)
                     .findByCompanyIdAndBiddingPackageCodeAndStatus(companyId, code, Constants.ENTITY_ACTIVE);
+
             vendorSelectionPlan.ifPresent(selectionPlan -> biddingPackageDto.setVendorSelectionPlan(
                     MapperUtils.map(selectionPlan, VendorSelectionPlanDto.class)));
         }
@@ -701,7 +702,7 @@ public class BiddingPackageService implements Loggable {
             put("refType", BiddingPackage.class.getSimpleName());
             put("refId", biddingPackageCode);
             put("state", newBiddingPackage.getState());
-            put("executedPerson", userId);
+            put("executedPerson", newBiddingPackage.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));

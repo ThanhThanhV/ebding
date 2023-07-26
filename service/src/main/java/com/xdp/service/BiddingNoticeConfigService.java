@@ -194,7 +194,7 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
             put("refType", NoticeConfig.class.getSimpleName());
             put("refId", id);
             put("state", newNoticeConfig.getState());
-            put("executedPerson", uid);
+            put("executedPerson", newNoticeConfig.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));

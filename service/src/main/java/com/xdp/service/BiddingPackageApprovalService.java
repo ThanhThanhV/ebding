@@ -175,7 +175,7 @@ public class BiddingPackageApprovalService implements Loggable {
             put("refType", BiddingPackageApproval.class.getSimpleName());
             put("refId", id);
             put("state", biddingPackageApproval.getState());
-            put("executedPerson", actorId);
+            put("executedPerson", biddingPackageApproval.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));

@@ -413,7 +413,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             put("refType", BiddingPackageVendor.class.getSimpleName());
             put("refId", id);
             put("state", vendor.getState());
-            put("executedPerson", userId);
+            put("executedPerson", vendor.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
