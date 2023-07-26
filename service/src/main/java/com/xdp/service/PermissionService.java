@@ -84,7 +84,8 @@ public class PermissionService implements Loggable {
 
         if (scopes.containsKey(PolicyScopeEnum.VIEW_ALL.getValue())) {
             full = 1;
-        } else if (scopes.containsKey(PolicyScopeEnum.ASSIGNEE_ME.getValue())) {
+        }
+        else if (scopes.containsKey(PolicyScopeEnum.ASSIGNEE_ME.getValue())) {
             // get user by uid --> get email
             if ((PurchaseRequisition.class.getSimpleName()).equals(refType)) {
                 String userEmail = userExternService.getLocalCacheUserById(companyId, userId);
