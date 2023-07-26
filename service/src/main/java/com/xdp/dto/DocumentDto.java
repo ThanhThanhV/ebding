@@ -47,7 +47,7 @@ public class DocumentDto {
     private String signSource; // null (eoffice) or agreement
     private String agreeState; // trạng thái ký nhà thầu
     private Integer isPublic;
-
+    private String lastFileId;
 
     public Integer getDownCount() {
         if (downCount == null) return 0;
@@ -82,5 +82,11 @@ public class DocumentDto {
     public Integer getIsPublic() {
         if (isPublic == null) return 0;
         return this.isPublic;
+    }
+
+    public String getLastFileId() {
+        if (this.approvalFileId != null) return this.approvalFileId;
+        if (this.notes != null) return this.notes;
+        return null;
     }
 }
