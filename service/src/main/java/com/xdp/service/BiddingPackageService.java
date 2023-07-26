@@ -340,6 +340,7 @@ public class BiddingPackageService implements Loggable {
         if (propList.contains("plan")) {
             Optional<VendorSelectionPlan> vendorSelectionPlan = StaticContextAccessor.getBean(VendorSelectionPlanRepository.class)
                     .findByCompanyIdAndBiddingPackageCodeAndStatus(companyId, code, Constants.ENTITY_ACTIVE);
+
             vendorSelectionPlan.ifPresent(selectionPlan -> biddingPackageDto.setVendorSelectionPlan(
                     MapperUtils.map(selectionPlan, VendorSelectionPlanDto.class)));
         }
