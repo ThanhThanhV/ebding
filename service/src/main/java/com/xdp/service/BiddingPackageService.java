@@ -439,7 +439,7 @@ public class BiddingPackageService implements Loggable {
         if (!StringUtils.isEmpty(createCommand.getPrNumbers())) {
             changedPrNumbers = Arrays.stream(createCommand.getPrNumbers().split(",")).collect(Collectors.toSet());
         }
-//       create bidding package item
+        // create bidding package item
         BpCreateOrUpdateDto createDto = BpCreateOrUpdateDto.builder()
                 .actor(actor)
                 .items(createCommand.getItems())
@@ -448,6 +448,15 @@ public class BiddingPackageService implements Loggable {
                 .changedPrNumbers(changedPrNumbers)
                 .build();
         applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
+
+        // create grantGroup
+        HashMap<String, Object> groupData = new HashMap<>() {{
+            put("refType", BiddingPackage.class.getSimpleName());
+            put("refId", biddingPackage.getCode());
+        }};
+        applicationEventPublisher.publishEvent(new AsyncPermissionEvent(
+                this, companyId, 0, GrantActionEnum.CREATE_GROUP.getValue(), groupData));
+
         return biddingPackage;
     }
 
