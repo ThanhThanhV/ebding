@@ -77,6 +77,7 @@ public class BiddingPackageDto {
     private Date createDate;
     private String updateBy;
     private Date modifiedDate;
+    private Date filterCloseTime;
     private Long version;
     private List<String> partCodeList;
     private Object vendorSelectionPlan;

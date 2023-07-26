@@ -134,7 +134,7 @@ public class BiddingPackageService implements Loggable {
                                           Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary,
                                           Date closeTimeStart,
                                           Date closeTimeEnd,
-                                          Integer sort,
+                                          Integer sortRecord,
                                           Pageable pageable) {
 
         if (StringUtils.isEmpty(query)) {
@@ -202,7 +202,7 @@ public class BiddingPackageService implements Loggable {
         } catch (ParseException ex) {
             throw new BusinessException(ex.getMessage());
         }
-        if (sort == 0) {
+        if (closeTimeEnd == null && closeTimeStart == null) {
             if (partState == null) {
                 pagedBiddingPackage = biddingPackageRepository.filterDesc(companyId, query, state, biddingType,
                         vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
@@ -216,7 +216,7 @@ public class BiddingPackageService implements Loggable {
                         start, end,
                         pageable);
             }
-        } else if (sort == 1) {
+        } else if (sortRecord == 1) {
             if (partState == null) {
                 pagedBiddingPackage = biddingPackageRepository.filterAsc(companyId, query, state, biddingType,
                         vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
