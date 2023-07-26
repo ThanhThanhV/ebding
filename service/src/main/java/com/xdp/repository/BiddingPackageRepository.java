@@ -35,7 +35,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.prNumbers in (:prNumbers) or COALESCE(:prNumbers, '#') = '#')" +
             "  and ((pa.partCodes <> pa.currentPartCodes or pa.state = 'CANCEL') or COALESCE(:isCanceled, 0) = 0) " +
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
-            "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
+            "  and (pa.filterCloseTime IS NULL or pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
             "  and ((s.grantType = 'User' and s.grantId = (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
@@ -72,7 +72,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.prNumbers in (:prNumbers) or COALESCE(:prNumbers, '#') = '#')" +
             "  and ((pa.partCodes <> pa.currentPartCodes or pa.state = 'CANCEL') or COALESCE(:isCanceled, 0) = 0) " +
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
-            "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
+            "  and (pa.filterCloseTime IS NULL or pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
             "  and ((s.grantType = 'User' and s.grantId = (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
@@ -112,7 +112,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and ((pa.partCodes <> pa.currentPartCodes or pa.state = 'CANCEL') or COALESCE(:isCanceled, 0) = 0) " +
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
-            "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
+            "  and (pa.filterCloseTime IS NULL or pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
             "  and ((s.grantType = 'User' and s.grantId = (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pa.filterCloseTime desc")
@@ -151,7 +151,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and ((pa.partCodes <> pa.currentPartCodes or pa.state = 'CANCEL') or COALESCE(:isCanceled, 0) = 0) " +
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
-            "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
+            "  and (pa.filterCloseTime IS NULL or pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
             "  and ((s.grantType = 'User' and s.grantId = (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pa.filterCloseTime asc")
