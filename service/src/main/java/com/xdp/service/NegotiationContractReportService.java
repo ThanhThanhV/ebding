@@ -122,6 +122,9 @@ public class NegotiationContractReportService {
             report.setTeamSign(new Gson().toJson(commands.getTeamSign()));
         }
 
+        report.setCreateBy(actorId);
+        report.setUpdateBy(actorId);
+
         NegotiationContractReport negotiationContractReport = negotiationContractReportRepository.save(report);
 
         List<NegotiationContractReportDetail> details = new ArrayList<>();
