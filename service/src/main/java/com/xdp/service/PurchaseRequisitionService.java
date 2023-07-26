@@ -18,6 +18,7 @@ import com.xdp.model.PurchaseRequisition;
 import com.xdp.model.PurchaseRequisitionItem;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
+import com.xdp.user.share.UserService;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.*;
@@ -53,6 +54,7 @@ public class PurchaseRequisitionService implements Loggable {
     private final BiddingPackageRepository biddingPackageRepository;
     private final PermissionService permissionService;
     private final EmployeeExternService employeeExternService;
+    final private UserService userService;
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
@@ -423,6 +425,20 @@ public class PurchaseRequisitionService implements Loggable {
         }
         String costEstimateProcessing = determineCostEstimateProcessing(pr.getTotalBaseAmount(), null);
         pr.setCostEstimateProcessing(costEstimateProcessing);
+
+        // create grantGroup
+        String groupCode = String.format("%s.%s.%s", "NULL", PurchaseRequisition.class.getSimpleName(), pr.getPrNumber());
+        HashMap<String, Object> grantGroupDto = new HashMap<>(){{
+            put("userId", actor);
+            put("code", groupCode);
+            put("type", "org");
+            put("name", pr.getPrNumber());
+        }};
+        JsonObject res = userService.createGroup(companyId, grantGroupDto);
+        if (res != null) {
+            pr.setGrantGroupId(res.getLong("id"));
+        }
+
         return purchaseRequisitionRepository.save(pr);
     }
 
