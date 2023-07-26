@@ -429,14 +429,13 @@ public class BiddingPackageService implements Loggable {
 
         // create grantGroup
         String groupCode = String.format("%s.%s.%s", command.getCode(), BiddingPackage.class.getSimpleName(), command.getCode());
-        GrantGroupDto grantGroupDto = GrantGroupDto.builder()
-                .userId(actor)
-                // GT-2023-0001.BiddingPackage.GT-2023-0001
-                .code(groupCode)
-                .type("org")
-                .name(command.getCode())
-                .build();
-        JsonObject res = userService.createGroup(companyId, MapperUtils.map(grantGroupDto, HashMap.class));
+        HashMap<String, Object> grantGroupDto = new HashMap<>(){{
+           put("userId", actor);
+           put("code", groupCode);
+           put("type", "org");
+           put("name", command.getCode());
+        }};
+        JsonObject res = userService.createGroup(companyId, grantGroupDto);
         if (res != null) {
             command.setGrantGroupId(res.getLong("id"));
         }
