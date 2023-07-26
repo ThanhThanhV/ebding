@@ -225,7 +225,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
             put("refType", EvaluationForm.class.getSimpleName());
             put("refId", evaluationForm.getId());
             put("state", nextState);
-            put("executedPerson", actorId);
+            put("executedPerson", evaluationForm.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));

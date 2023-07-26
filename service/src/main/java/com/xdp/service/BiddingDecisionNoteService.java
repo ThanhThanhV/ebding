@@ -187,11 +187,12 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
                     biddingDecisionNote.getBiddingPackageCode());
         }
 
+        BiddingDecisionNote finalBiddingDecisionNote = biddingDecisionNote;
         HashMap<String, Object> changeCmd = new HashMap<>() {{
             put("refType", BiddingDecisionNote.class.getSimpleName());
             put("refId", id);
             put("state", state);
-            put("executedPerson", actorId);
+            put("executedPerson", finalBiddingDecisionNote.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));

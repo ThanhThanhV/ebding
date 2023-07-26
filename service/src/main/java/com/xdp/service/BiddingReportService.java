@@ -227,13 +227,13 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         BiddingReport biddingReport = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         //@@@FIXME: check state
         biddingReport.setState(state);
-        biddingReport = repository.save(biddingReport);
+        BiddingReport newBiddingReport = repository.save(biddingReport);
 
         HashMap<String, Object> changeCmd = new HashMap<>() {{
             put("refType", BiddingReport.class.getSimpleName());
             put("refId", id);
             put("state", state);
-            put("executedPerson", actorId);
+            put("executedPerson", biddingReport.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));

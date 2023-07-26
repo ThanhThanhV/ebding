@@ -194,7 +194,7 @@ public class BoRequestReportService implements Loggable {
             put("refType", BidOpenRequestReport.class.getSimpleName());
             put("refId", id);
             put("state", bidOpenRequestReport.getState());
-            put("executedPerson", actorId);
+            put("executedPerson", bidOpenRequestReport.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));

@@ -835,7 +835,7 @@ public class NegotiationContractReportService {
             put("refType", NegotiationContractReport.class.getSimpleName());
             put("refId", id);
             put("state", state);
-            put("executedPerson", uid);
+            put("executedPerson", negotiationContractReport.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
