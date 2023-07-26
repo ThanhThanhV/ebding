@@ -16,6 +16,7 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
+import com.xdp.user.share.UserService;
 import com.xdp.utils.ENumberUtils;
 import com.xdp.utils.NumToViet;
 import com.xdp.utils.StringFormat;
@@ -90,6 +91,7 @@ public class BiddingPackageService implements Loggable {
     private final MoveJoinBriefService moveJoinBriefService;
     private final EventService eventService;
     private LocalCache<String, String> biddingPackageCache;
+    final private UserService userService;
     private HashMap<String, List<String>> itEmails = new HashMap<>();
 
     @PostConstruct
@@ -425,6 +427,20 @@ public class BiddingPackageService implements Loggable {
         command.setPartCodes(";1;");
         command.setCurrentPartCodes(";1;");
 
+        // create grantGroup
+        String groupCode = String.format("%s.%s.%s", command.getCode(), BiddingPackage.class.getSimpleName(), command.getCode());
+        GrantGroupDto grantGroupDto = GrantGroupDto.builder()
+                .userId(actor)
+                // GT-2023-0001.BiddingPackage.GT-2023-0001
+                .code(groupCode)
+                .type("org")
+                .name(command.getCode())
+                .build();
+        JsonObject res = userService.createGroup(companyId, MapperUtils.map(grantGroupDto, HashMap.class));
+        if (res != null) {
+            command.setGrantGroupId(res.getLong("id"));
+        }
+
         BiddingPackage biddingPackage = biddingPackageRepository.save(command);
 
         // create vendor short list
@@ -446,14 +462,6 @@ public class BiddingPackageService implements Loggable {
                 .changedPrNumbers(changedPrNumbers)
                 .build();
         applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
-
-        // create grantGroup
-        HashMap<String, Object> groupData = new HashMap<>() {{
-            put("refType", BiddingPackage.class.getSimpleName());
-            put("refId", biddingPackage.getCode());
-        }};
-        applicationEventPublisher.publishEvent(new AsyncPermissionEvent(
-                this, companyId, 0, GrantActionEnum.CREATE_GROUP.getValue(), groupData));
 
         return biddingPackage;
     }

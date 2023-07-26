@@ -17,7 +17,7 @@ import java.util.List;
 public class GrantGroupDto {
 //    private Long companyId; // company
     private String userId; // userCreate
-    private String code; // BiddingPackage.GT-2023-0001
+    private String code; // GT-2023-0001.BiddingPackage.GT-2023-0001 --> chứa thông tin mã gói thầu
     private String type; // BiddingPackage
     private String name; // Gói thầu
     private String parentId;
