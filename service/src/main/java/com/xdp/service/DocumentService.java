@@ -736,9 +736,6 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             });
 
-            // Validate
-            validateBeforSign(companyId, uid, documentAction.getRefType(), documentAction.getRefId(), documents);
-
             PushEOfficeCommand eOfficePushCommand = PushEOfficeCommand.builder()
                     .transactionId(eoSession)
                     .serial(eoSession)
@@ -751,52 +748,82 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     .files(files)
                     .build();
 
-            JsonObject payload = JsonObject.mapFrom(eOfficePushCommand);
+            RequestHistory requestHistory = RequestHistory.builder()
+                    .id(eoSession)
+                    .companyId(companyId)
+                    .requester(uid)
+                    .refId(documentAction.getRefId())
+                    .refType(documentAction.getRefType())
+                    .authorLevel(String.valueOf(authorLevel)) // cấp thẩm quyền
+                    .biddingPackageCode(String.valueOf(biddingPackageCode)) // mã gói thầu
+                    .title(eOfficePushCommand.getTitle())
+                    .content(eOfficePushCommand.getContent())
+                    .type(requestType)
+                    .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
+                    .filterOption(documentAction.getFilterOption())
+                    .requestContent(JsonObject.mapFrom(eOfficePushCommand).toString())
+                    .refOption(documentAction.getRefOption())
+                    .build();
 
             HashMap res;
 
-            if (documentAction.getSignMethod().equals(SignMethodEnum.SELF_APPROVE.getValue())) {
-                res = new HashMap<>(){{ put("statusCode", 1); }};
-            }
-            else {
-                res = eofficeService.postSigning(companyId, eOfficePushCommand);
-            }
+            try {
+                // Validate
+                if (!requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
+                    validateBeforSign(companyId, uid, documentAction.getRefType(), documentAction.getRefId(), documents);
+                }
 
-            if (res.containsKey("statusCode")) {
-                if ((Integer)res.get("statusCode") == 1) {
-                    // save to history
-                    RequestHistory requestHistory = RequestHistory.builder()
-                            .id(eoSession)
-                            .companyId(companyId)
-                            .requester(uid)
-                            .refId(documentAction.getRefId())
-                            .refType(documentAction.getRefType())
-                            .authorLevel(String.valueOf(authorLevel)) // cấp thẩm quyền
-                            .biddingPackageCode(String.valueOf(biddingPackageCode)) // mã gói thầu
-                            .title(eOfficePushCommand.getTitle())
-                            .content(eOfficePushCommand.getContent())
-                            .type(requestType)
-                            .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
-                            .filterOption(documentAction.getFilterOption())
-                            .requestContent(payload.toString())
-                            .refOption(documentAction.getRefOption())
-                            .build();
-                    requestHistoryRepository.save(requestHistory);
-
-                    updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING, documents, null, requestHistory);
-
-                    // self approving
-                    if (documentAction.getSignMethod().equals(SignMethodEnum.SELF_APPROVE.getValue())) {
-                        // mockup approving
-                        this.mockupApprove(companyId, uid, eoSession, documentAction.getType(), files,
-                                documentAction.getPromulgateNumber(), documentAction.getApprovedDate());
-                    }
-
-                    result.put("result", String.format("push to EO success [session=%s]", eoSession));
-                    return result;
+                if (documentAction.getSignMethod().equals(SignMethodEnum.SELF_APPROVE.getValue())) {
+                    res = new HashMap<>(){{ put("statusCode", 1); }};
+                }
+                else {
+                    res = eofficeService.postSigning(companyId, eOfficePushCommand);
                 }
             }
-            throw new BusinessException(BusinessCode.signing_failed);
+            catch (Exception ex) {
+                requestHistory.setResponseContent(ex.getMessage());
+                requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
+                requestHistoryRepository.save(requestHistory);
+
+                updateDocumentState(documents, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
+
+                throw new BusinessException(ex.getMessage());
+            }
+
+            if (!res.containsKey("statusCode")) {
+                requestHistory.setResponseContent(res.toString());
+                requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
+                requestHistoryRepository.save(requestHistory);
+
+                updateDocumentState(documents, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
+
+                throw new BusinessException(BusinessCode.signing_failed);
+            }
+            if ((Integer)res.get("statusCode") != 1) {
+                requestHistory.setResponseContent(res.toString());
+                requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
+                requestHistoryRepository.save(requestHistory);
+
+                updateDocumentState(documents, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
+
+                throw new BusinessException(BusinessCode.signing_failed);
+            }
+
+            updateRefState(companyId, documentAction.getRefType(), documentAction.getRefId(), EOStateEnum.SIGNING,
+                    documents, null, requestHistory);
+
+            // self approving
+            if (documentAction.getSignMethod().equals(SignMethodEnum.SELF_APPROVE.getValue())) {
+                // mockup approving
+                this.mockupApprove(companyId, uid, eoSession, documentAction.getType(), files,
+                        documentAction.getPromulgateNumber(), documentAction.getApprovedDate());
+            }
+
+            result.put("result", String.format("push to EO success [session=%s]", eoSession));
+
+            requestHistoryRepository.save(requestHistory);
+
+            return result;
 
         } catch (Exception ex) {
             log.error(ex.getMessage());
