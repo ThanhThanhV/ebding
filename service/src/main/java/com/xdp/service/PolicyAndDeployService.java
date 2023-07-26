@@ -8,6 +8,7 @@ import com.xdp.dto.*;
 import com.xdp.ebiddinglib.services.NotificationService;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.TeamTypeEnum;
+import com.xdp.event.AsyncPermissionEvent;
 import com.xdp.event.AsyncSendMailDeploymentMemberEvent;
 import com.xdp.event.EstimateTeamCreateEvent;
 import com.xdp.event.EstimateTeamDeletedEvent;
@@ -28,10 +29,7 @@ import com.xdp.repository.PolicyDeployAndVendorRepository;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
-import com.xdp.utils.enums.BiddingPackageEnum;
-import com.xdp.utils.enums.CreateSourceEnum;
-import com.xdp.utils.enums.EOStateEnum;
-import com.xdp.utils.enums.EventCodeEnum;
+import com.xdp.utils.enums.*;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
@@ -1096,6 +1094,26 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .companyId(companyId)
                     .build();
             applicationEventPublisher.publishEvent(new AsyncSendMailDeploymentMemberEvent(this, companyId, 0, "sendMailDeploymentMember", data));
+
+            // grant user to group
+            HashMap<String, Object> grantData = new HashMap<>() {{
+                put("refType", PolicyAndDeploy.class.getSimpleName());
+                put("id", policyAndDeploys.getId());
+            }};
+            applicationEventPublisher.publishEvent(new AsyncPermissionEvent(this, companyId, 0, GrantActionEnum.GRANT_USER.getValue(), grantData));
         }
+    }
+
+    public List<String> getUserIdOfMember(Long companyId, String id) {
+        List<PolicyDeployAndTeam> members = deploymentTeamRepository.findByPolicyDeployIdAndStatus(id, Constants.ENTITY_ACTIVE);
+
+        List<String> res = new ArrayList<>();
+
+        if (members.isEmpty()) return res;
+        members.forEach(item -> {
+
+        });
+
+        return res;
     }
 }

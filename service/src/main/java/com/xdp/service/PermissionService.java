@@ -201,5 +201,8 @@ public class PermissionService implements Loggable {
             Map<String, Object> payload = new HashMap<>();
             //userService.createGroup(companyId, payload);
         }
+        else if (GrantActionEnum.GRANT_USER.getValue().equals(eventKey)) {
+            //if ()
+        }
     }
 }
