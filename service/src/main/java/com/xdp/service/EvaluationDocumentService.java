@@ -1141,6 +1141,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .groupEvaluation(e.getGroupEvaluation())
                         .reOffer(e.getReOffer())
                         .active(true)
+                        .numberEva(e.getNumberEva())
                         .build();
 
                 newEva.setTask(e.getTask() + 1);
