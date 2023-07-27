@@ -31,8 +31,8 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     //API filter get list
     @PostMapping("/filter")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity filterTenderNotice(@RequestHeader("cid") Long cid,
-                                             @RequestHeader("uid") String uid,
+    public ResponseEntity filterTenderNotice(@RequestHeader(value = "cid", required = false) Long cid,
+                                             @RequestHeader(value = "uid", required = false) String uid,
                                              @RequestBody FilterTenderNoticeDto filter,
                                              @RequestParam(required = false) String letter,
                                              Pageable pageable) {
@@ -46,11 +46,11 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
 
     @PostMapping("/filter/portal")
     @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
-    public ResponseEntity filterTenderNoticePortal(@RequestHeader("cid") Long cid,
-                                                   @RequestHeader("uid") String uid,
-                                                   @RequestBody FilterTenderNoticeDto filter,
-                                                   @RequestParam(required = false) String letter,
-                                                   Pageable pageable) {
+    public ResponseEntity filterTenderNoticePortal(@RequestHeader(value = "cid", required = false) Long cid,
+                                             @RequestHeader(value = "uid", required = false) String uid,
+                                             @RequestBody FilterTenderNoticeDto filter,
+                                             @RequestParam(required = false) String letter,
+                                             Pageable pageable) {
 
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.filterTenderNoticePortal(cid, uid, filter, letter, pageable));
@@ -62,8 +62,8 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     //API get one
     @GetMapping("/get-by-id/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity getOneTenderNotice(@RequestHeader("cid") Long cid,
-                                             @RequestHeader("uid") String uid,
+    public ResponseEntity getOneTenderNotice(@RequestHeader(value = "cid", required = false) Long cid,
+                                             @RequestHeader(value = "uid", required = false) String uid,
                                              @PathVariable("id") String id) {
 
         try {
@@ -75,10 +75,10 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
 
     @GetMapping("/get-by-code/{biddingCode}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity getByBiddingCode(@RequestHeader("cid") Long cid,
-                                           @RequestHeader("uid") String uid,
-                                           @RequestParam() String type,
-                                           @PathVariable("biddingCode") String biddingCode) {
+    public ResponseEntity getByBiddingCode(@RequestHeader(value = "cid", required = false) Long cid,
+                                             @RequestHeader(value = "uid", required = false) String uid,
+                                             @RequestParam() String type,
+                                             @PathVariable("biddingCode") String biddingCode) {
 
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.getByBiddingCode(cid, uid, type, biddingCode));
@@ -133,9 +133,9 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     //get field database
     @GetMapping("/get-field/{application}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity getFieldTenderNotice(@RequestHeader("cid") Long cid,
-                                               @RequestHeader("uid") String uid,
-                                               @PathVariable("application") String application) {
+    public ResponseEntity getFieldTenderNotice(@RequestHeader(value = "cid", required = false) Long cid,
+                                             @RequestHeader(value = "uid", required = false) String uid,
+                                             @PathVariable("application") String application) {
 
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.fieldInDatabase(application));
@@ -161,8 +161,8 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     @PostMapping("/preview/{id}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity fillFormTenderNotice(@RequestHeader("cid") Long cid,
-                                               @RequestHeader("uid") String uid,
-                                               @PathVariable("id") String id) {
+                                             @RequestHeader("uid") String uid,
+                                             @PathVariable("id") String id) {
 
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.fillForm(cid, uid, id));
