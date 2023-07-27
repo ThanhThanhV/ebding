@@ -18,7 +18,7 @@ import java.util.Set;
 public interface NegotiationContractReportRepository extends JpaRepository<NegotiationContractReport, String>, BaseRepo<NegotiationContractReport, String> {
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndStatus(String type, String biddingCode, int status);
 
-    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateNotAndStatusAndTaskIsNull(String type, String biddingCode, String state, int status);
+    List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateNotInAndStatusAndTaskIsNull(String type, String biddingCode, Set<String> state, int status);
 
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNull(String type, String biddingCode, Set<String> state, int status);
 
@@ -61,8 +61,8 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
 
     Optional<NegotiationContractReport> findByIdAndStateNotInAndStatus(String id, Set<String> states, int status);
 
-    List<NegotiationContractReport> findByCompanyIdAndBiddingCodeAndStatusAndStateNot
-            (Long companyId, String biddingCode, int status, String state);
+    List<NegotiationContractReport> findByCompanyIdAndBiddingCodeAndStatusAndStateNotIn
+            (Long companyId, String biddingCode, int status, Set<String> state);
 
     List<NegotiationContractReport> findByCompanyIdAndStatusAndTypeAndTaskIsNullAndStateNotIn(Long companyId, int status, String type, Set<String> state);
 

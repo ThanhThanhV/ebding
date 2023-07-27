@@ -10,6 +10,7 @@ public enum BpApprovalStateEnum {
     REJECTED("REJECTED"),
     RECALL("RECALL"),
     CANCELED("CANCELED"),
+    CANCELED_USER("CANCELED_USER"),
     SENT("SENT");
     private final String value;
 

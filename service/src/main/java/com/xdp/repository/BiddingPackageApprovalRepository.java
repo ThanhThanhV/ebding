@@ -8,13 +8,14 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 public interface BiddingPackageApprovalRepository extends BaseRepo<BiddingPackageApproval, String> {
     Optional<BiddingPackageApproval> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
 
-    Optional<BiddingPackageApproval> findByCompanyIdAndBiddingPackageCodeAndStatusAndStateNotAndType
-            (Long companyId, String biddingPackageCode, int status, String state, String type);
+    Optional<BiddingPackageApproval> findByCompanyIdAndBiddingPackageCodeAndStatusAndStateNotInAndType
+            (Long companyId, String biddingPackageCode, int status, Set<String> state, String type);
 
     @Query(value = "SELECT bpa " +
             "from BiddingPackageApproval bpa " +
