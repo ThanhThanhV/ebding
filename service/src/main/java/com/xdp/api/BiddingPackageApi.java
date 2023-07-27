@@ -269,8 +269,11 @@ public class BiddingPackageApi {
 
     @GetMapping("/test")
     public ResponseEntity test(@RequestHeader("cid") Long companyId,
-                                 @RequestHeader("uid") String userId) {
-        return ResponseUtils.handlerSuccess(biddingPackageService.generateCode());
+                                 @RequestHeader("uid") String userId,
+                               @RequestParam int[] nums1,
+                               @RequestParam int[] nums2
+    ) {
+        return ResponseUtils.handlerSuccess(biddingPackageService.findMedianSortedArrays(nums1, nums2));
     }
 
     @PostMapping("/hard-cancel-part-of/{code}")
@@ -299,4 +302,6 @@ public class BiddingPackageApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+
 }
