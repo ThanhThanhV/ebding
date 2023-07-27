@@ -133,8 +133,8 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     //get field database
     @GetMapping("/get-field/{application}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity getFieldTenderNotice(@RequestHeader(value = "cid") Long cid,
-                                               @RequestHeader(value = "uid") String uid,
+    public ResponseEntity getFieldTenderNotice(@RequestHeader("cid") Long cid,
+                                               @RequestHeader("uid") String uid,
                                                @PathVariable("application") String application) {
 
         try {

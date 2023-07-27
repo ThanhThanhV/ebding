@@ -16,8 +16,8 @@ public class BiddingPackageQuotationApi {
 
     @GetMapping("/{code}/determine-adjust-quotation")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity determineAdjustPrice(@RequestHeader(value = "cid") Long companyId,
-                                               @RequestHeader(value = "uid") String userId,
+    public ResponseEntity determineAdjustPrice(@RequestHeader("cid") Long companyId,
+                                               @RequestHeader("uid") String userId,
                                                @PathVariable("code") String biddingPackageCode,
                                                @RequestParam(required = false, defaultValue = "0") String reOffer,
                                                @RequestParam(required = false, defaultValue = "0") String biddingVersion) {
@@ -31,8 +31,8 @@ public class BiddingPackageQuotationApi {
 
     @GetMapping("/{code}/quotation-items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity findQuotationOfItems(@RequestHeader(value = "cid") Long companyId,
-                                               @RequestHeader(value = "uid") String userId,
+    public ResponseEntity findQuotationOfItems(@RequestHeader("cid") Long companyId,
+                                               @RequestHeader("uid") String userId,
                                                @PathVariable("code") String biddingPackageCode,
                                                @RequestParam(required = false, defaultValue = "0") String reOffer,
                                                @RequestParam String type) {
