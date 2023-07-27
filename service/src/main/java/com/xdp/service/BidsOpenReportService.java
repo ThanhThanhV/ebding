@@ -225,7 +225,7 @@ public class BidsOpenReportService implements Loggable {
             put("refType", BidsOpenReport.class.getSimpleName());
             put("refId", id);
             put("state", newBidsOpenReport.getState());
-            put("executedPerson", actorId);
+            put("executedPerson", bidsOpenReport.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));

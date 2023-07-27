@@ -5,6 +5,7 @@ import com.google.common.collect.Sets;
 import com.xdp.cache.service.LocalCache;
 import com.xdp.cache.service.RedisCache;
 import com.xdp.cache.service.RedisCacheManager;
+import com.xdp.command.SmbFolderCommand;
 import com.xdp.dto.UserInfoDto;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -18,10 +19,7 @@ import org.springframework.stereotype.Service;
 import com.xdp.user.share.UserService;
 
 import javax.annotation.PostConstruct;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 @Service
 @Log4j2
@@ -33,9 +31,14 @@ public class UserExternService implements Loggable {
     public Long duration;
     @Value("${nspace.cache.expireAfter}")
     public String expireAfter;
-
+    @Value("${nspace.service.user.URL:nothing}")
+    public String UserURL;
+    @Value("${nspace.service.user.key:nothing}")
+    public String UserKey;
     @Autowired
     UserService userService;
+
+    private final HttpRequestService httpRequestService;
 
     private RedisCacheManager redisCacheManager;
 
@@ -95,5 +98,15 @@ public class UserExternService implements Loggable {
 
     public List<String> getUserGroups(Long companyId, String uid) {
         return userService.getUserGroups(companyId, uid);
+    }
+
+
+    public HashMap putGrantGroupUsers(long companyId, long groupId, List<HashMap> requestData) {
+        String uri = UserURL + "/group/grant-group-users/" + groupId;
+        Object data = httpRequestService.putRequest(UserKey, companyId, "system", uri, requestData);
+        if (data instanceof List<?>) {
+            return MapperUtils.map(((ArrayList<?>) data).get(0), HashMap.class);
+        }
+        return MapperUtils.map(data, HashMap.class);
     }
 }

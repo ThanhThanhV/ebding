@@ -54,7 +54,7 @@ public class BpPartService implements Loggable {
                         put("refType", BiddingPackagePart.class.getSimpleName());
                         put("refId", item.getId());
                         put("state", item.getState());
-                        put("executedPerson", "system");
+                        put("executedPerson", item.getCreateBy());
                         put("executedAt", new Timestamp((new Date()).getTime()));
                     }};
                     applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));

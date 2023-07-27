@@ -2055,7 +2055,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             put("refType", EvaluationDocument.class.getSimpleName());
             put("refId", check.get(0).getId());
             put("state", state);
-            put("executedPerson", uid);
+            put("executedPerson", check.get(0).getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
@@ -2577,7 +2577,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             put("refType", EvaluationDocument.class.getSimpleName());
             put("refId", check.get(0).getId());
             put("state", state);
-            put("executedPerson", uid);
+            put("executedPerson", check.get(0).getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));

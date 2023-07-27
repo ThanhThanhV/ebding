@@ -917,11 +917,12 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             singleContract = repository.save(singleContract);
         }
 
+        SingleContract finalSingleContract = singleContract;
         HashMap<String, Object> changeCmd = new HashMap<>() {{
             put("refType", SingleContract.class.getSimpleName());
             put("refId", id);
             put("state", nextState);
-            put("executedPerson", uid);
+            put("executedPerson", finalSingleContract.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));

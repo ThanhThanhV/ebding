@@ -184,7 +184,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
             put("refType", AppraisalBiddingDocument.class.getSimpleName());
             put("refId", id);
             put("state", state);
-            put("executedPerson", uid);
+            put("executedPerson", bidding.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));

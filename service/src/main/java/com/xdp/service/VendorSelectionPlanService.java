@@ -267,11 +267,12 @@ public class VendorSelectionPlanService implements Loggable {
                             vsp.getDeliveryTerm(), vsp.getWarrantyPeriod());
         }
 
+        VendorSelectionPlan finalVsp = vsp;
         HashMap<String, Object> changeCmd = new HashMap<>() {{
             put("refType", VendorSelectionPlan.class.getSimpleName());
             put("refId", id);
             put("state", nextState);
-            put("executedPerson", userId);
+            put("executedPerson", finalVsp.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));

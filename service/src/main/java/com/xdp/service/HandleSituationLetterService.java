@@ -288,7 +288,7 @@ public class HandleSituationLetterService implements Loggable {
             put("refType", HandleSituationLetter.class.getSimpleName());
             put("refId", id);
             put("state", handleSituationLetter.getState());
-            put("executedPerson", actorId);
+            put("executedPerson", handleSituationLetter.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));

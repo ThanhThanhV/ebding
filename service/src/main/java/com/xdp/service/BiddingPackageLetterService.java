@@ -233,7 +233,7 @@ public class BiddingPackageLetterService implements Loggable {
             put("refType", BiddingPackageLetter.class.getSimpleName());
             put("refId", id);
             put("state", biddingPackageLetter.getState());
-            put("executedPerson", actorId);
+            put("executedPerson", biddingPackageLetter.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));

@@ -1102,7 +1102,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         String refType = "VendorUserGuide";
         String type = "DOC_TYPE_USER_GUIDE";
         List<Document> docs = repository.findByRefTypeAndRefIdAndStatus2(cid, refType, refId, type, Constants.ENTITY_ACTIVE);
-        return MapperUtils.map(docs, DocumentPortalPublicDto.class);
+
+        List<DocumentPortalPublicDto> documentPortalPublicDtos = MapperUtils.map(docs, DocumentPortalPublicDto.class);
+        documentPortalPublicDtos.forEach(doc -> {
+            doc.setFileUrl(String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, doc.getFileId(), cid));
+        });
+        return documentPortalPublicDtos;
     }
 }
 

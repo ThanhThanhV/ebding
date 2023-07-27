@@ -105,7 +105,7 @@ public class EstimateAppraisalService implements Loggable {
             put("refType", EstimateAppraisal.class.getSimpleName());
             put("refId", id);
             put("state", savedEA.getState());
-            put("executedPerson", actorId);
+            put("executedPerson", savedEA.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
