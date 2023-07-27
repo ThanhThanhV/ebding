@@ -2,6 +2,8 @@ package com.xdp.api;
 
 import com.xdp.command.RegistryBiddingPackageCommand;
 import com.xdp.command.SubmitBiddingPackageDocumentCommand;
+import com.xdp.dto.FilterTenderNoticeDto;
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.BiddingPackageVendor;
@@ -137,6 +139,21 @@ public class PortalApi {
             return ResponseUtils.handlerSuccess(portalService.userGuide(cid, uid));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/tender-notice/filter")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
+    public ResponseEntity filterTenderNoticePortal(@RequestHeader(value = "cid", required = false) Long cid,
+                                                   @RequestHeader(value = "uid", required = false) String uid,
+                                                   @RequestBody FilterTenderNoticeDto filter,
+                                                   @RequestParam(required = false) String letter,
+                                                   Pageable pageable) {
+
+        try {
+            return ResponseUtils.handlerSuccess(portalService.filterTenderNoticePortal(cid, uid, filter, letter, pageable));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
         }
     }
 }
