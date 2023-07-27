@@ -32,7 +32,8 @@ public class BiddingPackageApi {
 
     @GetMapping
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+    public ResponseEntity filter(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
                                  @RequestParam(required = false) String query,
                                  @RequestParam(required = false) List<String> state,
                                  @RequestParam(required = false) List<String> partState,

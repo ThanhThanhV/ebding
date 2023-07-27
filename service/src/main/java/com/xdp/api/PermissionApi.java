@@ -33,11 +33,11 @@ public class PermissionApi {
 
     @PostMapping("")
     @ActionMapping(action = {EBidPermission.ADMIN})
-    public ResponseEntity create(@RequestHeader("cid") Long cid,
+    public ResponseEntity updateOrCreate(@RequestHeader("cid") Long cid,
                                  @RequestHeader("uid") String uid,
                                  @RequestBody byte[] payload) {
         try {
-            return ResponseUtils.handlerSuccess(permissionService.create(cid, uid, payload));
+            return ResponseUtils.handlerSuccess(permissionService.updateOrCreate(cid, uid, payload));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
