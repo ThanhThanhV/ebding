@@ -9,7 +9,8 @@ public enum BiddingReportStateEnum {
     APPROVED("APPROVED"),
     REJECTED("REJECTED"),
     RECALL("RECALL"),
-    CANCELED("CANCELED");
+    CANCELED("CANCELED"),
+    CANCELED_USER("CANCELED_USER");
 
     private final String value;
     BiddingReportStateEnum(String value){

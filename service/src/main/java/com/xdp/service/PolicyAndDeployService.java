@@ -5,20 +5,18 @@ import com.xdp.command.PolicyAndDeployCreateCommand;
 import com.xdp.command.PolicyAndDeployUpdateCommand;
 import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.dto.*;
-import com.xdp.ebiddinglib.services.NotificationService;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.TeamTypeEnum;
 import com.xdp.event.AsyncPermissionEvent;
 import com.xdp.event.AsyncSendMailDeploymentMemberEvent;
 import com.xdp.event.EstimateTeamCreateEvent;
 import com.xdp.event.EstimateTeamDeletedEvent;
-import com.xdp.extern.NoticeConfigService;
-import com.xdp.extern.UserExternService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.model.PolicyDeployAndTeam;
 import com.xdp.model.PolicyDeployAndVendor;
@@ -53,43 +51,34 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
     private final DeploymentTeamRepository deploymentTeamRepository;
     private final PolicyDeployAndVendorRepository policyDeployAndVendorRepository;
-
     private final StateService stateService;
     private final BiddingPackageService biddingPackageService;
-    private final NoticeConfigService noticeConfigService;
-    private final UserExternService userExternService;
-    private final NotificationService notificationService;
-
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final ApplicationEventPublisher applicationEventPublisher;
-
     private final DeploymentTeamService deploymentTeamService;
-    private final EmailConfigService email;
     private final EventService eventService;
+    private final BiddingPackageRepository biddingPackageRepository;
 
     public PolicyAndDeployService(PolicyAndDeployRepository repository,
                                   DeploymentTeamRepository deploymentTeamRepository,
                                   PolicyDeployAndVendorRepository policyDeployAndVendorRepository,
                                   StateService stateService,
-                                  NoticeConfigService _noticeConfigService,
-                                  UserExternService _userExternService,
-                                  NotificationService _notificationService,
                                   BiddingPackageVendorService _biddingPackageVendorService,
                                   BiddingPackageService biddingPackageService,
-                                  ApplicationEventPublisher applicationEventPublisher, DeploymentTeamService deploymentTeamService, EmailConfigService email, EventService eventService, BiddingPackageRepository biddingPackageRepository) {
+                                  ApplicationEventPublisher applicationEventPublisher,
+                                  DeploymentTeamService deploymentTeamService,
+                                  EventService eventService,
+                                  BiddingPackageRepository biddingPackageRepository, BiddingPackageRepository biddingPackageRepository1) {
         super(repository);
         this.deploymentTeamRepository = deploymentTeamRepository;
         this.policyDeployAndVendorRepository = policyDeployAndVendorRepository;
         this.stateService = stateService;
         this.biddingPackageService = biddingPackageService;
-        this.noticeConfigService = _noticeConfigService;
-        this.userExternService = _userExternService;
-        this.notificationService = _notificationService;
         this.biddingPackageVendorService = _biddingPackageVendorService;
         this.applicationEventPublisher = applicationEventPublisher;
         this.deploymentTeamService = deploymentTeamService;
-        this.email = email;
         this.eventService = eventService;
+        this.biddingPackageRepository = biddingPackageRepository1;
     }
 
     @Transactional
@@ -1098,18 +1087,25 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             // grant user to group
             HashMap<String, Object> grantData = new HashMap<>() {{
                 put("refType", PolicyAndDeploy.class.getSimpleName());
-                put("id", policyAndDeploys.getId());
+                put("refId", policyAndDeploys.getId());
+                put("biddingPackageCode", policyAndDeploys.getBiddingId());
             }};
             applicationEventPublisher.publishEvent(new AsyncPermissionEvent(this, companyId, 0, GrantActionEnum.GRANT_USER.getValue(), grantData));
         }
     }
 
-    public List<String> getUserIdOfMember(Long companyId, String id) {
+    public List<String> getUserIdOfMember(Long companyId, String biddingPackageCode, String id) {
         List<PolicyDeployAndTeam> members = deploymentTeamRepository.findByPolicyDeployIdAndStatus(id, Constants.ENTITY_ACTIVE);
 
         List<String> res = new ArrayList<>();
 
         if (members.isEmpty()) return res;
+
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, biddingPackageCode)
+                .orElse(null);
+
+        if (biddingPackage == null) return res;
+
         members.forEach(item -> {
 
         });

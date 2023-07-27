@@ -12,8 +12,10 @@ import com.xdp.lib.models.PersistableEntity;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.PermissionDefine;
+import com.xdp.model.PolicyAndDeploy;
 import com.xdp.model.PurchaseRequisition;
 import com.xdp.repository.PermissionDefineRepository;
 import com.xdp.utils.enums.GrantActionEnum;
@@ -150,7 +152,7 @@ public class PermissionService implements Loggable {
         return new ArrayList<>(content.values());
     }
 
-    public PermissionDefine create(Long cid, String uid, byte[] payload) {
+    public PermissionDefine updateOrCreate(Long cid, String uid, byte[] payload) {
         JsonObject data = Buffer.buffer(payload).toJsonObject();
         PermissionDefine entity = (PermissionDefine) data.mapTo(PermissionDefine.class);
         entity.setCreateBy(uid);
@@ -202,7 +204,14 @@ public class PermissionService implements Loggable {
             //userService.createGroup(companyId, payload);
         }
         else if (GrantActionEnum.GRANT_USER.getValue().equals(eventKey)) {
-            //if ()
+            String refType = (String) cmd.get("refType");
+            String refId = (String) cmd.get("refId");
+            String biddingPackageCode = (String) cmd.get("biddingPackageCode");
+
+            if (refType.equals(PolicyAndDeploy.class.getSimpleName())) {
+                List<String> userIds = StaticContextAccessor.getBean(PolicyAndDeployService.class).getUserIdOfMember(
+                        companyId, biddingPackageCode, refId);
+            }
         }
     }
 }
