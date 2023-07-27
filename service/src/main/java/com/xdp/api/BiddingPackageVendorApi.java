@@ -116,9 +116,10 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
     @GetMapping("/bidding-package/{biddingPackageCode}/milestone")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findMileStone(@RequestHeader("cid") Long companyId,
+                                        @RequestHeader("uid") String uid,
                                         @PathVariable("biddingPackageCode") String biddingPackageCode){
         try{
-            return ResponseUtils.handlerSuccess(biddingPackageVendorService.findVendorsByMilestone(companyId, biddingPackageCode));
+            return ResponseUtils.handlerSuccess(biddingPackageVendorService.findVendorsByMilestone(companyId, uid, biddingPackageCode));
         }catch (ParseException parseException){
             return ResponseUtils.handlerException(parseException);
         }
