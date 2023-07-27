@@ -765,6 +765,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     .refOption(documentAction.getRefOption())
                     .signMethod(documentAction.getSignMethod())
                     .build();
+            requestHistory = requestHistoryRepository.save(requestHistory);
 
             HashMap res;
 
@@ -821,8 +822,6 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             }
 
             result.put("result", String.format("push to EO success [session=%s]", eoSession));
-
-            requestHistoryRepository.save(requestHistory);
 
             return result;
 
