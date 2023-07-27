@@ -3,19 +3,15 @@ package com.xdp.service;
 
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.RegistryBiddingPackageCommand;
-import com.xdp.command.SmbFileCommand;
 import com.xdp.command.SubmitBiddingPackageDocumentCommand;
 import com.xdp.dto.*;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackageVendor;
-import com.xdp.model.Document;
 import com.xdp.model.VendorUser;
 import com.xdp.repository.TenderNoticeRepository;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.enums.FromSourceEnum;
-import com.xdp.utils.enums.SignMethodEnum;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -23,10 +19,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 public class PortalService extends BasePortalService implements Loggable {
@@ -38,15 +32,17 @@ public class PortalService extends BasePortalService implements Loggable {
     private final VendorUserService vendorUserService;
     private final TenderNoticeRepository tenderNoticeRepository;
     private final DocumentService documentService;
+    private final TenderNoticeService tenderNoticeService;
 
     public PortalService(RedisCacheManager _redisCacheManager,
                          BiddingPackageVendorService _biddingPackageVendorService,
-                         VendorUserService _vendorUserService, TenderNoticeRepository _tenderNoticeRepository, DocumentService documentService) {
+                         VendorUserService _vendorUserService, TenderNoticeRepository _tenderNoticeRepository, DocumentService documentService, TenderNoticeService tenderNoticeService) {
         super(_redisCacheManager);
         this.biddingPackageVendorService = _biddingPackageVendorService;
         this.vendorUserService = _vendorUserService;
         this.tenderNoticeRepository = _tenderNoticeRepository;
         this.documentService = documentService;
+        this.tenderNoticeService = tenderNoticeService;
     }
 
     public BiddingPackageVendor registryBiddingPackage(Long cid, String uid, RegistryBiddingPackageCommand cmd) {
@@ -110,6 +106,11 @@ public class PortalService extends BasePortalService implements Loggable {
         Long companyId = getCacheCompanyByCompanyId(cid);
 
         return MapperUtils.map(documentService.getForPortalByDocType(companyId, refType, refId, createBy, docTypes), DocumentPortalDto.class);
+    }
+
+    public Page filterTenderNoticePortal(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
+        Long companyId = getCacheCompanyByCompanyId(cid);
+        return tenderNoticeService.filterTenderNoticePortal(companyId, uid, filter, letter, pageable);
     }
 
     public DocumentPortalDto trackingDownload(Long cid, String uid, String id, Object payload) {
