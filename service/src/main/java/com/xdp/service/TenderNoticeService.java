@@ -92,7 +92,8 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         Date end;
         Date startPost;
         Date endPost;
-
+        System.out.println("==> cid: " + cid);
+        System.out.println("==> uid: " + uid);
         try {
             if (filter.getStart() == null) {
                 start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
