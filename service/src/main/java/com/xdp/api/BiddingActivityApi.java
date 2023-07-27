@@ -26,7 +26,7 @@ public class BiddingActivityApi extends TaskApi<BiddingActivity, BiddingActivity
     @PutMapping("/start/{id}")
     public ResponseEntity startTask(@RequestHeader(name = "cid") long cid
             , @RequestHeader(name = "uid") String uid
-            , @RequestHeader(value = "Accept-Language", defaultValue = "") String locale
+            , @RequestHeader("Accept-Language", defaultValue = "") String locale
             , @PathVariable long id
             , @RequestParam(value = "include", defaultValue = "") Set<String> include
             , @RequestBody BiddingActivityRequest request) {
@@ -40,7 +40,7 @@ public class BiddingActivityApi extends TaskApi<BiddingActivity, BiddingActivity
     @PutMapping("/stop/{id}")
     public ResponseEntity stopTask(@RequestHeader(name = "cid") long cid
             , @RequestHeader(name = "uid") String uid
-            , @RequestHeader(value = "Accept-Language", defaultValue = "") String locale
+            , @RequestHeader("Accept-Language", defaultValue = "") String locale
             , @PathVariable long id
             , @RequestParam(value = "include", defaultValue = "") Set<String> include
             , @RequestBody BiddingActivityRequest request) {
@@ -55,7 +55,7 @@ public class BiddingActivityApi extends TaskApi<BiddingActivity, BiddingActivity
     @PutMapping("/cancel/{id}")
     public ResponseEntity cancelTask(@RequestHeader(name = "cid") long cid
             , @RequestHeader(name = "uid") String uid
-            , @RequestHeader(value = "Accept-Language", defaultValue = "") String locale
+            , @RequestHeader("Accept-Language", defaultValue = "") String locale
             , @PathVariable long id
             , @RequestParam(value = "include", defaultValue = "") Set<String> include
             , @RequestBody BiddingActivityRequest request) {
@@ -70,7 +70,7 @@ public class BiddingActivityApi extends TaskApi<BiddingActivity, BiddingActivity
     @PutMapping("/finish/{id}")
     public ResponseEntity finishTask(@RequestHeader(name = "cid") long cid
             , @RequestHeader(name = "uid") String uid
-            , @RequestHeader(value = "Accept-Language", defaultValue = "") String locale
+            , @RequestHeader("Accept-Language", defaultValue = "") String locale
             , @PathVariable long id
             , @RequestParam(value = "include", defaultValue = "") Set<String> include
             , @RequestBody BiddingActivityRequest request) {
@@ -85,7 +85,7 @@ public class BiddingActivityApi extends TaskApi<BiddingActivity, BiddingActivity
     @PutMapping("/reprocess/{id}")
     public ResponseEntity reprocessTask(@RequestHeader(name = "cid") long cid
             , @RequestHeader(name = "uid") String uid
-            , @RequestHeader(value = "Accept-Language", defaultValue = "") String locale
+            , @RequestHeader("Accept-Language", defaultValue = "") String locale
             , @PathVariable long id
             , @RequestParam(value = "include", defaultValue = "") Set<String> include
             , @RequestBody BiddingActivityRequest request) {
@@ -100,7 +100,7 @@ public class BiddingActivityApi extends TaskApi<BiddingActivity, BiddingActivity
     @PutMapping("/reviewing/{id}")
     public ResponseEntity reviewingTask(@RequestHeader(name = "cid") long cid
             , @RequestHeader(name = "uid") String uid
-            , @RequestHeader(value = "Accept-Language", defaultValue = "") String locale
+            , @RequestHeader("Accept-Language", defaultValue = "") String locale
             , @PathVariable long id
             , @RequestParam(value = "include", defaultValue = "") Set<String> include
             , @RequestBody BiddingActivityRequest request) {

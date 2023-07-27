@@ -185,8 +185,8 @@ public class BiddingPackageApi {
 
     @GetMapping("/{code}/interested-by-vendor/{vendorCode}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
-    public ResponseEntity filterInterestedBiddingPackage(@RequestHeader(value = "cid", required = false) Long companyId,
-                                                         @RequestHeader(value = "uid", required = false) String userId,
+    public ResponseEntity filterInterestedBiddingPackage(@RequestHeader("cid") Long companyId,
+                                                         @RequestHeader("uid") String userId,
                                                          @PathVariable("code") String biddingPackageCode,
                                                          @PathVariable String vendorCode) {
         return ResponseUtils.handlerSuccess(biddingPackageService.filterInterestedBiddingPackage(companyId, biddingPackageCode, vendorCode));
@@ -194,16 +194,16 @@ public class BiddingPackageApi {
 
     @GetMapping("/{code}/unusual-situation-docs")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity filterUnusualSituationDocs(@RequestHeader(value = "cid", required = false) Long companyId,
-                                                     @RequestHeader(value = "uid", required = false) String userId,
+    public ResponseEntity filterUnusualSituationDocs(@RequestHeader("cid") Long companyId,
+                                                     @RequestHeader("uid") String userId,
                                                      @PathVariable("code") String biddingPackageCode) {
         return ResponseUtils.handlerSuccess(bpUnusualSituationService.filterByBiddingPackage(companyId, biddingPackageCode));
     }
 
     @PostMapping("/schedule/config/{code}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
-    public ResponseEntity setScheduleTest(@RequestHeader(value = "cid", required = false) Long companyId,
-                                          @RequestHeader(value = "uid", required = false) String userId,
+    public ResponseEntity setScheduleTest(@RequestHeader("cid") Long companyId,
+                                          @RequestHeader("uid") String userId,
                                           @PathVariable("code") String biddingPackageCode,
                                           @RequestBody HashMap<String, Object> payloads) throws ParseException {
 //        Date now = new Date();
@@ -235,16 +235,16 @@ public class BiddingPackageApi {
 
     @GetMapping("/{code}/bidding-package-info")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity findPRInfo(@RequestHeader(value = "cid", required = false) Long companyId,
-                                     @RequestHeader(value = "uid", required = false) String userId,
+    public ResponseEntity findPRInfo(@RequestHeader("cid") Long companyId,
+                                     @RequestHeader("uid") String userId,
                                      @PathVariable("code") String biddingPackageCode) {
         return ResponseUtils.handlerSuccess();
     }
 
     @PutMapping("/{code}/cancel-evaluation")
     @ActionMapping(action = {EBidPermission.CANCEL_EVALUATION, EBidPermission.ADMIN})
-    public ResponseEntity cancelEvaluation(@RequestHeader(value = "cid") Long companyId,
-                                           @RequestHeader(value = "uid") String userId,
+    public ResponseEntity cancelEvaluation(@RequestHeader("cid") Long companyId,
+                                           @RequestHeader("uid") String userId,
                                            @PathVariable("code") String biddingPackageCode,
                                            @RequestBody BiddingPackageCancelCommand command) {
         try {
@@ -257,8 +257,8 @@ public class BiddingPackageApi {
 
     @PostMapping("/move-and-grant-bids/{code}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
-    public ResponseEntity moveAndGrantBids(@RequestHeader(value = "cid", required = false) Long companyId,
-                                           @RequestHeader(value = "uid", required = false) String userId,
+    public ResponseEntity moveAndGrantBids(@RequestHeader("cid") Long companyId,
+                                           @RequestHeader("uid") String userId,
                                            @PathVariable("code") String biddingPackageCode,
                                            @RequestBody MoveAndGrantBidsCommand cmd) {
 
@@ -278,8 +278,8 @@ public class BiddingPackageApi {
 
     @PostMapping("/hard-cancel-part-of/{code}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
-    public ResponseEntity cancelPartOf(@RequestHeader(value = "cid", required = false) Long companyId,
-                                           @RequestHeader(value = "uid", required = false) String userId,
+    public ResponseEntity cancelPartOf(@RequestHeader("cid") Long companyId,
+                                           @RequestHeader("uid") String userId,
                                            @PathVariable("code") String biddingPackageCode,
                                            @RequestBody HashMap<String, Object> cmd) {
 
@@ -292,8 +292,8 @@ public class BiddingPackageApi {
 
     @PostMapping("/move-and-grant/{code}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
-    public ResponseEntity moveAndGrantBidsByPackage(@RequestHeader(value = "cid", required = false) Long companyId,
-                                       @RequestHeader(value = "uid", required = false) String userId,
+    public ResponseEntity moveAndGrantBidsByPackage(@RequestHeader("cid") Long companyId,
+                                       @RequestHeader("uid") String userId,
                                        @PathVariable("code") String biddingPackageCode) {
 
         try {

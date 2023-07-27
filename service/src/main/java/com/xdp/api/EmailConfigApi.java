@@ -25,8 +25,8 @@ public class EmailConfigApi extends BaseApi<EmailConfig, String> {
 
     @GetMapping("/get-fields")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
-    public ResponseEntity getConfigByCode(@RequestHeader(value = "cid", required = false) Long cid,
-                                          @RequestHeader(value = "uid", required = false) String uid,
+    public ResponseEntity getConfigByCode(@RequestHeader("cid") Long cid,
+                                          @RequestHeader("uid") String uid,
                                           @RequestParam("application") String application,
                                           @RequestParam("tempCode") String tempCode,
                                           @RequestParam("tempAction") String tempAction
