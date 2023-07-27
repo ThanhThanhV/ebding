@@ -124,7 +124,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
             // check last
             List<String> canceledIds = repository.getIdByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus(
                     companyId, biddingReport.getBiddingPackageCode(), biddingReport.getType(), 
-                    List.of(BiddingReportStateEnum.CANCELED.getValue()), Constants.ENTITY_ACTIVE);
+                    List.of(BiddingReportStateEnum.CANCELED.getValue(), BiddingReportStateEnum.CANCELED_USER.getValue()), Constants.ENTITY_ACTIVE);
             if (!canceledIds.isEmpty()) {
                 if (canceledIds.get(0) == biddingReport.getId()) {
                     throw new BusinessException(BusinessCode.only_allow_copy_last_cancel_entity);

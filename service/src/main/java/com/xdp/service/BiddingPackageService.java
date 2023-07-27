@@ -1812,4 +1812,16 @@ public class BiddingPackageService implements Loggable {
 
         return smbBiddingInfoCommand;
     }
+
+
+    public double findMedianSortedArrays(int[] nums1, int[] nums2) {
+        int count = 0;
+        for (int i = 1; i < nums1.length-1; i++) {
+            count += nums1[i];
+        }
+        for (int i = 1; i < nums2.length-1; i++) {
+            count += nums2[i];
+        }
+        return (double) count / (nums1.length + nums2.length);
+    }
 }
