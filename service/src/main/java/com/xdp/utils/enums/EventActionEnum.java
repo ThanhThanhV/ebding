@@ -13,7 +13,8 @@ public enum EventActionEnum {
     LIKE("LIKE"),
     APPROVE("APPROVE"),
     REJECT("REJECT"),
-    MOVE_FILE_TO_SERVER("MOVE_FILE_TO_SERVER");
+    MOVE_FILE_TO_SERVER("MOVE_FILE_TO_SERVER"),
+    BIDDING_PACKAGE_CHANGE_STATE("BIDDING_PACKAGE_CHANGE_STATE");
 
     private final String value;
     EventActionEnum(String value){
