@@ -570,7 +570,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     }
 
     @Transactional(readOnly = true)
-    public List<BpVendorMilestoneDto> findVendorsByMilestone(Long companyId, String biddingPackageCode) throws ParseException {
+    public List<BpVendorMilestoneDto> findVendorsByMilestone(Long companyId, String uid, String biddingPackageCode) throws ParseException {
         Pageable pageable = PageRequest.of(0, 10000);
         BiddingPackageDto biddingPackageDto = StaticContextAccessor.getBean(BiddingPackageService.class).findOne(companyId, biddingPackageCode);
         if (biddingPackageDto.getExtensionNumber() == 0) {
@@ -594,7 +594,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 .types(List.of(Constants.EXTENSION_LETTER))
                 .build();
         Page<BiddingPackageLetterDto> pagedExtensionLetters = StaticContextAccessor.getBean(BiddingPackageLetterService.class)
-                .filter(companyId, null, criteria, pageable);
+                .filter(companyId, uid, criteria, pageable);
 
         if (pagedExtensionLetters.hasContent()) {
             List<BiddingPackageLetterDto> dtos = pagedExtensionLetters.getContent();
