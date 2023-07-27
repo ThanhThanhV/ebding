@@ -29,8 +29,8 @@ public class DocumentApi extends BaseApi<Document, String> {
     @PostMapping(value = "/update-or-create")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity updateOrCreate(@RequestHeader("uid") String userId,
-                                      @RequestHeader("cid") Long companyId,
-                                      @RequestBody byte[] payload) {
+                                         @RequestHeader("cid") Long companyId,
+                                         @RequestBody byte[] payload) {
         try {
             return ResponseUtils.handlerSuccess(documentService.updateOrCreate(payload, userId, companyId), this.defaultDto);
         } catch (Exception var5) {
@@ -69,12 +69,12 @@ public class DocumentApi extends BaseApi<Document, String> {
     @GetMapping(value = "/{refType}/{refId}/signed")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getSignedByRefId(@RequestHeader("cid") Long cid,
-                                        @RequestHeader("uid") String uid,
-                                        @PathVariable("refType") String refType,
-                                        @PathVariable("refId") String refId,
-                                        @RequestParam(required = false) String contentType,
-                                        @RequestParam(required = false) String contentId,
-                                        Pageable pageable) {
+                                           @RequestHeader("uid") String uid,
+                                           @PathVariable("refType") String refType,
+                                           @PathVariable("refId") String refId,
+                                           @RequestParam(required = false) String contentType,
+                                           @RequestParam(required = false) String contentId,
+                                           Pageable pageable) {
         try {
             return ResponseUtils.handlerSuccess(documentService.filterSignedByRef(refType, refId, contentType, contentId, pageable));
         } catch (Exception ex) {
@@ -85,8 +85,8 @@ public class DocumentApi extends BaseApi<Document, String> {
     @PostMapping(value = "/sign")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.TO_SIGN, EBidPermission.ADMIN})
     public ResponseEntity sign(@RequestHeader("cid") Long cid,
-                                 @RequestHeader("uid") String uid,
-                                 @RequestBody DocumentActionCommand cmd) {
+                               @RequestHeader("uid") String uid,
+                               @RequestBody DocumentActionCommand cmd) {
         try {
             return ResponseUtils.handlerSuccess(documentService.sign(cid, uid, cmd));
         } catch (Exception ex) {
@@ -97,8 +97,8 @@ public class DocumentApi extends BaseApi<Document, String> {
     @PostMapping(value = "/receive-eoffice")
     @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity receiveEO(@RequestHeader("cid") Long cid,
-                               @RequestHeader("uid") String uid,
-                               @RequestBody ReceiveEOfficeCommand cmd) {
+                                    @RequestHeader("uid") String uid,
+                                    @RequestBody ReceiveEOfficeCommand cmd) {
         try {
             return ResponseUtils.handlerSuccess(documentService.receiveEOffice(cid, uid, cmd));
         } catch (Exception ex) {
@@ -121,11 +121,11 @@ public class DocumentApi extends BaseApi<Document, String> {
     @PostMapping(value = "/{refType}/{refId}/exist")
     @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity postCheckExist(@RequestHeader("cid") Long cid,
-                                        @RequestHeader("uid") String uid,
-                                        @PathVariable("refType") String refType,
-                                        @PathVariable("refId") String refId,
-                                        @RequestParam(required = false) String createBy,
-                                        @RequestBody DocumentCheckExistCommand cmd) {
+                                         @RequestHeader("uid") String uid,
+                                         @PathVariable("refType") String refType,
+                                         @PathVariable("refId") String refId,
+                                         @RequestParam(required = false) String createBy,
+                                         @RequestBody DocumentCheckExistCommand cmd) {
         try {
             return ResponseUtils.handlerSuccess(documentService.checkExist(cid, uid, refType, refId, cmd, createBy));
         } catch (Exception ex) {
@@ -159,7 +159,7 @@ public class DocumentApi extends BaseApi<Document, String> {
         }
     }
 
-    @PostMapping(value="/test/event/async")
+    @PostMapping(value = "/test/event/async")
     public ResponseEntity eventAsync(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid) {
         try {
@@ -172,9 +172,9 @@ public class DocumentApi extends BaseApi<Document, String> {
     @PostMapping(value = "/public/{id}")
     @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity putPublic(@RequestHeader("cid") Long cid,
-                                       @RequestHeader("uid") String uid,
-                                       @PathVariable("id") String id,
-                                       @RequestBody HashMap<String, Object> payload) {
+                                    @RequestHeader("uid") String uid,
+                                    @PathVariable("id") String id,
+                                    @RequestBody HashMap<String, Object> payload) {
         try {
             return ResponseUtils.handlerSuccess(documentService.putPublic(cid, uid, id, payload));
         } catch (Exception ex) {

@@ -56,6 +56,7 @@ public class RequestHistory extends PersistableEntity<String> {
     private String notes;
     private String filterOption; // tùy chọn cho việc lọc
     private String refOption; // tùy chọn
+    private String signMethod; // self_approval, remote --> SignMethodEnum
 
     public void mapResponseContent(String content) {
         if (this.responseContent == null) {
