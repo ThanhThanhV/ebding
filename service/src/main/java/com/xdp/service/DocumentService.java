@@ -763,6 +763,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     .filterOption(documentAction.getFilterOption())
                     .requestContent(JsonObject.mapFrom(eOfficePushCommand).toString())
                     .refOption(documentAction.getRefOption())
+                    .signMethod(documentAction.getSignMethod())
                     .build();
 
             HashMap res;
