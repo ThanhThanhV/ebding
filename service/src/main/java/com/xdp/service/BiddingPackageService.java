@@ -435,11 +435,11 @@ public class BiddingPackageService implements Loggable {
 
         // create grantGroup
         String groupCode = String.format("%s.%s.%s", command.getCode(), BiddingPackage.class.getSimpleName(), command.getCode());
-        HashMap<String, Object> grantGroupDto = new HashMap<>(){{
-           put("userId", actor);
-           put("code", groupCode);
-           put("type", "org");
-           put("name", command.getCode());
+        HashMap<String, Object> grantGroupDto = new HashMap<>() {{
+            put("userId", actor);
+            put("code", groupCode);
+            put("type", "org");
+            put("name", command.getCode());
         }};
         JsonObject res = userService.createGroup(companyId, grantGroupDto);
         if (res != null) {
@@ -1067,7 +1067,7 @@ public class BiddingPackageService implements Loggable {
         bpPartService.changeState(companyId, biddingPackageCode, bpCommands);
     }
 
-    private List<Long> findNumbersRelatedVendor(Long companyId, String biddingPackageCode, Long currentDocumentSentVendor) {
+    private List<Long>  findNumbersRelatedVendor(Long companyId, String biddingPackageCode, Long currentDocumentSentVendor) {
         Pageable pageable = PageRequest.of(0, 10000);
 
         Page<BiddingPackageVendorDto> generalBiddingPackageVendor = biddingPackageVendorService.findByBiddingPackage(companyId,
@@ -1806,15 +1806,34 @@ public class BiddingPackageService implements Loggable {
     }
 
 
-    public double findMedianSortedArrays(int[] nums1, int[] nums2) {
-        int count = 0;
-        for (int i = 1; i < nums1.length-1; i++) {
-            count += nums1[i];
+    public String longestPalindrome(String s) {
+        List<String> revertString = new ArrayList<>();
+
+        for (int i = s.length() - 1; i >= 0; i--) {
+            revertString.add(String.valueOf(s.charAt(i)));
         }
-        for (int i = 1; i < nums2.length-1; i++) {
-            count += nums2[i];
+        String result = ""; //babad
+        int max = 0;
+        //dabab
+        for (int i = 0; i < revertString.size(); i++) {
+            int count = 0;
+            String ref = revertString.get(i);
+            for (int j = i + 1; j < revertString.size(); j++) {
+                String resultTam = ref;
+                if (s.contains(ref.concat(revertString.get(j)))) {
+                    count++;
+                    ref = ref.concat(revertString.get(j));
+                } else {
+                    ref = resultTam;
+                    break;
+                }
+            }
+            if (count > max) {
+                max = count;
+                result = ref;
+            }
         }
-        return (double) count / (nums1.length + nums2.length);
+        return result;
     }
 
     public void handleChangeState(Long companyId, String code, String state) {

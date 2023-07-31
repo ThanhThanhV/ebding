@@ -107,6 +107,56 @@ public class BiddingPackageLetterService implements Loggable {
     }
 
     @Transactional(readOnly = true)
+    public Page<BiddingPackageLetterDto> filterV2(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
+        Page<BiddingPackageLetter> paged;
+        List<BiddingPackageLetterDto> dto;
+
+        if (criteria == null) {
+            paged = biddingPackageLetterRepository.filterV2(
+                    companyId, null, null, null, null, null, null,
+                    pageable);
+            dto = MapperUtils.map(paged.getContent(), BiddingPackageLetterDto.class);
+            return new PageImpl<>(dto, pageable, paged.getTotalElements());
+        }
+
+        if (StringUtils.isEmpty(criteria.getQuery())) {
+            criteria.setQuery(null);
+        }
+
+        if (criteria.getBiddingPackageCodes() == null || criteria.getBiddingPackageCodes().isEmpty()) {
+            criteria.setBiddingPackageCodes(null);
+        }
+
+        if (criteria.getStates() == null || criteria.getStates().isEmpty()) {
+            criteria.setStates(null);
+        }
+
+        if (criteria.getTypes() == null || criteria.getTypes().isEmpty()) {
+            criteria.setTypes(null);
+        }
+
+        Date fromDate = null;
+        Date toDate = null;
+
+        if (!StringUtils.isEmpty(criteria.getFromDate())) {
+            fromDate = DateFormatter.formatDate(criteria.getFromDate());
+        }
+
+        if (!StringUtils.isEmpty(criteria.getToDate())) {
+            toDate = DateFormatter.formatDate(criteria.getToDate());
+            Calendar calendar = Calendar.getInstance();
+            calendar.setTime(toDate);
+            calendar.add(Calendar.DATE, 1);
+            toDate = calendar.getTime();
+        }
+        paged = biddingPackageLetterRepository.filterV2(companyId, criteria.getQuery(),
+                criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
+                pageable);
+        dto = MapperUtils.map(paged.getContent(), BiddingPackageLetterDto.class);
+        return new PageImpl<>(dto, pageable, paged.getTotalElements());
+    }
+
+    @Transactional(readOnly = true)
     public BiddingPackageLetterDto findOne(Long companyId, String userId, String id) {
         Optional<BiddingPackageLetter> biddingPackageLetterOptional = biddingPackageLetterRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
