@@ -45,4 +45,11 @@ public enum BiddingPackageEnum {
                 VENDOR_SELECTION_PLAN.getValue()
         );
     }
+
+    public static List<String> getStateReminderCloseBidding() {
+        return List.of(
+                INVITATION_BIDDING.getValue(),
+                EXTEND.getValue()
+        );
+    }
 }
