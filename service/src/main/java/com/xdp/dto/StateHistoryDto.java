@@ -14,7 +14,7 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 @Log4j2
-public class StateHistoryCreateDto {
+public class StateHistoryDto {
     private String companyId;
     private String application;
     private String refType; // EntityClass

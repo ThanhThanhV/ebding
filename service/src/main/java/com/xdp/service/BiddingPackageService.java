@@ -13,6 +13,7 @@ import com.xdp.event.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
@@ -108,6 +109,10 @@ public class BiddingPackageService implements Loggable {
         if (receiveMails.containsKey("bcc")) {
             itEmails.put(Constants.BCC_EMAILS_KEY, Arrays.asList(receiveMails.getString("bcc").split(",")));
         }
+    }
+
+    private String showLocale(String key) {
+        return MessageContext.getMessage(key, new Locale("vi", "VI"));
     }
 
     public String getBiddingPackageNameByCode(Long companyId, String code) {
@@ -1842,5 +1847,33 @@ public class BiddingPackageService implements Loggable {
             }
         }
         return result;
+    }
+
+    public void handleChangeState(Long companyId, String code, String state) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, code)
+                .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+
+        Map<String, Object> mappers = new HashMap<>();
+        mappers.put("biddingPackageCode", code);
+        mappers.put("state", showLocale("bidding_package_state_" + state));
+
+        String action = String.format("%s.%s", EventActionEnum.BIDDING_PACKAGE_CHANGE_STATE.getValue(), state);
+
+        HashMap<String, List<String>> emails = new HashMap<>();
+
+        itEmails.put(Constants.EMAILS_KEY, List.of(biddingPackage.getEmail()));
+
+        SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                .userId("system")
+                .application(applicationName)
+                .code(EventCodeEnum.BIDDING_CHANGE_STATE.getValue())
+                .locale("vi")
+                .actions(Set.of(action))
+                .channels(Set.of(Constants.EMAIL))
+                .mappers(mappers)
+                .to(emails)
+                .build();
+
+        eventService.sendByTemplates(companyId, "system", command);
     }
 }
