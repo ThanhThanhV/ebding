@@ -42,6 +42,29 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
                                       List<String> groups,
                                       Pageable pageable);
 
+    @Query(value = "select bpl " +
+            "from BiddingPackageLetter as bpl " +
+            "left join Share s " +
+            "on bpl.id = s.refId and s.refType = 'BiddingPackageLetter' " +
+            "where bpl.companyId = :companyId " +
+            "  and bpl.status = 1 " +
+            "  and ((lower(bpl.description) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    or (lower(bpl.code) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "    ) " +
+            "  and (bpl.biddingPackageCode in (:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
+            "  and (bpl.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "  and (bpl.type in (:type) or COALESCE(:type, '#') = '#') " +
+            "  and (bpl.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "  and (bpl.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
+            "order by bpl.createDate desc")
+    Page<BiddingPackageLetter> filterV2(@Param("companyId") Long companyId, @Param("query") String query,
+                                      @Param("biddingPackageCode") List<String> biddingPackageCode,
+                                      @Param("state") List<String> state,
+                                      @Param("type") List<String> type,
+                                      @Param("from") Date from,
+                                      @Param("to") Date to,
+                                      Pageable pageable);
+
     Optional<BiddingPackageLetter> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
 
     boolean existsByCompanyIdAndBiddingPackageCodeAndStatusAndStateNotAndType
