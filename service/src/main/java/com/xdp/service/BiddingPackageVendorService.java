@@ -494,9 +494,6 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         Map<String, Object> mappers = new HashMap<>();
         mappers.put("biddingPackageCode", biddingPackageVendor.getBiddingPackageCode());
         mappers.put("email", biddingPackageVendor.getEmail());
-        mappers.put("state", showLocale(biddingPackageVendor.getStateDisplay()));
-        mappers.put("biddingPackageCode", biddingPackageVendor.getBiddingPackageCode());
-        mappers.put("email", biddingPackageVendor.getEmail());
         mappers.put("formalName", biddingPackageVendor.getFormalName());
         mappers.put("taxIdentificationNumber", biddingPackageVendor.getTaxIdentificationNumber());
         mappers.put("representative", biddingPackageVendor.getRepresentative());
@@ -594,7 +591,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 .types(List.of(Constants.EXTENSION_LETTER))
                 .build();
         Page<BiddingPackageLetterDto> pagedExtensionLetters = StaticContextAccessor.getBean(BiddingPackageLetterService.class)
-                .filter(companyId, uid, criteria, pageable);
+                .filterV2(companyId, uid, criteria, pageable);
 
         if (pagedExtensionLetters.hasContent()) {
             List<BiddingPackageLetterDto> dtos = pagedExtensionLetters.getContent();
