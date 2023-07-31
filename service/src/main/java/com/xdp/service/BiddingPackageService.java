@@ -948,6 +948,26 @@ public class BiddingPackageService implements Loggable {
         reminderClosePackage(companyId, biddingPackageCode, closeBiddingDate, Constants.CMD_UPDATE); // tạo lại sau
     }
 
+    public HashMap resetScheduleClosePackage(Long companyId) {
+        List<BiddingPackage> biddingPackages = biddingPackageRepository.findByCompanyIdAndStatusAndStateIn(
+                companyId, Constants.ENTITY_ACTIVE, BiddingPackageEnum.getStateReminderCloseBidding());
+        if (biddingPackages.isEmpty()) return new HashMap<>();
+
+        List<String> objectLists = new ArrayList<>();
+
+        biddingPackages.forEach(biddingPackage -> {
+            if (biddingPackage.getLastCloseDate() == null || biddingPackage.getLastCloseDate().compareTo(new Date()) <= 0) return;
+            objectLists.add(biddingPackage.getCode());
+            // send schedule to close package
+            executeReminderClosePackage(companyId, biddingPackage.getCode(), biddingPackage.getLastCloseDate());
+        });
+
+        return new HashMap<String, Object>(){{
+            put("count", objectLists.size());
+            put("list", objectLists);
+        }};
+    }
+
     @Transactional
     public void updateOpenAndCloseTime(Long companyId, String biddingPackageCode, Date closeBiddingDate,
                                        Date openBiddingDate, String nextState, Date biddingDocumentPublish, Date portalOnPublishDate) {

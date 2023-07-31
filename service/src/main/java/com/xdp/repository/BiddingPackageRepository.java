@@ -203,6 +203,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                   Pageable pageable);
 
     Optional<BiddingPackage> findByCompanyIdAndCodeAndStatus(Long companyId, String code, int status);
+    List<BiddingPackage> findByCompanyIdAndStatusAndStateIn(Long companyId, int status, List<String> states);
 
     Optional<BiddingPackage> findByCodeAndStatus(String code, int status);
 
