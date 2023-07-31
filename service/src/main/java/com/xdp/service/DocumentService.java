@@ -3,15 +3,18 @@ package com.xdp.service;
 import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.ObjectWriter;
+import com.xdp.command.*;
+import com.xdp.dto.DecideCreateDto;
+import com.xdp.dto.DocumentDto;
 import com.xdp.dto.DocumentPortalPublicDto;
 import com.xdp.ebiddinglib.utils.AESUtil;
 import com.xdp.ebiddinglib.utils.enums.AuthorityLevelEnum;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.DocumentTypeEnum;
-import com.xdp.command.*;
-import com.xdp.dto.DecideCreateDto;
-import com.xdp.dto.DocumentDto;
-import com.xdp.event.*;
+import com.xdp.event.AsyncCommonEvent;
+import com.xdp.event.AsyncCreateDecisionEvent;
+import com.xdp.event.AsyncDownFileFromEOEvent;
+import com.xdp.event.AsyncSelfSignOffEvent;
 import com.xdp.extern.EofficeService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
@@ -36,7 +39,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.xdp.user.share.UserService;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
@@ -939,7 +941,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     }
 
     public List<DocumentDto> getForPortal(Long cid, String portalUserId, String refType, String refId) {
-        List<String> refTypes = Arrays.asList("BiddingPackageLetter", "BiddingDocument", "BiddingPackageQA", "BiddingPackageQA_HSDT");
+        //List<String> refTypes = Arrays.asList("BiddingPackageLetter", "BiddingDocument", "BiddingPackageQA", "BiddingPackageQA_HSDT");
+        List<String> refTypes = new ArrayList<>();
         List<Document> docs = repository.findByBiddingPackageCodeAndStatusForPortal(refId, refTypes, Constants.ENTITY_ACTIVE);
 
         List<DocumentDto> documentDtos = MapperUtils.map(docs, DocumentDto.class);
