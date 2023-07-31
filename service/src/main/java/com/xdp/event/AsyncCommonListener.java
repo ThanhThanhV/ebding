@@ -2,10 +2,7 @@ package com.xdp.event;
 
 import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.xdp.command.ReceiveEOfficeCommand;
-import com.xdp.command.ReceiveEOfficeItemCommand;
-import com.xdp.command.SmbFileCommand;
-import com.xdp.command.SmbFolderCommand;
+import com.xdp.command.*;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.DownFileFromEODto;
 import com.xdp.dto.PolicyAndDeployNoticeDto;
@@ -234,6 +231,18 @@ public class AsyncCommonListener {
         try {
             HashMap<String, Object> cmd = MapperUtils.map(event.data, HashMap.class);
             StaticContextAccessor.getBean(PermissionService.class).switchPermissionGrant(event.companyId, event.eventKey, cmd);
+        } catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
+
+    @Async
+    @EventListener
+    public void addMapperToTemplate(AddMapperToTemplateEvent event) throws Exception {
+        System.out.println("AddMapperToTemplateEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            EmailConfigCreateCommand cmd = MapperUtils.map(event.data, EmailConfigCreateCommand.class);
+            StaticContextAccessor.getBean(EmailConfigService.class).updateOrCreate(event.companyId, "system", cmd);
         } catch (Exception ex) {
             Log.error(ex.getMessage());
         }
