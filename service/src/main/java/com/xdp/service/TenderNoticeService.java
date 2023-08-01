@@ -6,10 +6,7 @@ import com.xdp.command.TenderNoticeCreateCommand;
 import com.xdp.command.TenderNoticeUpdateCommand;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.services.NotificationService;
-import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
-import com.xdp.ebiddinglib.utils.enums.ContractTypeEnum;
-import com.xdp.ebiddinglib.utils.enums.TimeUnitEnum;
-import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
+import com.xdp.ebiddinglib.utils.enums.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.CompareUtil;
@@ -497,6 +494,13 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             typeContract = MessageContext.getMessage(valueTypeContract, LocaleUtils.toLocale(lanuage));
         } else typeContract = "";
 
+        String valueTypeBidding;
+        String typeBidding = null;
+        if (tenderNotice.getTypeBidding() != null && !tenderNotice.getTypeBidding().equals("")) {
+            valueTypeBidding = String.valueOf(TypeBiddingEnum.valueOf(tenderNotice.getTypeBidding()).getValue());
+            typeBidding = MessageContext.getMessage(valueTypeBidding, LocaleUtils.toLocale(lanuage));
+        } else typeContract = "";
+
         String url = "/employee/" + tenderNotice.getContact() + "/detail";
         EmployeeDto employee = request.getEmployee(uid, cid, url);
         String contact = "";
@@ -512,6 +516,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         map.put("selectVendorMethod", selectVendorMethod);
         map.put("selectVendorType", selectVendorType);
         map.put("typeContract", typeContract);
+        map.put("typeBidding", typeBidding);
         map.put("contact", contact);
         map.put("numberToText", numberToText);
         map.put("biddingDocumentFee", String.format("%,d", tenderNotice.getBiddingDocumentFee()).replace(",", "."));
