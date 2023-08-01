@@ -10,7 +10,7 @@ public enum EventCodeEnum {
     VENDOR_ACTION("ebidding.vendor_action"), // thao tác với vendor: tạo, gán, .., tùy theo action
     PACKAGE_ACTION("ebidding.package_action"), // cho hủy thầu, mời thầu, chào lại giá ..
     MOVE_FILE("ebidding.move_file_to_server"), // move file
-    BIDDING_CHANGE_STATE("ebidding.change_sate"); // thay đổi trạng thái gói thầu
+    BIDDING_CHANGE_STATE("ebidding.change_state"); // thay đổi trạng thái gói thầu
 
     private final String value;
     EventCodeEnum(String value){

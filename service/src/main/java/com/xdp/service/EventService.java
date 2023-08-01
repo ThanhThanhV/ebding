@@ -1,26 +1,21 @@
 package com.xdp.service;
 
-import com.esotericsoftware.minlog.Log;
-import com.xdp.cache.service.LocalCache;
+import com.xdp.command.*;
 import com.xdp.ebiddinglib.command.SendEmailCommand;
 import com.xdp.ebiddinglib.services.EmailService;
 import com.xdp.ebiddinglib.services.NotificationService;
-import com.xdp.command.EventTestCommand;
-import com.xdp.command.SingleEventSentByTemplateCommand;
-import com.xdp.command.SingleEventSentCommand;
-import com.xdp.command.SingleSendEmailCommand;
 import com.xdp.dto.NoticeConfigTemplateDto;
+import com.xdp.event.AddMapperToTemplateEvent;
+import com.xdp.event.AsyncGrantBidsEvent;
 import com.xdp.extern.NoticeConfigService;
 import com.xdp.kafka.dto.EventRequest;
-import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.HandleSituationVendor;
-import com.xdp.repository.BiddingPackageRepository;
-import com.xdp.utils.constant.BusinessCode;
+import com.xdp.utils.enums.SmbActionEnum;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import com.xdp.utils.constant.Constants;
 
@@ -35,6 +30,7 @@ public class EventService implements Loggable {
     private final NotificationService notificationService;
     private final EmailService emailService;
     private final NoticeConfigService noticeConfigService;
+    private final ApplicationEventPublisher applicationEventPublisher;
     private List<String> monitorEmails = new ArrayList<>();
 
     @PostConstruct
@@ -45,10 +41,11 @@ public class EventService implements Loggable {
         }
     }
 
-    public EventService(NotificationService _notificationService, EmailService emailService, NoticeConfigService noticeConfigService) {
+    public EventService(NotificationService _notificationService, EmailService emailService, NoticeConfigService noticeConfigService, ApplicationEventPublisher applicationEventPublisher) {
         this.notificationService = _notificationService;
         this.emailService = emailService;
         this.noticeConfigService = noticeConfigService;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     public Boolean sendTest(Long companyId, String uid, EventTestCommand command) {
@@ -159,6 +156,22 @@ public class EventService implements Loggable {
                                 .attachments(command.getAttachments())
                                 .build();
                         send(companyId, uid, sendContent);
+
+                        // send mapper to template
+                        List<EmailConfigCreateCommand.FieldCommand> fields = new ArrayList<>();
+                        if (command.getMappers() != null) {
+                            command.getMappers().keySet().forEach(key -> {
+                                fields.add(EmailConfigCreateCommand.FieldCommand.builder().field(key).fieldName(key).build());
+                            });
+                        }
+                        EmailConfigCreateCommand mapperCommand = EmailConfigCreateCommand.builder()
+                                .application(command.getApplication())
+                                .tempCode(command.getCode())
+                                .tempAction(tpl.getAction())
+                                .fields(fields)
+                                .build();
+
+                        applicationEventPublisher.publishEvent(new AddMapperToTemplateEvent(this, companyId, 0, null, mapperCommand));
                     });
 
                 } else {

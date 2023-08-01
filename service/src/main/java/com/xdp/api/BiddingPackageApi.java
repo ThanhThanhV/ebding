@@ -43,8 +43,8 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) List<String> contractType,
                                  @RequestParam(required = false) List<String> biddingPackageType,
                                  @RequestParam(required = false) List<String> prNumbers,
-                                 @RequestParam(required = false) @DateTimeFormat(pattern="yyyy-MM-dd") Date closeTimeStart,
-                                 @RequestParam(required = false) @DateTimeFormat(pattern="yyyy-MM-dd") Date closeTimeEnd,
+                                 @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date closeTimeStart,
+                                 @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date closeTimeEnd,
                                  @RequestParam(required = false, defaultValue = "1") Integer sortRecord,
                                  @RequestParam(required = false) Integer canceled,
                                  @RequestParam(required = false) Integer canCancel,
@@ -202,19 +202,23 @@ public class BiddingPackageApi {
 
     @PostMapping("/schedule/config/{code}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
-    public ResponseEntity setScheduleTest(@RequestHeader("cid") Long companyId,
-                                          @RequestHeader("uid") String userId,
-                                          @PathVariable("code") String biddingPackageCode,
-                                          @RequestBody HashMap<String, Object> payloads) throws ParseException {
-//        Date now = new Date();
-//        Date closeTime = new Date(now.getTime() + 60000); // = 60 seconds ~ 1 minute
-
+    public ResponseEntity setScheduleManual(@RequestHeader("cid") Long companyId,
+                                            @RequestHeader("uid") String userId,
+                                            @PathVariable("code") String biddingPackageCode,
+                                            @RequestBody HashMap<String, Object> payloads) throws ParseException {
         Date closeTime = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss").parse(payloads.get("closeTime").toString());
         String action = payloads.get("action").toString(); // Constants.CMD_CREATE
 
         biddingPackageService.reminderClosePackage(companyId, biddingPackageCode, closeTime, action);
 
         return ResponseUtils.handlerSuccess();
+    }
+
+    @PostMapping("/schedule/reset")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity resetScheduleClosePackage(@RequestHeader("cid") Long companyId,
+                                                    @RequestHeader("uid") String userId) throws ParseException {
+        return ResponseUtils.handlerSuccess(biddingPackageService.resetScheduleClosePackage(companyId));
     }
 
     @GetMapping("/filter")
@@ -269,7 +273,7 @@ public class BiddingPackageApi {
 
     @GetMapping("/test")
     public ResponseEntity test(@RequestHeader("cid") Long companyId,
-                                 @RequestHeader("uid") String userId,
+                               @RequestHeader("uid") String userId,
                                @RequestParam String aa
     ) {
         return ResponseUtils.handlerSuccess(biddingPackageService.longestPalindrome(aa));
@@ -278,9 +282,9 @@ public class BiddingPackageApi {
     @PostMapping("/hard-cancel-part-of/{code}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity cancelPartOf(@RequestHeader("cid") Long companyId,
-                                           @RequestHeader("uid") String userId,
-                                           @PathVariable("code") String biddingPackageCode,
-                                           @RequestBody HashMap<String, Object> cmd) {
+                                       @RequestHeader("uid") String userId,
+                                       @PathVariable("code") String biddingPackageCode,
+                                       @RequestBody HashMap<String, Object> cmd) {
 
         List<String> partCodes = (List<String>) cmd.get("partCodes");
 
@@ -292,8 +296,8 @@ public class BiddingPackageApi {
     @PostMapping("/move-and-grant/{code}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity moveAndGrantBidsByPackage(@RequestHeader("cid") Long companyId,
-                                       @RequestHeader("uid") String userId,
-                                       @PathVariable("code") String biddingPackageCode) {
+                                                    @RequestHeader("uid") String userId,
+                                                    @PathVariable("code") String biddingPackageCode) {
 
         try {
             return ResponseUtils.handlerSuccess(biddingPackageService.moveAndGrantBidsByPackage(companyId, userId, biddingPackageCode));

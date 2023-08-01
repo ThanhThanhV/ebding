@@ -940,7 +940,32 @@ public class BiddingPackageService implements Loggable {
                 .payload(content)
                 .build();
 
-        Boolean sendSuccess = StaticContextAccessor.getBean(ScheduleService.class).createReminder(payload);
+        StaticContextAccessor.getBean(ScheduleService.class).createReminder(payload);
+    }
+
+    public void executeReminderClosePackage(Long companyId, String biddingPackageCode, Date closeBiddingDate) {
+//        reminderClosePackage(companyId, biddingPackageCode, closeBiddingDate, Constants.CMD_DELETE); // hủy trước
+        reminderClosePackage(companyId, biddingPackageCode, closeBiddingDate, Constants.CMD_UPDATE); // tạo lại sau
+    }
+
+    public HashMap resetScheduleClosePackage(Long companyId) {
+        List<BiddingPackage> biddingPackages = biddingPackageRepository.findByCompanyIdAndStatusAndStateIn(
+                companyId, Constants.ENTITY_ACTIVE, BiddingPackageEnum.getStateReminderCloseBidding());
+        if (biddingPackages.isEmpty()) return new HashMap<>();
+
+        List<String> objectLists = new ArrayList<>();
+
+        biddingPackages.forEach(biddingPackage -> {
+            if (biddingPackage.getLastCloseDate() == null || biddingPackage.getLastCloseDate().compareTo(new Date()) <= 0) return;
+            objectLists.add(biddingPackage.getCode());
+            // send schedule to close package
+            executeReminderClosePackage(companyId, biddingPackage.getCode(), biddingPackage.getLastCloseDate());
+        });
+
+        return new HashMap<String, Object>(){{
+            put("count", objectLists.size());
+            put("list", objectLists);
+        }};
     }
 
     @Transactional
@@ -952,15 +977,6 @@ public class BiddingPackageService implements Loggable {
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
-
-        // nếu gói thầu đang ở trạng thái mời thầu hoặc gia hạn thì chỉ update
-        String cmd;
-        if (List.of(BiddingPackageEnum.EXTEND.getValue(),
-                BiddingPackageEnum.INVITATION_BIDDING.getValue()).contains(biddingPackage.getState())) {
-            cmd = Constants.CMD_UPDATE;
-        } else {
-            cmd = Constants.CMD_CREATE;
-        }
 
         biddingPackage.setOpenTime(openBiddingDate);
         biddingPackage.setCloseTime(closeBiddingDate);
@@ -980,7 +996,7 @@ public class BiddingPackageService implements Loggable {
         biddingPackageRepository.save(biddingPackage);
 
         // send schedule to close package
-        reminderClosePackage(companyId, biddingPackageCode, closeBiddingDate, cmd);
+        executeReminderClosePackage(companyId, biddingPackageCode, biddingPackage.getLastCloseDate());
     }
 
     @Transactional
@@ -993,15 +1009,6 @@ public class BiddingPackageService implements Loggable {
         }
 
         BiddingPackage biddingPackage = biddingPackageOptional.get();
-
-        // nếu gói thầu đang ở trạng thái mời thầu hoặc gia hạn thì chỉ update
-        String cmd;
-        if (List.of(BiddingPackageEnum.EXTEND.getValue(),
-                BiddingPackageEnum.INVITATION_BIDDING.getValue()).contains(biddingPackage.getState())) {
-            cmd = Constants.CMD_UPDATE;
-        } else {
-            cmd = Constants.CMD_CREATE;
-        }
 
         biddingPackage.setNewCloseTime(newCloseDate);
         biddingPackage.setFilterCloseTime(newCloseDate);
@@ -1022,7 +1029,7 @@ public class BiddingPackageService implements Loggable {
                     biddingPackageCode, null, newOpenDate, newCloseDate);
         }
         // send schedule to close package
-        reminderClosePackage(companyId, biddingPackageCode, newCloseDate, cmd);
+        executeReminderClosePackage(companyId, biddingPackageCode, biddingPackage.getLastCloseDate());
     }
 
     @Transactional
@@ -1852,6 +1859,11 @@ public class BiddingPackageService implements Loggable {
     public void handleChangeState(Long companyId, String code, String state) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, code)
                 .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+
+        // send schedule to close package
+        if (BiddingPackageEnum.getStateReminderCloseBidding().contains(state)) {
+            executeReminderClosePackage(companyId, code, biddingPackage.getLastCloseDate());
+        }
 
         Map<String, Object> mappers = new HashMap<>();
         mappers.put("biddingPackageCode", code);
