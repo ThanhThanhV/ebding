@@ -499,7 +499,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         if (tenderNotice.getTypeBidding() != null && !tenderNotice.getTypeBidding().equals("")) {
             valueTypeBidding = String.valueOf(TypeBiddingEnum.valueOf(tenderNotice.getTypeBidding()).getValue());
             typeBidding = MessageContext.getMessage(valueTypeBidding, LocaleUtils.toLocale(lanuage));
-        } else typeContract = "";
+        } else typeBidding = "";
 
         String url = "/employee/" + tenderNotice.getContact() + "/detail";
         EmployeeDto employee = request.getEmployee(uid, cid, url);
