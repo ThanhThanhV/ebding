@@ -76,6 +76,16 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
                                                  @Param("state") List<String> state,
                                                  @Param("toTime") Date toTime);
 
+    @Query(value = "select distinct bpv " +
+            "from BiddingPackageVendor bpv " +
+            "where bpv.companyId = :companyId " +
+            " and bpv.biddingPackageCode = :biddingPackageCode " +
+            "  and bpv.status = 1 " +
+            "  and bpv.state in (:state) ")
+    List<BiddingPackageVendor> filterByMilestoneAfterClose(@Param("companyId") Long companyId,
+                                                 @Param("biddingPackageCode") String biddingPackageCode,
+                                                 @Param("state") List<String> state);
+
     List<BiddingPackageVendor> findByBiddingPackageCodeAndCodeInAndStatus(String biddingPackageCode, List<String> vendorCodes, int status);
     List<BiddingPackageVendor> findByBiddingPackageCodeAndStatus(String biddingPackageCode, int status);
     List<BiddingPackageVendor> findByTaxIdentificationNumberAndStateInAndStatus(String taxIdentificationNumber, List<String> states, int status);

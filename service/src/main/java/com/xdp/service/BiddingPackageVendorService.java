@@ -604,17 +604,19 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 }
             }
 
-            BiddingPackageLetterDto latestExtensionLetter = dtos.get(0);
-            List<BiddingPackageVendor> biddingPackageVendors = repository.filterByMilestone(companyId, biddingPackageCode,
-                    List.of(BpVendorStateEnum.APPROVED.getValue(), BpVendorStateEnum.IN_PROGRESS.getValue()),
-                    latestExtensionLetter.getNewCloseBiddingDate());
+//            BiddingPackageLetterDto latestExtensionLetter = dtos.get(0);
+            List<BiddingPackageVendor> biddingPackageVendors = repository.filterByMilestoneAfterClose(companyId, biddingPackageCode,
+                    List.of(BpVendorStateEnum.APPROVED.getValue(), BpVendorStateEnum.IN_PROGRESS.getValue()));
 
 //            luu danh sach nha thau mua, hop ho so theo tung lan gia han
             Map<Long, List<BiddingPackageVendor>> result = new HashMap<>();
             for (Map.Entry<Long, Date> entry : map.entrySet()) {
                 List<BiddingPackageVendor> vendors = biddingPackageVendors.stream()
-                        .filter(o -> ((o.getSubmitDate() != null && entry.getValue().after(o.getSubmitDate())) ||
-                                (o.getBoughtDate() != null && entry.getValue().after(o.getBoughtDate()))))
+                        .filter(o -> ((o.getSubmitDate() != null &&
+                                (entry.getValue().after(o.getSubmitDate())) || entry.getValue().equals(o.getSubmitDate())))
+                                ||
+                                (o.getBoughtDate() != null &&
+                                        ( entry.getValue().after(o.getBoughtDate())) || entry.getValue().equals(o.getBoughtDate())))
                         .distinct()
                         .collect(Collectors.toList());
                 result.put(entry.getKey(), vendors);
