@@ -1087,7 +1087,7 @@ public class BiddingPackageService implements Loggable {
         bpPartService.changeState(companyId, biddingPackageCode, bpCommands);
     }
 
-    private List<Long>  findNumbersRelatedVendor(Long companyId, String biddingPackageCode, Long currentDocumentSentVendor) {
+    public List<Long> findNumbersRelatedVendor(Long companyId, String biddingPackageCode, Long currentDocumentSentVendor) {
         Pageable pageable = PageRequest.of(0, 10000);
 
         Page<BiddingPackageVendorDto> generalBiddingPackageVendor = biddingPackageVendorService.findByBiddingPackage(companyId,
@@ -1104,7 +1104,7 @@ public class BiddingPackageService implements Loggable {
 
 //            find vendors sent document bidding
             List<BiddingPackageVendorDto> documentSentVendors = generalBiddingPackageVendor.getContent().stream()
-                    .filter(item -> BpVendorStateEnum.APPROVED.getValue().equals(item.getState()))
+                    .filter(item -> (BpVendorStateEnum.APPROVED.getValue().equals(item.getState()) || BpVendorStateEnum.IN_PROGRESS.getValue().equals(item.getState())))
                     .collect(Collectors.toList());
             totalDocumentSentVendor = documentSentVendors.size();
         }

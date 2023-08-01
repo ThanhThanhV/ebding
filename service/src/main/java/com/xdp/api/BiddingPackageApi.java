@@ -54,6 +54,14 @@ public class BiddingPackageApi {
                 vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel, canCreateDocumentary, closeTimeStart, closeTimeEnd, sortRecord, pageable));
     }
 
+    @GetMapping("check/{code}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
+                                  @PathVariable("code") String code,
+                                  @RequestParam(required = false) Long number) {
+        return ResponseUtils.handlerSuccess(biddingPackageService.findNumbersRelatedVendor(companyId, code, number));
+    }
+
     @GetMapping("/{code}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@RequestHeader("cid") Long companyId,
