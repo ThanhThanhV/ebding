@@ -642,7 +642,7 @@ public class BiddingPackageService implements Loggable {
         if (BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(nextState)) {
 //            update evaluation
             biddingPackageItemService.changeStateQuotationByVendorSelectionPlan(companyId, null, biddingPackageCode);
-            List<Long> numbersRelatedVendors = findNumbersRelatedVendor(companyId, biddingPackageCode, biddingPackage.getDocumentSentVendor());
+            List<Long> numbersRelatedVendors = findNumbersRelatedVendor(companyId, biddingPackageCode, biddingPackage.getDocumentSentVendor(), "CLOSE_BIDDING");
             Long totalDocumentSentVendor = numbersRelatedVendors.get(0);
             Long totalVendorInShortlist = numbersRelatedVendors.get(1);
             String evaluation = determineEvaluate(nextState, totalDocumentSentVendor, biddingPackage.getBiddingType(),
@@ -956,13 +956,14 @@ public class BiddingPackageService implements Loggable {
         List<String> objectLists = new ArrayList<>();
 
         biddingPackages.forEach(biddingPackage -> {
-            if (biddingPackage.getLastCloseDate() == null || biddingPackage.getLastCloseDate().compareTo(new Date()) <= 0) return;
+            if (biddingPackage.getLastCloseDate() == null || biddingPackage.getLastCloseDate().compareTo(new Date()) <= 0)
+                return;
             objectLists.add(biddingPackage.getCode());
             // send schedule to close package
             executeReminderClosePackage(companyId, biddingPackage.getCode(), biddingPackage.getLastCloseDate());
         });
 
-        return new HashMap<String, Object>(){{
+        return new HashMap<String, Object>() {{
             put("count", objectLists.size());
             put("list", objectLists);
         }};
@@ -1040,7 +1041,7 @@ public class BiddingPackageService implements Loggable {
             throw new BusinessException("bidding_package_not_found");
         }
         BiddingPackage biddingPackage = biddingPackageOptional.get();
-        List<Long> numbersRelatedVendors = findNumbersRelatedVendor(companyId, biddingPackageCode, biddingPackage.getDocumentSentVendor());
+        List<Long> numbersRelatedVendors = findNumbersRelatedVendor(companyId, biddingPackageCode, biddingPackage.getDocumentSentVendor(), "DELIVERY");
         Long totalDocumentSentVendor = numbersRelatedVendors.get(0);
         Long totalVendorInShortlist = numbersRelatedVendors.get(1);
         String evaluate = determineEvaluate(biddingPackage.getState(), totalDocumentSentVendor, biddingPackage.getBiddingType(),
@@ -1087,7 +1088,7 @@ public class BiddingPackageService implements Loggable {
         bpPartService.changeState(companyId, biddingPackageCode, bpCommands);
     }
 
-    public List<Long> findNumbersRelatedVendor(Long companyId, String biddingPackageCode, Long currentDocumentSentVendor) {
+    public List<Long> findNumbersRelatedVendor(Long companyId, String biddingPackageCode, Long currentDocumentSentVendor, String step) {
         Pageable pageable = PageRequest.of(0, 10000);
 
         Page<BiddingPackageVendorDto> generalBiddingPackageVendor = biddingPackageVendorService.findByBiddingPackage(companyId,
@@ -1104,9 +1105,12 @@ public class BiddingPackageService implements Loggable {
 
 //            find vendors sent document bidding
             List<BiddingPackageVendorDto> documentSentVendors = generalBiddingPackageVendor.getContent().stream()
-                    .filter(item -> (BpVendorStateEnum.APPROVED.getValue().equals(item.getState()) || BpVendorStateEnum.IN_PROGRESS.getValue().equals(item.getState())))
+                    .filter(item -> BpVendorStateEnum.APPROVED.getValue().equals(item.getState()))
                     .collect(Collectors.toList());
             totalDocumentSentVendor = documentSentVendors.size();
+            if (step.equals("DELIVERY")) {
+                totalDocumentSentVendor += 1;
+            }
         }
         return List.of(totalDocumentSentVendor, totalVendorInShortlist);
     }
