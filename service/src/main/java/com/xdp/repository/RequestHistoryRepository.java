@@ -1,6 +1,7 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
+import com.xdp.model.BiddingDecisionNote;
 import com.xdp.model.Document;
 import com.xdp.model.RequestHistory;
 import org.springframework.data.domain.Page;
@@ -21,4 +22,10 @@ public interface RequestHistoryRepository extends BaseRepo<RequestHistory, Strin
             "and doc.status = :status " +
             "order by doc.createDate desc ")
     Page<RequestHistory> findByRefTypeAndRefIdAndStatus(String refType, String refId, Integer status, Pageable pageable);
+
+    RequestHistory findTopByCompanyIdAndRefTypeAndRefIdAndStateInAndStatusOrderByCreateDateDesc(
+            Long companyId, String refType, String refId, List<String> state, int entityActive);
+
+    RequestHistory findTopByCompanyIdAndRefSessionAndStatusOrderByCreateDateDesc(
+            Long companyId, String refSession, int entityActive);
 }
