@@ -2031,7 +2031,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     @Transactional
     public List<EvaluationDocument> changeState(Long cid, String uid, String biddingCode, String state) {
-        List<EvaluationDocument> check = repository.findByCompanyIdAndBiddingCodeAndTypeAndFinalEvaluationAndStatusAndActive(cid, biddingCode, "TC", true, Constants.ENTITY_ACTIVE, true);
+        List<EvaluationDocument> check = repository.findByCompanyIdAndBiddingCodeAndTypeAndFinalEvaluationAndStatusAndActive(cid, biddingCode, "KT", true, Constants.ENTITY_ACTIVE, true);
         if (check.isEmpty()) {
             throw new BusinessException(BusinessCode.final_evaluation_is_not_existed);
         }
