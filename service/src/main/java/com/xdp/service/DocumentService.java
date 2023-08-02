@@ -866,17 +866,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             case APPROVED:
                 log.info("[Debug - APPROVED] =" + documentAction.getFiles().toString());
                 try {
-//                    if (requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
-//                        docs = repository.findByIdInAndSessionAndAgreeStateAndStatus(ids,
-//                                eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
-//                    }
-//                    else {
-//                        docs = repository.findByIdInAndSessionAndStateAndStatus(ids,
-//                                eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
-//                    }
 
                     if (!documentAction.getFiles().isEmpty()) {
-//                        throw new BusinessException(BusinessCode.file_is_empty);
                         List<String> ids = documentAction.getFiles().stream().map(ReceiveEOfficeItemCommand::getId).collect(Collectors.toList());
 
                         docs = repository.findByIdIn(new HashSet<>(ids));
