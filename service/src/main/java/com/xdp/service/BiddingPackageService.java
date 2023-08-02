@@ -911,13 +911,20 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public PortalBiddingPackageDto filterInterestedBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode) {
+    public PortalBiddingPackageDto filterInterestedBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode, String email) {
         List<String> availableVendorState = BpVendorStateEnum.available();
         List<PortalBiddingPackageInterface> dto = biddingPackageRepository.filterPortalBiddingPackage(biddingPackageCode, vendorCode, availableVendorState, PageRequest.of(0, 1000));
         if (dto.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
-        return MapperUtils.map(dto.get(0), PortalBiddingPackageDto.class);
+        List<PortalBiddingPackageDto> mapper = MapperUtils.map(dto, PortalBiddingPackageDto.class);
+        PortalBiddingPackageDto result = new PortalBiddingPackageDto();
+        for ( PortalBiddingPackageDto item : mapper ){
+            if(item.getEmail().equals(email == null ? "" : email)){
+                result = item;
+            }
+        }
+        return result;
     }
 
     public void reminderClosePackage(Long companyId, String biddingPackageCode, Date closeBiddingDate, String action) {
