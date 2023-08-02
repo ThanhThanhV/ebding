@@ -2,6 +2,7 @@ package com.xdp.ebiddinglib.services;
 
 import com.xdp.ebiddinglib.command.EventCommand;
 import com.xdp.kafka.dto.EventRequest;
+import lombok.extern.java.Log;
 import org.springframework.stereotype.Service;
 
 import javax.transaction.Transactional;
@@ -12,6 +13,7 @@ import static com.xdp.lib.utils.Constants.PATTERN_URI;
 
 @Service
 @Transactional
+@Log
 public class NotificationService {
     public static final String TO = "to";
     public static final String CC = "cc";
@@ -123,6 +125,7 @@ public class NotificationService {
     }
 
     public void sendNotice(EventRequest message) {
+        log.info("====> send notice: " + message.toString());
         eventFactory.publishNotice(message.getCompanyId(), message);
     }
 }

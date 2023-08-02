@@ -54,6 +54,7 @@ public class Document extends PersistableEntity<String> {
     private String submitPerson; // người submit: nếu do admin thì "system", nếu do vendor submit --> mã vendorCode
     private String movedToServer; // SUCCESS, FAILED, NULL - OR - YET --> DocumentMovedStatusEnum
     private Integer isPublic; // default null - 0 - unpublic
+    private String locale; // language = vi | en
 
     public Boolean getHasSecret() {
         if (secret != null) return Boolean.TRUE;
