@@ -57,6 +57,7 @@ public class RequestHistory extends PersistableEntity<String> {
     private String filterOption; // tùy chọn cho việc lọc
     private String refOption; // tùy chọn
     private String signMethod; // self_approval, remote --> SignMethodEnum
+    private String refSession; // trỏ tới session cũ khi ở trạng thái trả lại, thu hồi
 
     public void mapResponseContent(String content) {
         if (this.responseContent == null) {

@@ -9,6 +9,8 @@ public enum RequestHistoryStateEnum {
     DRAFT("Draft"),
     IN_PROGRESS("InProgress"),
     COMPLETED("Completed"),
+    RETURNED("Returned"),
+    REJECTED("Rejected"),
     ERROR("Error");
 
     private final String value;
