@@ -1871,6 +1871,9 @@ public class BiddingPackageService implements Loggable {
 
         Map<String, Object> mappers = new HashMap<>();
         mappers.put("biddingPackageCode", code);
+        mappers.put("buyer", biddingPackage.getBuyerFullName());
+        mappers.put("closePackageDate", biddingPackage.getLastCloseDate());
+        mappers.put("openPackageDate", biddingPackage.getLastOpenDate());
         mappers.put("state", showLocale("bidding_package_state_" + state));
 
         String action = String.format("%s.%s", EventActionEnum.BIDDING_PACKAGE_CHANGE_STATE.getValue(), state);
