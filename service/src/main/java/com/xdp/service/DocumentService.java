@@ -34,6 +34,7 @@ import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -1109,7 +1110,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         String refId = "VendorUserGuide";
         String refType = "VendorUserGuide";
         String type = "DOC_TYPE_USER_GUIDE";
-        List<Document> docs = repository.findByRefTypeAndRefIdAndStatus2(cid, refType, refId, type, Constants.ENTITY_ACTIVE);
+
+        Locale locale = LocaleContextHolder.getLocale();
+
+        List<Document> docs = repository.findByRefTypeAndRefIdAndStatus2(cid, refType, refId, type, Constants.ENTITY_ACTIVE, locale.getLanguage());
 
         List<DocumentPortalPublicDto> documentPortalPublicDtos = MapperUtils.map(docs, DocumentPortalPublicDto.class);
         documentPortalPublicDtos.forEach(doc -> {
