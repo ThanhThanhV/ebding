@@ -545,9 +545,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             //nếu là trình ký nhà thầu, cập nhật trạng thái
             if (requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
-                doc.setAgreeState(state.getValue());
+                if (!doc.getAgreeState().equals(EOStateEnum.APPROVED.getValue()))
+                    doc.setAgreeState(state.getValue());
             } else {
-                doc.setState(state.getValue());
+                if (!doc.getState().equals(EOStateEnum.APPROVED.getValue()))
+                    doc.setState(state.getValue());
             }
 
             // downfile --> không down ở sv này, do chỉ mở kết nối ở event.
