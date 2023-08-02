@@ -157,6 +157,7 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "and doc.refId = :refId " +
             "and doc.type = :type " +
             "and doc.status = :status " +
+            "and (doc.locale = :locale or COALESCE(:locale, '#') = '#') " +
             "order by doc.createDate asc ")
-    List<Document> findByRefTypeAndRefIdAndStatus2(Long companyId, String refType, String refId, String type,Integer status);
+    List<Document> findByRefTypeAndRefIdAndStatus2(Long companyId, String refType, String refId, String type,Integer status, String locale);
 }

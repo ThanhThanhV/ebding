@@ -1615,7 +1615,7 @@ public class BiddingPackageService implements Loggable {
         // cấu trúc folder, phân quyền theo key
         // SMB_PREFIX --> bổ sung prefix = "" mặc định, ="2024" define trong cấu hình, nếu đường dẫn file thay đổi
         List<BiddingPackageVendor> biddingPackageVendors = biddingPackageVendorRepository.filterByMilestone(
-                companyId, biddingPackageCode, List.of(BpVendorStateEnum.APPROVED.getValue()), null);
+                companyId, biddingPackageCode, List.of(BpVendorStateEnum.APPROVED.getValue(), BpVendorStateEnum.IN_PROGRESS.getValue()), null);
 
         if (biddingPackageVendors.size() == 0) throw new BusinessException("vendor_not_found_for_move_file");
 
@@ -1878,6 +1878,9 @@ public class BiddingPackageService implements Loggable {
 
         Map<String, Object> mappers = new HashMap<>();
         mappers.put("biddingPackageCode", code);
+        mappers.put("buyer", biddingPackage.getBuyerFullName());
+        mappers.put("closePackageDate", biddingPackage.getLastCloseDate());
+        mappers.put("openPackageDate", biddingPackage.getLastOpenDate());
         mappers.put("state", showLocale("bidding_package_state_" + state));
 
         String action = String.format("%s.%s", EventActionEnum.BIDDING_PACKAGE_CHANGE_STATE.getValue(), state);

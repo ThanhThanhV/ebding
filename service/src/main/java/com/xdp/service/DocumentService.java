@@ -34,6 +34,7 @@ import org.apache.commons.io.FilenameUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -545,9 +546,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             //nếu là trình ký nhà thầu, cập nhật trạng thái
             if (requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
-                doc.setAgreeState(state.getValue());
+                if (!doc.getAgreeState().equals(EOStateEnum.APPROVED.getValue()))
+                    doc.setAgreeState(state.getValue());
             } else {
-                doc.setState(state.getValue());
+                if (!doc.getState().equals(EOStateEnum.APPROVED.getValue()))
+                    doc.setState(state.getValue());
             }
 
             // downfile --> không down ở sv này, do chỉ mở kết nối ở event.
@@ -666,6 +669,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             List<PushEOfficeItemCommand> files = new ArrayList<>();
             List<Document> documents = new ArrayList<>();
+            List<Document> signRequiredDocuments = new ArrayList<>();
             AtomicReference<String> biddingPackageCode = new AtomicReference<>(documentAction.getBiddingPackageCode());
             AtomicReference<String> authorLevel = new AtomicReference<>(documentAction.getAuthorLevel());
 
@@ -711,6 +715,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
                 doc = repository.save(doc);
                 documents.add(doc);
+
+                if (isSign.equals("TRUE")) signRequiredDocuments.add(doc);
 
                 // lấy thông tin
                 if (doc.getBiddingPackageCode() != null && biddingPackageCode == null)
@@ -789,7 +795,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
                 requestHistoryRepository.save(requestHistory);
 
-                updateDocumentState(documents, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
+                updateDocumentState(signRequiredDocuments, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
 
                 throw new BusinessException(ex.getMessage());
             }
@@ -799,7 +805,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
                 requestHistoryRepository.save(requestHistory);
 
-                updateDocumentState(documents, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
+                updateDocumentState(signRequiredDocuments, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
 
                 throw new BusinessException(BusinessCode.signing_failed);
             }
@@ -808,7 +814,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
                 requestHistoryRepository.save(requestHistory);
 
-                updateDocumentState(documents, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
+                updateDocumentState(signRequiredDocuments, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
 
                 throw new BusinessException(BusinessCode.signing_failed);
             }
@@ -860,17 +866,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             case APPROVED:
                 log.info("[Debug - APPROVED] =" + documentAction.getFiles().toString());
                 try {
-//                    if (requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
-//                        docs = repository.findByIdInAndSessionAndAgreeStateAndStatus(ids,
-//                                eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
-//                    }
-//                    else {
-//                        docs = repository.findByIdInAndSessionAndStateAndStatus(ids,
-//                                eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
-//                    }
 
                     if (!documentAction.getFiles().isEmpty()) {
-//                        throw new BusinessException(BusinessCode.file_is_empty);
                         List<String> ids = documentAction.getFiles().stream().map(ReceiveEOfficeItemCommand::getId).collect(Collectors.toList());
 
                         docs = repository.findByIdIn(new HashSet<>(ids));
@@ -1104,7 +1101,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         String refId = "VendorUserGuide";
         String refType = "VendorUserGuide";
         String type = "DOC_TYPE_USER_GUIDE";
-        List<Document> docs = repository.findByRefTypeAndRefIdAndStatus2(cid, refType, refId, type, Constants.ENTITY_ACTIVE);
+
+        Locale locale = LocaleContextHolder.getLocale();
+
+        List<Document> docs = repository.findByRefTypeAndRefIdAndStatus2(cid, refType, refId, type, Constants.ENTITY_ACTIVE, locale.getLanguage());
 
         List<DocumentPortalPublicDto> documentPortalPublicDtos = MapperUtils.map(docs, DocumentPortalPublicDto.class);
         documentPortalPublicDtos.forEach(doc -> {
