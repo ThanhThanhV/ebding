@@ -188,8 +188,9 @@ public class BiddingPackageApi {
     public ResponseEntity filterInterestedBiddingPackage(@RequestHeader("cid") Long companyId,
                                                          @RequestHeader("uid") String userId,
                                                          @PathVariable("code") String biddingPackageCode,
+                                                         @RequestParam(required = false) String email,
                                                          @PathVariable String vendorCode) {
-        return ResponseUtils.handlerSuccess(biddingPackageService.filterInterestedBiddingPackage(companyId, biddingPackageCode, vendorCode));
+        return ResponseUtils.handlerSuccess(biddingPackageService.filterInterestedBiddingPackage(companyId, biddingPackageCode, vendorCode, email));
     }
 
     @GetMapping("/{code}/unusual-situation-docs")
