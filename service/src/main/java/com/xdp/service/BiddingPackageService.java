@@ -18,6 +18,7 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.user.share.UserService;
+import com.xdp.utils.DateFormatter;
 import com.xdp.utils.ENumberUtils;
 import com.xdp.utils.NumToViet;
 import com.xdp.utils.StringFormat;
@@ -1548,9 +1549,9 @@ public class BiddingPackageService implements Loggable {
                     put("biddingPackageCode", smbBiddingInfoCommand.getBiddingPackageCode());
                     put("biddingPackageName", getBiddingPackageNameByCode(companyId, smbBiddingInfoCommand.getBiddingPackageCode()));
                     put("buyer", smbBiddingInfoCommand.getBuyer());
-                    put("closePackageDate", smbBiddingInfoCommand.getClosePackageDate());
-                    put("openPackageDate", smbBiddingInfoCommand.getOpenPackageDate());
-                    put("movedDate", smbBiddingInfoCommand.getMovedDate());
+                    put("closePackageDate", DateFormatter.toFormat(smbBiddingInfoCommand.getClosePackageDate(), "dd/MM/yyyy HH:mm"));
+                    put("openPackageDate", DateFormatter.toFormat(smbBiddingInfoCommand.getOpenPackageDate(), "dd/MM/yyyy HH:mm"));
+                    put("movedDate", DateFormatter.toFormat(smbBiddingInfoCommand.getMovedDate(), "dd/MM/yyyy HH:mm"));
                     put("rootPath", smbBiddingInfoCommand.getRootPath());
                     put("countSuccess", smbBiddingInfoCommand.getSuccessTotal());
                     put("countFailed", smbBiddingInfoCommand.getFailedTotal());
@@ -1576,7 +1577,7 @@ public class BiddingPackageService implements Loggable {
                             put("name", f.getName());
                             put("folderPath", v.getFolderPath());
                             put("copiedStatus", f.getCopiedStatus());
-                            put("copiedDate", f.getCopiedDate());
+                            put("copiedDate", DateFormatter.toFormat(f.getCopiedDate(), "dd/MM/yyyy HH:mm"));
                             put("manualUrl", f.getManualUrl());
                         }}));
             });
@@ -1879,8 +1880,8 @@ public class BiddingPackageService implements Loggable {
         Map<String, Object> mappers = new HashMap<>();
         mappers.put("biddingPackageCode", code);
         mappers.put("buyer", biddingPackage.getBuyerFullName());
-        mappers.put("closePackageDate", biddingPackage.getLastCloseDate());
-        mappers.put("openPackageDate", biddingPackage.getLastOpenDate());
+        mappers.put("closePackageDate", DateFormatter.toFormat(biddingPackage.getLastCloseDate(), "dd/MM/yyyy HH:mm"));
+        mappers.put("openPackageDate", DateFormatter.toFormat(biddingPackage.getLastOpenDate(), "dd/MM/yyyy HH:mm"));
         mappers.put("state", showLocale("bidding_package_state_" + state));
 
         String action = String.format("%s.%s", EventActionEnum.BIDDING_PACKAGE_CHANGE_STATE.getValue(), state);
