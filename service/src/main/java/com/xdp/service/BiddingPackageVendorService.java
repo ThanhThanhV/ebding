@@ -455,6 +455,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         mappers.put("biddingPackageCode", vendor.getBiddingPackageCode());
         mappers.put("email", vendor.getEmail());
         mappers.put("password", password);
+        mappers.put("formalName", vendor.getFormalName());
+        mappers.put("representative", vendor.getRepresentative());
 
         Map<String, List<String>> to = new HashMap<>();
         to.put(EMAILS_KEY, Arrays.asList(vendor.getEmail()));
@@ -517,6 +519,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 buyerMappers.put("taxIdentificationNumber", biddingPackageVendor.getTaxIdentificationNumber());
                 buyerMappers.put("representative", biddingPackageVendor.getRepresentative());
                 buyerMappers.put("state", showLocale(biddingPackageVendor.getStateDisplay()));
+                buyerMappers.put("buyer", biddingPackage.get().getBuyerFullName());
 
                 Map<String, List<String>> buyerEmails = new HashMap<>();
                 buyerEmails.put(EMAILS_KEY, Arrays.asList(biddingPackage.get().getEmail()));

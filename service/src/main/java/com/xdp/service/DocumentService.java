@@ -545,9 +545,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             //nếu là trình ký nhà thầu, cập nhật trạng thái
             if (requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
-                doc.setAgreeState(state.getValue());
+                if (!doc.getAgreeState().equals(EOStateEnum.APPROVED.getValue()))
+                    doc.setAgreeState(state.getValue());
             } else {
-                doc.setState(state.getValue());
+                if (!doc.getState().equals(EOStateEnum.APPROVED.getValue()))
+                    doc.setState(state.getValue());
             }
 
             // downfile --> không down ở sv này, do chỉ mở kết nối ở event.
@@ -666,6 +668,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             List<PushEOfficeItemCommand> files = new ArrayList<>();
             List<Document> documents = new ArrayList<>();
+            List<Document> signRequiredDocuments = new ArrayList<>();
             AtomicReference<String> biddingPackageCode = new AtomicReference<>(documentAction.getBiddingPackageCode());
             AtomicReference<String> authorLevel = new AtomicReference<>(documentAction.getAuthorLevel());
 
@@ -711,6 +714,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
                 doc = repository.save(doc);
                 documents.add(doc);
+
+                if (isSign.equals("TRUE")) signRequiredDocuments.add(doc);
 
                 // lấy thông tin
                 if (doc.getBiddingPackageCode() != null && biddingPackageCode == null)
@@ -789,7 +794,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
                 requestHistoryRepository.save(requestHistory);
 
-                updateDocumentState(documents, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
+                updateDocumentState(signRequiredDocuments, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
 
                 throw new BusinessException(ex.getMessage());
             }
@@ -799,7 +804,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
                 requestHistoryRepository.save(requestHistory);
 
-                updateDocumentState(documents, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
+                updateDocumentState(signRequiredDocuments, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
 
                 throw new BusinessException(BusinessCode.signing_failed);
             }
@@ -808,7 +813,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 requestHistory.setState(RequestHistoryStateEnum.ERROR.getValue());
                 requestHistoryRepository.save(requestHistory);
 
-                updateDocumentState(documents, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
+                updateDocumentState(signRequiredDocuments, EOStateEnum.DRAFT, ReceiveEOfficeCommand.builder().build(), requestHistory);
 
                 throw new BusinessException(BusinessCode.signing_failed);
             }
