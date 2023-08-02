@@ -605,6 +605,18 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     doc.setCreatedMasterData("TRUE");
                 }
             }
+
+            // nếu tài liệu đã phê duyệt và là tài liệu HSMT/HSYC, Làm rõ thì auto public
+            if (doc.getState().equals(EOStateEnum.APPROVED.getValue())
+                    && Arrays.asList("BiddingDocument", "BiddingPackageQA").contains(doc.getRefType())) {
+                if (Arrays.asList(
+                        DocumentTypeEnum.DOC_TYPE_BRIEF_TENDER_OFFER.name(),
+                        DocumentTypeEnum.DOC_TYPE_REQUEST_DOCUMENTARY.name(),
+                        DocumentTypeEnum.DOC_TYPE_DOCUMENTARY.name()
+                ).contains(doc.getType())) {
+                    doc.setIsPublic(1);
+                }
+            }
         });
 
         repository.saveAll(docs);
