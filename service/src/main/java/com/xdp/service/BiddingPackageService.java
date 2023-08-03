@@ -1891,7 +1891,7 @@ public class BiddingPackageService implements Loggable {
 
         HashMap<String, List<String>> emails = new HashMap<>();
 
-        itEmails.put(Constants.EMAILS_KEY, List.of(biddingPackage.getEmail()));
+        emails.put(Constants.EMAILS_KEY, List.of(biddingPackage.getEmail()));
 
         SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
                 .userId("system")
