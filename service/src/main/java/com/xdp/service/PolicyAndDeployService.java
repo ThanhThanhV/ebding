@@ -486,8 +486,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         result.setNextStates(stateService.getNextState(Constants.POLICY_AND_DEPLOY, Constants.POLICY_AND_DEPLOY, state));
 //        update state of bidding package after policy deploy is approved
         if (Constants.APPROVED.equals(state) && bidding.getBiddingId() != null) {
-            biddingPackageService.changeState(cid, uid, bidding.getBiddingId(),
-                    BiddingPackageEnum.TRANSFERRED_ASSIGNMENT.getValue(), null);
+            if (bidding.getType().equals("NEW")) {
+                biddingPackageService.changeState(cid, uid, bidding.getBiddingId(),
+                        BiddingPackageEnum.TRANSFERRED_ASSIGNMENT.getValue(), null);
+            }
         }
         return result;
     }
@@ -739,7 +741,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     }
 
     @Transactional
-    public PolicyAndDeployAddAdjustDto addOrAdjust(Long cid, String biddingId, String action, PolicyAndDeployCreateCommand command) {
+    public PolicyAndDeployAddAdjustDto addOrAdjust(Long cid, String uid, String biddingId, String action, PolicyAndDeployCreateCommand command) {
         PolicyAndDeployDto responseResult = new PolicyAndDeployDto();
         String id;
         String type;
@@ -783,6 +785,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             }
             //tạo 1 chủ trương mới
             PolicyAndDeploy result = PolicyAndDeploy.builder()
+                    .companyId(cid)
+                    .createBy(uid)
                     .biddingId(optional.get().getBiddingId())
                     .decisionId(optional.get().getDecisionId())
                     .estimateReason(optional.get().getEstimateReason())
@@ -816,6 +820,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 policyDeployAndTeam.setEmail(dto.getEmail());
                 policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
                 policyDeployAndTeam.setGroupTeam(dto.getGroupTeam());
+                policyDeployAndTeam.setCompanyId(cid);
+                policyDeployAndTeam.setCreateBy(uid);
                 if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
                     StringBuilder prNumbers = new StringBuilder();
                     for (String a : command.getPrNumber()) {
@@ -846,6 +852,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
             //tạo 1 chủ trương mới từ 1 cái cũ
             PolicyAndDeploy result = PolicyAndDeploy.builder()
+                    .companyId(cid)
+                    .createBy(uid)
                     .biddingId(optional.get().getBiddingId())
                     .decisionId(String.valueOf(decisions))
                     .estimateReason(optional.get().getEstimateReason())
@@ -880,6 +888,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 policyDeployAndTeam.setHierarchyArea(dto.getHierarchyArea());
                 policyDeployAndTeam.setNote(dto.getNote());
                 policyDeployAndTeam.setGroupTeam(dto.getGroupTeam());
+                policyDeployAndTeam.setCompanyId(cid);
+                policyDeployAndTeam.setCreateBy(uid);
                 if (dto.getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")) {
                     StringBuilder prNumbers = new StringBuilder();
                     for (String a : command.getPrNumber()) {

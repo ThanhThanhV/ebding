@@ -136,7 +136,7 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
                                                      @RequestParam() String action,
                                                      @RequestBody PolicyAndDeployCreateCommand command) {
         try {
-            return ResponseUtils.handlerSuccess(policyAndDeployService.addOrAdjust(cid, command.getBiddingId(), action, command));
+            return ResponseUtils.handlerSuccess(policyAndDeployService.addOrAdjust(cid, uid, command.getBiddingId(), action, command));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
