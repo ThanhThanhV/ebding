@@ -125,7 +125,7 @@ public class NotificationService {
     }
 
     public void sendNotice(EventRequest message) {
-        log.info("====> send notice: " + message.toString());
+        //log.info("====> send notice: " + message.toString());
         eventFactory.publishNotice(message.getCompanyId(), message);
     }
 }
