@@ -908,7 +908,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 } else newEvaluationDocument.setResult("FAIL");
             } else if (evaluationMethod.equals("COMBINE")) {
                 // check xem đủ điểm kxi thuật k
-                if (newEvaluationDocument.getMinScore() <= totalScore && totalScore <= evaluationDocument.getMaxScore() && countPass == countTotal) {
+                if (newEvaluationDocument.getMinScore() <= totalScore && totalScore <= evaluationDocument.getMaxScore()  && countPass == countTotal) {
                     newEvaluationDocument.setResult("PASS");
                 } else newEvaluationDocument.setResult("FAIL");
             } else {//{ (evaluationMethod.equals("PASS_OR_FAIL")) {
@@ -2030,8 +2030,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     }
 
     @Transactional
-    public List<EvaluationDocument> changeState(Long cid, String uid, String biddingCode, String state) {
-        List<EvaluationDocument> check = repository.findByCompanyIdAndBiddingCodeAndTypeAndFinalEvaluationAndStatusAndActive(cid, biddingCode, "TC", true, Constants.ENTITY_ACTIVE, true);
+    public List<EvaluationDocument> changeState(Long cid, String uid, String groupEvaluation, String state) {
+        List<EvaluationDocument> check = repository.findByCompanyIdAndGroupEvaluationAndActiveAndStateIn(cid, groupEvaluation, true,
+                Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
+                        Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
         if (check.isEmpty()) {
             throw new BusinessException(BusinessCode.final_evaluation_is_not_existed);
         }
@@ -2333,8 +2335,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         return result;
     }
 
-    public void handleEOffice(Long companyId, String biddingCode, EOStateEnum state, String reason) {
-        List<EvaluationDocument> evaluationDocument = repository.findByCompanyIdAndBiddingCodeAndTypeAndFinalEvaluationAndStatusAndActive(companyId, biddingCode, "KT", true, Constants.ENTITY_ACTIVE, true);
+    public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
+        List<EvaluationDocument> evaluationDocument = repository.findByCompanyIdAndGroupEvaluationAndActive(companyId, id, true);
 
         if (evaluationDocument.isEmpty()) {
             throw new BusinessException(ValidationCode.not_found);
@@ -2362,7 +2364,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             // nexState = null;
         }
         if (nexState != null) {
-            changeState(companyId, null, biddingCode, nexState);
+            changeState(companyId, null, id, nexState);
         }
     }
 
@@ -2558,7 +2560,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     @Transactional
     public List<EvaluationDocument> changeStateFinalEvaluation(Long cid, String uid, String biddingCode, String state) {
         List<EvaluationDocument> check = repository.findByCompanyIdAndBiddingCodeAndTypeAndFinalEvaluationAndStatusAndActive
-                (cid, biddingCode, "KT", true, Constants.ENTITY_ACTIVE, true);
+                        (cid, biddingCode, "KT", true, Constants.ENTITY_ACTIVE, true);
 
         if (check.isEmpty()) {
             throw new BusinessException(BusinessCode.final_evaluation_is_not_existed);
