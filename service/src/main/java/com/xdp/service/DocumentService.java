@@ -308,16 +308,26 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             // BiddingPackage
             else if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
 
-                HashMap<String, String> refObjects = new HashMap<>();
+                HashMap<String, Set<String>> refObjects = new HashMap<>();
                 docs.forEach(item -> {
                     if (!Objects.equals(item.getState(), EOStateEnum.APPROVED.getValue())) {
-                        refObjects.put(item.getRefType(), item.getRefId());
+                        if (refObjects.containsKey(item.getRefType())) {
+                            Set<String> ids = refObjects.get(item.getRefType());
+                            ids.add(item.getRefId());
+                            refObjects.put(item.getRefType(), ids);
+                        } else {
+                            Set<String> ids = new HashSet<>();
+                            ids.add(item.getRefId());
+                            refObjects.put(item.getRefType(), ids);
+                        }
                     }
                 });
 
                 // vòng loop
                 for (String _refType : refObjects.keySet()) {
-                    updateRefState(companyId, _refType, refObjects.get(_refType), state, docs, documentAction, requestHistory);
+                    for (String item : refObjects.get(_refType)) {
+                        updateRefState(companyId, _refType, item, state, docs, documentAction, requestHistory);
+                    }
                 }
             }
             // BiddingPackage QA
@@ -908,8 +918,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         List<String> ids = documentAction.getFiles().stream().map(ReceiveEOfficeItemCommand::getId).collect(Collectors.toList());
 
                         docs = repository.findByIdIn(new HashSet<>(ids));
-                    }
-                    else {
+                    } else {
                         docs = new ArrayList<>();
                     }
 
