@@ -1891,7 +1891,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         repository.saveAll(check);
         if (evaluationType.equals("DGTC")) {
 
-            Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCode(biddingCode);
+            Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
             BiddingPackage biddingPackage = biddingPackageOptional.get();
             if (reOffer.equals("0")) {
                 String checkOverCostEstimate = checkOverEstimateCost(cid, uid, biddingCode, reOffer);

@@ -1219,7 +1219,8 @@ public class BiddingPackageService implements Loggable {
 
     // Kiểm tra gói thầu có đơn hàng > 5 tỉ
     public Boolean hasPrOverPriceCeiling(Long companyId, String userId, String code) {
-        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(code, Constants.ENTITY_ACTIVE)
+                .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
 
         List<String> prNumbers = List.of(biddingPackage.getPrNumbers().split(","));
 
@@ -1235,7 +1236,8 @@ public class BiddingPackageService implements Loggable {
 
     // gói thầu chưa đơn hàng thượng khẩn
     public Boolean hasPrByPriority(Long companyId, String userId, String code, List<String> priorities) {
-        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(code, Constants.ENTITY_ACTIVE)
+                .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
 
         List<String> prNumbers = List.of(biddingPackage.getPrNumbers().split(","));
 
@@ -1246,7 +1248,7 @@ public class BiddingPackageService implements Loggable {
     public void updatePartCode(String code, List<String> partCodes, String durationOfContract, String deliveryTerm, String warrantyPeriod) {
         String currentPartCodes = StringFormat.convertToString(partCodes, ";");
 
-        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(code, Constants.ENTITY_ACTIVE).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
         biddingPackage.setCurrentPartCodes(currentPartCodes);
         if (biddingPackage.getPartCodes() == null) biddingPackage.setPartCodes(currentPartCodes);
         if (!StringUtils.isEmpty(durationOfContract)) {
@@ -1262,7 +1264,8 @@ public class BiddingPackageService implements Loggable {
     }
 
     public void updateCurrentPartCodeAfterCancel(String code, List<String> canceledPartCodes) {
-        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(code, Constants.ENTITY_ACTIVE)
+                .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
 
         if (biddingPackage.getCurrentPartCodes() != null) {
             List<String> currentPartCodes = new ArrayList<>(StringFormat.parsToList(biddingPackage.getCurrentPartCodes(), ";"));
@@ -1445,7 +1448,7 @@ public class BiddingPackageService implements Loggable {
      * @param files
      */
     public void moveAndGrantBids(Long companyId, String biddingPackageCode, List<SmbFileCommand.FileCommand> files) {
-        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(biddingPackageCode)
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE)
                 .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
 
         String folderPath = biddingPackage.getPath();
