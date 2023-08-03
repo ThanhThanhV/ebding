@@ -19,6 +19,7 @@ public class DateFormatter implements Loggable {
     }
 
     public static String toFormat(Date dateTime, String pattern) {
+        if (dateTime == null) return "";
         DateFormat dateFormat = new SimpleDateFormat(pattern);
         return dateFormat.format(dateTime);
     }
