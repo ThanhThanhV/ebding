@@ -104,8 +104,8 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         userCommand.setPassword(password);
 
 //        if (userCommand.getCompanyId() == null) userCommand.setCompanyId(cid);
-
-        String fullName = cmd.getFullName();
+        // a Phương chưa check null, sửa thành "" nếu null
+        String fullName = cmd.getFullName() == null ? "" : cmd.getFullName();
         int idx = fullName.lastIndexOf(' ');
         if (idx == -1)
             userCommand.setLastName(fullName);
