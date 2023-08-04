@@ -78,6 +78,7 @@ public class BiddingPackageLetterDto {
     private String updateBy;
     private Date modifiedDate;
     private Long version;
+    private String noteBaseAndAdditional;
 
     public Long getExtensionDay(){
         try{
