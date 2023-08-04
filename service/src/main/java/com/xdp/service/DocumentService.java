@@ -786,8 +786,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             });
 
             // Kiểm tra xem lần phê duyệt trước là trả lại hoặc thu hồi không, để lấy thông tin
-            RequestHistory oldRequestHistory = requestHistoryRepository.findTopByCompanyIdAndRefTypeAndRefIdAndStatusOrderByCreateDateDesc(
-                    companyId, documentAction.getRefType(), documentAction.getRefId(), Constants.ENTITY_ACTIVE);
+            RequestHistory oldRequestHistory = requestHistoryRepository.findTopByCompanyIdAndRefTypeAndRefIdAndTypeAndStatusOrderByCreateDateDesc(
+                    companyId, documentAction.getRefType(), documentAction.getRefId(), requestType, Constants.ENTITY_ACTIVE);
 
             // luôn lấy session đầu tiên ở phần ref
             String pushEoSession = eoSession;
@@ -827,7 +827,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     .requestContent(JsonObject.mapFrom(eOfficePushCommand).toString())
                     .refOption(documentAction.getRefOption())
                     .signMethod(documentAction.getSignMethod())
-                    .refSession(oldRequestHistory != null ? oldRequestHistory.getId() : null)
+                    .refSession(!Objects.equals(pushEoSession, eoSession) ? pushEoSession : null)
                     .build();
             requestHistory = requestHistoryRepository.save(requestHistory);
 
