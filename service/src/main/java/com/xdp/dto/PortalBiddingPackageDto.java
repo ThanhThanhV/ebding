@@ -22,6 +22,7 @@ import java.util.Objects;
 public class PortalBiddingPackageDto {
     private String releaseBiddingDocumentDate;
     private Date closeBiddingDate; // thời gian phát hành
+    private Date closeNewBiddingDate; // thời gian phát hành
     private String biddingPackageCode;
     private String biddingPackageName;
     private String biddingPackageState;

@@ -920,9 +920,12 @@ public class BiddingPackageService implements Loggable {
         }
         List<PortalBiddingPackageDto> mapper = MapperUtils.map(dto, PortalBiddingPackageDto.class);
         PortalBiddingPackageDto result = new PortalBiddingPackageDto();
-        for ( PortalBiddingPackageDto item : mapper ){
-            if(item.getEmail().equals(email == null ? "" : email)){
+        for (PortalBiddingPackageDto item : mapper) {
+            if (item.getEmail().equals(email == null ? "" : email)) {
                 result = item;
+            }
+            if (item.getCloseNewBiddingDate() != null) {
+                item.setCloseBiddingDate(item.getCloseNewBiddingDate());
             }
         }
         return result;
@@ -1841,34 +1844,8 @@ public class BiddingPackageService implements Loggable {
     }
 
 
-    public String longestPalindrome(String s) {
-        List<String> revertString = new ArrayList<>();
-
-        for (int i = s.length() - 1; i >= 0; i--) {
-            revertString.add(String.valueOf(s.charAt(i)));
-        }
-        String result = ""; //babad
-        int max = 0;
-        //dabab
-        for (int i = 0; i < revertString.size(); i++) {
-            int count = 0;
-            String ref = revertString.get(i);
-            for (int j = i + 1; j < revertString.size(); j++) {
-                String resultTam = ref;
-                if (s.contains(ref.concat(revertString.get(j)))) {
-                    count++;
-                    ref = ref.concat(revertString.get(j));
-                } else {
-                    ref = resultTam;
-                    break;
-                }
-            }
-            if (count > max) {
-                max = count;
-                result = ref;
-            }
-        }
-        return result;
+    public boolean canPlaceFlowers(int[] flowerbed, int n) {
+        return true;
     }
 
     public void handleChangeState(Long companyId, String code, String state) {

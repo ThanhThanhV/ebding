@@ -125,7 +125,9 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
     */
     @Query(value = "SELECT bp.code as biddingCode, bp.name as biddingName, bp.id as id, " +
             "bp.contractType as typeContract, bpv.state as state, bpv.userId as userId, " +
-            "bp.biddingDocumentPublish as releaseBiddingDocumentDate, bp.closeTime as closeBiddingDate " +
+            "bp.biddingDocumentPublish as releaseBiddingDocumentDate, " +
+            "bp.newCloseTime as newCloseBiddingDate, " +
+            "bp.closeTime as closeBiddingDate " +
             "from BiddingPackage bp " +
             "inner join BiddingPackageVendor bpv " +
             "on bp.code = bpv.biddingPackageCode " +
