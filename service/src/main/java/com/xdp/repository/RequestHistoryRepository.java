@@ -24,11 +24,11 @@ public interface RequestHistoryRepository extends BaseRepo<RequestHistory, Strin
     Page<RequestHistory> findByRefTypeAndRefIdAndStatus(String refType, String refId, Integer status, Pageable pageable);
 
     RequestHistory findTopByCompanyIdAndRefTypeAndRefIdAndStateInAndStatusOrderByCreateDateDesc(
-            Long companyId, String refType, String refId, List<String> state, int entityActive);
+            Long companyId, String refType, String refId, List<String> state, Integer status);
 
     RequestHistory findTopByCompanyIdAndRefSessionAndStatusOrderByCreateDateDesc(
-            Long companyId, String refSession, int entityActive);
+            Long companyId, String refSession, Integer status);
 
-    RequestHistory findTopByCompanyIdAndRefTypeAndRefIdAndStatusOrderByCreateDateDesc(
-            Long companyId, String refType, String refId, int entityActive);
+    RequestHistory findTopByCompanyIdAndRefTypeAndRefIdAndTypeAndStatusOrderByCreateDateDesc(
+            Long companyId, String refType, String refId, String type, Integer status);
 }
