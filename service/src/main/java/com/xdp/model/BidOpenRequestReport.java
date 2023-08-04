@@ -87,6 +87,9 @@ public class BidOpenRequestReport extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(255)")
     private String noteDeputyManager;
 
+    @Column(columnDefinition = "nvarchar(2001)")
+    private String noteBaseAndAdditional;
+
     //    cap tham quyen
     private String authorLevel;
 
