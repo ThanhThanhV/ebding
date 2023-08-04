@@ -464,6 +464,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     @Query(value = "select " +
             "       ten.releaseBiddingDocumentDate as releaseBiddingDocumentDate, " +
             "       ten.closeBiddingDate as closeBiddingDate, " +
+            "       ten.closeNewBiddingDate as closeNewBiddingDate, " +
             "       ten.biddingDocumentFee as biddingDocumentFee, " +
             "       ten.biddingDocumentFeeUnit as biddingDocumentFeeUnit, " +
             "       ten.id as tenderNoticeId, " +
