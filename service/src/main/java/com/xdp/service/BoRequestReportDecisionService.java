@@ -41,7 +41,6 @@ public class BoRequestReportDecisionService implements Loggable {
                     .biddingOpenRequestId(bidOpenRequestReportId)
                     .decisionId(item.getDecisionId())
                     .type(item.getType())
-                    .noteBaseAndAdditional(item.getNoteBaseAndAdditional())
                     .createBy(actorId)
                     .updateBy(actorId)
                     .createDate(now)

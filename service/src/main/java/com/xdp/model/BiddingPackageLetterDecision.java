@@ -37,7 +37,5 @@ public class BiddingPackageLetterDecision extends PersistableEntity<String> {
     private String teamType;
     @Column(columnDefinition = "nvarchar(1000)")
     private String description;
-    @Column(columnDefinition = "nvarchar(2001)")
-    private String noteBaseAndAdditional;
 
 }

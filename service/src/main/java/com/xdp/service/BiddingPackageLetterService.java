@@ -344,6 +344,7 @@ public class BiddingPackageLetterService implements Loggable {
             bpLetter.setOpenedBiddingDate(command.getOpenedBiddingDate());
             bpLetter.setRecipient(command.getRecipient());
             bpLetter.setModifiedDate(Date.from(Instant.now()));
+            bpLetter.setNoteBaseAndAdditional(command.getNoteBaseAndAdditional());
             bpLetter.setUpdateBy(userId);
             bpLetter.setNoteLeader(command.getNoteLeader());
             bpLetter.setNoteDeputyManager(command.getNoteDeputyManager());
@@ -378,6 +379,7 @@ public class BiddingPackageLetterService implements Loggable {
             bpLetter.setContact(command.getContact());
             bpLetter.setNoteLeader(command.getNoteLeader());
             bpLetter.setNoteDeputyManager(command.getNoteDeputyManager());
+            bpLetter.setNoteBaseAndAdditional(command.getNoteBaseAndAdditional());
         } else if (Constants.EXTENSION_LETTER.equals(bpLetter.getType())) {
             bpLetter.setNewCloseBiddingDate(command.getNewCloseBiddingDate());
             bpLetter.setNewOpenedBiddingDate(command.getNewOpenedBiddingDate());
@@ -392,6 +394,7 @@ public class BiddingPackageLetterService implements Loggable {
             bpLetter.setNoteLeader(command.getNoteLeader());
             bpLetter.setNoteDeputyManager(command.getNoteDeputyManager());
             bpLetter.setAuthorLevel(command.getAuthorLevel());
+            bpLetter.setNoteBaseAndAdditional(command.getNoteBaseAndAdditional());
         }
 
         //remove and create new decisions
@@ -413,7 +416,6 @@ public class BiddingPackageLetterService implements Loggable {
                             .description(i.getDescription())
                             .teamType(i.getTeamType()) // tổ chuyên gia hoặc căn cứ chung
                             .type(i.getType()) // Công Văn, Quyết Định
-                            .noteBaseAndAdditional(i.getNoteBaseAndAdditional())
                             .build();
                     decisions.add(decision);
                 }
@@ -451,6 +453,7 @@ public class BiddingPackageLetterService implements Loggable {
                     .noteLeader(command.getNoteLeader())
                     .noteDeputyManager(command.getNoteDeputyManager())
                     .state(BpLetterStateEnum.NEW.getValue())
+                    .noteBaseAndAdditional(command.getNoteBaseAndAdditional())
                     .build();
         } else if (Constants.PRICE_OFFER_LETTER.equals(command.getType())) {
             builder = BiddingPackageLetter.builder()
@@ -480,6 +483,7 @@ public class BiddingPackageLetterService implements Loggable {
                     .prNumbers(command.getPrNumbers())
                     .noteLeader(command.getNoteLeader())
                     .noteDeputyManager(command.getNoteDeputyManager())
+                    .noteBaseAndAdditional(command.getNoteBaseAndAdditional())
                     .build();
         } else if (Constants.EXTENSION_LETTER.equals(command.getType())) {
             Long latestExtensionNumber = Constants.INIT_EXTENSION_NUMBER;
@@ -523,6 +527,7 @@ public class BiddingPackageLetterService implements Loggable {
                     .noteDeputyManager(command.getNoteDeputyManager())
                     .authorLevel(command.getAuthorLevel())
                     .biddingDocumentPublish(command.getBiddingDocumentPublish())
+                    .noteBaseAndAdditional(command.getNoteBaseAndAdditional())
                     .build();
         } else {
             throw new BusinessException(BusinessCode.cannot_create_update_bidding_package_letter);
@@ -542,7 +547,6 @@ public class BiddingPackageLetterService implements Loggable {
                             .authorizationLevel(i.getAuthorizationLevel())
                             .approvedDate(i.getApprovedDate())
                             .description(i.getDescription())
-                            .noteBaseAndAdditional(i.getNoteBaseAndAdditional())
                             .teamType(i.getTeamType()) // tổ chuyên gia hoặc căn cứ chung
                             .type(i.getType()) // Công Văn, Quyết Định
                             .build();

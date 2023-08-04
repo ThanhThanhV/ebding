@@ -25,5 +25,4 @@ public class BoRequestReportDecision extends PersistableEntity<String> {
     private String biddingOpenRequestId;
     private String decisionId;
     private String type;
-    private String noteBaseAndAdditional;
 }

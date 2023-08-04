@@ -42,6 +42,7 @@ public class BoRequestReportDto {
     private String noteLeader;
     private String noteDeputyManager;
     private String authorLevel;
+    private String noteBaseAndAdditional;
     private List<BoRequestReportVendorDto> vendors;
     private List<BoRequestReportDecision> decisions;
     private List<BiddingPackageLetter> extensionLetters;
