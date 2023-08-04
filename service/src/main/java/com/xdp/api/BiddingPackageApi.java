@@ -275,9 +275,10 @@ public class BiddingPackageApi {
     @GetMapping("/test")
     public ResponseEntity test(@RequestHeader("cid") Long companyId,
                                @RequestHeader("uid") String userId,
-                               @RequestParam String aa
+                               @RequestParam int[] aa,
+                               @RequestParam int bb
     ) {
-        return ResponseUtils.handlerSuccess(biddingPackageService.longestPalindrome(aa));
+        return ResponseUtils.handlerSuccess(biddingPackageService.canPlaceFlowers(aa, bb));
     }
 
     @PostMapping("/hard-cancel-part-of/{code}")

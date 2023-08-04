@@ -5,6 +5,7 @@ import java.util.Date;
 public interface PortalBiddingPackageInterface {
     String getReleaseBiddingDocumentDate();
     Date getCloseBiddingDate(); // thời gian phát hành
+    Date getCloseNewBiddingDate(); // thời gian phát hành
     String getBiddingPackageCode();
     String getBiddingPackageName();
     String getBiddingPackageVendorCode();

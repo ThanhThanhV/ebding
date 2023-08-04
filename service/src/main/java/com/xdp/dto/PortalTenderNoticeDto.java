@@ -26,6 +26,7 @@ public class PortalTenderNoticeDto {
     private String releasePrepareBiddingDocumentDate;
     private String releaseBiddingDocumentDate;
     private String closeBiddingDate;
+    private String newCloseBiddingDate;
     private String openBiddingDate;
     private String userId;
     private String tenderStatus;
