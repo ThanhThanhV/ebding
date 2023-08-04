@@ -401,6 +401,20 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return false;
     }
 
+    private void validateContractSign(Long companyId, String uid, List<Document> documents) {
+        Set<String> refTypes = new HashSet<String>(
+                Arrays.asList(
+                        NegotiationContractReport.class.getSimpleName(),
+                        BiddingReport.class.getSimpleName(),
+                        BiddingPackageApproval.class.getSimpleName(),
+                        SingleContract.class.getSimpleName()));
+        documents.forEach(doc -> {
+            if (doc.getState().equals(DocumentStatusEnum.SIGNING.getValue()) && refTypes.contains(doc.getRefType())) {
+                // nếu thuộc 1 trong các mục trên, sẽ cần
+            }
+        });
+    }
+
     private void validateBeforSign(Long companyId, String uid, String refType, String refId, List<Document> documents) {
         // plan to select the vendor need both statement and decide documents
         if (Objects.equals(refType, VendorSelectionPlan.class.getSimpleName())) {
@@ -533,6 +547,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             } else {
                 //throw new BusinessException(BusinessCode.not_enough_document_type);
             }
+
+            // validate hợp đồng
+            validateContractSign(companyId, uid, documents);
         }
     }
 
@@ -769,15 +786,17 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             });
 
             // Kiểm tra xem lần phê duyệt trước là trả lại hoặc thu hồi không, để lấy thông tin
-            RequestHistory oldRequestHistory = requestHistoryRepository.findTopByCompanyIdAndRefTypeAndRefIdAndStateInAndStatusOrderByCreateDateDesc(
-                    companyId, documentAction.getRefType(), documentAction.getRefId(),
-                    List.of(RequestHistoryStateEnum.RETURNED.getValue(), RequestHistoryStateEnum.DRAFT.getValue()),
-                    Constants.ENTITY_ACTIVE);
+            RequestHistory oldRequestHistory = requestHistoryRepository.findTopByCompanyIdAndRefTypeAndRefIdAndStatusOrderByCreateDateDesc(
+                    companyId, documentAction.getRefType(), documentAction.getRefId(), Constants.ENTITY_ACTIVE);
 
             // luôn lấy session đầu tiên ở phần ref
-            String pushEoSession = oldRequestHistory != null ? oldRequestHistory.getRefSession() : eoSession;
-            if (pushEoSession == null) {
-                pushEoSession = oldRequestHistory.getId();
+            String pushEoSession = eoSession;
+            if (oldRequestHistory != null) {
+                if (List.of(
+                        RequestHistoryStateEnum.RETURNED.getValue(),
+                        RequestHistoryStateEnum.DRAFT.getValue()).contains(oldRequestHistory.getState())) {
+                    pushEoSession = oldRequestHistory.getRefSession() == null ? oldRequestHistory.getId() : oldRequestHistory.getRefSession();
+                }
             }
 
             PushEOfficeCommand eOfficePushCommand = PushEOfficeCommand.builder()
