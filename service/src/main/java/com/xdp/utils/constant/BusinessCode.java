@@ -69,6 +69,8 @@ public enum BusinessCode implements BusinessState {
     decision_note_state_not_available_or_duplicated("5000", "business_exception", "decision_note_state_not_available_or_duplicated"),
     appraisal_bidding_document_can_not_update("5000", "business_exception", "appraisal_bidding_document_can_not_update"),
     appraisal_bidding_document_is_not_exist("5000", "business_exception", "appraisal_bidding_document_is_not_exist"),
+    signing_validate_failed("5000", "business_exception", "signing_validate_failed"),
+    invalid_input("5000", "business_exception", "invalid_input"),
     file_is_empty("5000", "business_exception", "file_is_empty");
 
     @Getter
