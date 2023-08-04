@@ -26,4 +26,5 @@ public class BiddingPackageLetterDecisionCommand implements Serializable {
     private String type;
     private String teamType;
     private String description;
+    private String noteBaseAndAdditional;
 }

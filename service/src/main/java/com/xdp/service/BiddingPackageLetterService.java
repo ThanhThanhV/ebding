@@ -413,6 +413,7 @@ public class BiddingPackageLetterService implements Loggable {
                             .description(i.getDescription())
                             .teamType(i.getTeamType()) // tổ chuyên gia hoặc căn cứ chung
                             .type(i.getType()) // Công Văn, Quyết Định
+                            .noteBaseAndAdditional(i.getNoteBaseAndAdditional())
                             .build();
                     decisions.add(decision);
                 }
@@ -541,6 +542,7 @@ public class BiddingPackageLetterService implements Loggable {
                             .authorizationLevel(i.getAuthorizationLevel())
                             .approvedDate(i.getApprovedDate())
                             .description(i.getDescription())
+                            .noteBaseAndAdditional(i.getNoteBaseAndAdditional())
                             .teamType(i.getTeamType()) // tổ chuyên gia hoặc căn cứ chung
                             .type(i.getType()) // Công Văn, Quyết Định
                             .build();
