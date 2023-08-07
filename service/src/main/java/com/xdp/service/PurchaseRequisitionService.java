@@ -786,18 +786,16 @@ public class PurchaseRequisitionService implements Loggable {
             Log.error("PurchaseRequisition not found");
             return null;
         }
-        if (purchaseRequisition.getBuyerEmail() == null) {
-            HashMap res = employeeExternService.getDetailByCode(companyId, purchaseRequisition.getBuyer());
-            if (res != null) {
-                String email = (String) res.getOrDefault("email", null);
-                if (email != null) {
-                    purchaseRequisition.setBuyerEmail(email);
-                    purchaseRequisitionRepository.save(purchaseRequisition);
-                    return email;
-                }
+        HashMap res = employeeExternService.getDetailByCode(companyId, purchaseRequisition.getBuyer());
+        if (res != null) {
+            String email = (String) res.getOrDefault("email", null);
+            if (email != null) {
+                purchaseRequisition.setBuyerEmail(email);
+                purchaseRequisitionRepository.save(purchaseRequisition);
+                return email;
             }
-            Log.info(res.toString());
         }
+        Log.info(res.toString());
         return null;
     }
 
