@@ -20,7 +20,7 @@ import java.util.Date;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "template")
-@SQLDelete(sql = "UPDATE template SET status = 0 WHERE id=?")
+@SQLDelete(sql = "UPDATE {h-schema}template  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class Template extends PersistableEntity<String> {
     @Id

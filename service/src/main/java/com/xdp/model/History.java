@@ -20,7 +20,7 @@ import javax.validation.constraints.NotNull;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "history")
-@SQLDelete(sql = "UPDATE history SET status = 0 WHERE id=?")
+@SQLDelete(sql = "UPDATE {h-schema}history SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class History extends PersistableEntity<String> {
     @Id

@@ -262,6 +262,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             }
             List<BiddingPackageVendor> result = this.repository.saveAll(vendors);
 
+
+
             // remove left
             List<String> newIds = result.stream().map(BiddingPackageVendor::getId).collect(Collectors.toList());
             List<BiddingPackageVendor> removedItems = this.repository.findByBiddingPackageCodeAndIdNotIn(
