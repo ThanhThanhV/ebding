@@ -9,6 +9,8 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.Where;
 import org.springframework.context.i18n.LocaleContextHolder;
 
 import javax.persistence.*;
@@ -21,6 +23,8 @@ import java.util.Date;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bidding_package_vendor")
+@SQLDelete(sql = "UPDATE bidding_package_vendor SET status = 0 WHERE id=?")
+@Where(clause="status <> 0")
 public class BiddingPackageVendor extends PersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
