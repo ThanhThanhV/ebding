@@ -25,7 +25,7 @@ import java.util.List;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "permission_define")
-@SQLDelete(sql = "UPDATE permission_define SET status = 0 WHERE id=?")
+@SQLDelete(sql = "UPDATE {h-schema}permission_define  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class PermissionDefine extends PersistableEntity<String> {
     /**

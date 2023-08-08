@@ -34,7 +34,7 @@ import static io.vertx.core.http.impl.HttpClientConnection.log;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "request_history")
-@SQLDelete(sql = "UPDATE request_history SET status = 0 WHERE id=?")
+@SQLDelete(sql = "UPDATE {h-schema}request_history  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class RequestHistory extends PersistableEntity<String> {
     @Id

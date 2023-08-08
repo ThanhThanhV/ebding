@@ -21,7 +21,7 @@ import java.util.List;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "policy_and_deploy")
-@SQLDelete(sql = "UPDATE policy_and_deploy SET status = 0 WHERE id=?")
+@SQLDelete(sql = "UPDATE {h-schema}policy_and_deploy  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class PolicyAndDeploy extends PersistableEntity<String> {
     @Id

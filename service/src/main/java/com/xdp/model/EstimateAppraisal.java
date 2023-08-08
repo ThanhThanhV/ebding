@@ -21,7 +21,7 @@ import java.util.Date;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "estimate_appraisal")
-@SQLDelete(sql = "UPDATE estimate_appraisal SET status = 0 WHERE id=?")
+@SQLDelete(sql = "UPDATE {h-schema}estimate_appraisal SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class EstimateAppraisal extends PersistableEntity<String> {
     @Id
