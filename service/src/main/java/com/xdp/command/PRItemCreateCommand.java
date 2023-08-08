@@ -32,7 +32,7 @@ public class PRItemCreateCommand implements Serializable {
     private String remark;
     private BigDecimal pricePerUnit;
     private BigDecimal preTaxAmount;
-    private BigDecimal perUnit;
+    private BigDecimal perUnit; // số lượng
     @NotNull(message = "item_number_not_null")
     private String itemNumber;
     private String status;
