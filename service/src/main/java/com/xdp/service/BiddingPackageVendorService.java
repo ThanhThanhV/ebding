@@ -6,8 +6,6 @@ import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncVerifyVendorEvent;
-import com.xdp.event.VerifyVendorEvent;
-import com.xdp.extern.DecideService;
 import com.xdp.extern.HttpRequestService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
@@ -31,12 +29,10 @@ import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -48,7 +44,6 @@ import java.util.stream.Collectors;
 
 import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 import static com.xdp.utils.constant.Constants.EMAILS_KEY;
-import static com.xdp.utils.constant.Constants.TO;
 
 
 @Service
@@ -544,6 +539,55 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return biddingPackageVendors;
     }
 
+    public void submitSentQuotes( Long companyId, BiddingPackageVendor biddingPackageVendor){
+        Map<String, Object> mappers = new HashMap<>();
+        mappers.put("biddingPackageCode", biddingPackageVendor.getBiddingPackageCode());
+        mappers.put("email", biddingPackageVendor.getEmail());
+        mappers.put("formalName", biddingPackageVendor.getFormalName());
+        mappers.put("taxIdentificationNumber", biddingPackageVendor.getTaxIdentificationNumber());
+        mappers.put("representative", biddingPackageVendor.getRepresentative());
+
+        Map<String, List<String>> vendorEmails = new HashMap<>();
+        vendorEmails.put(EMAILS_KEY, Arrays.asList(biddingPackageVendor.getEmail()));
+
+        sendNotificationToVendor(companyId, "system", mappers, Set.of(EventActionEnum.SUBMIT_CONFIRM_FILE.getValue()), vendorEmails);
+
+    }
+
+    public void submitSentQuotesBuyer(Long companyId, BiddingPackageVendor biddingPackageVendor) {
+        Optional<BiddingPackage> biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class).findByCompanyIdAndCodeAndStatus(
+                companyId, biddingPackageVendor.getBiddingPackageCode(), ENTITY_ACTIVE);
+        if (biddingPackage.isPresent()) {
+            if (biddingPackage.get().getEmail() != null) {
+                Map<String, Object> buyerMappers = new HashMap<>();
+                buyerMappers.put("biddingPackageCode", biddingPackageVendor.getBiddingPackageCode());
+                buyerMappers.put("email", biddingPackageVendor.getEmail());
+                buyerMappers.put("formalName", biddingPackageVendor.getFormalName());
+                buyerMappers.put("taxIdentificationNumber", biddingPackageVendor.getTaxIdentificationNumber());
+                buyerMappers.put("representative", biddingPackageVendor.getRepresentative());
+                buyerMappers.put("buyer", biddingPackage.get().getBuyerFullName());
+
+                Map<String, List<String>> buyerEmails = new HashMap<>();
+                buyerEmails.put(EMAILS_KEY, Arrays.asList(biddingPackage.get().getEmail()));
+
+                SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                        .userId("system")
+                        .application(applicationName)
+                        .code(EventCodeEnum.SUBMIT_QUOTE.getValue())
+                        .locale("vi")
+                        .actions(Set.of(EventActionEnum.SUBMIT_CONFIRM_FILE.getValue()))
+                        .channels(Set.of(Constants.EMAIL))
+                        .mappers(buyerMappers)
+                        .to(buyerEmails)
+                        .build();
+
+                eventService.sendByTemplates(companyId, "system", command);
+
+
+            }
+        }
+    }
+
     public BiddingPackageVendor submitBiddingPackageDocument(Long companyId, String biddingPackageCode, List<String> partCodes, String userId) {
         BiddingPackageVendor biddingPackageVendor = repository.findByBiddingPackageCodeAndUserId(biddingPackageCode, userId)
                 .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
@@ -552,6 +596,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             biddingPackageVendor.setSubmitDate(new Date());
             biddingPackageVendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
             biddingPackageVendor.setState(BpVendorStateEnum.APPROVED.getValue());
+            // send mail to buyer and vendor
+            submitSentQuotes(companyId, biddingPackageVendor);
+            submitSentQuotesBuyer(companyId,biddingPackageVendor);
 
         } else if (Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.RE_OFFER.getValue())) {
             biddingPackageVendor.setSituationState(SituationStateEnum.FEED_BACK.getValue());
