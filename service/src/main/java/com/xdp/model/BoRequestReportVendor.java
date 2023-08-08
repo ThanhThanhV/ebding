@@ -7,6 +7,8 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.Where;
 
 import javax.persistence.Entity;
 import javax.persistence.GeneratedValue;
@@ -20,6 +22,8 @@ import javax.persistence.Table;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bo_request_report_vendor")
+@SQLDelete(sql = "UPDATE bo_request_report_vendor SET status = 0 WHERE id=?")
+@Where(clause="status <> 0")
 public class BoRequestReportVendor extends PersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")

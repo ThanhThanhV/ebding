@@ -8,6 +8,8 @@ import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
+import org.hibernate.annotations.SQLDelete;
+import org.hibernate.annotations.Where;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
@@ -20,6 +22,8 @@ import java.util.Date;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "single_contract_item")
+@SQLDelete(sql = "UPDATE single_contract_item SET status = 0 WHERE id=?")
+@Where(clause="status <> 0")
 public class SingleContractItem extends PersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
