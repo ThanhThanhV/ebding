@@ -19,7 +19,7 @@ import javax.persistence.*;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bp_approval_vendor_report")
-@SQLDelete(sql = "UPDATE bp_approval_vendor_report SET status = 0 WHERE id=?")
+@SQLDelete(sql = "UPDATE {h-schema}bp_approval_vendor_report SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class BpApprovalVendorReport extends PersistableEntity<String> {
     @Id

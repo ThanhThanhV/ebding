@@ -22,7 +22,7 @@ import java.util.Date;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bidding_package")
-@SQLDelete(sql = "UPDATE bidding_package SET status = 0 WHERE id=?")
+@SQLDelete(sql = "UPDATE {h-schema}bidding_package SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class BiddingPackage extends PersistableEntity<String> {
     @Id

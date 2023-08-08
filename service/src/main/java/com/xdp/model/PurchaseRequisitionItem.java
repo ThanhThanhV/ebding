@@ -20,7 +20,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "purchase_requisition_item")
-@SQLDelete(sql = "UPDATE purchase_requisition_item SET status = 0 WHERE id=?")
+@SQLDelete(sql = "UPDATE {h-schema}purchase_requisition_item  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class PurchaseRequisitionItem extends PersistableEntity<String> {
     @Id

@@ -28,7 +28,7 @@ import java.util.Set;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "share")
-@SQLDelete(sql = "UPDATE share SET status = 0 WHERE id=?")
+@SQLDelete(sql = "UPDATE {h-schema}share  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class Share extends PersistableEntity<String> {
     @Id

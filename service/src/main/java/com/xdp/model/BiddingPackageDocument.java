@@ -22,7 +22,7 @@ import javax.persistence.Table;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bidding_package_document")
-@SQLDelete(sql = "UPDATE bidding_package_document SET status = 0 WHERE id=?")
+@SQLDelete(sql = "UPDATE {h-schema}bidding_package_document SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class BiddingPackageDocument extends PersistableEntity<String> {
     @Id

@@ -278,7 +278,7 @@ public class BiddingPackageApi {
                                @RequestParam int[] aa,
                                @RequestParam int bb
     ) {
-        return ResponseUtils.handlerSuccess(biddingPackageService.canPlaceFlowers(aa, bb));
+        return ResponseUtils.handlerSuccess(biddingPackageService.threeSum(aa));
     }
 
     @PostMapping("/hard-cancel-part-of/{code}")

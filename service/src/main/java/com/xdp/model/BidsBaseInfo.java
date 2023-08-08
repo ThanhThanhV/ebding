@@ -20,7 +20,7 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "bids_base_info")
-@SQLDelete(sql = "UPDATE bids_base_info SET status = 0 WHERE id=?")
+@SQLDelete(sql = "UPDATE {h-schema}bids_base_info SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class BidsBaseInfo extends PersistableEntity<String> {
     @Id

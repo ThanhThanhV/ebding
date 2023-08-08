@@ -23,7 +23,7 @@ import java.util.List;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "negotiation_contract_report")
-@SQLDelete(sql = "UPDATE negotiation_contract_report SET status = 0 WHERE id=?")
+@SQLDelete(sql = "UPDATE {h-schema}negotiation_contract_report  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class NegotiationContractReport extends PersistableEntity<String> {
     @Id

@@ -19,7 +19,7 @@ import javax.persistence.*;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "system_config")
-@SQLDelete(sql = "UPDATE system_config SET status = 0 WHERE id=?")
+@SQLDelete(sql = "UPDATE {h-schema}system_config  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class SystemConfig extends PersistableEntity<String> {
     @Id

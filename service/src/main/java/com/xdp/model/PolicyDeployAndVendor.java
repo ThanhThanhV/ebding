@@ -20,7 +20,7 @@ import java.util.Date;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "policy_deploy_and_vendor")
-@SQLDelete(sql = "UPDATE policy_deploy_and_vendor SET status = 0 WHERE id=?")
+@SQLDelete(sql = "UPDATE {h-schema}policy_deploy_and_vendor  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class PolicyDeployAndVendor extends PersistableEntity<String> {
     @Id

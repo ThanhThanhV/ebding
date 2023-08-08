@@ -22,7 +22,7 @@ import javax.persistence.Table;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "template_group")
-@SQLDelete(sql = "UPDATE template_group SET status = 0 WHERE id=?")
+@SQLDelete(sql = "UPDATE {h-schema}template_group  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class TemplateGroup extends PersistableEntity<String> {
     @Id
