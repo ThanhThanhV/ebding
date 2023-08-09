@@ -28,7 +28,7 @@ public class RFQItemPushCommand implements Serializable {
     private String description;
     private String remark;
     private Date plannedDeliveryTime;
-    private Integer quantity;
+    private BigDecimal quantity;
     private String unit;
     private BigDecimal netPrice;
     private Integer perUnit;

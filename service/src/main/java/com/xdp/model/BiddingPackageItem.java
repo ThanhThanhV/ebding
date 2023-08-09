@@ -38,7 +38,7 @@ public class BiddingPackageItem extends PersistableEntity<String> {
     private String manufacturer;
     @Column(columnDefinition = "nvarchar(4000)")
     private String equivalentManufacturer;
-    private Integer quantity;
+    private BigDecimal quantity;
     private String unit;
     private BigDecimal valuationPrice;
     private String currencyCode;

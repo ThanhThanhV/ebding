@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 @Repository
@@ -68,7 +69,7 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
             "       group by pri.id, pri.quantity " +
             "   ) p"
             , nativeQuery = true)
-    List<Map<String, Integer>> getUnAvailablePrItemIn(@Param("companyId") Long companyId, List<String> prItemIds);
+    List<Map<String, BigDecimal>> getUnAvailablePrItemIn(@Param("companyId") Long companyId, List<String> prItemIds);
 
     List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndPartCodeIn(Long companyId, String biddingPackageCode, List<String> partCodes);
     List<BiddingPackageItem> findByCompanyIdAndIdInAndStatus(Long companyId, Set<String> ids, Integer status);

@@ -23,8 +23,8 @@ public class BiddingPackageItemDto {
     private String partNo;
     private String manufacturer;
     private String equivalentManufacturer;
-    private Integer quantity;
-    private Integer maxQuantity;
+    private BigDecimal quantity;
+    private BigDecimal maxQuantity;
     private String unit;
     private BigDecimal valuationPrice;
     private String currencyCode;

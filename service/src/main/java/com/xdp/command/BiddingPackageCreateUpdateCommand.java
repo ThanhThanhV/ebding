@@ -74,7 +74,7 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
         private String partNo;
         private String manufacturer;
         private String equivalentManufacturer;
-        private Integer quantity;
+        private BigDecimal quantity;
         private String unit;
         private BigDecimal valuationPrice;
         private String currencyCode;

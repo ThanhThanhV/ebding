@@ -13,7 +13,7 @@ public interface PurchaseRequisitionItemInterface {
     String getPartNumber();
     String getManufacturer();
     String getSpecifications();
-    Integer getQuantity();
+    BigDecimal getQuantity();
     String getUnit();
     BigDecimal getValuationPrice();
     String getCurrencyCode();
