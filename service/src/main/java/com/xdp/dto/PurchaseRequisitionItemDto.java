@@ -24,7 +24,7 @@ public class PurchaseRequisitionItemDto {
     private String partNumber;
     private String manufacturer;
     private String specifications;
-    private Integer quantity;
+    private BigDecimal quantity;
     private String unit;
     private BigDecimal valuationPrice;
     private String currencyCode;

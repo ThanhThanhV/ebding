@@ -325,7 +325,7 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setNote(quo.getNote());
                             biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
                             biddingPackageItemQuotationDto.setType(quo.getType());
-                            biddingPackageItemQuotationDto.setQuantity(item.getQuantity() != null ? BigDecimal.valueOf(item.getQuantity()) : BigDecimal.ZERO);
+                            biddingPackageItemQuotationDto.setQuantity(item.getQuantity() != null ? item.getQuantity() : BigDecimal.ZERO);
                             list.add(biddingPackageItemQuotationDto);
                         }
                     }
@@ -429,7 +429,7 @@ public class VspPartService implements Loggable {
                             biddingPackageItemQuotationDto.setSalePrice(quo.getSalePrice());
                             biddingPackageItemQuotationDto.setNote(quo.getNote());
                             biddingPackageItemQuotationDto.setCurrencyUnit(quo.getCurrencyUnit());
-                            biddingPackageItemQuotationDto.setQuantity(item.getQuantity() != null ? BigDecimal.valueOf(item.getQuantity()) : BigDecimal.ZERO);
+                            biddingPackageItemQuotationDto.setQuantity(item.getQuantity() != null ? item.getQuantity() : BigDecimal.ZERO);
                             biddingPackageItemQuotationDto.setVendorName(quo.getVendorName());
                             if (quo.getState().equals(QUOTED)) {
                                 list.add(biddingPackageItemQuotationDto);
