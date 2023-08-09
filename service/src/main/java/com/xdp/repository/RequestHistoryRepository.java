@@ -29,6 +29,6 @@ public interface RequestHistoryRepository extends BaseRepo<RequestHistory, Strin
     RequestHistory findTopByCompanyIdAndRefSessionAndStatusOrderByCreateDateDesc(
             Long companyId, String refSession, Integer status);
 
-    RequestHistory findTopByCompanyIdAndRefTypeAndRefIdAndTypeAndStatusOrderByCreateDateDesc(
-            Long companyId, String refType, String refId, String type, Integer status);
+    RequestHistory findTopByCompanyIdAndRefTypeAndRefIdAndTypeAndStateNotInOrderByCreateDateDesc(
+            Long companyId, String refType, String refId, String type, List<String> states);
 }
