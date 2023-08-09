@@ -1109,7 +1109,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             repository.saveAll(check);
             return evaluationDocumentDetailRepository.saveAll(result);
-        } else if (done) {
+        }
+        else if (done) {
             //need disable all evaluation and create evaluation with new version
             List<EvaluationDocument> listNewEvaluation = new ArrayList<>();
             Map<String, String> mapperIds = new HashMap<>();

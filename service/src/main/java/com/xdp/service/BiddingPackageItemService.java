@@ -54,14 +54,14 @@ public class BiddingPackageItemService implements Loggable {
         List<PurchaseRequisitionItemInterface> prItemPage = purchaseRequisitionItemRepository.findAvailablePrItemLimit(
                 companyId, prItemIds);
 
-        HashMap<String, Integer> prItemKeyQuantitys = new HashMap<>();
+        HashMap<String, BigDecimal> prItemKeyQuantitys = new HashMap<>();
         prItemPage.forEach(map -> {
             prItemKeyQuantitys.put(String.valueOf(map.getId()), map.getQuantity());
         });
 
         biddingPackageItemDtos.forEach(item -> {
             if (prItemKeyQuantitys.containsKey(item.getPrItemId())) {
-                item.setMaxQuantity(prItemKeyQuantitys.get(item.getPrItemId()) + item.getQuantity());
+                item.setMaxQuantity(prItemKeyQuantitys.get(item.getPrItemId()).add(item.getQuantity()));
             }
         });
 
@@ -90,10 +90,10 @@ public class BiddingPackageItemService implements Loggable {
                 BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand::getPrItemId
         ).collect(Collectors.toList());
 
-        List<Map<String, Integer>> unAvailablePrItemIds = biddingPackageItemRepository.getUnAvailablePrItemIn(
+        List<Map<String, BigDecimal>> unAvailablePrItemIds = biddingPackageItemRepository.getUnAvailablePrItemIn(
                 companyId, prItemIds);
 
-        HashMap<String, Integer> unAvailablePrItemKeyVal = new HashMap<>();
+        HashMap<String, BigDecimal> unAvailablePrItemKeyVal = new HashMap<>();
         unAvailablePrItemIds.forEach(map -> {
             unAvailablePrItemKeyVal.put(String.valueOf(map.get("id")), map.get("remain_quantity"));
         });
@@ -103,7 +103,7 @@ public class BiddingPackageItemService implements Loggable {
         return itemCreateCommands.stream().map(item -> {
                     // validate
                     if (unAvailablePrItemKeyVal.containsKey(item.getPrItemId())) {
-                        if (item.getQuantity() > unAvailablePrItemKeyVal.get(item.getPrItemId())) {
+                        if (item.getQuantity().compareTo(unAvailablePrItemKeyVal.get(item.getPrItemId())) > 0) {
                             String errorMsg = MessageContext.getMessage("pr-item-unavailable", LocaleContextHolder.getLocale());
                             throw new BusinessException(errorMsg + " : " + item.getMaterialName());
                         }
@@ -112,7 +112,7 @@ public class BiddingPackageItemService implements Loggable {
                     BigDecimal netPrice = null;
                     BigDecimal totalAmount = null;
                     if (item.getPricePerUnit() != null && item.getQuantity() != null) {
-                        netPrice = item.getPricePerUnit().multiply(BigDecimal.valueOf(item.getQuantity()));
+                        netPrice = item.getPricePerUnit().multiply(item.getQuantity());
                     }
                     if (netPrice != null && item.getTaxAmount() != null) {
                         BigDecimal taxPrice = netPrice.multiply(item.getTaxAmount()).divide(BigDecimal.valueOf(100));
