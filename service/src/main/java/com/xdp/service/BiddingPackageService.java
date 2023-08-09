@@ -924,8 +924,10 @@ public class BiddingPackageService implements Loggable {
             if (item.getEmail().equals(email == null ? "" : email)) {
                 result = item;
             }
-            if (item.getCloseNewBiddingDate() != null) {
-                item.setCloseBiddingDate(item.getCloseNewBiddingDate());
+            if (item.getNewCloseTime() != null) {
+                item.setCloseBiddingDate(item.getNewCloseTime());
+            } else {
+                item.setCloseBiddingDate(item.getCloseTime());
             }
         }
         return result;

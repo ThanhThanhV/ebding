@@ -7,7 +7,7 @@ public enum EvaluationDocumentStateEnum {
     NEW("NEW"),
     PENDING("PENDING"),
     APPROVED("APPROVED"),
-    REJECT("REJECT"),
+    REJECTED("REJECTED"),
     RETRIEVE("RETRIEVE"),
     RECALL("RECALL"),
     CANCELED("CANCELED");
