@@ -23,6 +23,8 @@ public class PortalBiddingPackageDto {
     private String releaseBiddingDocumentDate;
     private Date closeBiddingDate; // thời gian phát hành
     private Date closeNewBiddingDate; // thời gian phát hành
+    private Date closeTime; // thời gian phát hành
+    private Date newCloseTime; // thời gian phát hành
     private String biddingPackageCode;
     private String biddingPackageName;
     private String biddingPackageState;

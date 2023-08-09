@@ -470,6 +470,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "       ten.id as tenderNoticeId, " +
             "       bp.code as biddingPackageCode, " +
             "       bp.name as biddingPackageName, " +
+            "       bp.closeTime as closeTime, " +
+            "       bp.newCloseTime as newCloseTime, " +
             "       bp.id as biddingPackageId, " +
             "       bp.vendorSelectionMethod as vendorSelectionMethod, " +
             "       bp.currencyCode as currencyCode, " +
