@@ -32,6 +32,7 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String NEW = "NEW";
     public static final String PENDING = "PENDING";
     public static final String APPROVED = "APPROVED";
+    public static final String REJECT = "REJECT";
     public static final String REJECTED = "REJECTED";
     public static final String CANCELED_EPROCURE = "CANCELED_EPROCURE";
     public static final String CANCELED_EOFFICE = "CANCELED_EOFFICE";
