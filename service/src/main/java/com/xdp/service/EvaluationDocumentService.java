@@ -2344,22 +2344,22 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
-            nexState = BiddingDecisionNoteStateEnum.APPROVED.getValue();
+            nexState = EvaluationDocumentStateEnum.APPROVED.getValue();
 
         } else if (state == EOStateEnum.REJECTED) {
-            nexState = BiddingDecisionNoteStateEnum.CANCELED.getValue();
+            nexState = EvaluationDocumentStateEnum.CANCELED.getValue();
 
         } else if (state == EOStateEnum.CANCELED) {
-            nexState = BiddingDecisionNoteStateEnum.CANCELED.getValue();
+            nexState = EvaluationDocumentStateEnum.CANCELED.getValue();
 
         } else if (state == EOStateEnum.SIGNING) {
-            nexState = BiddingDecisionNoteStateEnum.PENDING.getValue();
+            nexState = EvaluationDocumentStateEnum.PENDING.getValue();
 
         } else if (state == EOStateEnum.RETURNED) {
-            nexState = BiddingDecisionNoteStateEnum.REJECTED.getValue();
+            nexState = EvaluationDocumentStateEnum.REJECT.getValue();
 
         } else if (state == EOStateEnum.DRAFT) {
-            nexState = BiddingDecisionNoteStateEnum.RECALL.getValue();
+            nexState = EvaluationDocumentStateEnum.RETRIEVE.getValue();
 
         } else {
             // nexState = null;
