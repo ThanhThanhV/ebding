@@ -2034,7 +2034,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     public List<EvaluationDocument> changeState(Long cid, String uid, String groupEvaluation, String state) {
         List<EvaluationDocument> check = repository.findByCompanyIdAndGroupEvaluationAndActiveAndStateIn(cid, groupEvaluation, true,
                 Set.of(Constants.NEW, Constants.PENDING, Constants.APPROVED,
-                        Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST));
+                        Constants.REJECTED, Constants.RETRIEVE, Constants.ADJUST));
         if (check.isEmpty()) {
             throw new BusinessException(BusinessCode.final_evaluation_is_not_existed);
         }
@@ -2356,7 +2356,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             nexState = EvaluationDocumentStateEnum.PENDING.getValue();
 
         } else if (state == EOStateEnum.RETURNED) {
-            nexState = EvaluationDocumentStateEnum.REJECT.getValue();
+            nexState = EvaluationDocumentStateEnum.REJECTED.getValue();
 
         } else if (state == EOStateEnum.DRAFT) {
             nexState = EvaluationDocumentStateEnum.RETRIEVE.getValue();
