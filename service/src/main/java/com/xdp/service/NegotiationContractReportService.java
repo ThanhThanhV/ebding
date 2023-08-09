@@ -245,6 +245,9 @@ public class NegotiationContractReportService {
                 .state(NegotiationStateEnum.NEW.getValue())
                 .type(commands.getType()).build();
 
+        report.setCreateBy(actorId);
+        report.setUpdateBy(actorId);
+
         if (commands.getNegotiationBuyer() != null) {
             report.setNegotiationBuyer(new Gson().toJson(commands.getNegotiationBuyer()));
         }
