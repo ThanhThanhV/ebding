@@ -1844,36 +1844,11 @@ public class BiddingPackageService implements Loggable {
     }
 
 
-    public List<List<Integer>> threeSum(int[] nums) {
-        List<List<Integer>> result = new ArrayList<>();
-        Map<String, Integer> total12 = new HashMap<>();
-        for (int i = 0; i < nums.length; i++) {
-            for (int j = i + 1; j < nums.length; j++) {
-                String stt = ";" + i + ";" + j + ";";
-                int value = nums[i] + nums[j];
-                total12.put(stt, value);
-            }
-        }
-        for (int i = 0; i < nums.length; i++) {
-            for(String item : total12.keySet()){
-                String stt = ";" + i + ";";
-                if (!item.contains(stt)) {
-                    if (total12.get(item) + nums[i] == 0) {
-                        String[] arr = item.split(";");
-                        List<Integer> list = new ArrayList<>();
-                        list.add(nums[Integer.parseInt(arr[0])]);
-                        list.add(nums[Integer.parseInt(arr[1])]);
-                        list.add(nums[i]);
-                        Collections.sort(list);
-                        if (Integer.parseInt(arr[1]) > i && !result.contains(list)){
-                            result.add(list);
-                        }
-                    }
-                }
-            }
-        }
-        return result;
-    }
+//    public int threeSumClosest(int[] nums, int target) {
+//        Arrays.sort(nums);
+//        for ()
+//        return 0;
+//    }
 
     public void handleChangeState(Long companyId, String code, String state) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, code)
