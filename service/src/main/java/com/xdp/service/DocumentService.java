@@ -787,7 +787,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             // Kiểm tra xem lần phê duyệt trước là trả lại hoặc thu hồi không, để lấy thông tin
             RequestHistory oldRequestHistory = requestHistoryRepository.findTopByCompanyIdAndRefTypeAndRefIdAndTypeAndStateNotInOrderByCreateDateDesc(
-                    companyId, documentAction.getRefType(), documentAction.getRefId(), requestType, List.of(RequestHistoryStateEnum.ERROR.getValue()));
+                    companyId, documentAction.getRefType(), documentAction.getRefId(), requestType,
+                    List.of(RequestHistoryStateEnum.ERROR.getValue(), RequestHistoryStateEnum.IN_PROGRESS.getValue()));
 
             // luôn lấy session đầu tiên ở phần ref
             String pushEoSession = eoSession;

@@ -321,7 +321,7 @@ public class BiddingPackageApi {
         }
     }
 
-    @PostMapping("/migrate-grant-group/")
+    @PostMapping("/migrate-grant-group")
     @ActionMapping(action = {EBidPermission.GRANT, EBidPermission.ADMIN})
     public ResponseEntity migrateGrantGroup(@RequestHeader("cid") Long companyId,
                                             @RequestHeader("uid") String userId,
