@@ -375,9 +375,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return result;
     }
 
-    public List getPolicyAndDeploy(Long cid, String uid, String id) {
+    public List getPolicyAndDeploy(Long cid, String uid, String biddingPackageCode) {
         List<PolicyAndDeployDto> response = new ArrayList<>();
-        List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndStatusOrderByCreateDateDesc(id, Constants.ENTITY_ACTIVE);
+        List<PolicyAndDeploy> checkEbidding = repository.findByBiddingIdAndStatusOrderByCreateDateDesc(biddingPackageCode, Constants.ENTITY_ACTIVE);
 
         if (checkEbidding.isEmpty()) {
             return new ArrayList();
@@ -386,8 +386,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
             PolicyAndDeployDto result = new PolicyAndDeployDto();
 
-            List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployId(id, checkEbidding.get(i).getId());
-            List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployId(id, checkEbidding.get(i).getId());
+            List<PolicyDeployAndVendor> vendors = policyDeployAndVendorRepository.findByBiddingIdAndPolicyDeployId(
+                    biddingPackageCode, checkEbidding.get(i).getId());
+            List<PolicyDeployAndTeam> deploymentTeams = deploymentTeamRepository.findByBiddingIdAndPolicyDeployId(
+                    biddingPackageCode, checkEbidding.get(i).getId());
 
             List<VendorPolicyAndDeployDto> listVendors = new ArrayList<>();
             List<DeploymentTeamDto> listTeams = new ArrayList<>();
@@ -403,7 +405,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
             result.setId(checkEbidding.get(i).getId());
             result.setVersion(Constants.NAME.concat(String.valueOf(i + 1)));
-            result.setBiddingId(id);
+            result.setBiddingId(biddingPackageCode);
             result.setDecisionId(List.of(checkEbidding.get(i).getDecisionId().split(",")));
             result.setEstimateReason(checkEbidding.get(i).getEstimateReason());
             result.setBase(checkEbidding.get(i).getBase());
@@ -1102,24 +1104,5 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             }};
             applicationEventPublisher.publishEvent(new AsyncPermissionEvent(this, companyId, 0, GrantActionEnum.GRANT_USER.getValue(), grantData));
         }
-    }
-
-    public List<String> getUserIdOfMember(Long companyId, String biddingPackageCode, String id) {
-        List<PolicyDeployAndTeam> members = deploymentTeamRepository.findByPolicyDeployIdAndStatus(id, Constants.ENTITY_ACTIVE);
-
-        List<String> res = new ArrayList<>();
-
-        if (members.isEmpty()) return res;
-
-        BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, biddingPackageCode)
-                .orElse(null);
-
-        if (biddingPackage == null) return res;
-
-        members.forEach(item -> {
-
-        });
-
-        return res;
     }
 }

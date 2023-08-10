@@ -474,6 +474,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "       bp.newCloseTime as newCloseTime, " +
             "       bp.id as biddingPackageId, " +
             "       bp.vendorSelectionMethod as vendorSelectionMethod, " +
+            "       bp.biddingDocumentReleaseDate as biddingDocumentReleaseDate, " +
             "       bp.currencyCode as currencyCode, " +
             "       bp.state as biddingPackageState, " +
             "       bpv.code as biddingPackageVendorCode, " +
@@ -535,4 +536,11 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "and bd.code = :code " +
             "and bd.status = 1 ")
     Optional<String> getNameByCode(Long companyId, String code);
+
+    @Query(value = "SELECT bd " +
+            "from BiddingPackage bd " +
+            "where bd.companyId = :companyId " +
+            "and (bd.code in :codes or COALESCE(:codes, '#') = '#') " +
+            "and bd.grantGroupId is null ")
+    List<BiddingPackage> getAllByCodesNotGrantGroup(Long companyId, List<String> codes);
 }
