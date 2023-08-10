@@ -114,4 +114,14 @@ public class UserExternService implements Loggable {
         Map<String, Object> mapUser = userService.getUserByUserName(companyId, userName);
         return MapperUtils.map(mapUser, UserInfoDto.class);
     }
+
+    public List<UserInfoDto> getUserInfoByUserNames(long companyId, List<String> userNames) {
+        HashMap<String, Object> requestData = new HashMap<>() {{
+           put("users", userNames);
+        }};
+        String uri = UserURL + "/user/byUsernames";
+        Object data = httpRequestService.postRequest(UserKey, companyId, "system", uri, requestData);
+
+        return MapperUtils.map(((ArrayList<?>) data), UserInfoDto.class);
+    }
 }

@@ -61,13 +61,13 @@ public class PolicyAndDeployApi extends BaseApi<PolicyAndDeploy, String> {
         }
     }
 
-    @GetMapping("/get-by-bidding/{id}")
+    @GetMapping("/get-by-bidding/{code}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getPolicyAndDeploy(@RequestHeader("cid") Long cid,
                                              @RequestHeader("uid") String uid,
-                                             @PathVariable(value = "id") String id) {
+                                             @PathVariable(value = "code") String biddingPackageCode) {
         try {
-            return ResponseUtils.handlerSuccess(policyAndDeployService.getPolicyAndDeploy(cid, uid, id));
+            return ResponseUtils.handlerSuccess(policyAndDeployService.getPolicyAndDeploy(cid, uid, biddingPackageCode));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }

@@ -6,8 +6,10 @@ import com.xdp.command.SmbFolderCommand;
 import com.xdp.dto.PermissionDto;
 import com.xdp.dto.PermissionResultDto;
 import com.xdp.dto.SmbResponseDto;
+import com.xdp.dto.UserInfoDto;
 import com.xdp.extern.StorageSmbService;
 import com.xdp.extern.UserExternService;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -17,7 +19,9 @@ import com.xdp.model.BiddingPackage;
 import com.xdp.model.PermissionDefine;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.model.PurchaseRequisition;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.PermissionDefineRepository;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.GrantActionEnum;
 import com.xdp.utils.enums.PolicyScopeEnum;
 import com.xdp.utils.enums.SmbActionEnum;
@@ -205,12 +209,11 @@ public class PermissionService implements Loggable {
         }
         else if (GrantActionEnum.GRANT_USER.getValue().equals(eventKey)) {
             String refType = (String) cmd.get("refType");
-            String refId = (String) cmd.get("refId");
+//            String refId = (String) cmd.get("refId");
             String biddingPackageCode = (String) cmd.get("biddingPackageCode");
 
             if (refType.equals(PolicyAndDeploy.class.getSimpleName())) {
-                List<String> userIds = StaticContextAccessor.getBean(PolicyAndDeployService.class).getUserIdOfMember(
-                        companyId, biddingPackageCode, refId);
+                StaticContextAccessor.getBean(BiddingPackageService.class).grantPermission(companyId, biddingPackageCode);
             }
         }
     }

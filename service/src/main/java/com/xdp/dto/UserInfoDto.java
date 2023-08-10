@@ -18,12 +18,12 @@ import static javax.persistence.TemporalType.TIMESTAMP;
 @NoArgsConstructor
 @Log4j2
 public class UserInfoDto {
+    private String id;
+    private Long companyId;
     private String createBy;
     private String updateBy;
     private Date createDate;
     private Date modifiedDate;
-    private String id;
-    private Long companyId;
     private String realmId;
     private String username;
     private String email;

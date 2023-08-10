@@ -308,5 +308,29 @@ public class BiddingPackageApi {
         }
     }
 
+    @PostMapping("/grant-permission/{code}")
+    @ActionMapping(action = {EBidPermission.GRANT, EBidPermission.ADMIN})
+    public ResponseEntity grantPermission(@RequestHeader("cid") Long companyId,
+                                          @RequestHeader("uid") String userId,
+                                          @PathVariable("code") String biddingPackageCode) {
 
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageService.grantPermission(companyId, biddingPackageCode));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/migrate-grant-group/")
+    @ActionMapping(action = {EBidPermission.GRANT, EBidPermission.ADMIN})
+    public ResponseEntity migrateGrantGroup(@RequestHeader("cid") Long companyId,
+                                            @RequestHeader("uid") String userId,
+                                            @RequestBody HashMap<String, Object> cmd) {
+
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageService.migrateGrantGroup(companyId, userId, cmd));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }

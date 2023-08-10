@@ -535,4 +535,11 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "and bd.code = :code " +
             "and bd.status = 1 ")
     Optional<String> getNameByCode(Long companyId, String code);
+
+    @Query(value = "SELECT bd " +
+            "from BiddingPackage bd " +
+            "where bd.companyId = :companyId " +
+            "and (bd.code in :codes or COALESCE(:codes, '#') = '#') " +
+            "and bd.grantGroupId is null ")
+    List<BiddingPackage> getAllByCodesNotGrantGroup(Long companyId, List<String> codes);
 }

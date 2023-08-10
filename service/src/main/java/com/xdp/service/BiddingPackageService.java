@@ -10,6 +10,8 @@ import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.*;
+import com.xdp.extern.UserExternService;
+import com.xdp.kafka.service.EventPublish;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -94,6 +96,7 @@ public class BiddingPackageService implements Loggable {
     private final EventService eventService;
     private LocalCache<String, String> biddingPackageCache;
     final private UserService userService;
+    private final UserExternService userExternService;
     private HashMap<String, List<String>> itEmails = new HashMap<>();
 
     @PostConstruct
@@ -420,6 +423,34 @@ public class BiddingPackageService implements Loggable {
         return biddingPackageRepository.save(biddingPackage);
     }
 
+    private Long grantToGroup(Long companyId, String uid, String biddingPackageCode) {
+        String groupCode = String.format("%s.%s.%s", biddingPackageCode, BiddingPackage.class.getSimpleName(), biddingPackageCode);
+        HashMap<String, Object> grantGroupDto = new HashMap<>() {{
+            put("userId", uid);
+            put("code", groupCode);
+            put("type", "org");
+            put("name", biddingPackageCode);
+        }};
+        JsonObject res = userService.createGroup(companyId, grantGroupDto);
+        if (res != null) {
+            Long grantGroup = res.getLong("id");
+
+            // make share
+            ShareCreateCommand cmd = ShareCreateCommand.builder()
+                    .refType(BiddingPackage.class.getSimpleName())
+                    .refId(biddingPackageCode)
+                    .biddingPackageCode(biddingPackageCode)
+                    .grantType("Group")
+                    .grantId(String.valueOf(grantGroup))
+                    .access(List.of(Constants.SHARE_ACCESS_READ))
+                    .build();
+            StaticContextAccessor.getBean(ShareService.class).updateOrCreate(companyId, uid, cmd);
+
+            return grantGroup;
+        }
+        return null;
+    }
+
     private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
         BiddingPackage command = build(companyId, actor, createCommand);
 
@@ -434,18 +465,8 @@ public class BiddingPackageService implements Loggable {
         command.setPartCodes(";1;");
         command.setCurrentPartCodes(";1;");
 
-        // create grantGroup
-        String groupCode = String.format("%s.%s.%s", command.getCode(), BiddingPackage.class.getSimpleName(), command.getCode());
-        HashMap<String, Object> grantGroupDto = new HashMap<>() {{
-            put("userId", actor);
-            put("code", groupCode);
-            put("type", "org");
-            put("name", command.getCode());
-        }};
-        JsonObject res = userService.createGroup(companyId, grantGroupDto);
-        if (res != null) {
-            command.setGrantGroupId(res.getLong("id"));
-        }
+        // create grantGroup and grant
+        command.setGrantGroupId(this.grantToGroup(companyId, actor, createCommand.getCode()));
 
         BiddingPackage biddingPackage = biddingPackageRepository.save(command);
 
@@ -524,6 +545,12 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setBiddingForm(createCommand.getBiddingForm());
         biddingPackage.setUpdateBy(actor);
         biddingPackage.setModifiedDate(Date.from(Instant.now()));
+
+        // create grantGroup and grant
+        if (biddingPackage.getGrantGroupId() == null) {
+            biddingPackage.setGrantGroupId(this.grantToGroup(companyId, actor, createCommand.getCode()));
+        }
+
         BiddingPackage modifiedBiddingPackage = biddingPackageRepository.save(biddingPackage);
 
         // create vendor short list
@@ -1845,13 +1872,6 @@ public class BiddingPackageService implements Loggable {
         return smbBiddingInfoCommand;
     }
 
-
-//    public int threeSumClosest(int[] nums, int target) {
-//        Arrays.sort(nums);
-//        for ()
-//        return 0;
-//    }
-
     public void handleChangeState(Long companyId, String code, String state) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, code)
                 .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
@@ -1886,5 +1906,63 @@ public class BiddingPackageService implements Loggable {
                 .build();
 
         eventService.sendByTemplates(companyId, "system", command);
+    }
+
+    public HashMap<String, Object> grantPermission(Long companyId, String biddingPackageCode) {
+        List<String> userIds = new ArrayList<>();
+        List<String> emailHasAccounts = new ArrayList<>();
+
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, biddingPackageCode)
+                .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+
+        List<String> userNames = this.getDeploymentMembers(companyId, "system", biddingPackageCode);
+        if (userNames.isEmpty()) {
+            log.error("switchPermissionGrant: list of policy member is empty");
+            return new HashMap<>();
+        }
+
+        List<UserInfoDto> userInfoDtos = userExternService.getUserInfoByUserNames(companyId, userNames);
+
+        userInfoDtos.forEach(userInfoDto -> {
+            if (userNames.contains(userInfoDto.getEmail())) {
+                emailHasAccounts.add(userInfoDto.getEmail());
+                userIds.add(userInfoDto.getId());
+            }
+        });
+
+        // grant permission for group
+        if (!userIds.isEmpty()) {
+            List<HashMap> requestData = new ArrayList<>();
+            userIds.forEach(userId-> {
+                requestData.add(new HashMap<>() {{
+                    put("userId", userId);
+                    put("dataScope", null);
+                    put("status", 1);
+                }});
+            });
+
+            if (biddingPackage.getGrantGroupId() != null) {
+                userExternService.putGrantGroupUsers(companyId, biddingPackage.getGrantGroupId(), requestData);
+            }
+        }
+
+        return new HashMap<String, Object>(){{
+            put("emailHasAccounts", emailHasAccounts);
+            put("emailHasNotAccounts", userNames.removeAll(emailHasAccounts));
+        }};
+    }
+
+    public HashMap<String, Object> migrateGrantGroup(Long companyId, String uid, HashMap<String, Object> cmd) {
+        List<String> codes = (List<String>) cmd.getOrDefault("codes", null);
+
+        List<BiddingPackage> biddingPackages = biddingPackageRepository.getAllByCodesNotGrantGroup(companyId, codes);
+
+        biddingPackages.forEach(biddingPackage -> {
+            biddingPackage.setGrantGroupId(this.grantToGroup(companyId, uid, biddingPackage.getCode()));
+        });
+
+        biddingPackageRepository.saveAll(biddingPackages);
+
+        return new HashMap<>();
     }
 }
