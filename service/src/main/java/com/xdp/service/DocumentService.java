@@ -962,10 +962,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
                 if (requestHistory.getType().equals(RequestHistoryTypeEnum.AGREEMENT_EOFFICE.getValue())) {
                     docs = repository.findBySessionAndAgreeStateAndStatus(
-                            eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
+                            requestHistory.getId(), DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
                 } else {
                     docs = repository.findBySessionAndStateAndStatus(
-                            eoSession, DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
+                            requestHistory.getId(), DocumentStatusEnum.SIGNING.getValue(), Constants.ENTITY_ACTIVE);
                 }
 
                 try {

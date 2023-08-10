@@ -1456,26 +1456,38 @@ public class BiddingPackageService implements Loggable {
         vspPartRepository.saveAll(vendorSelectionPlanParts);
     }
 
-    public List<String> getDeploymentMembers(Long companyId, String uid, String biddingPackageCode) {
+    public HashMap getDeploymentMembers(Long companyId, String uid, String biddingPackageCode) {
         // kiểm tra xem đã trình move 1 file nào thành công chưa, nếu có rồi thì thực hiện phân quyền
+        HashMap<String, Object> res = new HashMap<>(){{
+            put("memberShortNames", new ArrayList<>());
+            put("memberEmails", new ArrayList<>());
+            put("teams", new ArrayList<>());
+        }};
+
         PolicyAndDeployDto policyAndDeployDto = StaticContextAccessor.getBean(PolicyAndDeployService.class).getAllByTeamCode(
                 companyId, uid, biddingPackageCode, null);
 
-        List<String> memberNames = new ArrayList<>();
+        List<String> memberShortNames = new ArrayList<>();
+        List<String> memberEmails = new ArrayList<>();
 
         if (policyAndDeployDto != null && policyAndDeployDto.getDeploymentTeam() != null && !policyAndDeployDto.getDeploymentTeam().isEmpty()) {
+            res.put("teams", policyAndDeployDto.getDeploymentTeam());
             policyAndDeployDto.getDeploymentTeam().forEach(member -> {
                 try {
                     InternetAddress emailAddr = new InternetAddress(member.getEmail());
                     emailAddr.validate();
-                    memberNames.add(emailAddr.getAddress().split("@")[0]);
+                    memberEmails.add(emailAddr.getAddress());
+                    memberShortNames.add(emailAddr.getAddress().split("@")[0]);
                 } catch (AddressException e) {
                     log.error(e);
                 }
             });
         }
 
-        return memberNames;
+        res.put("memberShortNames", memberShortNames);
+        res.put("memberEmails", memberEmails);
+
+        return res;
     }
 
     /**
@@ -1497,7 +1509,8 @@ public class BiddingPackageService implements Loggable {
 
         // create acl
         HashMap<String, HashMap<String, List<String>>> acl = new HashMap<>();
-        List<String> memberNames = this.getDeploymentMembers(companyId, "system", biddingPackageCode);
+        HashMap teamMembers = this.getDeploymentMembers(companyId, "system", biddingPackageCode);
+        List<String> memberNames = MapperUtils.map(teamMembers.get("memberShortNames"), List.class);
         if (!memberNames.isEmpty()) {
             HashMap<String, List<String>> aclAdd = new HashMap<>();
             memberNames.forEach(member -> {
@@ -1683,7 +1696,9 @@ public class BiddingPackageService implements Loggable {
         HashMap<String, HashMap<String, List<String>>> acl = new HashMap<>();
 
         // create acl
-        List<String> memberNames = this.getDeploymentMembers(companyId, "system", biddingPackageCode);
+        HashMap teamMembers = this.getDeploymentMembers(companyId, "system", biddingPackageCode);
+        List<String> memberNames = MapperUtils.map(teamMembers.get("memberShortNames"), List.class);
+
         if (!memberNames.isEmpty()) {
             HashMap<String, List<String>> aclAdd = new HashMap<>();
             memberNames.forEach(member -> {
@@ -1920,16 +1935,17 @@ public class BiddingPackageService implements Loggable {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, biddingPackageCode)
                 .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
-        List<String> userNames = this.getDeploymentMembers(companyId, "system", biddingPackageCode);
-        if (userNames.isEmpty()) {
+        HashMap teamMembers = this.getDeploymentMembers(companyId, "system", biddingPackageCode);
+        List<String> memberEmails = MapperUtils.map(teamMembers.get("memberEmails"), List.class);
+        if (memberEmails.isEmpty()) {
             log.error("switchPermissionGrant: list of policy member is empty");
             return new HashMap<>();
         }
 
-        List<UserInfoDto> userInfoDtos = userExternService.getUserInfoByUserNames(companyId, userNames);
+        List<UserInfoDto> userInfoDtos = userExternService.getUserInfoByUserNames(companyId, memberEmails);
 
         userInfoDtos.forEach(userInfoDto -> {
-            if (userNames.contains(userInfoDto.getEmail())) {
+            if (memberEmails.contains(userInfoDto.getEmail())) {
                 emailHasAccounts.add(userInfoDto.getEmail());
                 userIds.add(userInfoDto.getId());
             }
@@ -1953,7 +1969,7 @@ public class BiddingPackageService implements Loggable {
 
         return new HashMap<String, Object>(){{
             put("emailHasAccounts", emailHasAccounts);
-            put("emailHasNotAccounts", userNames.removeAll(emailHasAccounts));
+            put("emailHasNotAccounts", memberEmails.removeAll(emailHasAccounts));
         }};
     }
 
