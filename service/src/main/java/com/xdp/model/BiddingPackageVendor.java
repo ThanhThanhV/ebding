@@ -1,7 +1,6 @@
 package com.xdp.model;
 
 import com.xdp.lib.models.PersistableEntity;
-import com.xdp.lib.utils.MessageContext;
 import com.xdp.utils.enums.BpVendorStateEnum;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -11,7 +10,6 @@ import lombok.experimental.SuperBuilder;
 import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
-import org.springframework.context.i18n.LocaleContextHolder;
 
 import javax.persistence.*;
 import java.util.Date;
@@ -34,6 +32,8 @@ public class BiddingPackageVendor extends PersistableEntity<String> {
     private String code;
     @Column(columnDefinition = "nvarchar(1000)")
     private String formalName;
+    @Column(columnDefinition = "nvarchar(200)")
+    private String addressVendor;
     @Column(columnDefinition = "nvarchar(1000)")
     private String shortName;
     private String taxIdentificationNumber;

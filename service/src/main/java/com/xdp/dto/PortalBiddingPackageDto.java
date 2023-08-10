@@ -38,6 +38,7 @@ public class PortalBiddingPackageDto {
     private String userId;
     private String tenderNoticeId;
     private String biddingPackageId;
+    private String buyerEmail;
     private String email;
     private Long biddingDocumentFee;
     private String vendorSelectionMethod;
