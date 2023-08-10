@@ -57,4 +57,5 @@ public class BiddingPackageItemQuotationDto {
     private String vendorName;
     private String type;
     private String itemId;
+    private Integer status;
 }

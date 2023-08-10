@@ -21,6 +21,7 @@ import java.util.Objects;
 @Log4j2
 public class PortalBiddingPackageDto {
     private String releaseBiddingDocumentDate;
+    private String biddingDocumentReleaseDate;
     private Date closeBiddingDate; // thời gian phát hành
     private Date closeNewBiddingDate; // thời gian phát hành
     private Date closeTime; // thời gian phát hành

@@ -474,6 +474,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "       bp.newCloseTime as newCloseTime, " +
             "       bp.id as biddingPackageId, " +
             "       bp.vendorSelectionMethod as vendorSelectionMethod, " +
+            "       bp.biddingDocumentReleaseDate as biddingDocumentReleaseDate, " +
             "       bp.currencyCode as currencyCode, " +
             "       bp.state as biddingPackageState, " +
             "       bpv.code as biddingPackageVendorCode, " +

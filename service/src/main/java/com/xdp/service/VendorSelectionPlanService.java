@@ -190,7 +190,7 @@ public class VendorSelectionPlanService implements Loggable {
         vspPartService.createQuotation(companyId, actor, vendorSelectionPlan.get().getId(),
                 vendorSelectionPlan.get().getBiddingPackageCode(), listItem, vendorId, reOffer, type);
 
-        return MapperUtils.map(vendorSelectionPlan, VendorSelectionPlanDto.class);
+        return MapperUtils.map(vendorSelectionPlan.get(), VendorSelectionPlanDto.class);
     }
 
 

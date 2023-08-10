@@ -1,10 +1,10 @@
 package com.xdp.service;
 
-import com.xdp.dto.VspPartCreateDto;
 import com.xdp.command.BiddingPackageCreateUpdateCommand;
 import com.xdp.command.VspPartCreateCommand;
 import com.xdp.dto.BiddingPackageItemDto;
 import com.xdp.dto.PurchaseRequisitionItemInterface;
+import com.xdp.dto.VspPartCreateDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
 import com.xdp.model.BiddingPackageItem;
@@ -192,11 +192,15 @@ public class BiddingPackageItemService implements Loggable {
         List<String> partCodes = vspPartCreateCommand.stream().map(VspPartCreateDto::getPartCode).collect(Collectors.toList());
         List<BiddingPackageItemQuotation> list = biddingPackageItemQuotationRepository.findByItemIdInAndVendorIdAndReOfferAndTypeAndPartCodeIn
                 (idItems, vendorId, reOffer, type, partCodes);
-        if (list.size() == 0) {
-            createQuotationOfItemsByType(companyId, biddingPackageCode, idItems, vendorId, reOffer, type, vspPartCreateCommand);
-        } else {
-            updateQuotationOfItemsByType(biddingPackageCode, list, vspPartCreateCommand);
+        List<String> idItemsCreated = new ArrayList<>();
+        for (BiddingPackageItemQuotation item : list) {
+            idItemsCreated.add(item.getItemId());
         }
+        // nếu phần nào chưa có thì thực hiện tạo mới
+        createQuotationOfItemsByType(companyId, biddingPackageCode, idItems, vendorId, reOffer, type, vspPartCreateCommand, idItemsCreated);
+
+        // nếu phần nào đã có thì thực hiện tạo cập nhật
+        updateQuotationOfItemsByType(biddingPackageCode, list, vspPartCreateCommand);
 
         // update partCodes to biddingPackageVendor
         BiddingPackageVendor biddingPackageVendor = biddingPackageVendorRepository.findTopByBiddingPackageCodeAndCodeAndStateIn(
@@ -212,11 +216,12 @@ public class BiddingPackageItemService implements Loggable {
                                               String vendorId,
                                               String reOffer,
                                               String type,
-                                              List<VspPartCreateDto> vspPartCreateCommand){
+                                              List<VspPartCreateDto> vspPartCreateCommand,
+                                              List<String> idItemsCreated) {
         List<BiddingPackageItemQuotation> newList = new ArrayList<>();
-        for(VspPartCreateDto partItem : vspPartCreateCommand){
+        for (VspPartCreateDto partItem : vspPartCreateCommand) {
             for (VspPartCreateCommand.VspItemCreateCommand item : partItem.getItems()) {
-                if (idItems.contains(item.getId())) {
+                if (idItems.contains(item.getId()) && !idItemsCreated.contains(item.getId())) {
                     BiddingPackageItemQuotation newQuotation = BiddingPackageItemQuotation.builder()
                             .companyId(companyId)
                             .itemId(item.getId())
@@ -254,8 +259,8 @@ public class BiddingPackageItemService implements Loggable {
     }
 
     private void updateQuotationOfItemsByType(String biddingPackageCode, List<BiddingPackageItemQuotation> list,
-                                              List<VspPartCreateDto> vspPartCreateCommand){
-        for(VspPartCreateDto partItem : vspPartCreateCommand){
+                                              List<VspPartCreateDto> vspPartCreateCommand) {
+        for (VspPartCreateDto partItem : vspPartCreateCommand) {
             for (VspPartCreateCommand.VspItemCreateCommand item : partItem.getItems()) {
                 for (BiddingPackageItemQuotation bpItem : list) {
                     if (item.getId().equals(bpItem.getItemId()) && bpItem.getState().equals("NEW")
@@ -274,6 +279,7 @@ public class BiddingPackageItemService implements Loggable {
                         bpItem.setOtherCost(item.getOtherCost());
                         bpItem.setPreAmount(item.getPreAmount());
                         bpItem.setNewPricePerItem(item.getNewPricePerItem());
+                        bpItem.setStatus(item.getStatus() == null ? 1 : item.getStatus());
                     }
                 }
             }
