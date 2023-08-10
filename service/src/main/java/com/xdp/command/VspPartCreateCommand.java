@@ -55,5 +55,6 @@ public class VspPartCreateCommand implements Serializable {
         private BigDecimal otherCost;
         private String partCode;
         private BigDecimal preAmount;
+        private Integer status;
     }
 }
