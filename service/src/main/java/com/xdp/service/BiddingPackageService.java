@@ -929,6 +929,11 @@ public class BiddingPackageService implements Loggable {
             } else {
                 item.setCloseBiddingDate(item.getCloseTime());
             }
+            if (item.getReleaseBiddingDocumentDate() != null) {
+                item.setReleaseBiddingDocumentDate(item.getReleaseBiddingDocumentDate());
+            } else {
+                item.setReleaseBiddingDocumentDate(item.getBiddingDocumentReleaseDate());
+            }
         }
         return result;
     }
