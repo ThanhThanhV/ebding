@@ -1901,8 +1901,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             biddingPackageRepository.save(biddingPackage);
         }
         if (isDoneFinance(cid, biddingCode)) {
-            biddingPackageService.changeState(cid, uid, biddingCode,
-                    BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue(), null);
+            String state = BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue();
+            Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
+            if(biddingPackageOptional.isPresent()) {
+                if (biddingPackageOptional.get().getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
+                    state = BiddingPackageEnum.REPORT_FINANCE_PROPOSAL.getValue();
+                }
+            }
+
+            biddingPackageService.changeState(cid, uid, biddingCode, state, null);
         }
         return check;
     }

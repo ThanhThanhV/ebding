@@ -36,6 +36,7 @@ public class TenderNoticeListDto {
     private Date closeBiddingDate;
     private Date openBiddingDate;
     private String contact;
+    private String nameUser;
     private String email;
     private String phone;
     private String fax;
