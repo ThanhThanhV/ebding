@@ -1326,7 +1326,7 @@ public class BiddingPackageService implements Loggable {
         if (Constants.DIRECT_ACTION.equals(action)) {
             if (!(BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue().equals(biddingPackage.getState())
                     || BiddingPackageEnum.REVIEW_BIDS.getValue().equals(biddingPackage.getState())
-                    || BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue().equals(biddingPackage.getState())
+                    || BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue().equals(biddingPackage.getState())
             )) {
                 throw new BusinessException("bidding_package_state_invalid");
             }
