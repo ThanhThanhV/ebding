@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.BiddingPackageCancelCommand;
 import com.xdp.command.BpApprovalCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
+import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.BpApprovalDto;
 import com.xdp.dto.BpApprovalVendorReportDto;
 import com.xdp.event.AsyncChangeStateEvent;
@@ -42,7 +43,7 @@ public class BiddingPackageApprovalService implements Loggable {
             throws JsonProcessingException {
         Optional<BiddingPackageApproval> biddingPackageApprovalOptional = approvalRepository.findByCompanyIdAndBiddingPackageCodeAndStatusAndStateNotInAndType
                 (companyId, command.getBiddingPackageCode(), Constants.ENTITY_ACTIVE, Set.of(BpApprovalStateEnum.CANCELED.getValue(), BpApprovalStateEnum.CANCELED_USER.getValue()), command.getType());
-        if(biddingPackageApprovalOptional.isPresent()){
+        if (biddingPackageApprovalOptional.isPresent()) {
             throw new BusinessException("bidding_package_approval_exists");
         }
         String legalBase = null;
@@ -92,7 +93,7 @@ public class BiddingPackageApprovalService implements Loggable {
         }
         BpApprovalDto dto = MapperUtils.map(biddingPackageApproval.get(), BpApprovalDto.class);
         List<BpApprovalPropose> proposes = bpApprovalProposeService.findByBpApproval(companyId, id);
-        if (proposes != null && proposes.size() > 0){
+        if (proposes != null && proposes.size() > 0) {
             dto.setProposes(proposes);
         }
         List<BpApprovalVendorReportDto> vendorReportDtos = bpApprovalVendorReportService.filterByBpApproval(companyId, id);
@@ -102,7 +103,7 @@ public class BiddingPackageApprovalService implements Loggable {
 
     @Transactional(readOnly = true)
     public List<BpApprovalDto> findByBiddingPackage(Long companyId, String actorId, String biddingPackageCode, String type) {
-        if(StringUtils.isEmpty(type)){
+        if (StringUtils.isEmpty(type)) {
             type = null;
         }
         List<BiddingPackageApproval> biddingPackageApprovals = approvalRepository.filter
@@ -154,24 +155,26 @@ public class BiddingPackageApprovalService implements Loggable {
         biddingPackageApproval.setState(stateCommand.getNextState());
         biddingPackageApproval.setModifiedDate(Date.from(Instant.now()));
 
-        if(BpApprovalStateEnum.PENDING.getValue().equals(stateCommand.getNextState())){
+        if (BpApprovalStateEnum.PENDING.getValue().equals(stateCommand.getNextState())) {
             String state = "PENDING_RESULT_TECH";
-
-            biddingPackageService.changeState(companyId, actorId, biddingPackageApproval.getBiddingPackageCode(), state, null);
+            BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(companyId, biddingPackageApproval.getBiddingPackageCode());
+            if (biddingPackageDto.getState().equals(BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue())) {
+                biddingPackageService.changeState(companyId, actorId, biddingPackageApproval.getBiddingPackageCode(), state, null);
+            }
         }
 
-        if(BpApprovalStateEnum.APPROVED.getValue().equals(stateCommand.getNextState())){
+        if (BpApprovalStateEnum.APPROVED.getValue().equals(stateCommand.getNextState())) {
             String state = null;
-            if(BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equals(biddingPackageApproval.getType())){
+            if (BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equals(biddingPackageApproval.getType())) {
                 state = BiddingPackageEnum.VENDOR_SELECTION_COMPLETE.getValue();
-            }else if(BpApprovalTypeEnum.TECHNICAL_APPROVAL.getValue().equals(biddingPackageApproval.getType())){
+            } else if (BpApprovalTypeEnum.TECHNICAL_APPROVAL.getValue().equals(biddingPackageApproval.getType())) {
 //                state = BiddingPackageEnum.COMPLETE_TECHNICAL_PROPOSAL.getValue();
                 state = "APPROVED_RESULT_TECH";
             }
             biddingPackageService.changeState(companyId, actorId, biddingPackageApproval.getBiddingPackageCode(), state, null);
         }
-        if(BpApprovalStateEnum.CANCELED.getValue().equals(stateCommand.getNextState())
-                && BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equals(biddingPackageApproval.getType())){
+        if (BpApprovalStateEnum.CANCELED.getValue().equals(stateCommand.getNextState())
+                && BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equals(biddingPackageApproval.getType())) {
             BiddingPackageCancelCommand command = BiddingPackageCancelCommand.builder()
                     .content("huy o to trinh, quyet dinh phe duyet ket qua lua chon nha thau")
                     .build();
@@ -193,10 +196,10 @@ public class BiddingPackageApprovalService implements Loggable {
 
     @Transactional
     public void cancelByBiddingPackage(Long companyId, String actorId, String biddingPackageCode, HsStateCommand stateCommand, String task) {
-        List<BiddingPackageApproval> biddingPackageApprovals= approvalRepository.filterForCancelEvaluation
+        List<BiddingPackageApproval> biddingPackageApprovals = approvalRepository.filterForCancelEvaluation
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, BpApprovalStateEnum.CANCELED.getValue());
         Date now = Date.from(Instant.now());
-        for(BiddingPackageApproval item : biddingPackageApprovals){
+        for (BiddingPackageApproval item : biddingPackageApprovals) {
             item.setState(stateCommand.getNextState());
             item.setModifiedDate(now);
             item.setTask(task);
@@ -207,6 +210,7 @@ public class BiddingPackageApprovalService implements Loggable {
 
     /**
      * handle result from eoffice after sign off
+     *
      * @param companyId
      * @param id
      * @param state
