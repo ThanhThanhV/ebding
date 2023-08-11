@@ -592,6 +592,11 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         }
         TenderNotice tenderNotice = optional.get();
         response = MapperUtils.map(tenderNotice, TenderNoticeListDto.class);
+        //lấy thông tin user
+        String url = "/employee/" + response.getContact() + "/detail";
+        EmployeeDto employee = request.getEmployee(uid, cid, url);
+
+        response.setNameUser(employee.getFullName());
         response.setCare(false);
         response.setTypeTenderNotice(tenderNotice.getTypeTenderNotice());
         List<BiddingPackageVendor> mapping = biddingPackageVendorRepository.findByBiddingPackageCodeIn(Set.of(optional.get().getBiddingCode()));
