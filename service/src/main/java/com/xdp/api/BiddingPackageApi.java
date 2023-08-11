@@ -272,15 +272,15 @@ public class BiddingPackageApi {
         return ResponseUtils.handlerSuccess();
     }
 
-    @GetMapping("/test")
-    public ResponseEntity test(@RequestHeader("cid") Long companyId,
-                               @RequestHeader("uid") String userId,
-                               @RequestParam int[] aa,
-                               @RequestParam String[] input,
-                               @RequestParam int bb
-    ) {
-        return ResponseUtils.handlerSuccess(biddingPackageService.input(input));
-    }
+//    @GetMapping("/test")
+//    public ResponseEntity test(@RequestHeader("cid") Long companyId,
+//                               @RequestHeader("uid") String userId,
+//                               @RequestParam int[] aa,
+//                               @RequestParam String[] input,
+//                               @RequestParam int bb
+//    ) {
+//        return ResponseUtils.handlerSuccess(biddingPackageService.input(input));
+//    }
 
     @PostMapping("/hard-cancel-part-of/{code}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
