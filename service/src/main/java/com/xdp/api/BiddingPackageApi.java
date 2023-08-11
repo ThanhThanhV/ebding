@@ -276,9 +276,10 @@ public class BiddingPackageApi {
 //    public ResponseEntity test(@RequestHeader("cid") Long companyId,
 //                               @RequestHeader("uid") String userId,
 //                               @RequestParam int[] aa,
+//                               @RequestParam String[] input,
 //                               @RequestParam int bb
 //    ) {
-//        return ResponseUtils.handlerSuccess(biddingPackageService.threeSum(aa));
+//        return ResponseUtils.handlerSuccess(biddingPackageService.input(input));
 //    }
 
     @PostMapping("/hard-cancel-part-of/{code}")
