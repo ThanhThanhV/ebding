@@ -89,8 +89,6 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         Date end;
         Date startPost;
         Date endPost;
-        System.out.println("==> cid: " + cid);
-        System.out.println("==> uid: " + uid);
         try {
             if (filter.getStart() == null) {
                 start = new SimpleDateFormat("yyyy-MM-dd").parse("1980-12-12");
@@ -594,6 +592,11 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         }
         TenderNotice tenderNotice = optional.get();
         response = MapperUtils.map(tenderNotice, TenderNoticeListDto.class);
+        //lấy thông tin user
+        String url = "/employee/" + response.getContact() + "/detail";
+        EmployeeDto employee = request.getEmployee(uid, cid, url);
+
+        response.setNameUser(employee.getFullName());
         response.setCare(false);
         response.setTypeTenderNotice(tenderNotice.getTypeTenderNotice());
         List<BiddingPackageVendor> mapping = biddingPackageVendorRepository.findByBiddingPackageCodeIn(Set.of(optional.get().getBiddingCode()));
