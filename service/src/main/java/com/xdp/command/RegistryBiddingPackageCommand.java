@@ -20,7 +20,7 @@ public class RegistryBiddingPackageCommand {
     private String code; // vendorCode
     @NotNull
     private String formalName; // Tên nhà thầu
-    private String shortName;
+    private String shortName; //Tên đơn vị viết tắt
     @NotNull
     private String taxIdentificationNumber; // Mã số thuế
     @NotNull
@@ -30,4 +30,5 @@ public class RegistryBiddingPackageCommand {
     @NotNull
     private String phoneNumber; // Người đại diện
     private String userId; // Người đại diện
+    private String addressVendor;
 }
