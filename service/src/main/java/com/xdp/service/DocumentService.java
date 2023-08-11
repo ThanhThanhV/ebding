@@ -952,6 +952,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
                 } catch (Exception ex) {
                     log.error(ex.getMessage());
+                    requestHistory.setResponseContent(ex.getMessage());
                 }
                 break;
             case RETURNED:
@@ -974,6 +975,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     this.updateDocumentState(docs, state, documentAction, requestHistory);
                 } catch (Exception ex) {
                     log.error(ex.getMessage());
+                    requestHistory.setResponseContent(ex.getMessage());
                 }
                 break;
             case SIGNING:
