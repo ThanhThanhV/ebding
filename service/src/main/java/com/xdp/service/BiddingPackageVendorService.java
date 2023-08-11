@@ -725,6 +725,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             for (BiddingPackageVendor biddingPackageVendor: biddingPackageVendors) {
                 biddingPackageVendor.setCode(vendor.getCode());
                 biddingPackageVendor.setShortName(vendor.getShortName());
+                biddingPackageVendor.setFormalName(vendor.getFormalName());
                 biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
             }
             repository.saveAll(biddingPackageVendors);
