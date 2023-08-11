@@ -196,11 +196,29 @@ public class BiddingPackageItemService implements Loggable {
         for (BiddingPackageItemQuotation item : list) {
             idItemsCreated.add(item.getItemId());
         }
+        List<String> idItemsDelete = new ArrayList<>();
+        Set<String> idItemsCommand = new HashSet<>();
+
+        for (VspPartCreateDto i : vspPartCreateCommand) {
+            for (VspPartCreateCommand.VspItemCreateCommand j : i.getItems()) {
+                idItemsCommand.add(j.getId());
+            }
+        }
+
+        for (String item : idItemsCreated) {
+            if (!idItemsCommand.contains(item)) {
+                idItemsDelete.add(item);
+            }
+        }
+
         // nếu phần nào chưa có thì thực hiện tạo mới
         createQuotationOfItemsByType(companyId, biddingPackageCode, idItems, vendorId, reOffer, type, vspPartCreateCommand, idItemsCreated);
 
         // nếu phần nào đã có thì thực hiện tạo cập nhật
         updateQuotationOfItemsByType(biddingPackageCode, list, vspPartCreateCommand);
+
+        // nếu phần nào chưa có thì thực hiện tạo mới
+        deleteQuotationOfItemsByType(list, idItemsDelete);
 
         // update partCodes to biddingPackageVendor
         BiddingPackageVendor biddingPackageVendor = biddingPackageVendorRepository.findTopByBiddingPackageCodeAndCodeAndStateIn(
@@ -279,9 +297,18 @@ public class BiddingPackageItemService implements Loggable {
                         bpItem.setOtherCost(item.getOtherCost());
                         bpItem.setPreAmount(item.getPreAmount());
                         bpItem.setNewPricePerItem(item.getNewPricePerItem());
-                        bpItem.setStatus(item.getStatus() == null ? 1 : item.getStatus());
                     }
                 }
+            }
+        }
+        biddingPackageItemQuotationRepository.saveAll(list);
+    }
+
+    private void deleteQuotationOfItemsByType(List<BiddingPackageItemQuotation> list, List<String> idItemsDelete) {
+
+        for (BiddingPackageItemQuotation bpItem : list) {
+            if (idItemsDelete.contains(bpItem.getItemId()) && bpItem.getState().equals("NEW")) {
+                bpItem.setStatus(0);
             }
         }
         biddingPackageItemQuotationRepository.saveAll(list);
