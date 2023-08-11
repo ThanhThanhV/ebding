@@ -165,7 +165,7 @@ nspace:
         expires: 5
         expiresAfter: write
     user:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"87af13c3-437b-4de0-a005-85a1d28eb3e6"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/account
       cache:

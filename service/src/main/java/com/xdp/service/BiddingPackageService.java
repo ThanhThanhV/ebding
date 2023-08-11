@@ -1945,8 +1945,8 @@ public class BiddingPackageService implements Loggable {
         List<UserInfoDto> userInfoDtos = userExternService.getUserInfoByUserNames(companyId, memberEmails);
 
         userInfoDtos.forEach(userInfoDto -> {
-            if (memberEmails.contains(userInfoDto.getEmail())) {
-                emailHasAccounts.add(userInfoDto.getEmail());
+            if (memberEmails.contains(userInfoDto.getUsername())) {
+                emailHasAccounts.add(userInfoDto.getUsername());
                 userIds.add(userInfoDto.getId());
             }
         });

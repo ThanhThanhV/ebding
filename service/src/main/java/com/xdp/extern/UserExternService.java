@@ -11,6 +11,7 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.user.share.UserConstant;
 import com.xdp.utils.eCache;
+import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +36,8 @@ public class UserExternService implements Loggable {
     public String UserURL;
     @Value("${nspace.service.user.key:nothing}")
     public String UserKey;
+    @Value("${nspace.service.user.headers}")
+    public String UserHeaders;
     @Autowired
     UserService userService;
 
@@ -43,10 +46,13 @@ public class UserExternService implements Loggable {
     private RedisCacheManager redisCacheManager;
 
     private LocalCache<String, String> cacheGroup;
+    private String supperUserId = null;
 
     @PostConstruct
     public void init() {
         cacheGroup = new LocalCache(30L, expireAfter);
+        JsonObject headers = new JsonObject(this.UserHeaders);
+        supperUserId = headers.getString("uid");
     }
     public UserInfoDto getUserInfoByUserName(String userId, long companyId, String userName) {
         Map<String, Object> mapUser = userService.getUserByUserName(companyId, userName);
@@ -103,7 +109,7 @@ public class UserExternService implements Loggable {
 
     public HashMap putGrantGroupUsers(long companyId, long groupId, List<HashMap> requestData) {
         String uri = UserURL + "/group/grant-group-users/" + groupId;
-        Object data = httpRequestService.putRequest(UserKey, companyId, "system", uri, requestData);
+        Object data = httpRequestService.putRequest(UserKey, companyId, supperUserId, uri, requestData);
         if (data instanceof List<?>) {
             return MapperUtils.map(((ArrayList<?>) data).get(0), HashMap.class);
         }
@@ -120,7 +126,7 @@ public class UserExternService implements Loggable {
            put("users", userNames);
         }};
         String uri = UserURL + "/user/byUsernames";
-        Object data = httpRequestService.postRequest(UserKey, companyId, "system", uri, requestData);
+        Object data = httpRequestService.postRequest(UserKey, companyId, supperUserId, uri, requestData);
 
         return MapperUtils.map(((ArrayList<?>) data), UserInfoDto.class);
     }
