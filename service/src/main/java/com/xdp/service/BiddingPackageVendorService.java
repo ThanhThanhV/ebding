@@ -291,28 +291,28 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
     public BiddingPackageVendor registryBiddingPackage(Long companyId, String userId, RegistryBiddingPackageCommand payload ) {
         try {
-            //@@@TODO: nếu userId != null, tức user đã đăng nhập, thì tiến hành tạo vendor-user gắn với user.
             BiddingPackageVendor entity = MapperUtils.map(payload, BiddingPackageVendor.class);
 
-            // check exits
-            boolean existVendor = repository.existsByBiddingPackageCodeAndEmailAndStatus(
-                    entity.getBiddingPackageCode(), entity.getEmail(), Constants.ENTITY_ACTIVE);
+            BiddingPackageVendor vendor = this.repository.findByBiddingPackageCodeAndEmailAndStateInAndStatus(entity.getBiddingPackageCode(),
+                    entity.getEmail(), BpVendorStateEnum.available(), Constants.ENTITY_ACTIVE).orElse(entity);
 
-            if (existVendor) {
-                throw new BusinessException(ValidationCode.email_existed);
+            if (!vendor.isNew()) {
+                throw new BusinessException(ValidationCode.vendor_is_registed_by_this_email);
             }
 
-            // entity.setUserId(userId);
-            if (userId != null || payload.getUserId() != null) {
-                entity.setState(BpVendorStateEnum.PENDING.getValue());
+            // chưa đăng nhập, nếu email tồn tại trong vendor_user, cảnh báo:
+            VendorUser vendorUser = vendorUserRepository.findByCompanyIdAndEmail(companyId, entity.getEmail()).orElse(null);
+            if (vendorUser != null) {
+                if (userId != null || vendor.getUserId() != null) {
+                    // đã đăng nhập
+                    vendor.setState(BpVendorStateEnum.PENDING.getValue());
+                    vendor.setUserId(vendorUser.getUid());
 
-            } else {
-                // chưa đăng nhập, nếu email tồn tại trong vendor_user, cảnh báo:
-                boolean emailExist = vendorUserRepository.existsByCompanyIdAndEmail(companyId, entity.getEmail());
-                if (emailExist) {
-                    throw new BusinessException(ValidationCode.email_existed);
+                } else {
+                    throw new BusinessException(ValidationCode.vendor_is_created_account_by_this_email_please_login);
                 }
-
+            }
+            else {
                 entity.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
             }
 
@@ -474,6 +474,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         if (data != null) {
             // nếu có mã số thuế, truyển sang trạng thái chưa có tài khoản
             VendorDto vendorDto = MapperUtils.map(data, VendorDto.class);
+
+            // nếu
+
             if (Objects.equals(biddingPackageVendor.getState(), BpVendorStateEnum.NO_CONTRACTOR.getValue())) {
                 biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
             }
