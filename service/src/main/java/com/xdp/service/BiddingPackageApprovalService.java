@@ -158,7 +158,8 @@ public class BiddingPackageApprovalService implements Loggable {
         if (BpApprovalStateEnum.PENDING.getValue().equals(stateCommand.getNextState())) {
             String state = "PENDING_RESULT_TECH";
             BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(companyId, biddingPackageApproval.getBiddingPackageCode());
-            if (biddingPackageDto.getState().equals(BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue())) {
+            if (biddingPackageDto.getState().equals(BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue()) ||
+                    biddingPackageDto.getState().equals(BiddingPackageEnum.APPRAISAL_TECHNICAL.getValue())) {
                 biddingPackageService.changeState(companyId, actorId, biddingPackageApproval.getBiddingPackageCode(), state, null);
             }
         }
