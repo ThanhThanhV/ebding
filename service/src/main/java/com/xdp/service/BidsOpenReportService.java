@@ -195,13 +195,15 @@ public class BidsOpenReportService implements Loggable {
         if (bidsOpenReportOptional.isEmpty()) {
             throw new BusinessException("bids_open_report_not_found");
         }
+        BidsOpenReport bidsOpenReport = bidsOpenReportOptional.get();
+
         boolean isExistNextState = stateService.checkNextState
                 (com.xdp.utils.constant.Constants.BIDS_OPEN_LETTER,
-                        com.xdp.utils.constant.Constants.BIDS_OPEN_LETTER, command.getNextState());
+                        com.xdp.utils.constant.Constants.BIDS_OPEN_LETTER, command.getNextState(), bidsOpenReport.getState());
         if(!isExistNextState){
             throw new BusinessException("bidding_package_letter_state_invalid");
         }
-        BidsOpenReport bidsOpenReport = bidsOpenReportOptional.get();
+
         bidsOpenReport.setState(command.getNextState());
 
 //        update state of bidding package

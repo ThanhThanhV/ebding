@@ -224,12 +224,13 @@ public class VendorSelectionPlanService implements Loggable {
         if (vspOptional.isEmpty()) {
             throw new BusinessException("vendor_selection_plan_not_found");
         }
+        VendorSelectionPlan vsp = vspOptional.get();
         boolean isExistNextState = stateService.checkNextState(com.xdp.utils.constant.Constants.VENDOR_SELECTION_PLAN,
-                com.xdp.utils.constant.Constants.VENDOR_SELECTION_PLAN, nextState);
+                com.xdp.utils.constant.Constants.VENDOR_SELECTION_PLAN, nextState, vsp.getState());
         if (!isExistNextState) {
             throw new BusinessException("vsp_state_invalid");
         }
-        VendorSelectionPlan vsp = vspOptional.get();
+
         vsp.setState(nextState);
         if (nextState.equals("APPROVED") && documentAction != null) {
             vsp.setSignDay(documentAction.getApprovedDate());

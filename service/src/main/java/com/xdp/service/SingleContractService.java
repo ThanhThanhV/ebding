@@ -884,7 +884,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         SingleContract singleContract = repository.findById(id).orElseThrow(() -> new BusinessException(BusinessCode.bo_request_report_not_found));
 
         boolean isExistNextState = stateService.checkNextState(com.xdp.utils.constant.Constants.SINGLE_CONTRACT,
-                com.xdp.utils.constant.Constants.SINGLE_CONTRACT, nextState);
+                com.xdp.utils.constant.Constants.SINGLE_CONTRACT, nextState, singleContract.getState());
 
         if (!isExistNextState) {
             throw new BusinessException("bo_request_report_state_invalid");

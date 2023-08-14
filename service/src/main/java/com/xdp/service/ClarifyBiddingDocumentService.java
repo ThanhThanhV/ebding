@@ -435,7 +435,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         if (clarifyBiddingDocuments.isEmpty()) {
             throw new BusinessException(BusinessCode.bidding_document_is_not_existed);
         }
-        boolean states = stateService.checkNextState(Constants.CLARIFY_DOCUMENT, Constants.CLARIFY_DOCUMENT, state);
+        boolean states = stateService.checkNextState(Constants.CLARIFY_DOCUMENT, Constants.CLARIFY_DOCUMENT, state, clarifyBiddingDocuments.get(0).getState());
         if (states) {
             for (ClarifyBiddingDocument i : clarifyBiddingDocuments) {
                 i.setState(state);

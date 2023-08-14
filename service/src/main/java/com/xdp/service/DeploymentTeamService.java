@@ -370,7 +370,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         }
         PolicyAndDeploy team = checkEbiddingForTeam.get();
 
-        boolean states = stateService.checkNextState(Constants.POLICY_DEPLOY_AND_TEAM, Constants.POLICY_DEPLOY_AND_TEAM, state);
+        boolean states = stateService.checkNextState(Constants.POLICY_DEPLOY_AND_TEAM, Constants.POLICY_DEPLOY_AND_TEAM, state, team.getState());
         if (states) {
             team.setState(state);
             if (state.equals(Constants.CANCELED_EPROCURE)) {
