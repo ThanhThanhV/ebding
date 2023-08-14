@@ -643,7 +643,7 @@ public class BiddingPackageService implements Loggable {
         }
 
         boolean isExistNextState = stateService.checkNextState
-                (Constants.BIDDING_PACKAGE, Constants.BIDDING_PACKAGE, nextState);
+                (Constants.BIDDING_PACKAGE, Constants.BIDDING_PACKAGE, nextState, biddingPackage.getState());
 
         if (!isExistNextState) {
             throw new BusinessException(BusinessCode.bidding_package_state_invalid);

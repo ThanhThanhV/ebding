@@ -177,13 +177,14 @@ public class BoRequestReportService implements Loggable {
         if(bidOpenRequestReportOptional.isEmpty()){
             throw new BusinessException("bo_request_report_not_found");
         }
+        BidOpenRequestReport bidOpenRequestReport = bidOpenRequestReportOptional.get();
         boolean isExistNextState = stateService.checkNextState
                 (com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT,
-                        com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT, nextState);
+                        com.xdp.utils.constant.Constants.BID_OPEN_REQUEST_REPORT, nextState, bidOpenRequestReport.getState());
         if(!isExistNextState){
             throw new BusinessException("bo_request_report_state_invalid");
         }
-        BidOpenRequestReport bidOpenRequestReport = bidOpenRequestReportOptional.get();
+
         bidOpenRequestReport.setState(nextState);
         bidOpenRequestReport.setUpdateBy(actorId);
         bidOpenRequestReport.setModifiedDate(Date.from(Instant.now()));
