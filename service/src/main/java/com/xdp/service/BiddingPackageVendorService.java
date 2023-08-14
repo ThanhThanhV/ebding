@@ -604,8 +604,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     }
 
     public BiddingPackageVendor submitBiddingPackageDocument(Long companyId, String biddingPackageCode, List<String> partCodes, String userId) {
-        BiddingPackageVendor biddingPackageVendor = repository.findByBiddingPackageCodeAndUserId(biddingPackageCode, userId)
-                .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        BiddingPackageVendor biddingPackageVendor = repository.findByBiddingPackageCodeAndStateInAndUserId(
+                biddingPackageCode, BpVendorStateEnum.available(), userId).orElseThrow(() ->
+                new BusinessException(ValidationCode.not_found));
 
         if (biddingPackageVendor.getSituation() == null || Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.NORMAL.getValue())) {
             biddingPackageVendor.setSubmitDate(new Date());
