@@ -221,12 +221,13 @@ public class BiddingPackageLetterService implements Loggable {
         if (biddingPackageLetterOptional.isEmpty()) {
             throw new BusinessException("bp_letter_not_found");
         }
+        BiddingPackageLetter biddingPackageLetter = biddingPackageLetterOptional.get();
         boolean isExistNextState = stateService.checkNextState
-                (Constants.BIDDING_PACKAGE_LETTER, Constants.BIDDING_PACKAGE_LETTER, command.getNextState());
+                (Constants.BIDDING_PACKAGE_LETTER, Constants.BIDDING_PACKAGE_LETTER, command.getNextState(), biddingPackageLetter.getState());
         if (!isExistNextState) {
             throw new BusinessException("bidding_package_letter_state_invalid");
         }
-        BiddingPackageLetter biddingPackageLetter = biddingPackageLetterOptional.get();
+
         Date now = Date.from(Instant.now());
 
 //        update bidding open time, bidding close time to bidding document

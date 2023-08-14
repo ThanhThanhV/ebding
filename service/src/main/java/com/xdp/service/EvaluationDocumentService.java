@@ -2049,7 +2049,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             throw new BusinessException(BusinessCode.cannot_change_state);
         }
 
-        boolean states = stateService.checkNextState(Constants.EVALUATION_DOCUMENT, Constants.EVALUATION_DOCUMENT, state);
+        boolean states = stateService.checkNextState(Constants.EVALUATION_DOCUMENT, Constants.EVALUATION_DOCUMENT, state, check.get(0).getState());
         if (states) {
             for (EvaluationDocument evaluationDocument : check) {
                 evaluationDocument.setState(state);

@@ -167,7 +167,7 @@ public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddin
         }
         AppraisalBiddingDocument bidding = check.get();
 
-        boolean states = stateService.checkNextState(Constants.APPRAISAL_BIDDING_DOCUMENT, Constants.APPRAISAL_BIDDING_DOCUMENT, state);
+        boolean states = stateService.checkNextState(Constants.APPRAISAL_BIDDING_DOCUMENT, Constants.APPRAISAL_BIDDING_DOCUMENT, state, bidding.getState());
         if (states) {
             bidding.setState(state);
         } else {
