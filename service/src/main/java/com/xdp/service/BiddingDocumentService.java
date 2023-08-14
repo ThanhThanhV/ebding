@@ -276,7 +276,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         }
         BiddingDocument bidding = checkEbidding.get();
 
-        boolean states = stateService.checkNextState(Constants.BIDDING_DOCUMENT, Constants.BIDDING_DOCUMENT, state);
+        boolean states = stateService.checkNextState(Constants.BIDDING_DOCUMENT, Constants.BIDDING_DOCUMENT, state, bidding.getState());
         if (states) {
             //update state of evaluation form
             String stateOfEvaluationForm = null;

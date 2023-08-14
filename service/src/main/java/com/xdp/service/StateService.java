@@ -157,7 +157,7 @@ public class StateService extends BaseService<State, String, StateRepository> im
         return false;
     }
 
-    public boolean checkNextState(String refId, String refType, String state) {
+    public boolean checkNextState(String refId, String refType, String state, String currentState) {
         Optional<State> stateOptional = repository.findByRefIdAndRefType(refId, refType);
 
         if (stateOptional.isEmpty()) {
@@ -170,7 +170,9 @@ public class StateService extends BaseService<State, String, StateRepository> im
         } catch (JsonProcessingException ex) {
             System.out.println(ex.getMessage());
         }
-        if (rootNode.get(state) == null) {
+        currentState = currentState == null ? "" : currentState;
+        assert rootNode != null;
+        if (!rootNode.get(currentState).toString().contains(state)) {
             return false;
         } else {
             return true;

@@ -11,7 +11,6 @@ import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.*;
 import com.xdp.extern.UserExternService;
-import com.xdp.kafka.service.EventPublish;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -644,7 +643,7 @@ public class BiddingPackageService implements Loggable {
         }
 
         boolean isExistNextState = stateService.checkNextState
-                (Constants.BIDDING_PACKAGE, Constants.BIDDING_PACKAGE, nextState);
+                (Constants.BIDDING_PACKAGE, Constants.BIDDING_PACKAGE, nextState, biddingPackage.getState());
 
         if (!isExistNextState) {
             throw new BusinessException(BusinessCode.bidding_package_state_invalid);
@@ -1461,7 +1460,7 @@ public class BiddingPackageService implements Loggable {
 
     public HashMap getDeploymentMembers(Long companyId, String uid, String biddingPackageCode) {
         // kiểm tra xem đã trình move 1 file nào thành công chưa, nếu có rồi thì thực hiện phân quyền
-        HashMap<String, Object> res = new HashMap<>(){{
+        HashMap<String, Object> res = new HashMap<>() {{
             put("memberShortNames", new ArrayList<>());
             put("memberEmails", new ArrayList<>());
             put("teams", new ArrayList<>());
@@ -1957,7 +1956,7 @@ public class BiddingPackageService implements Loggable {
         // grant permission for group
         if (!userIds.isEmpty()) {
             List<HashMap> requestData = new ArrayList<>();
-            userIds.forEach(userId-> {
+            userIds.forEach(userId -> {
                 requestData.add(new HashMap<>() {{
                     put("userId", userId);
                     put("dataScope", null);
@@ -1970,7 +1969,7 @@ public class BiddingPackageService implements Loggable {
             }
         }
 
-        return new HashMap<String, Object>(){{
+        return new HashMap<String, Object>() {{
             put("emailHasAccounts", emailHasAccounts);
             put("emailHasNotAccounts", memberEmails.removeAll(emailHasAccounts));
         }};

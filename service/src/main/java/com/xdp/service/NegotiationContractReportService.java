@@ -798,7 +798,7 @@ public class NegotiationContractReportService {
             ids.add(detailDto.getEvaluationId());
         }
 
-        boolean states = stateService.checkNextState(Constants.NEGOTIATION, Constants.NEGOTIATION, state);
+        boolean states = stateService.checkNextState(Constants.NEGOTIATION, Constants.NEGOTIATION, state, negotiationContractReport.getState());
         if (states) {
             if (state.equals("PENDING") || state.equals(NegotiationStateEnum.CONFIRM.getValue())) {
                 if (negotiationContractReport.getType().equals("BBDPHD")) {
