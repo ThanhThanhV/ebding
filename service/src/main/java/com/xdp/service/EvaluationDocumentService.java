@@ -47,9 +47,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     private final HandleSituationLetterService handleSituationLetterService;
     private final BidsOpenReportService bidsOpenReportService;
     private final BiddingPackageVendorService biddingPackageVendorService;
+    private final PolicyAndDeployService policyAndDeployService;
     private final ApplicationEventPublisher applicationEventPublisher;
 
-    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, VendorSelectionPlanService vendorSelectionPlanService, HandleSituationLetterService handleSituationLetterService, BidsOpenReportService bidsOpenReportService, BiddingPackageVendorService biddingPackageVendorService, ApplicationEventPublisher applicationEventPublisher) {
+    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, VendorSelectionPlanService vendorSelectionPlanService, HandleSituationLetterService handleSituationLetterService, BidsOpenReportService bidsOpenReportService, BiddingPackageVendorService biddingPackageVendorService, PolicyAndDeployService policyAndDeployService, ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
         this.stateService = stateService;
         this.vspPartService = vspPartService;
@@ -62,6 +63,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         this.handleSituationLetterService = handleSituationLetterService;
         this.bidsOpenReportService = bidsOpenReportService;
         this.biddingPackageVendorService = biddingPackageVendorService;
+        this.policyAndDeployService = policyAndDeployService;
         this.applicationEventPublisher = applicationEventPublisher;
     }
 
@@ -908,7 +910,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 } else newEvaluationDocument.setResult("FAIL");
             } else if (evaluationMethod.equals("COMBINE")) {
                 // check xem đủ điểm kxi thuật k
-                if (newEvaluationDocument.getMinScore() <= totalScore && totalScore <= evaluationDocument.getMaxScore()  && countPass == countTotal) {
+                if (newEvaluationDocument.getMinScore() <= totalScore && totalScore <= evaluationDocument.getMaxScore() && countPass == countTotal) {
                     newEvaluationDocument.setResult("PASS");
                 } else newEvaluationDocument.setResult("FAIL");
             } else {//{ (evaluationMethod.equals("PASS_OR_FAIL")) {
@@ -1109,8 +1111,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             repository.saveAll(check);
             return evaluationDocumentDetailRepository.saveAll(result);
-        }
-        else if (done) {
+        } else if (done) {
             //need disable all evaluation and create evaluation with new version
             List<EvaluationDocument> listNewEvaluation = new ArrayList<>();
             Map<String, String> mapperIds = new HashMap<>();
@@ -1903,7 +1904,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (isDoneFinance(cid, biddingCode)) {
             String state = BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue();
             Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
-            if(biddingPackageOptional.isPresent()) {
+            if (biddingPackageOptional.isPresent()) {
                 if (biddingPackageOptional.get().getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
                     state = BiddingPackageEnum.REPORT_FINANCE_PROPOSAL.getValue();
                 }
@@ -2087,10 +2088,18 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
                     BpVendorEvaluationStateEnum.FAILED_TECHNICAL.getValue());
 
-//            if (CompareUtil.compare(check.get(0).getType(), "KT") && check.get(0).getFinalEvaluation()) {
-//                biddingPackageService.changeState(cid, uid, biddingPackageCode,
-//                        BiddingPackageEnum.REPORT_TECHNICAL_PROPOSAL.getValue(), null);
-//            }
+            if (CompareUtil.compare(check.get(0).getType(), "KT") && check.get(0).getFinalEvaluation()) {
+                // TEAM_TYPE_EXPERT_LCNT_RESULT
+                // 2 túi
+                // thì chuyển trạng thái gói thầu sang trạng thái thẩm định hồ sơ đề xuất kĩ thuật
+                PolicyAndDeployDto team = policyAndDeployService.getAllByTeamCode(cid, uid, check.get(0).getBiddingCode(), "TEAM_TYPE_EXPERT_LCNT_RESULT");
+                BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, check.get(0).getBiddingCode());
+                if (team.getDeploymentTeam().size() > 0 && biddingPackage.getVendorSelectionMethod().equals("VSM_ONE_PHASE_TWO_BRIEFCASE")) {
+                    biddingPackageService.changeState(cid, uid, biddingPackageCode,
+                            BiddingPackageEnum.APPRAISAL_TECHNICAL.getValue(), null);
+                }
+
+            }
         }
 
         return check;
