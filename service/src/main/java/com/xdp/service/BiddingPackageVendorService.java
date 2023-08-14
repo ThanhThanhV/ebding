@@ -475,7 +475,17 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             // nếu có mã số thuế, truyển sang trạng thái chưa có tài khoản
             VendorDto vendorDto = MapperUtils.map(data, VendorDto.class);
 
-            // nếu
+            if (biddingPackageVendor.getState().equals(BpVendorStateEnum.PENDING.getValue())) {
+                VendorUser vendorUser = vendorUserRepository.findByVendorCodeAndEmail(vendorDto.getCode(), biddingPackageVendor.getEmail()).orElse(null);
+                if (vendorUser == null) {
+                    BpVendorChangeStateCommand cmd = BpVendorChangeStateCommand.builder()
+                            .state("Rejected")
+                            .rejectReason("one email for multi vendor")
+                            .build();
+                    this.changeState(companyId, "system", biddingPackageVendor.getId(), cmd);
+                    return;
+                }
+            }
 
             if (Objects.equals(biddingPackageVendor.getState(), BpVendorStateEnum.NO_CONTRACTOR.getValue())) {
                 biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
