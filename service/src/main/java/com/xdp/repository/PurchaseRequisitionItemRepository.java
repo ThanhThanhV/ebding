@@ -40,7 +40,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
             "from (select isnull(p1.remain_quantity, puri.quantity) as remain_quantity, puri.* " +
             "from {h-schema}purchase_requisition_item puri " +
             "left join ( " +
-            "   SELECT *, CAST((quantity - used_quantity) as INTEGER) as remain_quantity from ( " +
+            "   SELECT *, CAST((quantity - used_quantity) AS DECIMAL(19,3)) as remain_quantity from ( " +
             "       SELECT pri.id, sum(bpi.quantity) as used_quantity, pri.quantity " +
             "       from {h-schema}bidding_package_item bpi " +
             "       join {h-schema}purchase_requisition_item pri " +
