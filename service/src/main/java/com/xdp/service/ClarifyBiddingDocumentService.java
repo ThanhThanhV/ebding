@@ -207,7 +207,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
             //gửi câu hỏi cho buyer
         } else if (type.equals(Constants.HSMT) || type.equals(Constants.HSYC)) {
-            repository.sendQuestionVendor(ClarifyDocumentEnum.RECIEVE.getValue(), ids, ClarifyDocumentEnum.NEW.getValue());
+            repository.sendQuestionVendor(ClarifyDocumentEnum.RECIEVE.getValue(), ids, ClarifyDocumentEnum.NEW.getValue(), new Date());
             return "success";
         } else
             return "fail";
@@ -372,6 +372,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                         .state(rs.getString("state"))
                         .letterCode(rs.getString("letter_code"))
                         .signDate(rs.getDate("sign_date"))
+                        .sendQuestionTime(rs.getDate("send_question_time"))
                         .responseDate(responseDate)
                         .build();
                 if (rs.getString("same_question") != null) {
