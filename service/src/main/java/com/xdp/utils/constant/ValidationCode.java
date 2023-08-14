@@ -31,6 +31,8 @@ public enum ValidationCode implements BusinessState {
     decision_data_error("5500","validate_input","decision_data_error"),
     clarify_vendor_is_not_exist("5000", "business_exception", "clarify_vendor_is_not_exist"),
     email_existed("5000", "business_exception", "email_existed"),
+    vendor_is_registed_by_this_email("5000", "business_exception", "vendor_is_registed_by_this_email"),
+    vendor_is_created_account_by_this_email_please_login("5000", "business_exception", "vendor_is_created_account_by_this_email_please_login"),
     vendor_is_empty("5000", "business_exception", "vendor_is_empty"),
     situation_state_error("5000", "business_exception", "situation_state_error"),
     tax_identification_number_is_empty("5000", "business_exception", "tax_identification_number_is_empty"),
