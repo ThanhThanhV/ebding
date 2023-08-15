@@ -59,7 +59,7 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
 
     boolean existsByBiddingPackageCodeAndEmailAndStatus(String biddingPackageCode, String email, int Status);
 
-    Optional<BiddingPackageVendor> findByBiddingPackageCodeAndUserId(String biddingPackageCode, String userId);
+    Optional<BiddingPackageVendor> findByBiddingPackageCodeAndStateInAndUserId(String biddingPackageCode, List<String> states, String userId);
 
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndEmailAndStatus(String biddingPackageCode, String email, int Status);
     Optional<BiddingPackageVendor> findByBiddingPackageCodeAndEmailAndStateInAndStatus(

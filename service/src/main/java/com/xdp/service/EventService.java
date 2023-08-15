@@ -27,11 +27,14 @@ import java.util.*;
 public class EventService implements Loggable {
     @Value("${nspace.receiveMails:{}}")
     public String receiveMails;
+    @Value("${nspace.service.event.headers}")
+    public String eventHeader;
     private final NotificationService notificationService;
     private final EmailService emailService;
     private final NoticeConfigService noticeConfigService;
     private final ApplicationEventPublisher applicationEventPublisher;
     private List<String> monitorEmails = new ArrayList<>();
+    private String eventSupperUserId = null;
 
     @PostConstruct
     public void init() {
@@ -39,6 +42,9 @@ public class EventService implements Loggable {
         if (receiveMails.containsKey("monitor")) {
             monitorEmails = Arrays.asList(receiveMails.getString("monitor").split(","));
         }
+
+        JsonObject headers = new JsonObject(this.eventHeader);
+        eventSupperUserId = headers.getString("uid");
     }
 
     public EventService(NotificationService _notificationService, EmailService emailService, NoticeConfigService noticeConfigService, ApplicationEventPublisher applicationEventPublisher) {
@@ -106,7 +112,7 @@ public class EventService implements Loggable {
         return Boolean.TRUE;
     }
 
-    public Boolean sendDirectEmail(Long companyId, String uid, SingleSendEmailCommand command) {
+    /*public Boolean sendDirectEmail(Long companyId, String uid, SingleSendEmailCommand command) {
         command.getChannels().forEach(channel -> {
             List<NoticeConfigTemplateDto> noticeConfigTemplateDtos = getTemplates(uid, companyId, command.getApplication(),
                     channel, command.getCode(), command.getLocale());
@@ -133,9 +139,10 @@ public class EventService implements Loggable {
             }
         });
         return Boolean.TRUE;
-    }
+    }*/
 
-    public Boolean sendByTemplates(Long companyId, String uid, SingleEventSentByTemplateCommand command) {
+    public Boolean sendByTemplates(Long companyId, String userId, SingleEventSentByTemplateCommand command) {
+        String uid = userId != "system" ? userId : eventSupperUserId;
         command.getChannels().forEach(channel -> {
             if (command.getContent() == null) {
                 List<NoticeConfigTemplateDto> noticeConfigTemplateDtos = getTemplates(uid, companyId, command.getApplication(),
