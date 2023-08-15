@@ -1498,7 +1498,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (task == null) {
             evaluationDocument = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActive(cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, true);
             evaTech = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndFinalEvaluationAndStatusAndActive(cid, biddingCode, "KT", "DGKT", true, Constants.ENTITY_ACTIVE, true);
-        } else {
+        }
+        else {
             // get old version
             // lấy phiên bản cũ của đánh giá tài chính
             evaluationDocument = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndTask(cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, task);

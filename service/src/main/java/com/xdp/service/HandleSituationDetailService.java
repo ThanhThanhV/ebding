@@ -29,13 +29,13 @@ public class HandleSituationDetailService implements Serializable {
 
     @Transactional
     public void createOrUpdate(Long companyId, String actorId, String handleSituationLetterId,
-                               List<HsDetailCreateUpdateCommand> command) throws JsonProcessingException {
+                               List<HsDetailCreateUpdateCommand> command, Boolean update) throws JsonProcessingException {
 //        remove all
        removeAll(companyId, handleSituationLetterId);
 
        create(companyId, actorId, handleSituationLetterId, command);
 //        save vendor
-        handleSituationVendorService.createdOrUpdate(companyId, actorId, handleSituationLetterId, command);
+        handleSituationVendorService.createdOrUpdate(companyId, actorId, handleSituationLetterId, command, update);
     }
 
     @Transactional(readOnly = true)
