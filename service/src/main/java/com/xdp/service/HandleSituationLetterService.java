@@ -500,7 +500,7 @@ public class HandleSituationLetterService implements Loggable {
         Map<String, Object> map = new HashMap<>();
         map.put("biddingPackageCode", biddingPackageCode);
         map.put("situation", "RE_OFFER");
-        map.put("situationState", List.of("CONFIRMED"));
+        map.put("situationState", List.of("CONFIRMED", "FEED_BACK"));
         map.put("hasFeedBack", 1);
         List<BiddingPackageVendorDto> vendorDtos = biddingPackageVendorService.filterRelateQuotationDoc(companyId, userId, map);
         if(vendorDtos.isEmpty()){

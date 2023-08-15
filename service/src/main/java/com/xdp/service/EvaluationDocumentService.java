@@ -1902,7 +1902,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             biddingPackageRepository.save(biddingPackage);
         }
-        if (isDoneFinance(cid, biddingCode)) {
+        if (isDoneFinance(cid, biddingCode) && check.get(0).getReOffer().equals("0")) {
             String state = BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue();
             Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
             if (biddingPackageOptional.isPresent()) {
