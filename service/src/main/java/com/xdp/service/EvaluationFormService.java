@@ -140,7 +140,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
             evaluationForms = repository.filter(
                     cid, letter, start, end,
                     null, null, null,
-                    perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                    perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                     pageable);
 
             dto = MapperUtils.map(evaluationForms.getContent(), EvaluationFormDto.class);
@@ -159,7 +159,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
 
         evaluationForms = repository.filter(
                 cid, letter, start, end, criteria.getBiddingCode(), criteria.getCreateBy(), criteria.getState(),
-                perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable);
 
         dto = MapperUtils.map(evaluationForms.getContent(), EvaluationFormDto.class);

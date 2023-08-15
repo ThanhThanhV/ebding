@@ -89,7 +89,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         paged = repository.filter(
                 companyId, query, biddingPackageCode, state, type, vendorSelectionMethod,
                 biddingType, contractType, null, null,
-                perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable);
         dto = MapperUtils.map(paged.getContent(), BiddingReportListDto.class);
         return new PageImpl<>(dto, pageable, paged.getTotalElements());

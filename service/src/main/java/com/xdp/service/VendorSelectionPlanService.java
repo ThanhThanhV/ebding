@@ -73,7 +73,7 @@ public class VendorSelectionPlanService implements Loggable {
 
         Page<VendorSelectionPlan> page = vendorSelectionPlanRepository.filter(
                 companyId, query, state, biddingType, vendorSelectionMethod, contractType,
-                perm.getFull(), perm.getAllowItems(), userId, perm.getGroups(), pageable);
+                perm.getFull(), perm.getAllowItems(), userId, perm.getGroups(), perm.getFollow(), perm.getOrg(), pageable);
 
         List<VendorSelectionPlanDto> dto = MapperUtils.map(page.getContent(), VendorSelectionPlanDto.class);
 

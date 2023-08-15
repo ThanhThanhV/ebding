@@ -23,7 +23,7 @@ public interface EvaluationFormRepository extends BaseRepo<EvaluationForm, Strin
     @Query(value = "SELECT d " +
             "from EvaluationForm d " +
             "left join Share s " +
-            "on d.id = s.refId and s.refType = 'EvaluationForm' " +
+            "on ((d.id = s.refId and s.refType = 'EvaluationForm') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where " +
             "d.companyId = :companyId " +
             "and d.status = 1 " +
@@ -33,14 +33,16 @@ public interface EvaluationFormRepository extends BaseRepo<EvaluationForm, Strin
             "and (d.biddingCode IN (:biddingCode) OR COALESCE(:biddingCode, '#') = '#') " +
             "and (d.createBy IN (:users) OR COALESCE(:users, '#') = '#' ) " +
             "and (d.state IN (:state) OR COALESCE(:state, '#') = '#' ) " +
-            "and ((s.grantType = 'User' and s.grantId in (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "  and ((s.grantType = 'User' and s.grantId = :userId) " +
+            "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or d.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by d.createDate desc " +
             "")
     Page filter(@Param("companyId") Long companyId,@Param("letter") String letter, @Param("start") Date start,
                 @Param("end") Date end, @Param("biddingName") Set<String> biddingCode,
                 @Param("users") Set<String> users, @Param("state") Set<String> state,
-                Integer full, List<String> userIds, List<String> groups,
+                Integer full, List<String> userIds, List<String> groups, int follow, String orgId,
                 Pageable pageable);
 
     Optional<EvaluationForm> findByCompanyIdAndBiddingCodeAndStatus(Long companyId, String biddingCode, int status);

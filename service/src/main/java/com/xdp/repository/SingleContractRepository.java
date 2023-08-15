@@ -47,7 +47,7 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
     @Query(value = "SELECT d " +
             "from SingleContract d " +
             "left join Share s " +
-            "on d.id = s.refId and s.refType = 'SingleContract' " +
+            "on ((d.id = s.refId and s.refType = 'SingleContract') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where (((lower(d.biddingCode) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "   OR (lower(d.biddingName) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "and (((lower(d.biddingCode) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')) " +
@@ -63,7 +63,9 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
             "and (d.syncStatus IN :syncStatus OR COALESCE(:syncStatus, '#') = '#') " +
             "and (d.syncEPOStatus IN :syncStatusPO OR COALESCE(:syncStatusPO, '#') = '#') " +
             "and (d.versionBidding = :versionBidding OR COALESCE(:versionBidding, '#') = '#') " +
-            "and ((s.grantType = 'User' and s.grantId in (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "  and ((s.grantType = 'User' and s.grantId = :userId) " +
+            "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or d.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by d.createDate desc " +
             "")
@@ -71,6 +73,6 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
                               String versionBidding, Set<String> syncStatus, Set<String> syncStatusPO,
                               Integer full,
                               List<String> userIds,
-                              List<String> groups,
+                              List<String> groups, int follow, String orgId,
                               Pageable pageable);
 }

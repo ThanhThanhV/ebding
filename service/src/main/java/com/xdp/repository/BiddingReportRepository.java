@@ -19,7 +19,7 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
     @Query(value = "select br " +
             "from BiddingReport as br " +
             "left join Share s " +
-            "on br.id = s.refId and s.refType = 'BiddingReport' " +
+            "on ((br.id = s.refId and s.refType = 'BiddingReport') or (br.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where br.companyId = :companyId " +
             "  and br.status = 1 " +
             "  and ((lower(br.biddingPackageCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -34,7 +34,9 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
             "  and (br.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and (br.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (br.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "and ((s.grantType = 'User' and s.grantId in (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "  and ((s.grantType = 'User' and s.grantId = :userId) " +
+            "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or br.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by br.createDate desc")
     Page<BiddingReport> filter(@Param("companyId") Long companyId,
@@ -49,7 +51,7 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
                                @Param("to") Date to,
                                Integer full,
                                List<String> userIds,
-                               List<String> groups,
+                               List<String> groups, int follow, String orgId,
                                Pageable pageable);
 
 
