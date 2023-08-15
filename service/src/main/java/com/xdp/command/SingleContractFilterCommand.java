@@ -17,7 +17,7 @@ import java.util.Set;
 @NoArgsConstructor
 @Log4j2
 public class SingleContractFilterCommand implements Serializable {
-    private String biddingCode;
+    private Set<String> biddingCode;
     private String letter;
     private String biddingName;
     private String versionBidding;

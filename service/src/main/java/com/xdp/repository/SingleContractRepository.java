@@ -48,8 +48,7 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
             "from SingleContract d " +
             "left join Share s " +
             "on d.id = s.refId and s.refType = 'SingleContract' " +
-            "where (((lower(d.biddingCode) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
-            "   OR (lower(d.biddingName) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
+            "where d.biddingCode IN :biddingCode OR COALESCE(:biddingCode, '#') = '#' " +
             "and (((lower(d.biddingCode) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')) " +
             "   OR (lower(d.biddingName) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +
             "   OR (lower(d.contractNumber) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +
@@ -67,7 +66,7 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
             "      or d.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by d.createDate desc " +
             "")
-    Page filterAndFindSuccess(Long companyId, String letter, Date start, Date end, Set<String> state, String character,
+    Page filterAndFindSuccess(Long companyId, Set<String> biddingCode, Date start, Date end, Set<String> state, String character,
                               String versionBidding, Set<String> syncStatus, Set<String> syncStatusPO,
                               Integer full,
                               List<String> userIds,
