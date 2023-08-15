@@ -372,7 +372,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                         .state(rs.getString("state"))
                         .letterCode(rs.getString("letter_code"))
                         .signDate(rs.getDate("sign_date"))
-                        .sendQuestionTime(rs.getDate("send_question_time"))
+                        .sendQuestionTime(rs.getTimestamp("send_question_time"))
                         .responseDate(responseDate)
                         .build();
                 if (rs.getString("same_question") != null) {
