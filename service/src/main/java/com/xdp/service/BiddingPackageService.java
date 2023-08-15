@@ -1937,6 +1937,11 @@ public class BiddingPackageService implements Loggable {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, biddingPackageCode)
                 .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
+        if (biddingPackage.getGrantGroupId() == null) {
+            biddingPackage.setGrantGroupId(this.grantToGroup(companyId, biddingPackage.getCreateBy(), biddingPackage.getCode()));
+            biddingPackage = biddingPackageRepository.save(biddingPackage);
+        }
+
         HashMap teamMembers = this.getDeploymentMembers(companyId, "system", biddingPackageCode);
         List<String> memberEmails = MapperUtils.map(teamMembers.get("memberEmails"), List.class);
         if (memberEmails.isEmpty()) {

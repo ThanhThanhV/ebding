@@ -112,7 +112,7 @@ public class EventService implements Loggable {
         return Boolean.TRUE;
     }
 
-    public Boolean sendDirectEmail(Long companyId, String uid, SingleSendEmailCommand command) {
+    /*public Boolean sendDirectEmail(Long companyId, String uid, SingleSendEmailCommand command) {
         command.getChannels().forEach(channel -> {
             List<NoticeConfigTemplateDto> noticeConfigTemplateDtos = getTemplates(uid, companyId, command.getApplication(),
                     channel, command.getCode(), command.getLocale());
@@ -139,7 +139,7 @@ public class EventService implements Loggable {
             }
         });
         return Boolean.TRUE;
-    }
+    }*/
 
     public Boolean sendByTemplates(Long companyId, String userId, SingleEventSentByTemplateCommand command) {
         String uid = userId != "system" ? userId : eventSupperUserId;
