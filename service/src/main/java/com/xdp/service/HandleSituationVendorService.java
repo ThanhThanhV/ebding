@@ -4,12 +4,10 @@ import com.xdp.command.HsDetailCreateUpdateCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.command.HsVendorCommand;
 import com.xdp.dto.HandleSituationVendorDto;
-import com.xdp.kafka.service.EventPublish;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.HandleSituationLetter;
 import com.xdp.model.HandleSituationVendor;
 import com.xdp.repository.HandleSituationVendorRepository;
 import com.xdp.utils.constant.Constants;
@@ -22,8 +20,8 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
 import java.time.Instant;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -34,19 +32,20 @@ public class HandleSituationVendorService implements Loggable {
 
     @Transactional
     public void createdOrUpdate(Long companyId, String actorId, String handleSituationLetterId,
-                                List<HsDetailCreateUpdateCommand> hsCommands) {
-        removeAll(companyId, handleSituationLetterId);
+                                List<HsDetailCreateUpdateCommand> hsCommands, Boolean update) {
+        // lấy thông tin groupVersion cũ nếu update
+        String groupVersion = removeAll(companyId, handleSituationLetterId);
 
-        create(companyId, actorId, handleSituationLetterId, hsCommands);
+        create(companyId, actorId, handleSituationLetterId, hsCommands, update, groupVersion);
     }
 
     @Transactional(readOnly = true)
-    public Map<String, List<HandleSituationVendor>> findByHsLetter(Long companyId, String handleSituationLetterId){
+    public Map<String, List<HandleSituationVendor>> findByHsLetter(Long companyId, String handleSituationLetterId) {
         List<HandleSituationVendor> vendors = handleSituationVendorRepository.findByCompanyIdAndHandleSituationLetterIdAndStatusAndCategoryCode
                 (companyId, handleSituationLetterId, Constants.ENTITY_ACTIVE, HsCategoryEnum.PROPOSE.getValue());
         Map<String, List<HandleSituationVendor>> map = new HashMap<>();
-        for(HandleSituationVendor item : vendors){
-            if(!map.containsKey(item.getPartCode())){
+        for (HandleSituationVendor item : vendors) {
+            if (!map.containsKey(item.getPartCode())) {
                 map.put(item.getPartCode(), new ArrayList<>());
             }
             map.get(item.getPartCode()).add(item);
@@ -56,15 +55,15 @@ public class HandleSituationVendorService implements Loggable {
 
     @Transactional(readOnly = true)
     public Map<String, Map<String, List<HandleSituationVendor>>> findByHsLetterV2(Long companyId, List<String> handleSituationLetterIds,
-                                                                                  Boolean negotiateInvitation){
+                                                                                  Boolean negotiateInvitation) {
         List<HandleSituationVendor> vendors = handleSituationVendorRepository.findByLetterIdsAndCategory
                 (handleSituationLetterIds, HsCategoryEnum.PROPOSE.getValue(), Constants.ENTITY_ACTIVE, negotiateInvitation);
         Map<String, Map<String, List<HandleSituationVendor>>> map = new HashMap<>();
-        for(HandleSituationVendor item : vendors){
-            if(!map.containsKey(item.getHandleSituationLetterId())){
+        for (HandleSituationVendor item : vendors) {
+            if (!map.containsKey(item.getHandleSituationLetterId())) {
                 map.put(item.getHandleSituationLetterId(), new HashMap<>());
             }
-            if(!map.get(item.getHandleSituationLetterId()).containsKey(item.getPartCode())){
+            if (!map.get(item.getHandleSituationLetterId()).containsKey(item.getPartCode())) {
                 map.get(item.getHandleSituationLetterId()).put(item.getPartCode(), new ArrayList<>());
             }
             map.get(item.getHandleSituationLetterId()).get(item.getPartCode()).add(item);
@@ -73,7 +72,7 @@ public class HandleSituationVendorService implements Loggable {
     }
 
     private void create(Long companyId, String actorId, String handleSituationLetterId,
-                        List<HsDetailCreateUpdateCommand> hsCommands){
+                        List<HsDetailCreateUpdateCommand> hsCommands, Boolean update, String groupVersionOld) {
         Date now = Date.from(Instant.now());
         List<HandleSituationVendor> vendors = new ArrayList<>();
 
@@ -81,7 +80,11 @@ public class HandleSituationVendorService implements Loggable {
                 .filter(item -> HsCategoryEnum.PROPOSE.getValue().equals(item.getCategoryCode()))
                 .collect(Collectors.toList());
 
-        String groupVersion = generateGroup();
+        String groupVersion = "";
+        if (update) {
+            groupVersion = groupVersionOld;
+        } else
+            groupVersion = generateGroup();
         for (HsDetailCreateUpdateCommand command : validHsCommands) {
             if(HsMethodEnum.INVITE_NEGOTIATE.getValue().equals(command.getHandleSituationMethod())
                     || HsMethodEnum.RE_OFFER.getValue().equals(command.getHandleSituationMethod())){
@@ -111,20 +114,23 @@ public class HandleSituationVendorService implements Loggable {
         }
     }
 
-    private String generateGroup(){
+    private String generateGroup() {
         return UUID.randomUUID().toString();
     }
 
-    private void removeAll(Long companyId, String handleSituationLetterId){
+    private String removeAll(Long companyId, String handleSituationLetterId) {
         List<HandleSituationVendor> vendors =
                 handleSituationVendorRepository.findByCompanyIdAndHandleSituationLetterIdAndStatusAndCategoryCode
-                (companyId, handleSituationLetterId, Constants.ENTITY_ACTIVE, HsCategoryEnum.PROPOSE.getValue());
-        if(vendors.size() > 0){
+                        (companyId, handleSituationLetterId, Constants.ENTITY_ACTIVE, HsCategoryEnum.PROPOSE.getValue());
+        String groupVersion = "";
+        if (vendors.size() > 0) {
+            groupVersion = vendors.get(0).getGroupVersion();
             handleSituationVendorRepository.deleteAll(vendors);
         }
+        return groupVersion;
     }
 
-    public HandleSituationVendorDto updateSendState(Long companyId, String uid, String id, String state){
+    public HandleSituationVendorDto updateSendState(Long companyId, String uid, String id, String state) {
         HandleSituationVendor handleSituationVendor = handleSituationVendorRepository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         if (handleSituationVendor.getState() == null) {
             handleSituationVendor.setState(state);
