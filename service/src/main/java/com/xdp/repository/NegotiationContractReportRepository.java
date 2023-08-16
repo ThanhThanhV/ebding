@@ -42,7 +42,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
             "  and (br.type = :type or COALESCE(:type, '#') = '#') " +
             "  and (br.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (br.vendorSelectionType in (:vendorSelectionType) or COALESCE(:vendorSelectionType, '#') = '#') " +
-            "  and ((s.grantType = 'User' and s.grantId = :userId) " +
+            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or br.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +

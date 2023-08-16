@@ -33,7 +33,7 @@ public interface EvaluationFormRepository extends BaseRepo<EvaluationForm, Strin
             "and (d.biddingCode IN (:biddingCode) OR COALESCE(:biddingCode, '#') = '#') " +
             "and (d.createBy IN (:users) OR COALESCE(:users, '#') = '#' ) " +
             "and (d.state IN (:state) OR COALESCE(:state, '#') = '#' ) " +
-            "  and ((s.grantType = 'User' and s.grantId = :userId) " +
+            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or d.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
