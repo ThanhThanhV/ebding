@@ -36,4 +36,14 @@ public class EmployeeExternService implements Loggable {
         if (data == null) return null;
         return MapperUtils.map(data, HashMap.class);
     }
+
+    public HashMap findByEmail(long companyId, String email) {
+        String uri = remoteURL + "/employee/find-by-email/" + email;
+        Object data = httpRequestService.getRequest(remoteKey, companyId, "system", uri);
+        if (data instanceof List<?>) {
+            return MapperUtils.map(((ArrayList<?>) data).get(0), HashMap.class);
+        }
+        if (data == null) return null;
+        return MapperUtils.map(data, HashMap.class);
+    }
 }

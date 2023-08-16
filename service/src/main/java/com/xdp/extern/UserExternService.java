@@ -42,15 +42,18 @@ public class UserExternService implements Loggable {
     UserService userService;
 
     private final HttpRequestService httpRequestService;
+    private final EmployeeExternService employeeExternService;
 
     private RedisCacheManager redisCacheManager;
 
-    private LocalCache<String, String> cacheGroup;
+    private LocalCache<String, String> cacheUser;
+    private LocalCache<String, HashMap<String, Object>> cacheEmployee;
     private String supperUserId = null;
 
     @PostConstruct
     public void init() {
-        cacheGroup = new LocalCache(30L, expireAfter);
+        cacheUser = new LocalCache(30L, expireAfter);
+        cacheEmployee = new LocalCache(1L, expireAfter);
         JsonObject headers = new JsonObject(this.UserHeaders);
         supperUserId = headers.getString("uid");
     }
@@ -85,14 +88,14 @@ public class UserExternService implements Loggable {
 
     public String getLocalCacheUserById(Long companyId, String id) {
         //set cache
-        String email = cacheGroup.get(id);
+        String email = cacheUser.get(id);
         if (email == null) {
             try {
                 Map<String, Map<String, Object>> response = userService.getUserInfo(companyId, List.of(id));
                 if (response != null) {
                     if (response.containsKey(id)) {
                         email = (String) response.get(id).get("username");
-                        cacheGroup.put(id, email);
+                        cacheUser.put(id, email);
                     }
                 }
             } catch (Exception ex) {
@@ -129,5 +132,22 @@ public class UserExternService implements Loggable {
         Object data = httpRequestService.postRequest(UserKey, companyId, supperUserId, uri, requestData);
 
         return MapperUtils.map(((ArrayList<?>) data), UserInfoDto.class);
+    }
+
+    public HashMap<String, Object> getEmployeeById(Long companyId, String id) {
+        //set cache
+        HashMap<String, Object> response = cacheEmployee.get(id);
+        if (response == null) {
+            String email = getLocalCacheUserById(companyId, id);
+            try {
+                response = employeeExternService.findByEmail(companyId, email);
+                if (response != null) {
+                    cacheEmployee.put(id, response);
+                }
+            } catch (Exception ex) {
+                Log.error(ex.getMessage());
+            }
+        }
+        return response;
     }
 }
