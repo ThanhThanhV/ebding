@@ -37,7 +37,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.filterCloseTime IS NULL or pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
-            "  and ((s.grantType = 'User' and s.grantId = :userId) " +
+            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) "
@@ -76,7 +76,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
-            "  and ((s.grantType = 'User' and s.grantId = :userId) " +
+            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) "
@@ -117,7 +117,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
             "  and (pa.filterCloseTime IS NULL or pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
-            "  and ((s.grantType = 'User' and s.grantId = :userId) " +
+            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) "
@@ -158,7 +158,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
             "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
-            "  and ((s.grantType = 'User' and s.grantId = :userId) " +
+            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) "
@@ -190,7 +190,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (pa.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and (pa.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
-            "  and ((s.grantType = 'User' and s.grantId = :userId) " +
+            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
@@ -318,7 +318,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "and (bid.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
             "and (bid.typeDocument in (:typeDocument) or COALESCE(:typeDocument, '#') = '#') " +
             "and (bip.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
-            "  and ((s.grantType = 'User' and s.grantId = :userId) " +
+            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or bip.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +

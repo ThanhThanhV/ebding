@@ -31,7 +31,7 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             "  and (vsp.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
             "  and (vsp.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (vsp.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
-            "  and ((s.grantType = 'User' and s.grantId = :userId) " +
+            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) " +
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or vsp.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
@@ -40,8 +40,7 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
                                      @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
                                      @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
                                      @Param("contractType") List<String> contractType,
-                                     Integer full, List<String> userIds,
-                                     String userId, List<String> groups, int follow, String orgId,
+                                     Integer full, List<String> userIds, List<String> groups, int follow, String orgId,
                                      Pageable pageable);
 
     Optional<VendorSelectionPlan> findByCompanyIdAndIdAndStatus(Long companyId, String id , Integer status);

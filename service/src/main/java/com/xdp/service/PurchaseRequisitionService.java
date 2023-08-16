@@ -98,7 +98,7 @@ public class PurchaseRequisitionService implements Loggable {
 
         Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filter
                 (companyId, query, priority, prType, requester, requesterUnit, state, fromDate, toDate,
-                        costEstimateProcessing, perm.getFull(), perm.getAllowItems(), userId, perm.getGroups(),  perm.getOrg(), pageable);
+                        costEstimateProcessing, perm.getFull(), perm.getAllowItems(), perm.getGroups(),  perm.getOrg(), pageable);
 
         List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
