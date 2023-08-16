@@ -24,6 +24,7 @@ public class PurchaseRequisitionDto {
     private String prType;
     private String priority;
     private String requesterUnit;
+    private String requesterUnitName;
     private String requester;
     private String estimator;
     private String actor;
