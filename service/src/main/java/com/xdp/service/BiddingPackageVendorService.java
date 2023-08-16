@@ -25,6 +25,7 @@ import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
+import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
@@ -36,6 +37,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.PostConstruct;
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
@@ -43,7 +45,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
-import static com.xdp.utils.constant.Constants.EMAILS_KEY;
+import static com.xdp.utils.constant.Constants.*;
 
 
 @Service
@@ -54,6 +56,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     private final VendorUserRepository vendorUserRepository;
     private final EventService eventService;
     private final SystemConfigService systemConfigService;
+    private HashMap<String, List<String>> monitorEmails = new HashMap<>();
 
     @Value("${nspace.service.bsrMasterData.URL:nothing}")
     public String vendorUrl;
@@ -63,6 +66,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     @Value("${nspace.application:bidding-service}")
     public String applicationName;
 
+    @Value("${nspace.helpDeskMails:{}}")
+    public String helpDeskMails;
+
     public BiddingPackageVendorService(BiddingPackageVendorRepository repository, ApplicationEventPublisher applicationEventPublisher,
                                        HttpRequestService httpRequestService, VendorUserRepository vendorUserRepository, EventService eventService, SystemConfigService systemConfigService) {
         super(repository);
@@ -71,6 +77,15 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         this.vendorUserRepository = vendorUserRepository;
         this.eventService = eventService;
         this.systemConfigService = systemConfigService;
+    }
+
+    @PostConstruct
+    public void init() {
+
+        JsonObject helpDeskMails = new JsonObject(this.helpDeskMails);
+        if (helpDeskMails.containsKey("monitor")) {
+            monitorEmails.put(EMAILS_KEY , Arrays.asList(helpDeskMails.getString("monitor").split(",")));
+        }
     }
 
     private Long getSystemConfig(Long companyId) {
@@ -307,7 +322,6 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     // đã đăng nhập
                     vendor.setState(BpVendorStateEnum.PENDING.getValue());
                     vendor.setUserId(vendorUser.getUid());
-
                 } else {
                     throw new BusinessException(ValidationCode.vendor_is_created_account_by_this_email_please_login);
                 }
@@ -499,6 +513,29 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         // nếu không tồn tại mã số thuế, vendor không tồn tại
         else {
             biddingPackageVendor.setState(BpVendorStateEnum.NO_CONTRACTOR.getValue());
+            //gui mail
+            Map<String, Object> mappers = new HashMap<>();
+                    mappers.put("email", biddingPackageVendor.getEmail());
+                    mappers.put("formalName", biddingPackageVendor.getFormalName());
+                    mappers.put("taxIdentificationNumber", biddingPackageVendor.getTaxIdentificationNumber());
+                    mappers.put("shortName", biddingPackageVendor.getShortName());
+                    mappers.put("addressVendor", biddingPackageVendor.getAddressVendor());
+
+            Map<String, List<String>> buyerEmails = new HashMap<>();
+            buyerEmails.put(CC_EMAILS_KEY, Arrays.asList("ptttyb.hoatx@gmail.com"));
+
+                    SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                            .userId("system")
+                            .application(applicationName)
+                            .code(EventCodeEnum.SEND_REGISTER.getValue())
+                            .locale("vi")
+                            .actions(Set.of(EventActionEnum.SEND_REGISTER_FILE.getValue()))
+                            .channels(Set.of(Constants.EMAIL))
+                            .mappers(mappers)
+                            .to(monitorEmails)
+                            .build();
+
+                    eventService.sendByTemplates(companyId, "system", command);
         }
         this.repository.save(biddingPackageVendor);
 
