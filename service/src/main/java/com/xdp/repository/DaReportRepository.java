@@ -20,7 +20,7 @@ public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, St
     @Query(value = "select dar " +
             "from DocumentAppraisalReport as dar " +
             "left join Share s " +
-            "on dar.id = s.refId and s.refType = 'DocumentAppraisalReport' " +
+            "on ((dar.id = s.refId and s.refType = 'DocumentAppraisalReport') or (dar.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where dar.companyId = :companyId " +
             "  and dar.status = 1 " +
             "  and ((lower(dar.biddingPackageCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -34,7 +34,9 @@ public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, St
             "  and (dar.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and (dar.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (dar.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "and ((s.grantType = 'User' and s.grantId in (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "  and ((s.grantType = 'User' and s.grantId = :userId) " +
+            "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or dar.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by dar.createDate desc")
     Page<DocumentAppraisalReport> filter(@Param("companyId") Long companyId,
@@ -49,7 +51,7 @@ public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, St
                                          @Param("to") Date to,
                                          Integer full,
                                          List<String> userIds,
-                                         List<String> groups,
+                                         List<String> groups, int follow, String orgId,
                                          Pageable pageable);
 
     boolean existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatusAndType

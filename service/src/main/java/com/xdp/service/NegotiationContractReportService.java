@@ -92,7 +92,7 @@ public class NegotiationContractReportService {
 
         paged = negotiationContractReportRepository.filter(
                 companyId, letter, biddingPackageCode, state, type, vendorSelectionMethod, vendorSelectionType,
-                perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable);
         return paged;
     }

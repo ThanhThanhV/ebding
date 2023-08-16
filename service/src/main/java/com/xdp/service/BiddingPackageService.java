@@ -214,13 +214,13 @@ public class BiddingPackageService implements Loggable {
             if (partState == null) {
                 pagedBiddingPackage = biddingPackageRepository.filterDesc(companyId, query, state, biddingType,
                         vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
-                        perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                        perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
                         start, end,
                         pageable);
             } else {
                 pagedBiddingPackage = biddingPackageRepository.filterByPartDesc(companyId, query, state, biddingType, partState,
                         vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
-                        perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                        perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
                         start, end,
                         pageable);
             }
@@ -228,13 +228,13 @@ public class BiddingPackageService implements Loggable {
             if (partState == null) {
                 pagedBiddingPackage = biddingPackageRepository.filterAsc(companyId, query, state, biddingType,
                         vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
-                        perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                        perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
                         start, end,
                         pageable);
             } else {
                 pagedBiddingPackage = biddingPackageRepository.filterByPartAsc(companyId, query, state, biddingType, partState,
                         vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
-                        perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                        perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
                         start, end,
                         pageable);
             }
@@ -276,7 +276,7 @@ public class BiddingPackageService implements Loggable {
 
         Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filterV2(companyId, codes, state, biddingType,
                 vendorSelectionMethod, contractType, biddingPackageType, query,
-                perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
                 pageable);
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
         return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
@@ -313,7 +313,7 @@ public class BiddingPackageService implements Loggable {
 
         Page<BiddingPackage> pagedBiddingPackage = biddingPackageRepository.filterV2(companyId, codes, state,
                 biddingType, vendorSelectionMethod, contractType, biddingPackageType, query,
-                perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
                 pageable);
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
@@ -827,7 +827,7 @@ public class BiddingPackageService implements Loggable {
             bpBdInterfaces = biddingPackageRepository.filterByBiddingPackageAndBiddingDocument(
                     companyId, null, null, null, null,
                     null, null, null, null, null,
-                    perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                    perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
                     pageable);
             return new PageImpl<>(bpBdInterfaces.getContent(), pageable, bpBdInterfaces.getTotalElements());
         }
@@ -861,7 +861,7 @@ public class BiddingPackageService implements Loggable {
                         criteria.getBiddingPackageState(), criteria.getVendorSelectionMethod(),
                         criteria.getContractType(), criteria.getBiddingType(),
                         criteria.getTypeDocument(), criteria.getBiddingPackageType(), criteria.getType(),
-                        perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                        perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
                         pageable);
         return new PageImpl<>(bpBdInterfaces.getContent(), pageable, bpBdInterfaces.getTotalElements());
     }
