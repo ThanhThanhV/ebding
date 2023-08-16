@@ -26,9 +26,14 @@ public class PurchaseRequisitionDto {
     private String requesterUnit;
     private String requesterUnitName;
     private String requester;
+    private String requesterName;
     private String estimator;
+    private String estimatorName;
+    private String estimatorEmail;
     private String actor;
     private String buyer;
+    private String buyerName;
+    private String buyerUnitName;
     private String state;
     private Integer durationOfContract;
     private Date approvedDate;

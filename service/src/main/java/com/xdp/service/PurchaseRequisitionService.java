@@ -156,7 +156,43 @@ public class PurchaseRequisitionService implements Loggable {
         if (purchaseRequisitionOptional.isEmpty()) {
             throw new BusinessException("pr_not_found");
         }
-        return MapperUtils.map(purchaseRequisitionOptional.get(), PurchaseRequisitionDto.class);
+        PurchaseRequisition pr = purchaseRequisitionOptional.get();
+        //requestor
+        String urlRequestor = "/employee/" + pr.getRequester() + "/detail";
+        EmployeeDto requestor = request.getEmployee(userId, companyId, urlRequestor);
+        String requesterName = requestor.getFullName();
+
+        List<DepartmentDto> listDepartmentRequester = request.getDepartment(userId, companyId, requestor.getDepartment(), "/department/filter");
+        String requesterUnitName = "";
+        if (listDepartmentRequester.size() > 0) {
+            requesterUnitName = listDepartmentRequester.get(0).getName();
+        }
+
+        //estimator
+        String urlEstimator = "/employee/" + pr.getEstimator() + "/detail";
+        EmployeeDto estimator = request.getEmployee(userId, companyId, urlEstimator);
+        String estimatorName = estimator.getFullName();
+        String estimatorEmail = estimator.getEmail();
+        //buyer
+        String url = "/employee/" + pr.getBuyer() + "/detail";
+        EmployeeDto buyer = request.getEmployee(userId, companyId, url);
+        String buyerName = buyer.getFullName();
+
+        List<DepartmentDto> listDepartmentBuyer = request.getDepartment(userId, companyId, buyer.getDepartment(), "/department/filter");
+        String buyerUnitName = "";
+        if (listDepartmentBuyer.size() > 0) {
+            buyerUnitName = listDepartmentBuyer.get(0).getName();
+        }
+
+        //return result
+        PurchaseRequisitionDto result = MapperUtils.map(pr, PurchaseRequisitionDto.class);
+        result.setRequesterUnitName(requesterUnitName);
+        result.setRequesterName(requesterName);
+        result.setEstimatorName(estimatorName);
+        result.setEstimatorEmail(estimatorEmail);
+        result.setBuyerName(buyerName);
+        result.setBuyerUnitName(buyerUnitName);
+        return result;
     }
 
     @Transactional(readOnly = true)
