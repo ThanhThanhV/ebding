@@ -119,6 +119,7 @@ nspace:
   schema: ebidding_bsr_service
   debugMode: true
   receiveMails: '{"monitor":"phuongtt@ngs.com.vn","to": "phuongtt@ngs.com.vn,tpnn88@gmail.com","cc":"phuongtt0988@gmail.com", "bcc": "tangthanhphuongbk3i@gmail.com"}'
+  helpDeskMails: '{"monitor":"huongntm@ngs.com.vn,phuongtt@ngs.com.vn"}'
   service:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
