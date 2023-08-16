@@ -40,7 +40,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "and (d.postDate BETWEEN :startPost AND :endPost) " +
             "and (d.biddingCode IN :biddingCode OR COALESCE(:biddingCode, '#') = '#') " +
             "and (d.status IN :status OR COALESCE(:status, 9) = 9) " +
-            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or d.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
@@ -79,7 +79,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "and (d.createDate BETWEEN :start AND :end) " +
             "and (d.biddingCode IN :biddingCode OR COALESCE(:biddingCode, '#') = '#') " +
             "and (d.status IN :status OR COALESCE(:status, 9) = 9) " +
-            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or d.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +

@@ -34,7 +34,7 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
             "  and (br.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and (br.createDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (br.createDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or br.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +

@@ -34,7 +34,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "  and (pr.costEstimateProcessing in (:costEstimateProcessing) or COALESCE(:costEstimateProcessing, '#') = '#') " +
             "  and (pr.requestDate >= :from or COALESCE(:from, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (pr.requestDate <= :to or COALESCE(:to, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
-            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pr.buyerEmail in (:userIds) or COALESCE(:full, 0) = 1) " +
@@ -44,9 +44,10 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
                                      @Param("requester") List<String> requester, @Param("requesterUnit") List<String> requesterUnit,
                                      @Param("state") List<String> state, @Param("from") Date from, @Param("to") Date to,
                                      @Param("costEstimateProcessing") List<String> costEstimateProcessing,
-                                     @Param("full") Integer full,
-                                     @Param("userIds") List<String> userIds,
-                                     List<String> groups, String orgId,
+                                     Integer full,
+                                     List<String> userIds,
+                                     List<String> groups,
+                                     String orgId,
                                      Pageable pageable);
 
     @Query(value = "select distinct pr " +
@@ -105,7 +106,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "   and pr.divisionRefNo is not null " +
             "   and pr.id in (:prIds) " +
             "   and pr.state in (:state) " +
-            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pr.buyerEmail in (:userIds) or COALESCE(:full, 0) = 1) " +
