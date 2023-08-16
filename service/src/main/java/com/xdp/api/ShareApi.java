@@ -1,6 +1,7 @@
 package com.xdp.api;
 
 import com.xdp.command.ShareCreateCommand;
+import com.xdp.command.ShareCreatesCommand;
 import com.xdp.command.StateCreateCommand;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
@@ -31,6 +32,19 @@ public class ShareApi extends BaseApi<Share, String> {
                                      @RequestBody ShareCreateCommand cmd) {
         try {
             return ResponseUtils.handlerSuccess(service.updateOrCreate(cid, uid, cmd));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+
+    }
+
+    @PostMapping("/grant-data")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
+    public ResponseEntity grantData(@RequestHeader("cid") Long cid,
+                                         @RequestHeader("uid") String uid,
+                                         @RequestBody ShareCreatesCommand cmd) {
+        try {
+            return ResponseUtils.handlerSuccess(service.grantData(cid, uid, cmd));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
