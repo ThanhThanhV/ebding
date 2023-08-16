@@ -88,7 +88,7 @@ public class PermissionService implements Loggable {
         List<String> allowItems = new ArrayList<>(){{add(userId);}};
         int full = 0;
         int follow = 0;
-        String organization = null;
+        String organization = "#";
 
         if (scopes.containsKey(PolicyScopeEnum.VIEW_ALL.getValue())) {
             full = 1;
