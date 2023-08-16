@@ -31,7 +31,7 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             "  and (vsp.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
             "  and (vsp.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (vsp.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
-            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or vsp.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
