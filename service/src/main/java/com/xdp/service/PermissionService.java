@@ -105,6 +105,14 @@ public class PermissionService implements Loggable {
         }
         if (!Collections.disjoint(List.of("FOLLOW_ORGANIZATION", "FOLLOW_PACKAGE"), scopes.keySet())) {
             follow = 1;
+
+            if (scopes.keySet().contains("FOLLOW_ORGANIZATION")) {
+                HashMap<String, Object> employeeInfo = userExternService.getEmployeeById(companyId, userId);
+                String positionCode = (String) employeeInfo.getOrDefault("positionCode", null);
+                if (positionCode != null) {
+                    organization = (String) employeeInfo.getOrDefault("orgCode", null);
+                }
+            }
         }
 
         List<String> groups = userExternService.getUserGroups(companyId, userId);
