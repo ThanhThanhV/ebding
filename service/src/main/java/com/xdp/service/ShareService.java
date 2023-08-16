@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.command.ShareCreateCommand;
+import com.xdp.command.ShareCreatesCommand;
 import com.xdp.dto.ShareDto;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
@@ -42,5 +43,23 @@ public class ShareService extends BaseService<Share, String, ShareRepository> im
         if (cmd.getIsPublic() != null) share.setIsPublic(cmd.getIsPublic());
 
         return MapperUtils.map(this.repository.save(share), ShareDto.class);
+    }
+
+    @Transactional
+    public List<ShareDto> grantData(Long companyId, String userId, ShareCreatesCommand data) {
+        List<ShareDto> shareDtos = new ArrayList<>();
+        data.getGrantIds().forEach(grantId -> {
+            ShareCreateCommand cmd = ShareCreateCommand.builder()
+                    .refType(data.getRefType())
+                    .refId(data.getRefId())
+                    .biddingPackageCode(data.getBiddingPackageCode())
+                    .grantType(data.getGrantType())
+                    .grantId(grantId)
+                    .access(data.getAccess())
+                    .build();
+            shareDtos.add(updateOrCreate(companyId, userId, cmd));
+        });
+
+        return shareDtos;
     }
 }
