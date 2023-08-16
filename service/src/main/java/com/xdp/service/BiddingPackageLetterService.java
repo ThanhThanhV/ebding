@@ -62,7 +62,7 @@ public class BiddingPackageLetterService implements Loggable {
         if (criteria == null) {
             paged = biddingPackageLetterRepository.filter(
                     companyId, null, null, null, null, null, null,
-                    perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                    perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                     pageable);
             dto = MapperUtils.map(paged.getContent(), BiddingPackageLetterDto.class);
             return new PageImpl<>(dto, pageable, paged.getTotalElements());
@@ -100,7 +100,7 @@ public class BiddingPackageLetterService implements Loggable {
         }
         paged = biddingPackageLetterRepository.filter(companyId, criteria.getQuery(),
                 criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
-                perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable);
         dto = MapperUtils.map(paged.getContent(), BiddingPackageLetterDto.class);
         return new PageImpl<>(dto, pageable, paged.getTotalElements());
@@ -111,9 +111,12 @@ public class BiddingPackageLetterService implements Loggable {
         Page<BiddingPackageLetter> paged;
         List<BiddingPackageLetterDto> dto;
 
+        PermissionResultDto perm = permissionService.checkPermission(companyId, userId, BiddingPackageLetter.class.getSimpleName());
+
         if (criteria == null) {
             paged = biddingPackageLetterRepository.filterV2(
                     companyId, null, null, null, null, null, null,
+                    perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                     pageable);
             dto = MapperUtils.map(paged.getContent(), BiddingPackageLetterDto.class);
             return new PageImpl<>(dto, pageable, paged.getTotalElements());
@@ -151,6 +154,7 @@ public class BiddingPackageLetterService implements Loggable {
         }
         paged = biddingPackageLetterRepository.filterV2(companyId, criteria.getQuery(),
                 criteria.getBiddingPackageCodes(), criteria.getStates(), criteria.getTypes(), fromDate, toDate,
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable);
         dto = MapperUtils.map(paged.getContent(), BiddingPackageLetterDto.class);
         return new PageImpl<>(dto, pageable, paged.getTotalElements());

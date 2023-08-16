@@ -182,7 +182,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
                 letter, start, end
                 , filter.getBiddingIds(), filter.getTypeDocument(), filter.getCreateBy(),
                 filter.getState(), filter.getBiddingType(), filter.getBiddingMethod(),
-                perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable
         );
         List<BiddingDocumentListDto> result = new ArrayList<>();

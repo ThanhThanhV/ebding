@@ -19,7 +19,10 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
     @Query(value = "select vsp " +
             "from VendorSelectionPlan vsp " +
             "left join Share s " +
-            "on vsp.id = s.refId and s.refType = 'VendorSelectionPlan' " +
+            "on (" +
+            "   (vsp.id = s.refId and s.refType = 'VendorSelectionPlan') " +
+            "   or (vsp.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1) " +
+            ") " +
             "where vsp.companyId = :companyId " +
             "and vsp.status = 1 " +
             "  and (((lower(vsp.biddingPackageCode)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -28,15 +31,16 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             "  and (vsp.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
             "  and (vsp.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (vsp.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
-            "  and ((s.grantType = 'User' and s.grantId = :userId) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or vsp.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by vsp.createDate desc")
     Page<VendorSelectionPlan> filter(@Param("companyId") Long companyId, @Param("query") String query,
                                      @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
                                      @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
                                      @Param("contractType") List<String> contractType,
-                                     Integer full, List<String> userIds,
-                                     String userId, List<String> groups,
+                                     Integer full, List<String> userIds, List<String> groups, int follow, String orgId,
                                      Pageable pageable);
 
     Optional<VendorSelectionPlan> findByCompanyIdAndIdAndStatus(Long companyId, String id , Integer status);

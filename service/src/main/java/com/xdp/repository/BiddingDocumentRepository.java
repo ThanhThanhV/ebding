@@ -33,7 +33,7 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
     @Query(value = "SELECT d " +
             "from BiddingDocument d " +
             "left join Share s " +
-            "on d.id = s.refId and s.refType = 'BiddingDocument' " +
+            "on ((d.id = s.refId and s.refType = 'BiddingDocument') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where ((lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "and ((d.createDate BETWEEN :start AND :end)) " +
             "and (d.biddingId IN :biddingIds OR COALESCE(:biddingIds, '#') = '#') " +
@@ -42,14 +42,16 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
             "and (d.biddingType IN :biddingType OR COALESCE(:biddingType, '#') = '#') " +
             "and (d.biddingMethod IN :biddingMethod OR COALESCE(:biddingMethod, '#') = '#') " +
-            "and ((s.grantType = 'User' and s.grantId in (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            "       or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or d.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by d.createDate desc " +
             "")
     Page filterAndFind(String letter, Date start, Date end, Set<String> biddingIds,
                        String typeDocument, Set<String> users, Set<String> state,
                        Set<String> biddingType, Set<String> biddingMethod,
-                       Integer full, List<String> userIds, List<String> groups,
+                       Integer full, List<String> userIds, List<String> groups, int follow, String orgId,
                        Pageable pageable);
 
     Optional<BiddingDocument> findByIdAndStateIn(String id, Set<String> state);

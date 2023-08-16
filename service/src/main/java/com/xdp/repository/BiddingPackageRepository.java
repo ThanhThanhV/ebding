@@ -37,10 +37,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.filterCloseTime IS NULL or pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
-            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) "
-//            +
-//            "order by pa.filterCloseTime desc"
     )
     Page<BiddingPackage> filterDesc(@Param("companyId") Long companyId, @Param("query") String query,
                                     @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
@@ -51,7 +51,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                     String overCostEstimate,
                                     Integer full,
                                     List<String> userIds,
-                                    List<String> groups,
+                                    List<String> groups, String orgId,
                                     Date closeTimeStart, Date closeTimeEnd,
                                     Pageable pageable);
 
@@ -76,10 +76,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
-            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) "
-//            +
-//            "order by pa.filterCloseTime asc"
     )
     Page<BiddingPackage> filterAsc(@Param("companyId") Long companyId, @Param("query") String query,
                                    @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
@@ -90,7 +90,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                    String overCostEstimate,
                                    Integer full,
                                    List<String> userIds,
-                                   List<String> groups,
+                                   List<String> groups, String orgId,
                                    Date closeTimeStart, Date closeTimeEnd,
                                    Pageable pageable);
 
@@ -117,10 +117,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
             "  and (pa.filterCloseTime IS NULL or pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
-            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
-            "       or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) "
-//            +
-//            "order by pa.filterCloseTime desc"
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
+            "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) "
     )
     Page<BiddingPackage> filterByPartDesc(@Param("companyId") Long companyId, @Param("query") String query,
                                           @Param("state") List<String> state, @Param("biddingType") List<String> biddingType, @Param("partState") List<String> partState,
@@ -131,7 +131,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                           String overCostEstimate,
                                           Integer full,
                                           List<String> userIds,
-                                          List<String> groups,
+                                          List<String> groups, String orgId,
                                           Date closeTimeStart, Date closeTimeEnd,
                                           Pageable pageable);
 
@@ -158,10 +158,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
             "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
-            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
-            "       or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) "
-//            +
-//            "order by pa.filterCloseTime asc"
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
+            "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) "
     )
     Page<BiddingPackage> filterByPartAsc(@Param("companyId") Long companyId, @Param("query") String query,
                                          @Param("state") List<String> state, @Param("biddingType") List<String> biddingType, @Param("partState") List<String> partState,
@@ -172,7 +172,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                          String overCostEstimate,
                                          Integer full,
                                          List<String> userIds,
-                                         List<String> groups,
+                                         List<String> groups, String orgId,
                                          Date closeTimeStart, Date closeTimeEnd,
                                          Pageable pageable);
 
@@ -190,7 +190,9 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (pa.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and (pa.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
-            "  and ((s.grantType = 'User' and s.grantId = (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pa.createDate desc")
     Page<BiddingPackage> filterV2(@Param("companyId") Long companyId, @Param("code") List<String> code,
@@ -199,7 +201,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                   @Param("biddingPackageType") List<String> biddingPackageType, @Param("query") String query,
                                   Integer full,
                                   List<String> userIds,
-                                  List<String> groups,
+                                  List<String> groups, String orgId,
                                   Pageable pageable);
 
     Optional<BiddingPackage> findByCompanyIdAndCodeAndStatus(Long companyId, String code, int status);
@@ -316,7 +318,9 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "and (bid.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
             "and (bid.typeDocument in (:typeDocument) or COALESCE(:typeDocument, '#') = '#') " +
             "and (bip.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
-            "and ((s.grantType = 'User' and s.grantId in (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or bip.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by bip.createDate desc ")
     Page<BpBdInterface> filterByBiddingPackageAndBiddingDocument(@Param("companyId") Long companyId,
@@ -331,7 +335,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                                                  @Param("type") String type,
                                                                  Integer full,
                                                                  List<String> userIds,
-                                                                 List<String> groups,
+                                                                 List<String> groups, String orgId,
                                                                  Pageable pageable);
 
     @Query(value = "select distinct bpl.biddingPackageCode " +
@@ -541,7 +545,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     @Query(value = "SELECT bd " +
             "from BiddingPackage bd " +
             "where bd.companyId = :companyId " +
-            "and (bd.code in :codes or COALESCE(:codes, '#') = '#') " +
+            "and (bd.code in (:codes) or COALESCE(:codes, '#') = '#') " +
             "and bd.grantGroupId is null ")
     List<BiddingPackage> getAllByCodesNotGrantGroup(Long companyId, List<String> codes);
 }

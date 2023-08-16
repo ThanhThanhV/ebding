@@ -87,11 +87,13 @@ public class PermissionService implements Loggable {
 
         List<String> allowItems = new ArrayList<>(){{add(userId);}};
         int full = 0;
+        int follow = 0;
+        String organization = "#";
 
         if (scopes.containsKey(PolicyScopeEnum.VIEW_ALL.getValue())) {
             full = 1;
         }
-        else if (scopes.containsKey(PolicyScopeEnum.ASSIGNEE_ME.getValue())) {
+        if (scopes.containsKey(PolicyScopeEnum.ASSIGNEE_ME.getValue())) {
             // get user by uid --> get email
             if ((PurchaseRequisition.class.getSimpleName()).equals(refType)) {
                 String userEmail = userExternService.getLocalCacheUserById(companyId, userId);
@@ -101,8 +103,8 @@ public class PermissionService implements Loggable {
                 allowItems.add(userId);
             }
         }
-        else if (scopes.containsKey(PolicyScopeEnum.FOLLOW_PACKAGE.getValue())) {
-            // has, lấy được đanh sách PR theo gói thầu, nhưng khá phức tạp
+        if (!Collections.disjoint(List.of("FOLLOW_ORGANIZATION", "FOLLOW_PACKAGE"), scopes.keySet())) {
+            follow = 1;
         }
 
         List<String> groups = userExternService.getUserGroups(companyId, userId);
@@ -111,6 +113,8 @@ public class PermissionService implements Loggable {
                 .full(full)
                 .allowItems(allowItems)
                 .groups(groups)
+                .follow(follow)
+                .org(organization)
                 .build();
     }
 

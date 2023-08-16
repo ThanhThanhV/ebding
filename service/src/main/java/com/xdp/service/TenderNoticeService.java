@@ -134,12 +134,12 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         if (filter.getStartPost() == null && filter.getEndPost() == null) {
             data = repository.filterAndFindWithoutPostDate(letter, start, end,
                     filter.getBiddingCode(), filter.getStatus(),
-                    perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                    perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                     pageable);
         } else {
             data = repository.filterAndFind(letter, start, end, startPost, endPost,
                     filter.getBiddingCode(), filter.getStatus(),
-                    perm.getFull(), perm.getAllowItems(), perm.getGroups(),
+                    perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                     pageable);
         }
 

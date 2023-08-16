@@ -7,15 +7,17 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.util.List;
+import java.util.Set;
 
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
 public class PermissionResultDto {
     private Integer full;
     private List<String> allowItems;
     private List<String> groups;
+    private int follow;
+    private String org;
 }

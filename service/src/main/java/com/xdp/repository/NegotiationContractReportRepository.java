@@ -31,7 +31,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
     @Query(value = "select br " +
             "from NegotiationContractReport as br " +
             "left join Share s " +
-            "on br.id = s.refId and s.refType = 'NegotiationContractReport' " +
+            "on ((br.id = s.refId and s.refType = 'NegotiationContractReport') or (br.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where br.companyId = :companyId " +
             "  and br.status = 1 " +
             "  and ((lower(br.biddingCode) like concat('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
@@ -42,7 +42,9 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
             "  and (br.type = :type or COALESCE(:type, '#') = '#') " +
             "  and (br.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (br.vendorSelectionType in (:vendorSelectionType) or COALESCE(:vendorSelectionType, '#') = '#') " +
-            "and ((s.grantType = 'User' and s.grantId in (:userIds)) or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
+            "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
+            "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or br.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by br.createDate desc")
     Page<NegotiationContractReport> filter(@Param("companyId") Long companyId,
@@ -54,7 +56,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
                                            @Param("vendorSelectionType") List<String> vendorSelectionType,
                                            Integer full,
                                            List<String> userIds,
-                                           List<String> groups,
+                                           List<String> groups, int follow, String orgId,
                                            Pageable pageable);
 
     Optional<NegotiationContractReport> findByIdAndStateInAndStatus(String id, Set<String> states, int status);
