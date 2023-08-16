@@ -90,7 +90,7 @@ public class HandleSituationLetterService implements Loggable {
         HandleSituationLetter hsLetter = handleSituationLetterRepository.save(handleSituationLetter);
 
 //        create or update detail of handle situation letter
-        handleSituationDetailService.createOrUpdate(companyId, actorId, hsLetter.getId(), command.getHsDetails());
+        handleSituationDetailService.createOrUpdate(companyId, actorId, hsLetter.getId(), command.getHsDetails(), false);
         return hsLetter;
     }
 
@@ -123,7 +123,7 @@ public class HandleSituationLetterService implements Loggable {
         HandleSituationLetter letter = handleSituationLetterRepository.save(handleSituationLetter);
 
 //        create or update detail of handle situation letter
-        handleSituationDetailService.createOrUpdate(companyId, actorId, letter.getId(), command.getHsDetails());
+        handleSituationDetailService.createOrUpdate(companyId, actorId, letter.getId(), command.getHsDetails(), true);
         return letter;
     }
 
@@ -500,7 +500,7 @@ public class HandleSituationLetterService implements Loggable {
         Map<String, Object> map = new HashMap<>();
         map.put("biddingPackageCode", biddingPackageCode);
         map.put("situation", "RE_OFFER");
-        map.put("situationState", List.of("FEED_BACK"));
+        map.put("situationState", List.of("CONFIRMED", "FEED_BACK"));
         map.put("hasFeedBack", 1);
         List<BiddingPackageVendorDto> vendorDtos = biddingPackageVendorService.filterRelateQuotationDoc(companyId, userId, map);
         if(vendorDtos.isEmpty()){
