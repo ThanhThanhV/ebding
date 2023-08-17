@@ -513,16 +513,20 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         // nếu không tồn tại mã số thuế, vendor không tồn tại
         else {
             biddingPackageVendor.setState(BpVendorStateEnum.NO_CONTRACTOR.getValue());
-            //gui mail
-            Map<String, Object> mappers = new HashMap<>();
+            Optional<BiddingPackage> biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class).findByCompanyIdAndCodeAndStatus(
+                    companyId, biddingPackageVendor.getBiddingPackageCode(), ENTITY_ACTIVE);
+            if (biddingPackage.isPresent()) {
+                if (biddingPackage.get().getEmail() != null) {
+                    //gui mail
+                    Map<String, Object> mappers = new HashMap<>();
                     mappers.put("email", biddingPackageVendor.getEmail());
                     mappers.put("formalName", biddingPackageVendor.getFormalName());
                     mappers.put("taxIdentificationNumber", biddingPackageVendor.getTaxIdentificationNumber());
                     mappers.put("shortName", biddingPackageVendor.getShortName());
                     mappers.put("addressVendor", biddingPackageVendor.getAddressVendor());
 
-            Map<String, List<String>> buyerEmails = new HashMap<>();
-            buyerEmails.put(CC_EMAILS_KEY, Arrays.asList("ptttyb.hoatx@gmail.com"));
+                    Map<String, List<String>> buyerEmails = new HashMap<>();
+                    buyerEmails.put(CC_EMAILS_KEY, Arrays.asList(biddingPackage.get().getEmail()));
 
                     SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
                             .userId("system")
@@ -536,7 +540,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                             .build();
 
                     eventService.sendByTemplates(companyId, "system", command);
-        }
+                }
+            }
+            }
         this.repository.save(biddingPackageVendor);
 
         // gửi email thông báo tới email vendor chưa có tài khoản
