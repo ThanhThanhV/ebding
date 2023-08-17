@@ -14,7 +14,7 @@ import java.util.Optional;
 
 @Repository
 public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageLetter, String> {
-    @Query(value = "select bpl " +
+    @Query(value = "select DISTINCT bpl " +
             "from BiddingPackageLetter as bpl " +
             "left join Share s " +
             "on ((bpl.id = s.refId and s.refType = 'BiddingPackageLetter') or (bpl.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
@@ -44,7 +44,7 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
                                       List<String> groups, int follow, String orgId,
                                       Pageable pageable);
 
-    @Query(value = "select bpl " +
+    @Query(value = "select DISTINCT bpl " +
             "from BiddingPackageLetter as bpl " +
             "left join Share s " +
             "on ((bpl.id = s.refId and s.refType = 'BiddingPackageLetter') or (bpl.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +

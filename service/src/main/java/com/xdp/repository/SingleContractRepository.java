@@ -44,7 +44,7 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
             "")
     Page filterAndFindFail(Long companyId, String letter, Date start, Date end, Set<String> state, String character, String versionBidding, Set<String> syncStatus, Set<String> syncStatusPO, Pageable pageable);
 
-    @Query(value = "SELECT d " +
+    @Query(value = "SELECT DISTINCT d " +
             "from SingleContract d " +
             "left join Share s " +
             "on ((d.id = s.refId and s.refType = 'SingleContract') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +

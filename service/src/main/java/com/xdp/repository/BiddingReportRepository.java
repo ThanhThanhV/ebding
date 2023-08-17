@@ -16,7 +16,7 @@ import java.util.Optional;
 
 @Repository
 public interface BiddingReportRepository extends BaseRepo<BiddingReport, String> {
-    @Query(value = "select br " +
+    @Query(value = "select DISTINCT br " +
             "from BiddingReport as br " +
             "left join Share s " +
             "on ((br.id = s.refId and s.refType = 'BiddingReport') or (br.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +

@@ -16,7 +16,7 @@ import java.util.Set;
 
 @Repository
 public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionPlan, String> {
-    @Query(value = "select vsp " +
+    @Query(value = "select DISTINCT vsp " +
             "from VendorSelectionPlan vsp " +
             "left join Share s " +
             "on (" +
