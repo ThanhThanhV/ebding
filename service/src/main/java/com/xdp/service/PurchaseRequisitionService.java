@@ -903,15 +903,17 @@ public class PurchaseRequisitionService implements Loggable {
                 });
                 purchaseRequisitionRepository.save(purchaseRequisition);
 
-                ShareCreatesCommand cmd = ShareCreatesCommand.builder()
-                        .refType(PurchaseRequisition.class.getSimpleName())
-                        .refId(purchaseRequisition.getPrNumber())
-                        .biddingPackageCode(null)
-                        .grantType("Org")
-                        .grantIds(orgs)
-                        .access(List.of(Constants.SHARE_ACCESS_READ))
-                        .build();
-                StaticContextAccessor.getBean(ShareService.class).grantData(companyId, "system", cmd);
+                if (orgs.isEmpty()) {
+                    ShareCreatesCommand cmd = ShareCreatesCommand.builder()
+                            .refType(PurchaseRequisition.class.getSimpleName())
+                            .refId(purchaseRequisition.getPrNumber())
+                            .biddingPackageCode(null)
+                            .grantType("Org")
+                            .grantIds(orgs)
+                            .access(List.of(Constants.SHARE_ACCESS_READ))
+                            .build();
+                    StaticContextAccessor.getBean(ShareService.class).grantData(companyId, "system", cmd);
+                }
             }
         });
         return null;
