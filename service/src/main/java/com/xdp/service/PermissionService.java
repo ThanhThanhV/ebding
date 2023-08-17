@@ -23,6 +23,7 @@ import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.PermissionDefineRepository;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.GrantActionEnum;
+import com.xdp.utils.enums.PermissionDefEnum;
 import com.xdp.utils.enums.PolicyScopeEnum;
 import com.xdp.utils.enums.SmbActionEnum;
 import io.vertx.core.buffer.Buffer;
@@ -128,7 +129,8 @@ public class PermissionService implements Loggable {
 
 
     public List<PermissionDto> list(Long cid, String uid) {
-        List<PermissionDefine> permissionDefines = permissionDefineRepository.findAll();
+//        List<PermissionDefine> permissionDefines = permissionDefineRepository.findAll();
+        List<PermissionDefine> permissionDefines = PermissionDefEnum.getList();
 
         if (permissionDefines.isEmpty()) return new ArrayList<>();
 
@@ -136,23 +138,29 @@ public class PermissionService implements Loggable {
 
         permissionDefines.forEach(item -> {
             String key = item.getRefType() + "." + (item.getRefId() == null ? "" : item.getRefId());
+            List<String> codes = new ArrayList<String>(Arrays.asList(item.getScope().split(",")));
+            List<PermissionDto.Scope> gScopes = new ArrayList<>();
+            codes.forEach(cope -> {
+                gScopes.add(
+                        PermissionDto.Scope.builder()
+                                .code(cope)
+                                .name(MessageContext.getMessage(cope.toLowerCase(), LocaleContextHolder.getLocale()))
+                                .actions(item.getActionList())
+                                .build()
+                );
+            });
+
             if (!content.containsKey(key)) {
                 content.put(key,
                         PermissionDto.builder()
                                 .refType(item.getRefType())
                                 .refId(item.getRefId())
                                 .name(MessageContext.getMessage(item.getRefName(), LocaleContextHolder.getLocale()))
-                                .scopes(List.of(
-                                        PermissionDto.Scope.builder()
-                                                .code(item.getScope())
-                                                .name(MessageContext.getMessage(item.getScopeName(), LocaleContextHolder.getLocale()))
-                                                .actions(item.getActionList())
-                                                .build()
-                                        ))
+                                .scopes(gScopes)
                                 .build());
             }
             else {
-                List<PermissionDto.Scope> scopes = new ArrayList<>(content.get(key).getScopes());
+                /*List<PermissionDto.Scope> scopes = new ArrayList<>(content.get(key).getScopes());
                 scopes.add(
                         PermissionDto.Scope.builder()
                         .code(item.getScope())
@@ -161,7 +169,7 @@ public class PermissionService implements Loggable {
                         .build()
                 );
 
-                content.get(key).setScopes(scopes);
+                content.get(key).setScopes(scopes);*/
             }
         });
 
