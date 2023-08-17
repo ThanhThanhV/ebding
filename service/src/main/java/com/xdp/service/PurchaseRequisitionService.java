@@ -832,31 +832,86 @@ public class PurchaseRequisitionService implements Loggable {
             Log.error("PurchaseRequisition not found");
             return null;
         }
-        HashMap res = employeeExternService.getDetailByCode(companyId, purchaseRequisition.getBuyer());
-        if (res != null) {
-            String email = (String) res.getOrDefault("email", null);
-            if (email != null) {
-                purchaseRequisition.setBuyerEmail(email);
-                purchaseRequisitionRepository.save(purchaseRequisition);
-                return email;
+
+        Set<String> members = new HashSet<>();
+        members.add(purchaseRequisition.getBuyer());
+        if (purchaseRequisition.getRequester() != null)
+            members.add(purchaseRequisition.getRequester());
+
+        members.forEach(empCode -> {
+            HashMap res = employeeExternService.getDetailByCode(companyId, empCode);
+            if (res != null) {
+                String email = (String) res.getOrDefault("email", null);
+                String userId = (String) res.getOrDefault("userId", null);
+                if (email != null) {
+                    if (empCode.equals(purchaseRequisition.getBuyer())) {
+                        purchaseRequisition.setBuyerEmail(email);
+                        purchaseRequisition.setBuyerUid(userId);
+                    }
+                    if (empCode.equals(purchaseRequisition.getRequester())) {
+                        purchaseRequisition.setRequesterEmail(email);
+                        purchaseRequisition.setRequesterUid(userId);
+                    }
+                }
             }
-        }
-        Log.info(res.toString());
-        return null;
+        });
+        return purchaseRequisitionRepository.save(purchaseRequisition);
     }
 
     public Object updateAllBuyerForPR(Long companyId) {
         List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyId(companyId);
         purchaseRequisitions.forEach(purchaseRequisition -> {
-            if (purchaseRequisition.getBuyerEmail() == null) {
-                HashMap res = employeeExternService.getDetailByCode(companyId, purchaseRequisition.getBuyer());
-                if (res != null) {
-                    String email = (String) res.getOrDefault("email", null);
-                    if (email != null) {
-                        purchaseRequisition.setBuyerEmail(email);
-                        purchaseRequisitionRepository.save(purchaseRequisition);
+            if (purchaseRequisition.getBuyerUid() == null || purchaseRequisition.getRequesterUid() == null) {
+                Set<String> members = new HashSet<>();
+                members.add(purchaseRequisition.getBuyer());
+                if (purchaseRequisition.getRequester() != null)
+                    members.add(purchaseRequisition.getRequester());
+
+                List<String> orgs = new ArrayList<>();
+
+                members.forEach(empCode -> {
+                    HashMap res = employeeExternService.getDetailByCode(companyId, empCode);
+                    if (res != null) {
+                        String email = (String) res.getOrDefault("email", null);
+                        String userId = (String) res.getOrDefault("userId", null);
+                        String orgCode = (String) res.getOrDefault("orgCode", null);
+                        if (email != null) {
+                            if (empCode.equals(purchaseRequisition.getBuyer())) {
+                                purchaseRequisition.setBuyerEmail(email);
+                                purchaseRequisition.setBuyerUid(userId);
+                            }
+                            if (empCode.equals(purchaseRequisition.getRequester())) {
+                                purchaseRequisition.setRequesterEmail(email);
+                                purchaseRequisition.setRequesterUid(userId);
+                            }
+                        }
+                        if (orgCode != null) {
+                            orgs.add(String.format("/%s/", orgCode));
+                        }
+                        if (userId != null) {
+                            ShareCreateCommand cmd = ShareCreateCommand.builder()
+                                    .refType(PurchaseRequisition.class.getSimpleName())
+                                    .refId(purchaseRequisition.getPrNumber())
+                                    .biddingPackageCode(null)
+                                    .grantType("User")
+                                    .grantId(userId)
+                                    .access(List.of(Constants.SHARE_ACCESS_OWNER))
+                                    .build();
+                            StaticContextAccessor.getBean(ShareService.class).updateOrCreate(companyId, "system", cmd);
+                        }
                     }
-                }
+                });
+                purchaseRequisitionRepository.save(purchaseRequisition);
+
+                ShareCreatesCommand cmd = ShareCreatesCommand.builder()
+                        .refType(PurchaseRequisition.class.getSimpleName())
+                        .refId(purchaseRequisition.getPrNumber())
+                        .biddingPackageCode(null)
+                        .grantType("Org")
+                        .grantIds(orgs)
+                        .access(List.of(Constants.SHARE_ACCESS_READ))
+                        .build();
+                StaticContextAccessor.getBean(ShareService.class).grantData(companyId, "system", cmd);
             }
         });
         return null;
@@ -877,5 +932,51 @@ public class PurchaseRequisitionService implements Loggable {
                 }
             }
         });
+    }
+
+    // grant permission
+    public PurchaseRequisition grantUserAndOrg(Long companyId, String biddingPackageCode, String prNumber) {
+        PurchaseRequisition purchaseRequisition = purchaseRequisitionRepository.findByCompanyIdAndPrNumber(companyId, prNumber).orElse(null);
+        if (purchaseRequisition != null) {
+            Set<String> members = new HashSet<>();
+            members.add(purchaseRequisition.getBuyer());
+            if (purchaseRequisition.getRequester() != null)
+                members.add(purchaseRequisition.getRequester());
+            List<String> orgs = new ArrayList<>();
+            members.forEach(empCode -> {
+                HashMap res = employeeExternService.getDetailByCode(companyId, empCode);
+                if (res != null) {
+                    String userId = (String) res.getOrDefault("userId", null);
+                    String orgCode = (String) res.getOrDefault("orgCode", null);
+                    if (orgCode != null) {
+                        orgs.add(String.format("/%s/", orgCode));
+                    }
+                    if (userId != null) {
+                        ShareCreateCommand cmd = ShareCreateCommand.builder()
+                                .refType(PurchaseRequisition.class.getSimpleName())
+                                .refId(prNumber)
+                                .biddingPackageCode(biddingPackageCode)
+                                .grantType("User")
+                                .grantId(userId)
+                                .access(List.of(Constants.SHARE_ACCESS_OWNER))
+                                .build();
+                        StaticContextAccessor.getBean(ShareService.class).updateOrCreate(companyId, "system", cmd);
+                    }
+                }
+            });
+
+            // make share
+            ShareCreatesCommand cmd = ShareCreatesCommand.builder()
+                    .refType(PurchaseRequisition.class.getSimpleName())
+                    .refId(prNumber)
+                    .biddingPackageCode(biddingPackageCode)
+                    .grantType("Org")
+                    .grantIds(orgs)
+                    .access(List.of(Constants.SHARE_ACCESS_READ))
+                    .build();
+            StaticContextAccessor.getBean(ShareService.class).grantData(companyId, "system", cmd);
+        }
+
+        return purchaseRequisition;
     }
 }
