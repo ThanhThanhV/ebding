@@ -17,7 +17,7 @@ public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, St
     Optional<DocumentAppraisalReport> findByCompanyIdAndIdAndStatus
             (Long companyId, String documentAppraisalReportId, int status);
 
-    @Query(value = "select dar " +
+    @Query(value = "select DISTINCT dar " +
             "from DocumentAppraisalReport as dar " +
             "left join Share s " +
             "on ((dar.id = s.refId and s.refType = 'DocumentAppraisalReport') or (dar.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +

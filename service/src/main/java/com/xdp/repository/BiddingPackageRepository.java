@@ -16,7 +16,7 @@ import java.util.Optional;
 
 @Repository
 public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, String> {
-    @Query(value = "select pa " +
+    @Query(value = "select DISTINCT pa " +
             "from BiddingPackage pa " +
             "left join Share s " +
             "on pa.code = s.refId and s.refType = 'BiddingPackage' " +
@@ -55,7 +55,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                     Date closeTimeStart, Date closeTimeEnd,
                                     Pageable pageable);
 
-    @Query(value = "select pa " +
+    @Query(value = "select DISTINCT pa " +
             "from BiddingPackage pa " +
             "left join Share s " +
             "on pa.code = s.refId and s.refType = 'BiddingPackage' " +
@@ -94,7 +94,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                    Date closeTimeStart, Date closeTimeEnd,
                                    Pageable pageable);
 
-    @Query(value = "select pa " +
+    @Query(value = "select DISTINCT pa " +
             "from BiddingPackage pa " +
             "inner join BiddingPackagePart bpp " +
             "on pa.code = bpp.biddingPackageCode " +
@@ -135,7 +135,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                           Date closeTimeStart, Date closeTimeEnd,
                                           Pageable pageable);
 
-    @Query(value = "select pa " +
+    @Query(value = "select DISTINCT pa " +
             "from BiddingPackage pa " +
             "inner join BiddingPackagePart bpp " +
             "on pa.code = bpp.biddingPackageCode " +
@@ -176,7 +176,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                          Date closeTimeStart, Date closeTimeEnd,
                                          Pageable pageable);
 
-    @Query(value = "select pa " +
+    @Query(value = "select DISTINCT pa " +
             "from BiddingPackage pa " +
             "left join Share s " +
             "on pa.code = s.refId and s.refType = 'BiddingPackage' " +
@@ -255,7 +255,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "                        'APPOINTING_DOMESTIC_CONTRACTOR')")
     List<BpBdInterface> filterBpForTenderInvitationLetter(@Param("companyId") Long companyId, @Param("query") String query);
 
-    @Query(value = "select bip.id as biddingPackageId," +
+    @Query(value = "select DISTINCT bip.id as biddingPackageId," +
             " bip.code as biddingPackageCode," +
             " bip.name as biddingPackageName,  " +
             " bid.bidCoverValue as bidCoverValue," +
