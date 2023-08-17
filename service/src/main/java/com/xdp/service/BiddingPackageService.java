@@ -489,6 +489,10 @@ public class BiddingPackageService implements Loggable {
                 .build();
         applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
 
+        // share to create-by
+        List<String> prNumers = List.of(biddingPackage.getPrNumbers().split(","));
+        shareForOwerInPr(companyId, biddingPackage.getCode(), new HashSet<>(prNumers));
+
         return biddingPackage;
     }
 
@@ -1930,17 +1934,9 @@ public class BiddingPackageService implements Loggable {
         eventService.sendByTemplates(companyId, "system", command);
     }
 
-    public HashMap<String, Object> grantPermission(Long companyId, String biddingPackageCode) {
+    public HashMap<String, Object> grantPermissionForMember(Long companyId, String biddingPackageCode) {
         List<String> userIds = new ArrayList<>();
         List<String> emailHasAccounts = new ArrayList<>();
-
-        BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, biddingPackageCode)
-                .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
-
-        if (biddingPackage.getGrantGroupId() == null) {
-            biddingPackage.setGrantGroupId(this.grantToGroup(companyId, biddingPackage.getCreateBy(), biddingPackage.getCode()));
-            biddingPackage = biddingPackageRepository.save(biddingPackage);
-        }
 
         HashMap teamMembers = this.getDeploymentMembers(companyId, "system", biddingPackageCode);
         List<String> memberEmails = MapperUtils.map(teamMembers.get("memberEmails"), List.class);
@@ -1960,18 +1956,7 @@ public class BiddingPackageService implements Loggable {
 
         // grant permission for group
         if (!userIds.isEmpty()) {
-            List<HashMap> requestData = new ArrayList<>();
-            userIds.forEach(userId -> {
-                requestData.add(new HashMap<>() {{
-                    put("userId", userId);
-                    put("dataScope", null);
-                    put("status", 1);
-                }});
-            });
-
-            if (biddingPackage.getGrantGroupId() != null) {
-                userExternService.putGrantGroupUsers(companyId, biddingPackage.getGrantGroupId(), requestData);
-            }
+            makeShare(companyId, "system", biddingPackageCode, new HashSet<>(userIds), Constants.SHARE_ACCESS_READ);
         }
 
         return new HashMap<String, Object>() {{
@@ -1992,5 +1977,69 @@ public class BiddingPackageService implements Loggable {
         biddingPackageRepository.saveAll(biddingPackages);
 
         return new HashMap<>();
+    }
+
+    public void makeShare(Long companyId, String uid, String code, Set<String> userIds, String scope) {
+        ShareCreatesCommand cmd = ShareCreatesCommand.builder()
+                .refType(BiddingPackage.class.getSimpleName())
+                .refId(code)
+                .biddingPackageCode(code)
+                .grantType("User")
+                .grantIds(new ArrayList<>(userIds))
+                .access(List.of(scope == null ? Constants.SHARE_ACCESS_READ: scope))
+                .build();
+        StaticContextAccessor.getBean(ShareService.class).grantData(companyId, "system", cmd);
+
+        if (Constants.SHARE_ACCESS_OWNER.equals(scope)) {
+            // share organization
+            List<String> orgs = new ArrayList<>();
+            userIds.forEach(userId -> {
+                HashMap<String, Object> emp = userExternService.getEmployeeById(companyId, userId);
+                if (emp == null) return;
+                String orgCode = (String) emp.getOrDefault("orgCode", null);
+                if (orgCode != null) {
+                    orgs.add(String.format("/%s/", orgCode));
+                }
+            });
+            if (orgs.isEmpty()) return;
+
+            ShareCreatesCommand orgCmd = ShareCreatesCommand.builder()
+                    .refType(BiddingPackage.class.getSimpleName())
+                    .refId(code)
+                    .biddingPackageCode(code)
+                    .grantType("Org")
+                    .grantIds(orgs)
+                    .access(List.of(Constants.SHARE_ACCESS_READ))
+                    .build();
+            StaticContextAccessor.getBean(ShareService.class).grantData(companyId, "system", orgCmd);
+        }
+    }
+
+    public void shareForOwerInPr(Long companyId, String biddingPackageCode, Set<String> prNumers) {
+        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndStatusAndPrNumberIn(
+                companyId, Constants.ENTITY_ACTIVE, prNumers);
+        Set<String> users = new HashSet<>();
+        purchaseRequisitions.forEach(purchaseRequisition -> {
+            if (purchaseRequisition.getBuyerUid() != null)
+                users.add(purchaseRequisition.getBuyerUid());
+
+            if (purchaseRequisition.getRequesterUid() != null)
+                users.add(purchaseRequisition.getRequesterUid());
+        });
+        makeShare(companyId, "system", biddingPackageCode, users, Constants.SHARE_ACCESS_OWNER);
+    }
+
+    public BiddingPackage grantAll(Long companyId, String code) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, code)
+                .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+
+        // share to create-by
+        List<String> prNumers = List.of(biddingPackage.getPrNumbers().split(","));
+        shareForOwerInPr(companyId, biddingPackage.getCode(), new HashSet<>(prNumers));
+
+        // share to member
+        this.grantPermissionForMember(companyId, code);
+
+        return biddingPackage;
     }
 }

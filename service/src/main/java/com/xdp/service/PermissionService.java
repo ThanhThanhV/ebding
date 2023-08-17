@@ -225,7 +225,7 @@ public class PermissionService implements Loggable {
             String biddingPackageCode = (String) cmd.get("biddingPackageCode");
 
             if (refType.equals(PolicyAndDeploy.class.getSimpleName())) {
-                StaticContextAccessor.getBean(BiddingPackageService.class).grantPermission(companyId, biddingPackageCode);
+                StaticContextAccessor.getBean(BiddingPackageService.class).grantPermissionForMember(companyId, biddingPackageCode);
             }
         }
     }
