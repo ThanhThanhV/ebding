@@ -8,8 +8,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.persistence.Column;
-import java.math.BigDecimal;
 import java.util.Date;
 import java.util.List;
 
@@ -26,6 +24,7 @@ public class BiddingPackageVendorDto {
     private String taxIdentificationNumber;
     private String representative; // người đại diện
     private String email;
+    private String addressVendor;
     private String phoneNumber;
     private String state; //CONFIRMED, REJECTED, PENDING, DRAFT - default
     private String userId;

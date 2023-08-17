@@ -34,6 +34,8 @@ public class BidsBaseInfo extends PersistableEntity<String> {
 
     @Column(columnDefinition = "nvarchar(255)")
     private String formalName;
+    @Column(columnDefinition = "nvarchar(255)")
+    private String shortName;
 
     //    so luong ban goc, ban chup ho so du thau
     @Column(columnDefinition = "nvarchar(255)")

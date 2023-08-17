@@ -50,6 +50,7 @@ public class BidsBaseInfoService implements Loggable {
                     .bidsOpenReportId(bidsOpenReportId)
                     .vendorCode(item.getVendorCode())
                     .formalName(item.getFormalName())
+                    .shortName(item.getShortName())
                     .bidsOriginCopyNumber(item.getBidsOriginCopyNumber())
                     .effectiveBids(item.getEffectiveBids())
                     .bidGuarantee(item.getBidGuarantee())
