@@ -855,7 +855,12 @@ public class PurchaseRequisitionService implements Loggable {
                 }
             }
         });
-        return purchaseRequisitionRepository.save(purchaseRequisition);
+
+        PurchaseRequisition newPurchaseRequisition = purchaseRequisitionRepository.save(purchaseRequisition);
+
+        grantUserAndOrg(companyId, null, newPurchaseRequisition.getPrNumber());
+
+        return newPurchaseRequisition;
     }
 
     public Object updateAllBuyerForPR(Long companyId) {
@@ -888,7 +893,7 @@ public class PurchaseRequisitionService implements Loggable {
                         if (orgCode != null) {
                             orgs.add(String.format("/%s/", orgCode));
                         }
-                        if (userId != null) {
+                        /*if (userId != null) {
                             ShareCreateCommand cmd = ShareCreateCommand.builder()
                                     .refType(PurchaseRequisition.class.getSimpleName())
                                     .refId(purchaseRequisition.getPrNumber())
@@ -898,12 +903,12 @@ public class PurchaseRequisitionService implements Loggable {
                                     .access(List.of(Constants.SHARE_ACCESS_OWNER))
                                     .build();
                             StaticContextAccessor.getBean(ShareService.class).updateOrCreate(companyId, "system", cmd);
-                        }
+                        }*/
                     }
                 });
                 purchaseRequisitionRepository.save(purchaseRequisition);
 
-                if (orgs.isEmpty()) {
+                /*if (orgs.isEmpty()) {
                     ShareCreatesCommand cmd = ShareCreatesCommand.builder()
                             .refType(PurchaseRequisition.class.getSimpleName())
                             .refId(purchaseRequisition.getPrNumber())
@@ -913,7 +918,8 @@ public class PurchaseRequisitionService implements Loggable {
                             .access(List.of(Constants.SHARE_ACCESS_READ))
                             .build();
                     StaticContextAccessor.getBean(ShareService.class).grantData(companyId, "system", cmd);
-                }
+                }*/
+                grantUserAndOrg(companyId, null, purchaseRequisition.getPrNumber());
             }
         });
         return null;
