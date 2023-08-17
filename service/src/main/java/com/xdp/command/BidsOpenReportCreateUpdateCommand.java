@@ -67,6 +67,7 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
     public static class BidsBaseInfoCreateUpdateCommand implements Serializable {
         private String vendorCode;
         private String formalName;
+        private String shortName;
         private String bidsOriginCopyNumber;
         private String effectiveBids;
         private String bidGuarantee;
