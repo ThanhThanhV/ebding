@@ -1025,7 +1025,9 @@ public class BiddingPackageService implements Loggable {
 
         biddingPackage.setOpenTime(openBiddingDate);
         biddingPackage.setCloseTime(closeBiddingDate);
-        biddingPackage.setFilterCloseTime(closeBiddingDate);
+        if (biddingPackage.getNewCloseTime() == null ){
+            biddingPackage.setFilterCloseTime(closeBiddingDate);
+        }
         if (!StringUtils.isEmpty(nextState)) {
             if (!BiddingPackageEnum.EXTEND.getValue().equals(biddingPackage.getState())) {
                 biddingPackage.setState(nextState);
