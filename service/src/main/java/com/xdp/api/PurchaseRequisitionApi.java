@@ -168,5 +168,13 @@ public class PurchaseRequisitionApi {
                                               @RequestHeader("uid") String userId) {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.updateAllBuyerForPR(companyId));
     }
+
+    @PostMapping("/grant-user-org/{prNumber}")
+    @ActionMapping(action = {EBidPermission.ADMIN})
+    public ResponseEntity grantUserAndOrg(@RequestHeader("cid") Long companyId,
+                                          @RequestHeader("uid") String userId,
+                                          @PathVariable String prNumber) {
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.grantUserAndOrg(companyId, null, prNumber));
+    }
 }
 

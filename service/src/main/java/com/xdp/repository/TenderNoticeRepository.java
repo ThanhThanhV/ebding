@@ -29,7 +29,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
 
     Optional<TenderNotice> findByBiddingCodeAndTypeAndStatusIn(String biddingCode, String type, Set<Integer> status);
 
-    @Query(value = "SELECT d " +
+    @Query(value = "SELECT DISTINCT d " +
             "from TenderNotice d " +
             "left join Share s " +
             "on ((d.id = s.refId and s.refType = 'TenderNotice') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
@@ -69,7 +69,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
                        Date startPost, Date endPost, Set<String> selectVendorType,
                        Set<String> biddingCode, Set<Integer> status, Pageable pageable);
 
-    @Query(value = "SELECT d " +
+    @Query(value = "SELECT DISTINCT d " +
             "from TenderNotice d " +
             "left join Share s " +
             "on ((d.id = s.refId and s.refType = 'TenderNotice') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +

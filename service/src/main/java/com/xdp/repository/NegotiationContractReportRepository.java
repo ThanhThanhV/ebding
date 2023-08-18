@@ -28,7 +28,7 @@ public interface NegotiationContractReportRepository extends JpaRepository<Negot
 
     List<NegotiationContractReport> findByTypeAndBiddingCodeAndStateNotInAndStatusAndTaskIsNullOrderByCreateDateDesc(String type, String biddingCode, Set<String> state, int status);
 
-    @Query(value = "select br " +
+    @Query(value = "select DISTINCT br " +
             "from NegotiationContractReport as br " +
             "left join Share s " +
             "on ((br.id = s.refId and s.refType = 'NegotiationContractReport') or (br.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +

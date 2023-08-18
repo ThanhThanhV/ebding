@@ -309,14 +309,14 @@ public class BiddingPackageApi {
         }
     }
 
-    @PostMapping("/grant-permission/{code}")
+    @PostMapping("/grant-permission-member/{code}")
     @ActionMapping(action = {EBidPermission.GRANT, EBidPermission.ADMIN})
-    public ResponseEntity grantPermission(@RequestHeader("cid") Long companyId,
+    public ResponseEntity grantPermissionForMember(@RequestHeader("cid") Long companyId,
                                           @RequestHeader("uid") String userId,
                                           @PathVariable("code") String biddingPackageCode) {
 
         try {
-            return ResponseUtils.handlerSuccess(biddingPackageService.grantPermission(companyId, biddingPackageCode));
+            return ResponseUtils.handlerSuccess(biddingPackageService.grantPermissionForMember(companyId, biddingPackageCode));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
@@ -330,6 +330,19 @@ public class BiddingPackageApi {
 
         try {
             return ResponseUtils.handlerSuccess(biddingPackageService.migrateGrantGroup(companyId, userId, cmd));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/grant/{code}")
+    @ActionMapping(action = {EBidPermission.GRANT, EBidPermission.ADMIN})
+    public ResponseEntity grantAll(@RequestHeader("cid") Long companyId,
+                                          @RequestHeader("uid") String userId,
+                                          @PathVariable("code") String biddingPackageCode) {
+
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageService.grantAll(companyId, biddingPackageCode));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }

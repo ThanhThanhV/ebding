@@ -16,7 +16,7 @@ import java.util.Set;
 
 @Repository
 public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisition, String> {
-    @Query(value = "select pr " +
+    @Query(value = "select DISTINCT pr " +
             "from PurchaseRequisition pr " +
             "left join Share s " +
             "on pr.prNumber = s.refId and s.refType = 'PurchaseRequisition' " +
@@ -97,7 +97,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     )
     List<PurchaseRequisition> findAvailablePrByType(@Param("companyId") Long companyId, @Param("prIds") List<String> prIds);
 
-    @Query(value = "select pr " +
+    @Query(value = "select DISTINCT pr " +
             "from PurchaseRequisition pr " +
             "left join Share s " +
             "on pr.prNumber = s.refId and s.refType = 'PurchaseRequisition' " +
@@ -134,7 +134,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     @Query(value = "select pr " +
             " from PurchaseRequisition pr " +
             "where pr.companyId = :companyId "  +
-            "and pr.buyerEmail is null " +
+            "and (pr.buyerUid is null or pr.requesterUid is null) " +
             "and pr.status = 1 ")
     List<PurchaseRequisition> findByCompanyId(Long companyId);
 }

@@ -30,7 +30,7 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "DESC")
     List<BiddingDocument> findByType(String type);
 
-    @Query(value = "SELECT d " +
+    @Query(value = "SELECT DISTINCT d " +
             "from BiddingDocument d " +
             "left join Share s " +
             "on ((d.id = s.refId and s.refType = 'BiddingDocument') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
