@@ -322,7 +322,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or bip.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
-            "order by bip.createDate desc ")
+            "")
     Page<BpBdInterface> filterByBiddingPackageAndBiddingDocument(@Param("companyId") Long companyId,
                                                                  @Param("query") String query,
                                                                  @Param("biddingDocumentState") List<String> biddingDocumentState,
