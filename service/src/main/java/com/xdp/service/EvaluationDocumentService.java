@@ -1752,6 +1752,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             dto.setEvaluationDate(evaluationDate);
             dto.setEvaluationName(evaluationName);
             dto.setEvaluationType(evaluationType);
+            dto.setChange(evaluationDocument.get(0).getIsChange());
             dto.setDetails(listResult);
         } else {
             Map<String, Boolean> checkItemDup = new HashMap<>();
@@ -1801,6 +1802,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             dto.setEvaluationName(evaluationName);
             dto.setEvaluationType(evaluationType);
             dto.setDetails(listResult);
+            dto.setChange(evaluationDocument.get(0).getIsChange());
         }
         return dto;
     }

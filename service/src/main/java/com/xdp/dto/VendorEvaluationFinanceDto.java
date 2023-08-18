@@ -27,5 +27,6 @@ public class VendorEvaluationFinanceDto {
     private String result;
     private String rank;
     private String id;
+    private Boolean change;
     private List<VendorEvaluationFinancePartDto> details;
 }
