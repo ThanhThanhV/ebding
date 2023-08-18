@@ -19,6 +19,7 @@ public class EvaluationTypeDto {
     private String id;
     private String evaluationFormId;
     private boolean isForBidding;
+    private boolean isChange;
     private String evaluationMethod;
     private String score;
     private String scoreTech;
