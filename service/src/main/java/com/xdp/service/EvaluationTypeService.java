@@ -220,6 +220,7 @@ public class EvaluationTypeService implements Loggable {
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())
                         .isForBidding(command.isForBidding())
+                        .isChange(command.isChange())
                         .evaluationMethod(command.getEvaluationMethod())
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
