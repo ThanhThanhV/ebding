@@ -1005,6 +1005,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .keyFinance(i.getKeyFinance())
                         .vendorCode(i.getVendorCode())
                         .value(i.getValue()) // lưu về giá
+                        .text(i.getText())
                         .score(i.getScore())
                         .maxScore(i.getMaxScore())
                         .minScore(i.getMinScore())
@@ -1217,6 +1218,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .keyFinance(i.getKeyFinance())
                         .vendorCode(i.getVendorCode())
                         .value(i.getValue()) // lưu về giá
+                        .text(i.getText())
                         .score(i.getScore())
                         .maxScore(i.getMaxScore())
                         .minScore(i.getMinScore())
@@ -1370,6 +1372,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     if (i.getId() != null && i.getId().equals(evaluationDocumentDetail.getId())) {
                         evaluationDocumentDetail.setNote(i.getNote());
                         evaluationDocumentDetail.setValue(i.getValue());
+                        evaluationDocumentDetail.setText(i.getText());
                         evaluationDocumentDetail.setVendorCode(i.getVendorCode());
                         evaluationDocumentDetail.setPass(i.getPass());
                         evaluationDocumentDetail.setScore(i.getScore());
@@ -1679,6 +1682,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .vendorCode(evaluationDocumentIds.get(evaluationId).getVendorCode())
                             .partCode(evaluationDocumentIds.get(evaluationId).getPartCode())
                             .keyFinance(i.getShortenCode())
+                            .text(i.getText())
                             .belong(i.getBelong())
                             .build();
 
