@@ -25,6 +25,7 @@ public class EvaluationDocumentDetailCommand implements Serializable {
     private String evaluationId;
     private String evaluationCode;
     private BigDecimal value;
+    private String text;
     private String keyFinance;
     private String vendorCode;
     private String partCode;
