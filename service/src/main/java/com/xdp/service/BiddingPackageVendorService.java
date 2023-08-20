@@ -28,6 +28,9 @@ import com.xdp.utils.enums.*;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFFont;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -37,7 +40,18 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.activation.DataHandler;
+import javax.activation.DataSource;
+import javax.activation.FileDataSource;
 import javax.annotation.PostConstruct;
+import javax.mail.BodyPart;
+import javax.mail.MessagingException;
+import javax.mail.Multipart;
+import javax.mail.internet.MimeBodyPart;
+import javax.mail.internet.MimeMultipart;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
@@ -45,7 +59,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
-import static com.xdp.utils.constant.Constants.*;
+import static com.xdp.utils.constant.Constants.CC_EMAILS_KEY;
+import static com.xdp.utils.constant.Constants.EMAILS_KEY;
 
 
 @Service
@@ -477,6 +492,23 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return vendor;
     }
 
+
+    private void addAttachment(Multipart multipart, String filePath, String fileName) {
+        DataSource source = null;
+        File file = new File(filePath + "/" + fileName);
+        if (file.exists() && !file.isDirectory()) {
+            source = new FileDataSource(filePath + "/" + fileName);
+            BodyPart messageBodyPart = new MimeBodyPart();
+            try {
+                messageBodyPart.setDataHandler(new DataHandler(source));
+                messageBodyPart.setFileName(fileName);
+                multipart.addBodyPart(messageBodyPart);
+            } catch (MessagingException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
     public void mappingVendor(Long companyId, BiddingPackageVendor biddingPackageVendor) {
         if (biddingPackageVendor.getTaxIdentificationNumber() == null) {
             throw new BusinessException(ValidationCode.tax_identification_number_is_empty);
@@ -524,6 +556,74 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     mappers.put("taxIdentificationNumber", biddingPackageVendor.getTaxIdentificationNumber());
                     mappers.put("shortName", biddingPackageVendor.getShortName());
                     mappers.put("addressVendor", biddingPackageVendor.getAddressVendor());
+
+                    Multipart multipart = new MimeMultipart();
+                    // Create file excel
+                    String[] headerTexts = {
+                            "Name1\nTên viết tắt BP\nViết hoa\n(40 ký tự)",
+                            "Fullname\nName 2 + Name 3 + Name 4\nTên đầy đủ BP\n" +
+                                    "(120 ký tự, thông tin này sẽ được sử dụng trong các chứng từ như Hóa đơn đỏ, chứng từ xuất kho,...)",
+                            "Fullstreet\nStreet + Street 2 + Street 3 + Street 4 + Street 5\n" +
+                                    "Mô tả địa chỉ gồm: Số nhà+ Tên Đường + Phường hoặc Xã\n" +
+                                    "(200 ký tự, thông tin này sẽ được sử dụng trong các chứng từ như Hóa đơn đỏ, chứng từ xuất kho,...)",
+                            "E-Mail\nĐịa chỉ email\n(241 ký tự)",
+                            "Tax Number\nMã số thuế\n(60 ký tự)"
+                    };
+                    try {
+                        Workbook workbook = new XSSFWorkbook();
+                        Sheet sheet = workbook.createSheet("Sheet1");
+                        sheet.setColumnWidth(0, 5000);
+                        sheet.setColumnWidth(1, 12000);
+                        sheet.setColumnWidth(2, 12000);
+                        sheet.setColumnWidth(3, 8000);
+                        sheet.setColumnWidth(4, 5000);
+
+                        Row header = sheet.createRow(0);
+                        CellStyle headerStyle = workbook.createCellStyle();
+                        headerStyle.setAlignment(HorizontalAlignment.LEFT);
+                        XSSFFont font = ((XSSFWorkbook) workbook).createFont();
+                        font.setFontName("Arial");
+                        font.setBold(true);
+                        headerStyle.setFont(font);
+
+                        for (int i = 0; i < headerTexts.length; i++) {
+                            Cell headerCell = header.createCell(i);
+                            headerCell.setCellValue(headerTexts[i]);
+                            headerCell.setCellStyle(headerStyle);
+                            CellStyle cs = workbook.createCellStyle();
+                            cs.setWrapText(true);   //Wrapping text
+                            headerCell.setCellStyle(cs);
+                        }
+                        CellStyle style = workbook.createCellStyle();
+                        style.setWrapText(true);
+                        Row row = sheet.createRow(1);
+                        Cell cell = row.createCell(0);
+                        cell.setCellValue(biddingPackageVendor.getShortName());
+                        cell.setCellStyle(style);
+                        cell = row.createCell(1);
+                        cell.setCellValue(biddingPackageVendor.getFormalName());
+                        cell.setCellStyle(style);
+                        cell = row.createCell(2);
+                        cell.setCellValue(biddingPackageVendor.getAddressVendor());
+                        cell.setCellStyle(style);
+                        cell = row.createCell(3);
+                        cell.setCellValue(biddingPackageVendor.getEmail());
+                        cell.setCellStyle(style);
+                        cell = row.createCell(4);
+                        cell.setCellValue(biddingPackageVendor.getTaxIdentificationNumber());
+                        cell.setCellStyle(style);
+
+                        File currDir = new File(".");
+                        String path = currDir.getAbsolutePath();
+                        String fileLocation = path.substring(0, path.length() - 1) + "register.xlsx";
+                        //đính kem file
+                        addAttachment(multipart, fileLocation, "register.xlsx");
+                        FileOutputStream outputStream = new FileOutputStream(fileLocation);
+                        workbook.write(outputStream);
+                        workbook.close();
+                    } catch (IOException e) {
+                        throw new RuntimeException(e);
+                    }
 
                     Map<String, List<String>> buyerEmails = new HashMap<>();
                     buyerEmails.put(CC_EMAILS_KEY, Arrays.asList(biddingPackage.get().getEmail()));
