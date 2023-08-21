@@ -485,7 +485,7 @@ public class EvaluationTypeService implements Loggable {
 
         evaluationTypeRepository.save(evaluationType);
         EvaluationTypeDto result = MapperUtils.map(evaluationType, EvaluationTypeDto.class);
-        result.setChange(evaluationType.getIsChange());
+        result.setIsChange(evaluationType.getIsChange());
         return result;
     }
 

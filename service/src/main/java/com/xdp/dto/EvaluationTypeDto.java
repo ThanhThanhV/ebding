@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.xdp.lib.dto.PageResponse;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -19,7 +20,8 @@ public class EvaluationTypeDto {
     private String id;
     private String evaluationFormId;
     private boolean isForBidding;
-    private boolean isChange;
+    @JsonProperty("change")
+    private Boolean isChange;
     private String evaluationMethod;
     private String score;
     private String scoreTech;
