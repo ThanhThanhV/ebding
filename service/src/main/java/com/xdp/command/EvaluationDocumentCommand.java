@@ -40,4 +40,5 @@ public class EvaluationDocumentCommand implements Serializable {
     //TODO check reOffer
     private String reOffer;
     private Integer numberEva;
+    private Boolean isChange;
 }

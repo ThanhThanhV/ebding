@@ -806,7 +806,7 @@ public class NegotiationContractReportService {
                 }
             }
 
-            if (state.equals("APPROVED")) {
+            if (state.equals("APPROVED") || state.equals(NegotiationStateEnum.CONFIRM.getValue())) {
                 if (List.of("CVDP", "BCKQDP").contains(negotiationContractReport.getType())) {
                     evaluationDocumentService.sendNegotiation(cid, uid, new ArrayList<>(ids));
 
