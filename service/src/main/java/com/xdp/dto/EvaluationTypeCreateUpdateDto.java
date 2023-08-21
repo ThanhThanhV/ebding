@@ -16,6 +16,7 @@ import java.util.List;
 @Log4j2
 public class EvaluationTypeCreateUpdateDto {
     private boolean isForBidding;
+    private boolean isChange;
     private String actorId;
     private String evaluationTypeId;
     private List<EvaluationTypeCreateCommand.EvaluationCriteriaCreateCommand> createCommands;

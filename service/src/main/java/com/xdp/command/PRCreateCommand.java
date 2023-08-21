@@ -61,6 +61,7 @@ public class PRCreateCommand implements Serializable {
     private String contractType;
     private String costEstimateRefNo;
     private Date costEstimateSigning;
+    private Date executedDatePC;
     private String currencyCode;
     private String status;
 }
