@@ -397,7 +397,7 @@ public class PurchaseRequisitionService implements Loggable {
         pr.setContractType(contractType);
         pr.setUpdateBy(actor);
         pr.setCostEstimateRefNo(prCommand.getCostEstimateRefNo());
-        pr.setCostEstimateSigning(prCommand.getCostEstimateSigning());
+        pr.setExecutedDatePC(prCommand.getExecutedDatePC());
         pr.setCurrencyCode(prCommand.getCurrencyCode());
         purchaseRequisitionRepository.save(pr);
     }

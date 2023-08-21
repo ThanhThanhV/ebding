@@ -148,6 +148,7 @@ public class EvaluationTypeService implements Loggable {
         //        publish event to create evaluation criteria
         EvaluationTypeCreateUpdateDto data = EvaluationTypeCreateUpdateDto.builder()
                 .isForBidding(command.isForBidding())
+                .isChange(command.isChange())
                 .actorId(actorId)
                 .evaluationTypeId(dto.getId())
                 .createCommands(command.getCriteriaList())
@@ -237,6 +238,7 @@ public class EvaluationTypeService implements Loggable {
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())
                         .isForBidding(command.isForBidding())
+                        .isChange(command.isChange())
                         .evaluationMethod(command.getEvaluationMethod())
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
@@ -256,6 +258,7 @@ public class EvaluationTypeService implements Loggable {
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())
                         .isForBidding(command.isForBidding())
+                        .isChange(command.isChange())
                         .evaluationMethod(command.getEvaluationMethod())
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
@@ -274,6 +277,7 @@ public class EvaluationTypeService implements Loggable {
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())
                         .isForBidding(command.isForBidding())
+                        .isChange(command.isChange())
                         .evaluationMethod(command.getEvaluationMethod())
                         .score(command.getScore())
                         .minScore(command.getMinScore())
@@ -296,6 +300,7 @@ public class EvaluationTypeService implements Loggable {
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())
                         .isForBidding(command.isForBidding())
+                        .isChange(command.isChange())
                         .evaluationMethod(command.getEvaluationMethod())
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
@@ -310,6 +315,7 @@ public class EvaluationTypeService implements Loggable {
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())
                         .isForBidding(command.isForBidding())
+                        .isChange(command.isChange())
                         .evaluationMethod(command.getEvaluationMethod())
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
@@ -322,6 +328,7 @@ public class EvaluationTypeService implements Loggable {
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())
                         .isForBidding(command.isForBidding())
+                        .isChange(command.isChange())
                         .evaluationMethod(command.getEvaluationMethod())
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
@@ -334,6 +341,7 @@ public class EvaluationTypeService implements Loggable {
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())
                         .isForBidding(command.isForBidding())
+                        .isChange(command.isChange())
                         .evaluationMethod(command.getEvaluationMethod())
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
@@ -346,6 +354,7 @@ public class EvaluationTypeService implements Loggable {
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())
                         .isForBidding(command.isForBidding())
+                        .isChange(command.isChange())
                         .evaluationMethod(command.getEvaluationMethod())
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
@@ -358,6 +367,7 @@ public class EvaluationTypeService implements Loggable {
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())
                         .isForBidding(command.isForBidding())
+                        .isChange(command.isChange())
                         .evaluationMethod(command.getEvaluationMethod())
                         .evaluationId(command.getEvaluationId())
                         .evaluationName(command.getEvaluationName())
@@ -372,6 +382,7 @@ public class EvaluationTypeService implements Loggable {
                     .companyId(companyId)
                     .evaluationFormId(command.getEvaluationFormId())
                     .isForBidding(command.isForBidding())
+                    .isChange(command.isChange())
                     .evaluationMethod(command.getEvaluationMethod())
                     .evaluationId(command.getEvaluationId())
                     .evaluationName(command.getEvaluationName())
@@ -407,6 +418,7 @@ public class EvaluationTypeService implements Loggable {
                 }
                 evaluationType.setNumber(command.getNumber());
                 evaluationType.setForBidding(command.isForBidding());
+                evaluationType.setIsChange(command.isChange());
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
                 evaluationType.setAverageAnnualRevenue(command.getAverageAnnualRevenue());
                 evaluationType.setSameContractAmount(command.getSameContractAmount());
@@ -418,6 +430,7 @@ public class EvaluationTypeService implements Loggable {
                 }
                 evaluationType.setNumber(command.getNumber());
                 evaluationType.setForBidding(command.isForBidding());
+                evaluationType.setIsChange(command.isChange());
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKT.getValue()) ||
                     CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKTDVPAKTTT.getValue())) {
@@ -428,6 +441,7 @@ public class EvaluationTypeService implements Loggable {
                 }
                 evaluationType.setNumber(command.getNumber());
                 evaluationType.setForBidding(command.isForBidding());
+                evaluationType.setIsChange(command.isChange());
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
                 evaluationType.setScore(command.getScore());
                 evaluationType.setMinScore(command.getMinScore());
@@ -437,6 +451,7 @@ public class EvaluationTypeService implements Loggable {
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTC.getValue())) {
                 evaluationType.setNumber(command.getNumber());
                 evaluationType.setForBidding(command.isForBidding());
+                evaluationType.setIsChange(command.isChange());
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
                 evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
                 evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
@@ -455,6 +470,7 @@ public class EvaluationTypeService implements Loggable {
             evaluationType.setNumber(command.getNumber());
             evaluationType.setEvaluationFormId(command.getEvaluationFormId());
             evaluationType.setForBidding(command.isForBidding());
+            evaluationType.setIsChange(command.isChange());
             evaluationType.setEvaluationMethod(command.getEvaluationMethod());
             evaluationType.setEvaluationId(command.getEvaluationId());
             evaluationType.setEvaluationCode(command.getEvaluationCode());
@@ -468,7 +484,9 @@ public class EvaluationTypeService implements Loggable {
 
 
         evaluationTypeRepository.save(evaluationType);
-        return MapperUtils.map(evaluationType, EvaluationTypeDto.class);
+        EvaluationTypeDto result = MapperUtils.map(evaluationType, EvaluationTypeDto.class);
+        result.setChange(evaluationType.getIsChange());
+        return result;
     }
 
     private Map<String, Object> formatCurrencyInCriteria(BigDecimal averageAnnualRevenue, BigDecimal financialResource,

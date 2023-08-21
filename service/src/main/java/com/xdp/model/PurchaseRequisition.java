@@ -94,6 +94,7 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private String processState;
     private String costEstimateRefNo;
     private Date costEstimateSigning;
+    private Date executedDatePC;
     private String currencyCode;
     private String costEstimateProcessing;
     private Long grantGroupId; // nhóm quyền
