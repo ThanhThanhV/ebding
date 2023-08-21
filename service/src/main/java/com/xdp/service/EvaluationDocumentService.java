@@ -100,6 +100,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .task(i.getTask())
                     .numberEva(i.getNumberEva() == null ? 1 : i.getNumberEva())
                     .active(true)
+                    .isChange(i.getIsChange())
                     .build();
             result.add(item);
         }
@@ -321,7 +322,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 .task(maxVersion)
                                 .active(true)
                                 .partCode(check.getPartCode())
-                                .isChange(evaluationType.getIsChange() == null ? false : true)
+                                .isChange(evaluationType.getIsChange() != null)
                                 .build();
                         partQuotationFinanceDto.setEvaluationDate(now);
                         partQuotationFinanceDto.setStatus(Constants.NEW);
@@ -957,7 +958,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         // cập nhật trạng thái các vendor là pass khi đã có trong danh sách này, còn lại sẽ là failed kỹ thuật
         // update state of vendor in package
-        boolean isChange = check.get(0).getIsChange();
+        boolean isChange = check.get(0).getIsChange() != null && check.get(0).getIsChange();
         List<String> vendorCodes = check.stream().map(EvaluationDocument::getVendorCode).collect(Collectors.toList());
         StaticContextAccessor.getBean(BiddingPackageVendorService.class).updateEvaluationStateAll(
                 cid, biddingCode, vendorCodes, BpVendorEvaluationStateEnum.PASS_TECHNICAL.getValue(),
