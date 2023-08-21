@@ -38,6 +38,7 @@ public class EvaluationDocumentDetail extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(500)")
     private String note;
     private BigDecimal value; //lưu về giá
+    private String text; //lưu về giá
     private String keyFinance;
     private String partCode;
     private Integer belong;

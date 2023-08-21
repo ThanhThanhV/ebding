@@ -30,7 +30,8 @@ dependencies {
     implementation "jakarta.validation:jakarta.validation-api"
     implementation "org.springframework.kafka:spring-kafka"
     implementation group: 'com.lmax', name: 'disruptor', version: '3.4.4'
-    implementation "org.apache.poi:poi:4.1.2"
+    implementation group: 'org.apache.poi', name: 'poi', version: '3.9'
+    implementation group: 'org.apache.poi', name: 'poi-ooxml', version: '4.1.1'
     implementation "org.apache.poi:poi:4.1.2"
 //    implementation 'com.microsoft.sqlserver:mssql-jdbc:9.4.0.jre11'
     implementation 'org.springframework.boot:spring-boot-starter-data-jdbc'
