@@ -1181,7 +1181,7 @@ public class BiddingPackageService implements Loggable {
         List<String> appointingType = List.of(BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.getValue(), BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.getValue());
 
         if (BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(biddingPackageState)) {
-            if (totalDocumentSentVendor >= 3) {
+            if (totalDocumentSentVendor >= 3 || appointingType.contains(biddingType)) {
                 return BpEvaluateEnum.ALLOW_OPEN.getValue();
             } else {
                 if (normalBiddingType.contains(biddingType)) {
