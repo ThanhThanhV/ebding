@@ -1487,7 +1487,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             } else {
                 for (String vendorCode : vendorRank.keySet()) {
                     for (EvaluationDocument evaluationDocument : check) {
-                        if (vendorRank.equals(evaluationDocument.getVendorCode() + evaluationDocument.getPartCode())) {
+                        if (vendorCode.equals(evaluationDocument.getVendorCode() + evaluationDocument.getPartCode())) {
                             if (vendorRank.get(vendorCode).compareTo("0") == 0) {
                                 evaluationDocument.setRank("NA");
                                 evaluationDocument.setResult("FAIL");

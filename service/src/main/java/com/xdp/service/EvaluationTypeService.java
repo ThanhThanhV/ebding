@@ -505,7 +505,7 @@ public class EvaluationTypeService implements Loggable {
 
             String evaluationAnnualRevenueInVie = NumToViet.num2String(Long.valueOf(new DecimalFormat("#").format(evaluationAnnualRevenue)));
             String financialResourceAmountInVie = NumToViet.num2String(Long.valueOf(new DecimalFormat("#").format(financialResourceAmount)));
-            String sameContractAmountInVie = NumToViet.num2String(Long.valueOf(new DecimalFormat("#").format(financialResourceAmount)));
+            String sameContractAmountInVie = NumToViet.num2String(Long.valueOf(new DecimalFormat("#").format(sameContractAmount)));
 
             NumberFormat numberFormat = NumberFormat.getCurrencyInstance();
             String formattedEvaluationAnnualRevenue = numberFormat.format(evaluationAnnualRevenue)
