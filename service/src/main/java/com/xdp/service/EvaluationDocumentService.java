@@ -989,7 +989,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (listEvaluation.size() == 0 && !done) {
             List<EvaluationDocumentDetail> result = new ArrayList<>();
             Map<String, BigDecimal> vendorTotal = new HashMap<>(); // <vendorCode, total>
-            Map<String, BigDecimal> vendorRank = new HashMap<>(); // <vendorCode, total>
+            Map<String, String> vendorRank = new HashMap<>(); // <vendorCode, total>
             Map<String, BigDecimal> vendorPrice = new HashMap<>(); // <vendorCode, total>
             String checkPriceOrMark = "";
             Map<String, Integer> countPass = new HashMap<>();
@@ -1072,7 +1072,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     if ((evaluationDocumentDetail.getKeyFinance().equals("KHKTG_XH")
                             || evaluationDocumentDetail.getKeyFinance().equals("GTN_XH"))
                             && i.getValue() != null) {
-                        vendorRank.put(i.getVendorCode() + i.getPartCode(), i.getValue());
+                        vendorRank.put(i.getVendorCode() + i.getPartCode(), i.getText());
                     }
                 }
                 result.add(evaluationDocumentDetail);
@@ -1124,12 +1124,12 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 for (String vendorCode : vendorRank.keySet()) {
                     for (EvaluationDocument evaluationDocument : check) {
                         if (vendorCode.equals(evaluationDocument.getVendorCode() + evaluationDocument.getPartCode())) {
-                            if (vendorRank.get(vendorCode).compareTo(new BigDecimal(0)) == 0) {
+                            if (vendorRank.get(vendorCode).compareTo("0") == 0) {
                                 evaluationDocument.setRank("NA");
                                 evaluationDocument.setResult("FAIL");
                                 evaluationDocument.setAfterPrice(new BigDecimal(0));
                             } else {
-                                evaluationDocument.setRank(String.valueOf(vendorRank.get(vendorCode)));
+                                evaluationDocument.setRank(vendorRank.get(vendorCode));
                                 evaluationDocument.setResult("PASS");
                                 evaluationDocument.setAfterPrice(vendorPrice.get(vendorCode));
                             }
@@ -1202,7 +1202,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             // create new evaluation
             List<EvaluationDocumentDetail> result = new ArrayList<>();
             Map<String, BigDecimal> vendorTotal = new HashMap<>(); // <vendorCode, total>
-            Map<String, BigDecimal> vendorRank = new HashMap<>(); // <vendorCode, total> //rank của vendor với loại là chỉnh sửa tiêu chí
+            Map<String, String> vendorRank = new HashMap<>(); // <vendorCode, total> //rank của vendor với loại là chỉnh sửa tiêu chí
             Map<String, BigDecimal> vendorPrice = new HashMap<>(); // <vendorCode, total>
             String checkPriceOrMark = "";
             Map<String, Integer> countPass = new HashMap<>();
@@ -1285,7 +1285,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     if ((evaluationDocumentDetail.getKeyFinance().equals("KHKTG_XH")
                             || evaluationDocumentDetail.getKeyFinance().equals("GTN_XH"))
                             && i.getValue() != null) {
-                        vendorRank.put(i.getVendorCode() + i.getPartCode(), i.getValue());
+                        vendorRank.put(i.getVendorCode() + i.getPartCode(), i.getText());
                     }
                 }
                 result.add(evaluationDocumentDetail);
@@ -1339,7 +1339,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 for (String vendorCode : vendorRank.keySet()) {
                     for (EvaluationDocument evaluationDocument : check) {
                         if (vendorCode.equals(evaluationDocument.getVendorCode() + evaluationDocument.getPartCode())) {
-                            if (vendorRank.get(vendorCode).compareTo(new BigDecimal(0)) == 0) {
+                            if (vendorRank.get(vendorCode).compareTo("0") == 0) {
                                 evaluationDocument.setRank("NA");
                                 evaluationDocument.setResult("FAIL");
                                 evaluationDocument.setAfterPrice(new BigDecimal(0));
@@ -1363,7 +1363,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             // nếu đã có thì thực hiện cập nhật lại thông tin
             Map<String, BigDecimal> vendorTotal = new HashMap<>(); // <vendorCode, total>
             Map<String, BigDecimal> vendorPrice = new HashMap<>();
-            Map<String, BigDecimal> vendorRank = new HashMap<>();
+            Map<String, String> vendorRank = new HashMap<>();
             String checkPriceOrMark = "";
             Map<String, Integer> countPass = new HashMap<>();
             Map<String, Integer> countPassTotal = new HashMap<>();
@@ -1437,7 +1437,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             if ((evaluationDocumentDetail.getKeyFinance().equals("KHKTG_XH")
                                     || evaluationDocumentDetail.getKeyFinance().equals("GTN_XH"))
                                     && i.getValue() != null) {
-                                vendorRank.put(i.getVendorCode() + i.getPartCode(), i.getValue());
+                                vendorRank.put(i.getVendorCode() + i.getPartCode(), i.getText());
                             }
                         }
                     }
@@ -1488,7 +1488,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 for (String vendorCode : vendorRank.keySet()) {
                     for (EvaluationDocument evaluationDocument : check) {
                         if (vendorRank.equals(evaluationDocument.getVendorCode() + evaluationDocument.getPartCode())) {
-                            if (vendorRank.get(vendorCode).compareTo(new BigDecimal(0)) == 0) {
+                            if (vendorRank.get(vendorCode).compareTo("0") == 0) {
                                 evaluationDocument.setRank("NA");
                                 evaluationDocument.setResult("FAIL");
                                 evaluationDocument.setAfterPrice(new BigDecimal(0));
