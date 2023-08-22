@@ -124,6 +124,7 @@ nspace:
     from: hsdauthau
     tls: true
     port: 587
+  templateId: 9f6ae55adff24152817bee363d2025cb
   service:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
@@ -148,9 +149,11 @@ nspace:
         expires: 5
         expiresAfter: write
     storage:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"87af13c3-437b-4de0-a005-85a1d28eb3e6"}'
       key: ${API_KEY}
+      admin: '87af13c3-437b-4de0-a005-85a1d28eb3e6'
       URL: ${ROUTE_CONTEXT}/storage
+      URL_BSR: ${ROUTE_CONTEXT}/bsr/storage
       PREVIEW_URL: "https://api.xdp.vn/xdp/storage"
     signature:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
