@@ -1,14 +1,11 @@
 package com.xdp.api;
 
-import com.xdp.command.RegistryBiddingPackageCommand;
 import com.xdp.command.SingleContractFilterCommand;
-import com.xdp.command.SubmitBiddingPackageDocumentCommand;
 import com.xdp.dto.FilterTenderNoticeDto;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.MobileService;
-import com.xdp.service.PortalService;
 import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -16,7 +13,6 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
 import java.text.ParseException;
 import java.util.Date;
 import java.util.List;
@@ -119,7 +115,47 @@ public class MobileApi {
     @GetMapping("/bidding-package/{code}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOneBP(@RequestHeader("cid") Long companyId,
-                                  @PathVariable("code") String code,
-                                  @RequestParam(required = false) String props) {
+                                    @PathVariable("code") String code,
+                                    @RequestParam(required = false) String props) {
         return ResponseUtils.handlerSuccess(mobileService.findOneDetailBP(companyId, code, props));
-    }}
+    }
+
+    @GetMapping("/{code}/items")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity filterItemsByBiddingPackage(@RequestHeader("cid") Long companyId,
+                                                      @PathVariable("code") String code, Pageable pageable) {
+        return ResponseUtils.handlerSuccess(mobileService.findByBiddingPackage(companyId, code, pageable));
+    }
+
+    @GetMapping(value = "/document/{refType}/{refId}/signed")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getSignedByRefId(@RequestHeader("cid") Long cid,
+                                           @RequestHeader("uid") String uid,
+                                           @PathVariable("refType") String refType,
+                                           @PathVariable("refId") String refId,
+                                           @RequestParam(required = false) String contentType,
+                                           @RequestParam(required = false) String contentId,
+                                           Pageable pageable) {
+        try {
+            return ResponseUtils.handlerSuccess(mobileService.filterSignedByRefBP(refType, refId, contentType, contentId, pageable));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @GetMapping(value = "/{refType}/{refId}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getByRefId(@RequestHeader("cid") Long cid,
+                                     @RequestHeader("uid") String uid,
+                                     @PathVariable("refType") String refType,
+                                     @PathVariable("refId") String refId,
+                                     @RequestParam(required = false) String createBy,
+                                     Pageable pageable) {
+        try {
+            return ResponseUtils.handlerSuccess(mobileService.filterByRefBP(refType, refId, createBy, pageable));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+}
