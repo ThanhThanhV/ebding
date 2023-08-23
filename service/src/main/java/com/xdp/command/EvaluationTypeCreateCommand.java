@@ -20,6 +20,7 @@ public class EvaluationTypeCreateCommand  implements Serializable {
     @NotBlank
     private String evaluationFormId;
     private boolean isForBidding;
+    private boolean isChange;
     private String evaluationMethod;
     private String score;
     private Integer minScore;

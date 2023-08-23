@@ -38,6 +38,7 @@ public class EvaluationDocument extends PersistableEntity<String> {
     private String biddingCode; // mã gói thầu
     private String evaluationId; // loại đánh giá, lưu id
     private String evaluationType; // loại đánh giá, lưu id
+    private Boolean isChange; // loại đánh giá, lưu id
     @Column(columnDefinition = "nvarchar(4000)")
     private String evaluationName; // tên loại đánh giá
     @Column(columnDefinition = "nvarchar(255)")

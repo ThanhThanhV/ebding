@@ -73,5 +73,6 @@ public class PurchaseRequisitionDto {
     private Date createDate;
     private String updateBy;
     private Date modifiedDate;
+    private Date executedDatePC;
     private Long version;
 }

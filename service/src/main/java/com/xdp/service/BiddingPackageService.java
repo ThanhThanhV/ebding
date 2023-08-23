@@ -1029,7 +1029,9 @@ public class BiddingPackageService implements Loggable {
 
         biddingPackage.setOpenTime(openBiddingDate);
         biddingPackage.setCloseTime(closeBiddingDate);
-        biddingPackage.setFilterCloseTime(closeBiddingDate);
+        if (biddingPackage.getNewCloseTime() == null ){
+            biddingPackage.setFilterCloseTime(closeBiddingDate);
+        }
         if (!StringUtils.isEmpty(nextState)) {
             if (!BiddingPackageEnum.EXTEND.getValue().equals(biddingPackage.getState())) {
                 biddingPackage.setState(nextState);
@@ -1176,8 +1178,10 @@ public class BiddingPackageService implements Loggable {
                 BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
                 BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name());
 
+        List<String> appointingType = List.of(BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.getValue(), BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.getValue());
+
         if (BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(biddingPackageState)) {
-            if (totalDocumentSentVendor >= 3) {
+            if (totalDocumentSentVendor >= 3 || appointingType.contains(biddingType)) {
                 return BpEvaluateEnum.ALLOW_OPEN.getValue();
             } else {
                 if (normalBiddingType.contains(biddingType)) {

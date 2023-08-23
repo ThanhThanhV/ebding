@@ -7,12 +7,10 @@ import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncVerifyVendorEvent;
 import com.xdp.extern.HttpRequestService;
+import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
-import com.xdp.lib.utils.MapperUtils;
-import com.xdp.lib.utils.MessageContext;
-import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.lib.utils.*;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.VendorUser;
@@ -34,10 +32,19 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.activation.DataHandler;
+import javax.activation.DataSource;
+import javax.activation.FileDataSource;
 import javax.annotation.PostConstruct;
+import javax.mail.BodyPart;
+import javax.mail.MessagingException;
+import javax.mail.Multipart;
+import javax.mail.internet.MimeBodyPart;
+import java.io.File;
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
@@ -45,7 +52,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
-import static com.xdp.utils.constant.Constants.*;
+import static com.xdp.utils.constant.Constants.CC_EMAILS_KEY;
+import static com.xdp.utils.constant.Constants.EMAILS_KEY;
 
 
 @Service
@@ -56,6 +64,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     private final VendorUserRepository vendorUserRepository;
     private final EventService eventService;
     private final SystemConfigService systemConfigService;
+    private final PushToSap pushToSap;
     private HashMap<String, List<String>> monitorEmails = new HashMap<>();
 
     @Value("${nspace.service.bsrMasterData.URL:nothing}")
@@ -69,14 +78,30 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     @Value("${nspace.helpDeskMails:{}}")
     public String helpDeskMails;
 
+    @Value("${nspace.templateId:nothing}")
+    public String templateExcelId;
+
+    @Value("${nspace.service.storage.URL_BSR:nothing}")
+    public String storageURL;
+
+    @Value("${nspace.service.storage.key:nothing}")
+    public String storageKey;
+
+    @Value("${nspace.service.storage.admin:nothing}")
+    public String adminId;
+
+    @Value("${nspace.service.storage.PREVIEW_URL:https://api.xdp.vn/xdp/storage}")
+    public String storagePreviewPublicUrl;
+
     public BiddingPackageVendorService(BiddingPackageVendorRepository repository, ApplicationEventPublisher applicationEventPublisher,
-                                       HttpRequestService httpRequestService, VendorUserRepository vendorUserRepository, EventService eventService, SystemConfigService systemConfigService) {
+                                       HttpRequestService httpRequestService, VendorUserRepository vendorUserRepository, EventService eventService, SystemConfigService systemConfigService, PushToSap pushToSap) {
         super(repository);
         this.applicationEventPublisher = applicationEventPublisher;
         this.httpRequestService = httpRequestService;
         this.vendorUserRepository = vendorUserRepository;
         this.eventService = eventService;
         this.systemConfigService = systemConfigService;
+        this.pushToSap = pushToSap;
     }
 
     @PostConstruct
@@ -477,6 +502,23 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return vendor;
     }
 
+
+    private void addAttachment(Multipart multipart, String filePath, String fileName) {
+        DataSource source = null;
+        File file = new File(filePath + "/" + fileName);
+        if (file.exists() && !file.isDirectory()) {
+            source = new FileDataSource(filePath + "/" + fileName);
+            BodyPart messageBodyPart = new MimeBodyPart();
+            try {
+                messageBodyPart.setDataHandler(new DataHandler(source));
+                messageBodyPart.setFileName(fileName);
+                multipart.addBodyPart(messageBodyPart);
+            } catch (MessagingException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
     public void mappingVendor(Long companyId, BiddingPackageVendor biddingPackageVendor) {
         if (biddingPackageVendor.getTaxIdentificationNumber() == null) {
             throw new BusinessException(ValidationCode.tax_identification_number_is_empty);
@@ -525,6 +567,84 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     mappers.put("shortName", biddingPackageVendor.getShortName());
                     mappers.put("addressVendor", biddingPackageVendor.getAddressVendor());
 
+//                    Multipart multipart = new MimeMultipart();
+//                    // Create file excel
+//                    String[] headerTexts = {
+//                            "Name1\nTên viết tắt BP\nViết hoa\n(40 ký tự)",
+//                            "Fullname\nName 2 + Name 3 + Name 4\nTên đầy đủ BP\n" +
+//                                    "(120 ký tự, thông tin này sẽ được sử dụng trong các chứng từ như Hóa đơn đỏ, chứng từ xuất kho,...)",
+//                            "Fullstreet\nStreet + Street 2 + Street 3 + Street 4 + Street 5\n" +
+//                                    "Mô tả địa chỉ gồm: Số nhà+ Tên Đường + Phường hoặc Xã\n" +
+//                                    "(200 ký tự, thông tin này sẽ được sử dụng trong các chứng từ như Hóa đơn đỏ, chứng từ xuất kho,...)",
+//                            "E-Mail\nĐịa chỉ email\n(241 ký tự)",
+//                            "Tax Number\nMã số thuế\n(60 ký tự)"
+//                    };
+//                    try {
+//                        Workbook workbook = new XSSFWorkbook();
+//                        Sheet sheet = workbook.createSheet("Sheet1");
+//                        sheet.setColumnWidth(0, 5000);
+//                        sheet.setColumnWidth(1, 12000);
+//                        sheet.setColumnWidth(2, 12000);
+//                        sheet.setColumnWidth(3, 8000);
+//                        sheet.setColumnWidth(4, 5000);
+//
+//                        Row header = sheet.createRow(0);
+//                        CellStyle headerStyle = workbook.createCellStyle();
+//                        headerStyle.setAlignment(HorizontalAlignment.LEFT);
+//                        XSSFFont font = ((XSSFWorkbook) workbook).createFont();
+//                        font.setFontName("Arial");
+//                        font.setBold(true);
+//                        headerStyle.setFont(font);
+//
+//                        for (int i = 0; i < headerTexts.length; i++) {
+//                            Cell headerCell = header.createCell(i);
+//                            headerCell.setCellValue(headerTexts[i]);
+//                            headerCell.setCellStyle(headerStyle);
+//                            CellStyle cs = workbook.createCellStyle();
+//                            cs.setWrapText(true);   //Wrapping text
+//                            headerCell.setCellStyle(cs);
+//                        }
+//                        CellStyle style = workbook.createCellStyle();
+//                        style.setWrapText(true);
+//                        Row row = sheet.createRow(1);
+//                        Cell cell = row.createCell(0);
+//                        cell.setCellValue(biddingPackageVendor.getShortName());
+//                        cell.setCellStyle(style);
+//                        cell = row.createCell(1);
+//                        cell.setCellValue(biddingPackageVendor.getFormalName());
+//                        cell.setCellStyle(style);
+//                        cell = row.createCell(2);
+//                        cell.setCellValue(biddingPackageVendor.getAddressVendor());
+//                        cell.setCellStyle(style);
+//                        cell = row.createCell(3);
+//                        cell.setCellValue(biddingPackageVendor.getEmail());
+//                        cell.setCellStyle(style);
+//                        cell = row.createCell(4);
+//                        cell.setCellValue(biddingPackageVendor.getTaxIdentificationNumber());
+//                        cell.setCellStyle(style);
+//
+//                        File currDir = new File(".");
+//                        String path = currDir.getAbsolutePath();
+//                        String fileLocation = path.substring(0, path.length() - 1) + "register.xlsx";
+//                        //đính kem file
+//                        addAttachment(multipart, fileLocation, "register.xlsx");
+//                        FileOutputStream outputStream = new FileOutputStream(fileLocation);
+//                        workbook.write(outputStream);
+//                        workbook.close();
+//                    } catch (IOException e) {
+//                        throw new RuntimeException(e);
+//                    }
+
+                    // fill data
+                    ResponseEntity res = fillData(companyId, biddingPackageVendor);
+
+                    // get from res
+                    BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
+                    List dataRes = (List) response.getData();
+                    Map<String, Object> dataBody = (Map<String, Object>) dataRes.get(0);
+                    Map<String, Object> dataData = (Map<String, Object>) dataBody.get("file");
+                    String idFile = (String) dataData.get("id");
+
                     Map<String, List<String>> buyerEmails = new HashMap<>();
                     buyerEmails.put(CC_EMAILS_KEY, Arrays.asList(biddingPackage.get().getEmail()));
 
@@ -536,6 +656,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                             .actions(Set.of(EventActionEnum.SEND_REGISTER_FILE.getValue()))
                             .channels(Set.of(Constants.EMAIL))
                             .mappers(mappers)
+                            .content(String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, idFile, companyId))
                             .to(monitorEmails)
                             .build();
 
@@ -581,6 +702,85 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             }
         }
 
+    }
+
+    public ResponseEntity fillData(Long companyId, BiddingPackageVendor biddingPackageVendor){
+
+        //clone data
+        String uriCloneExcel = storageURL + "/attachment/clone";
+        AttachmentDto src = new AttachmentDto();
+        src.setApplication("bsr-service");
+        src.setRefType("bsr");
+        src.setRefId(templateExcelId);
+
+        AttachmentDto target = new AttachmentDto();
+        target.setApplication("bsr-service");
+        target.setRefType("bsr");
+        UUID targetId = UUID.randomUUID();
+        target.setRefId(String.valueOf(targetId));
+
+        JsonObject clone = new JsonObject();
+        clone.put("srcAttachment", src);
+        clone.put("targetAttachment", target);
+
+        ResponseEntity cloneRes = pushToSap.pushDataRaw(companyId, adminId, "vi", clone, uriCloneExcel);
+        BaseResponse<Object> response = (BaseResponse<Object>) cloneRes.getBody();
+        List dataRes = (List) response.getData();
+        Map<String, Object> dataBody = (Map<String, Object>) dataRes.get(0);
+        Long idClone = (Long) dataBody.get("id");
+        String refIdClone = (String) dataBody.get("refId");
+
+        // --> set which column to fill
+        PayloadExcelDto column = new PayloadExcelDto();
+        column.setName("A");
+        column.setFullName("B");
+        column.setStreet("C");
+        column.setEmail("D");
+        column.setTaxNumber("E");
+
+        // --> set data to column
+        List<PayloadExcelDto> dataColumns = new ArrayList<>();
+        PayloadExcelDto item = new PayloadExcelDto();
+        item.setName(biddingPackageVendor.getShortName());
+        item.setFullName(biddingPackageVendor.getFormalName());
+        item.setStreet(biddingPackageVendor.getAddressVendor());
+        item.setEmail(biddingPackageVendor.getEmail());
+        item.setTaxNumber(biddingPackageVendor.getTaxIdentificationNumber());
+        dataColumns.add(item);
+
+        // set value payload
+        JsonObject payloadValue = new JsonObject();
+        payloadValue.put("start", "A8");
+        payloadValue.put("config", column);
+        payloadValue.put("data", dataColumns);
+
+        // set value payload
+        JsonObject sheet = new JsonObject();
+        sheet.put("Sheet1", payloadValue);
+        // set value payload
+        JsonObject payload = new JsonObject();
+        payload.put("application", "bsr-service");
+        payload.put("refName", "bsr");
+        payload.put("refType", "bsr");
+        payload.put("refId", refIdClone);
+        payload.put("ids", List.of(idClone));
+        payload.put("action", List.of("fill"));
+        payload.put("props", sheet);
+
+        // call API fill data
+        String uriFillExcel = storageURL + "/attachment/action";
+        return pushToSap.pushDataRaw(companyId, adminId, "vi", payload, uriFillExcel);
+    }
+
+    public Boolean test(Long companyId, String id){
+        Optional<BiddingPackageVendor> biddingPackageVendor = repository.findById(id);
+        ResponseEntity res = fillData(companyId, biddingPackageVendor.get());
+        BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
+        List data = (List) response.getData();
+        Map<String, Object> dataBody = (Map<String, Object>) data.get(0);
+        Map<String, Object> dataData = (Map<String, Object>) dataBody.get("file");
+        String idFile = (String) dataData.get("id");
+        return true;
     }
 
     public List<BiddingPackageVendor> filterByBiddingPackageLetter(Long companyId, String biddingPackageLetterId){

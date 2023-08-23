@@ -398,6 +398,7 @@ public class PurchaseRequisitionService implements Loggable {
         pr.setUpdateBy(actor);
         pr.setCostEstimateRefNo(prCommand.getCostEstimateRefNo());
         pr.setCostEstimateSigning(prCommand.getCostEstimateSigning());
+        pr.setExecutedDatePC(prCommand.getExecutedDatePC());
         pr.setCurrencyCode(prCommand.getCurrencyCode());
         purchaseRequisitionRepository.save(pr);
     }
@@ -465,6 +466,7 @@ public class PurchaseRequisitionService implements Loggable {
                 .costEstimateRefNo(prCommand.getCostEstimateRefNo())
                 .costEstimateSigning(prCommand.getCostEstimateSigning())
                 .currencyCode(prCommand.getCurrencyCode())
+                .executedDatePC(prCommand.getExecutedDatePC())
                 .build();
         if (Constants.INDIRECT_ACTION.equals(source)) {
             pr.setProcessState(PurchaseRequisitionProcessEnum.NEW.getValue());
