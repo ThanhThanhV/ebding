@@ -26,16 +26,16 @@ public class SystemConfigService extends BaseService<SystemConfig, String, Syste
         super(repository);
     }
 
-    public SystemConfigDto getData(Long companyId, String uid) {
-        List<SystemConfig> configs = repository.findByStatusAndCompanyId(Constants.ENTITY_ACTIVE, companyId, Constants.SYSTEM_CONFIG_TYPE);
-        if (configs.size() > 0) {
-            return MapperUtils.map(configs.get(0), SystemConfigDto.class);
+    public SystemConfigDto getData(Long companyId, String uid, String type) {
+        SystemConfig config = repository.findByCompanyIdAndType(companyId, type).orElse(null);
+        if (config != null) {
+            return MapperUtils.map(config, SystemConfigDto.class);
         }
         return null;
     }
 
     public Long getSystemConfig(Long companyId, String uid) {
-        SystemConfigDto dataConfig = getData(companyId, uid);
+        SystemConfigDto dataConfig = getData(companyId, uid, Constants.SYSTEM_CONFIG_COMPANY);
         if(dataConfig == null){
             throw new BusinessException("System config is empty");
         }
@@ -110,5 +110,16 @@ public class SystemConfigService extends BaseService<SystemConfig, String, Syste
         result.setStatus(0);
         repository.save(result);
         return new SystemConfig();
+    }
+
+    public SystemConfig createOrUpdate(Long companyId, String uid, SystemConfigCommand command) {
+        SystemConfig config = repository.findByCompanyIdAndTypeAndLanguage(companyId, command.getType(), command.getLanguage())
+                .orElse(MapperUtils.map(command, SystemConfig.class));
+        if (config.isNew()) {
+            config.setCreateBy(uid);
+            config.setCompanyId(companyId);
+        }
+        config.setContent(command.getContent());
+        return repository.save(config);
     }
 }

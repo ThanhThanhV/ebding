@@ -312,8 +312,8 @@ public class BiddingPackageApi {
     @PostMapping("/grant-permission-member/{code}")
     @ActionMapping(action = {EBidPermission.GRANT, EBidPermission.ADMIN})
     public ResponseEntity grantPermissionForMember(@RequestHeader("cid") Long companyId,
-                                          @RequestHeader("uid") String userId,
-                                          @PathVariable("code") String biddingPackageCode) {
+                                                   @RequestHeader("uid") String userId,
+                                                   @PathVariable("code") String biddingPackageCode) {
 
         try {
             return ResponseUtils.handlerSuccess(biddingPackageService.grantPermissionForMember(companyId, biddingPackageCode));
@@ -338,8 +338,8 @@ public class BiddingPackageApi {
     @PostMapping("/grant/{code}")
     @ActionMapping(action = {EBidPermission.GRANT, EBidPermission.ADMIN})
     public ResponseEntity grantAll(@RequestHeader("cid") Long companyId,
-                                          @RequestHeader("uid") String userId,
-                                          @PathVariable("code") String biddingPackageCode) {
+                                   @RequestHeader("uid") String userId,
+                                   @PathVariable("code") String biddingPackageCode) {
 
         try {
             return ResponseUtils.handlerSuccess(biddingPackageService.grantAll(companyId, biddingPackageCode));

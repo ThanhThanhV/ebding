@@ -10,6 +10,7 @@ import com.xdp.kafka.service.EventPublish;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.repository.SystemConfigRepository;
+import com.xdp.utils.constant.Constants;
 import org.springframework.beans.factory.annotation.Value;
 
 import javax.annotation.PostConstruct;
@@ -33,7 +34,7 @@ public abstract class BasePortalService {
     }
 
     private Object getConfig(Long cid) {
-        SystemConfigDto config = StaticContextAccessor.getBean(SystemConfigService.class).getData(cid, "system");
+        SystemConfigDto config = StaticContextAccessor.getBean(SystemConfigService.class).getData(cid, "system", Constants.SYSTEM_CONFIG_COMPANY);
         return config.getContent();
     }
 
