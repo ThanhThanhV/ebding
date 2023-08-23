@@ -120,7 +120,7 @@ public class MobileApi {
         return ResponseUtils.handlerSuccess(mobileService.findOneDetailBP(companyId, code, props));
     }
 
-    @GetMapping("/{code}/items")
+    @GetMapping("/bidding-package/{code}/items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterItemsByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                       @PathVariable("code") String code, Pageable pageable) {
@@ -143,7 +143,7 @@ public class MobileApi {
         }
     }
 
-    @GetMapping(value = "/{refType}/{refId}")
+    @GetMapping(value = "/document/{refType}/{refId}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getByRefId(@RequestHeader("cid") Long cid,
                                      @RequestHeader("uid") String uid,
