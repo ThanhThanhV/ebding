@@ -656,7 +656,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                             .actions(Set.of(EventActionEnum.SEND_REGISTER_FILE.getValue()))
                             .channels(Set.of(Constants.EMAIL))
                             .mappers(mappers)
-                            .content(String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, idFile, companyId))
+//                            .content(String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, idFile, companyId))
+                            .attachments(List.of(idFile))
                             .to(monitorEmails)
                             .build();
 
