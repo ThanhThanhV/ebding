@@ -3,6 +3,7 @@ package com.xdp.service;
 
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.SingleContractFilterCommand;
+import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.FilterTenderNoticeDto;
 import com.xdp.dto.PurchaseRequisitionDto;
 import com.xdp.dto.TenderNoticeListDto;
@@ -10,8 +11,10 @@ import com.xdp.lib.utils.Loggable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
+import java.util.Date;
 import java.util.List;
 
 @Service
@@ -19,13 +22,15 @@ public class MobileService extends BasePortalService implements Loggable {
     private final TenderNoticeService tenderNoticeService;
     private final SingleContractService singleContractService;
     private final PurchaseRequisitionService purchaseRequisitionService;
+    private final BiddingPackageService biddingPackageService;
 
     public MobileService(RedisCacheManager _redisCacheManager,
-                         TenderNoticeService tenderNoticeService, SingleContractService singleContractService, PurchaseRequisitionService purchaseRequisitionService) {
+                         TenderNoticeService tenderNoticeService, SingleContractService singleContractService, PurchaseRequisitionService purchaseRequisitionService, BiddingPackageService biddingPackageService) {
         super(_redisCacheManager);
         this.tenderNoticeService = tenderNoticeService;
         this.singleContractService = singleContractService;
         this.purchaseRequisitionService = purchaseRequisitionService;
+        this.biddingPackageService = biddingPackageService;
     }
 
     public Page filterTenderNotice(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
@@ -51,4 +56,24 @@ public class MobileService extends BasePortalService implements Loggable {
     public PurchaseRequisitionDto findOnePR(Long companyId, String userId, String id) {
         return purchaseRequisitionService.findOne(companyId, userId, id);
     }
+
+    @Transactional(readOnly = true)
+    public Page<BiddingPackageDto> filterBP(Long companyId, String userId, String query, List<String> state, List<String> partState,
+                                          List<String> code, List<String> biddingType, List<String> vendorSelectionMethod,
+                                          List<String> contractType, List<String> biddingPackageType, List<String> prNumbers,
+                                          Integer canceled, Integer canCancel, Boolean canCreateDocumentary,
+                                          Date closeTimeStart,
+                                          Date closeTimeEnd,
+                                          Integer sortRecord,
+                                          Pageable pageable) {
+        return biddingPackageService.filter(companyId, userId, query, state, partState, code, biddingType,
+                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel, canCreateDocumentary, closeTimeStart, closeTimeEnd, sortRecord, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public BiddingPackageDto findOneDetailBP(Long companyId, String code, String props) {
+        return biddingPackageService.findOneDetail(companyId, code, props);
+    }
+
+
 }

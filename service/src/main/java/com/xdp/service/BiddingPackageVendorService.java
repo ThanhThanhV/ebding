@@ -567,74 +567,6 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     mappers.put("shortName", biddingPackageVendor.getShortName());
                     mappers.put("addressVendor", biddingPackageVendor.getAddressVendor());
 
-//                    Multipart multipart = new MimeMultipart();
-//                    // Create file excel
-//                    String[] headerTexts = {
-//                            "Name1\nTên viết tắt BP\nViết hoa\n(40 ký tự)",
-//                            "Fullname\nName 2 + Name 3 + Name 4\nTên đầy đủ BP\n" +
-//                                    "(120 ký tự, thông tin này sẽ được sử dụng trong các chứng từ như Hóa đơn đỏ, chứng từ xuất kho,...)",
-//                            "Fullstreet\nStreet + Street 2 + Street 3 + Street 4 + Street 5\n" +
-//                                    "Mô tả địa chỉ gồm: Số nhà+ Tên Đường + Phường hoặc Xã\n" +
-//                                    "(200 ký tự, thông tin này sẽ được sử dụng trong các chứng từ như Hóa đơn đỏ, chứng từ xuất kho,...)",
-//                            "E-Mail\nĐịa chỉ email\n(241 ký tự)",
-//                            "Tax Number\nMã số thuế\n(60 ký tự)"
-//                    };
-//                    try {
-//                        Workbook workbook = new XSSFWorkbook();
-//                        Sheet sheet = workbook.createSheet("Sheet1");
-//                        sheet.setColumnWidth(0, 5000);
-//                        sheet.setColumnWidth(1, 12000);
-//                        sheet.setColumnWidth(2, 12000);
-//                        sheet.setColumnWidth(3, 8000);
-//                        sheet.setColumnWidth(4, 5000);
-//
-//                        Row header = sheet.createRow(0);
-//                        CellStyle headerStyle = workbook.createCellStyle();
-//                        headerStyle.setAlignment(HorizontalAlignment.LEFT);
-//                        XSSFFont font = ((XSSFWorkbook) workbook).createFont();
-//                        font.setFontName("Arial");
-//                        font.setBold(true);
-//                        headerStyle.setFont(font);
-//
-//                        for (int i = 0; i < headerTexts.length; i++) {
-//                            Cell headerCell = header.createCell(i);
-//                            headerCell.setCellValue(headerTexts[i]);
-//                            headerCell.setCellStyle(headerStyle);
-//                            CellStyle cs = workbook.createCellStyle();
-//                            cs.setWrapText(true);   //Wrapping text
-//                            headerCell.setCellStyle(cs);
-//                        }
-//                        CellStyle style = workbook.createCellStyle();
-//                        style.setWrapText(true);
-//                        Row row = sheet.createRow(1);
-//                        Cell cell = row.createCell(0);
-//                        cell.setCellValue(biddingPackageVendor.getShortName());
-//                        cell.setCellStyle(style);
-//                        cell = row.createCell(1);
-//                        cell.setCellValue(biddingPackageVendor.getFormalName());
-//                        cell.setCellStyle(style);
-//                        cell = row.createCell(2);
-//                        cell.setCellValue(biddingPackageVendor.getAddressVendor());
-//                        cell.setCellStyle(style);
-//                        cell = row.createCell(3);
-//                        cell.setCellValue(biddingPackageVendor.getEmail());
-//                        cell.setCellStyle(style);
-//                        cell = row.createCell(4);
-//                        cell.setCellValue(biddingPackageVendor.getTaxIdentificationNumber());
-//                        cell.setCellStyle(style);
-//
-//                        File currDir = new File(".");
-//                        String path = currDir.getAbsolutePath();
-//                        String fileLocation = path.substring(0, path.length() - 1) + "register.xlsx";
-//                        //đính kem file
-//                        addAttachment(multipart, fileLocation, "register.xlsx");
-//                        FileOutputStream outputStream = new FileOutputStream(fileLocation);
-//                        workbook.write(outputStream);
-//                        workbook.close();
-//                    } catch (IOException e) {
-//                        throw new RuntimeException(e);
-//                    }
-
                     // fill data
                     ResponseEntity res = fillData(companyId, biddingPackageVendor);
 
@@ -647,6 +579,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
                     Map<String, List<String>> buyerEmails = new HashMap<>();
                     buyerEmails.put(CC_EMAILS_KEY, Arrays.asList(biddingPackage.get().getEmail()));
+                    monitorEmails.put(CC_EMAILS_KEY, Arrays.asList(biddingPackage.get().getEmail()));
 
                     SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
                             .userId("system")
@@ -657,7 +590,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                             .channels(Set.of(Constants.EMAIL))
                             .mappers(mappers)
 //                            .content(String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, idFile, companyId))
-                            .attachments(List.of(idFile))
+                            .attachments(List.of(String.format("%s/file/preview/%s?cid=%d", storagePreviewPublicUrl, idFile, companyId)))
                             .to(monitorEmails)
                             .build();
 

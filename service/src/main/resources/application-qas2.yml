@@ -124,7 +124,7 @@ nspace:
     from: hsdauthau
     tls: true
     port: 587
-  templateId: 9f6ae55adff24152817bee363d2025cb
+  templateId: 12345678
   service:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'

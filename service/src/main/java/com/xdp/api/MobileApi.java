@@ -12,11 +12,13 @@ import com.xdp.service.PortalService;
 import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.text.ParseException;
+import java.util.Date;
 import java.util.List;
 
 @RestController
@@ -89,4 +91,35 @@ public class MobileApi {
                                   @PathVariable("id") String purchaseRequisitionId) {
         return ResponseUtils.handlerSuccess(mobileService.findOnePR(companyId, userId, purchaseRequisitionId));
     }
-}
+
+    @GetMapping("/bidding-package")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity filter(@RequestHeader("cid") Long companyId,
+                                 @RequestHeader("uid") String userId,
+                                 @RequestParam(required = false) String query,
+                                 @RequestParam(required = false) List<String> state,
+                                 @RequestParam(required = false) List<String> partState,
+                                 @RequestParam(required = false) List<String> code,
+                                 @RequestParam(required = false) List<String> biddingType,
+                                 @RequestParam(required = false) List<String> vendorSelectionMethod,
+                                 @RequestParam(required = false) List<String> contractType,
+                                 @RequestParam(required = false) List<String> biddingPackageType,
+                                 @RequestParam(required = false) List<String> prNumbers,
+                                 @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date closeTimeStart,
+                                 @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date closeTimeEnd,
+                                 @RequestParam(required = false, defaultValue = "1") Integer sortRecord,
+                                 @RequestParam(required = false) Integer canceled,
+                                 @RequestParam(required = false) Integer canCancel,
+                                 @RequestParam(required = false) Boolean canCreateDocumentary,
+                                 Pageable pageable) {
+        return ResponseUtils.handlerSuccess(mobileService.filterBP(companyId, userId, query, state, partState, code, biddingType,
+                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel, canCreateDocumentary, closeTimeStart, closeTimeEnd, sortRecord, pageable));
+    }
+
+    @GetMapping("/bidding-package/{code}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity findOneBP(@RequestHeader("cid") Long companyId,
+                                  @PathVariable("code") String code,
+                                  @RequestParam(required = false) String props) {
+        return ResponseUtils.handlerSuccess(mobileService.findOneDetailBP(companyId, code, props));
+    }}
