@@ -151,7 +151,7 @@ public class UserExternService implements Loggable {
         return response;
     }
 
-    public HashMap cloneRole(long companyId, String srcRoleId, RoleCloneOrGetCommand requestData) {
+    public HashMap cloneRole(long companyId, Long srcRoleId, RoleCloneOrGetCommand requestData) {
         String uri = UserURL + "/role/clone-role-menu/" + srcRoleId;
         Object data = httpRequestService.putRequest(UserKey, companyId, supperUserId, uri, requestData);
         if (data instanceof List<?>) {
