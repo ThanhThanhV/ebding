@@ -1056,7 +1056,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
                 }
 
-                if (check.get(0).getEvaluationMethod().equals("GTN") || check.get(0).getEvaluationMethod().equals("KHKTG")) {
+                if ((check.get(0).getEvaluationMethod().equals("GTN") || check.get(0).getEvaluationMethod().equals("KHKTG"))
+                        && evaluationDocumentDetail.getKeyFinance() != null ) {
                     if (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDTSSL") && i.getValue() != null) {
                         vendorTotal.put(i.getVendorCode() + i.getPartCode(), i.getValue());
                         vendorPrice.put(i.getVendorCode() + i.getPartCode(), i.getValue());
@@ -1269,7 +1270,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     }
                 }
 
-                if (check.get(0).getEvaluationMethod().equals("GTN") || check.get(0).getEvaluationMethod().equals("KHKTG")) {
+                if ((check.get(0).getEvaluationMethod().equals("GTN") || check.get(0).getEvaluationMethod().equals("KHKTG"))
+                        && evaluationDocumentDetail.getKeyFinance() != null ) {
                     if (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDTSSL") && i.getValue() != null) {
                         vendorTotal.put(i.getVendorCode() + i.getPartCode(), i.getValue());
                         vendorPrice.put(i.getVendorCode() + i.getPartCode(), i.getValue());
@@ -1421,7 +1423,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             }
                         }
 
-                        if (check.get(0).getEvaluationMethod().equals("GTN") || check.get(0).getEvaluationMethod().equals("KHKTG")) {
+                        if ((check.get(0).getEvaluationMethod().equals("GTN") || check.get(0).getEvaluationMethod().equals("KHKTG"))
+                                && evaluationDocumentDetail.getKeyFinance() != null ) {
                             if (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDTSSL")) {
                                 vendorTotal.put(i.getVendorCode() + i.getPartCode(), i.getValue());
                                 vendorPrice.put(i.getVendorCode() + i.getPartCode(), i.getValue());
