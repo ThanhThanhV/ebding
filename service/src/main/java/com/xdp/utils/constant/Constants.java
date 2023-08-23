@@ -90,7 +90,8 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String  TEAM_TYPE_EXPERTISE_ESTIMATES = "TEAM_TYPE_EXPERTISE_ESTIMATES";
     public static final String REMOVED_ESTIMATE_TEAM = "REMOVED";
 
-    public static final String SYSTEM_CONFIG_TYPE = "SYSTEM_CONFIG";
+    public static final String SYSTEM_CONFIG_COMPANY = "SYSTEM_CONFIG";
+    public static final String SYSTEM_CONFIG_ROLE = "PERMISSION_ROLE";
     public static final String BIDDING_PACKAGE_LETTER = "bidding_package_letter";
 
     public static final String BIDS_OPEN_LETTER = "bids_open_report";
@@ -139,4 +140,5 @@ public class Constants extends com.xdp.lib.utils.Constants{
 
     public static final String SHARE_GRANT_USER = "User";
     public static final String SHARE_GRANT_GROUP = "Group";
+    public static final String ROLE_FOLLOW_BIDDING_PACKAGE = "ebidding_bsr_into";
 }

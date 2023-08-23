@@ -5,7 +5,7 @@ import com.google.common.collect.Sets;
 import com.xdp.cache.service.LocalCache;
 import com.xdp.cache.service.RedisCache;
 import com.xdp.cache.service.RedisCacheManager;
-import com.xdp.command.SmbFolderCommand;
+import com.xdp.command.RoleCloneOrGetCommand;
 import com.xdp.dto.UserInfoDto;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -149,5 +149,33 @@ public class UserExternService implements Loggable {
             }
         }
         return response;
+    }
+
+    public HashMap cloneRole(long companyId, String srcRoleId, RoleCloneOrGetCommand requestData) {
+        String uri = UserURL + "/role/clone-role-menu/" + srcRoleId;
+        Object data = httpRequestService.putRequest(UserKey, companyId, supperUserId, uri, requestData);
+        if (data instanceof List<?>) {
+            return MapperUtils.map(((ArrayList<?>) data).get(0), HashMap.class);
+        }
+        return MapperUtils.map(data, HashMap.class);
+    }
+
+    public HashMap addUserToRole(long companyId, Long roleId, List<String> userIds) {
+        List<HashMap> requestData = new ArrayList<>();
+        userIds.forEach(userId -> {
+            requestData.add(
+                    new HashMap<>(){{
+                        put("userId", userId);
+                        put("groupId", 0);
+                        put("status", 1);
+                    }}
+            );
+        });
+        String uri = UserURL + "/role/grant-role-users/" + roleId;
+        Object data = httpRequestService.putRequest(UserKey, companyId, supperUserId, uri, requestData);
+        if (data instanceof List<?>) {
+            return MapperUtils.map(((ArrayList<?>) data).get(0), HashMap.class);
+        }
+        return MapperUtils.map(data, HashMap.class);
     }
 }

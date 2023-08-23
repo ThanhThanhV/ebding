@@ -17,20 +17,22 @@ import java.util.Set;
 @Repository
 public interface SystemConfigRepository extends BaseRepo<SystemConfig, String> {
     @Query(value = "select sc from SystemConfig sc " +
-            "where sc.status=:status " +
-            "and sc.type = :type " +
-            "and sc.companyId=:cid")
-    List<SystemConfig> findByStatusAndCompanyId(Integer status, Long cid, String type);
+            "where sc.companyId=:cid " +
+            "and sc.type = :type ")
+    Optional<SystemConfig> findByCompanyIdAndType(Long cid, String type);
 
-    Optional<SystemConfig> findByStatusAndCompanyIdAndApplicationAndTypeAndLanguage(Integer status, Long cid, String application, String code, String language);
+    Optional<SystemConfig> findByStatusAndCompanyIdAndApplicationAndTypeAndLanguage(
+            Integer status, Long cid, String application, String type, String language);
 
     @Query(value = "SELECT d " +
             "from SystemConfig d " +
-            "where companyId = :cid " +
-            "and status = :status " +
+            "where d.companyId = :cid " +
+            "and d.status = :status " +
             "and (((lower(d.type) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
                 "or ((lower(d.title) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#'))) " +
             "order by d.createDate desc " +
             "")
     Page filterAndFind(Long cid, Integer status, String letter, Pageable pageable);
+
+    Optional<SystemConfig> findByCompanyIdAndTypeAndLanguage(Long companyId, String type, String language);
 }

@@ -1,36 +1,22 @@
 package com.xdp.service;
 
-import com.esotericsoftware.minlog.Log;
-import com.xdp.command.SmbFileCommand;
-import com.xdp.command.SmbFolderCommand;
-import com.xdp.dto.PermissionDto;
-import com.xdp.dto.PermissionResultDto;
-import com.xdp.dto.SmbResponseDto;
-import com.xdp.dto.UserInfoDto;
-import com.xdp.extern.StorageSmbService;
+import com.google.gson.Gson;
+import com.xdp.command.*;
+import com.xdp.dto.*;
 import com.xdp.extern.UserExternService;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.models.PersistableEntity;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.BiddingPackage;
-import com.xdp.model.PermissionDefine;
-import com.xdp.model.PolicyAndDeploy;
-import com.xdp.model.PurchaseRequisition;
-import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.model.*;
 import com.xdp.repository.PermissionDefineRepository;
-import com.xdp.utils.constant.ValidationCode;
-import com.xdp.utils.enums.GrantActionEnum;
-import com.xdp.utils.enums.PermissionDefEnum;
-import com.xdp.utils.enums.PolicyScopeEnum;
-import com.xdp.utils.enums.SmbActionEnum;
+import com.xdp.utils.constant.BusinessCode;
+import com.xdp.utils.enums.*;
 import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.redisson.misc.Hash;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.stereotype.Service;
@@ -40,7 +26,8 @@ import java.util.*;
 import com.xdp.user.share.UserService;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.mail.internet.InternetAddress;
+import static com.xdp.utils.constant.Constants.SYSTEM_CONFIG_ROLE;
+import static com.xdp.utils.constant.Constants.ROLE_FOLLOW_BIDDING_PACKAGE;
 
 @Log4j2
 @Service
@@ -53,6 +40,7 @@ public class PermissionService implements Loggable {
     final private UserService userService;
     private final UserExternService userExternService;
     private final PermissionDefineRepository permissionDefineRepository;
+    private final SystemConfigService systemConfigService;
 
     /**
      * {
@@ -237,4 +225,68 @@ public class PermissionService implements Loggable {
             }
         }
     }
+
+    public RoleConfigCommand getConfigByType(Long companyId, String uid, String type) {
+        String fullType = String.format("%s.%s", SYSTEM_CONFIG_ROLE, type);
+        SystemConfigDto systemConfigDto = systemConfigService.getData(companyId, uid, fullType);
+        if (systemConfigDto != null) {
+            RoleConfigCommand roleConfigCommand = MapperUtils.map(systemConfigDto.getContent(), RoleConfigCommand.class);
+            roleConfigCommand.setCode(type);
+            return roleConfigCommand;
+        }
+        else {
+            return RoleConfigCommand.builder().code(type).build();
+        }
+    }
+
+    public List<RoleConfigCommand> configRolePackage(Long companyId, String uid, String type) {
+        List<RoleConfigCommand> res = new ArrayList<>();
+        if (type == null) {
+            for(SystemConfigCode s : SystemConfigCode.values()){
+                res.add(getConfigByType(companyId, uid, s.getValue()));
+            }
+        }
+        else {
+            res.add(getConfigByType(companyId, uid, type));
+        }
+        return res;
+    }
+    public Object createRolePackage(Long companyId, String uid, RoleConfigCommand data) {
+        SystemConfigCommand cmd = SystemConfigCommand.builder()
+                .type(String.format("%s.%s", SYSTEM_CONFIG_ROLE, data.getCode()))
+                .content(new Gson().toJson(data))
+                .build();
+        return systemConfigService.createOrUpdate(companyId, uid, cmd);
+    }
+
+    public Object addUserToRole(Long companyId, String uid, RoleAddUserCommand data) {
+        // RoleAddUserCommand
+        //0. get config by type
+        RoleConfigCommand roleConfigCommand = getConfigByType(companyId, uid, data.getType());
+        if (roleConfigCommand == null || roleConfigCommand.getRoleId() == null) {
+            throw new BusinessException(BusinessCode.role_sample_not_config);
+        }
+
+        //1. cloneRole
+        RoleCloneOrGetCommand roleCloneOrGetCommand = RoleCloneOrGetCommand.builder()
+                .code(String.format("%s.%s.%s", data.getRefType(), data.getRefId(), data.getType()))
+                .name(String.format("%s.%s.%s", data.getRefType(), data.getRefId(), data.getType()))
+                .refType(data.getRefType())
+                .refId(data.getRefId())
+                .type(ROLE_FOLLOW_BIDDING_PACKAGE)
+                .application(application)
+                .build();
+
+        HashMap role = userExternService.cloneRole(companyId, roleConfigCommand.getRoleId(), roleCloneOrGetCommand);
+
+        if (role == null || role.get("id") == null) {
+            throw new BusinessException(BusinessCode.role_config_not_found);
+        }
+
+        //2. addUserToRole
+        HashMap res = userExternService.addUserToRole(companyId, (Long)role.get("id"), data.getUserIds());
+
+        return role;
+    }
+
 }

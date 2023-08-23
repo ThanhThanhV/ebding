@@ -6,6 +6,7 @@ import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.EventService;
 import com.xdp.service.SystemConfigService;
+import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -23,7 +24,7 @@ public class SystemConfigApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity sendTest(@RequestHeader("cid") Long companyId,
                                    @RequestHeader("uid") String uid) {
-        return ResponseUtils.handlerSuccess(systemConfigService.getData(companyId, uid));
+        return ResponseUtils.handlerSuccess(systemConfigService.getData(companyId, uid, Constants.SYSTEM_CONFIG_COMPANY));
     }
 
     @GetMapping("/get-by-id/{id}")
@@ -68,5 +69,11 @@ public class SystemConfigApi {
         return ResponseUtils.handlerSuccess(systemConfigService.filterTemplateNotice(companyId, uid, letter, pageable));
     }
 
-
+    @PostMapping("/update-or-create")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity updateOrCreate(@RequestHeader("cid") Long companyId,
+                                         @RequestHeader("uid") String uid,
+                                         @RequestBody SystemConfigCommand command) {
+        return ResponseUtils.handlerSuccess(systemConfigService.createOrUpdate(companyId, uid, command));
+    }
 }

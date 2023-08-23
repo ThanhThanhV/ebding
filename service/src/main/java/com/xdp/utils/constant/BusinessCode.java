@@ -71,6 +71,8 @@ public enum BusinessCode implements BusinessState {
     appraisal_bidding_document_is_not_exist("5000", "business_exception", "appraisal_bidding_document_is_not_exist"),
     signing_validate_failed("5000", "business_exception", "signing_validate_failed"),
     invalid_input("5000", "business_exception", "invalid_input"),
+    role_sample_not_config("5000", "business_exception", "role_sample_not_config"),
+    role_config_not_found("5000", "business_exception", "role_config_not_found"),
     file_is_empty("5000", "business_exception", "file_is_empty");
 
     @Getter

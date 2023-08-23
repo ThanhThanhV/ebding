@@ -1940,28 +1940,48 @@ public class BiddingPackageService implements Loggable {
 
         HashMap teamMembers = this.getDeploymentMembers(companyId, "system", biddingPackageCode);
         List<String> memberEmails = MapperUtils.map(teamMembers.get("memberEmails"), List.class);
-        if (memberEmails.isEmpty()) {
+        List<DeploymentTeamDto> teams = MapperUtils.map(teamMembers.get("teams"), List.class);
+        if (teams.isEmpty()) {
             log.error("switchPermissionGrant: list of policy member is empty");
             return new HashMap<>();
         }
 
+        HashMap<String, List<String>> permisGroups = new HashMap<>();
+
         List<UserInfoDto> userInfoDtos = userExternService.getUserInfoByUserNames(companyId, memberEmails);
 
-        userInfoDtos.forEach(userInfoDto -> {
-            if (memberEmails.contains(userInfoDto.getUsername())) {
-                emailHasAccounts.add(userInfoDto.getUsername());
-                userIds.add(userInfoDto.getId());
+        teams.forEach(member -> {
+            if (!permisGroups.containsKey(member.getDeploymentTeamId())) {
+                permisGroups.put(member.getDeploymentTeamId(), new ArrayList<>());
             }
+            userInfoDtos.forEach(userInfoDto -> {
+                if (member.getEmail().equals(userInfoDto.getUsername())) {
+                    emailHasAccounts.add(userInfoDto.getUsername());
+                    userIds.add(userInfoDto.getId());
+                    permisGroups.get(member.getDeploymentTeamId()).add(userInfoDto.getId());
+                }
+            });
         });
 
         // grant permission for group
         if (!userIds.isEmpty()) {
             makeShare(companyId, "system", biddingPackageCode, new HashSet<>(userIds), Constants.SHARE_ACCESS_READ);
+            for(Map.Entry<String, List<String>> team : permisGroups.entrySet()) {
+                RoleAddUserCommand roleAddUserCommand = RoleAddUserCommand.builder()
+                        .type(team.getKey())
+                        .userIds(team.getValue())
+                        .refType(BiddingPackage.class.getSimpleName())
+                        .refId(biddingPackageCode)
+                        .build();
+                permissionService.addUserToRole(companyId, "system", roleAddUserCommand);
+            }
         }
+
+        memberEmails.removeAll(emailHasAccounts);
 
         return new HashMap<String, Object>() {{
             put("emailHasAccounts", emailHasAccounts);
-            put("emailHasNotAccounts", memberEmails.removeAll(emailHasAccounts));
+            put("emailHasNotAccounts", memberEmails);
         }};
     }
 
@@ -2020,11 +2040,29 @@ public class BiddingPackageService implements Loggable {
                 companyId, Constants.ENTITY_ACTIVE, prNumers);
         Set<String> users = new HashSet<>();
         purchaseRequisitions.forEach(purchaseRequisition -> {
-            if (purchaseRequisition.getBuyerUid() != null)
+            if (purchaseRequisition.getBuyerUid() != null) {
                 users.add(purchaseRequisition.getBuyerUid());
 
-            if (purchaseRequisition.getRequesterUid() != null)
+                RoleAddUserCommand roleAddUserCommand = RoleAddUserCommand.builder()
+                        .type(SystemConfigCode.BUYER.getValue())
+                        .userIds(List.of(purchaseRequisition.getBuyerUid()))
+                        .refType(BiddingPackage.class.getSimpleName())
+                        .refId(biddingPackageCode)
+                        .build();
+                permissionService.addUserToRole(companyId, "system", roleAddUserCommand);
+            }
+
+            if (purchaseRequisition.getRequesterUid() != null) {
                 users.add(purchaseRequisition.getRequesterUid());
+
+                RoleAddUserCommand roleAddUserCommand = RoleAddUserCommand.builder()
+                        .type(SystemConfigCode.REQUESTER.getValue())
+                        .userIds(List.of(purchaseRequisition.getRequesterUid()))
+                        .refType(BiddingPackage.class.getSimpleName())
+                        .refId(biddingPackageCode)
+                        .build();
+                permissionService.addUserToRole(companyId, "system", roleAddUserCommand);
+            }
         });
         makeShare(companyId, "system", biddingPackageCode, users, Constants.SHARE_ACCESS_OWNER);
     }
