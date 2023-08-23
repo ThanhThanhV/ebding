@@ -77,7 +77,6 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String DEFAULT_PART = "1";
     public static final String PATTERN_FORMAT_DATE = "yyyy-MM-dd'T'HH:mm:ss";
     public static final BigDecimal MIN_ESTIMATE_APPRAISAL_AMOUNT = BigDecimal.valueOf(Long.parseLong("5000000000"));
-
     public static final String TENDER_INVITATION_LETTER = "TENDER_INVITATION_LETTER";
     public static final String TENDER_NOTICE = "TENDER_NOTICE";
     public static final String EXTENSION_LETTER = "EXTENSION_LETTER";
@@ -86,31 +85,23 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String CVMT = "CVMT";
     public static final String CVGH = "CVGH";
     public static final String CVCG = "CVCG";
-
     public static final String  TEAM_TYPE_EXPERTISE_ESTIMATES = "TEAM_TYPE_EXPERTISE_ESTIMATES";
     public static final String REMOVED_ESTIMATE_TEAM = "REMOVED";
-
     public static final String SYSTEM_CONFIG_COMPANY = "SYSTEM_CONFIG";
     public static final String SYSTEM_CONFIG_ROLE = "PERMISSION_ROLE";
     public static final String BIDDING_PACKAGE_LETTER = "bidding_package_letter";
-
     public static final String BIDS_OPEN_LETTER = "bids_open_report";
-
     public static final String BID_OPEN_REQUEST_REPORT = "bid_open_request_report";
     public static final String SINGLE_CONTRACT = "single_contract";
     public static final String ORDER_TYPE = "order_type";
-
     public static final Long INIT_EXTENSION_NUMBER = Long.valueOf("0");
-
     public static final String TO = "to";
     public static final String CC = "cc";
     public static final String BCC = "bcc";
     public static final String EMAILS_KEY="emails";
     public static final String CC_EMAILS_KEY="cc_emails";
     public static final String BCC_EMAILS_KEY="bcc_emails";
-
     public static final String PART_LEVEL = "part";
-
     public static final String FINANCE_TYPE = "TC";
     public static final String FINANCE_EVALUATION = "DGTC";
     public static final String QUOTED = "QUOTED";
@@ -121,24 +112,19 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String ACL_PERMISSION_FULL = "FULL";
     public static final String ACL_ACTION_ADD = "add";
     public static final String ACL_ACTION_DELETE = "delete";
-
     public static final String SMB_PROVIDER = "bsr";
-
     public static final String PERMISSION_READ = "R";
     public static final String PERMISSION_WRITE = "W";
     public static final String PERMISSION_FULL = "F";
     public static final String PERMISSION_DELETE = "D";
     public static final String PERMISSION_CREATE = "C";
-
     public static final List<String> EMAIL_KEY_LIST = List.of(TO, CC, BCC, EMAILS_KEY, CC_EMAILS_KEY, BCC_EMAILS_KEY);
-
     public static final String SHARE_ACCESS_READ = "R";
     public static final String SHARE_ACCESS_WRITE = "W";
     public static final String SHARE_ACCESS_FULL = "F";
     public static final String SHARE_ACCESS_DELETE = "D";
     public static final String SHARE_ACCESS_OWNER = "OWNER";
-
     public static final String SHARE_GRANT_USER = "User";
     public static final String SHARE_GRANT_GROUP = "Group";
-    public static final String ROLE_FOLLOW_BIDDING_PACKAGE = "ebidding_bsr_into";
+    public static final String ROLE_FOLLOW_BIDDING_PACKAGE = "permission_by_bidding_package";
 }
