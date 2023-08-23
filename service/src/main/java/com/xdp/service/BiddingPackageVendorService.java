@@ -711,11 +711,11 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         AttachmentDto src = new AttachmentDto();
         src.setApplication("bsr-service");
         src.setRefType("bsr");
-        src.setRefId("123456");
+        src.setRefId(templateExcelId);
 
         AttachmentDto target = new AttachmentDto();
         target.setApplication("bsr-service");
-        target.setRefType("bsr-excel");
+        target.setRefType("bsr");
         UUID targetId = UUID.randomUUID();
         target.setRefId(String.valueOf(targetId));
 
@@ -761,7 +761,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         JsonObject payload = new JsonObject();
         payload.put("application", "bsr-service");
         payload.put("refName", "bsr");
-        payload.put("refType", "bsr-excel");
+        payload.put("refType", "bsr");
         payload.put("refId", refIdClone);
         payload.put("ids", List.of(idClone));
         payload.put("action", List.of("fill"));
