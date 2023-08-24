@@ -161,6 +161,7 @@ public class PurchaseRequisitionService implements Loggable {
         String urlRequestor = "/employee/" + pr.getRequester() + "/detail";
         EmployeeDto requestor = request.getEmployee(userId, companyId, urlRequestor);
         String requesterName = requestor.getFullName();
+        String requesterEmail = requestor.getEmail();
 
         List<DepartmentDto> listDepartmentRequester = request.getDepartment(userId, companyId, requestor.getDepartment(), "/department/filter");
         String requesterUnitName = "";
@@ -188,6 +189,7 @@ public class PurchaseRequisitionService implements Loggable {
         PurchaseRequisitionDto result = MapperUtils.map(pr, PurchaseRequisitionDto.class);
         result.setRequesterUnitName(requesterUnitName);
         result.setRequesterName(requesterName);
+        result.setRequesterEmail(requesterEmail);
         result.setEstimatorName(estimatorName);
         result.setEstimatorEmail(estimatorEmail);
         result.setBuyerName(buyerName);
