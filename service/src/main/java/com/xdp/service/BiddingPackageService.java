@@ -1990,7 +1990,7 @@ public class BiddingPackageService implements Loggable {
                         List<String> prNumers = List.of(biddingPackage.getPrNumbers().split(","));
                         prNumers.forEach(prNumer -> {
                             makeShare(companyId, "system", PurchaseRequisition.class.getSimpleName(), prNumer, biddingPackageCode,
-                                    new HashSet<>(userIds), Constants.SHARE_ACCESS_READ);
+                                    new HashSet<>(team.getValue()), Constants.SHARE_ACCESS_READ);
                         });
                     }
                 }
