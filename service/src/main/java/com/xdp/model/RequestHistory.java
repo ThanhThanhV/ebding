@@ -72,6 +72,7 @@ public class RequestHistory extends PersistableEntity<String> {
     }
 
     private Long calculateDuration(Date oldDate, Date newDate) {
+        if (oldDate == null || newDate == null) return 0L;
         return (newDate.getTime() - oldDate.getTime())/1000;
     }
 
