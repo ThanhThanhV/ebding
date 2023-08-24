@@ -3,6 +3,7 @@ package com.xdp.service;
 
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.BpGeneralCriteria;
+import com.xdp.command.EvaluationDocumentCommand;
 import com.xdp.command.SingleContractFilterCommand;
 import com.xdp.dto.*;
 import com.xdp.lib.utils.Loggable;
@@ -22,16 +23,20 @@ public class MobileService extends BasePortalService implements Loggable {
     private final PurchaseRequisitionService purchaseRequisitionService;
     private final BiddingPackageService biddingPackageService;
     private final BiddingPackageItemService biddingPackageItemService;
+    private final BiddingPackageVendorService biddingPackageVendorService;
+    private final EvaluationDocumentService evaluationDocumentService;
     private final DocumentService documentService;
 
     public MobileService(RedisCacheManager _redisCacheManager,
-                         TenderNoticeService tenderNoticeService, SingleContractService singleContractService, PurchaseRequisitionService purchaseRequisitionService, BiddingPackageService biddingPackageService, BiddingPackageItemService biddingPackageItemService, DocumentService documentService) {
+                         TenderNoticeService tenderNoticeService, SingleContractService singleContractService, PurchaseRequisitionService purchaseRequisitionService, BiddingPackageService biddingPackageService, BiddingPackageItemService biddingPackageItemService, BiddingPackageVendorService biddingPackageVendorService, EvaluationDocumentService evaluationDocumentService, DocumentService documentService) {
         super(_redisCacheManager);
         this.tenderNoticeService = tenderNoticeService;
         this.singleContractService = singleContractService;
         this.purchaseRequisitionService = purchaseRequisitionService;
         this.biddingPackageService = biddingPackageService;
         this.biddingPackageItemService = biddingPackageItemService;
+        this.biddingPackageVendorService = biddingPackageVendorService;
+        this.evaluationDocumentService = evaluationDocumentService;
         this.documentService = documentService;
     }
 
@@ -93,6 +98,22 @@ public class MobileService extends BasePortalService implements Loggable {
 
     public Page<DocumentDto> filterByRefBP(String refType, String refId, String createBy, Pageable pageable) {
         return documentService.filterByRef(refType, refId, createBy, pageable);
+    }
+
+    public Page<BiddingPackageVendorDto> findByBiddingPackageBP(Long cid, String biddingPackageCode, List<String> state,
+                                                              String toTime, String statusEvaluation, String situation,
+                                                              List<String> situationState, Integer hasFeedBack, Pageable pageable) {
+        return biddingPackageVendorService.findByBiddingPackage(cid, biddingPackageCode, state, toTime,
+                statusEvaluation, situation, situationState, hasFeedBack, pageable);
+    }
+
+    public List<PartQuotationFinanceDto> getEvaluationFinalBP(Long cid, String uid, EvaluationDocumentCommand command) {
+        return evaluationDocumentService.getEvaluationFinal(cid, uid, command);
+    }
+
+    @Transactional
+    public List<PartQuotationFinanceDto> getEvaluationFinanceBP(Long cid, String uid, EvaluationDocumentCommand command, String reOffer) {
+        return evaluationDocumentService.getEvaluationFinance(cid, uid, command, reOffer);
     }
 
 }
