@@ -2,16 +2,17 @@ package com.xdp.service;
 
 
 import com.xdp.cache.service.RedisCacheManager;
+import com.xdp.command.BpGeneralCriteria;
 import com.xdp.command.SingleContractFilterCommand;
-import com.xdp.dto.FilterTenderNoticeDto;
-import com.xdp.dto.PurchaseRequisitionDto;
-import com.xdp.dto.TenderNoticeListDto;
+import com.xdp.dto.*;
 import com.xdp.lib.utils.Loggable;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
+import java.util.Date;
 import java.util.List;
 
 @Service
@@ -19,13 +20,19 @@ public class MobileService extends BasePortalService implements Loggable {
     private final TenderNoticeService tenderNoticeService;
     private final SingleContractService singleContractService;
     private final PurchaseRequisitionService purchaseRequisitionService;
+    private final BiddingPackageService biddingPackageService;
+    private final BiddingPackageItemService biddingPackageItemService;
+    private final DocumentService documentService;
 
     public MobileService(RedisCacheManager _redisCacheManager,
-                         TenderNoticeService tenderNoticeService, SingleContractService singleContractService, PurchaseRequisitionService purchaseRequisitionService) {
+                         TenderNoticeService tenderNoticeService, SingleContractService singleContractService, PurchaseRequisitionService purchaseRequisitionService, BiddingPackageService biddingPackageService, BiddingPackageItemService biddingPackageItemService, DocumentService documentService) {
         super(_redisCacheManager);
         this.tenderNoticeService = tenderNoticeService;
         this.singleContractService = singleContractService;
         this.purchaseRequisitionService = purchaseRequisitionService;
+        this.biddingPackageService = biddingPackageService;
+        this.biddingPackageItemService = biddingPackageItemService;
+        this.documentService = documentService;
     }
 
     public Page filterTenderNotice(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
@@ -51,4 +58,41 @@ public class MobileService extends BasePortalService implements Loggable {
     public PurchaseRequisitionDto findOnePR(Long companyId, String userId, String id) {
         return purchaseRequisitionService.findOne(companyId, userId, id);
     }
+
+    @Transactional(readOnly = true)
+    public Page<BiddingPackageDto> filterBP(Long companyId, String userId, String query, List<String> state, List<String> partState,
+                                            List<String> code, List<String> biddingType, List<String> vendorSelectionMethod,
+                                            List<String> contractType, List<String> biddingPackageType, List<String> prNumbers,
+                                            Integer canceled, Integer canCancel, Boolean canCreateDocumentary,
+                                            Date closeTimeStart,
+                                            Date closeTimeEnd,
+                                            Integer sortRecord,
+                                            Pageable pageable) {
+        return biddingPackageService.filter(companyId, userId, query, state, partState, code, biddingType,
+                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel, canCreateDocumentary, closeTimeStart, closeTimeEnd, sortRecord, pageable);
+    }
+
+    @Transactional(readOnly = true)
+    public BiddingPackageDto findOneDetailBP(Long companyId, String code, String props) {
+        return biddingPackageService.findOneDetail(companyId, code, props);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<BpBdInterface> filterGeneralBiddingPackageBP(Long companyId, String userId, BpGeneralCriteria criteria,
+                                                           Pageable pageable) {
+        return biddingPackageService.filterGeneralBiddingPackage(companyId, userId, criteria, pageable);
+    }
+
+    public Page<BiddingPackageItemDto> findByBiddingPackage(Long companyId, String code, Pageable pageable) {
+        return biddingPackageItemService.findByBiddingPackage(companyId, code, pageable);
+    }
+
+    public Page<DocumentDto> filterSignedByRefBP(String refType, String refId, String contentType, String contentId, Pageable pageable) {
+        return documentService.filterSignedByRef(refType, refId, contentType, contentId, pageable);
+    }
+
+    public Page<DocumentDto> filterByRefBP(String refType, String refId, String createBy, Pageable pageable) {
+        return documentService.filterByRef(refType, refId, createBy, pageable);
+    }
+
 }

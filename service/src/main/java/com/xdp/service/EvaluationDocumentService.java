@@ -322,7 +322,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 .task(maxVersion)
                                 .active(true)
                                 .partCode(check.getPartCode())
-                                .isChange(evaluationType.getIsChange() != null)
+                                .isChange(evaluationType.getIsChange())
                                 .build();
                         partQuotationFinanceDto.setEvaluationDate(now);
                         partQuotationFinanceDto.setStatus(Constants.NEW);
@@ -1074,6 +1074,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             || evaluationDocumentDetail.getKeyFinance().equals("GTN_XH"))
                             && i.getValue() != null) {
                         vendorRank.put(i.getVendorCode() + i.getPartCode(), i.getText());
+                    }
+                    if ((evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDT")
+                            || evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT"))
+                            && i.getValue() != null) {
+                        evaluationDocumentDetail.setText(String.valueOf(i.getValue()));
                     }
                 }
                 result.add(evaluationDocumentDetail);
