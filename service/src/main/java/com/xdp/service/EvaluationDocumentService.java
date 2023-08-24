@@ -322,7 +322,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 .task(maxVersion)
                                 .active(true)
                                 .partCode(check.getPartCode())
-                                .isChange(evaluationType.getIsChange() != null)
+                                .isChange(evaluationType.getIsChange())
                                 .build();
                         partQuotationFinanceDto.setEvaluationDate(now);
                         partQuotationFinanceDto.setStatus(Constants.NEW);
