@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.command.BpGeneralCriteria;
 import com.xdp.command.SingleContractFilterCommand;
 import com.xdp.dto.FilterTenderNoticeDto;
 import com.xdp.ebidding.response.EbiddingResponse;
@@ -118,6 +119,15 @@ public class MobileApi {
                                     @PathVariable("code") String code,
                                     @RequestParam(required = false) String props) {
         return ResponseUtils.handlerSuccess(mobileService.findOneDetailBP(companyId, code, props));
+    }
+
+    @GetMapping("/bidding-package/filter-general")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity filterGeneralBiddingPackage(@RequestHeader("cid") Long companyId,
+                                                      BpGeneralCriteria criteria,
+                                                      @RequestHeader("uid") String userId,
+                                                      Pageable pageable) {
+        return ResponseUtils.handlerSuccess(mobileService.filterGeneralBiddingPackageBP(companyId, userId, criteria, pageable));
     }
 
     @GetMapping("/bidding-package/{code}/items")
