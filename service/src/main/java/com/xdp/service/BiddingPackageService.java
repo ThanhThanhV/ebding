@@ -1969,7 +1969,8 @@ public class BiddingPackageService implements Loggable {
 
         // grant permission for group
         if (!userIds.isEmpty()) {
-            makeShare(companyId, "system", biddingPackageCode, new HashSet<>(userIds), Constants.SHARE_ACCESS_READ);
+            makeShare(companyId, "system", BiddingPackage.class.getSimpleName(), biddingPackageCode,
+                    biddingPackageCode, new HashSet<>(userIds), Constants.SHARE_ACCESS_READ);
             for(Map.Entry<String, List<String>> team : permisGroups.entrySet()) {
                 RoleAddUserCommand roleAddUserCommand = RoleAddUserCommand.builder()
                         .type(team.getKey())
@@ -1978,6 +1979,21 @@ public class BiddingPackageService implements Loggable {
                         .refId(biddingPackageCode)
                         .build();
                 permissionService.addUserToRole(companyId, "system", roleAddUserCommand);
+
+                // nếu là thành viên tổ thẩm định dự toán, share cho PR
+                if (team.getKey().equals(SystemConfigCode.TEAM_TYPE_EXPERTISE_ESTIMATES.getValue())) {
+
+                    BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId,
+                            biddingPackageCode).orElseThrow(null);
+
+                    if (biddingPackage != null) {
+                        List<String> prNumers = List.of(biddingPackage.getPrNumbers().split(","));
+                        prNumers.forEach(prNumer -> {
+                            makeShare(companyId, "system", PurchaseRequisition.class.getSimpleName(), prNumer, biddingPackageCode,
+                                    new HashSet<>(team.getValue()), Constants.SHARE_ACCESS_READ);
+                        });
+                    }
+                }
             }
         }
 
@@ -2003,10 +2019,10 @@ public class BiddingPackageService implements Loggable {
         return new HashMap<>();
     }
 
-    public void makeShare(Long companyId, String uid, String code, Set<String> userIds, String scope) {
+    public void makeShare(Long companyId, String uid, String refType, String refId, String code, Set<String> userIds, String scope) {
         ShareCreatesCommand cmd = ShareCreatesCommand.builder()
-                .refType(BiddingPackage.class.getSimpleName())
-                .refId(code)
+                .refType(refType)
+                .refId(refId)
                 .biddingPackageCode(code)
                 .grantType("User")
                 .grantIds(new ArrayList<>(userIds))
@@ -2068,7 +2084,7 @@ public class BiddingPackageService implements Loggable {
                 permissionService.addUserToRole(companyId, "system", roleAddUserCommand);
             }
         });
-        makeShare(companyId, "system", biddingPackageCode, users, Constants.SHARE_ACCESS_OWNER);
+//        makeShare(companyId, "system", biddingPackageCode, users, Constants.SHARE_ACCESS_OWNER);
     }
 
     public BiddingPackage grantAll(Long companyId, String code) {

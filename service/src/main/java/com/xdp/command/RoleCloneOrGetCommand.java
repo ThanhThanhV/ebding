@@ -18,4 +18,5 @@ public class RoleCloneOrGetCommand {
     private String refId;
     private String type;
     private String application;
+//    private Boolean policyData = true;
 }
