@@ -36,5 +36,6 @@ public class VendorEvaluationDto {
     private String evaluationState;
     private Date submitDate;
     private String state;
+    private Boolean isChange;
     private List<EvaluationDocumentDetail> details;
 }

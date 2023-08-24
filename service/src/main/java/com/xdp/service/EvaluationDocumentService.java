@@ -1075,6 +1075,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             && i.getValue() != null) {
                         vendorRank.put(i.getVendorCode() + i.getPartCode(), i.getText());
                     }
+                    if ((evaluationDocumentDetail.getKeyFinance().equals("KHKTG_GDT")
+                            || evaluationDocumentDetail.getKeyFinance().equals("GTN_GDT"))
+                            && i.getValue() != null) {
+                        evaluationDocumentDetail.setText(String.valueOf(i.getValue()));
+                    }
                 }
                 result.add(evaluationDocumentDetail);
             }

@@ -2,6 +2,7 @@ package com.xdp.service;
 
 
 import com.xdp.cache.service.RedisCacheManager;
+import com.xdp.command.BpGeneralCriteria;
 import com.xdp.command.SingleContractFilterCommand;
 import com.xdp.dto.*;
 import com.xdp.lib.utils.Loggable;
@@ -74,6 +75,12 @@ public class MobileService extends BasePortalService implements Loggable {
     @Transactional(readOnly = true)
     public BiddingPackageDto findOneDetailBP(Long companyId, String code, String props) {
         return biddingPackageService.findOneDetail(companyId, code, props);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<BpBdInterface> filterGeneralBiddingPackageBP(Long companyId, String userId, BpGeneralCriteria criteria,
+                                                           Pageable pageable) {
+        return biddingPackageService.filterGeneralBiddingPackage(companyId, userId, criteria, pageable);
     }
 
     public Page<BiddingPackageItemDto> findByBiddingPackage(Long companyId, String code, Pageable pageable) {
