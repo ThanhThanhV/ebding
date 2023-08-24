@@ -25,6 +25,7 @@ public class PurchaseRequisitionDto {
     private String priority;
     private String requesterUnit;
     private String requesterUnitName;
+    private String requesterEmail;
     private String requester;
     private String requesterName;
     private String estimator;

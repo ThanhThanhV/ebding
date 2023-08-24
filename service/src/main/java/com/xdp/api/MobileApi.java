@@ -1,6 +1,7 @@
 package com.xdp.api;
 
 import com.xdp.command.BpGeneralCriteria;
+import com.xdp.command.EvaluationDocumentCommand;
 import com.xdp.command.SingleContractFilterCommand;
 import com.xdp.dto.FilterTenderNoticeDto;
 import com.xdp.ebidding.response.EbiddingResponse;
@@ -168,4 +169,38 @@ public class MobileApi {
         }
     }
 
+    @GetMapping("/{bpCode}/list")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity filterVendorByBiddingPackage(@RequestHeader("cid") Long companyId,
+                                                       @PathVariable("bpCode") String biddingPackageCode,
+                                                       @RequestParam(required = false) List<String> state,
+                                                       @RequestParam(required = false) String toTime,
+                                                       @RequestParam(required = false) String statusEvaluation,
+                                                       @RequestParam(required = false) String situation,
+                                                       @RequestParam(required = false) List<String> situationState,
+                                                       @RequestParam(required = false) Integer hasFeedBack,
+                                                       Pageable pageable){
+        return ResponseUtils.handlerSuccess(
+                mobileService.findByBiddingPackageBP(companyId, biddingPackageCode, state, toTime,
+                        statusEvaluation, situation, situationState, hasFeedBack, pageable)
+        );
+    }
+
+    @PostMapping("evaluation-document/get-evaluation/final")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity getEvaluationFinal(@RequestHeader("cid") Long cid,
+                                             @RequestHeader("uid") String uid,
+                                             @RequestParam(required = false) String versionBidding,
+                                             @RequestBody() EvaluationDocumentCommand command) {
+        return ResponseUtils.handlerSuccess(mobileService.getEvaluationFinalBP(cid, uid, command));
+    }
+
+    @PostMapping("/get-evaluation/finance")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity getEvaluationFinance(@RequestHeader("cid") Long cid,
+                                               @RequestHeader("uid") String uid,
+                                               @RequestBody() EvaluationDocumentCommand command,
+                                               @RequestParam(required = false, defaultValue = "0") String reOffer) {
+        return ResponseUtils.handlerSuccess(mobileService.getEvaluationFinanceBP(cid, uid, command, reOffer));
+    }
 }
