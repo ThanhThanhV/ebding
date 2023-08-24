@@ -209,7 +209,6 @@ public class PermissionService implements Loggable {
         return res;
     }
 
-    @Transactional(readOnly = true)
     public void switchPermissionGrant(Long companyId, String eventKey, HashMap<String, Object> cmd){
         if (GrantActionEnum.CREATE_GROUP.getValue().equals(eventKey)) {
             Map<String, Object> payload = new HashMap<>();
