@@ -1067,6 +1067,15 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         }
 
         if (nexState != null) {
+            if (nexState.equals(Constants.APPROVED)) {
+                // grant user to group
+                HashMap<String, Object> grantData = new HashMap<>() {{
+                    put("refType", PolicyAndDeploy.class.getSimpleName());
+                    put("refId", policyAndDeploys.getId());
+                    put("biddingPackageCode", policyAndDeploys.getBiddingId());
+                }};
+                applicationEventPublisher.publishEvent(new AsyncPermissionEvent(this, companyId, 0, GrantActionEnum.GRANT_USER.getValue(), grantData));
+            }
             changeStatePolicyAndDeploy(companyId, null, policyAndDeploys.getId(), nexState, reason);
 
             // check estimate team
@@ -1095,14 +1104,6 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     .companyId(companyId)
                     .build();
             applicationEventPublisher.publishEvent(new AsyncSendMailDeploymentMemberEvent(this, companyId, 0, "sendMailDeploymentMember", data));
-
-            // grant user to group
-            HashMap<String, Object> grantData = new HashMap<>() {{
-                put("refType", PolicyAndDeploy.class.getSimpleName());
-                put("refId", policyAndDeploys.getId());
-                put("biddingPackageCode", policyAndDeploys.getBiddingId());
-            }};
-            applicationEventPublisher.publishEvent(new AsyncPermissionEvent(this, companyId, 0, GrantActionEnum.GRANT_USER.getValue(), grantData));
         }
     }
 }
