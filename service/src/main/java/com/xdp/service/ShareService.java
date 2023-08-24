@@ -24,7 +24,7 @@ public class ShareService extends BaseService<Share, String, ShareRepository> im
         super(repository);
     }
 
-    @Transactional
+//    @Transactional
     public ShareDto updateOrCreate(Long companyId, String userId, ShareCreateCommand cmd) {
 
         Share share = repository.findByCompanyIdAndRefTypeAndRefIdAndGrantTypeAndGrantIdAndStatus(
@@ -42,10 +42,12 @@ public class ShareService extends BaseService<Share, String, ShareRepository> im
         if (cmd.getAccess() != null) share.addAccess(cmd.getAccess());
         if (cmd.getIsPublic() != null) share.setIsPublic(cmd.getIsPublic());
 
-        return MapperUtils.map(this.repository.save(share), ShareDto.class);
+        share = this.repository.save(share);
+
+        return MapperUtils.map(share, ShareDto.class);
     }
 
-    @Transactional
+//    @Transactional
     public List<ShareDto> grantData(Long companyId, String userId, ShareCreatesCommand data) {
         List<ShareDto> shareDtos = new ArrayList<>();
         data.getGrantIds().forEach(grantId -> {
