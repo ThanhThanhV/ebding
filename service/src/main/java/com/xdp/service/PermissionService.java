@@ -275,7 +275,7 @@ public class PermissionService implements Loggable {
                 .refId(data.getRefId())
                 .type(ROLE_FOLLOW_BIDDING_PACKAGE)
                 .application(application)
-                .policyData(true)
+//                .policyData(true)
                 .build();
 
         HashMap role = userExternService.cloneRole(companyId, roleConfigCommand.getRoleId(), roleCloneOrGetCommand);
