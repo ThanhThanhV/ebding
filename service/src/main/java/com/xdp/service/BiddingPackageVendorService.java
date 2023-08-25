@@ -65,7 +65,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     private final ApplicationEventPublisher applicationEventPublisher;
     private final HttpRequestService httpRequestService;
     private final VendorUserRepository vendorUserRepository;
-    private final BiddingPackageService biddingPackageService;
+//    private final BiddingPackageService biddingPackageService;
     private final EventService eventService;
     private final SystemConfigService systemConfigService;
     private final PushToSap pushToSap;
@@ -98,12 +98,14 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     public String storagePreviewPublicUrl;
 
     public BiddingPackageVendorService(BiddingPackageVendorRepository repository, ApplicationEventPublisher applicationEventPublisher,
-                                       HttpRequestService httpRequestService, VendorUserRepository vendorUserRepository, BiddingPackageService biddingPackageService, EventService eventService, SystemConfigService systemConfigService, PushToSap pushToSap) {
+                                       HttpRequestService httpRequestService, VendorUserRepository vendorUserRepository,
+//                                       BiddingPackageService biddingPackageService,
+                                       EventService eventService, SystemConfigService systemConfigService, PushToSap pushToSap) {
         super(repository);
         this.applicationEventPublisher = applicationEventPublisher;
         this.httpRequestService = httpRequestService;
         this.vendorUserRepository = vendorUserRepository;
-        this.biddingPackageService = biddingPackageService;
+//        this.biddingPackageService = biddingPackageService;
         this.eventService = eventService;
         this.systemConfigService = systemConfigService;
         this.pushToSap = pushToSap;
@@ -340,17 +342,17 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             BiddingPackageVendor entity = MapperUtils.map(payload, BiddingPackageVendor.class);
 
             // Thực hiện check thêm thời gian đóng thầu đã kết thúc chưa r mới cho nộp
-            BiddingPackageDto biddingPackage = biddingPackageService.findOne(companyId, entity.getBiddingPackageCode());
-            Date now = new Date();
-            if (biddingPackage.getNewCloseTime() != null){
-                if (now.before(biddingPackage.getNewCloseTime())){
-                    throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
-                }
-            }else {
-                if (now.before(biddingPackage.getCloseTime())){
-                    throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
-                }
-            }
+//            BiddingPackageDto biddingPackage = biddingPackageService.findOne(companyId, entity.getBiddingPackageCode());
+//            Date now = new Date();
+//            if (biddingPackage.getNewCloseTime() != null){
+//                if (now.before(biddingPackage.getNewCloseTime())){
+//                    throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
+//                }
+//            }else {
+//                if (now.before(biddingPackage.getCloseTime())){
+//                    throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
+//                }
+//            }
 
             BiddingPackageVendor vendor = this.repository.findByBiddingPackageCodeAndEmailAndStateInAndStatus(entity.getBiddingPackageCode(),
                     entity.getEmail(), BpVendorStateEnum.available(), Constants.ENTITY_ACTIVE).orElse(entity);
