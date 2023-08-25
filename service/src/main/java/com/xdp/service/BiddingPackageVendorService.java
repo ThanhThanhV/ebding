@@ -824,7 +824,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             if (vendors.hasContent()) {
                 Map<Long, List<BiddingPackageVendor>> map = new HashMap<>();
                 map.put(biddingPackageDto.getExtensionNumber(), vendors.getContent());
-                return BpVendorMilestoneDto.convert(map);
+                return BpVendorMilestoneDto.convert(map, null);
             }
         }
 
@@ -864,7 +864,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                         .collect(Collectors.toList());
                 result.put(entry.getKey(), vendors);
             }
-            return BpVendorMilestoneDto.convert(result);
+            return BpVendorMilestoneDto.convert(result, map);
         }
         return new ArrayList<>();
     }

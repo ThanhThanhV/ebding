@@ -7,9 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Data
 @Builder
@@ -18,9 +16,10 @@ import java.util.Map;
 @Log4j2
 public class BpVendorMilestoneDto {
     private Long extensionTime;
+    private Date closeDate;
     private List<BiddingPackageVendor> biddingPackageVendors;
 
-    public static List<BpVendorMilestoneDto> convert(final Map<Long, List<BiddingPackageVendor>> map) {
+    public static List<BpVendorMilestoneDto> convert(final Map<Long, List<BiddingPackageVendor>> map, Map<Long, Date> close) {
         if (map == null || map.isEmpty()) {
             return new ArrayList<>();
         }
@@ -30,6 +29,9 @@ public class BpVendorMilestoneDto {
                     .extensionTime(entry.getKey())
                     .biddingPackageVendors(entry.getValue())
                     .build();
+            if (close != null) {
+                item.setCloseDate(close.get(entry.getKey()));
+            }
             dto.add(item);
         }
         return dto;
