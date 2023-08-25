@@ -96,6 +96,7 @@ public class BiddingPackageService implements Loggable {
     private LocalCache<String, String> biddingPackageCache;
     final private UserService userService;
     private final UserExternService userExternService;
+    private final ShareService shareService;
     private HashMap<String, List<String>> itEmails = new HashMap<>();
 
     @PostConstruct
@@ -2028,7 +2029,7 @@ public class BiddingPackageService implements Loggable {
                 .grantIds(new ArrayList<>(userIds))
                 .access(List.of(scope == null ? Constants.SHARE_ACCESS_READ: scope))
                 .build();
-        StaticContextAccessor.getBean(ShareService.class).grantData(companyId, "system", cmd);
+        shareService.grantData(companyId, "system", cmd);
 
         if (Constants.SHARE_ACCESS_OWNER.equals(scope)) {
             // share organization
@@ -2051,7 +2052,7 @@ public class BiddingPackageService implements Loggable {
                     .grantIds(orgs)
                     .access(List.of(Constants.SHARE_ACCESS_READ))
                     .build();
-            StaticContextAccessor.getBean(ShareService.class).grantData(companyId, "system", orgCmd);
+            shareService.grantData(companyId, "system", orgCmd);
         }
     }
 
