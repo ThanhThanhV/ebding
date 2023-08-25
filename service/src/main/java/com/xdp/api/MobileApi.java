@@ -169,7 +169,7 @@ public class MobileApi {
         }
     }
 
-    @GetMapping("/{bpCode}/list")
+    @GetMapping("bidding-package-vendor/{bpCode}/list")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterVendorByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                        @PathVariable("bpCode") String biddingPackageCode,
@@ -186,7 +186,7 @@ public class MobileApi {
         );
     }
 
-    @PostMapping("evaluation-document/get-evaluation/final")
+    @PostMapping("/evaluation-document/get-evaluation/final")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity getEvaluationFinal(@RequestHeader("cid") Long cid,
                                              @RequestHeader("uid") String uid,
@@ -195,7 +195,7 @@ public class MobileApi {
         return ResponseUtils.handlerSuccess(mobileService.getEvaluationFinalBP(cid, uid, command));
     }
 
-    @PostMapping("/get-evaluation/finance")
+    @PostMapping("/evaluation-document/get-evaluation/finance")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity getEvaluationFinance(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
