@@ -216,11 +216,20 @@ public class PermissionService implements Loggable {
         }
         else if (GrantActionEnum.GRANT_USER.getValue().equals(eventKey)) {
             String refType = (String) cmd.get("refType");
-//            String refId = (String) cmd.get("refId");
+            String refId = (String) cmd.get("refId");
             String biddingPackageCode = (String) cmd.get("biddingPackageCode");
+            String prNumber = (String) cmd.get("prNumber");
 
             if (refType.equals(PolicyAndDeploy.class.getSimpleName())) {
-                StaticContextAccessor.getBean(BiddingPackageService.class).grantPermissionForMember(companyId, biddingPackageCode);
+                if (biddingPackageCode != null) {
+                    StaticContextAccessor.getBean(BiddingPackageService.class).grantPermissionForMember(companyId, biddingPackageCode);
+                }
+                else if (prNumber != null) {
+                    StaticContextAccessor.getBean(PurchaseRequisitionService.class).grantPermissionForMemberByPolicy(companyId, refId, prNumber);
+                }
+                else {
+                    // nothing
+                }
             }
         }
     }

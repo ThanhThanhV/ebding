@@ -12,11 +12,10 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.BiddingPackage;
-import com.xdp.model.EstimateAppraisal;
-import com.xdp.model.PurchaseRequisition;
-import com.xdp.model.PurchaseRequisitionItem;
+import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.repository.DeploymentTeamRepository;
+import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.user.share.UserService;
 import com.xdp.utils.DateFormatter;
@@ -55,6 +54,7 @@ public class PurchaseRequisitionService implements Loggable {
     private final PermissionService permissionService;
     private final EmployeeExternService employeeExternService;
     final private UserService userService;
+    private final UserExternService userExternService;
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
@@ -990,5 +990,37 @@ public class PurchaseRequisitionService implements Loggable {
         }
 
         return purchaseRequisition;
+    }
+
+    public void grantPermissionForMemberByPolicy(Long companyId, String policyAndDeployId , String prNumber) {
+        List<PolicyDeployAndTeam> teams = StaticContextAccessor.getBean(DeploymentTeamRepository.class)
+                .getAllByPolicyAndPr(prNumber, Set.of(policyAndDeployId));
+
+        if (teams.isEmpty()) return;
+
+        List<String> userIds = new ArrayList<>();
+        List<String> memberEmails = teams.stream().map(PolicyDeployAndTeam::getEmail).collect(Collectors.toList());
+
+        List<UserInfoDto> userInfoDtos = userExternService.getUserInfoByUserNames(companyId, memberEmails);
+
+        teams.forEach(member -> {
+            userInfoDtos.forEach(userInfoDto -> {
+                if (member.getEmail().equals(userInfoDto.getUsername())) {
+                    userIds.add(userInfoDto.getId());
+                }
+            });
+        });
+
+        if (!userIds.isEmpty()) {
+            ShareCreatesCommand cmd = ShareCreatesCommand.builder()
+                    .refType(PurchaseRequisition.class.getSimpleName())
+                    .refId(prNumber)
+                    .biddingPackageCode(null)
+                    .grantType("User")
+                    .grantIds(new ArrayList<>(userIds))
+                    .access(List.of(Constants.SHARE_ACCESS_READ))
+                    .build();
+            StaticContextAccessor.getBean(ShareService.class).grantData(companyId, "system", cmd);
+        }
     }
 }
