@@ -19,4 +19,5 @@ public class BiddingReportNegotiateContractDto {
     private String partCode;
     private DecisionCommand decision;
     private String propose;
+    private String negotiateContext;
 }
