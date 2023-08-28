@@ -222,6 +222,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (command.getReOffer() == null) {
             command.setReOffer("0");
         }
+        reOffer = command.getReOffer();
         List<EvaluationDocument> list = repository.findByCompanyIdAndBiddingCodeAndTypeAndStatusAndReOfferAndActive
                 (cid, command.getBiddingCode(), command.getType(), Constants.ENTITY_ACTIVE, command.getReOffer(), true);
 
