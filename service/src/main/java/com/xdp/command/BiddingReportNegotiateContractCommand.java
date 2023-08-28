@@ -22,4 +22,5 @@ public class BiddingReportNegotiateContractCommand implements Serializable {
     private DecisionCommand decision; // số công văn mời đàm phán trả vè từ EO
     @NotNull
     private String propose; // Kiến nghị của phần
+    private String negotiateContext; // Kiến nghị của phần
 }
