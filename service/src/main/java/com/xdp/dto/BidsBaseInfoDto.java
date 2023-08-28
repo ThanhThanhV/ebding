@@ -44,6 +44,7 @@ public class BidsBaseInfoDto {
     private String createBy;
     private Date createDate;
     private String updateBy;
+    private String note;
     private Date modifiedDate;
     private Long version;
 }
