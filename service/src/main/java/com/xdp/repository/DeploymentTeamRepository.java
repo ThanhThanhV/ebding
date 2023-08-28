@@ -65,4 +65,13 @@ public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, 
             "order by bd.createDate " +
             "DESC")
     List<PolicyDeployAndTeam> findByBiddingIdAndPolicyDeployIdInAndDeploymentTeamId(String biddingId, Set<String> policyDeployId, String deploymentTeamId);
+
+    @Query(value = "SELECT bd " +
+            "from PolicyDeployAndTeam bd " +
+            "where ((bd.policyDeployId = :policyDeployId or bd.policyDeployForTeamId = :policyDeployId) " +
+            "and bd.prNumber is not null) " +
+            "and (bd.prNumber in (:prNumbers) or COALESCE(:prNumbers, '#') = '#') " +
+            "order by bd.createDate " +
+            "DESC")
+    List<PolicyDeployAndTeam> getAllByPolicyAndPr(String policyDeployId, Set<String> prNumbers);
 }

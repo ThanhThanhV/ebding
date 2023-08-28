@@ -1041,7 +1041,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {
-        PolicyAndDeploy policyAndDeploys = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        PolicyAndDeploy policyAndDeploy = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         String nexState = null;
         if (state == EOStateEnum.APPROVED) {
@@ -1071,16 +1071,17 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 // grant user to group
                 HashMap<String, Object> grantData = new HashMap<>() {{
                     put("refType", PolicyAndDeploy.class.getSimpleName());
-                    put("refId", policyAndDeploys.getId());
-                    put("biddingPackageCode", policyAndDeploys.getBiddingId());
+                    put("refId", policyAndDeploy.getId());
+                    put("biddingPackageCode", policyAndDeploy.getBiddingId());
+                    put("prNumber", policyAndDeploy.getPrNumber());
                 }};
                 applicationEventPublisher.publishEvent(new AsyncPermissionEvent(this, companyId, 0, GrantActionEnum.GRANT_USER.getValue(), grantData));
             }
-            changeStatePolicyAndDeploy(companyId, null, policyAndDeploys.getId(), nexState, reason);
+            changeStatePolicyAndDeploy(companyId, null, policyAndDeploy.getId(), nexState, reason);
 
             // check estimate team
-            if (policyAndDeploys.getPrNumber() != null) {
-                Set<String> prNumbers = Arrays.stream(policyAndDeploys.getPrNumber().split(","))
+            if (policyAndDeploy.getPrNumber() != null) {
+                Set<String> prNumbers = Arrays.stream(policyAndDeploy.getPrNumber().split(","))
                         .collect(Collectors.toSet());
                 StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateCostEstimateProcessV2(
                         companyId, nexState, prNumbers);
@@ -1088,7 +1089,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             } else {
 
                 // nếu tạo tổ thỉ kiểm tra danh sách nhân viên
-                List<PolicyDeployAndTeam> members = deploymentTeamRepository.getAllWhereCreateFromPR(policyAndDeploys.getId());
+                List<PolicyDeployAndTeam> members = deploymentTeamRepository.getAllWhereCreateFromPR(policyAndDeploy.getId());
                 if (members.size() > 0) {
                     Set<String> prNumbers = Arrays.stream(members.get(0).getPrNumber().split(","))
                             .collect(Collectors.toSet());
@@ -1099,7 +1100,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
             // send notification to team group -> event
             PolicyAndDeployNoticeDto data = PolicyAndDeployNoticeDto.builder()
-                    .id(policyAndDeploys.getId())
+                    .id(policyAndDeploy.getId())
                     .state(nexState)
                     .companyId(companyId)
                     .build();
