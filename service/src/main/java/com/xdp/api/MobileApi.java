@@ -1,8 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.command.BpGeneralCriteria;
-import com.xdp.command.EvaluationDocumentCommand;
-import com.xdp.command.SingleContractFilterCommand;
+import com.xdp.command.*;
 import com.xdp.dto.FilterTenderNoticeDto;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
@@ -15,6 +13,7 @@ import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.text.ParseException;
 import java.util.Date;
 import java.util.List;
@@ -169,7 +168,7 @@ public class MobileApi {
         }
     }
 
-    @GetMapping("/{bpCode}/list")
+    @GetMapping("bidding-package-vendor/{bpCode}/list")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterVendorByBiddingPackage(@RequestHeader("cid") Long companyId,
                                                        @PathVariable("bpCode") String biddingPackageCode,
@@ -179,14 +178,14 @@ public class MobileApi {
                                                        @RequestParam(required = false) String situation,
                                                        @RequestParam(required = false) List<String> situationState,
                                                        @RequestParam(required = false) Integer hasFeedBack,
-                                                       Pageable pageable){
+                                                       Pageable pageable) {
         return ResponseUtils.handlerSuccess(
                 mobileService.findByBiddingPackageBP(companyId, biddingPackageCode, state, toTime,
                         statusEvaluation, situation, situationState, hasFeedBack, pageable)
         );
     }
 
-    @PostMapping("evaluation-document/get-evaluation/final")
+    @PostMapping("/evaluation-document/get-evaluation/final")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity getEvaluationFinal(@RequestHeader("cid") Long cid,
                                              @RequestHeader("uid") String uid,
@@ -195,7 +194,7 @@ public class MobileApi {
         return ResponseUtils.handlerSuccess(mobileService.getEvaluationFinalBP(cid, uid, command));
     }
 
-    @PostMapping("/get-evaluation/finance")
+    @PostMapping("/evaluation-document/get-evaluation/finance")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity getEvaluationFinance(@RequestHeader("cid") Long cid,
                                                @RequestHeader("uid") String uid,
@@ -203,4 +202,26 @@ public class MobileApi {
                                                @RequestParam(required = false, defaultValue = "0") String reOffer) {
         return ResponseUtils.handlerSuccess(mobileService.getEvaluationFinanceBP(cid, uid, command, reOffer));
     }
+
+    @PostMapping(value = "/vendor-user/create")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity createUser(@RequestHeader("cid") Long cid,
+                                     @RequestHeader("uid") String uid,
+                                     @RequestBody @Valid PortalCreateUserCommand cmd) {
+        try {
+            return ResponseUtils.handlerSuccess(mobileService.createUserVU(cid, uid, cmd));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/bidding-package-vendor/change-state/{id}")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity changeState(@RequestHeader("cid") Long cid,
+                                      @RequestHeader("uid") String uid,
+                                      @PathVariable("id") String id,
+                                      @RequestBody @Valid BpVendorChangeStateCommand cmd) {
+        return ResponseUtils.handlerSuccess(mobileService.changeStateBPV(cid, uid, id, cmd));
+    }
+
 }

@@ -359,7 +359,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
     public Page findAll(Long cid, String uid, SingleContractFilterCommand command, Pageable pageable) {
 
-        if (command.getBiddingCode() == null || command.getState().isEmpty()) {
+        if (command.getBiddingCode() == null || command.getBiddingCode().isEmpty()) {
             command.setBiddingCode(null);
         }
         if (command.getLetter() == null) {

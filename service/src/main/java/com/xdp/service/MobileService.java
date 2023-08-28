@@ -2,11 +2,10 @@ package com.xdp.service;
 
 
 import com.xdp.cache.service.RedisCacheManager;
-import com.xdp.command.BpGeneralCriteria;
-import com.xdp.command.EvaluationDocumentCommand;
-import com.xdp.command.SingleContractFilterCommand;
+import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.lib.utils.Loggable;
+import com.xdp.model.BiddingPackageVendor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
@@ -26,9 +25,10 @@ public class MobileService extends BasePortalService implements Loggable {
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final EvaluationDocumentService evaluationDocumentService;
     private final DocumentService documentService;
+    private final VendorUserService vendorUserService;
 
     public MobileService(RedisCacheManager _redisCacheManager,
-                         TenderNoticeService tenderNoticeService, SingleContractService singleContractService, PurchaseRequisitionService purchaseRequisitionService, BiddingPackageService biddingPackageService, BiddingPackageItemService biddingPackageItemService, BiddingPackageVendorService biddingPackageVendorService, EvaluationDocumentService evaluationDocumentService, DocumentService documentService) {
+                         TenderNoticeService tenderNoticeService, SingleContractService singleContractService, PurchaseRequisitionService purchaseRequisitionService, BiddingPackageService biddingPackageService, BiddingPackageItemService biddingPackageItemService, BiddingPackageVendorService biddingPackageVendorService, EvaluationDocumentService evaluationDocumentService, DocumentService documentService, VendorUserService vendorUserService) {
         super(_redisCacheManager);
         this.tenderNoticeService = tenderNoticeService;
         this.singleContractService = singleContractService;
@@ -38,6 +38,7 @@ public class MobileService extends BasePortalService implements Loggable {
         this.biddingPackageVendorService = biddingPackageVendorService;
         this.evaluationDocumentService = evaluationDocumentService;
         this.documentService = documentService;
+        this.vendorUserService = vendorUserService;
     }
 
     public Page filterTenderNotice(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
@@ -84,7 +85,7 @@ public class MobileService extends BasePortalService implements Loggable {
 
     @Transactional(readOnly = true)
     public Page<BpBdInterface> filterGeneralBiddingPackageBP(Long companyId, String userId, BpGeneralCriteria criteria,
-                                                           Pageable pageable) {
+                                                             Pageable pageable) {
         return biddingPackageService.filterGeneralBiddingPackage(companyId, userId, criteria, pageable);
     }
 
@@ -101,8 +102,8 @@ public class MobileService extends BasePortalService implements Loggable {
     }
 
     public Page<BiddingPackageVendorDto> findByBiddingPackageBP(Long cid, String biddingPackageCode, List<String> state,
-                                                              String toTime, String statusEvaluation, String situation,
-                                                              List<String> situationState, Integer hasFeedBack, Pageable pageable) {
+                                                                String toTime, String statusEvaluation, String situation,
+                                                                List<String> situationState, Integer hasFeedBack, Pageable pageable) {
         return biddingPackageVendorService.findByBiddingPackage(cid, biddingPackageCode, state, toTime,
                 statusEvaluation, situation, situationState, hasFeedBack, pageable);
     }
@@ -114,6 +115,16 @@ public class MobileService extends BasePortalService implements Loggable {
     @Transactional
     public List<PartQuotationFinanceDto> getEvaluationFinanceBP(Long cid, String uid, EvaluationDocumentCommand command, String reOffer) {
         return evaluationDocumentService.getEvaluationFinance(cid, uid, command, reOffer);
+    }
+
+    @Transactional
+    public Object createUserVU(Long cid, String uid, PortalCreateUserCommand cmd) {
+        return vendorUserService.createUser(cid, uid, cmd);
+    }
+
+    @Transactional
+    public BiddingPackageVendor changeStateBPV(Long cid, String uid, String id, BpVendorChangeStateCommand cmd) {
+        return biddingPackageVendorService.changeState(cid, uid, id, cmd);
     }
 
 }

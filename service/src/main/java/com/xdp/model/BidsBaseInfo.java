@@ -111,4 +111,6 @@ public class BidsBaseInfo extends PersistableEntity<String> {
     private String extensionLetter;
 
     private String partCode;
+    @Column(columnDefinition = "nvarchar(1001)")
+    private String note;
 }
