@@ -88,6 +88,7 @@ public class BidsOpenReportCreateUpdateCommand implements Serializable {
         private String bidFormUnderFp;
         private String extensionLetter;
         private String partCode;
+        private String note;
     }
 
     @Data
