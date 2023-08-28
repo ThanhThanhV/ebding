@@ -1,16 +1,15 @@
 package com.xdp.service;
 
-import com.xdp.command.ReceiveEOfficeCommand;
 import com.xdp.command.AppraisalBuyerCommand;
 import com.xdp.command.AppraisalVendorCommand;
 import com.xdp.command.ClarifyBiddingDocumentCreateCommand;
+import com.xdp.command.ReceiveEOfficeCommand;
 import com.xdp.dto.ClarifyBiddingDocumentDto;
 import com.xdp.dto.ResponseDateClarifyDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.ClarifyBiddingDocument;
 import com.xdp.model.Document;
 import com.xdp.repository.ClarifyBiddingDocumentRepository;
@@ -79,6 +78,8 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                 .vendorId(command.getVendorId())
                 .state(ClarifyDocumentEnum.NEW.getValue())
                 .contentFileId(command.getContentFileId())
+                .contentEvaluate(command.getContentEvaluate())
+                .contentProfile(command.getContentProfile())
                 .build();
         if (command.getType().equals("HSDT")) {
             clarifyBiddingDocument.setState(ClarifyDocumentEnum.RECIEVE.getValue());
@@ -106,12 +107,15 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             clarifyBiddingDocument.setQuestion(command.getQuestion());
             clarifyBiddingDocument.setRequiredLocationDocument(command.getRequiredLocationDocument());
             clarifyBiddingDocument.setContentFileId(command.getContentFileId());
+            clarifyBiddingDocument.setContentProfile(command.getContentProfile());
         }//nếu là HSDT thì thực hiện sửa câu trả lời
         else if (clarifyBiddingDocument.getType().equals(Constants.HSDT)) {
             clarifyBiddingDocument.setAnswer(command.getAnswer());
             clarifyBiddingDocument.setNote(command.getNote());
             clarifyBiddingDocument.setState(ClarifyDocumentEnum.PENDING_PORTAL.getValue());
             clarifyBiddingDocument.setContentFileId(command.getContentFileId());
+            clarifyBiddingDocument.setContentEvaluate(command.getContentEvaluate());
+            clarifyBiddingDocument.setContentProfile(command.getContentProfile());
         }
 
         return repository.save(clarifyBiddingDocument);

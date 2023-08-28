@@ -6,7 +6,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.persistence.Column;
 import java.io.Serializable;
 import java.util.Date;
 import java.util.List;
@@ -30,4 +29,6 @@ public class ClarifyBiddingDocumentCreateCommand implements Serializable {
     private List<String> tag; // ghi chú
     private Date responseDate; // thời gian nộp thầu
     private String contentFileId; // thời gian nộp thầu
+    private String contentProfile; //Nội dung trong HSDT/HSĐX của nhà thầu
+    private String contentEvaluate;  //Nội dung đánh giá trong HSMT/HSYC
 }

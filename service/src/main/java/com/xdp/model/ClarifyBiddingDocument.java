@@ -52,4 +52,8 @@ public class ClarifyBiddingDocument extends PersistableEntity<String> {
     private Date signDate; // ngày ký
     private String state;
     private Date sendQuestionTime;
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String contentProfile; //Nội dung trong HSDT/HSĐX của nhà thầu
+    @Column(columnDefinition = "nvarchar(1000)")
+    private String contentEvaluate;  //Nội dung đánh giá trong HSMT/HSYC
 }
