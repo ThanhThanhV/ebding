@@ -72,6 +72,7 @@ public class BidsBaseInfoService implements Loggable {
                     .extensionLetter(item.getExtensionLetter())
                     .partCode(item.getPartCode())
                     .createBy(actorId)
+                    .note(item.getNote())
                     .build();
             bidsBaseInfos.add(bidsBaseInfo);
         }
