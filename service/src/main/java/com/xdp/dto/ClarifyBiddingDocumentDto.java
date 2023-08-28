@@ -35,4 +35,6 @@ public class ClarifyBiddingDocumentDto implements Serializable {
     private Date signDate;
     private Date sendQuestionTime;
     private Boolean expired;
+    private String contentProfile;
+    private String contentEvaluate;
 }
