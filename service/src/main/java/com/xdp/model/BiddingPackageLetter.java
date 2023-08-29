@@ -11,7 +11,6 @@ import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
 import javax.persistence.*;
-import java.math.BigDecimal;
 import java.util.Date;
 
 /**
@@ -161,4 +160,6 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
 
     //    thoi diem phat hanh HSYC/HSMT
     private Date biddingDocumentPublish;
+    @Column(length = 10)
+    private String reportNumber; // số báo cáo/biên bản
 }

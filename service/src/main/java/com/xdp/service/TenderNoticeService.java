@@ -351,6 +351,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 .language(command.getLanguage())
                 .closeNewBiddingDate(command.getCloseNewBiddingDate())
                 .openNewBiddingDate(command.getOpenNewBiddingDate())
+                .deskPhone(command.getDeskPhone())
                 .build();
         return repository.save(result);
     }
@@ -388,6 +389,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         result.setNoticeFillContent(command.getNoticeFillContent());
         result.setLanguage(command.getLanguage());
         result.setUpdateBy(uid);
+        result.setDeskPhone(command.getDeskPhone());
         return repository.save(result);
     }
 

@@ -8,7 +8,6 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.util.Arrays;
-import java.util.Date;
 import java.util.List;
 
 @Data
@@ -30,6 +29,7 @@ public class NegotiationContractReportDto {
     private String type;
     private String state;
     private String teamSign;
+    private String reportNumber; // số báo cáo/biên bản
     private List<NegotiationContractReportDetailDto> details;
 
     public List<DecideDto> getDecision() {

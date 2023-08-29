@@ -2,7 +2,6 @@ package com.xdp.dto;
 
 import com.google.gson.Gson;
 import com.xdp.command.BidsOpenReportCreateUpdateCommand;
-import com.xdp.model.BiddingPackageVendor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -47,6 +46,7 @@ public class BidsOpenReportDto {
     private String updateBy;
     private Date modifiedDate;
     private Long version;
+    private String reportNumber;
 
     public List<BidsOpenReportCreateUpdateCommand.ReOfferVendors> getReOfferVendors() {
         try {

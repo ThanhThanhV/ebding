@@ -6,7 +6,6 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.persistence.Column;
 import java.util.Date;
 
 @Data
@@ -60,4 +59,5 @@ public class TenderNoticeListDto {
     private String typeTenderNotice; // get list liên quan đến
     private Date closeNewBiddingDate;
     private Date openNewBiddingDate;
+    private String deskPhone;
 }

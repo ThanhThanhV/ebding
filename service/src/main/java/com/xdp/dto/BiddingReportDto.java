@@ -11,7 +11,6 @@ import lombok.extern.log4j.Log4j2;
 import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
-import java.util.Objects;
 
 @Data
 @Builder
@@ -38,6 +37,7 @@ public class BiddingReportDto {
     private Date createDate;
     private String evaluationDate;
     private String additionalContent; // lý do
+    private String reportNumber;
 
     public List<DecideDto> getDecisions() {
         try {

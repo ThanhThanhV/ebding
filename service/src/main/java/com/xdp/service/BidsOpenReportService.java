@@ -116,6 +116,7 @@ public class BidsOpenReportService implements Loggable {
                 .officeRepresentatives(officeRepresentatives)
                 .reOffer(command.getReOffer())
                 .vendorSubmissions(vendorSubmissions)
+                .reportNumber(command.getReportNumber())
                 .createBy(actorId)
                 .build();
         BidsOpenReport savedBidsOpenReport = bidsOpenReportRepository.save(bidsOpenReport);
