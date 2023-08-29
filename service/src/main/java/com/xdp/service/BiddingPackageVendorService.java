@@ -348,11 +348,11 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             }
             BiddingPackage biddingPackage = biddingPackageOptional.get();
             if (biddingPackage.getNewCloseTime() != null){
-                if (now.before(biddingPackage.getNewCloseTime())){
+                if (now.after(biddingPackage.getNewCloseTime())){
                     throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
                 }
             } else {
-                if (now.before(biddingPackage.getCloseTime())){
+                if (now.after(biddingPackage.getCloseTime())){
                     throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
                 }
             }
