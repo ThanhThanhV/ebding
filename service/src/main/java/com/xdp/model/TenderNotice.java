@@ -82,4 +82,5 @@ public class TenderNotice extends PersistableEntity<String> {
     private String noticeFillContent; // nội dung sau khi fill
     private Date postDate;
     private String statusBidding;// mapping tương ứng với trạng thái gói thầu để hiển thị trên portal
+    private String deskPhone; // điện thoại
 }
