@@ -37,6 +37,7 @@ public class BiddingReportDto {
     private String evaluationResult; // kết quả đánh giá
     private Date createDate;
     private String evaluationDate;
+    private String additionalContent; // lý do
 
     public List<DecideDto> getDecisions() {
         try {

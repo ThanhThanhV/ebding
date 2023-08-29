@@ -41,4 +41,5 @@ public class BiddingReportCommand implements Serializable {
 //    @NotNull
     private String reason; // lý do
     private String evaluationDate; // lý do
+    private String additionalContent; // lý do
 }
