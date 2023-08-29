@@ -4,7 +4,6 @@ import com.xdp.command.EmailSendCommand;
 import com.xdp.command.RawEmailSendCommand;
 import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.ebiddinglib.command.MailTemplateCommand;
-import com.xdp.ebiddinglib.command.SendEmailCommand;
 import com.xdp.ebiddinglib.services.EmailService;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.MapperUtils;
@@ -13,21 +12,19 @@ import com.xdp.model.NegotiationContractReportDetail;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
 import com.xdp.service.BiddingPackageService;
 import com.xdp.service.EventService;
+import com.xdp.service.PortalService;
 import com.xdp.service.RequestForQuotationService;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.EBidPermission;
 import com.xdp.utils.enums.BiddingPackageEnum;
-import com.xdp.utils.enums.EventCodeEnum;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
+import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URL;
 import java.util.*;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 import static com.xdp.utils.constant.Constants.*;
 
@@ -41,6 +38,7 @@ public class EmailApi {
     private final EmailService _emailService;
     private final EventService eventService;
     private final NegotiationContractReportDetailRepository negotiationContractReportDetailRepository;
+    private final PortalService portalService;
 
     @Value("${nspace.service.storage.PREVIEW_URL:https://api.xdp.vn/xdp/storage}")
     public String storagePreviewPublicUrl;
@@ -51,8 +49,8 @@ public class EmailApi {
     @PostMapping("/send-test")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity testSend(@RequestHeader("cid") Long companyId,
-                               @RequestHeader("uid") String uid,
-                               @RequestBody RawEmailSendCommand cmd) {
+                                   @RequestHeader("uid") String uid,
+                                   @RequestBody RawEmailSendCommand cmd) {
         try {
             // return url download/preview file
             List<String> fileLinks = new ArrayList<>();
@@ -115,7 +113,7 @@ public class EmailApi {
             List<NegotiationContractReportDetail> list =
                     negotiationContractReportDetailRepository.findByNegotiationContractReportId(cmd.getId());
 
-            for (NegotiationContractReportDetail item : list){
+            for (NegotiationContractReportDetail item : list) {
                 item.setMailStatus("SENT");
             }
             negotiationContractReportDetailRepository.saveAll(list);
@@ -179,6 +177,38 @@ public class EmailApi {
             cmd.setChannel(channel);
             return ResponseUtils.handlerSuccess(_emailService.getMailContentByTemplate(cmd));
 
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/send-question-answer")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity sendQuestionAndAnswer(@RequestHeader("cid") Long cid,
+                                       @RequestHeader("uid") String uid,
+                                       @RequestParam("code") String code,
+                                       @RequestParam("action") Set<String> actions,
+                                       @RequestBody EmailSendCommand cmd) {
+        try {
+                Long companyId = portalService.getCacheCompanyByCompanyId(cid);
+
+                Map<String, Object> mappers = new HashMap<>();
+
+                Map<String, List<String>> to = new HashMap<>();
+                to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
+
+                SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                        .userId(uid)
+                        .application(applicationName)
+                        .code(code)
+                        .locale("vi")
+                        .actions(actions)
+                        .channels(Set.of(Constants.EMAIL))
+                        .mappers(mappers)
+                        .to(to)
+                        .build();
+
+                return ResponseUtils.handlerSuccess(eventService.sendByTemplates(companyId, uid, command));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
