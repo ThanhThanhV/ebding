@@ -39,6 +39,7 @@ public class BoRequestReportCreateUpdateCommand implements Serializable {
     private String noteBaseAndAdditional;
     private List<BoRequestReportVendorCommand> vendors;
     private List<BoRequestReportDecisionCommand> decisions;
+    private String reportNumber;
 
     @Data
     @Builder

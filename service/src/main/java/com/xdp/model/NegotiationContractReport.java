@@ -1,7 +1,5 @@
 package com.xdp.model;
 
-import com.xdp.dto.NegotiationBuyerDto;
-import com.xdp.dto.NegotiationVendorDto;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -14,7 +12,6 @@ import org.hibernate.annotations.Where;
 
 import javax.persistence.*;
 import java.util.Date;
-import java.util.List;
 
 @Entity
 @Data
@@ -61,4 +58,6 @@ public class NegotiationContractReport extends PersistableEntity<String> {
     private String task;
     private String versionBidding;
     private Date negotiationDate;
+    @Column(length = 10)
+    private String reportNumber;
 }
