@@ -1392,7 +1392,7 @@ public class NegotiationContractReportService {
         List<VendorEvaluationDto> eva = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
         List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(eva, VendorEvaluationVSPDto.class);
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNull("BBDPHD", biddingCode, Set.of(NegotiationStateEnum.APPROVED.getValue(), NegotiationStateEnum.CONFIRM.getValue(), NegotiationStateEnum.APPROVED_VENDOR.getValue()), Constants.ENTITY_ACTIVE);
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNull("BBDPHD", biddingCode, Set.of(NegotiationStateEnum.APPROVED.getValue(), NegotiationStateEnum.CONFIRM.getValue(), NegotiationStateEnum.APPROVED_VENDOR.name()), Constants.ENTITY_ACTIVE);
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : check) {
