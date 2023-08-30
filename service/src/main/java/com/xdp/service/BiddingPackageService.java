@@ -2096,6 +2096,18 @@ public class BiddingPackageService implements Loggable {
                         .build();
                 permissionService.addUserToRole(companyId, "system", roleAddUserCommand);
             }
+
+            if (purchaseRequisition.getDepartmentLeaderUid() != null) {
+                users.add(purchaseRequisition.getDepartmentLeaderUid());
+
+                RoleAddUserCommand roleAddUserCommand = RoleAddUserCommand.builder()
+                        .type(SystemConfigCode.REQUESTER.getValue())
+                        .userIds(List.of(purchaseRequisition.getDepartmentLeaderUid()))
+                        .refType(BiddingPackage.class.getSimpleName())
+                        .refId(biddingPackageCode)
+                        .build();
+                permissionService.addUserToRole(companyId, "system", roleAddUserCommand);
+            }
         });
 //        makeShare(companyId, "system", biddingPackageCode, users, Constants.SHARE_ACCESS_OWNER);
     }

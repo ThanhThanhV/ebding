@@ -870,11 +870,18 @@ public class PurchaseRequisitionService implements Loggable {
     public Object updateAllBuyerForPR(Long companyId) {
         List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyId(companyId);
         purchaseRequisitions.forEach(purchaseRequisition -> {
-            if (purchaseRequisition.getBuyerUid() == null || purchaseRequisition.getRequesterUid() == null) {
+            if (purchaseRequisition.getBuyerUid() == null || purchaseRequisition.getRequesterUid() == null
+                    || purchaseRequisition.getDepartmentLeaderUid() == null) {
+
                 Set<String> members = new HashSet<>();
+
                 members.add(purchaseRequisition.getBuyer());
+
                 if (purchaseRequisition.getRequester() != null)
                     members.add(purchaseRequisition.getRequester());
+
+                if (purchaseRequisition.getDepartmentLeader() != null)
+                    members.add(purchaseRequisition.getDepartmentLeader());
 
                 List<String> orgs = new ArrayList<>();
 
@@ -893,36 +900,18 @@ public class PurchaseRequisitionService implements Loggable {
                                 purchaseRequisition.setRequesterEmail(email);
                                 purchaseRequisition.setRequesterUid(userId);
                             }
+                            if (empCode.equals(purchaseRequisition.getDepartmentLeader())) {
+                                purchaseRequisition.setDepartmentLeaderEmail(email);
+                                purchaseRequisition.setDepartmentLeaderUid(userId);
+                            }
                         }
                         if (orgCode != null) {
                             orgs.add(String.format("/%s/", orgCode));
                         }
-                        /*if (userId != null) {
-                            ShareCreateCommand cmd = ShareCreateCommand.builder()
-                                    .refType(PurchaseRequisition.class.getSimpleName())
-                                    .refId(purchaseRequisition.getPrNumber())
-                                    .biddingPackageCode(null)
-                                    .grantType("User")
-                                    .grantId(userId)
-                                    .access(List.of(Constants.SHARE_ACCESS_OWNER))
-                                    .build();
-                            StaticContextAccessor.getBean(ShareService.class).updateOrCreate(companyId, "system", cmd);
-                        }*/
                     }
                 });
                 purchaseRequisitionRepository.save(purchaseRequisition);
 
-                /*if (orgs.isEmpty()) {
-                    ShareCreatesCommand cmd = ShareCreatesCommand.builder()
-                            .refType(PurchaseRequisition.class.getSimpleName())
-                            .refId(purchaseRequisition.getPrNumber())
-                            .biddingPackageCode(null)
-                            .grantType("Org")
-                            .grantIds(orgs)
-                            .access(List.of(Constants.SHARE_ACCESS_READ))
-                            .build();
-                    StaticContextAccessor.getBean(ShareService.class).grantData(companyId, "system", cmd);
-                }*/
                 grantUserAndOrg(companyId, null, purchaseRequisition.getPrNumber());
             }
         });
