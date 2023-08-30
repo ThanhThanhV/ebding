@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.command.*;
+import com.xdp.dto.FirebaseDataNotiDTO;
 import com.xdp.ebiddinglib.command.SendEmailCommand;
 import com.xdp.ebiddinglib.services.EmailService;
 import com.xdp.ebiddinglib.services.NotificationService;
@@ -9,6 +10,7 @@ import com.xdp.event.AddMapperToTemplateEvent;
 import com.xdp.event.AsyncGrantBidsEvent;
 import com.xdp.extern.NoticeConfigService;
 import com.xdp.kafka.dto.EventRequest;
+import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.utils.enums.SmbActionEnum;
@@ -16,10 +18,17 @@ import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import com.xdp.utils.constant.Constants;
+import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.PostConstruct;
+import java.net.URI;
 import java.util.*;
 
 @Service
@@ -35,6 +44,11 @@ public class EventService implements Loggable {
     private final ApplicationEventPublisher applicationEventPublisher;
     private List<String> monitorEmails = new ArrayList<>();
     private String eventSupperUserId = null;
+
+    @Value("${nspace.service.notice.URL}")
+    public String noticeURL;
+    @Value("${nspace.service.notice.key}")
+    public String noticeKey;
 
     @PostConstruct
     public void init() {
@@ -200,6 +214,55 @@ public class EventService implements Loggable {
         });
 
         return Boolean.TRUE;
+    }
+
+    public void publishFireBaseNotice(String requestUserId, long companyId, String title , String content , Set<String> toUserIds , FirebaseDataNotiDTO dataNoti) {
+        try {
+            URI uri = new URI(noticeURL + "/publish/notice");
+            HttpMethod method = HttpMethod.POST;
+            RestTemplate restTemplate = new RestTemplate();
+            HttpHeaders headers = createHeader(requestUserId, companyId);
+            Map<String, Object> cmd = new HashMap<>();
+            Map<String, Object> payload = new HashMap<>();
+            payload.put("cid", companyId);
+            payload.put("subject" , title);
+            payload.put("content", content);
+
+            if (dataNoti != null){
+
+
+                payload.put("collapse_key" , dataNoti.getCollapseKey());
+                payload.put("event", dataNoti.getEvent());
+                payload.put("args", dataNoti.getArgs());
+                payload.put("application", dataNoti.getApplication());
+
+                var ids = new HashSet<Long>();
+                ids.add(1L);
+                payload.put("params", dataNoti.getParams());
+
+            }
+
+            cmd.put("channel", "firebase");
+
+            cmd.put("payload", payload);
+            payload.put("to", toUserIds);
+
+            HttpEntity request = new HttpEntity<>(cmd, headers);
+            ParameterizedTypeReference<BaseResponse<Object>> responeType = new ParameterizedTypeReference<BaseResponse<Object>>() {
+            };
+            ResponseEntity response = restTemplate.exchange(uri, method, request, responeType);
+            var result = "ok";
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    protected HttpHeaders createHeader(String userId, Long companyId) {
+        final HttpHeaders headers = new HttpHeaders();
+        headers.set("uid", userId);
+        headers.set("cid", String.valueOf(companyId));
+        headers.set("key", noticeKey);
+        return headers;
     }
 
     //

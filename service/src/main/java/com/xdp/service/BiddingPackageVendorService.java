@@ -39,15 +39,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.activation.DataHandler;
-import javax.activation.DataSource;
-import javax.activation.FileDataSource;
 import javax.annotation.PostConstruct;
-import javax.mail.BodyPart;
-import javax.mail.MessagingException;
-import javax.mail.Multipart;
-import javax.mail.internet.MimeBodyPart;
-import java.io.File;
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
@@ -65,7 +57,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     private final ApplicationEventPublisher applicationEventPublisher;
     private final HttpRequestService httpRequestService;
     private final VendorUserRepository vendorUserRepository;
-//    private final BiddingPackageService biddingPackageService;
+    private final BiddingPackageRepository biddingPackageRepository;
     private final EventService eventService;
     private final SystemConfigService systemConfigService;
     private final PushToSap pushToSap;
@@ -99,13 +91,12 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
     public BiddingPackageVendorService(BiddingPackageVendorRepository repository, ApplicationEventPublisher applicationEventPublisher,
                                        HttpRequestService httpRequestService, VendorUserRepository vendorUserRepository,
-//                                       BiddingPackageService biddingPackageService,
-                                       EventService eventService, SystemConfigService systemConfigService, PushToSap pushToSap) {
+                                       BiddingPackageRepository biddingPackageRepository, EventService eventService, SystemConfigService systemConfigService, PushToSap pushToSap) {
         super(repository);
         this.applicationEventPublisher = applicationEventPublisher;
         this.httpRequestService = httpRequestService;
         this.vendorUserRepository = vendorUserRepository;
-//        this.biddingPackageService = biddingPackageService;
+        this.biddingPackageRepository = biddingPackageRepository;
         this.eventService = eventService;
         this.systemConfigService = systemConfigService;
         this.pushToSap = pushToSap;
@@ -342,17 +333,21 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             BiddingPackageVendor entity = MapperUtils.map(payload, BiddingPackageVendor.class);
 
             // Thực hiện check thêm thời gian đóng thầu đã kết thúc chưa r mới cho nộp
-//            BiddingPackageDto biddingPackage = biddingPackageService.findOne(companyId, entity.getBiddingPackageCode());
-//            Date now = new Date();
-//            if (biddingPackage.getNewCloseTime() != null){
-//                if (now.before(biddingPackage.getNewCloseTime())){
-//                    throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
-//                }
-//            }else {
-//                if (now.before(biddingPackage.getCloseTime())){
-//                    throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
-//                }
-//            }
+            Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(entity.getBiddingPackageCode(), ENTITY_ACTIVE);
+            Date now = new Date();
+            if (biddingPackageOptional.isEmpty()){
+                throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
+            }
+            BiddingPackage biddingPackage = biddingPackageOptional.get();
+            if (biddingPackage.getNewCloseTime() != null){
+                if (now.after(biddingPackage.getNewCloseTime())){
+                    throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
+                }
+            } else {
+                if (now.after(biddingPackage.getCloseTime())){
+                    throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
+                }
+            }
 
             BiddingPackageVendor vendor = this.repository.findByBiddingPackageCodeAndEmailAndStateInAndStatus(entity.getBiddingPackageCode(),
                     entity.getEmail(), BpVendorStateEnum.available(), Constants.ENTITY_ACTIVE).orElse(entity);
@@ -382,7 +377,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
             entity.setCreateSource(CreateSourceEnum.VENDOR_REGISTRY.getValue());
 
-            entity = this.repository.save(entity);
+            entity = repository.save(entity);
 
             // event to check vendor exist
             applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
@@ -523,23 +518,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return vendor;
     }
 
-
-    private void addAttachment(Multipart multipart, String filePath, String fileName) {
-        DataSource source = null;
-        File file = new File(filePath + "/" + fileName);
-        if (file.exists() && !file.isDirectory()) {
-            source = new FileDataSource(filePath + "/" + fileName);
-            BodyPart messageBodyPart = new MimeBodyPart();
-            try {
-                messageBodyPart.setDataHandler(new DataHandler(source));
-                messageBodyPart.setFileName(fileName);
-                multipart.addBodyPart(messageBodyPart);
-            } catch (MessagingException e) {
-                e.printStackTrace();
-            }
-        }
-    }
-
+    
     public void mappingVendor(Long companyId, BiddingPackageVendor biddingPackageVendor) {
         if (biddingPackageVendor.getTaxIdentificationNumber() == null) {
             throw new BusinessException(ValidationCode.tax_identification_number_is_empty);

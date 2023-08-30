@@ -111,7 +111,9 @@ public class NegotiationContractReportService {
                 .expertTeam(null)
                 .decision(null)
                 .state(NegotiationStateEnum.NEW.getValue())
-                .type(commands.getType()).build();
+                .type(commands.getType())
+                .reportNumber(commands.getReportNumber())
+                .build();
         if (commands.getExpertTeam() != null) {
             report.setExpertTeam(new Gson().toJson(commands.getExpertTeam()));
         }
@@ -243,7 +245,9 @@ public class NegotiationContractReportService {
                 .vendorCode(commands.getVendorCode())
                 .negotiationDate(commands.getNegotiationDate())
                 .state(NegotiationStateEnum.NEW.getValue())
-                .type(commands.getType()).build();
+                .type(commands.getType())
+                .reportNumber(commands.getReportNumber())
+                .build();
 
         report.setCreateBy(actorId);
         report.setUpdateBy(actorId);
@@ -1325,7 +1329,7 @@ public class NegotiationContractReportService {
             throws JsonProcessingException {
 
         List<NegotiationContractReport> negotiationContractReports =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNull("BBDPHD", biddingCode, Set.of(NegotiationStateEnum.APPROVED.getValue(), NegotiationStateEnum.CONFIRM.getValue()), Constants.ENTITY_ACTIVE);
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNull("BBDPHD", biddingCode, Set.of(NegotiationStateEnum.APPROVED.getValue(), NegotiationStateEnum.CONFIRM.getValue(), NegotiationStateEnum.APPROVED_VENDOR.name()), Constants.ENTITY_ACTIVE);
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : negotiationContractReports) {
@@ -1357,7 +1361,7 @@ public class NegotiationContractReportService {
         List<PartQuotationDto> partQuotationDtos = vspPartService.getPart(companyId, biddingCode);
         List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(partQuotationDtos, VendorEvaluationVSPDto.class);
         List<NegotiationContractReport> negotiationContractReports =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNull("BBDPHD", biddingCode, Set.of(NegotiationStateEnum.APPROVED.getValue(), NegotiationStateEnum.CONFIRM.getValue()), Constants.ENTITY_ACTIVE);
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNull("BBDPHD", biddingCode, Set.of(NegotiationStateEnum.APPROVED.getValue(), NegotiationStateEnum.CONFIRM.getValue(), NegotiationStateEnum.APPROVED_VENDOR.getValue()), Constants.ENTITY_ACTIVE);
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : negotiationContractReports) {
@@ -1388,7 +1392,7 @@ public class NegotiationContractReportService {
         List<VendorEvaluationDto> eva = evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
         List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(eva, VendorEvaluationVSPDto.class);
         List<NegotiationContractReport> check =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNull("BBDPHD", biddingCode, Set.of(NegotiationStateEnum.APPROVED.getValue(), NegotiationStateEnum.CONFIRM.getValue()), Constants.ENTITY_ACTIVE);
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNull("BBDPHD", biddingCode, Set.of(NegotiationStateEnum.APPROVED.getValue(), NegotiationStateEnum.CONFIRM.getValue(), NegotiationStateEnum.APPROVED_VENDOR.name()), Constants.ENTITY_ACTIVE);
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : check) {

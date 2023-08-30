@@ -1,7 +1,5 @@
 package com.xdp.command;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
-import com.xdp.dto.DecideDto;
 import com.xdp.utils.ValidList;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -12,7 +10,6 @@ import lombok.extern.log4j.Log4j2;
 import javax.validation.Valid;
 import javax.validation.constraints.NotNull;
 import java.io.Serializable;
-import java.util.Date;
 import java.util.List;
 
 @Data
@@ -41,4 +38,6 @@ public class BiddingReportCommand implements Serializable {
 //    @NotNull
     private String reason; // lý do
     private String evaluationDate; // lý do
+    private String additionalContent; // lý do
+    private String reportNumber;
 }

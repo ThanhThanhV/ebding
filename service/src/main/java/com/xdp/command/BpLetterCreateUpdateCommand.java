@@ -67,4 +67,5 @@ public class BpLetterCreateUpdateCommand implements Serializable {
     //    id cua bidding package vendor
     private List<String> biddingPackageVendorIds;
     private List<BiddingPackageLetterDecisionCommand> decisions;
+    private String reportNumber; // số báo cáo/biên bản
 }
