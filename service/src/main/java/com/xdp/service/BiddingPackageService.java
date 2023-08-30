@@ -344,11 +344,9 @@ public class BiddingPackageService implements Loggable {
         }
 
         List<DepartmentDto> listDepartment = request.getDepartment(biddingPackage.getCreateBy(), companyId, biddingPackage.getBuyerUnit(), "/department/filter");
-        String departmentCode = "";
-        String departmentCodeEPO = "";
+
         if (listDepartment.size() > 0) {
-            departmentCode = listDepartment.get(0).getCenter();
-            departmentCodeEPO = listDepartment.get(0).getCode();
+            biddingPackageDto.setBuyerUnitName(listDepartment.get(0).getName());
         }
 
         // get partNo of package

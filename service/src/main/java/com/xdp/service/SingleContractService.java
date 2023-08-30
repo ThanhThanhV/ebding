@@ -515,7 +515,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         String departmentCode = "";
         String departmentCodeEPO = "";
         if (listDepartment.size() > 0) {
-            biddingPackage.setBuyerUnitName(listDepartment.get(0).getName());
+            departmentCode = listDepartment.get(0).getCenter();
+            departmentCodeEPO = listDepartment.get(0).getCode();
         }
 
         // lấy thông tin về giá của item

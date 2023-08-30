@@ -7,6 +7,7 @@ import com.xdp.config.share.ConfigApi;
 import com.xdp.dto.FirebaseDataNotiDTO;
 import com.xdp.ebiddinglib.command.MailTemplateCommand;
 import com.xdp.ebiddinglib.services.EmailService;
+import com.xdp.ebiddinglib.services.NotificationRestFullService;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
@@ -47,6 +48,7 @@ public class EmailApi {
     private final UserService userService;
 
     private final ConfigApi configApi;
+    private final NotificationRestFullService notificationRestFullService;
 
     @Value("${nspace.service.storage.PREVIEW_URL:https://api.xdp.vn/xdp/storage}")
     public String storagePreviewPublicUrl;
@@ -291,6 +293,8 @@ public class EmailApi {
             toUserIds.add(uid);
 
             eventService.publishFireBaseNotice(uid , cid , title , content , toUserIds , dataNoti);
+
+//            notificationRestFullService.publishNotice(uid, cid, "firebase", content, toUserIds);
 
             return ResponseUtils.handlerSuccess("ok");
         } catch (Exception ex) {
