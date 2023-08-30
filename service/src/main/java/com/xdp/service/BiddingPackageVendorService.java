@@ -910,7 +910,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         VendorDto vendor = MapperUtils.map(payload, VendorDto.class);
 
         List<BiddingPackageVendor> biddingPackageVendors = repository.findByTaxIdentificationNumberAndStateInAndStatus(
-                vendor.getTaxIdentificationNumber(), List.of(BpVendorStateEnum.NO_CONTRACTOR.getValue()), ENTITY_ACTIVE);
+                vendor.getTaxIdentificationNumber(),
+                List.of(BpVendorStateEnum.NO_CONTRACTOR.getValue(), BpVendorStateEnum.NO_ACCOUNT.getValue()),
+                ENTITY_ACTIVE);
 
         if(biddingPackageVendors.size() > 0) {
             for (BiddingPackageVendor biddingPackageVendor: biddingPackageVendors) {
