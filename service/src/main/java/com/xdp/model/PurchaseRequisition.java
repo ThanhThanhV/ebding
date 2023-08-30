@@ -52,6 +52,9 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private String buyer;
     private String buyerEmail;
     private String buyerUid;
+    private String departmentLeader;
+    private String departmentLeaderEmail;
+    private String departmentLeaderUid;
     private String state;
     private BigDecimal durationOfContract;
     private Date approvedDate;

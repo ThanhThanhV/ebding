@@ -85,7 +85,6 @@ public class BiddingPackageService implements Loggable {
     private final BiddingPackageVendorService biddingPackageVendorService;
 
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
-    private final PurchaseRequisitionService purchaseRequisitionService;
     private final ObjectMapper objectMapper;
     private final BpPartService bpPartService;
     private final BiddingPackageItemQuotationRepository biddingPackageItemQuotationRepository;
@@ -504,7 +503,7 @@ public class BiddingPackageService implements Loggable {
         shareForOwerInPr(companyId, biddingPackage.getCode(), new HashSet<>(prNumers));
 
         // update package to PR
-        purchaseRequisitionService.updateBiddingPackageCodeToPr(companyId, prNumers);
+        StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateBiddingPackageCodeToPr(companyId, prNumers);
 
         return biddingPackage;
     }
