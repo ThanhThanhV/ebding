@@ -185,30 +185,62 @@ public class EmailApi {
     @PostMapping("/send-question-answer")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity sendQuestionAndAnswer(@RequestHeader("cid") Long cid,
-                                       @RequestHeader("uid") String uid,
-                                       @RequestParam("code") String code,
-                                       @RequestParam("action") Set<String> actions,
-                                       @RequestBody EmailSendCommand cmd) {
+                                                @RequestHeader("uid") String uid,
+                                                @RequestParam("code") String code,
+                                                @RequestParam("action") Set<String> actions,
+                                                @RequestBody EmailSendCommand cmd) {
         try {
-                Long companyId = portalService.getCacheCompanyByCompanyId(cid);
+            Long companyId = portalService.getCacheCompanyByCompanyId(cid);
 
-                Map<String, Object> mappers = new HashMap<>();
+            Map<String, Object> mappers = new HashMap<>();
 
-                Map<String, List<String>> to = new HashMap<>();
-                to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
+            Map<String, List<String>> to = new HashMap<>();
+            to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
 
-                SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
-                        .userId(uid)
-                        .application(applicationName)
-                        .code(code)
-                        .locale("vi")
-                        .actions(actions)
-                        .channels(Set.of(Constants.EMAIL))
-                        .mappers(mappers)
-                        .to(to)
-                        .build();
+            SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                    .userId(uid)
+                    .application(applicationName)
+                    .code(code)
+                    .locale("vi")
+                    .actions(actions)
+                    .channels(Set.of(Constants.EMAIL))
+                    .mappers(mappers)
+                    .to(to)
+                    .build();
 
-                return ResponseUtils.handlerSuccess(eventService.sendByTemplates(companyId, uid, command));
+            return ResponseUtils.handlerSuccess(eventService.sendByTemplates(companyId, uid, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/send-buyer")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity sendBuyer(@RequestHeader("cid") Long cid,
+                                    @RequestHeader("uid") String uid,
+                                    @RequestParam("code") String code,
+                                    @RequestParam("action") Set<String> actions,
+                                    @RequestBody EmailSendCommand cmd) {
+        try {
+            Long companyId = portalService.getCacheCompanyByCompanyId(cid);
+
+            Map<String, Object> mappers = new HashMap<>();
+
+            Map<String, List<String>> to = new HashMap<>();
+            to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
+
+            SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                    .userId(uid)
+                    .application(applicationName)
+                    .code(code)
+                    .locale("vi")
+                    .actions(actions)
+                    .channels(Set.of(Constants.EMAIL))
+                    .mappers(mappers)
+                    .to(to)
+                    .build();
+
+            return ResponseUtils.handlerSuccess(eventService.sendByTemplates(companyId, uid, command));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
