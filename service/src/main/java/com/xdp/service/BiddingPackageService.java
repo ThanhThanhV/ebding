@@ -85,6 +85,7 @@ public class BiddingPackageService implements Loggable {
     private final BiddingPackageVendorService biddingPackageVendorService;
 
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
+    private final PurchaseRequisitionService purchaseRequisitionService;
     private final ObjectMapper objectMapper;
     private final BpPartService bpPartService;
     private final BiddingPackageItemQuotationRepository biddingPackageItemQuotationRepository;
@@ -493,6 +494,9 @@ public class BiddingPackageService implements Loggable {
         // share to create-by
         List<String> prNumers = List.of(biddingPackage.getPrNumbers().split(","));
         shareForOwerInPr(companyId, biddingPackage.getCode(), new HashSet<>(prNumers));
+
+        // update package to PR
+        purchaseRequisitionService.updateBiddingPackageCodeToPr(companyId, prNumers);
 
         return biddingPackage;
     }
@@ -2058,8 +2062,8 @@ public class BiddingPackageService implements Loggable {
     }
 
     public void shareForOwerInPr(Long companyId, String biddingPackageCode, Set<String> prNumers) {
-        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndStatusAndPrNumberIn(
-                companyId, Constants.ENTITY_ACTIVE, prNumers);
+        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrNumberIn(
+                companyId, prNumers);
         Set<String> users = new HashSet<>();
         purchaseRequisitions.forEach(purchaseRequisition -> {
             if (purchaseRequisition.getBuyerUid() != null) {

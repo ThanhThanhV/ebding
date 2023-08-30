@@ -176,5 +176,13 @@ public class PurchaseRequisitionApi {
                                           @PathVariable String prNumber) {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.grantUserAndOrg(companyId, null, prNumber));
     }
+
+    @PostMapping("/update-bidding-package")
+    @ActionMapping(action = {EBidPermission.ADMIN})
+    public ResponseEntity updateBiddingPackageCodeToPr(@RequestHeader("cid") Long companyId,
+                                          @RequestHeader("uid") String userId,
+                                          @RequestBody List<String> prNumbers) {
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.updateBiddingPackageCodeToPr(companyId, prNumbers));
+    }
 }
 

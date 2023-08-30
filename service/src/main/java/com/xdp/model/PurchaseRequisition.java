@@ -98,4 +98,6 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     private String currencyCode;
     private String costEstimateProcessing;
     private Long grantGroupId; // nhóm quyền
+    @Column(columnDefinition = "varchar(1000)")
+    private String biddingPackageCodes; // sample = ;GT-123;GT-456;
 }

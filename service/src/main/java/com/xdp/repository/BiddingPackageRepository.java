@@ -548,4 +548,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "and (bd.code in (:codes) or COALESCE(:codes, '#') = '#') " +
             "and bd.grantGroupId is null ")
     List<BiddingPackage> getAllByCodesNotGrantGroup(Long companyId, List<String> codes);
+
+    @Query(value = "SELECT bd.code " +
+            "from BiddingPackage bd " +
+            "where bd.companyId = :companyId " +
+            "and ((lower(bd.prNumbers) like concat ('%', lower(:prNumber), '%') or COALESCE(:prNumber, '#') = '#')) ")
+    List<String> getCodeByPr(Long companyId, String prNumber);
 }
