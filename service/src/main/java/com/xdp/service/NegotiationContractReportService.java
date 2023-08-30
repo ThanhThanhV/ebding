@@ -1361,7 +1361,7 @@ public class NegotiationContractReportService {
         List<PartQuotationDto> partQuotationDtos = vspPartService.getPart(companyId, biddingCode);
         List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(partQuotationDtos, VendorEvaluationVSPDto.class);
         List<NegotiationContractReport> negotiationContractReports =
-                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNull("BBDPHD", biddingCode, Set.of(NegotiationStateEnum.APPROVED.getValue(), NegotiationStateEnum.CONFIRM.getValue(), NegotiationStateEnum.APPROVED_VENDOR.name()), Constants.ENTITY_ACTIVE);
+                negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNull("BBDPHD", biddingCode, Set.of(NegotiationStateEnum.APPROVED.getValue(), NegotiationStateEnum.CONFIRM.getValue(), NegotiationStateEnum.APPROVED_VENDOR.getValue()), Constants.ENTITY_ACTIVE);
 
         Set<String> ids = new HashSet<>();
         for (NegotiationContractReport partDone : negotiationContractReports) {
