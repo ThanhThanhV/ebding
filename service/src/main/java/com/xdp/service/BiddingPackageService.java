@@ -2109,7 +2109,6 @@ public class BiddingPackageService implements Loggable {
                 permissionService.addUserToRole(companyId, "system", roleAddUserCommand);
             }
         });
-//        makeShare(companyId, "system", biddingPackageCode, users, Constants.SHARE_ACCESS_OWNER);
     }
 
     public BiddingPackage grantAll(Long companyId, String code) {

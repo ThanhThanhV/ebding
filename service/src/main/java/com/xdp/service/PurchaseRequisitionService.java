@@ -303,15 +303,12 @@ public class PurchaseRequisitionService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<PurchaseRequisitionDto> findAvailablePrByType(Long companyId, String userId, String prType) {
+    public List<PurchaseRequisitionDto> findAvailablePrByType(Long companyId, String userId, String prType, int byBuyer) {
         List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrTypeAndStateNotLike
                 (companyId, prType, PurchaseRequisitionStateEnum.DELETED.getValue());
         List<String> prIds = purchaseRequisitions.stream()
                 .map(PurchaseRequisition::getId)
                 .collect(Collectors.toList());
-//        FIXME get pr have items which have remain quantity greater than 0
-//        List<PurchaseRequisition> availablePrByType = purchaseRequisitionRepository.findAvailablePrByType
-//                (companyId, prIds);
 
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, PurchaseRequisition.class.getSimpleName());
 
@@ -328,7 +325,8 @@ public class PurchaseRequisitionService implements Loggable {
                 userId,
                 perm.getGroups(),
                 perm.getFollow(),
-                perm.getOrg()
+                perm.getOrg(),
+                byBuyer
         );
         return MapperUtils.map(availablePrByType, PurchaseRequisitionDto.class);
     }

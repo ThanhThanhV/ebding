@@ -29,6 +29,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.xdp.user.share.UserService;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
@@ -49,6 +50,7 @@ public class VendorSelectionPlanService implements Loggable {
     private final BpPartService bpPartService;
     private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final UserService userService;
 
     @Transactional(readOnly = true)
     public Page<VendorSelectionPlanDto> filter(Long companyId, String userId, String query, List<String> state,
@@ -109,7 +111,9 @@ public class VendorSelectionPlanService implements Loggable {
         return result;
     }
 
-    public VendorSelectionPlanDetailDto detail(Long companyId, String id) {
+    public VendorSelectionPlanDetailDto detail(Long companyId, String uid, String id) {
+
+//        Map<String, Object> getUserDataPermission = userService.getUserDataPermission(companyId, uid);
 
         Optional<VendorSelectionPlan> vendorSelectionPlanOpt = vendorSelectionPlanRepository.findByCompanyIdAndIdAndStatus(
                 companyId, id, Constants.ENTITY_ACTIVE);

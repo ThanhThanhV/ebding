@@ -106,6 +106,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "or (pr.biddingPackageCodes like concat(';', s.refId, ';') and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where pr.companyId = :companyId " +
             "   and pr.status = :status " +
+            "   and (pr.buyerUid = :userId or COALESCE(:byBuyer, 0) = 0) " +
             "   and pr.divisionRefNo is not null " +
             "   and pr.id in (:prIds) " +
             "   and pr.state in (:state) " +
@@ -116,7 +117,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "order by pr.createDate desc")
     List<PurchaseRequisition> findByCompanyIdAndStatusAndDivisionRefNoNotNullAndIdInAndStateIn(
             Long companyId, int status, List<String> prIds, List<String> state, Integer full, List<String> userIds,
-            String userId, List<String> groups, int follow, String orgId);
+            String userId, List<String> groups, int follow, String orgId, int byBuyer);
 
     List<PurchaseRequisition> findByCompanyIdAndIdIn(Long companyId, Set<String> ids);
 
