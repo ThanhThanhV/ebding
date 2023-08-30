@@ -3,10 +3,14 @@ package com.xdp.api;
 import com.xdp.command.EmailSendCommand;
 import com.xdp.command.RawEmailSendCommand;
 import com.xdp.command.SingleEventSentByTemplateCommand;
+import com.xdp.config.share.ConfigApi;
+import com.xdp.dto.FirebaseDataNotiDTO;
 import com.xdp.ebiddinglib.command.MailTemplateCommand;
 import com.xdp.ebiddinglib.services.EmailService;
 import com.xdp.lib.annotation.ActionMapping;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.user.share.UserService;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.NegotiationContractReportDetail;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
@@ -17,6 +21,7 @@ import com.xdp.service.RequestForQuotationService;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.EBidPermission;
 import com.xdp.utils.enums.BiddingPackageEnum;
+import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -39,6 +44,9 @@ public class EmailApi {
     private final EventService eventService;
     private final NegotiationContractReportDetailRepository negotiationContractReportDetailRepository;
     private final PortalService portalService;
+    private final UserService userService;
+
+    private final ConfigApi configApi;
 
     @Value("${nspace.service.storage.PREVIEW_URL:https://api.xdp.vn/xdp/storage}")
     public String storagePreviewPublicUrl;
@@ -209,6 +217,50 @@ public class EmailApi {
                         .build();
 
                 return ResponseUtils.handlerSuccess(eventService.sendByTemplates(companyId, uid, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping ("/test")
+    protected ResponseEntity testFirebaseNoti(
+            @RequestHeader("uid") String uid,
+            @RequestHeader("cid") Long cid,
+            @RequestBody FirebaseDataNotiDTO dataNoti){
+        try {
+            var userDetail = userService.getUserInfo(cid , List.of(uid));
+            if (userDetail.isEmpty()){
+                throw new BusinessException("User not found");
+            }
+
+//            if (userDetail.get(uid).get("locale") == null){
+//                throw  new BusinessException("Locale not found");
+//            }
+
+            var locale = (userDetail.get(uid).get("locale") == null ? "vi" : userDetail.get(uid).get("locale")).toString();
+
+            var mobileNotice = configApi.getTemplate(dataNoti.getCode() , cid , dataNoti.getAction() , dataNoti.getApplication());
+
+            if (mobileNotice.isEmpty()){
+                throw  new BusinessException("Notice not found");
+            }
+
+            if (mobileNotice.get(locale +".firebase") == null){
+                throw  new BusinessException("Template not found");
+            }
+
+            var template = (JsonObject) mobileNotice.get(locale +".firebase");
+
+            var title =  template.getString("title");
+            var content = template.getString("content");
+
+            Set<String> toUserIds = new HashSet<String>();
+
+            toUserIds.add(uid);
+
+            eventService.publishFireBaseNotice(uid , cid , title , content , toUserIds , dataNoti);
+
+            return ResponseUtils.handlerSuccess("ok");
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }

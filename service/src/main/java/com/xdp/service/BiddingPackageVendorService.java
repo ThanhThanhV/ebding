@@ -352,7 +352,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
                 }
             } else {
-                if (now.before(biddingPackage.getCloseTime())){
+                if (now.after(biddingPackage.getCloseTime())){
                     throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
                 }
             }

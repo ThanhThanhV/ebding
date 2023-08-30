@@ -97,6 +97,8 @@ public class BiddingPackageService implements Loggable {
     final private UserService userService;
     private final UserExternService userExternService;
     private final ShareService shareService;
+
+    private final PushToSap request;
     private HashMap<String, List<String>> itEmails = new HashMap<>();
 
     @PostConstruct
@@ -339,6 +341,14 @@ public class BiddingPackageService implements Loggable {
         List<String> propList = new ArrayList<>();
         if (props != null) {
             propList = Arrays.asList(props.split(","));
+        }
+
+        List<DepartmentDto> listDepartment = request.getDepartment(biddingPackage.getCreateBy(), companyId, biddingPackage.getBuyerUnit(), "/department/filter");
+        String departmentCode = "";
+        String departmentCodeEPO = "";
+        if (listDepartment.size() > 0) {
+            departmentCode = listDepartment.get(0).getCenter();
+            departmentCodeEPO = listDepartment.get(0).getCode();
         }
 
         // get partNo of package

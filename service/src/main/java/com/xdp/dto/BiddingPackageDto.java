@@ -62,6 +62,7 @@ public class BiddingPackageDto {
     private String bidEffectiveCoverUnit;
     private String divisionRefNos;
     private String buyerUnit;
+    private String buyerUnitName;
     private String reply;
     private String biddingForm;
     private Long extensionNumber;
