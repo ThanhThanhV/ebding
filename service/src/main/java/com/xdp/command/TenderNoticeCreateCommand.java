@@ -8,7 +8,6 @@ import lombok.extern.log4j.Log4j2;
 
 import java.io.Serializable;
 import java.util.Date;
-import java.util.List;
 
 @Data
 @Builder
@@ -49,4 +48,5 @@ public class TenderNoticeCreateCommand implements Serializable {
     private String noticeTitle; // Tiêu đề
     private String noticeContent; // nội dung
     private String language;
+    private String deskPhone;
 }

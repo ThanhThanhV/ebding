@@ -39,15 +39,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.activation.DataHandler;
-import javax.activation.DataSource;
-import javax.activation.FileDataSource;
 import javax.annotation.PostConstruct;
-import javax.mail.BodyPart;
-import javax.mail.MessagingException;
-import javax.mail.Multipart;
-import javax.mail.internet.MimeBodyPart;
-import java.io.File;
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
@@ -348,7 +340,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             }
             BiddingPackage biddingPackage = biddingPackageOptional.get();
             if (biddingPackage.getNewCloseTime() != null){
-                if (now.before(biddingPackage.getNewCloseTime())){
+                if (now.after(biddingPackage.getNewCloseTime())){
                     throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
                 }
             } else {
@@ -526,23 +518,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return vendor;
     }
 
-
-    private void addAttachment(Multipart multipart, String filePath, String fileName) {
-        DataSource source = null;
-        File file = new File(filePath + "/" + fileName);
-        if (file.exists() && !file.isDirectory()) {
-            source = new FileDataSource(filePath + "/" + fileName);
-            BodyPart messageBodyPart = new MimeBodyPart();
-            try {
-                messageBodyPart.setDataHandler(new DataHandler(source));
-                messageBodyPart.setFileName(fileName);
-                multipart.addBodyPart(messageBodyPart);
-            } catch (MessagingException e) {
-                e.printStackTrace();
-            }
-        }
-    }
-
+    
     public void mappingVendor(Long companyId, BiddingPackageVendor biddingPackageVendor) {
         if (biddingPackageVendor.getTaxIdentificationNumber() == null) {
             throw new BusinessException(ValidationCode.tax_identification_number_is_empty);

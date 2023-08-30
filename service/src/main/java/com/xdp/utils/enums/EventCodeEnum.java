@@ -13,7 +13,9 @@ public enum EventCodeEnum {
     BIDDING_CHANGE_STATE("ebidding.change_state"),// thay đổi trạng thái gói thầu
     SUBMIT_QUOTE("ebidding.submit_quote"), // xác nhận nộp hsdt
     SEND_REGISTER("ebidding.send_register"), //gửi mail khi đăng kí
-    SEND_CLARIFYING_ANSWER("ebidding.send_clarifying_answer")  // gửi câu trả lời làm rõ
+    SEND_CLARIFYING_ANSWER("ebidding.send_clarifying_answer"),  // gửi câu trả lời làm rõ
+    CLARIFYING_QUESTION_ACTION("ebidding.clarifying_question_action") // câu hỏi làm rõ
+
     ;
 
     private final String value;

@@ -111,7 +111,9 @@ public class NegotiationContractReportService {
                 .expertTeam(null)
                 .decision(null)
                 .state(NegotiationStateEnum.NEW.getValue())
-                .type(commands.getType()).build();
+                .type(commands.getType())
+                .reportNumber(commands.getReportNumber())
+                .build();
         if (commands.getExpertTeam() != null) {
             report.setExpertTeam(new Gson().toJson(commands.getExpertTeam()));
         }
@@ -243,7 +245,9 @@ public class NegotiationContractReportService {
                 .vendorCode(commands.getVendorCode())
                 .negotiationDate(commands.getNegotiationDate())
                 .state(NegotiationStateEnum.NEW.getValue())
-                .type(commands.getType()).build();
+                .type(commands.getType())
+                .reportNumber(commands.getReportNumber())
+                .build();
 
         report.setCreateBy(actorId);
         report.setUpdateBy(actorId);

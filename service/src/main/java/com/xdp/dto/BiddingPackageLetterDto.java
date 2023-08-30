@@ -1,8 +1,6 @@
 package com.xdp.dto;
 
-import com.xdp.lib.utils.Loggable;
 import com.xdp.model.BiddingPackageLetterDecision;
-import com.xdp.model.BiddingPackageLetterVendor;
 import com.xdp.model.BiddingPackageVendor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -79,6 +77,7 @@ public class BiddingPackageLetterDto {
     private Date modifiedDate;
     private Long version;
     private String noteBaseAndAdditional;
+    private String reportNumber; // số báo cáo/biên bản
 
     public Long getExtensionDay(){
         try{
