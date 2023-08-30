@@ -19,15 +19,14 @@ import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.user.share.UserService;
 import com.xdp.utils.DateFormatter;
+import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.*;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
-import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -98,7 +97,7 @@ public class PurchaseRequisitionService implements Loggable {
 
         Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filter(companyId, query,
                 priority, prType, requester, requesterUnit, state, fromDate, toDate, costEstimateProcessing,
-                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable);
 
         List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
@@ -328,6 +327,7 @@ public class PurchaseRequisitionService implements Loggable {
                 perm.getAllowItems(),
                 userId,
                 perm.getGroups(),
+                perm.getFollow(),
                 perm.getOrg()
         );
         return MapperUtils.map(availablePrByType, PurchaseRequisitionDto.class);
@@ -335,8 +335,8 @@ public class PurchaseRequisitionService implements Loggable {
 
     @Transactional(readOnly = true)
     public List<PurchaseRequisitionDto> filterByPrNumbers(Long companyId, Set<String> prNumbers) {
-        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndStatusAndPrNumberIn
-                (companyId, Constants.ENTITY_ACTIVE, prNumbers);
+        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrNumberIn
+                (companyId, prNumbers);
         List<PurchaseRequisitionDto> dto = MapperUtils.map(purchaseRequisitions, PurchaseRequisitionDto.class);
         return dto;
     }
@@ -617,8 +617,8 @@ public class PurchaseRequisitionService implements Loggable {
 
     @Transactional
     public void updateStateAfterCreateUpdateBp(Long companyId, Set<String> prNumbers) {
-        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndStatusAndPrNumberIn
-                (companyId, Constants.ENTITY_ACTIVE, prNumbers);
+        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrNumberIn
+                (companyId, prNumbers);
         Date now = Date.from(Instant.now());
         Map<String, List<PurchaseRequisitionItem>> map = new HashMap<>();
 
@@ -672,8 +672,8 @@ public class PurchaseRequisitionService implements Loggable {
 
     @Transactional
     public void updateCostEstimateProcessV2(Long companyId, String costEstimateTeamState, Set<String> prNumbers) {
-        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndStatusAndPrNumberIn
-                (companyId, Constants.ENTITY_ACTIVE, prNumbers);
+        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrNumberIn
+                (companyId, prNumbers);
         if (prNumbers.isEmpty()) {
             throw new BusinessException("all_pr_not_found");
         }
@@ -1022,5 +1022,52 @@ public class PurchaseRequisitionService implements Loggable {
                     .build();
             StaticContextAccessor.getBean(ShareService.class).grantData(companyId, "system", cmd);
         }
+    }
+
+    public Object updateBiddingPackageCodeToPr(Long companyId, List<String> prNumbers) {
+        HashMap res = new HashMap<>();
+
+        int maxPage = 40;
+        for (int i = 0; i <= 40; i ++ ) {
+            int pageSize = 50;
+
+            if (i >= maxPage) break;
+
+            List<PurchaseRequisition> purchaseRequisitions;
+            List<PurchaseRequisition> updatePurchaseRequisitions = new ArrayList<>();
+
+            if (prNumbers.isEmpty()) {
+                Pageable pageable = PageRequest.of(i, pageSize, Sort.by(Sort.Direction.DESC, "createDate"));
+
+                Page<PurchaseRequisition> page = purchaseRequisitionRepository.findByCompanyId(companyId, pageable);
+
+                maxPage = page.getTotalPages();
+
+                purchaseRequisitions = page.getContent();
+            } else {
+                purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrNumberIn(companyId, new HashSet<>(prNumbers));
+                maxPage = 0;
+            }
+
+            if (purchaseRequisitions.isEmpty()) {
+                return res;
+            }
+
+            for (PurchaseRequisition purchaseRequisition : purchaseRequisitions) {
+                List<String> biddingPackageCodes = StaticContextAccessor.getBean(BiddingPackageRepository.class).getCodeByPr(
+                        companyId, purchaseRequisition.getPrNumber());
+                if (biddingPackageCodes.isEmpty()) continue;
+                purchaseRequisition.setBiddingPackageCodes(StringFormat.convertToString(biddingPackageCodes, ";"));
+                updatePurchaseRequisitions.add(purchaseRequisition);
+                res.put(purchaseRequisition.getPrNumber(), biddingPackageCodes);
+            }
+
+            if (updatePurchaseRequisitions.isEmpty()) continue;
+
+            purchaseRequisitionRepository.saveAll(updatePurchaseRequisitions);
+
+        }
+
+        return res;
     }
 }

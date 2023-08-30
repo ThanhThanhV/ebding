@@ -19,7 +19,8 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     @Query(value = "select DISTINCT pr " +
             "from PurchaseRequisition pr " +
             "left join Share s " +
-            "on pr.prNumber = s.refId and s.refType = 'PurchaseRequisition' " +
+            "on ((pr.prNumber = s.refId and s.refType = 'PurchaseRequisition') " +
+            "or (pr.biddingPackageCodes like concat(';', s.refId, ';') and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where pr.companyId = :companyId " +
             "  and ((lower(pr.divisionRefNo) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "    or (lower(pr.name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -47,6 +48,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
                                      Integer full,
                                      List<String> userIds,
                                      List<String> groups,
+                                     int follow,
                                      String orgId,
                                      Pageable pageable);
 
@@ -100,7 +102,8 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     @Query(value = "select DISTINCT pr " +
             "from PurchaseRequisition pr " +
             "left join Share s " +
-            "on pr.prNumber = s.refId and s.refType = 'PurchaseRequisition' " +
+            "on ((pr.prNumber = s.refId and s.refType = 'PurchaseRequisition') " +
+            "or (pr.biddingPackageCodes like concat(';', s.refId, ';') and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where pr.companyId = :companyId " +
             "   and pr.status = :status " +
             "   and pr.divisionRefNo is not null " +
@@ -113,11 +116,11 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "order by pr.createDate desc")
     List<PurchaseRequisition> findByCompanyIdAndStatusAndDivisionRefNoNotNullAndIdInAndStateIn(
             Long companyId, int status, List<String> prIds, List<String> state, Integer full, List<String> userIds,
-            String userId, List<String> groups, String orgId);
+            String userId, List<String> groups, int follow, String orgId);
 
     List<PurchaseRequisition> findByCompanyIdAndIdIn(Long companyId, Set<String> ids);
 
-    List<PurchaseRequisition> findByCompanyIdAndStatusAndPrNumberIn(Long companyId, int status, Set<String> prNumber);
+    List<PurchaseRequisition> findByCompanyIdAndPrNumberIn(Long companyId, Set<String> prNumber);
 
     @Query(value = "select pri " +
             "from PurchaseRequisitionItem pri join BiddingPackageItem bpi " +
@@ -137,4 +140,9 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "and (pr.buyerUid is null or pr.requesterUid is null) " +
             "and pr.status = 1 ")
     List<PurchaseRequisition> findByCompanyId(Long companyId);
+
+    @Query(value = "select pr " +
+            " from PurchaseRequisition pr " +
+            "where pr.companyId = :companyId ")
+    Page<PurchaseRequisition> findByCompanyId(Long companyId, Pageable pageable);
 }
