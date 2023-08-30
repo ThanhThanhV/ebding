@@ -402,6 +402,7 @@ public class PurchaseRequisitionService implements Loggable {
         pr.setCostEstimateSigning(prCommand.getCostEstimateSigning());
         pr.setExecutedDatePC(prCommand.getExecutedDatePC());
         pr.setCurrencyCode(prCommand.getCurrencyCode());
+        pr.setDepartmentLeader(prCommand.getDepartmentLeader());
         purchaseRequisitionRepository.save(pr);
     }
 
@@ -469,6 +470,7 @@ public class PurchaseRequisitionService implements Loggable {
                 .costEstimateSigning(prCommand.getCostEstimateSigning())
                 .currencyCode(prCommand.getCurrencyCode())
                 .executedDatePC(prCommand.getExecutedDatePC())
+                .departmentLeader(prCommand.getDepartmentLeader())
                 .build();
         if (Constants.INDIRECT_ACTION.equals(source)) {
             pr.setProcessState(PurchaseRequisitionProcessEnum.NEW.getValue());
