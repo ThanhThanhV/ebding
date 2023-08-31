@@ -22,4 +22,5 @@ public class EmailSendCommand extends SendEmailCommand {
     private Set<String> attachmentId;
     private String id;
     private String representative;
+    private String buyerFullName;
 }
