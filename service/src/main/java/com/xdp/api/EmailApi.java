@@ -206,6 +206,7 @@ public class EmailApi {
 
             Map<String, List<String>> to = new HashMap<>();
             to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
+            to.put(CC_EMAILS_KEY ,Arrays.asList("ptttyb.hoatx@gmail.com"));
 
             SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
                     .userId(uid)
@@ -238,6 +239,7 @@ public class EmailApi {
 
             Map<String, List<String>> to = new HashMap<>();
             to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
+            to.put(CC_EMAILS_KEY ,Arrays.asList("ptttyb.hoatx@gmail.com"));
 
             SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
                     .userId(uid)
