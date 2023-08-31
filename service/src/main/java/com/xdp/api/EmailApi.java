@@ -239,6 +239,7 @@ public class EmailApi {
             Map<String, Object> mappers = new HashMap<>();
             mappers.put("biddingPackageCode", cmd.getBiddingPackageCode());
             mappers.put("representative", cmd.getRepresentative());
+            mappers.put("buyer", cmd.getBuyerFullName());
 
             Map<String, List<String>> to = new HashMap<>();
             to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));

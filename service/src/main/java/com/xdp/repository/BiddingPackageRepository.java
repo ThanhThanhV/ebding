@@ -482,6 +482,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "       bp.currencyCode as currencyCode, " +
             "       bp.state as biddingPackageState, " +
             "       bp.email as buyerEmail, " +
+            "       bp.buyerFullName as buyerFullName, " +
             "       bpv.code as biddingPackageVendorCode, " +
             "       bpv.formalName as formalName, " +
             "       bpv.taxIdentificationNumber as taxIdentificationNumber, " +
