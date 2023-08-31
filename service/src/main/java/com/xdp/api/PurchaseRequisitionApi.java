@@ -105,7 +105,15 @@ public class PurchaseRequisitionApi {
     public ResponseEntity findAvailablePrByType(@RequestHeader("cid") Long companyId,
                                                 @RequestHeader("uid") String userId,
                                                 @PathVariable("prType") String prType) {
-        return ResponseUtils.handlerSuccess(purchaseRequisitionService.findAvailablePrByType(companyId, userId, prType));
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.findAvailablePrByType(companyId, userId, prType, 1));
+    }
+
+    @GetMapping("/available-all/{prType}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity findAvailablePrAllByType(@RequestHeader("cid") Long companyId,
+                                                @RequestHeader("uid") String userId,
+                                                @PathVariable("prType") String prType) {
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.findAvailablePrByType(companyId, userId, prType, 0));
     }
 
     @GetMapping("/filter")
@@ -175,6 +183,14 @@ public class PurchaseRequisitionApi {
                                           @RequestHeader("uid") String userId,
                                           @PathVariable String prNumber) {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.grantUserAndOrg(companyId, null, prNumber));
+    }
+
+    @PostMapping("/update-bidding-package")
+    @ActionMapping(action = {EBidPermission.ADMIN})
+    public ResponseEntity updateBiddingPackageCodeToPr(@RequestHeader("cid") Long companyId,
+                                          @RequestHeader("uid") String userId,
+                                          @RequestBody List<String> prNumbers) {
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.updateBiddingPackageCodeToPr(companyId, prNumbers));
     }
 }
 

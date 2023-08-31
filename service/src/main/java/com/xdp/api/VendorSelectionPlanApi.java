@@ -46,7 +46,7 @@ public class VendorSelectionPlanApi {
                                     @RequestHeader("uid") String uid,
                                     @PathVariable(value = "id") String id) {
         try {
-            return ResponseUtils.handlerSuccess(vendorSelectionPlanService.detail(cid, id));
+            return ResponseUtils.handlerSuccess(vendorSelectionPlanService.detail(cid, uid, id));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }

@@ -72,6 +72,8 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
                               String versionBidding, Set<String> syncStatus, Set<String> syncStatusPO,
                               Integer full,
                               List<String> userIds,
-                              List<String> groups, int follow, String orgId,
+                              List<String> groups,
+                              int follow,
+                              String orgId,
                               Pageable pageable);
 }

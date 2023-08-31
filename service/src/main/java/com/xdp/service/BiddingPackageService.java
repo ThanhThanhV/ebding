@@ -502,6 +502,9 @@ public class BiddingPackageService implements Loggable {
         List<String> prNumers = List.of(biddingPackage.getPrNumbers().split(","));
         shareForOwerInPr(companyId, biddingPackage.getCode(), new HashSet<>(prNumers));
 
+        // update package to PR
+        StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateBiddingPackageCodeToPr(companyId, prNumers);
+
         return biddingPackage;
     }
 
@@ -2082,8 +2085,8 @@ public class BiddingPackageService implements Loggable {
     }
 
     public void shareForOwerInPr(Long companyId, String biddingPackageCode, Set<String> prNumers) {
-        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndStatusAndPrNumberIn(
-                companyId, Constants.ENTITY_ACTIVE, prNumers);
+        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrNumberIn(
+                companyId, prNumers);
         Set<String> users = new HashSet<>();
         purchaseRequisitions.forEach(purchaseRequisition -> {
             if (purchaseRequisition.getBuyerUid() != null) {
@@ -2109,8 +2112,19 @@ public class BiddingPackageService implements Loggable {
                         .build();
                 permissionService.addUserToRole(companyId, "system", roleAddUserCommand);
             }
+
+            if (purchaseRequisition.getDepartmentLeaderUid() != null) {
+                users.add(purchaseRequisition.getDepartmentLeaderUid());
+
+                RoleAddUserCommand roleAddUserCommand = RoleAddUserCommand.builder()
+                        .type(SystemConfigCode.REQUESTER.getValue())
+                        .userIds(List.of(purchaseRequisition.getDepartmentLeaderUid()))
+                        .refType(BiddingPackage.class.getSimpleName())
+                        .refId(biddingPackageCode)
+                        .build();
+                permissionService.addUserToRole(companyId, "system", roleAddUserCommand);
+            }
         });
-//        makeShare(companyId, "system", biddingPackageCode, users, Constants.SHARE_ACCESS_OWNER);
     }
 
     public BiddingPackage grantAll(Long companyId, String code) {

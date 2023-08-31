@@ -64,4 +64,5 @@ public class PRCreateCommand implements Serializable {
     private Date executedDatePC;
     private String currencyCode;
     private String status;
+    private String departmentLeader;
 }
