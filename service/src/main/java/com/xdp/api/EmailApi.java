@@ -11,7 +11,6 @@ import com.xdp.ebiddinglib.services.NotificationRestFullService;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.user.share.UserService;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.NegotiationContractReportDetail;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
@@ -19,10 +18,10 @@ import com.xdp.service.BiddingPackageService;
 import com.xdp.service.EventService;
 import com.xdp.service.PortalService;
 import com.xdp.service.RequestForQuotationService;
+import com.xdp.user.share.UserService;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.EBidPermission;
 import com.xdp.utils.enums.BiddingPackageEnum;
-import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -203,6 +202,8 @@ public class EmailApi {
             Long companyId = portalService.getCacheCompanyByCompanyId(cid);
 
             Map<String, Object> mappers = new HashMap<>();
+            mappers.put("biddingPackageCode", cmd.getBiddingPackageCode());
+            mappers.put("representative", cmd.getRepresentative());
 
             Map<String, List<String>> to = new HashMap<>();
             to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
@@ -236,6 +237,8 @@ public class EmailApi {
             Long companyId = portalService.getCacheCompanyByCompanyId(cid);
 
             Map<String, Object> mappers = new HashMap<>();
+            mappers.put("biddingPackageCode", cmd.getBiddingPackageCode());
+            mappers.put("representative", cmd.getRepresentative());
 
             Map<String, List<String>> to = new HashMap<>();
             to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
