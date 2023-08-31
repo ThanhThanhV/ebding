@@ -21,4 +21,5 @@ public class EmailSendCommand extends SendEmailCommand {
     private String biddingPackageCode;
     private Set<String> attachmentId;
     private String id;
+    private String representative;
 }
