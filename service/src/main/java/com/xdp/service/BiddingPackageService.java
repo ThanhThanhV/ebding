@@ -695,7 +695,23 @@ public class BiddingPackageService implements Loggable {
             HashMap<String, Object> fileCmd = new HashMap<>() {{
                 put("biddingPackageCode", biddingPackageCode);
             }};
-
+            //PREPARE NOTICE
+            //get template notice
+            FirebaseDataNotiDTO dataNoti = new FirebaseDataNotiDTO();
+            dataNoti.setAction("CLOSE_TIME");
+            dataNoti.setApplication("ebidding-bsr-service");
+            dataNoti.setCollapseKey("CLOSE_TIME");
+            dataNoti.setEvent("notice");
+            dataNoti.setCode("bsr.notiCloseTime");
+            dataNoti.setArgs("code");
+            dataNoti.setParams(List.of(biddingPackageCode));
+            // prepare data
+            Map<String, Object> map = new HashMap<>();
+            map.put("biddingPackageCode", biddingPackage.getCode());
+            map.put("biddingPackageName", biddingPackage.getName());
+            //send notice
+            eventService.prepareNotice(companyId, userId, dataNoti, map);
+            // job đóng thầu
             applicationEventPublisher.publishEvent(new AsyncMoveBidsEvent(this, companyId, 2, "AsyncMoveBidsEvent", fileCmd));
         }
 //      if vendor selection method is one briefcase, approve general technical evaluation

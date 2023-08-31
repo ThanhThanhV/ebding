@@ -378,7 +378,21 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setCreateSource(CreateSourceEnum.VENDOR_REGISTRY.getValue());
 
             entity = repository.save(entity);
-
+            //PREPARE NOTICE
+            //get template notice
+            FirebaseDataNotiDTO dataNoti = new FirebaseDataNotiDTO();
+            dataNoti.setAction("CARE_BIDDING");
+            dataNoti.setApplication("ebidding-bsr-service");
+            dataNoti.setCollapseKey("CARE_BIDDING");
+            dataNoti.setEvent("notice");
+            dataNoti.setCode("bsr.notiCareBidding");
+            // prepare data
+            Map<String, Object> map = new HashMap<>();
+            map.put("vendorName", entity.getFormalName());
+            map.put("biddingPackageCode", biddingPackage.getCode());
+            map.put("biddingPackageName", biddingPackage.getName());
+            //send notice
+            eventService.prepareNotice(companyId, userId, dataNoti, map);
             // event to check vendor exist
             applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
 
@@ -806,6 +820,22 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             biddingPackageVendor.setPartCodes(StringFormat.convertToString(partCodes, ";"));
         }
 
+        //PREPARE NOTICE
+        //get template notice
+        FirebaseDataNotiDTO dataNoti = new FirebaseDataNotiDTO();
+        dataNoti.setAction("SEND_OFFER_VENDOR");
+        dataNoti.setApplication("ebidding-bsr-service");
+        dataNoti.setCollapseKey("SEND_OFFER_VENDOR");
+        dataNoti.setEvent("notice");
+        dataNoti.setCode("bsr.notiSendOfferVendor");
+        // prepare data
+        Map<String, Object> map = new HashMap<>();
+        map.put("vendorName", biddingPackageVendor.getFormalName());
+        map.put("biddingPackageCode", biddingPackageVendor.getBiddingPackageCode());
+        map.put("biddingPackageName", biddingPackageVendor.getBiddingPackageCode());
+        //send notice
+        eventService.prepareNotice(companyId, userId, dataNoti, map);
+
         return repository.save(biddingPackageVendor);
     }
 
@@ -1013,5 +1043,27 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             item.setEvaluationState(BpVendorEvaluationStateEnum.NOT_YET.getValue());
         }
         repository.saveAll(vendors);
+    }
+
+    public void uploadReferral(Long cid, String uid, String biddingCode, String vendorCode){
+        Optional<BiddingPackageVendor> biddingPackageVendor = repository.findByBiddingPackageCodeAndCode(biddingCode, vendorCode);
+        if (biddingPackageVendor.isPresent()){
+            //PREPARE NOTICE
+            //get template notice
+            FirebaseDataNotiDTO dataNoti = new FirebaseDataNotiDTO();
+            dataNoti.setAction("CONFIRM_REFERRAL");
+            dataNoti.setApplication("ebidding-bsr-service");
+            dataNoti.setCollapseKey("CONFIRM_REFERRAL");
+            dataNoti.setEvent("notice");
+            dataNoti.setCode("bsr.notiConfirmReferral");
+            // prepare data
+            Map<String, Object> map = new HashMap<>();
+            map.put("vendorName", biddingPackageVendor.get().getFormalName());
+            map.put("biddingPackageCode", biddingPackageVendor.get().getBiddingPackageCode());
+            map.put("biddingPackageName", biddingPackageVendor.get().getBiddingPackageCode());
+            //send notice
+            eventService.prepareNotice(cid, uid, dataNoti, map);
+        }
+
     }
 }
