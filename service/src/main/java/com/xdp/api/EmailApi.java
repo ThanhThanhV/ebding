@@ -285,16 +285,16 @@ public class EmailApi {
                 throw  new BusinessException("Template not found");
             }
 
-            var template = (JsonObject) mobileNotice.get(locale +".firebase");
-
-            var title =  template.getString("title");
-            var content = template.getString("content");
 
             Set<String> toUserIds = new HashSet<String>();
 
             toUserIds.add(uid);
+            Map<String, Object> map = new HashMap<>();
+            map.put("vendorName", "Tung test");
+            map.put("biddingPackageCode", "123123");
+            map.put("biddingPackageName", "gói thầu test");
 
-            eventService.publishFireBaseNotice(uid , cid , title , content , toUserIds , dataNoti);
+            eventService.prepareNotice(cid , uid , dataNoti, map);
 
 //            notificationRestFullService.publishNotice(uid, cid, "firebase", content, toUserIds);
 

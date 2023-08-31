@@ -1,19 +1,23 @@
 package com.xdp.service;
 
-import com.xdp.command.*;
+import com.xdp.command.EmailConfigCreateCommand;
+import com.xdp.command.EventTestCommand;
+import com.xdp.command.SingleEventSentByTemplateCommand;
+import com.xdp.command.SingleEventSentCommand;
+import com.xdp.config.share.ConfigApi;
 import com.xdp.dto.FirebaseDataNotiDTO;
-import com.xdp.ebiddinglib.command.SendEmailCommand;
+import com.xdp.dto.NoticeConfigTemplateDto;
 import com.xdp.ebiddinglib.services.EmailService;
 import com.xdp.ebiddinglib.services.NotificationService;
-import com.xdp.dto.NoticeConfigTemplateDto;
 import com.xdp.event.AddMapperToTemplateEvent;
-import com.xdp.event.AsyncGrantBidsEvent;
 import com.xdp.extern.NoticeConfigService;
 import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.dto.BaseResponse;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.utils.enums.SmbActionEnum;
+import com.xdp.user.share.UserService;
+import com.xdp.utils.constant.Constants;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
@@ -24,7 +28,6 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import com.xdp.utils.constant.Constants;
 import org.springframework.web.client.RestTemplate;
 
 import javax.annotation.PostConstruct;
@@ -49,6 +52,17 @@ public class EventService implements Loggable {
     public String noticeURL;
     @Value("${nspace.service.notice.key}")
     public String noticeKey;
+    @Value("${nspace.service.notice.token}")
+    public String token;
+
+    @Value("${nspace.service.notice.googleAPI}")
+    public String googleAPI;
+    @Value("${nspace.service.notice.googleAuthen}")
+    public String googleAuthen;
+
+    private final UserService userService;
+
+    private final ConfigApi configApi;
 
     @PostConstruct
     public void init() {
@@ -61,11 +75,13 @@ public class EventService implements Loggable {
         eventSupperUserId = headers.getString("uid");
     }
 
-    public EventService(NotificationService _notificationService, EmailService emailService, NoticeConfigService noticeConfigService, ApplicationEventPublisher applicationEventPublisher) {
+    public EventService(NotificationService _notificationService, EmailService emailService, NoticeConfigService noticeConfigService, ApplicationEventPublisher applicationEventPublisher, UserService userService, ConfigApi configApi) {
         this.notificationService = _notificationService;
         this.emailService = emailService;
         this.noticeConfigService = noticeConfigService;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.userService = userService;
+        this.configApi = configApi;
     }
 
     public Boolean sendTest(Long companyId, String uid, EventTestCommand command) {
@@ -165,7 +181,7 @@ public class EventService implements Loggable {
                 if (noticeConfigTemplateDtos.size() > 0) {
                     noticeConfigTemplateDtos.forEach(tpl -> {
                         if (command.getActions() != null) {
-                            if (tpl.getAction() == null ) return;
+                            if (tpl.getAction() == null) return;
                             if (!command.getActions().contains(tpl.getAction())) return;
                         }
                         SingleEventSentCommand sendContent = SingleEventSentCommand.builder()
@@ -199,8 +215,7 @@ public class EventService implements Loggable {
                     log.error("template not found:" + command.getCode());
                 }
 
-            }
-            else { // send by content
+            } else { // send by content
                 SingleEventSentCommand sendContent = SingleEventSentCommand.builder()
                         .content(command.getContent())
                         .title(command.getTitle())
@@ -216,7 +231,7 @@ public class EventService implements Loggable {
         return Boolean.TRUE;
     }
 
-    public void publishFireBaseNotice(String requestUserId, long companyId, String title , String content , Set<String> toUserIds , FirebaseDataNotiDTO dataNoti) {
+    public void publishFireBaseNotice(String requestUserId, long companyId, String title, String content, Set<String> toUserIds, FirebaseDataNotiDTO dataNoti) {
         try {
             URI uri = new URI(noticeURL + "/publish/notice");
             HttpMethod method = HttpMethod.POST;
@@ -225,29 +240,59 @@ public class EventService implements Loggable {
             Map<String, Object> cmd = new HashMap<>();
             Map<String, Object> payload = new HashMap<>();
             payload.put("cid", companyId);
-            payload.put("subject" , title);
+            payload.put("subject", title);
             payload.put("content", content);
 
-            if (dataNoti != null){
-
-
-                payload.put("collapse_key" , dataNoti.getCollapseKey());
+            if (dataNoti != null) {
+                payload.put("collapse_key", dataNoti.getCollapseKey());
                 payload.put("event", dataNoti.getEvent());
                 payload.put("args", dataNoti.getArgs());
                 payload.put("application", dataNoti.getApplication());
-
-                var ids = new HashSet<Long>();
-                ids.add(1L);
                 payload.put("params", dataNoti.getParams());
 
             }
-
+            payload.put("to", toUserIds);
             cmd.put("channel", "firebase");
 
             cmd.put("payload", payload);
-            payload.put("to", toUserIds);
 
             HttpEntity request = new HttpEntity<>(cmd, headers);
+            ParameterizedTypeReference<BaseResponse<Object>> responeType = new ParameterizedTypeReference<BaseResponse<Object>>() {
+            };
+            ResponseEntity response = restTemplate.exchange(uri, method, request, responeType);
+            var result = "ok";
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void publishFireBaseNoticeMock(String requestUserId, long companyId, String title, String content, Set<String> toUserIds, FirebaseDataNotiDTO dataNoti) {
+        try {
+            URI uri = new URI(googleAPI);
+            HttpMethod method = HttpMethod.POST;
+            RestTemplate restTemplate = new RestTemplate();
+            HttpHeaders headers = createHeader(requestUserId, companyId);
+            headers.set("Authorization", googleAuthen);
+            Map<String, Object> notification = new HashMap<>();
+            Map<String, Object> data = new HashMap<>();
+            Map<String, Object> payload = new HashMap<>();
+
+            //notification
+            notification.put("body", content);
+            notification.put("title", title);
+
+            //data
+            data.put("event", dataNoti.getEvent());
+            data.put("args", dataNoti.getArgs());
+            data.put("params", dataNoti.getParams());
+
+            //payload
+            payload.put("to", token);
+            payload.put("collapse_key", dataNoti.getCollapseKey());
+            payload.put("notification", notification);
+            payload.put("data", data);
+
+            HttpEntity request = new HttpEntity<>(payload, headers);
             ParameterizedTypeReference<BaseResponse<Object>> responeType = new ParameterizedTypeReference<BaseResponse<Object>>() {
             };
             ResponseEntity response = restTemplate.exchange(uri, method, request, responeType);
@@ -265,5 +310,41 @@ public class EventService implements Loggable {
         return headers;
     }
 
-    //
+    public void prepareNotice(Long cid, String uid, FirebaseDataNotiDTO dataNoti, Map<String, Object> map) {
+        try {
+            var userDetail = userService.getUserInfo(cid, List.of(uid));
+            if (userDetail.isEmpty()) {
+                throw new BusinessException("User not found");
+            }
+
+//            if (userDetail.get(uid).get("locale") == null){
+//                throw  new BusinessException("Locale not found");
+//            }
+
+            var locale = (userDetail.get(uid).get("locale") == null ? "vi" : userDetail.get(uid).get("locale")).toString();
+
+            var mobileNotice = configApi.getTemplate(dataNoti.getCode(), cid, dataNoti.getAction(), dataNoti.getApplication());
+
+            if (mobileNotice.isEmpty()) {
+                throw new BusinessException("Notice not found");
+            }
+
+            if (mobileNotice.get(locale + ".firebase") == null) {
+                throw new BusinessException("Template not found");
+            }
+
+            var template = (JsonObject) mobileNotice.get(locale + ".firebase");
+
+            var title = template.getString("title");
+            var content = NotificationService.replace(map, template.getString("content"));
+
+            Set<String> toUserIds = new HashSet<String>();
+
+            toUserIds.add(uid);
+            //push notice
+            publishFireBaseNoticeMock(uid, cid, title, content, toUserIds, dataNoti);
+        } catch (Exception ex) {
+            log.info(ex.getMessage());
+        }
+    }
 }

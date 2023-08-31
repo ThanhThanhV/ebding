@@ -6,19 +6,14 @@ import com.xdp.dto.FilterTenderNoticeDto;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
-import com.xdp.model.BiddingPackageVendor;
-import com.xdp.service.BiddingPackageVendorService;
 import com.xdp.service.PortalService;
-import com.xdp.service.TestPortalService;
 import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
-import java.util.HashMap;
 import java.util.List;
 
 @RestController
@@ -152,6 +147,21 @@ public class PortalApi {
 
         try {
             return ResponseUtils.handlerSuccess(portalService.filterTenderNoticePortal(cid, uid, filter, letter, pageable));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/confirm-referral")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
+    public ResponseEntity confirmReferral(@RequestHeader(value = "cid", required = false) Long cid,
+                                          @RequestHeader(value = "uid", required = false) String uid,
+                                          @RequestParam(required = false) Boolean check,
+                                          @RequestParam(required = false) String biddingCode,
+                                          @RequestParam(required = false) String vendorCode
+    ) {
+        try {
+            return ResponseUtils.handlerSuccess(portalService.checkUploadReferral(cid, uid, check, biddingCode, vendorCode));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
