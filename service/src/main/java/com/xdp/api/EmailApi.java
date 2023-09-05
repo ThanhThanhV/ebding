@@ -11,7 +11,6 @@ import com.xdp.ebiddinglib.services.NotificationRestFullService;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.user.share.UserService;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.NegotiationContractReportDetail;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
@@ -19,10 +18,10 @@ import com.xdp.service.BiddingPackageService;
 import com.xdp.service.EventService;
 import com.xdp.service.PortalService;
 import com.xdp.service.RequestForQuotationService;
+import com.xdp.user.share.UserService;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.EBidPermission;
 import com.xdp.utils.enums.BiddingPackageEnum;
-import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -203,9 +202,12 @@ public class EmailApi {
             Long companyId = portalService.getCacheCompanyByCompanyId(cid);
 
             Map<String, Object> mappers = new HashMap<>();
+            mappers.put("biddingPackageCode", cmd.getBiddingPackageCode());
+            mappers.put("representative", cmd.getRepresentative());
 
             Map<String, List<String>> to = new HashMap<>();
             to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
+            to.put(CC_EMAILS_KEY ,Arrays.asList("ptttyb.hoatx@gmail.com"));
 
             SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
                     .userId(uid)
@@ -235,9 +237,13 @@ public class EmailApi {
             Long companyId = portalService.getCacheCompanyByCompanyId(cid);
 
             Map<String, Object> mappers = new HashMap<>();
+            mappers.put("biddingPackageCode", cmd.getBiddingPackageCode());
+            mappers.put("representative", cmd.getRepresentative());
+            mappers.put("buyer", cmd.getBuyerFullName());
 
             Map<String, List<String>> to = new HashMap<>();
             to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
+            to.put(CC_EMAILS_KEY ,Arrays.asList("ptttyb.hoatx@gmail.com"));
 
             SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
                     .userId(uid)
@@ -283,16 +289,16 @@ public class EmailApi {
                 throw  new BusinessException("Template not found");
             }
 
-            var template = (JsonObject) mobileNotice.get(locale +".firebase");
-
-            var title =  template.getString("title");
-            var content = template.getString("content");
 
             Set<String> toUserIds = new HashSet<String>();
 
             toUserIds.add(uid);
+            Map<String, Object> map = new HashMap<>();
+            map.put("vendorName", "Tung test");
+            map.put("biddingPackageCode", "123123");
+            map.put("biddingPackageName", "gói thầu test");
 
-            eventService.publishFireBaseNotice(uid , cid , title , content , toUserIds , dataNoti);
+            eventService.prepareNotice(cid , uid , dataNoti, map);
 
 //            notificationRestFullService.publishNotice(uid, cid, "firebase", content, toUserIds);
 

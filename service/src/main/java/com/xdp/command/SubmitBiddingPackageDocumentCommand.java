@@ -14,7 +14,7 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 @Log4j2
-public class SubmitBiddingPackageDocumentCommand {
+public class  SubmitBiddingPackageDocumentCommand {
     @NotNull
     private String biddingPackageCode;
 //    @NotNull

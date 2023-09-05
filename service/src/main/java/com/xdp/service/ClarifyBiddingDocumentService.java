@@ -5,13 +5,16 @@ import com.xdp.command.AppraisalVendorCommand;
 import com.xdp.command.ClarifyBiddingDocumentCreateCommand;
 import com.xdp.command.ReceiveEOfficeCommand;
 import com.xdp.dto.ClarifyBiddingDocumentDto;
+import com.xdp.dto.FirebaseDataNotiDTO;
 import com.xdp.dto.ResponseDateClarifyDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.ClarifyBiddingDocument;
 import com.xdp.model.Document;
+import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.ClarifyBiddingDocumentRepository;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
@@ -41,6 +44,8 @@ import java.util.*;
 public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDocument, String, ClarifyBiddingDocumentRepository> implements Loggable {
 
     private final StateService stateService;
+    private final EventService eventService;
+    private final BiddingPackageVendorRepository biddingPackageVendorRepository;
 
     @Value("${nspace.database:ebidding_service}")
     public String database;
@@ -57,9 +62,11 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     @Value("${spring.datasource.password:ebidding_service}")
     public String password;
 
-    public ClarifyBiddingDocumentService(ClarifyBiddingDocumentRepository repository, StateService stateService) {
+    public ClarifyBiddingDocumentService(ClarifyBiddingDocumentRepository repository, StateService stateService, EventService eventService, BiddingPackageVendorRepository biddingPackageVendorRepository) {
         super(repository);
         this.stateService = stateService;
+        this.eventService = eventService;
+        this.biddingPackageVendorRepository = biddingPackageVendorRepository;
     }
 
     @Transactional
@@ -148,8 +155,8 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             }
 
             StringBuilder tags = new StringBuilder();
-            if (!(command.getTag() == null || command.getTag().size() == 0)){
-                if (!(command.getTag().get(0) == null)){
+            if (!(command.getTag() == null || command.getTag().size() == 0)) {
+                if (!(command.getTag().get(0) == null)) {
                     Collections.sort(command.getTag());
                     for (String a : command.getTag()) {
                         tags.append(a).append(";");
@@ -170,6 +177,8 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             clarifyBiddingDocument.setQuestion(command.getQuestion());
             clarifyBiddingDocument.setVendorId(command.getVendorId());
             clarifyBiddingDocument.setRequiredLocationDocument(command.getRequiredLocationDocument());
+            clarifyBiddingDocument.setContentProfile(command.getContentProfile());
+            clarifyBiddingDocument.setContentEvaluate(command.getContentEvaluate());
         }
 
         return repository.save(clarifyBiddingDocument);
@@ -207,11 +216,51 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         //gửi câu trả lời cho buyer
         if (type.equals(Constants.HSDT)) {
             repository.sendAnswer(ClarifyDocumentEnum.COMPLETE.getValue(), ids, Set.of(ClarifyDocumentEnum.PENDING_PORTAL.getValue()));
+            List<ClarifyBiddingDocument> clarifyBiddingDocuments = repository.findByIdIn(ids);
+            //PREPARE NOTICE
+            //get template notice
+            if (clarifyBiddingDocuments.size() > 0) {
+                Optional<BiddingPackageVendor> biddingPackageVendor = biddingPackageVendorRepository.findByBiddingPackageCodeAndCode
+                        (clarifyBiddingDocuments.get(0).getBiddingCode(), clarifyBiddingDocuments.get(0).getVendorId());
+                FirebaseDataNotiDTO dataNoti = new FirebaseDataNotiDTO();
+                dataNoti.setAction("SEND_ANSWER_VENDOR");
+                dataNoti.setApplication("ebidding-bsr-service");
+                dataNoti.setCollapseKey("SEND_ANSWER_VENDOR");
+                dataNoti.setEvent("notice");
+                dataNoti.setCode("bsr.notiSendAnswerVendor");
+                // prepare data
+                Map<String, Object> map = new HashMap<>();
+                map.put("vendorName", biddingPackageVendor.get().getFormalName());
+                map.put("biddingPackageCode", biddingPackageVendor.get().getBiddingPackageCode());
+                map.put("biddingPackageName", biddingPackageVendor.get().getBiddingPackageCode());
+                //send notice
+                eventService.prepareNotice(cid, uid, dataNoti, map);
+            }
             return "success";
 
             //gửi câu hỏi cho buyer
         } else if (type.equals(Constants.HSMT) || type.equals(Constants.HSYC)) {
             repository.sendQuestionVendor(ClarifyDocumentEnum.RECIEVE.getValue(), ids, ClarifyDocumentEnum.NEW.getValue(), new Date());
+            List<ClarifyBiddingDocument> clarifyBiddingDocuments = repository.findByIdIn(ids);
+            //PREPARE NOTICE
+            //get template notice
+            if (clarifyBiddingDocuments.size() > 0) {
+                Optional<BiddingPackageVendor> biddingPackageVendor = biddingPackageVendorRepository.findByBiddingPackageCodeAndCode
+                        (clarifyBiddingDocuments.get(0).getBiddingCode(), clarifyBiddingDocuments.get(0).getVendorId());
+                FirebaseDataNotiDTO dataNoti = new FirebaseDataNotiDTO();
+                dataNoti.setAction("SEND_QUESTION_VENDOR");
+                dataNoti.setApplication("ebidding-bsr-service");
+                dataNoti.setCollapseKey("SEND_QUESTION_VENDOR");
+                dataNoti.setEvent("notice");
+                dataNoti.setCode("bsr.notiSendQuestionVendor");
+                // prepare data
+                Map<String, Object> map = new HashMap<>();
+                map.put("vendorName", biddingPackageVendor.get().getFormalName());
+                map.put("biddingPackageCode", biddingPackageVendor.get().getBiddingPackageCode());
+                map.put("biddingPackageName", biddingPackageVendor.get().getBiddingPackageCode());
+                //send notice
+                eventService.prepareNotice(cid, uid, dataNoti, map);
+            }
             return "success";
         } else
             return "fail";
@@ -236,7 +285,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                 }
                 result.add(item);
             }
-        }else {
+        } else {
             list = repository.findByBiddingCodeAndTypeAndVendorIdHSDT(letter, command.getState(),
                     List.of(ClarifyDocumentEnum.RECIEVE_PORTAL.getValue(),
                             ClarifyDocumentEnum.PENDING_PORTAL.getValue(),
@@ -248,10 +297,9 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
                 if (item.getResponseDate() != null
                         && item.getResponseDate().before(new DateTime().minusDays(1).toDate())
-                        && List.of("RECIEVE_PORTAL", "PENDING_PORTAL").contains(item.getState())){
+                        && List.of("RECIEVE_PORTAL", "PENDING_PORTAL").contains(item.getState())) {
                     item.setExpired(true);
-                }
-                else {
+                } else {
                     item.setExpired(false);
                 }
                 result.add(item);
@@ -283,7 +331,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                     "   OR (lower(d.note) like concat ('%', lower('" + letter + "'), '%') or COALESCE('" + letter + "', '#') = '#')) " +
                     "and d.bidding_code = '" + biddingCode + "' " +
                     "and d.type = '" + type + "' ";
-            if (contentFileId != null){
+            if (contentFileId != null) {
                 sql1 = sql1 + "and d.content_file_id = '" + contentFileId + "' ";
             }
             // kiểm tra xem state có rỗng không để format
@@ -357,7 +405,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
                 SimpleDateFormat formatter = new SimpleDateFormat("dd-MM-yyyy");
                 Date responseDate = null;
-                if (rs.getDate("response_date")  != null){
+                if (rs.getDate("response_date") != null) {
                     responseDate = new SimpleDateFormat("dd-MM-yyyy").parse(formatter.format(rs.getDate("response_date")));
                 }
 
@@ -377,6 +425,8 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                         .letterCode(rs.getString("letter_code"))
                         .signDate(rs.getDate("sign_date"))
                         .sendQuestionTime(rs.getTimestamp("send_question_time"))
+                        .contentEvaluate(rs.getString("content_evaluate"))
+                        .contentProfile(rs.getString("content_profile"))
                         .responseDate(responseDate)
                         .build();
                 if (rs.getString("same_question") != null) {
@@ -392,7 +442,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             while (rsCount.next()) {
                 count = rsCount.getInt("total");
             }
-                con.close();
+            con.close();
         } catch (Exception e) {
             System.out.println(e);
         }
@@ -451,6 +501,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         }
         return repository.saveAll(clarifyBiddingDocuments);
     }
+
     public List<ClarifyBiddingDocument> changeStateByContentFile(Long cid, String uid, Set<String> contentFileIds,
                                                                  String state, ReceiveEOfficeCommand documentAction) {
 
@@ -501,11 +552,10 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
     public Date getResponseDate(String biddingCode) {
         //get  ngày phản hồi
-        ClarifyBiddingDocument result =  repository.getLastResponseDate(Constants.HSDT,biddingCode);
-        if (result == null){
+        ClarifyBiddingDocument result = repository.getLastResponseDate(Constants.HSDT, biddingCode);
+        if (result == null) {
             return null;
-        }
-        else return result.getResponseDate();
+        } else return result.getResponseDate();
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason, List<Document> docs, ReceiveEOfficeCommand documentAction) {
@@ -533,7 +583,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         }
         if (nexState != null) {
             Set<String> contentFileIds = new HashSet<>();
-            for (Document doc: docs) {
+            for (Document doc : docs) {
                 contentFileIds.add(doc.getContentId());
             }
             if (contentFileIds.size() > 0) {

@@ -57,6 +57,19 @@ public class BiddingDocumentApi extends BaseApi<PolicyAndDeploy, String> {
         }
     }
 
+    @GetMapping("/get-by-code/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getOneBiddingDocumentbyBP(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @PathVariable("biddingCode") String biddingCode) {
+
+        try {
+            return ResponseUtils.handlerSuccess(biddingDocumentService.getOneBiddingDocumentByBiddingCode(cid, uid, biddingCode));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
     //API create
     @PostMapping("/create")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})

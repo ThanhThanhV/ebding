@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.util.Date;
@@ -20,7 +21,8 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
     List<SingleContract> findByCompanyIdAndBiddingCodeAndStateInAndVendorCodeAndActive(Long cid, String biddingCode, Set<String> state, String vendorCode, Boolean active);
 
     Optional<SingleContract> findByCompanyIdAndPoCodeAndStatus(Long cid, String biddingCode, Integer status);
-    List<SingleContract> findByCompanyIdAndContractNumberAndActive(Long cid, String contractNumber, Boolean active);
+    @Query(value = "SELECT d from SingleContract d where d.companyId = :cid and d.contractNumber = :contractNumber and d.active = :active")
+    List<SingleContract> findByCompanyIdAndContractNumberAndActive(Long cid, @Param("contractNumber") String contractNumber, Boolean active);
     List<SingleContract> findByCompanyIdAndBiddingCodeAndActive(Long cid, String biddingCode, Boolean active);
 
     @Query(value = "SELECT d " +
