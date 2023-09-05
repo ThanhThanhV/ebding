@@ -233,7 +233,7 @@ public class EventService implements Loggable {
 
     public void publishFireBaseNotice(String requestUserId, long companyId, String title, String content, Set<String> toUserIds, FirebaseDataNotiDTO dataNoti) {
         try {
-            URI uri = new URI(noticeURL + "/publish/notice1");
+            URI uri = new URI(noticeURL + "/publish/notice");
             HttpMethod method = HttpMethod.POST;
             RestTemplate restTemplate = new RestTemplate();
             HttpHeaders headers = createHeader(requestUserId, companyId);
@@ -342,7 +342,7 @@ public class EventService implements Loggable {
 
             toUserIds.add(uid);
             //push notice
-            publishFireBaseNotice(uid, cid, title, content, toUserIds, dataNoti);
+            publishFireBaseNoticeMock(uid, cid, title, content, toUserIds, dataNoti);
         } catch (Exception ex) {
             log.info(ex.getMessage());
         }
