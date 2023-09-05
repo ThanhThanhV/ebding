@@ -27,6 +27,7 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import io.vertx.core.json.JsonObject;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -35,11 +36,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.sql.Timestamp;
+import java.sql.*;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
 import java.util.*;
+import java.util.Date;
 import java.util.stream.Collectors;
 
 @Service
@@ -59,6 +61,21 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     private final ApplicationEventPublisher applicationEventPublisher;
     @Autowired
     ApplicationEventPublisher publisher;
+
+    @Value("${nspace.database:ebidding_service}")
+    public String database;
+
+    @Value("${nspace.schema:ebidding_service}")
+    public String schema;
+
+    @Value("${spring.datasource.url:ebidding_service}")
+    public String url;
+
+    @Value("${spring.datasource.username:ebidding_service}")
+    public String username;
+
+    @Value("${spring.datasource.password:ebidding_service}")
+    public String password;
 
     public SingleContractService(SingleContractRepository repository, PushToSap push,
                                  SingleContractItemRepository singleContractItemRepository, StateService stateService,
@@ -86,9 +103,26 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     public SingleContract createContract(Long cid, String uid, SingleContractCommand command) {
-
-        List<SingleContract> checkContractNumber = repository.findByCompanyIdAndContractNumberAndActive(cid, command.getContractNumber(), true);
-        if (checkContractNumber.size() > 0) {
+        int count = 0;
+        try {
+            Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+            Connection con = DriverManager.getConnection(url, username, password);
+            Statement stmt = con.createStatement();
+            String sql0 = "SELECT count(*) as total ";
+            String sql1 = "from " + database + "." + schema + ".single_contract d " +
+                    "where d.contract_number = '" + command.getContractNumber() + "' " +
+                    "and d.company_id = '" + cid + "' " +
+                    "and d.active = '" + true + "' ";
+            String sql = sql0.concat(sql1);
+            ResultSet rs = stmt.executeQuery(sql);
+            while (rs.next()) {
+                count = rs.getInt("total");
+            }
+            con.close();
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+        if (count > 0) {
             return new SingleContract();
         }
         List<SingleContract> check = repository.findByCompanyIdAndBiddingCodeAndActive(cid, command.getBiddingCode(), true);
