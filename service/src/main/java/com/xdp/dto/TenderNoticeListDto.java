@@ -50,6 +50,7 @@ public class TenderNoticeListDto {
     private String language;
     private String noticeFillContent; // nội dung sau khi fill
     private Date postDate;
+    private Date postDateTBMT;
     private String createBy;
     private Date createDate;
     private Boolean care;

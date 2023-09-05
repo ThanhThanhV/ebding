@@ -20,3 +20,5 @@ public class AppraisalBuyerCommand implements Serializable {
     private Set<String> tag;
     private Set<String> sameQuestion;
 }
+
+
