@@ -59,9 +59,10 @@ public class ObjectAssignApi {
     @ActionMapping(action = {EBidPermission.ADMIN, EBidPermission.SELF_CHECK})
     public ResponseEntity filter(@RequestHeader("cid") Long cid,
                                  @RequestHeader("uid") String uid,
-                                 @RequestParam Map<String, Object> condition) {
+                                 @RequestParam String refType,
+                                 @RequestParam String refId) {
         try {
-            return ResponseUtils.handlerSuccess(objectAssignService.filter(cid, uid, condition));
+            return ResponseUtils.handlerSuccess(objectAssignService.filter(cid, uid, refType, refId));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }

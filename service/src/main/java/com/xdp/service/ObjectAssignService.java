@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.command.ObjectAssignCommand;
 import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.ObjectAssignDto;
 import com.xdp.dto.PermissionDto;
@@ -56,6 +57,14 @@ public class ObjectAssignService implements Loggable {
         return objectAssignRepository.save(entity);
     }
 
+    public ObjectAssign create(Long cid, String uid, ObjectAssignCommand payload) {
+        ObjectAssign entity = MapperUtils.map(payload, ObjectAssign.class);
+        entity.setCreateBy(uid);
+        entity.setUpdateBy(uid);
+        entity.setCompanyId(cid);
+        return objectAssignRepository.save(entity);
+    }
+
     public ObjectAssign createOrUpdate(Long cid, String uid, byte[] payload) {
         JsonObject data = Buffer.buffer(payload).toJsonObject();
         ObjectAssign form = (ObjectAssign) data.mapTo(ObjectAssign.class);
@@ -78,12 +87,8 @@ public class ObjectAssignService implements Loggable {
         return objectAssignRepository.save(entity);
     }
 
-    public List<ObjectAssign> filter(Long cid, String uid, Map<String, Object> condition) {
-        String refType = (String) condition.getOrDefault("refType", null);
-        String refId = (String) condition.getOrDefault("refType", null);
-        String userId = (String) condition.getOrDefault("refType", null);
-
-        return null;
+    public List<ObjectAssign> filter(Long cid, String uid, String refType, String refId) {
+        return objectAssignRepository.getByCompanyIdAndRefTypeAndRefIdAndUserId(cid, refType, refId, uid);
     }
 
     public List<String> getRefIdByUser(Long cid, String uid, String refType, String user) {

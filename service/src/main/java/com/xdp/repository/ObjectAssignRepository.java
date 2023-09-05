@@ -25,5 +25,15 @@ public interface ObjectAssignRepository extends BaseRepo<ObjectAssign, String> {
             " and (oba.userId = :userId or COALESCE(:userId, '#') = '#') "
             )
     List<String> findByCompanyIdAndRefTypeAndUserId(Long companyId, String refType, String userId);
+
+    @Query(value = "select oba " +
+            "from ObjectAssign oba " +
+            "where oba.companyId = :companyId " +
+            " and (oba.refType = :refType or COALESCE(:refType, '#') = '#') " +
+            " and (oba.refId = :refId or COALESCE(:refId, '#') = '#') " +
+            " and (oba.userId = :userId or COALESCE(:userId, '#') = '#') "
+    )
+    List<ObjectAssign> getByCompanyIdAndRefTypeAndRefIdAndUserId(Long companyId, String refType, String refId, String userId);
+
     List<String> findByCompanyIdAndRefTypeAndUserName(Long companyId, String refType, String userName);
 }
