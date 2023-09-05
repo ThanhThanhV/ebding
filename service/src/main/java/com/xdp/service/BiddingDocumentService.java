@@ -241,6 +241,29 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         return result;
     }
 
+    public BiddingDocumentDto getOneBiddingDocumentByBiddingCode(Long cid, String uid, String biddingCode) {
+        BiddingDocumentDto result;
+        List<BiddingDocumentPartDto> resultPart = new ArrayList<>();
+
+        Optional<BiddingDocument> biddingDocumentOptional = repository.findByBiddingCodeAndStateInAndStatus(biddingCode,
+                Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
+                        Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT), Constants.ENTITY_ACTIVE);
+
+        if (biddingDocumentOptional.isEmpty()) {
+            throw new BusinessException(BusinessCode.bidding_document_is_not_existed);
+        }
+
+        List<BiddingDocumentPart> biddingDocumentPartOptional = biddingDocumentPartRepository.findByBiddingDocumentId(biddingDocumentOptional.get().getId());
+
+        result = MapperUtils.map(biddingDocumentOptional.get(), BiddingDocumentDto.class);
+        for (BiddingDocumentPart i : biddingDocumentPartOptional) {
+            resultPart.add(MapperUtils.map(i, BiddingDocumentPartDto.class));
+        }
+
+        result.setBiddingDocumentPartDto(resultPart);
+        return result;
+    }
+
     public BiddingDocument updateOpenCloseBiddingDate(String biddingCode, String type, Date closedBiddingDate, Date openedBiddingDate,
                                                       Date biddingDocumentPublish, Date portalOnPublishDate) {
 
