@@ -1,0 +1,163 @@
+package com.xdp.service;
+
+import com.xdp.command.CheckListCompleteCommand;
+import com.xdp.command.CheckListCreateCommand;
+import com.xdp.command.ObjectAssignCommand;
+import com.xdp.dto.CheckListAssignedDtoInterface;
+import com.xdp.dto.CheckListDto;
+import com.xdp.dto.ObjectAssignDto;
+import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.CheckList;
+import com.xdp.model.ObjectAssign;
+import com.xdp.repository.CheckListRepository;
+import com.xdp.repository.ObjectAssignRepository;
+import com.xdp.utils.constant.BusinessCode;
+import com.xdp.utils.constant.ValidationCode;
+import com.xdp.utils.enums.CheckListStateEnum;
+import com.xdp.utils.enums.ObjectAssignStateEnum;
+import io.vertx.core.buffer.Buffer;
+import io.vertx.core.json.JsonObject;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.log4j.Log4j2;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import javax.mail.internet.AddressException;
+import javax.mail.internet.InternetAddress;
+import javax.transaction.Transactional;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Log4j2
+@Service
+@RequiredArgsConstructor
+public class CheckListService implements Loggable {
+
+    private final CheckListRepository checkListRepository;
+    private final ObjectAssignService objectAssignService;
+    private final ObjectAssignRepository objectAssignRepository;
+
+    public Page<CheckListDto> list(Long cid, String uid, Pageable pageable) {
+        Page<CheckList> checkLists = checkListRepository.findByCompanyId(cid, pageable);
+
+        List<CheckListDto> content = MapperUtils.map(checkLists.getContent(), CheckListDto.class);
+
+        return new PageImpl<>(content, pageable, checkLists.getTotalElements());
+    }
+
+    @Transactional
+    public CheckList create(Long companyId, String uid, CheckListCreateCommand payload) {
+        if (payload.getInvolve().isEmpty()) throw new BusinessException(ValidationCode.involve_empty);
+
+        CheckList entity = MapperUtils.map(payload, CheckList.class);
+
+        CheckList checkList = checkListRepository.findByCompanyIdAndRefTypeAndRefId(companyId, payload.getRefType(), payload.getRefId())
+                        .orElse(entity);
+        if (checkList.isNew()) {
+            checkList.setCreateBy(uid);
+            checkList.setUpdateBy(uid);
+            checkList.setCompanyId(companyId);
+            checkList.setState(CheckListStateEnum.PENDING.getValue());
+        }
+        else {
+            throw new BusinessException(ValidationCode.entity_exited);
+        }
+        CheckList newCheckList =  checkListRepository.save(checkList);
+
+        payload.getInvolve().forEach(userId -> {
+            ObjectAssignCommand objectAssignCommand = ObjectAssignCommand.builder()
+                    .refType(CheckList.class.getSimpleName())
+                    .refId(newCheckList.getId())
+                    .userId(userId)
+                    .state(CheckListStateEnum.PENDING.getValue())
+                    .build();
+
+            objectAssignService.create(companyId, uid, objectAssignCommand);
+        });
+
+        return checkList;
+    }
+
+    public Page<CheckListDto> assigned(Long companyId, String uid, List<String> states, Pageable pageable) {
+        if (states == null || states.isEmpty()) {
+            states = null;
+        }
+
+        Page<CheckListAssignedDtoInterface> checkLists = checkListRepository.findByCompanyIdAndAssigneePaging(
+                companyId, uid, states, pageable);
+
+        List<CheckListDto> content = MapperUtils.map(checkLists.getContent(), CheckListDto.class);
+
+        return new PageImpl<>(content, pageable, checkLists.getTotalElements());
+    }
+
+    public long assignedSum(Long companyId, String uid, List<String> states) {
+        if (states == null || states.isEmpty()) {
+            states = null;
+        }
+
+        return checkListRepository.countByCompanyIdAndAssignee(companyId, uid, states);
+    }
+
+    public CheckListDto checkingItem(Long companyId, String uid, String refType, String refId, String state) {
+
+        if (ObjectAssignStateEnum.of(state) == null) {
+            throw new BusinessException(ValidationCode.state_not_found);
+        }
+
+        CheckList checkList = checkListRepository.findByCompanyIdAndRefAndAssignee(
+                companyId, refType, refId, uid).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+
+        List<ObjectAssign> objectAssigns = objectAssignService.filter(companyId, null, CheckList.class.getSimpleName(), checkList.getId());
+
+        int countDone = 0;
+        int countInProgress = 0;
+
+        for(ObjectAssign item: objectAssigns) {
+            if (item.getUserId().equals(uid)) {
+                item.setState(state); // ObjectAssignStateEnum.COMPLETED.getValue()
+            }
+            if (item.getState().equals(ObjectAssignStateEnum.COMPLETED.getValue())) {
+                countDone += 1;
+            }
+            if (item.getState().equals(ObjectAssignStateEnum.IN_PROGRESS.getValue())) {
+                countInProgress += 1;
+            }
+        }
+
+        if (checkList.getRequireDone().equals("ALL")) {
+            if (countDone > 0 && countDone == objectAssigns.size()) {
+                checkList.setState(CheckListStateEnum.COMPLETED.getValue());
+            }
+            else {
+                if (countDone > 0 || countInProgress > 0) {
+                    checkList.setState(CheckListStateEnum.IN_PROGRESS.getValue());
+                }
+            }
+        }
+        else {
+            // else ANY
+            if (countDone > 0) {
+                checkList.setState(CheckListStateEnum.COMPLETED.getValue());
+            }
+            else {
+                if (countInProgress > 0) {
+                    checkList.setState(CheckListStateEnum.IN_PROGRESS.getValue());
+                }
+            }
+        }
+
+        checkList = checkListRepository.save(checkList);
+        objectAssignRepository.saveAll(objectAssigns);
+
+        CheckListAssignedDtoInterface refreshCheckList = checkListRepository.getDetail(companyId, checkList.getId(), uid);
+
+        return MapperUtils.map(refreshCheckList, CheckListDto.class);
+    }
+}
