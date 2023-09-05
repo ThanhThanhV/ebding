@@ -521,7 +521,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         map.put("numberToText", numberToText);
         map.put("biddingDocumentFee", String.format("%,d", tenderNotice.getBiddingDocumentFee()).replace(",", "."));
         map.put("postDate", postDate);
-        if (biddingDocument.isPresent()){
+        if (biddingDocument.isPresent()) {
             map.put("otherSourceFund", biddingDocument.get().getOtherSourceFund());
         }
         if (tenderNotice.getTimeCoverValue() != null) {
@@ -573,15 +573,18 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         }
         TenderNotice result = check.get();
         result.setStatus(Constants.STATE_COMPLETED);
-        if (result.getStatusBidding() == null){
+        if (result.getStatusBidding() == null) {
             result.setStatusBidding(OPEN_BIDDING);
         }
         result.setUpdateBy(uid);
         Date now = new Date();
         result.setPostDate(now);
-        biddingDocumentService.updateOpenCloseBiddingDate(result.getBiddingCode(),
-                Constants.TENDER_NOTICE, result.getCloseBiddingDate(), result.getOpenBiddingDate(),
-                result.getReleaseBiddingDocumentDate(), now);
+        if (!result.getType().equals("TBHT")) {
+            biddingDocumentService.updateOpenCloseBiddingDate(result.getBiddingCode(),
+                    Constants.TENDER_NOTICE, result.getCloseBiddingDate(), result.getOpenBiddingDate(),
+                    result.getReleaseBiddingDocumentDate(), now);
+        }
+
         return repository.save(result);
     }
 
@@ -603,7 +606,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         response.setTypeTenderNotice(tenderNotice.getTypeTenderNotice());
         List<BiddingPackageVendor> mapping = biddingPackageVendorRepository.findByBiddingPackageCodeIn(Set.of(optional.get().getBiddingCode()));
         for (int j = 0; j < mapping.size(); j++) {
-            if (mapping.get(j).getBiddingPackageCode().equals(tenderNotice.getBiddingCode()) ) {
+            if (mapping.get(j).getBiddingPackageCode().equals(tenderNotice.getBiddingCode())) {
                 if (mapping.get(j).getUserId() != null && mapping.get(j).getUserId().equals(uid)) {
                     response.setCare(true);
                     if (mapping.get(j).getState().equals("REJECTED")) {
