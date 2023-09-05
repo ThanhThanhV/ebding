@@ -177,6 +177,8 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             clarifyBiddingDocument.setQuestion(command.getQuestion());
             clarifyBiddingDocument.setVendorId(command.getVendorId());
             clarifyBiddingDocument.setRequiredLocationDocument(command.getRequiredLocationDocument());
+            clarifyBiddingDocument.setContentProfile(command.getContentProfile());
+            clarifyBiddingDocument.setContentEvaluate(command.getContentEvaluate());
         }
 
         return repository.save(clarifyBiddingDocument);
@@ -423,6 +425,8 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                         .letterCode(rs.getString("letter_code"))
                         .signDate(rs.getDate("sign_date"))
                         .sendQuestionTime(rs.getTimestamp("send_question_time"))
+                        .contentEvaluate(rs.getString("content_evaluate"))
+                        .contentProfile(rs.getString("content_profile"))
                         .responseDate(responseDate)
                         .build();
                 if (rs.getString("same_question") != null) {

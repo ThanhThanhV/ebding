@@ -33,4 +33,5 @@ public interface PortalBiddingPackageInterface {
     String getSituationState();
     String getPartCodes();
     String getGroupVersion();
+    String getBuyerFullName();
 }
