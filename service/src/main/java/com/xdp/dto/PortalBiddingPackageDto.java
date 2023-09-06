@@ -51,6 +51,7 @@ public class PortalBiddingPackageDto {
     private String partNumbers;
     private String groupVersion;
     private String buyerFullName;
+    private String shortName;
 
     public Integer getAllowQuotion() {
         if (biddingPackageState == null) return 0;
