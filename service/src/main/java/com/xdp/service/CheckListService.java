@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.google.gson.Gson;
 import com.xdp.command.CheckListCompleteCommand;
 import com.xdp.command.CheckListCreateCommand;
 import com.xdp.command.ObjectAssignCommand;
@@ -52,36 +53,43 @@ public class CheckListService implements Loggable {
     }
 
     @Transactional
-    public CheckList create(Long companyId, String uid, CheckListCreateCommand payload) {
+    public CheckListDto create(Long companyId, String uid, CheckListCreateCommand payload) {
         if (payload.getInvolve().isEmpty()) throw new BusinessException(ValidationCode.involve_empty);
 
         CheckList entity = MapperUtils.map(payload, CheckList.class);
 
-        CheckList checkList = checkListRepository.findByCompanyIdAndRefTypeAndRefId(companyId, payload.getRefType(), payload.getRefId())
-                        .orElse(entity);
+        CheckList checkList = checkListRepository.findByCompanyIdAndTypeAndRefTypeAndRefId(
+                companyId, payload.getType(), payload.getRefType(), payload.getRefId()).orElse(entity);
+
+        CheckList newCheckList;
+
         if (checkList.isNew()) {
+            checkList.setPayload(new Gson().toJson(payload.getPayload()));
             checkList.setCreateBy(uid);
             checkList.setUpdateBy(uid);
             checkList.setCompanyId(companyId);
             checkList.setState(CheckListStateEnum.PENDING.getValue());
+
+            newCheckList =  checkListRepository.save(checkList);
+
+            payload.getInvolve().forEach(userId -> {
+                ObjectAssignCommand objectAssignCommand = ObjectAssignCommand.builder()
+                        .refType(CheckList.class.getSimpleName())
+                        .refId(newCheckList.getId())
+                        .userId(userId)
+                        .state(CheckListStateEnum.PENDING.getValue())
+                        .build();
+
+                objectAssignService.create(companyId, uid, objectAssignCommand);
+            });
         }
         else {
-            throw new BusinessException(ValidationCode.entity_exited);
+//            throw new BusinessException(ValidationCode.entity_exited);
+            checkList.setPayload(new Gson().toJson(payload.getPayload()));
+            newCheckList =  checkListRepository.save(checkList);
         }
-        CheckList newCheckList =  checkListRepository.save(checkList);
 
-        payload.getInvolve().forEach(userId -> {
-            ObjectAssignCommand objectAssignCommand = ObjectAssignCommand.builder()
-                    .refType(CheckList.class.getSimpleName())
-                    .refId(newCheckList.getId())
-                    .userId(userId)
-                    .state(CheckListStateEnum.PENDING.getValue())
-                    .build();
-
-            objectAssignService.create(companyId, uid, objectAssignCommand);
-        });
-
-        return checkList;
+        return MapperUtils.map(newCheckList, CheckListDto.class);
     }
 
     public Page<CheckListDto> assigned(Long companyId, String uid, List<String> states, Pageable pageable) {
@@ -114,23 +122,29 @@ public class CheckListService implements Loggable {
         return res;
     }
 
-    public CheckListDto checkingItem(Long companyId, String uid, String refType, String refId, String state) {
+    public CheckListDto checkingItem(Long companyId, String uid, CheckListCompleteCommand cmd) {
 
-        if (ObjectAssignStateEnum.of(state) == null) {
+        if (ObjectAssignStateEnum.of(cmd.getState()) == null) {
             throw new BusinessException(ValidationCode.state_not_found);
         }
 
         CheckList checkList = checkListRepository.findByCompanyIdAndRefAndAssignee(
-                companyId, refType, refId, uid).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+                companyId, cmd.getType(), cmd.getRefType(), cmd.getRefId(), cmd.getUserId())
+                .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
-        List<ObjectAssign> objectAssigns = objectAssignService.filter(companyId, null, CheckList.class.getSimpleName(), checkList.getId());
+        if (checkList.getState().equals(CheckListStateEnum.COMPLETED.getValue())) {
+            throw new BusinessException(ValidationCode.state_not_found);
+        }
+
+        List<ObjectAssign> objectAssigns = objectAssignService.filter(
+                companyId, null, CheckList.class.getSimpleName(), checkList.getId());
 
         int countDone = 0;
         int countInProgress = 0;
 
         for(ObjectAssign item: objectAssigns) {
-            if (item.getUserId().equals(uid)) {
-                item.setState(state); // ObjectAssignStateEnum.COMPLETED.getValue()
+            if (item.getUserId().equals(cmd.getUserId()) || "FORCE_DONE".equals(cmd.getHardComplete())) {
+                item.setState(cmd.getState()); // ObjectAssignStateEnum.COMPLETED.getValue()
             }
             if (item.getState().equals(ObjectAssignStateEnum.COMPLETED.getValue())) {
                 countDone += 1;
@@ -165,7 +179,7 @@ public class CheckListService implements Loggable {
         checkList = checkListRepository.save(checkList);
         objectAssignRepository.saveAll(objectAssigns);
 
-        CheckListAssignedDtoInterface refreshCheckList = checkListRepository.getDetail(companyId, checkList.getId(), uid);
+        CheckListAssignedDtoInterface refreshCheckList = checkListRepository.getDetail(companyId, checkList.getId(), cmd.getUserId());
 
         return MapperUtils.map(refreshCheckList, CheckListDto.class);
     }

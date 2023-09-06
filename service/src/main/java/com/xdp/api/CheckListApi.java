@@ -77,8 +77,7 @@ public class CheckListApi {
                                        @RequestHeader("uid") String uid,
                                        @RequestBody CheckListCompleteCommand payload) {
         try {
-            return ResponseUtils.handlerSuccess(checkListService.checkingItem(cid, uid, payload.getRefType(),
-                    payload.getRefId(), payload.getState()));
+            return ResponseUtils.handlerSuccess(checkListService.checkingItem(cid, uid, payload));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }

@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.google.gson.Gson;
 import com.xdp.utils.enums.CheckListStateEnum;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -17,6 +18,7 @@ import javax.persistence.Column;
 public class CheckListDto {
     private String id;
     private String biddingPackageCode;
+    private String type;
     private String refType;
     private String refId;
     private String payload;
@@ -33,5 +35,13 @@ public class CheckListDto {
             return this.state;
         }
         return this.userState;
+    }
+
+    public CheckListPayloadDto getPayload() {
+        try {
+            return new Gson().fromJson(this.payload, CheckListPayloadDto.class);
+        } catch (Exception e) {
+            return new CheckListPayloadDto();
+        }
     }
 }

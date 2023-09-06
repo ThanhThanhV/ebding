@@ -28,6 +28,7 @@ public class CheckList extends PersistableEntity<String> {
     private String id;
     private String application;
     private String biddingPackageCode; // mã gói thầu
+    private String type; // CheckListTypeEnum
     private String refType; // Document
     private String refId; // DocumentId
     private String payload; // data json

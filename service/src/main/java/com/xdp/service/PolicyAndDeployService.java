@@ -1,16 +1,10 @@
 package com.xdp.service;
 
-import com.xdp.command.BiddingPackageVendorCreateCommand;
-import com.xdp.command.PolicyAndDeployCreateCommand;
-import com.xdp.command.PolicyAndDeployUpdateCommand;
-import com.xdp.command.SingleEventSentByTemplateCommand;
+import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.TeamTypeEnum;
-import com.xdp.event.AsyncPermissionEvent;
-import com.xdp.event.AsyncSendMailDeploymentMemberEvent;
-import com.xdp.event.EstimateTeamCreateEvent;
-import com.xdp.event.EstimateTeamDeletedEvent;
+import com.xdp.event.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -135,6 +129,17 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 .build();
 
         PolicyAndDeploy response = repository.save(result);
+
+        //done job
+        CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                .type(CheckListTypeEnum.CHECK_LIST_TYPE_40.getValue())
+                .refType(BiddingPackage.class.getSimpleName())
+                .refId(response.getBiddingId())
+                .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                .userId(response.getCreateBy())
+                .hardComplete(Constants.FORCE_DONE)
+                .build();
+        applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, cid, 0, null, completeCheckListDto));
 
         for (VendorPolicyAndDeployDto dto : command.getVendor()) {
             PolicyDeployAndVendor item = new PolicyDeployAndVendor();
