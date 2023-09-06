@@ -1332,15 +1332,17 @@ public class NegotiationContractReportService {
                 negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNull("BBDPHD", biddingCode, Set.of(NegotiationStateEnum.APPROVED.getValue(), NegotiationStateEnum.CONFIRM.getValue(), NegotiationStateEnum.APPROVED_VENDOR.name()), Constants.ENTITY_ACTIVE);
 
         Set<String> ids = new HashSet<>();
+        Map<String, String> negoContract = new HashMap<>();
         for (NegotiationContractReport partDone : negotiationContractReports) {
             ids.add(partDone.getId());
+            negoContract.put(partDone.getId(), partDone.getNegotiationVendorName());
         }
         List<NegotiationContractReportDetail> list =
                 negotiationContractReportDetailRepository.findByNegotiationContractReportIdInAndAcceptAndStatus
                         (ids, "SUCCESS", Constants.ENTITY_ACTIVE);
         List<VendorEvaluationVSPDto> result = new ArrayList<>();
         for (NegotiationContractReportDetail item : list) {
-            NegotiationVendorDto negotiationVendorDto = objectMapper.readValue(item.getNegotiationVendorName(), NegotiationVendorDto.class);
+            NegotiationVendorDto negotiationVendorDto = objectMapper.readValue(item.getNegotiationVendorName() == null ? negoContract.get(item.getNegotiationContractReportId()) : item.getNegotiationVendorName(), NegotiationVendorDto.class);
             VendorEvaluationVSPDto dto = VendorEvaluationVSPDto.builder()
                     .vendorCode(item.getVendorCode())
                     .vendorName(negotiationVendorDto.getVendorName())
