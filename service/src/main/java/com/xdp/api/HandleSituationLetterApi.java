@@ -12,6 +12,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.HashSet;
+import java.util.Set;
 
 @RestController
 @RequiredArgsConstructor
@@ -95,8 +97,9 @@ public class HandleSituationLetterApi {
                                                  @RequestParam(required = false, defaultValue = "RE_OFFER") String method,
                                                  @RequestParam(required = false) Boolean negotiateInvitation){
         try {
+            Set<String> methods = Set.of(method);
             return ResponseUtils.handlerSuccess(handleSituationLetterService.filterByBiddingPackageV2
-                    (companyId, code,  method, categoryCode, negotiateInvitation, state));
+                    (companyId, code,  methods, categoryCode, negotiateInvitation, state));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }

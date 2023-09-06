@@ -62,10 +62,10 @@ public class HandleSituationDetailService implements Serializable {
 
     @Transactional(readOnly = true)
     public Map<String, List<HandleSituationDetailDto>> findByHsLetterV2(Long companyId, List<String> handleSituationLetterIds,
-                                                                        String categoryCode, String method, Boolean negotiateInvitation) {
+                                                                        String categoryCode, Set<String> methods, Boolean negotiateInvitation) {
         List<HandleSituationDetail> handleSituationDetails =
-                handleSituationDetailRepository.findByLetterAndCategoryAndMethod
-                        (handleSituationLetterIds, categoryCode, method, Constants.ENTITY_ACTIVE);
+                handleSituationDetailRepository.findByLetterAndCategoryAndMethods
+                        (handleSituationLetterIds, categoryCode, methods, Constants.ENTITY_ACTIVE);
         if (handleSituationDetails.isEmpty()) {
             return new HashMap<>();
         }

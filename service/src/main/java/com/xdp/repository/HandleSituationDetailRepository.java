@@ -7,6 +7,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
+import java.util.Set;
 
 @Repository
 public interface HandleSituationDetailRepository extends BaseRepo<HandleSituationDetail, String> {
@@ -21,8 +22,8 @@ public interface HandleSituationDetailRepository extends BaseRepo<HandleSituatio
             "where " +
             " hsd.handleSituationLetterId in (:handlerSituationLetterIds) " +
             "and (hsd.categoryCode = :categoryCode OR COALESCE(:categoryCode, '#') = '#') " +
-            "and (hsd.handleSituationMethod = :method OR COALESCE(:method, '#') = '#') " +
+            "and (hsd.handleSituationMethod IN :methods OR COALESCE(:methods, '#') = '#') " +
             "and hsd.status = :status")
-    List<HandleSituationDetail> findByLetterAndCategoryAndMethod( List<String> handlerSituationLetterIds,
-                                                                 String categoryCode, String method, int status);
+    List<HandleSituationDetail> findByLetterAndCategoryAndMethods(List<String> handlerSituationLetterIds,
+                                                                  String categoryCode, Set<String> methods, int status);
 }
