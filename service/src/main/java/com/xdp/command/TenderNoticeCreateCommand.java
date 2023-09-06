@@ -49,4 +49,5 @@ public class TenderNoticeCreateCommand implements Serializable {
     private String noticeContent; // nội dung
     private String language;
     private String deskPhone;
+    private Date postDateTBMT;
 }

@@ -1,9 +1,6 @@
 package com.xdp.service;
 
-import com.xdp.command.EvaluationDocumentCommand;
-import com.xdp.command.EvaluationDocumentDetailCommand;
-import com.xdp.command.EvaluationDocumentDetailCreateCommand;
-import com.xdp.command.EvaluationDocumentDetailFinanceCreateCommand;
+import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.AsyncChangeStateEvent;
@@ -49,8 +46,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final PolicyAndDeployService policyAndDeployService;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final BpPartService bpPartService;
 
-    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, VendorSelectionPlanService vendorSelectionPlanService, HandleSituationLetterService handleSituationLetterService, BidsOpenReportService bidsOpenReportService, BiddingPackageVendorService biddingPackageVendorService, PolicyAndDeployService policyAndDeployService, ApplicationEventPublisher applicationEventPublisher) {
+    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, VendorSelectionPlanService vendorSelectionPlanService, HandleSituationLetterService handleSituationLetterService, BidsOpenReportService bidsOpenReportService, BiddingPackageVendorService biddingPackageVendorService, PolicyAndDeployService policyAndDeployService, ApplicationEventPublisher applicationEventPublisher, BpPartService bpPartService) {
         super(repository);
         this.stateService = stateService;
         this.vspPartService = vspPartService;
@@ -65,6 +63,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         this.biddingPackageVendorService = biddingPackageVendorService;
         this.policyAndDeployService = policyAndDeployService;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.bpPartService = bpPartService;
     }
 
     @Transactional
@@ -1981,8 +1980,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (check.isEmpty()) {
             throw new BusinessException(ValidationCode.not_found);
         }
+        Set<String> partCode = new HashSet<>();
         for (EvaluationDocument evaluationDocument : check) {
             evaluationDocument.setDone(true);
+            partCode.add(evaluationDocument.getPartCode());
         }
         repository.saveAll(check);
         if (evaluationType.equals("DGTC")) {
@@ -2005,6 +2006,17 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
 
             biddingPackageService.changeState(cid, uid, biddingCode, state, null);
+        }
+        if (isDoneFinance(cid, biddingCode) && !check.get(0).getReOffer().equals("0")) {
+            List<BpPartCreateUpdateCommand> commands = new ArrayList<>();
+            for(String part : partCode){
+                BpPartCreateUpdateCommand bpPartCreateUpdateCommand = BpPartCreateUpdateCommand.builder()
+                        .state(BpPartStateEnum.COMPLETE_RE_OFFER_DOC.name())
+                        .partCode(part)
+                        .build();
+                commands.add(bpPartCreateUpdateCommand);
+            }
+            bpPartService.changeState(cid, biddingCode, commands);
         }
         return check;
     }
