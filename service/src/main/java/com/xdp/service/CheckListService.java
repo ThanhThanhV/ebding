@@ -97,12 +97,21 @@ public class CheckListService implements Loggable {
         return new PageImpl<>(content, pageable, checkLists.getTotalElements());
     }
 
-    public long assignedSum(Long companyId, String uid, List<String> states) {
+    public HashMap assignedSum(Long companyId, String uid, List<String> states) {
         if (states == null || states.isEmpty()) {
             states = null;
         }
+        HashMap res = new HashMap<>();
 
-        return checkListRepository.countByCompanyIdAndAssignee(companyId, uid, states);
+        res.put("Total", checkListRepository.countByCompanyIdAndAssignee(companyId, uid, null));
+
+        if (states != null) {
+            for(String state: states) {
+                res.put(state, checkListRepository.countByCompanyIdAndAssignee(companyId, uid, List.of(state)));
+            }
+        }
+
+        return res;
     }
 
     public CheckListDto checkingItem(Long companyId, String uid, String refType, String refId, String state) {
