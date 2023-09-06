@@ -123,7 +123,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             System.out.println(e);
         }
         if (count > 0) {
-            return new SingleContract();
+            throw new BusinessException(BusinessCode.cannot_create_because_contract_number_existed);
         }
         List<SingleContract> check = repository.findByCompanyIdAndBiddingCodeAndActive(cid, command.getBiddingCode(), true);
 

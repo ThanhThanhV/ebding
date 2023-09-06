@@ -352,6 +352,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 .closeNewBiddingDate(command.getCloseNewBiddingDate())
                 .openNewBiddingDate(command.getOpenNewBiddingDate())
                 .deskPhone(command.getDeskPhone())
+                .postDateTBMT(command.getPostDateTBMT())
                 .build();
         return repository.save(result);
     }
@@ -469,6 +470,10 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         if (tenderNotice.getPostDate() != null) {
             postDate = DateToViet.formatDate(tenderNotice.getPostDate(), "DATE", lanuage);
         }
+        String postDateTBMT = "";
+        if (tenderNotice.getPostDate() != null) {
+            postDateTBMT = DateToViet.formatDate(tenderNotice.getPostDateTBMT(), "DATE", lanuage);
+        }
 
         Map<String, Object> map = new HashMap<>();
         for (Field field : tenderNotice.getClass().getDeclaredFields()) {
@@ -521,6 +526,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         map.put("numberToText", numberToText);
         map.put("biddingDocumentFee", String.format("%,d", tenderNotice.getBiddingDocumentFee()).replace(",", "."));
         map.put("postDate", postDate);
+        map.put("postDateTBMT", postDateTBMT);
         if (biddingDocument.isPresent()) {
             map.put("otherSourceFund", biddingDocument.get().getOtherSourceFund());
         }
