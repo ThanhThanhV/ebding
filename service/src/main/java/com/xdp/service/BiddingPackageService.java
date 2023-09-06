@@ -474,7 +474,7 @@ public class BiddingPackageService implements Loggable {
         command.setCurrentPartCodes(";1;");
 
         // create grantGroup and grant
-        command.setGrantGroupId(this.grantToGroup(companyId, actor, createCommand.getCode()));
+//        command.setGrantGroupId(this.grantToGroup(companyId, actor, createCommand.getCode()));
 
         BiddingPackage biddingPackage = biddingPackageRepository.save(command);
 
@@ -504,6 +504,38 @@ public class BiddingPackageService implements Loggable {
 
         // update package to PR
         StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateBiddingPackageCodeToPr(companyId, prNumers);
+
+        // create check list for buyer
+        CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+                .biddingPackageCode(biddingPackage.getCode())
+                .type(CheckListTypeEnum.CHECK_LIST_TYPE_40.getValue())
+                .refType(BiddingPackage.class.getSimpleName())
+                .refId(biddingPackage.getCode())
+                .payload(CheckListPayloadDto.builder()
+                        .type(BiddingPackage.class.getSimpleName())
+                        .code(biddingPackage.getCode())
+                        .name(biddingPackage.getName())
+                        .build()
+                )
+                .requireDone(Constants.REQUIRE_ALL)
+                .masterUid(biddingPackage.getCreateBy())
+                .title("Tạo Chủ trương và Tổ triển khai")
+                .involve(List.of(biddingPackage.getCreateBy()))
+                .build();
+        applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
+
+        prNumers.forEach(prNumber -> {
+            //done job
+            CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_20.getValue())
+                    .refType(PurchaseRequisition.class.getSimpleName())
+                    .refId(prNumber)
+                    .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                    .userId(biddingPackage.getCreateBy())
+                    .hardComplete(Constants.FORCE_DONE)
+                    .build();
+            applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto));
+        });
 
         return biddingPackage;
     }
@@ -1057,7 +1089,7 @@ public class BiddingPackageService implements Loggable {
 
         biddingPackage.setOpenTime(openBiddingDate);
         biddingPackage.setCloseTime(closeBiddingDate);
-        if (biddingPackage.getNewCloseTime() == null ){
+        if (biddingPackage.getNewCloseTime() == null) {
             biddingPackage.setFilterCloseTime(closeBiddingDate);
         }
         if (!StringUtils.isEmpty(nextState)) {
@@ -2000,7 +2032,7 @@ public class BiddingPackageService implements Loggable {
         if (!userIds.isEmpty()) {
             makeShare(companyId, "system", BiddingPackage.class.getSimpleName(), biddingPackageCode,
                     biddingPackageCode, new HashSet<>(userIds), Constants.SHARE_ACCESS_READ);
-            for(Map.Entry<String, List<String>> team : permisGroups.entrySet()) {
+            for (Map.Entry<String, List<String>> team : permisGroups.entrySet()) {
                 RoleAddUserCommand roleAddUserCommand = RoleAddUserCommand.builder()
                         .type(team.getKey())
                         .userIds(team.getValue())
@@ -2055,7 +2087,7 @@ public class BiddingPackageService implements Loggable {
                 .biddingPackageCode(code)
                 .grantType("User")
                 .grantIds(new ArrayList<>(userIds))
-                .access(List.of(scope == null ? Constants.SHARE_ACCESS_READ: scope))
+                .access(List.of(scope == null ? Constants.SHARE_ACCESS_READ : scope))
                 .build();
         shareService.grantData(companyId, "system", cmd);
 

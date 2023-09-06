@@ -247,4 +247,28 @@ public class AsyncCommonListener {
             Log.error(ex.getMessage());
         }
     }
+
+    @Async
+    @EventListener
+    public void createCheckList(AsyncCreateCheckListEvent event) throws Exception {
+        System.out.println("AsyncCreateCheckListEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            CheckListCreateCommand cmd = MapperUtils.map(event.data, CheckListCreateCommand.class);
+            StaticContextAccessor.getBean(CheckListService.class).create(event.companyId, "system", cmd);
+        } catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
+
+    @Async
+    @EventListener
+    public void completeCheckList(AsyncCompleteCheckListEvent event) throws Exception {
+        System.out.println("AsyncCompleteCheckListEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            CheckListCompleteCommand cmd = MapperUtils.map(event.data, CheckListCompleteCommand.class);
+            StaticContextAccessor.getBean(CheckListService.class).checkingItem(event.companyId, cmd.getUserId(), cmd);
+        } catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
 }
