@@ -128,6 +128,8 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
             }
         }
 
+        BiddingPackageVendor vendor = biddingPackageVendorService.getById(cmd.getBpVendorId());
+
         //PREPARE NOTICE
         //get template notice
         FirebaseDataNotiDTO dataNoti = new FirebaseDataNotiDTO();
@@ -136,10 +138,12 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         dataNoti.setCollapseKey("SIGN_UP");
         dataNoti.setEvent("notice");
         dataNoti.setCode("bsr.notiSignup");
+        dataNoti.setArgs("code");
+        dataNoti.setParams(List.of(vendor.getBiddingPackageCode()));
         // prepare data
         Map<String, Object> map = new HashMap<>();
-//        biddingPackageVendorRepository.findById(user.getId());
-//        map.put("biddingPackageCode", );
+        biddingPackageVendorRepository.findById(user.getId());
+        map.put("biddingPackageCode", vendor.getBiddingPackageCode());
 //        map.put("biddingPackageName", biddingPackage.getName());
         map.put("vendorName", vendorUser.getName());
         //send notice

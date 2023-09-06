@@ -1238,8 +1238,8 @@ public class BiddingPackageService implements Loggable {
                 BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
                 BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name());
 
-        List<String> appointingType = List.of(BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.getValue(),
-                BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.getValue());
+        List<String> appointingType = List.of(BiddingTypeEnum.APPOINTING_DOMESTIC_CONTRACTOR.name(),
+                BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name());
 
         if (BiddingPackageEnum.CLOSE_BIDDING.getValue().equals(biddingPackageState)) {
             if (totalDocumentSentVendor >= 3 || appointingType.contains(biddingType)) {
