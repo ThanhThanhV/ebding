@@ -306,4 +306,74 @@ public class EmailApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @PostMapping("/send-confirm-referral-buyer")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity sendPowerOfAttorneyBuyer(@RequestHeader("cid") Long cid,
+                                                @RequestHeader("uid") String uid,
+                                                @RequestParam("code") String code,
+                                                @RequestParam("action") Set<String> actions,
+                                                @RequestBody EmailSendCommand cmd) {
+        try {
+            Long companyId = portalService.getCacheCompanyByCompanyId(cid);
+
+            Map<String, Object> mappers = new HashMap<>();
+            mappers.put("biddingPackageCode", cmd.getBiddingPackageCode());
+            mappers.put("buyer", cmd.getBuyerFullName());
+            mappers.put("formalName", cmd.getFormalName());
+
+            Map<String, List<String>> to = new HashMap<>();
+            to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
+
+            SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                    .userId(uid)
+                    .application(applicationName)
+                    .code(code)
+                    .locale("vi")
+                    .actions(actions)
+                    .channels(Set.of(Constants.EMAIL))
+                    .mappers(mappers)
+                    .to(to)
+                    .build();
+
+            return ResponseUtils.handlerSuccess(eventService.sendByTemplates(companyId, uid, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/send-confirm-referral")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity sendPowerOfAttorney(@RequestHeader("cid") Long cid,
+                                              @RequestHeader("uid") String uid,
+                                              @RequestParam("code") String code,
+                                              @RequestParam("action") Set<String> actions,
+                                              @RequestBody EmailSendCommand cmd) {
+        try {
+            Long companyId = portalService.getCacheCompanyByCompanyId(cid);
+
+            Map<String, Object> mappers = new HashMap<>();
+            mappers.put("biddingPackageCode", cmd.getBiddingPackageCode());
+            mappers.put("formalName", cmd.getFormalName());
+
+
+            Map<String, List<String>> to = new HashMap<>();
+            to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
+
+            SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                    .userId(uid)
+                    .application(applicationName)
+                    .code(code)
+                    .locale("vi")
+                    .actions(actions)
+                    .channels(Set.of(Constants.EMAIL))
+                    .mappers(mappers)
+                    .to(to)
+                    .build();
+
+            return ResponseUtils.handlerSuccess(eventService.sendByTemplates(companyId, uid, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }

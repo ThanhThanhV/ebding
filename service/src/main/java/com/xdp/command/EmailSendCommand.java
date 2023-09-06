@@ -24,4 +24,5 @@ public class EmailSendCommand extends SendEmailCommand {
     private String representative;
     private String buyerFullName;
     private String shortName;
+    private String formalName;
 }
