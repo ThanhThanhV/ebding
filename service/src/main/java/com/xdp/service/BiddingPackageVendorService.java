@@ -386,6 +386,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             dataNoti.setCollapseKey("CARE_BIDDING");
             dataNoti.setEvent("notice");
             dataNoti.setCode("bsr.notiCareBidding");
+            dataNoti.setArgs("code");
+            dataNoti.setParams(List.of(biddingPackage.getCode()));
             // prepare data
             Map<String, Object> map = new HashMap<>();
             map.put("vendorName", entity.getFormalName());
@@ -828,6 +830,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         dataNoti.setCollapseKey("SEND_OFFER_VENDOR");
         dataNoti.setEvent("notice");
         dataNoti.setCode("bsr.notiSendOfferVendor");
+        dataNoti.setArgs("code");
+        dataNoti.setParams(List.of(biddingPackageCode));
         // prepare data
         Map<String, Object> map = new HashMap<>();
         map.put("vendorName", biddingPackageVendor.getFormalName());
@@ -1058,6 +1062,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             dataNoti.setCollapseKey("CONFIRM_REFERRAL");
             dataNoti.setEvent("notice");
             dataNoti.setCode("bsr.notiConfirmReferral");
+            dataNoti.setArgs("code");
+            dataNoti.setParams(List.of(biddingPackageVendor.get().getBiddingPackageCode()));
             // prepare data
             Map<String, Object> map = new HashMap<>();
             map.put("vendorName", biddingPackageVendor.get().getFormalName());
