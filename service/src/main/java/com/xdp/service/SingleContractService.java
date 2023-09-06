@@ -129,7 +129,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
         if (check.size() > 0) {
             if (!CompareUtil.compare(check.get(0).getOrderType(), command.getOrderType()) && !CompareUtil.compare(check.get(0).getContractType(), command.getContractType())) {
-                throw new BusinessException(BusinessCode.order_type_or_contract_type_not_valid);
+                throw new BusinessException(BusinessCode.cannot_create_because_contract_number_existed);
             }
         }
 
