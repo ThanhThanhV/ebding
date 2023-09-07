@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.google.gson.Gson;
 import com.xdp.command.BiddingPackageLetterDecisionCommand;
 import com.xdp.command.BpLetterCreateUpdateCommand;
 import com.xdp.command.BpLetterCriteria;
@@ -10,7 +11,6 @@ import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.BiddingDocument;
 import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BiddingPackageLetterDecision;
 import com.xdp.model.BiddingPackageVendor;
@@ -385,6 +385,7 @@ public class BiddingPackageLetterService implements Loggable {
             bpLetter.setNoteLeader(command.getNoteLeader());
             bpLetter.setNoteDeputyManager(command.getNoteDeputyManager());
             bpLetter.setNoteBaseAndAdditional(command.getNoteBaseAndAdditional());
+            bpLetter.setReportNumber(command.getReportNumber());
         } else if (Constants.EXTENSION_LETTER.equals(bpLetter.getType())) {
             bpLetter.setNewCloseBiddingDate(command.getNewCloseBiddingDate());
             bpLetter.setNewOpenedBiddingDate(command.getNewOpenedBiddingDate());
@@ -400,6 +401,7 @@ public class BiddingPackageLetterService implements Loggable {
             bpLetter.setNoteDeputyManager(command.getNoteDeputyManager());
             bpLetter.setAuthorLevel(command.getAuthorLevel());
             bpLetter.setNoteBaseAndAdditional(command.getNoteBaseAndAdditional());
+            bpLetter.setReportNumber(command.getReportNumber());
         }
 
         //remove and create new decisions
@@ -433,6 +435,7 @@ public class BiddingPackageLetterService implements Loggable {
 
     private BiddingPackageLetter build(Long companyId, String userId, BpLetterCreateUpdateCommand command) {
         BiddingPackageLetter builder = new BiddingPackageLetter();
+
         if (Constants.TENDER_INVITATION_LETTER.equals(command.getType())) {
             builder = BiddingPackageLetter.builder()
                     .companyId(companyId)
@@ -459,6 +462,7 @@ public class BiddingPackageLetterService implements Loggable {
                     .noteDeputyManager(command.getNoteDeputyManager())
                     .state(BpLetterStateEnum.NEW.getValue())
                     .noteBaseAndAdditional(command.getNoteBaseAndAdditional())
+                    .reportNumber(command.getReportNumber())
                     .build();
         } else if (Constants.PRICE_OFFER_LETTER.equals(command.getType())) {
             builder = BiddingPackageLetter.builder()
@@ -489,6 +493,7 @@ public class BiddingPackageLetterService implements Loggable {
                     .noteLeader(command.getNoteLeader())
                     .noteDeputyManager(command.getNoteDeputyManager())
                     .noteBaseAndAdditional(command.getNoteBaseAndAdditional())
+                    .reportNumber(command.getReportNumber())
                     .build();
         } else if (Constants.EXTENSION_LETTER.equals(command.getType())) {
             Long latestExtensionNumber = Constants.INIT_EXTENSION_NUMBER;
@@ -533,9 +538,13 @@ public class BiddingPackageLetterService implements Loggable {
                     .authorLevel(command.getAuthorLevel())
                     .biddingDocumentPublish(command.getBiddingDocumentPublish())
                     .noteBaseAndAdditional(command.getNoteBaseAndAdditional())
+                    .reportNumber(command.getReportNumber())
                     .build();
         } else {
             throw new BusinessException(BusinessCode.cannot_create_update_bidding_package_letter);
+        }
+        if (command.getVendorDtos() != null) {
+            builder.setVendorDtos(new Gson().toJson(command.getVendorDtos()));
         }
 
         BiddingPackageLetter result = biddingPackageLetterRepository.save(builder);

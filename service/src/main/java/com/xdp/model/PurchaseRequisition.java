@@ -95,8 +95,8 @@ public class PurchaseRequisition extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(255)")
     private String generalComment;
     private String processState;
-    private String costEstimateRefNo;
-    private Date costEstimateSigning;
+    private String costEstimateRefNo; // số bảng dự toán
+    private Date costEstimateSigning; // ngày kí dự toán
     private Date executedDatePC;
     private String currencyCode;
     private String costEstimateProcessing;
