@@ -16,7 +16,6 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.DeploymentTeamRepository;
-import com.xdp.repository.PolicyAndDeployRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.user.share.UserService;
 import com.xdp.utils.DateFormatter;
@@ -1078,5 +1077,18 @@ public class PurchaseRequisitionService implements Loggable {
         }
 
         return res;
+    }
+
+    public Object updateCostEstimateRefNo(Long cid, String uid, String id, CostEstimateSigningCommand command){
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findById(id);
+
+        if (purchaseRequisitionOptional.isEmpty()){
+            throw new BusinessException("cannot update");
+        }
+        PurchaseRequisition pr = purchaseRequisitionOptional.get();
+        pr.setCostEstimateRefNo(command.getCostEstimateRefNo());
+        pr.setCostEstimateSigning(command.getCostEstimateSigning());
+        purchaseRequisitionRepository.save(pr);
+        return true;
     }
 }

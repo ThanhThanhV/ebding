@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.command.CostEstimateSigningCommand;
 import com.xdp.command.PrCostEstimateStateCommand;
 import com.xdp.command.PurchaseRequisitionCreateCommand;
 import com.xdp.lib.annotation.ActionMapping;
@@ -15,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.text.ParseException;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
@@ -191,6 +193,15 @@ public class PurchaseRequisitionApi {
                                           @RequestHeader("uid") String userId,
                                           @RequestBody List<String> prNumbers) {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.updateBiddingPackageCodeToPr(companyId, prNumbers));
+    }
+
+    @PostMapping("/update-cost/{id}")
+    @ActionMapping(action = {EBidPermission.ADMIN})
+    public ResponseEntity updateCostEstimateRefNo(@RequestHeader("cid") Long companyId,
+                                          @RequestHeader("uid") String userId,
+                                          @PathVariable String id,
+                                          @RequestBody CostEstimateSigningCommand command) {
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.updateCostEstimateRefNo(companyId, userId, id, command));
     }
 }
 

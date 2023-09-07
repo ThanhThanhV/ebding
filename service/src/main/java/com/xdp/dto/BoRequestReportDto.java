@@ -2,7 +2,6 @@ package com.xdp.dto;
 
 import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BoRequestReportDecision;
-import com.xdp.model.BoRequestReportVendor;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -52,4 +51,5 @@ public class BoRequestReportDto {
     private String updateBy;
     private Date modifiedDate;
     private Long version;
+    private String reportNumber;
 }
