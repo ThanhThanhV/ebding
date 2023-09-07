@@ -30,7 +30,8 @@ public class CheckList extends PersistableEntity<String> {
     private String biddingPackageCode; // mã gói thầu
     private String type; // CheckListTypeEnum
     private String refType; // Document
-    private String refId; // DocumentId
+    private String refId; // DocumentIda
+    @Column(columnDefinition = "nvarchar(MAX)")
     private String payload; // data json
     private String requireDone; // ALL, ANY
     private String masterUid;

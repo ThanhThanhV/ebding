@@ -7,6 +7,7 @@ import com.xdp.command.SingleEventSentCommand;
 import com.xdp.config.share.ConfigApi;
 import com.xdp.dto.FirebaseDataNotiDTO;
 import com.xdp.dto.NoticeConfigTemplateDto;
+import com.xdp.ebiddinglib.command.EventCommand;
 import com.xdp.ebiddinglib.services.EmailService;
 import com.xdp.ebiddinglib.services.NotificationService;
 import com.xdp.event.AddMapperToTemplateEvent;
@@ -33,6 +34,9 @@ import org.springframework.web.client.RestTemplate;
 import javax.annotation.PostConstruct;
 import java.net.URI;
 import java.util.*;
+import java.util.regex.Matcher;
+
+import static com.xdp.lib.utils.Constants.PATTERN_URI;
 
 @Service
 @Log4j2
@@ -84,6 +88,68 @@ public class EventService implements Loggable {
         this.configApi = configApi;
     }
 
+    public static String replace(Map<String, Object> mapper, String temp) {
+        StringBuffer buffer = new StringBuffer();
+        if (temp != null && !temp.isEmpty()) {
+            Matcher matcher = PATTERN_URI.matcher(temp);
+            while (matcher.find()) {
+                String name = matcher.group("name");
+                if (mapper != null && mapper.containsKey(name)) {
+                    Object value = mapper.get(name);
+                    if (value == null) {
+                        value = "";
+                    }
+                    matcher.appendReplacement(buffer, value.toString());
+                } else {
+                    matcher.appendReplacement(buffer, "N/A");
+                }
+            }
+            matcher.appendTail(buffer);
+        }
+        return buffer.toString();
+    }
+
+    public EventRequest createNotice(Long cid, String channel, String subject, String content,
+                                     Map<String, List<String>> to, List<String> attachments,
+                                     Map<String, Object> mapper) {
+        EventRequest eventRequest = new EventRequest();
+        eventRequest.setEvent(channel);
+        eventRequest.setCompanyId(cid);
+        EventCommand payload = new EventCommand();
+        payload.setSubject(replace(mapper, subject));
+        payload.setContent(replace(mapper, content));
+        payload.setCid(cid);
+        payload.setChannel(channel);
+
+        for (Map.Entry<String, List<String>> item : to.entrySet()) {
+            Set<String> val = new HashSet<>(item.getValue());
+            if (Objects.equals(item.getKey(), Constants.TO)) {
+                payload.setTo(val);
+            }
+            else if (Objects.equals(item.getKey(), Constants.CC)) {
+                payload.setCc(val);
+            }
+            else if (Objects.equals(item.getKey(), Constants.BCC)) {
+                payload.setBcc(val);
+            }
+            else if (Objects.equals(item.getKey(), Constants.EMAILS_KEY)) {
+                payload.setEmails(val);
+            }
+            else if (Objects.equals(item.getKey(), Constants.CC_EMAILS_KEY)) {
+                payload.setCc_emails(val);
+            }
+            else if (Objects.equals(item.getKey(), Constants.BCC_EMAILS_KEY)) {
+                payload.setBcc_emails(val);
+            }
+        }
+
+        if (attachments != null) payload.setAttachments(attachments);
+
+        eventRequest.setPayload(payload);
+
+        return eventRequest;
+    }
+
     public Boolean sendTest(Long companyId, String uid, EventTestCommand command) {
         String subject = "subject_test";
         String content = command.getContent();
@@ -108,18 +174,29 @@ public class EventService implements Loggable {
         command.getChannels().forEach(channel -> {
             Map<String, List<String>> to = new HashMap<>();  // command.getTo()
 
-            Constants.EMAIL_KEY_LIST.forEach(key -> {
-                List<String> contents = new ArrayList<>();
-                if (command.getTo().get(key) != null) {
-                    contents.addAll(command.getTo().get(key));
-                }
-                // add email for monitoring
-                if (key.equals(Constants.BCC_EMAILS_KEY)) {
-                    contents.addAll(monitorEmails);
-                }
+            if (channel.equals(Constants.EMAIL)) {
+                Constants.EMAIL_KEY_LIST.forEach(key -> {
+                    List<String> contents = new ArrayList<>();
+                    if (command.getTo().get(key) != null) {
+                        contents.addAll(command.getTo().get(key));
+                    }
+                    // add email for monitoring
+                    if (key.equals(Constants.BCC_EMAILS_KEY)) {
+                        contents.addAll(monitorEmails);
+                    }
 
-                to.put(key, contents);
-            });
+                    to.put(key, contents);
+                });
+            }
+            else {
+                for(Map.Entry<String, List<String>> toUsers : command.getTo().entrySet()) {
+                    List<String> newTos = toUsers.getValue();
+                    if (to.containsKey(Constants.TO)) {
+                        newTos.addAll(to.get(Constants.TO));
+                    }
+                    to.put(Constants.TO, toUsers.getValue());
+                }
+            }
 
             // get name of package if it has not yet
             if (command.getMappers().containsKey("biddingPackageCode") && !command.getMappers().containsKey("biddingPackageName")) {
@@ -128,7 +205,7 @@ public class EventService implements Loggable {
                 command.getMappers().put("biddingPackageName", biddingPackageName);
             }
 
-            EventRequest event = notificationService.createNotice(
+            EventRequest event = createNotice(
                     companyId,
                     channel,
                     command.getTitle(),

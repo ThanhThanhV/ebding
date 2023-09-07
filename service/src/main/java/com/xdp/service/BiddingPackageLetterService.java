@@ -385,6 +385,7 @@ public class BiddingPackageLetterService implements Loggable {
             bpLetter.setNoteLeader(command.getNoteLeader());
             bpLetter.setNoteDeputyManager(command.getNoteDeputyManager());
             bpLetter.setNoteBaseAndAdditional(command.getNoteBaseAndAdditional());
+            bpLetter.setReportNumber(command.getReportNumber());
         } else if (Constants.EXTENSION_LETTER.equals(bpLetter.getType())) {
             bpLetter.setNewCloseBiddingDate(command.getNewCloseBiddingDate());
             bpLetter.setNewOpenedBiddingDate(command.getNewOpenedBiddingDate());
@@ -400,6 +401,7 @@ public class BiddingPackageLetterService implements Loggable {
             bpLetter.setNoteDeputyManager(command.getNoteDeputyManager());
             bpLetter.setAuthorLevel(command.getAuthorLevel());
             bpLetter.setNoteBaseAndAdditional(command.getNoteBaseAndAdditional());
+            bpLetter.setReportNumber(command.getReportNumber());
         }
 
         //remove and create new decisions

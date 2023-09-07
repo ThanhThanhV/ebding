@@ -27,4 +27,10 @@ public class EventCommand implements Serializable {
     private Set<String> cc_emails;
     private Set<String> bcc_emails;
     private List<String> attachments;
+
+    private String args;
+    private List<String> params;
+    private String collapse_key;
+    // private String application;
+    private String event;
 }
