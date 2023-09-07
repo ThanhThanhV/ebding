@@ -11,8 +11,10 @@ import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.VendorUser;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.VendorUserRepository;
 import com.xdp.utils.StringFormat;
@@ -22,7 +24,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 
 @Service
 @Log4j2
@@ -40,14 +47,17 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
     private final HttpRequestService httpRequestService;
     private final EventService eventService;
     private final SystemConfigService systemConfigService;
+    private final BiddingPackageRepository biddingPackageRepository;
+
     public VendorUserService(VendorUserRepository repository, BiddingPackageVendorService _biddingPackageVendorService,
-                             BiddingPackageVendorRepository biddingPackageVendorRepository, HttpRequestService _httpRequestService, EventService eventService, SystemConfigService _systemConfigService) {
+                             BiddingPackageVendorRepository biddingPackageVendorRepository, HttpRequestService _httpRequestService, EventService eventService, SystemConfigService _systemConfigService, BiddingPackageRepository biddingPackageRepository) {
         super(repository);
         this.biddingPackageVendorService = _biddingPackageVendorService;
         this.biddingPackageVendorRepository = biddingPackageVendorRepository;
         this.httpRequestService = _httpRequestService;
         this.eventService = eventService;
         this.systemConfigService = _systemConfigService;
+        this.biddingPackageRepository = biddingPackageRepository;
     }
 
     public List<VendorUser> getByVendor(Long cid, String uid, String vendorCode) {
@@ -92,7 +102,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         }
     }
 
-//    @Transactional
+    @Transactional
     public Object createUser(Long cid, String uid, PortalCreateUserCommand cmd) {
         // check condition vendor is sent letter
         if (cmd.getBpVendorId() != null) {
@@ -140,14 +150,18 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         dataNoti.setCode("bsr.notiSignup");
         dataNoti.setArgs("code");
         dataNoti.setParams(List.of(vendor.getBiddingPackageCode()));
+
+        Optional<BiddingPackageVendor> biddingPackageVendor = biddingPackageVendorRepository.findById(user.getId());
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageVendor.get().getBiddingPackageCode(), ENTITY_ACTIVE);
         // prepare data
-        Map<String, Object> map = new HashMap<>();
-        biddingPackageVendorRepository.findById(user.getId());
-        map.put("biddingPackageCode", vendor.getBiddingPackageCode());
-//        map.put("biddingPackageName", biddingPackage.getName());
-        map.put("vendorName", vendorUser.getName());
-        //send notice
-        eventService.prepareNotice(cid, uid, dataNoti, map);
+        if (biddingPackageOptional.isPresent()) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("biddingPackageCode", vendor.getBiddingPackageCode());
+            map.put("biddingPackageName", biddingPackageOptional.get().getName());
+            map.put("vendorName", vendorUser.getName());
+            //send notice
+            eventService.prepareNotice(cid, uid, dataNoti, map);
+        }
 
         return vendorUser;
     }
@@ -162,7 +176,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
     }
 
     @Transactional
-    public Object updatePassword(Long companyId, String userId, VendorUserUpdatePassword command){
+    public Object updatePassword(Long companyId, String userId, VendorUserUpdatePassword command) {
         Long portalCompanyId = getSystemConfig(companyId);
         String uri = userUrl + "/user/updatePassword";
         Object data = httpRequestService.putRequest(userKey, portalCompanyId, userId, uri, command);

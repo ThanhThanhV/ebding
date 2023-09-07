@@ -744,6 +744,7 @@ public class BiddingPackageService implements Loggable {
             Map<String, Object> map = new HashMap<>();
             map.put("biddingPackageCode", biddingPackage.getCode());
             map.put("biddingPackageName", biddingPackage.getName());
+            map.put("closeTime", biddingPackage.getCloseTime());
             //send notice
             eventService.prepareNotice(companyId, userId, dataNoti, map);
             // job đóng thầu

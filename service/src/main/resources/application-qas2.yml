@@ -163,8 +163,8 @@ nspace:
     notice:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
-#      URL: ${ROUTE_CONTEXT}/notice
-      URL: http://172.16.33.148:8094
+      URL: ${ROUTE_CONTEXT}/notice
+#      URL: http://172.16.33.148:8094
       token: 'fkS-VD12QzimW1BE_N589-:APA91bFAUh9XR-xx4-KcTdF0QQny6YPaIFfrYD8ig69saCebzeE6_NZ2wAKL7A2LuX-tHPjoLv2pZ_9WXC0ayDbT2T_6_agyvIZbEcVG99RPaLSko2abiOygcocf1YGopky3oPGw309O'
       googleAPI: 'https://fcm.googleapis.com/fcm/send'
       googleAuthen: 'key=AAAAS5ldfDw:APA91bEIvCf4PJeikIpuLa6FxJntpVd13Nb5OClwGuUmI8mXmhlzQzI4k7N98PSmDhiovPWz-_Ju_1LmEwuxapukZ8C6WxF5pLi6hXAJGPLKXoy8jsVz2pPOWetpA6RTULwB3X57j9ZR'
