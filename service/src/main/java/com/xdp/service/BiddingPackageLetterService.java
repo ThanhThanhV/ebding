@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.google.gson.Gson;
 import com.xdp.command.BiddingPackageLetterDecisionCommand;
 import com.xdp.command.BpLetterCreateUpdateCommand;
 import com.xdp.command.BpLetterCriteria;
@@ -433,6 +434,7 @@ public class BiddingPackageLetterService implements Loggable {
 
     private BiddingPackageLetter build(Long companyId, String userId, BpLetterCreateUpdateCommand command) {
         BiddingPackageLetter builder = new BiddingPackageLetter();
+
         if (Constants.TENDER_INVITATION_LETTER.equals(command.getType())) {
             builder = BiddingPackageLetter.builder()
                     .companyId(companyId)
@@ -536,6 +538,9 @@ public class BiddingPackageLetterService implements Loggable {
                     .build();
         } else {
             throw new BusinessException(BusinessCode.cannot_create_update_bidding_package_letter);
+        }
+        if (command.getVendorDtos() != null) {
+            builder.setVendorDtos(new Gson().toJson(command.getVendorDtos()));
         }
 
         BiddingPackageLetter result = biddingPackageLetterRepository.save(builder);

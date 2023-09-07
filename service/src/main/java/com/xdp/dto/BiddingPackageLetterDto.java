@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.google.gson.Gson;
 import com.xdp.model.BiddingPackageLetterDecision;
 import com.xdp.model.BiddingPackageVendor;
 import lombok.AllArgsConstructor;
@@ -9,6 +10,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import java.time.temporal.ChronoUnit;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 
@@ -78,6 +80,7 @@ public class BiddingPackageLetterDto {
     private Long version;
     private String noteBaseAndAdditional;
     private String reportNumber; // số báo cáo/biên bản
+    private String vendorDtos; // số báo cáo/biên bản
 
     public Long getExtensionDay(){
         try{
@@ -88,5 +91,17 @@ public class BiddingPackageLetterDto {
            return null;
         }
         return null;
+    }
+
+    public List<VendorDto> getVendorDtos() {
+        try {
+            if (this.vendorDtos == null) {
+                return null;
+            }
+            return Arrays.asList(new Gson().fromJson(this.vendorDtos, VendorDto[].class));
+        } catch (Exception ex) {
+            log.error(ex.getMessage());
+            return null;
+        }
     }
 }

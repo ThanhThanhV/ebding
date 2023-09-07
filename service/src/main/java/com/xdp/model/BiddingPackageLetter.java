@@ -162,4 +162,5 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
     private Date biddingDocumentPublish;
     @Column(length = 10)
     private String reportNumber; // số báo cáo/biên bản
+    private String vendorDtos; // số báo cáo/biên bản
 }
