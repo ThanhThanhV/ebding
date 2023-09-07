@@ -342,7 +342,7 @@ public class EventService implements Loggable {
 
             toUserIds.add(uid);
             //push notice
-            publishFireBaseNoticeMock(uid, cid, title, content, toUserIds, dataNoti);
+            publishFireBaseNotice(uid, cid, title, content, toUserIds, dataNoti);
         } catch (Exception ex) {
             log.info(ex.getMessage());
         }
