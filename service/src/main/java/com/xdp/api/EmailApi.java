@@ -1,6 +1,7 @@
 package com.xdp.api;
 
 import com.xdp.command.EmailSendCommand;
+import com.xdp.command.NoticeSendCommand;
 import com.xdp.command.RawEmailSendCommand;
 import com.xdp.command.SingleEventSentByTemplateCommand;
 import com.xdp.config.share.ConfigApi;
@@ -261,14 +262,14 @@ public class EmailApi {
         }
     }
 
-    @PostMapping ("/test")
+    @PostMapping("/test")
     protected ResponseEntity testFirebaseNoti(
             @RequestHeader("uid") String uid,
             @RequestHeader("cid") Long cid,
-            @RequestBody FirebaseDataNotiDTO dataNoti){
+            @RequestBody FirebaseDataNotiDTO dataNoti) {
         try {
-            var userDetail = userService.getUserInfo(cid , List.of(uid));
-            if (userDetail.isEmpty()){
+            var userDetail = userService.getUserInfo(cid, List.of(uid));
+            if (userDetail.isEmpty()) {
                 throw new BusinessException("User not found");
             }
 
@@ -278,14 +279,14 @@ public class EmailApi {
 
             var locale = (userDetail.get(uid).get("locale") == null ? "vi" : userDetail.get(uid).get("locale")).toString();
 
-            var mobileNotice = configApi.getTemplate(dataNoti.getCode() , cid , dataNoti.getAction() , dataNoti.getApplication());
+            var mobileNotice = configApi.getTemplate(dataNoti.getCode(), cid, dataNoti.getAction(), dataNoti.getApplication());
 
-            if (mobileNotice.isEmpty()){
-                throw  new BusinessException("Notice not found");
+            if (mobileNotice.isEmpty()) {
+                throw new BusinessException("Notice not found");
             }
 
-            if (mobileNotice.get(locale +".firebase") == null){
-                throw  new BusinessException("Template not found");
+            if (mobileNotice.get(locale + ".firebase") == null) {
+                throw new BusinessException("Template not found");
             }
 
 
@@ -297,7 +298,7 @@ public class EmailApi {
             map.put("biddingPackageCode", "123123");
             map.put("biddingPackageName", "gói thầu test");
 
-            eventService.prepareNotice(cid , uid , dataNoti, map);
+            eventService.prepareNotice(cid, uid, dataNoti, map);
 
 //            notificationRestFullService.publishNotice(uid, cid, "firebase", content, toUserIds);
 
@@ -310,10 +311,10 @@ public class EmailApi {
     @PostMapping("/send-confirm-referral-buyer")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity sendPowerOfAttorneyBuyer(@RequestHeader("cid") Long cid,
-                                                @RequestHeader("uid") String uid,
-                                                @RequestParam("code") String code,
-                                                @RequestParam("action") Set<String> actions,
-                                                @RequestBody EmailSendCommand cmd) {
+                                                   @RequestHeader("uid") String uid,
+                                                   @RequestParam("code") String code,
+                                                   @RequestParam("action") Set<String> actions,
+                                                   @RequestBody EmailSendCommand cmd) {
         try {
             Long companyId = portalService.getCacheCompanyByCompanyId(cid);
 
@@ -375,5 +376,33 @@ public class EmailApi {
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
+    }
+
+    @PostMapping("/send-notice")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity testSendNotice(@RequestHeader("cid") Long companyId,
+                                         @RequestHeader("uid") String uid,
+                                         @RequestBody NoticeSendCommand cmd) {
+
+            Map<String, Object> mappers = MapperUtils.map(cmd.getMapper(), Map.class);
+
+            Map<String, List<String>> to = new HashMap<>();
+            to.put(TO, new ArrayList<>(cmd.getTo()));
+
+            SingleEventSentByTemplateCommand mainContent = SingleEventSentByTemplateCommand.builder()
+                    .userId(uid)
+                    .application(applicationName)
+                    .code(cmd.getCode())
+                    .actions(cmd.getActions())
+                    .locale("vi")
+                    .channels(cmd.getChannels())
+                    .content(cmd.getContent())
+                    .title(cmd.getTitle())
+                    .mappers(mappers)
+                    .to(to)
+//                    .attachments(fileLinks)
+                    .build();
+
+            return ResponseUtils.handlerSuccess(eventService.sendByTemplates(companyId, uid, mainContent));
     }
 }
