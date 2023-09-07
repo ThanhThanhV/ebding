@@ -13,7 +13,7 @@ import java.util.Optional;
 
 @Repository
 public interface CheckListRepository extends BaseRepo<CheckList, String> {
-    Optional<CheckList> findByCompanyIdAndRefTypeAndRefId(Long companyId, String refType, String refId);
+    Optional<CheckList> findByCompanyIdAndTypeAndRefTypeAndRefId(Long companyId, String type, String refType, String refId);
     Page<CheckList> findByCompanyId(Long companyId, Pageable pageable);
     Page<CheckList> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode, Pageable pageable);
 
@@ -44,11 +44,12 @@ public interface CheckListRepository extends BaseRepo<CheckList, String> {
             "on (o.refType = 'CheckList' and o.refId = c.id) " +
             "where c.companyId = :companyId " +
             "and o.userId = :uid " +
+            "and c.type = :type " +
             "and c.refType = :refType " +
             "and c.refId = :refId " +
             "order by c.createDate desc " +
             "")
-    Optional<CheckList> findByCompanyIdAndRefAndAssignee(Long companyId, String refType, String refId, String uid);
+    Optional<CheckList> findByCompanyIdAndRefAndAssignee(Long companyId, String type, String refType, String refId, String uid);
 
     @Query(value = "SELECT c.id as id, c.biddingPackageCode as biddingPackageCode, c.refType as refType, c.refId as refId," +
             "c.requireDone as requireDone, c.title as title, c.content as content, c.state as state, o.userId as userId, o.state as userState " +

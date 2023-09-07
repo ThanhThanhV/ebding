@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.xdp.dto.CheckListPayloadDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -20,10 +21,12 @@ import java.util.List;
 public class CheckListCreateCommand {
     private String biddingPackageCode;
     @NotNull
+    private String type; // Document
+    @NotNull
     private String refType; // Document
     @NotNull
     private String refId; // DocumentId
-    private String payload; // data json
+    private CheckListPayloadDto payload; // data json
     private String requireDone = "ANY"; // ALL, ANY
     private String masterUid; // buyerUid
     @NotNull

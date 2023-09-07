@@ -17,9 +17,14 @@ import java.util.List;
 public class CheckListCompleteCommand {
     private String biddingPackageCode;
     @NotNull
+    private String type; // Document
+    @NotNull
     private String refType; // Document
     @NotNull
     private String refId; // DocumentId
     @NotNull
     private String state; // DocumentId
+    @NotNull
+    private String userId; // DocumentId
+    private String hardComplete; // nếu "FORCE_DONE" --> close all or ..
 }
