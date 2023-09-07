@@ -471,7 +471,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             postDate = DateToViet.formatDate(tenderNotice.getPostDate(), "DATE", lanuage);
         }
         String postDateTBMT = "";
-        if (tenderNotice.getPostDate() != null) {
+        if (tenderNotice.getPostDateTBMT() != null) {
             postDateTBMT = DateToViet.formatDate(tenderNotice.getPostDateTBMT(), "DATE", lanuage);
         }
 
