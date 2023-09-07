@@ -24,7 +24,10 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 
 import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 
@@ -45,6 +48,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
     private final EventService eventService;
     private final SystemConfigService systemConfigService;
     private final BiddingPackageRepository biddingPackageRepository;
+
     public VendorUserService(VendorUserRepository repository, BiddingPackageVendorService _biddingPackageVendorService,
                              BiddingPackageVendorRepository biddingPackageVendorRepository, HttpRequestService _httpRequestService, EventService eventService, SystemConfigService _systemConfigService, BiddingPackageRepository biddingPackageRepository) {
         super(repository);
@@ -150,12 +154,14 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         Optional<BiddingPackageVendor> biddingPackageVendor = biddingPackageVendorRepository.findById(user.getId());
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageVendor.get().getBiddingPackageCode(), ENTITY_ACTIVE);
         // prepare data
-        Map<String, Object> map = new HashMap<>();
-        map.put("biddingPackageCode", vendor.getBiddingPackageCode());
-        map.put("biddingPackageName", biddingPackageOptional.get().getName());
-        map.put("vendorName", vendorUser.getName());
-        //send notice
-        eventService.prepareNotice(cid, uid, dataNoti, map);
+        if (biddingPackageOptional.isPresent()) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("biddingPackageCode", vendor.getBiddingPackageCode());
+            map.put("biddingPackageName", biddingPackageOptional.get().getName());
+            map.put("vendorName", vendorUser.getName());
+            //send notice
+            eventService.prepareNotice(cid, uid, dataNoti, map);
+        }
 
         return vendorUser;
     }
@@ -170,7 +176,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
     }
 
     @Transactional
-    public Object updatePassword(Long companyId, String userId, VendorUserUpdatePassword command){
+    public Object updatePassword(Long companyId, String userId, VendorUserUpdatePassword command) {
         Long portalCompanyId = getSystemConfig(companyId);
         String uri = userUrl + "/user/updatePassword";
         Object data = httpRequestService.putRequest(userKey, portalCompanyId, userId, uri, command);
