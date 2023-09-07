@@ -11,9 +11,11 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.ClarifyBiddingDocument;
 import com.xdp.model.Document;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.ClarifyBiddingDocumentRepository;
 import com.xdp.utils.constant.BusinessCode;
@@ -38,6 +40,8 @@ import java.sql.Statement;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
+import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
+
 
 @Service
 @Log4j2
@@ -46,6 +50,8 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     private final StateService stateService;
     private final EventService eventService;
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
+
+    private final BiddingPackageRepository biddingPackageRepository;
 
     @Value("${nspace.database:ebidding_service}")
     public String database;
@@ -62,11 +68,12 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     @Value("${spring.datasource.password:ebidding_service}")
     public String password;
 
-    public ClarifyBiddingDocumentService(ClarifyBiddingDocumentRepository repository, StateService stateService, EventService eventService, BiddingPackageVendorRepository biddingPackageVendorRepository) {
+    public ClarifyBiddingDocumentService(ClarifyBiddingDocumentRepository repository, StateService stateService, EventService eventService, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageRepository biddingPackageRepository) {
         super(repository);
         this.stateService = stateService;
         this.eventService = eventService;
         this.biddingPackageVendorRepository = biddingPackageVendorRepository;
+        this.biddingPackageRepository = biddingPackageRepository;
     }
 
     @Transactional
@@ -228,13 +235,12 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                 dataNoti.setCollapseKey("SEND_ANSWER_VENDOR");
                 dataNoti.setEvent("notice");
                 dataNoti.setCode("bsr.notiSendAnswerVendor");
+                Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageVendor.get().getBiddingPackageCode(), ENTITY_ACTIVE);
                 // prepare data
                 Map<String, Object> map = new HashMap<>();
                 map.put("vendorName", biddingPackageVendor.get().getFormalName());
                 map.put("biddingPackageCode", biddingPackageVendor.get().getBiddingPackageCode());
-                map.put("biddingPackageName", biddingPackageVendor.get().getBiddingPackageCode());
-                //send notice
-                eventService.prepareNotice(cid, uid, dataNoti, map);
+                map.put("biddingPackageName", biddingPackageOptional.get().getName());
             }
             return "success";
 
@@ -253,11 +259,12 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                 dataNoti.setCollapseKey("SEND_QUESTION_VENDOR");
                 dataNoti.setEvent("notice");
                 dataNoti.setCode("bsr.notiSendQuestionVendor");
+                Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageVendor.get().getBiddingPackageCode(), ENTITY_ACTIVE);
                 // prepare data
                 Map<String, Object> map = new HashMap<>();
                 map.put("vendorName", biddingPackageVendor.get().getFormalName());
                 map.put("biddingPackageCode", biddingPackageVendor.get().getBiddingPackageCode());
-                map.put("biddingPackageName", biddingPackageVendor.get().getBiddingPackageCode());
+                map.put("biddingPackageName", biddingPackageOptional.get().getName());
                 //send notice
                 eventService.prepareNotice(cid, uid, dataNoti, map);
             }

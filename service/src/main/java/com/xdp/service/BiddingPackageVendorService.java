@@ -832,11 +832,12 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         dataNoti.setCode("bsr.notiSendOfferVendor");
         dataNoti.setArgs("code");
         dataNoti.setParams(List.of(biddingPackageCode));
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageCode, ENTITY_ACTIVE);
         // prepare data
         Map<String, Object> map = new HashMap<>();
         map.put("vendorName", biddingPackageVendor.getFormalName());
         map.put("biddingPackageCode", biddingPackageVendor.getBiddingPackageCode());
-        map.put("biddingPackageName", biddingPackageVendor.getBiddingPackageCode());
+        map.put("biddingPackageName", biddingPackageOptional.get().getName());
         //send notice
         eventService.prepareNotice(companyId, userId, dataNoti, map);
 
@@ -1064,11 +1065,12 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             dataNoti.setCode("bsr.notiConfirmReferral");
             dataNoti.setArgs("code");
             dataNoti.setParams(List.of(biddingPackageVendor.get().getBiddingPackageCode()));
+            Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageVendor.get().getBiddingPackageCode(), ENTITY_ACTIVE);
             // prepare data
             Map<String, Object> map = new HashMap<>();
             map.put("vendorName", biddingPackageVendor.get().getFormalName());
             map.put("biddingPackageCode", biddingPackageVendor.get().getBiddingPackageCode());
-            map.put("biddingPackageName", biddingPackageVendor.get().getBiddingPackageCode());
+            map.put("biddingPackageName", biddingPackageOptional.get().getName());
             //send notice
             eventService.prepareNotice(cid, uid, dataNoti, map);
         }
