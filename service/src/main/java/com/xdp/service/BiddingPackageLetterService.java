@@ -11,7 +11,6 @@ import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.BiddingDocument;
 import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BiddingPackageLetterDecision;
 import com.xdp.model.BiddingPackageVendor;
@@ -461,6 +460,7 @@ public class BiddingPackageLetterService implements Loggable {
                     .noteDeputyManager(command.getNoteDeputyManager())
                     .state(BpLetterStateEnum.NEW.getValue())
                     .noteBaseAndAdditional(command.getNoteBaseAndAdditional())
+                    .reportNumber(command.getReportNumber())
                     .build();
         } else if (Constants.PRICE_OFFER_LETTER.equals(command.getType())) {
             builder = BiddingPackageLetter.builder()
@@ -491,6 +491,7 @@ public class BiddingPackageLetterService implements Loggable {
                     .noteLeader(command.getNoteLeader())
                     .noteDeputyManager(command.getNoteDeputyManager())
                     .noteBaseAndAdditional(command.getNoteBaseAndAdditional())
+                    .reportNumber(command.getReportNumber())
                     .build();
         } else if (Constants.EXTENSION_LETTER.equals(command.getType())) {
             Long latestExtensionNumber = Constants.INIT_EXTENSION_NUMBER;
@@ -535,6 +536,7 @@ public class BiddingPackageLetterService implements Loggable {
                     .authorLevel(command.getAuthorLevel())
                     .biddingDocumentPublish(command.getBiddingDocumentPublish())
                     .noteBaseAndAdditional(command.getNoteBaseAndAdditional())
+                    .reportNumber(command.getReportNumber())
                     .build();
         } else {
             throw new BusinessException(BusinessCode.cannot_create_update_bidding_package_letter);
