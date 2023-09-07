@@ -156,6 +156,7 @@ public class BoRequestReportService implements Loggable {
         bidOpenRequestReport.setExpertTeamApprovedRefNo(command.getExpertTeamApprovedRefNo());
         bidOpenRequestReport.setAuthorLevel(command.getAuthorLevel());
         bidOpenRequestReport.setNoteBaseAndAdditional((command.getNoteBaseAndAdditional()));
+        bidOpenRequestReport.setReportNumber(command.getReportNumber());
         BidOpenRequestReport savedBoRequestOpen = boRequestReportRepository.save(bidOpenRequestReport);
 
 //        save update info of decision

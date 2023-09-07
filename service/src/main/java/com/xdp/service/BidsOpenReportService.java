@@ -150,6 +150,7 @@ public class BidsOpenReportService implements Loggable {
         bidsOpenReport.setDecisionRefNo(command.getDecisionRefNo());
         bidsOpenReport.setApprovedDate(command.getApprovedDate());
         bidsOpenReport.setAuthorizationLevel(command.getAuthorizationLevel());
+        bidsOpenReport.setReportNumber(command.getReportNumber());
         String officeRepresentatives = null;
         if(command.getOfficeRepresentatives() != null && command.getOfficeRepresentatives().size() > 0){
             officeRepresentatives = objectMapper.writeValueAsString(command.getOfficeRepresentatives());
