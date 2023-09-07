@@ -1,5 +1,6 @@
 package com.xdp.command;
 
+import com.xdp.dto.VendorDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -68,4 +69,5 @@ public class BpLetterCreateUpdateCommand implements Serializable {
     private List<String> biddingPackageVendorIds;
     private List<BiddingPackageLetterDecisionCommand> decisions;
     private String reportNumber; // số báo cáo/biên bản
+    private List<VendorDto> vendorDtos; // số báo cáo/biên bản
 }
