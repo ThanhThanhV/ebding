@@ -13,7 +13,9 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.text.ParseException;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class MobileService extends BasePortalService implements Loggable {
@@ -26,9 +28,10 @@ public class MobileService extends BasePortalService implements Loggable {
     private final EvaluationDocumentService evaluationDocumentService;
     private final DocumentService documentService;
     private final VendorUserService vendorUserService;
+    private final CheckListService checkListService;
 
     public MobileService(RedisCacheManager _redisCacheManager,
-                         TenderNoticeService tenderNoticeService, SingleContractService singleContractService, PurchaseRequisitionService purchaseRequisitionService, BiddingPackageService biddingPackageService, BiddingPackageItemService biddingPackageItemService, BiddingPackageVendorService biddingPackageVendorService, EvaluationDocumentService evaluationDocumentService, DocumentService documentService, VendorUserService vendorUserService) {
+                         TenderNoticeService tenderNoticeService, SingleContractService singleContractService, PurchaseRequisitionService purchaseRequisitionService, BiddingPackageService biddingPackageService, BiddingPackageItemService biddingPackageItemService, BiddingPackageVendorService biddingPackageVendorService, EvaluationDocumentService evaluationDocumentService, DocumentService documentService, VendorUserService vendorUserService, CheckListService checkListService) {
         super(_redisCacheManager);
         this.tenderNoticeService = tenderNoticeService;
         this.singleContractService = singleContractService;
@@ -39,6 +42,7 @@ public class MobileService extends BasePortalService implements Loggable {
         this.evaluationDocumentService = evaluationDocumentService;
         this.documentService = documentService;
         this.vendorUserService = vendorUserService;
+        this.checkListService = checkListService;
     }
 
     public Page filterTenderNotice(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
@@ -127,4 +131,12 @@ public class MobileService extends BasePortalService implements Loggable {
         return biddingPackageVendorService.changeState(cid, uid, id, cmd);
     }
 
+    public Page<CheckListDto> checklistAssigneds(Long cid, String uid, List<String> states, Map<String, Object> params,
+                                                 Pageable pageable) {
+        return checkListService.assigned(cid, uid, states, params, pageable);
+    }
+
+    public HashMap checklistAssignSum(Long cid, String uid, List<String> states) {
+        return checkListService.assignedSum(cid, uid, states);
+    }
 }
