@@ -25,9 +25,14 @@ public interface CheckListRepository extends BaseRepo<CheckList, String> {
             "where c.companyId = :companyId " +
             "and o.userId = :uid " +
             "and (o.state in (:states) or COALESCE(:states, '#') = '#') " +
+            "and (c.refId = :biddingPackageCode or COALESCE(:biddingPackageCode, '#') = '#') " +
+            "and (c.refId = :prNumber or COALESCE(:prNumber, '#') = '#') " +
+            "and ((lower(c.title)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "order by c.createDate desc " +
             "")
-    Page<CheckListAssignedDtoInterface> findByCompanyIdAndAssigneePaging(Long companyId, String uid, List<String> states, Pageable pageable);
+    Page<CheckListAssignedDtoInterface> findByCompanyIdAndAssigneePaging(Long companyId, String uid, List<String> states,
+                                                                         String biddingPackageCode, String prNumber,
+                                                                         String query, Pageable pageable);
 
     @Query(value = "SELECT count(c.id) " +
             "from CheckList c " +

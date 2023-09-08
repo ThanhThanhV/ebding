@@ -92,13 +92,22 @@ public class CheckListService implements Loggable {
         return MapperUtils.map(newCheckList, CheckListDto.class);
     }
 
-    public Page<CheckListDto> assigned(Long companyId, String uid, List<String> states, Pageable pageable) {
+    public Page<CheckListDto> assigned(Long companyId, String uid, List<String> states, Map<String, Object> params,
+                                       Pageable pageable) {
         if (states == null || states.isEmpty()) {
             states = null;
         }
+        String biddingPackageCode = String.valueOf(params.getOrDefault("biddingPackageCode", ""));
+        if (biddingPackageCode.isEmpty()) biddingPackageCode = null;
+
+        String prNumber = String.valueOf(params.getOrDefault("prNumber", ""));
+        if (prNumber.isEmpty()) prNumber = null;
+
+        String query = String.valueOf(params.getOrDefault("query", ""));
+        if (query.isEmpty()) query = null;
 
         Page<CheckListAssignedDtoInterface> checkLists = checkListRepository.findByCompanyIdAndAssigneePaging(
-                companyId, uid, states, pageable);
+                companyId, uid, states, biddingPackageCode, prNumber, query, pageable);
 
         List<CheckListDto> content = MapperUtils.map(checkLists.getContent(), CheckListDto.class);
 
