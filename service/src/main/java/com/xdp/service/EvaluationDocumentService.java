@@ -27,6 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
+import java.text.DecimalFormat;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -47,8 +48,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     private final PolicyAndDeployService policyAndDeployService;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final BpPartService bpPartService;
+    private final PushToSap request;
 
-    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, VendorSelectionPlanService vendorSelectionPlanService, HandleSituationLetterService handleSituationLetterService, BidsOpenReportService bidsOpenReportService, BiddingPackageVendorService biddingPackageVendorService, PolicyAndDeployService policyAndDeployService, ApplicationEventPublisher applicationEventPublisher, BpPartService bpPartService) {
+    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, VendorSelectionPlanService vendorSelectionPlanService, HandleSituationLetterService handleSituationLetterService, BidsOpenReportService bidsOpenReportService, BiddingPackageVendorService biddingPackageVendorService, PolicyAndDeployService policyAndDeployService, ApplicationEventPublisher applicationEventPublisher, BpPartService bpPartService, PushToSap request) {
         super(repository);
         this.stateService = stateService;
         this.vspPartService = vspPartService;
@@ -64,6 +66,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         this.policyAndDeployService = policyAndDeployService;
         this.applicationEventPublisher = applicationEventPublisher;
         this.bpPartService = bpPartService;
+        this.request = request;
     }
 
     @Transactional
@@ -1057,7 +1060,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 }
 
                 if ((check.get(0).getEvaluationMethod().equals("GTN") || check.get(0).getEvaluationMethod().equals("KHKTG"))
-                        && evaluationDocumentDetail.getKeyFinance() != null ) {
+                        && evaluationDocumentDetail.getKeyFinance() != null) {
                     if (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDTSSL") && i.getValue() != null) {
                         vendorTotal.put(i.getVendorCode() + i.getPartCode(), i.getValue());
                         vendorPrice.put(i.getVendorCode() + i.getPartCode(), i.getValue());
@@ -1276,7 +1279,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 }
 
                 if ((check.get(0).getEvaluationMethod().equals("GTN") || check.get(0).getEvaluationMethod().equals("KHKTG"))
-                        && evaluationDocumentDetail.getKeyFinance() != null ) {
+                        && evaluationDocumentDetail.getKeyFinance() != null) {
                     if (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDTSSL") && i.getValue() != null) {
                         vendorTotal.put(i.getVendorCode() + i.getPartCode(), i.getValue());
                         vendorPrice.put(i.getVendorCode() + i.getPartCode(), i.getValue());
@@ -1429,7 +1432,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         }
 
                         if ((check.get(0).getEvaluationMethod().equals("GTN") || check.get(0).getEvaluationMethod().equals("KHKTG"))
-                                && evaluationDocumentDetail.getKeyFinance() != null ) {
+                                && evaluationDocumentDetail.getKeyFinance() != null) {
                             if (evaluationDocumentDetail.getKeyFinance().equals("GTN_GDTSSL")) {
                                 vendorTotal.put(i.getVendorCode() + i.getPartCode(), i.getValue());
                                 vendorPrice.put(i.getVendorCode() + i.getPartCode(), i.getValue());
@@ -2009,7 +2012,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
         if (isDoneFinance(cid, biddingCode) && !check.get(0).getReOffer().equals("0")) {
             List<BpPartCreateUpdateCommand> commands = new ArrayList<>();
-            for(String part : partCode){
+            for (String part : partCode) {
                 BpPartCreateUpdateCommand bpPartCreateUpdateCommand = BpPartCreateUpdateCommand.builder()
                         .state(BpPartStateEnum.COMPLETE_RE_OFFER_DOC.name())
                         .partCode(part)
@@ -2650,9 +2653,16 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
         }
 
-        BigDecimal totalPriceEstimate = vspPartService.getCostEstimateByParts(cid, uid, biddingCode, partCodes);
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
 
-        if (totalPriceEstimate.compareTo(new BigDecimal(quotationPrice)) < 0) {
+        BigDecimal totalPriceEstimate = vspPartService.getCostEstimateByParts(cid, uid, biddingCode, partCodes);
+        CurrencyDto currency = request.getCurrency(uid, cid, biddingPackageOptional.get().getCurrencyCode(), "/currency/code");
+        String formatNumber = "0.";
+        for (int i = 0; i < currency.getRoundLevel(); i++) {
+            formatNumber = formatNumber.concat("0");
+        }
+        DecimalFormat df = new DecimalFormat(formatNumber);
+        if ( (new BigDecimal(df.format(totalPriceEstimate))).compareTo(new BigDecimal(quotationPrice)) < 0) {
             return "OVER_ESTIMATE_COST";
         } else {
             return "UNDER_ESTIMATE_COST";
