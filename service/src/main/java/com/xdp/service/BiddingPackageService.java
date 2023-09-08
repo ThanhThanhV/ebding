@@ -2156,6 +2156,9 @@ public class BiddingPackageService implements Loggable {
                         .refId(biddingPackageCode)
                         .build();
                 permissionService.addUserToRole(companyId, "system", roleAddUserCommand);
+
+                makeShare(companyId, "system", BiddingPackage.class.getSimpleName(), biddingPackageCode, biddingPackageCode,
+                        new HashSet<>(List.of(purchaseRequisition.getDepartmentLeaderUid())), Constants.SHARE_ACCESS_READ);
             }
         });
     }

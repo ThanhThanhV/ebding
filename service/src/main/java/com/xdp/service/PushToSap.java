@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.esotericsoftware.minlog.Log;
+import com.xdp.dto.CurrencyDto;
 import com.xdp.dto.DepartmentDto;
 import com.xdp.dto.EmployeeDto;
 import com.xdp.lib.dto.BaseResponse;
@@ -134,6 +135,31 @@ public class PushToSap {
             ResponseEntity res = restTemplate.exchange(new URI(uri), HttpMethod.GET, request, responseType);
             BaseResponse<EmployeeDto> response = (BaseResponse<EmployeeDto>) res.getBody();
             if (response != null && (response.getCode().equals("200") || response.getCode().equals("0"))) {
+                return response.getData();
+            }
+            throw new RuntimeException("template not found");
+        } catch (Exception e) {
+            throw new RuntimeException(e.getMessage());
+        }
+    }
+
+    public CurrencyDto getCurrency(String uid, long cid, String code, String url) {
+        RestTemplate restTemplate = new RestTemplate();
+        JsonObject headers = new JsonObject(this.headers);
+        headers.put("cid", cid);
+        headers.put("uid", uid);
+
+        HttpHeaders httpHeaders = HttpUtils.of(headers);
+        HttpEntity<ResponseEntity> request = new HttpEntity<>(httpHeaders);
+        String uri = this.uriMd + url + "/" + code;
+
+        ParameterizedTypeReference<BaseResponse<CurrencyDto>> responseType = new ParameterizedTypeReference<BaseResponse<CurrencyDto>>() {
+        };
+
+        try {
+            ResponseEntity res = restTemplate.exchange(new URI(uri), HttpMethod.GET, request, responseType);
+            BaseResponse<CurrencyDto> response = (BaseResponse<CurrencyDto>) res.getBody();
+            if (!response.getCode().equals("400")) {
                 return response.getData();
             }
             throw new RuntimeException("template not found");
