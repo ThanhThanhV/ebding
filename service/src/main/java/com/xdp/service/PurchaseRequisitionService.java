@@ -841,6 +841,8 @@ public class PurchaseRequisitionService implements Loggable {
         members.add(purchaseRequisition.getBuyer());
         if (purchaseRequisition.getRequester() != null)
             members.add(purchaseRequisition.getRequester());
+        if (purchaseRequisition.getDepartmentLeader() != null)
+            members.add(purchaseRequisition.getDepartmentLeader());
 
         members.forEach(empCode -> {
             HashMap res = employeeExternService.getDetailByCode(companyId, empCode);
@@ -855,6 +857,10 @@ public class PurchaseRequisitionService implements Loggable {
                     if (empCode.equals(purchaseRequisition.getRequester())) {
                         purchaseRequisition.setRequesterEmail(email);
                         purchaseRequisition.setRequesterUid(userId);
+                    }
+                    if (empCode.equals(purchaseRequisition.getDepartmentLeader())) {
+                        purchaseRequisition.setDepartmentLeaderEmail(email);
+                        purchaseRequisition.setDepartmentLeaderUid(userId);
                     }
                 }
             }

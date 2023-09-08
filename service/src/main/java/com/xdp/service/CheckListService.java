@@ -143,7 +143,7 @@ public class CheckListService implements Loggable {
         int countInProgress = 0;
 
         for(ObjectAssign item: objectAssigns) {
-            if (item.getUserId().equals(cmd.getUserId()) || "FORCE_DONE".equals(cmd.getHardComplete())) {
+            if (item.getUserId().equals(cmd.getUserId()) || "FORCE_UPDATE".equals(cmd.getHardComplete())) {
                 item.setState(cmd.getState()); // ObjectAssignStateEnum.COMPLETED.getValue()
             }
             if (item.getState().equals(ObjectAssignStateEnum.COMPLETED.getValue())) {
@@ -182,5 +182,12 @@ public class CheckListService implements Loggable {
         CheckListAssignedDtoInterface refreshCheckList = checkListRepository.getDetail(companyId, checkList.getId(), cmd.getUserId());
 
         return MapperUtils.map(refreshCheckList, CheckListDto.class);
+    }
+
+    public CheckListDto checkingItemAndCreateNextTask(Long companyId, String uid, CheckListCompleteCommand completeCmd,
+                                                      CheckListCreateCommand createCmd) {
+
+        this.checkingItem(companyId, uid, completeCmd);
+        return this.create(companyId, uid, createCmd);
     }
 }

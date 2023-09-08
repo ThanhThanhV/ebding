@@ -532,7 +532,7 @@ public class BiddingPackageService implements Loggable {
                     .refId(prNumber)
                     .state(ObjectAssignStateEnum.COMPLETED.getValue())
                     .userId(biddingPackage.getCreateBy())
-                    .hardComplete(Constants.FORCE_DONE)
+                    .hardComplete(Constants.FORCE_UPDATE)
                     .build();
             applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto));
         });
