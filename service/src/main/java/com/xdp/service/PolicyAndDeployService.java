@@ -5,15 +5,13 @@ import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.TeamTypeEnum;
 import com.xdp.event.*;
+import com.xdp.extern.DecideService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.BiddingPackage;
-import com.xdp.model.PolicyAndDeploy;
-import com.xdp.model.PolicyDeployAndTeam;
-import com.xdp.model.PolicyDeployAndVendor;
+import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.DeploymentTeamRepository;
 import com.xdp.repository.PolicyAndDeployRepository;
@@ -137,9 +135,28 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 .refId(response.getBiddingId())
                 .state(ObjectAssignStateEnum.COMPLETED.getValue())
                 .userId(response.getCreateBy())
-                .hardComplete(Constants.FORCE_DONE)
+                .hardComplete(Constants.FORCE_UPDATE)
                 .build();
         applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, cid, 0, null, completeCheckListDto));
+
+        // create check list for buyer
+        CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+                .biddingPackageCode(response.getBiddingId())
+                .type(CheckListTypeEnum.CHECK_LIST_TYPE_50.getValue())
+                .refType(PolicyAndDeploy.class.getSimpleName())
+                .refId(response.getId())
+                .payload(CheckListPayloadDto.builder()
+                        .type(BiddingPackage.class.getSimpleName())
+                        .code(response.getBiddingId())
+                        .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, response.getBiddingId()))
+                        .build()
+                )
+                .requireDone(Constants.REQUIRE_ALL)
+                .masterUid(response.getCreateBy())
+                .title("Trình ký Chủ trương và Tổ triển khai")
+                .involve(List.of(response.getCreateBy()))
+                .build();
+        applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, cid, 0, null, createCheckListDto));
 
         for (VendorPolicyAndDeployDto dto : command.getVendor()) {
             PolicyDeployAndVendor item = new PolicyDeployAndVendor();
@@ -1072,6 +1089,17 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         }
 
         if (nexState != null) {
+            if (nexState.equals(Constants.PENDING)) {
+                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_50.getValue())
+                        .refType(PolicyAndDeploy.class.getSimpleName())
+                        .refId(policyAndDeploy.getId())
+                        .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                        .userId(policyAndDeploy.getCreateBy())
+                        .hardComplete(Constants.FORCE_UPDATE)
+                        .build();
+                applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto));
+            }
             if (nexState.equals(Constants.APPROVED)) {
                 // grant user to group
                 HashMap<String, Object> grantData = new HashMap<>() {{
@@ -1081,7 +1109,41 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                     put("prNumber", policyAndDeploy.getPrNumber());
                 }};
                 applicationEventPublisher.publishEvent(new AsyncPermissionEvent(this, companyId, 0, GrantActionEnum.GRANT_USER.getValue(), grantData));
+
+                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_50.getValue())
+                        .refType(PolicyAndDeploy.class.getSimpleName())
+                        .refId(policyAndDeploy.getId())
+                        .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                        .userId(policyAndDeploy.getCreateBy())
+                        .hardComplete(Constants.FORCE_UPDATE)
+                        .build();
+
+                CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+                        .biddingPackageCode(policyAndDeploy.getBiddingId())
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_60.getValue())
+                        .refType(BiddingPackage.class.getSimpleName())
+                        .refId(policyAndDeploy.getBiddingId())
+                        .payload(CheckListPayloadDto.builder()
+                                .type(BiddingPackage.class.getSimpleName())
+                                .code(policyAndDeploy.getBiddingId())
+                                .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, policyAndDeploy.getBiddingId()))
+                                .build()
+                        )
+                        .requireDone(Constants.REQUIRE_ALL)
+                        .masterUid(policyAndDeploy.getCreateBy())
+                        .title("Chuyển Kế hoạch LCNT")
+                        .involve(List.of(policyAndDeploy.getCreateBy()))
+                        .build();
+
+                CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                        .completeCommand(completeCheckListDto)
+                        .createCommand(createCheckListDto)
+                        .build();
+
+                applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
             }
+
             changeStatePolicyAndDeploy(companyId, null, policyAndDeploy.getId(), nexState, reason);
 
             // check estimate team

@@ -127,8 +127,8 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String SHARE_GRANT_USER = "User";
     public static final String SHARE_GRANT_GROUP = "Group";
     public static final String ROLE_FOLLOW_BIDDING_PACKAGE = "permission_by_bidding_package";
-    public static final String FORCE_DONE = "FORCE_DONE";
-    public static final String NORMAL_DONE = "NORMAL_DONE";
+    public static final String FORCE_UPDATE = "FORCE_UPDATE";
+    public static final String NORMAL_UPDATE = "NORMAL_UPDATE";
     public static final String REQUIRE_ALL = "ALL";
     public static final String REQUIRE_ANY = "ANY";
 }

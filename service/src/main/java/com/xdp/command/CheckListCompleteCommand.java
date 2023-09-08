@@ -26,5 +26,5 @@ public class CheckListCompleteCommand {
     private String state; // DocumentId
     @NotNull
     private String userId; // DocumentId
-    private String hardComplete; // nếu "FORCE_DONE" --> close all or ..
+    private String hardComplete; // nếu "FORCE_UPDATE" --> close all or ..
 }
