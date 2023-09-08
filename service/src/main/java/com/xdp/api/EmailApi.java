@@ -1,9 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.command.EmailSendCommand;
-import com.xdp.command.NoticeSendCommand;
-import com.xdp.command.RawEmailSendCommand;
-import com.xdp.command.SingleEventSentByTemplateCommand;
+import com.xdp.command.*;
 import com.xdp.config.share.ConfigApi;
 import com.xdp.dto.FirebaseDataNotiDTO;
 import com.xdp.ebiddinglib.command.MailTemplateCommand;
@@ -15,14 +12,12 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.NegotiationContractReportDetail;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
-import com.xdp.service.BiddingPackageService;
-import com.xdp.service.EventService;
-import com.xdp.service.PortalService;
-import com.xdp.service.RequestForQuotationService;
+import com.xdp.service.*;
 import com.xdp.user.share.UserService;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.EBidPermission;
 import com.xdp.utils.enums.BiddingPackageEnum;
+import com.xdp.utils.enums.BpPartStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
@@ -46,6 +41,7 @@ public class EmailApi {
     private final NegotiationContractReportDetailRepository negotiationContractReportDetailRepository;
     private final PortalService portalService;
     private final UserService userService;
+    private final BpPartService bpPartService;
 
     private final ConfigApi configApi;
     private final NotificationRestFullService notificationRestFullService;
@@ -122,11 +118,26 @@ public class EmailApi {
         if (cmd.getId() != null) {
             List<NegotiationContractReportDetail> list =
                     negotiationContractReportDetailRepository.findByNegotiationContractReportId(cmd.getId());
-
+            Set<String> partCode = new HashSet<>();
+            String biddingCode = "";
             for (NegotiationContractReportDetail item : list) {
                 item.setMailStatus("SENT");
+                partCode.add(item.getPartCode());
+                biddingCode = item.getBiddingCode();
+            }
+            if (list.size() > 0) {
+                List<BpPartCreateUpdateCommand> commands = new ArrayList<>();
+                for (String part : partCode) {
+                    BpPartCreateUpdateCommand bpPartCreateUpdateCommand = BpPartCreateUpdateCommand.builder()
+                            .state(BpPartStateEnum.INVITE_NEGOTIATE.name())
+                            .partCode(part)
+                            .build();
+                    commands.add(bpPartCreateUpdateCommand);
+                }
+                bpPartService.changeState(companyId, biddingCode, commands);
             }
             negotiationContractReportDetailRepository.saveAll(list);
+
         }
 
         // return url download/preview file
@@ -384,25 +395,25 @@ public class EmailApi {
                                          @RequestHeader("uid") String uid,
                                          @RequestBody NoticeSendCommand cmd) {
 
-            Map<String, Object> mappers = MapperUtils.map(cmd.getMapper(), Map.class);
+        Map<String, Object> mappers = MapperUtils.map(cmd.getMapper(), Map.class);
 
-            Map<String, List<String>> to = new HashMap<>();
-            to.put(TO, new ArrayList<>(cmd.getTo()));
+        Map<String, List<String>> to = new HashMap<>();
+        to.put(TO, new ArrayList<>(cmd.getTo()));
 
-            SingleEventSentByTemplateCommand mainContent = SingleEventSentByTemplateCommand.builder()
-                    .userId(uid)
-                    .application(applicationName)
-                    .code(cmd.getCode())
-                    .actions(cmd.getActions())
-                    .locale("vi")
-                    .channels(cmd.getChannels())
-                    .content(cmd.getContent())
-                    .title(cmd.getTitle())
-                    .mappers(mappers)
-                    .to(to)
+        SingleEventSentByTemplateCommand mainContent = SingleEventSentByTemplateCommand.builder()
+                .userId(uid)
+                .application(applicationName)
+                .code(cmd.getCode())
+                .actions(cmd.getActions())
+                .locale("vi")
+                .channels(cmd.getChannels())
+                .content(cmd.getContent())
+                .title(cmd.getTitle())
+                .mappers(mappers)
+                .to(to)
 //                    .attachments(fileLinks)
-                    .build();
+                .build();
 
-            return ResponseUtils.handlerSuccess(eventService.sendByTemplates(companyId, uid, mainContent));
+        return ResponseUtils.handlerSuccess(eventService.sendByTemplates(companyId, uid, mainContent));
     }
 }
