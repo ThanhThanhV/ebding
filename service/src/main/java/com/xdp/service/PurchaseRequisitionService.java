@@ -966,8 +966,13 @@ public class PurchaseRequisitionService implements Loggable {
         if (purchaseRequisition != null) {
             Set<String> members = new HashSet<>();
             members.add(purchaseRequisition.getBuyer());
+
             if (purchaseRequisition.getRequester() != null)
                 members.add(purchaseRequisition.getRequester());
+
+            if (purchaseRequisition.getDepartmentLeader() != null)
+                members.add(purchaseRequisition.getDepartmentLeader());
+
             List<String> orgs = new ArrayList<>();
             members.forEach(empCode -> {
                 HashMap res = employeeExternService.getDetailByCode(companyId, empCode);
