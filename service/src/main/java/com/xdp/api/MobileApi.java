@@ -17,6 +17,7 @@ import javax.validation.Valid;
 import java.text.ParseException;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequiredArgsConstructor
@@ -222,6 +223,24 @@ public class MobileApi {
                                       @PathVariable("id") String id,
                                       @RequestBody @Valid BpVendorChangeStateCommand cmd) {
         return ResponseUtils.handlerSuccess(mobileService.changeStateBPV(cid, uid, id, cmd));
+    }
+
+    @GetMapping("/check-list/assigned")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity checklistAssigneds(@RequestHeader("cid") Long cid,
+                                             @RequestHeader("uid") String uid,
+                                             @RequestParam(required = false) List<String> states,
+                                             @RequestParam(required = false) Map<String, Object> params,
+                                             Pageable pageable) {
+        return ResponseUtils.handlerSuccess(mobileService.checklistAssigneds(cid, uid, states, params, pageable));
+    }
+
+    @GetMapping("/check-list/assigned/sum")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity checklistAssignSum(@RequestHeader("cid") Long cid,
+                                             @RequestHeader("uid") String uid,
+                                             @RequestParam(required = false) List<String> states) {
+        return ResponseUtils.handlerSuccess(mobileService.checklistAssignSum(cid, uid, states));
     }
 
 }

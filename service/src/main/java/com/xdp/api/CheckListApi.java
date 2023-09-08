@@ -51,9 +51,10 @@ public class CheckListApi {
     public ResponseEntity assigned(@RequestHeader("cid") Long cid,
                                    @RequestHeader("uid") String uid,
                                    @RequestParam(required = false) List<String> states,
+                                   @RequestParam(required = false) Map<String, Object> params,
                                    Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(checkListService.assigned(cid, uid, states, pageable));
+            return ResponseUtils.handlerSuccess(checkListService.assigned(cid, uid, states, params, pageable));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
