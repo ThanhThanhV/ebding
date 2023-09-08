@@ -31,7 +31,7 @@ public enum BusinessCode implements BusinessState {
     state_is_existed("5000", "business_exception", "state_is_existed"),
     order_type_or_contract_type_not_valid("5000", "business_exception", "order_type_or_contract_type_not_valid"),
     cannot_sync_because_po_not_approved("5000", "business_exception", "cannot_sync_because_po_not_approved"),
-    cannot_create_because_contract_number_existed("5000", "business_exception", "cannot_sync_because_po_not_approved"),
+    cannot_create_because_contract_number_existed("5000", "business_exception", "cannot_create_because_contract_number_existed"),
     bo_request_report_not_found("5000", "business_exception", "bo_request_report_not_found"),
     policy_deploy_cannot_change_state("5000", "business_exception", "policy_deploy_cannot_change_state"),
     notice_template_not_found("5000", "business_exception", "notice_template_not_found"),
