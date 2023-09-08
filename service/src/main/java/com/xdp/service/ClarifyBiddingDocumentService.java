@@ -183,6 +183,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             clarifyBiddingDocument.setContentFileId(command.getContentFileId());
             clarifyBiddingDocument.setQuestion(command.getQuestion());
             clarifyBiddingDocument.setVendorId(command.getVendorId());
+            clarifyBiddingDocument.setState(ClarifyDocumentEnum.PENDING.getValue());
             clarifyBiddingDocument.setRequiredLocationDocument(command.getRequiredLocationDocument());
             clarifyBiddingDocument.setContentProfile(command.getContentProfile());
             clarifyBiddingDocument.setContentEvaluate(command.getContentEvaluate());
