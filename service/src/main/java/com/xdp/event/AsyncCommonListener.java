@@ -255,7 +255,8 @@ public class AsyncCommonListener {
         try {
             CheckListCreateCommand cmd = MapperUtils.map(event.data, CheckListCreateCommand.class);
             StaticContextAccessor.getBean(CheckListService.class).create(event.companyId, "system", cmd);
-        } catch (Exception ex) {
+        }
+        catch (Exception ex) {
             Log.error(ex.getMessage());
         }
     }
@@ -267,7 +268,22 @@ public class AsyncCommonListener {
         try {
             CheckListCompleteCommand cmd = MapperUtils.map(event.data, CheckListCompleteCommand.class);
             StaticContextAccessor.getBean(CheckListService.class).checkingItem(event.companyId, cmd.getUserId(), cmd);
-        } catch (Exception ex) {
+        }
+        catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
+
+    @Async
+    @EventListener
+    public void completeAndCreateCheckList(AsyncCompleteAndCreateCheckListEvent event) throws Exception {
+        System.out.println("AsyncCompleteAndCreateCheckListEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            CheckListCompleteAndCreateCommand cmd = MapperUtils.map(event.data, CheckListCompleteAndCreateCommand.class);
+            StaticContextAccessor.getBean(CheckListService.class).checkingItemAndCreateNextTask(event.companyId,
+                    cmd.getCompleteCommand().getUserId(), cmd.getCompleteCommand(), cmd.getCreateCommand());
+        }
+        catch (Exception ex) {
             Log.error(ex.getMessage());
         }
     }
