@@ -7,6 +7,7 @@ public interface CheckListAssignedDtoInterface {
     String getRefType();
     String getRefId();
     String getRequireDone();
+    String getPayload();
     String getTitle();
     String getContent();
     String getState();

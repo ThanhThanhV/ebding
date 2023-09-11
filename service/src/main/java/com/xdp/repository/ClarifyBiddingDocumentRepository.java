@@ -22,7 +22,9 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
             "where ((lower(d.requiredLocationDocument) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
             "   OR (lower(d.question) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
             "   OR (lower(d.answer) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
-            "   OR (lower(d.note) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
+            "   OR (lower(d.note) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "   OR (lower(d.contentEvaluate) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "   OR (lower(d.contentProfile) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
             "and d.biddingCode = :biddingCode " +
             "and d.type = :type " +
@@ -37,7 +39,9 @@ public interface ClarifyBiddingDocumentRepository extends JpaRepository<ClarifyB
             "where ((lower(d.requiredLocationDocument) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
             "   OR (lower(d.question) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
             "   OR (lower(d.answer) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
-            "   OR (lower(d.note) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
+            "   OR (lower(d.note) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "   OR (lower(d.contentEvaluate) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
+            "   OR (lower(d.contentProfile) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "and (d.state IN :state OR COALESCE(:state, '#') = '#') " +
             "and d.state IN :stateIn " +
             "and d.biddingCode = :biddingCode " +

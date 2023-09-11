@@ -97,7 +97,7 @@ public class BidOpenRequestReport extends PersistableEntity<String> {
     //    cap tham quyen
     private String authorLevel;
 
-    @Column(length = 10)
+    @Column(length = 100)
     private String reportNumber; // số báo cáo/biên bản
 
 
