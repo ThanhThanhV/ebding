@@ -160,7 +160,7 @@ public class BiddingPackageLetter extends PersistableEntity<String> {
 
     //    thoi diem phat hanh HSYC/HSMT
     private Date biddingDocumentPublish;
-    @Column(length = 10)
+    @Column(length = 100)
     private String reportNumber; // số báo cáo/biên bản
     private String vendorDtos; // số báo cáo/biên bản
 }
