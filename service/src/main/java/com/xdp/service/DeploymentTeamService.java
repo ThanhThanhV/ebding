@@ -91,6 +91,8 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 .state(Constants.NEW)
                 .title(command.getTitle())
                 .type("NEW")
+                .costEstimateRefNo(command.getCostEstimateRefNo())
+                .costEstimateSigning(command.getCostEstimateSigning())
                 .build();
         PolicyAndDeploy policyAndDeployForTeam = policyAndDeployRepository.save(result);
         //tạo tổ thẩm định mời thầu
@@ -162,6 +164,8 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         policyAndDeploy.setDecisionId(String.valueOf(decisions));
         policyAndDeploy.setEstimateReason(command.getEstimateReason());
         policyAndDeploy.setTitle(command.getTitle());
+        policyAndDeploy.setCostEstimateRefNo(command.getCostEstimateRefNo());
+        policyAndDeploy.setCostEstimateSigning(command.getCostEstimateSigning());
         policyAndDeployRepository.save(policyAndDeploy);
 
         //xóa tổ thẩm định mời thầu
@@ -249,6 +253,8 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         result.setCreateDate(checkEbidding.get().getCreateDate());
         result.setTypeDecision(listTypeDecision);
         result.setTitle(checkEbidding.get().getTitle());
+        result.setCostEstimateRefNo(checkEbidding.get().getCostEstimateRefNo());
+        result.setCostEstimateSigning(checkEbidding.get().getCostEstimateSigning());
         return result;
     }
 
@@ -305,6 +311,8 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 resultCheck.setCreateDate(i.getCreateDate());
                 resultCheck.setTitle(i.getTitle());
                 resultCheck.setType(i.getType());
+                resultCheck.setCostEstimateRefNo(i.getCostEstimateRefNo());
+                resultCheck.setCostEstimateSigning(i.getCostEstimateSigning());
                 response.add(resultCheck);
             }
         }
@@ -350,6 +358,8 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
                 result.setTitle(policyAndDeploy.getTitle());
                 result.setType(policyAndDeploy.getType());
                 result.setPrNumber(prNumber);
+                result.setCostEstimateRefNo(policyAndDeploy.getCostEstimateRefNo());
+                result.setCostEstimateSigning(policyAndDeploy.getCostEstimateSigning());
                 response1.add(result);
             }
         }

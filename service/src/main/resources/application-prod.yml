@@ -1,24 +1,5 @@
-dbschema: bus_data
-applicationName: ebidding-service
-DB_HOST: 192.168.99.40
-DB_URL: jdbc:sqlserver://192.168.99.40;databaseName=eprocure_migrate
-DB_USERNAME: sa
-DB_PASSWORD: JG7Ndx-7emKAhmJ
-KAFKA_URL: 192.168.98.46:9092
-REDIS_HOST: 192.168.98.46
-REDIS_PORT: 6379
-REDIS_URL: redis://192.168.98.46:6379
-REDIS_CONFIG: '{"singleServerConfig":{"tcpNoDelay":true,"idleConnectionTimeout":10000,"connectTimeout":10000,"timeout":3000,"retryAttempts":3,"retryInterval":1500,"password":null,"subscriptionsPerConnection":100,"clientName":ebidding-bsr-service,"address":${REDIS_URL},"subscriptionConnectionMinimumIdleSize":1,"subscriptionConnectionPoolSize":50,"connectionMinimumIdleSize":10,"connectionPoolSize":64,"database":2,"dnsMonitoringInterval":5000},"threads":2,"nettyThreads":2}'
-API_KEY: 0z2Ao37zdnpPGZYYnePR2xtCXkHDKAg7
-ANSI_STATUS: never
-#ROUTE_CONTEXT: http://api.gateway.svc.cluster.local:8082/xdp
-ROUTE_CONTEXT: https://api-dprocure.bsr.com.vn/xdp
-DATE_FORMAT: yyyy-MM-dd'T'HH:mm:ssZ
-TZ: Asia/Ho_Chi_Minh
-ZOOKEEPER_URL: 192.168.98.46:9092
-
 server:
-  port: 8096
+  port: 8080
   compression:
     enabled: true
     mime-types: text/html,text/xml,text/plain,text/css,text/javascript,application/javascript,application/json
@@ -45,16 +26,16 @@ spring:
       properties:
         hibernate:
           dialect: org.hibernate.dialect.SQLServer2012Dialect
-          default_schema: ${dbschema}
+          default_schema: bus_data
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: none
+      ddl-auto: update
     properties:
       hibernate:
         show_sql: true
         dialect: org.hibernate.dialect.SQLServer2012Dialect
-        default_schema: ${dbschema}
+        default_schema: bus_data
         format_sql: true
   datasource:
     driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
@@ -63,11 +44,11 @@ spring:
     password: ${DB_PASSWORD}
   flyway:
     schemas:
-      - ${dbschema}
+      - bus_data
     enabled: false
   kafka:
     bootstrap-servers: ${KAFKA_URL}
-    group: ebidding-bsr-service
+    group: bus_data
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
@@ -105,17 +86,19 @@ cache:
   expireAfter: write
 nspace:
   receiveMails: '{"monitor":"hsdauthau@bsr.com.vn","to":"vudc@bsr.com.vn,nhatdm@bsr.com.vn,kienhv@bsr.com.vn","cc":"", "bcc": ""}'
+  helpDeskMails: '{"monitor":"servicedesk@bsr.com.vn,phuongtt@ngs.com.vn"}'
   tenant:
     service: true
     default: true
   token: 1
   policy: false
   businessEmail:
-    user: ndu6_plugon@ngs.com.vn
-    password: Cutit@1234567
-    host: smtp.office365.com
-#    from: hsdauthau
-    tls: false
+    user: chrm@bsr.com.vn
+    password: C@1234567
+    host: 192.168.11.61
+    from: "hsdauthau@bsr.com.vn"
+    fromName: "BSR Online Bidding"
+    tls: true
     port: 587
   cache:
     config: ${REDIS_CONFIG}
@@ -124,7 +107,7 @@ nspace:
   application: ebidding-bsr-service
   database: eprocure_migrate
   schema: bus_data
-  debugMode: false
+  debugMode: true
   service:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
@@ -139,8 +122,8 @@ nspace:
     bsrSyncData:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
-#      URL: ${ROUTE_CONTEXT}/eprocure/sync
-      URL: http://localhost:8093
+      URL: ${ROUTE_CONTEXT}/eprocure/sync
+    #      URL: http://localhost:8093
     task:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"0"}'
       key: ${API_KEY}
@@ -152,7 +135,8 @@ nspace:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/storage
-      PREVIEW_URL: "http://uat-eprocure-api.bsr.com.vn/xdp/storage"
+      SMB_PREFIX: '2024/'
+      PREVIEW_URL: "https://api-dprocure.bsr.com.vn/xdp/storage"
     signature:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
@@ -161,6 +145,9 @@ nspace:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/notice
+      token: 'fkS-VD12QzimW1BE_N589-:APA91bFAUh9XR-xx4-KcTdF0QQny6YPaIFfrYD8ig69saCebzeE6_NZ2wAKL7A2LuX-tHPjoLv2pZ_9WXC0ayDbT2T_6_agyvIZbEcVG99RPaLSko2abiOygcocf1YGopky3oPGw309O'
+      googleAPI: 'https://fcm.googleapis.com/fcm/send'
+      googleAuthen: 'key=AAAAS5ldfDw:APA91bEIvCf4PJeikIpuLa6FxJntpVd13Nb5OClwGuUmI8mXmhlzQzI4k7N98PSmDhiovPWz-_Ju_1LmEwuxapukZ8C6WxF5pLi6hXAJGPLKXoy8jsVz2pPOWetpA6RTULwB3X57j9ZR'
     config:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}

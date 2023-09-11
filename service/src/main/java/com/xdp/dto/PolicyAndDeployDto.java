@@ -35,7 +35,8 @@ public class PolicyAndDeployDto implements Comparable<PolicyAndDeployDto>{
     private List<String> typeDecision; // loại quyết định
     private String title;
     private String authority;
-
+    private String costEstimateRefNo;
+    private Date costEstimateSigning;
     @Override
     public int compareTo(PolicyAndDeployDto o) {
         return o.getCreateDate().compareTo(getCreateDate());
