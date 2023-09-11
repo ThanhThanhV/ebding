@@ -58,6 +58,6 @@ public class NegotiationContractReport extends PersistableEntity<String> {
     private String task;
     private String versionBidding;
     private Date negotiationDate;
-    @Column(length = 10)
+    @Column(length = 100)
     private String reportNumber;
 }
