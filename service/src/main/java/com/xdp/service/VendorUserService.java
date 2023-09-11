@@ -152,15 +152,17 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         dataNoti.setParams(List.of(vendor.getBiddingPackageCode()));
 
         Optional<BiddingPackageVendor> biddingPackageVendor = biddingPackageVendorRepository.findById(user.getId());
-        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageVendor.get().getBiddingPackageCode(), ENTITY_ACTIVE);
-        // prepare data
-        if (biddingPackageOptional.isPresent()) {
-            Map<String, Object> map = new HashMap<>();
-            map.put("biddingPackageCode", vendor.getBiddingPackageCode());
-            map.put("biddingPackageName", biddingPackageOptional.get().getName());
-            map.put("vendorName", vendorUser.getName());
-            //send notice
-            eventService.prepareNotice(cid, uid, dataNoti, map);
+        if (biddingPackageVendor.isPresent()) {
+            Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageVendor.get().getBiddingPackageCode(), ENTITY_ACTIVE);
+            // prepare data
+            if (biddingPackageOptional.isPresent()) {
+                Map<String, Object> map = new HashMap<>();
+                map.put("biddingPackageCode", vendor.getBiddingPackageCode());
+                map.put("biddingPackageName", biddingPackageOptional.get().getName());
+                map.put("vendorName", vendorUser.getName());
+                //send notice
+                eventService.prepareNotice(cid, uid, dataNoti, map);
+            }
         }
 
         return vendorUser;

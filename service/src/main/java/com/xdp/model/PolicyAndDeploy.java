@@ -48,5 +48,6 @@ public class PolicyAndDeploy extends PersistableEntity<String> {
     private String title;
     @Column(columnDefinition = "nvarchar(1000)")
     private String authority;
-
+    private String costEstimateRefNo;
+    private Date costEstimateSigning;
 }

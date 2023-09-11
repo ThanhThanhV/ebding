@@ -27,4 +27,6 @@ public class DeploymentTeamCreateCommand implements Serializable {
     private String deploymentTeamId;
     private List<DeploymentTeamDto> deploymentTeam;
     private String title;
+    private String costEstimateRefNo;
+    private Date costEstimateSigning;
 }

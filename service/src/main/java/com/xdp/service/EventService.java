@@ -56,13 +56,6 @@ public class EventService implements Loggable {
     public String noticeURL;
     @Value("${nspace.service.notice.key}")
     public String noticeKey;
-    @Value("${nspace.service.notice.token}")
-    public String token;
-
-    @Value("${nspace.service.notice.googleAPI}")
-    public String googleAPI;
-    @Value("${nspace.service.notice.googleAuthen}")
-    public String googleAuthen;
 
     private final UserService userService;
 
@@ -334,42 +327,6 @@ public class EventService implements Loggable {
             cmd.put("payload", payload);
 
             HttpEntity request = new HttpEntity<>(cmd, headers);
-            ParameterizedTypeReference<BaseResponse<Object>> responeType = new ParameterizedTypeReference<BaseResponse<Object>>() {
-            };
-            ResponseEntity response = restTemplate.exchange(uri, method, request, responeType);
-            var result = "ok";
-        } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public void publishFireBaseNoticeMock(String requestUserId, long companyId, String title, String content, Set<String> toUserIds, FirebaseDataNotiDTO dataNoti) {
-        try {
-            URI uri = new URI(googleAPI);
-            HttpMethod method = HttpMethod.POST;
-            RestTemplate restTemplate = new RestTemplate();
-            HttpHeaders headers = createHeader(requestUserId, companyId);
-            headers.set("Authorization", googleAuthen);
-            Map<String, Object> notification = new HashMap<>();
-            Map<String, Object> data = new HashMap<>();
-            Map<String, Object> payload = new HashMap<>();
-
-            //notification
-            notification.put("body", content);
-            notification.put("title", title);
-
-            //data
-            data.put("event", dataNoti.getEvent());
-            data.put("args", dataNoti.getArgs());
-            data.put("params", dataNoti.getParams());
-
-            //payload
-            payload.put("to", token);
-            payload.put("collapse_key", dataNoti.getCollapseKey());
-            payload.put("notification", notification);
-            payload.put("data", data);
-
-            HttpEntity request = new HttpEntity<>(payload, headers);
             ParameterizedTypeReference<BaseResponse<Object>> responeType = new ParameterizedTypeReference<BaseResponse<Object>>() {
             };
             ResponseEntity response = restTemplate.exchange(uri, method, request, responeType);
