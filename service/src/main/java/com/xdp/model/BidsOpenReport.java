@@ -93,6 +93,6 @@ public class BidsOpenReport extends PersistableEntity<String> {
 //    danh sách nhà thầu nộp hồ sơ dự thầu
     @Column(columnDefinition = "nvarchar(MAX)")
     private String vendorSubmissions;
-    @Column(length = 10)
+    @Column(length = 100)
     private String reportNumber; // số báo cáo/biên bản
 }
