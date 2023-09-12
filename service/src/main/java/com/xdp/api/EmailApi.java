@@ -441,7 +441,6 @@ public class EmailApi {
             mappers.put("representative", cmd.getRepresentative());
             mappers.put("shortName", cmd.getShortName());
 
-
             Map<String, List<String>> to = new HashMap<>();
             to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
 
