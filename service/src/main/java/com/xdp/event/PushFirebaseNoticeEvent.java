@@ -1,13 +1,15 @@
-//package com.xdp.event;
-//
-//import com.xdp.dto.FirebaseDataNotiDTO;
-//
-//import java.util.Map;
-//
-//@SuppressWarnings("serial")
-//public class PushFirebaseNoticeEvent extends AsyncCommonEvent {
-//
-//    public PushFirebaseNoticeEvent(Long cid, String uid, FirebaseDataNotiDTO noti, Map<String, Object> map) {
-//        super(cid, uid, noti, map);
-//    }
-//}
+package com.xdp.event;
+
+import com.xdp.dto.BpCreateOrUpdateDto;
+import com.xdp.dto.FirebaseDto;
+import com.xdp.event.common.GenericInternalEvent;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
+
+@ToString(callSuper = true)
+@EqualsAndHashCode(callSuper = true)
+public class PushFirebaseNoticeEvent extends GenericInternalEvent<FirebaseDto> {
+    public PushFirebaseNoticeEvent(Long companyId, FirebaseDto data) {
+        super(companyId, data);
+    }
+}

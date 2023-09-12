@@ -3,9 +3,11 @@ package com.xdp.api;
 import com.xdp.command.*;
 import com.xdp.config.share.ConfigApi;
 import com.xdp.dto.FirebaseDataNotiDTO;
+import com.xdp.dto.FirebaseDto;
 import com.xdp.ebiddinglib.command.MailTemplateCommand;
 import com.xdp.ebiddinglib.services.EmailService;
 import com.xdp.ebiddinglib.services.NotificationRestFullService;
+import com.xdp.event.PushFirebaseNoticeEvent;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
@@ -20,6 +22,7 @@ import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BpPartStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
@@ -44,7 +47,8 @@ public class EmailApi {
     private final BpPartService bpPartService;
 
     private final ConfigApi configApi;
-    private final NotificationRestFullService notificationRestFullService;
+
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Value("${nspace.service.storage.PREVIEW_URL:https://api.xdp.vn/xdp/storage}")
     public String storagePreviewPublicUrl;
@@ -310,7 +314,12 @@ public class EmailApi {
             map.put("biddingPackageName", "gói thầu test");
 
 //            eventService.prepareNotice(cid, uid, dataNoti, map);
-
+            FirebaseDto dto = new FirebaseDto();
+            dto.setCid(cid);
+            dto.setUid(uid);
+            dto.setDataNoti(dataNoti);
+            dto.setMap(map);
+            applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(cid, dto));
 //            notificationRestFullService.publishNotice(uid, cid, "firebase", content, toUserIds);
 
             return ResponseUtils.handlerSuccess("ok");
@@ -366,6 +375,7 @@ public class EmailApi {
 
             Map<String, Object> mappers = new HashMap<>();
             mappers.put("biddingPackageCode", cmd.getBiddingPackageCode());
+            mappers.put("representative", cmd.getRepresentative());
             mappers.put("formalName", cmd.getFormalName());
 
 
@@ -415,5 +425,76 @@ public class EmailApi {
                 .build();
 
         return ResponseUtils.handlerSuccess(eventService.sendByTemplates(companyId, uid, mainContent));
+    }
+
+    @PostMapping("/send-question")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity sendQuestion(@RequestHeader("cid") Long cid,
+                                       @RequestHeader("uid") String uid,
+                                       @RequestParam("code") String code,
+                                       @RequestParam("action") Set<String> actions,
+                                       @RequestBody EmailSendCommand cmd) {
+        try {
+
+            Map<String, Object> mappers = new HashMap<>();
+            mappers.put("biddingPackageCode", cmd.getBiddingPackageCode());
+            mappers.put("representative", cmd.getRepresentative());
+            mappers.put("shortName", cmd.getShortName());
+
+            Map<String, List<String>> to = new HashMap<>();
+            to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
+
+            SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                    .userId(uid)
+                    .application(applicationName)
+                    .code(code)
+                    .locale("vi")
+                    .actions(actions)
+                    .channels(Set.of(Constants.EMAIL))
+                    .mappers(mappers)
+                    .to(to)
+                    .build();
+
+            return ResponseUtils.handlerSuccess(eventService.sendByTemplates(cid, uid, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/send-answer")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity sendAnswer(@RequestHeader("cid") Long cid,
+                                     @RequestHeader("uid") String uid,
+                                     @RequestParam("code") String code,
+                                     @RequestParam("action") Set<String> actions,
+                                     @RequestBody EmailSendCommand cmd) {
+        try {
+            Long companyId = portalService.getCacheCompanyByCompanyId(cid);
+
+            Map<String, Object> mappers = new HashMap<>();
+            mappers.put("biddingPackageCode", cmd.getBiddingPackageCode());
+            mappers.put("representative", cmd.getRepresentative());
+            mappers.put("shortName", cmd.getShortName());
+            mappers.put("buyer", cmd.getBuyerFullName());
+
+
+            Map<String, List<String>> to = new HashMap<>();
+            to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
+
+            SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                    .userId(uid)
+                    .application(applicationName)
+                    .code(code)
+                    .locale("vi")
+                    .actions(actions)
+                    .channels(Set.of(Constants.EMAIL))
+                    .mappers(mappers)
+                    .to(to)
+                    .build();
+
+            return ResponseUtils.handlerSuccess(eventService.sendByTemplates(companyId, uid, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
     }
 }
