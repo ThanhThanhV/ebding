@@ -161,7 +161,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
                 map.put("biddingPackageName", biddingPackageOptional.get().getName());
                 map.put("vendorName", vendorUser.getName());
                 //send notice
-                eventService.prepareNotice(cid, uid, dataNoti, map);
+//                eventService.prepareNotice(cid, uid, dataNoti, map);
             }
         }
 

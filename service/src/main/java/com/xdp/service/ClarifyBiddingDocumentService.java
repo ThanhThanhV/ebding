@@ -268,7 +268,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                     map.put("biddingPackageCode", biddingPackageVendor.get().getBiddingPackageCode());
                     map.put("biddingPackageName", biddingPackageOptional.get().getName());
                     //send notice
-                    eventService.prepareNotice(cid, uid, dataNoti, map);
+//                    eventService.prepareNotice(cid, uid, dataNoti, map);
                 }
             }
             return "success";

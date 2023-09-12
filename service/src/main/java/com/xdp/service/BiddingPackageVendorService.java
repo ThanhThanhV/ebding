@@ -6,6 +6,7 @@ import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncVerifyVendorEvent;
+//import com.xdp.event.PushFirebaseNoticeEvent;
 import com.xdp.extern.HttpRequestService;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
@@ -392,7 +393,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             map.put("biddingPackageCode", biddingPackage.getCode());
             map.put("biddingPackageName", biddingPackage.getName());
             //send notice
-            eventService.prepareNotice(companyId, userId, dataNoti, map);
+//            eventService.prepareNotice(companyId, userId, dataNoti, map);
+//            applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, userId, dataNoti, map));
             // event to check vendor exist
             applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
 
@@ -838,7 +840,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             map.put("biddingPackageCode", biddingPackageVendor.getBiddingPackageCode());
             map.put("biddingPackageName", biddingPackageOptional.get().getName());
             //send notice
-            eventService.prepareNotice(companyId, userId, dataNoti, map);
+//            eventService.prepareNotice(companyId, userId, dataNoti, map);
         }
 
         return repository.save(biddingPackageVendor);
@@ -1074,7 +1076,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 map.put("biddingPackageCode", biddingPackageVendor.get().getBiddingPackageCode());
                 map.put("biddingPackageName", biddingPackageOptional.get().getName());
                 //send notice
-                eventService.prepareNotice(cid, uid, dataNoti, map);
+//                eventService.prepareNotice(cid, uid, dataNoti, map);
             }
 
         }
