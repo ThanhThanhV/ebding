@@ -3,9 +3,11 @@ package com.xdp.api;
 import com.xdp.command.*;
 import com.xdp.config.share.ConfigApi;
 import com.xdp.dto.FirebaseDataNotiDTO;
+import com.xdp.dto.FirebaseDto;
 import com.xdp.ebiddinglib.command.MailTemplateCommand;
 import com.xdp.ebiddinglib.services.EmailService;
 import com.xdp.ebiddinglib.services.NotificationRestFullService;
+import com.xdp.event.PushFirebaseNoticeEvent;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
@@ -20,6 +22,7 @@ import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.BpPartStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.StringUtils;
 import org.springframework.web.bind.annotation.*;
@@ -44,7 +47,8 @@ public class EmailApi {
     private final BpPartService bpPartService;
 
     private final ConfigApi configApi;
-    private final NotificationRestFullService notificationRestFullService;
+
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Value("${nspace.service.storage.PREVIEW_URL:https://api.xdp.vn/xdp/storage}")
     public String storagePreviewPublicUrl;
@@ -310,7 +314,12 @@ public class EmailApi {
             map.put("biddingPackageName", "gói thầu test");
 
 //            eventService.prepareNotice(cid, uid, dataNoti, map);
-
+            FirebaseDto dto = new FirebaseDto();
+            dto.setCid(cid);
+            dto.setUid(uid);
+            dto.setDataNoti(dataNoti);
+            dto.setMap(map);
+            applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(cid, dto));
 //            notificationRestFullService.publishNotice(uid, cid, "firebase", content, toUserIds);
 
             return ResponseUtils.handlerSuccess("ok");
