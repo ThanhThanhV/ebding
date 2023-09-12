@@ -873,7 +873,11 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             if (vendors.hasContent()) {
                 Map<Long, List<BiddingPackageVendor>> map = new HashMap<>();
                 map.put(biddingPackageDto.getExtensionNumber(), vendors.getContent());
-                return BpVendorMilestoneDto.convert(map, null);
+
+                Map<Long, Date> mapClose = new HashMap<>();
+                Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageCode, ENTITY_ACTIVE);
+                biddingPackageOptional.ifPresent(biddingPackage -> mapClose.put(biddingPackageDto.getExtensionNumber(), biddingPackage.getCloseTime()));
+                return BpVendorMilestoneDto.convert(map, mapClose);
             }
         }
 
