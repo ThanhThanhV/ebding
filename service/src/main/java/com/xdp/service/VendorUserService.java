@@ -4,7 +4,9 @@ import com.xdp.command.CreateUserCommand;
 import com.xdp.command.PortalCreateUserCommand;
 import com.xdp.command.VendorUserUpdatePassword;
 import com.xdp.dto.FirebaseDataNotiDTO;
+import com.xdp.dto.FirebaseDto;
 import com.xdp.dto.PortalUserCreateDto;
+import com.xdp.event.PushFirebaseNoticeEvent;
 import com.xdp.extern.HttpRequestService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
@@ -21,6 +23,7 @@ import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.ValidationCode;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,8 +52,10 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
     private final SystemConfigService systemConfigService;
     private final BiddingPackageRepository biddingPackageRepository;
 
+    private final ApplicationEventPublisher applicationEventPublisher;
+
     public VendorUserService(VendorUserRepository repository, BiddingPackageVendorService _biddingPackageVendorService,
-                             BiddingPackageVendorRepository biddingPackageVendorRepository, HttpRequestService _httpRequestService, EventService eventService, SystemConfigService _systemConfigService, BiddingPackageRepository biddingPackageRepository) {
+                             BiddingPackageVendorRepository biddingPackageVendorRepository, HttpRequestService _httpRequestService, EventService eventService, SystemConfigService _systemConfigService, BiddingPackageRepository biddingPackageRepository, ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
         this.biddingPackageVendorService = _biddingPackageVendorService;
         this.biddingPackageVendorRepository = biddingPackageVendorRepository;
@@ -58,6 +63,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         this.eventService = eventService;
         this.systemConfigService = _systemConfigService;
         this.biddingPackageRepository = biddingPackageRepository;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     public List<VendorUser> getByVendor(Long cid, String uid, String vendorCode) {
@@ -162,6 +168,12 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
                 map.put("vendorName", vendorUser.getName());
                 //send notice
 //                eventService.prepareNotice(cid, uid, dataNoti, map);
+                FirebaseDto dto = new FirebaseDto();
+                dto.setCid(cid);
+                dto.setUid(uid);
+                dto.setDataNoti(dataNoti);
+                dto.setMap(map);
+                applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(cid, dto));
             }
         }
 

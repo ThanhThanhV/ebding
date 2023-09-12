@@ -6,7 +6,9 @@ import com.xdp.command.ClarifyBiddingDocumentCreateCommand;
 import com.xdp.command.ReceiveEOfficeCommand;
 import com.xdp.dto.ClarifyBiddingDocumentDto;
 import com.xdp.dto.FirebaseDataNotiDTO;
+import com.xdp.dto.FirebaseDto;
 import com.xdp.dto.ResponseDateClarifyDto;
+import com.xdp.event.PushFirebaseNoticeEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -27,6 +29,7 @@ import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
 import org.joda.time.DateTime;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -53,6 +56,8 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
     private final BiddingPackageRepository biddingPackageRepository;
 
+    private final ApplicationEventPublisher applicationEventPublisher;
+
     @Value("${nspace.database:ebidding_service}")
     public String database;
 
@@ -68,12 +73,13 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     @Value("${spring.datasource.password:ebidding_service}")
     public String password;
 
-    public ClarifyBiddingDocumentService(ClarifyBiddingDocumentRepository repository, StateService stateService, EventService eventService, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageRepository biddingPackageRepository) {
+    public ClarifyBiddingDocumentService(ClarifyBiddingDocumentRepository repository, StateService stateService, EventService eventService, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageRepository biddingPackageRepository, ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
         this.stateService = stateService;
         this.eventService = eventService;
         this.biddingPackageVendorRepository = biddingPackageVendorRepository;
         this.biddingPackageRepository = biddingPackageRepository;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     @Transactional
@@ -269,6 +275,12 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                     map.put("biddingPackageName", biddingPackageOptional.get().getName());
                     //send notice
 //                    eventService.prepareNotice(cid, uid, dataNoti, map);
+                    FirebaseDto dto = new FirebaseDto();
+                    dto.setCid(cid);
+                    dto.setUid(uid);
+                    dto.setDataNoti(dataNoti);
+                    dto.setMap(map);
+                    applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(cid, dto));
                 }
             }
             return "success";
