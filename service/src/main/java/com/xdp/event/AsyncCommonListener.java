@@ -287,4 +287,17 @@ public class AsyncCommonListener {
             Log.error(ex.getMessage());
         }
     }
+
+//    @Async
+//    @EventListener
+//    public void pushFirebaseNotice(PushFirebaseNoticeEvent event) throws Exception {
+//        System.out.println("AsyncVerifyVendorEvent Listener : " + event.getClass().getSimpleName());
+//        try {
+//            // nếu chưa có vendorCode --> check taxIdentificationNumber
+//            BiddingPackageVendor biddingPackageVendor = MapperUtils.map(event.data, BiddingPackageVendor.class);
+//            StaticContextAccessor.getBean(BiddingPackageVendorService.class).mappingVendor(event.companyId, biddingPackageVendor);
+//        } catch (Exception ex) {
+//            Log.error(ex.getMessage());
+//        }
+//    }
 }

@@ -309,7 +309,7 @@ public class EmailApi {
             map.put("biddingPackageCode", "123123");
             map.put("biddingPackageName", "gói thầu test");
 
-            eventService.prepareNotice(cid, uid, dataNoti, map);
+//            eventService.prepareNotice(cid, uid, dataNoti, map);
 
 //            notificationRestFullService.publishNotice(uid, cid, "firebase", content, toUserIds);
 
