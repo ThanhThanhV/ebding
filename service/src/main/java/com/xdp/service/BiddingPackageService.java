@@ -747,6 +747,12 @@ public class BiddingPackageService implements Loggable {
             map.put("closeTime", biddingPackage.getCloseTime());
             //send notice
 //            eventService.prepareNotice(companyId, userId, dataNoti, map);
+            FirebaseDto dto = new FirebaseDto();
+            dto.setCid(companyId);
+            dto.setUid(userId);
+            dto.setDataNoti(dataNoti);
+            dto.setMap(map);
+            applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
             // job đóng thầu
             applicationEventPublisher.publishEvent(new AsyncMoveBidsEvent(this, companyId, 2, "AsyncMoveBidsEvent", fileCmd));
         }

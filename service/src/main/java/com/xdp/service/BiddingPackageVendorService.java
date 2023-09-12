@@ -6,7 +6,7 @@ import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncVerifyVendorEvent;
-//import com.xdp.event.PushFirebaseNoticeEvent;
+import com.xdp.event.PushFirebaseNoticeEvent;
 import com.xdp.extern.HttpRequestService;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
@@ -394,7 +394,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             map.put("biddingPackageName", biddingPackage.getName());
             //send notice
 //            eventService.prepareNotice(companyId, userId, dataNoti, map);
-//            applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, userId, dataNoti, map));
+
+            FirebaseDto dto = new FirebaseDto();
+            dto.setCid(companyId);
+            dto.setUid(userId);
+            dto.setDataNoti(dataNoti);
+            dto.setMap(map);
+            applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
             // event to check vendor exist
             applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
 
@@ -841,6 +847,12 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             map.put("biddingPackageName", biddingPackageOptional.get().getName());
             //send notice
 //            eventService.prepareNotice(companyId, userId, dataNoti, map);
+            FirebaseDto dto = new FirebaseDto();
+            dto.setCid(companyId);
+            dto.setUid(userId);
+            dto.setDataNoti(dataNoti);
+            dto.setMap(map);
+            applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
         }
 
         return repository.save(biddingPackageVendor);
@@ -1077,6 +1089,12 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 map.put("biddingPackageName", biddingPackageOptional.get().getName());
                 //send notice
 //                eventService.prepareNotice(cid, uid, dataNoti, map);
+                FirebaseDto dto = new FirebaseDto();
+                dto.setCid(cid);
+                dto.setUid(uid);
+                dto.setDataNoti(dataNoti);
+                dto.setMap(map);
+                applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(cid, dto));
             }
 
         }
