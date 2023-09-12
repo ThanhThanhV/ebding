@@ -366,7 +366,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     throw new BusinessException(ValidationCode.vendor_is_created_account_by_this_email_please_login);
                 }
             } else {
-                entity.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
+                entity.setState(BpVendorStateEnum.NO_CONTRACTOR.getValue());
             }
 
             entity.setCreateBy(userId);
