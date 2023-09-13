@@ -187,6 +187,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         biddingReport.setDecisions(new Gson().toJson(command.getDecisions()));
         biddingReport.setReason(command.getReason());
         biddingReport.setAdditionalContent(command.getAdditionalContent());
+        biddingReport.setReportNumber(command.getReportNumber());
 
         if(command.getPropose() != null) {
             if (command.getPropose() instanceof String) {

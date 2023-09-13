@@ -1,13 +1,13 @@
 package com.xdp.command;
 
-import com.xdp.dto.*;
+import com.xdp.dto.ReportCotentDto;
+import com.xdp.dto.TotalPriceDto;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.persistence.Column;
 import java.io.Serializable;
 import java.math.BigDecimal;
 import java.util.Date;
@@ -29,5 +29,7 @@ public class NegoReportDetailCreateUpdateCommand implements Serializable {
     private String selectionPlanId; // phạm vi công việc
     private List<TotalPriceDto> totalPrice;
     private List<ReportCotentDto> reportContent; // nội dung biên bản
+
+    private String reportNumber;
 
 }
