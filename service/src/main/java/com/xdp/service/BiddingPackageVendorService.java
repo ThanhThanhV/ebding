@@ -383,7 +383,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             dataNoti.setAction("CARE_BIDDING");
             dataNoti.setApplication("ebidding-bsr-service");
             dataNoti.setCollapseKey("CARE_BIDDING");
-            dataNoti.setEvent("notice");
+            dataNoti.setEvent("CARE_BIDDING");
             dataNoti.setCode("bsr.notiCareBidding");
             dataNoti.setArgs("code");
             dataNoti.setParams(List.of(biddingPackage.getCode()));
@@ -833,7 +833,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         dataNoti.setAction("SEND_OFFER_VENDOR");
         dataNoti.setApplication("ebidding-bsr-service");
         dataNoti.setCollapseKey("SEND_OFFER_VENDOR");
-        dataNoti.setEvent("notice");
+        dataNoti.setEvent("SEND_OFFER_VENDOR");
         dataNoti.setCode("bsr.notiSendOfferVendor");
         dataNoti.setArgs("code");
         dataNoti.setParams(List.of(biddingPackageCode));
@@ -1079,7 +1079,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             dataNoti.setAction("CONFIRM_REFERRAL");
             dataNoti.setApplication("ebidding-bsr-service");
             dataNoti.setCollapseKey("CONFIRM_REFERRAL");
-            dataNoti.setEvent("notice");
+            dataNoti.setEvent("CONFIRM_REFERRAL");
             dataNoti.setCode("bsr.notiConfirmReferral");
             dataNoti.setArgs("code");
             dataNoti.setParams(List.of(biddingPackageVendor.get().getBiddingPackageCode()));

@@ -251,7 +251,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                 dataNoti.setAction("SEND_ANSWER_VENDOR");
                 dataNoti.setApplication("ebidding-bsr-service");
                 dataNoti.setCollapseKey("SEND_ANSWER_VENDOR");
-                dataNoti.setEvent("notice");
+                dataNoti.setEvent("SEND_ANSWER_VENDOR");
                 dataNoti.setCode("bsr.notiSendAnswerVendor");
                 Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageVendor.get().getBiddingPackageCode(), ENTITY_ACTIVE);
                 // prepare data
@@ -286,7 +286,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                 dataNoti.setAction("SEND_QUESTION_VENDOR");
                 dataNoti.setApplication("ebidding-bsr-service");
                 dataNoti.setCollapseKey("SEND_QUESTION_VENDOR");
-                dataNoti.setEvent("notice");
+                dataNoti.setEvent("SEND_QUESTION_VENDOR");
                 dataNoti.setCode("bsr.notiSendQuestionVendor");
                 Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageVendor.get().getBiddingPackageCode(), ENTITY_ACTIVE);
                 // prepare data
