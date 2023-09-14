@@ -244,6 +244,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                 dataNoti.setCode("bsr.notiSendAnswerVendor");
                 Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageVendor.get().getBiddingPackageCode(), ENTITY_ACTIVE);
                 // prepare data
+
                 if (biddingPackageOptional.isPresent()) {
                     Map<String, Object> map = new HashMap<>();
                     map.put("vendorName", biddingPackageVendor.get().getFormalName());
