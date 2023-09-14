@@ -1,18 +1,18 @@
 package com.xdp.service;
 
+import com.esotericsoftware.minlog.Log;
+import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.AppraisalBuyerCommand;
 import com.xdp.command.AppraisalVendorCommand;
 import com.xdp.command.ClarifyBiddingDocumentCreateCommand;
 import com.xdp.command.ReceiveEOfficeCommand;
-import com.xdp.dto.ClarifyBiddingDocumentDto;
-import com.xdp.dto.FirebaseDataNotiDTO;
-import com.xdp.dto.FirebaseDto;
-import com.xdp.dto.ResponseDateClarifyDto;
+import com.xdp.dto.*;
 import com.xdp.event.PushFirebaseNoticeEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.ClarifyBiddingDocument;
@@ -36,6 +36,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.PostConstruct;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
@@ -52,11 +53,20 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 
     private final StateService stateService;
     private final EventService eventService;
+//    private final PortalService portalService;
     private final BiddingPackageVendorRepository biddingPackageVendorRepository;
 
     private final BiddingPackageRepository biddingPackageRepository;
 
     private final ApplicationEventPublisher applicationEventPublisher;
+
+    private RedisCacheManager redisCacheManager;
+    private Map<Long, Long> cacheGroup;
+
+    @PostConstruct
+    public void init() {
+        cacheGroup = new HashMap<>();
+    }
 
     @Value("${nspace.database:ebidding_service}")
     public String database;
@@ -228,6 +238,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
     @Transactional
     public String sendFromVendor(Long cid, String uid, Set<String> ids, String type) {
         //gửi câu trả lời cho buyer
+        Long companyId = getCacheCompanyByCompanyId(cid);
         if (type.equals(Constants.HSDT)) {
             repository.sendAnswer(ClarifyDocumentEnum.COMPLETE.getValue(), ids, Set.of(ClarifyDocumentEnum.PENDING_PORTAL.getValue()));
             List<ClarifyBiddingDocument> clarifyBiddingDocuments = repository.findByIdIn(ids);
@@ -253,11 +264,11 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                     //send notice
 //                    eventService.prepareNotice(cid, uid, dataNoti, map);
                     FirebaseDto dto = new FirebaseDto();
-                    dto.setCid(cid);
+                    dto.setCid(companyId);
                     dto.setUid(uid);
                     dto.setDataNoti(dataNoti);
                     dto.setMap(map);
-                    applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(cid, dto));
+                    applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
                 }
             }
             return "success";
@@ -287,11 +298,11 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                     //send notice
 //                    eventService.prepareNotice(cid, uid, dataNoti, map);
                     FirebaseDto dto = new FirebaseDto();
-                    dto.setCid(cid);
+                    dto.setCid(companyId);
                     dto.setUid(uid);
                     dto.setDataNoti(dataNoti);
                     dto.setMap(map);
-                    applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(cid, dto));
+                    applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
                 }
             }
             return "success";
@@ -625,4 +636,33 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
         }
     }
 
+    public Long getCacheCompanyByCompanyId(Long companyId) {
+        //set cache
+        if (!cacheGroup.containsKey(companyId)) {
+            try {
+                Long response = switchCompany(companyId);
+                if (response != null) {
+                    cacheGroup.put(companyId, response);
+                }
+            } catch (Exception ex) {
+                Log.error(ex.getMessage());
+            }
+        }
+        return cacheGroup.get(companyId);
+    }
+
+    public Long switchCompany(Long cid) {
+        // nếu chưa có cached:
+        SystemConfigContentDto config = MapperUtils.map(getConfig(cid), SystemConfigContentDto.class);
+        if (Objects.equals(config.getSource(), cid)) {
+            return config.getDestination();
+        } else {
+            return config.getSource();
+        }
+    }
+
+    private Object getConfig(Long cid) {
+        SystemConfigDto config = StaticContextAccessor.getBean(SystemConfigService.class).getData(cid, "system", Constants.SYSTEM_CONFIG_COMPANY);
+        return config.getContent();
+    }
 }
