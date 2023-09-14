@@ -139,7 +139,8 @@ public class PortalService extends BasePortalService implements Loggable {
 
     public Boolean checkUploadReferral(Long cid, String uid, Boolean check, String biddingCode, String vendorCode) {
         if (check){
-            biddingPackageVendorService.uploadReferral(cid, uid, biddingCode, vendorCode);
+            Long companyId = getCacheCompanyByCompanyId(cid);
+            biddingPackageVendorService.uploadReferral(companyId, uid, biddingCode, vendorCode);
         }
         return true;
     }
