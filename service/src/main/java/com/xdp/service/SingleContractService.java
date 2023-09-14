@@ -585,7 +585,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 ids.add(item.getItemId());
             }
 
-            List<PurchaseRequisitionDto> prs = pr.filterByPrNumbers(cid, new HashSet<>(Arrays.asList(biddingPackage.getPrNumbers().split(","))));
+            List<PurchaseRequisitionDto> prs = pr.filterByPrNumbers(cid, uid, new HashSet<>(Arrays.asList(biddingPackage.getPrNumbers().split(","))));
 
             for (PurchaseRequisitionDto i : prs) {
                 mappingRequester.put(i.getPrNumber(), i.getRequester());
