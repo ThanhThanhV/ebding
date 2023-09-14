@@ -598,8 +598,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     Map<String, Object> dataData = (Map<String, Object>) dataBody.get("file");
                     String idFile = (String) dataData.get("id");
 
-                    Map<String, List<String>> buyerEmails = new HashMap<>();
-                    buyerEmails.put(CC_EMAILS_KEY, Arrays.asList(biddingPackage.get().getEmail()));
+
                     monitorEmails.put(CC_EMAILS_KEY, Arrays.asList(biddingPackage.get().getEmail()));
 
                     SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
