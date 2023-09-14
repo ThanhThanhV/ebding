@@ -426,6 +426,7 @@ public class EmailApi {
         return ResponseUtils.handlerSuccess(eventService.sendByTemplates(companyId, uid, mainContent));
     }
 
+    // gửi y/c làm rõ HSDT/HSDT
     @PostMapping("/send-question")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity sendQuestion(@RequestHeader("cid") Long cid,

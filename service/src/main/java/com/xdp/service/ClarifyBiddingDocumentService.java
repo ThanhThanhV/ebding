@@ -244,10 +244,21 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                 dataNoti.setCode("bsr.notiSendAnswerVendor");
                 Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageVendor.get().getBiddingPackageCode(), ENTITY_ACTIVE);
                 // prepare data
-                Map<String, Object> map = new HashMap<>();
-                map.put("vendorName", biddingPackageVendor.get().getFormalName());
-                map.put("biddingPackageCode", biddingPackageVendor.get().getBiddingPackageCode());
-                map.put("biddingPackageName", biddingPackageOptional.get().getName());
+
+                if (biddingPackageOptional.isPresent()) {
+                    Map<String, Object> map = new HashMap<>();
+                    map.put("vendorName", biddingPackageVendor.get().getFormalName());
+                    map.put("biddingPackageCode", biddingPackageVendor.get().getBiddingPackageCode());
+                    map.put("biddingPackageName", biddingPackageOptional.get().getName());
+                    //send notice
+//                    eventService.prepareNotice(cid, uid, dataNoti, map);
+                    FirebaseDto dto = new FirebaseDto();
+                    dto.setCid(cid);
+                    dto.setUid(uid);
+                    dto.setDataNoti(dataNoti);
+                    dto.setMap(map);
+                    applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(cid, dto));
+                }
             }
             return "success";
 
