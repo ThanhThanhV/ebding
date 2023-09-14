@@ -23,6 +23,7 @@ public class  SubmitBiddingPackageDocumentCommand {
     private List<String> documents; // dánh ách hồ sơ
     @NotNull
     private List<String> partNumbers; // dánh ách hồ sơ
+    private String state; // dánh ách hồ sơ
 //    @NotNull
 //    private String vendorSelectionPlanId;
 

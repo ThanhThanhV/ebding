@@ -1033,11 +1033,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return documentDtos;
     }
 
-    public List<DocumentDto> submitBiddingPackageDocument(Long cid, Set<String> ids, String vendorCode) {
+    public List<DocumentDto> submitBiddingPackageDocument(Long cid, Set<String> ids, String vendorCode, String state) {
         List<Document> docs = repository.findByIdIn(ids);
         // check enough type of document
         for (Document doc : docs) {
-            doc.setState(DocumentStatusEnum.ATTENDED.getValue());
+            // DocumentStatusEnum.ATTENDED.getValue()
+            doc.setState(state == null ? DocumentStatusEnum.ATTENDED.getValue() : state);
             doc.setSubmitPerson(vendorCode);
         }
         docs = repository.saveAll(docs);
