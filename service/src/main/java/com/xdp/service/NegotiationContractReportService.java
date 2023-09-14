@@ -522,6 +522,7 @@ public class NegotiationContractReportService {
         }
         NegotiationContractReport negotiationContractReport = check.get();
         negotiationContractReport.setNegotiationDate(command.getNegotiationDate());
+        negotiationContractReport.setReportNumber(command.getReportNumber());
         if (command.getExpertTeam() != null) {
             negotiationContractReport.setExpertTeam(new Gson().toJson(command.getExpertTeam()));
         }
