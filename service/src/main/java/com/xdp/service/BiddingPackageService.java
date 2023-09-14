@@ -736,7 +736,7 @@ public class BiddingPackageService implements Loggable {
             dataNoti.setAction("CLOSE_TIME");
             dataNoti.setApplication("ebidding-bsr-service");
             dataNoti.setCollapseKey("CLOSE_TIME");
-            dataNoti.setEvent("notice");
+            dataNoti.setEvent("CLOSE_TIME");
             dataNoti.setCode("bsr.notiCloseTime");
             dataNoti.setArgs("code");
             dataNoti.setParams(List.of(biddingPackageCode));
