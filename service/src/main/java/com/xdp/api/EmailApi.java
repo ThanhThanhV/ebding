@@ -6,7 +6,6 @@ import com.xdp.dto.FirebaseDataNotiDTO;
 import com.xdp.dto.FirebaseDto;
 import com.xdp.ebiddinglib.command.MailTemplateCommand;
 import com.xdp.ebiddinglib.services.EmailService;
-import com.xdp.ebiddinglib.services.NotificationRestFullService;
 import com.xdp.event.PushFirebaseNoticeEvent;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.exceptions.BusinessException;
@@ -439,7 +438,7 @@ public class EmailApi {
             Map<String, Object> mappers = new HashMap<>();
             mappers.put("biddingPackageCode", cmd.getBiddingPackageCode());
             mappers.put("representative", cmd.getRepresentative());
-            mappers.put("shortName", cmd.getShortName());
+            mappers.put("shortName", Arrays.asList(cmd.getShortName()));
 
             Map<String, List<String>> to = new HashMap<>();
             to.put(EMAILS_KEY, new ArrayList<>(cmd.getTo()));
