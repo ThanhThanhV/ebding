@@ -4,6 +4,7 @@ import lombok.Getter;
 
 @Getter
 public enum ActionTypeEnum {
+    UPLOAD("UPLOAD"),
     DOWNLOAD("DOWNLOAD"),
     VIEW("VIEW");
 

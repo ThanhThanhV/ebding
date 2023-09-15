@@ -21,6 +21,7 @@ public class DocumentDto {
     private String id;
     private String type;
     private String application;
+    private String biddingPackageCode; // mã gói thầu
     private String refType;
     private String refId;
     private String contentType;
@@ -48,6 +49,8 @@ public class DocumentDto {
     private String agreeState; // trạng thái ký nhà thầu
     private Integer isPublic;
     private String lastFileId;
+    private Integer count;
+    private String reason;
 
     public Integer getDownCount() {
         if (downCount == null) return 0;

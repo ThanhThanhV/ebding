@@ -29,6 +29,7 @@ public class StateHistoryService extends BaseService<StateHistory, String, State
             if (stateHistory.isNew()) {
                 stateHistory.setCompanyId(cid);
                 stateHistory.setType("CHANGE_STATE");
+                stateHistory.setContent(dto.getContent());
                 if (stateHistory.getExecutedAt() == null) stateHistory.setExecutedAt(new Timestamp((new Date()).getTime()));
                 if (stateHistory.getExecutedPerson() == null) stateHistory.setExecutedPerson(uid);
                 stateHistory = repository.save(stateHistory);
