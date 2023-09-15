@@ -163,7 +163,7 @@ public class MobileApi {
                                      @RequestParam(required = false) String createBy,
                                      Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(mobileService.filterByRefBP(refType, refId, createBy, pageable));
+            return ResponseUtils.handlerSuccess(mobileService.filterByRefBP(cid, uid, refType, refId, createBy, pageable));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }

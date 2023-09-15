@@ -736,7 +736,7 @@ public class BiddingPackageService implements Loggable {
             dataNoti.setAction("CLOSE_TIME");
             dataNoti.setApplication("ebidding-bsr-service");
             dataNoti.setCollapseKey("CLOSE_TIME");
-            dataNoti.setEvent("notice");
+            dataNoti.setEvent("CLOSE_TIME");
             dataNoti.setCode("bsr.notiCloseTime");
             dataNoti.setArgs("code");
             dataNoti.setParams(List.of(biddingPackageCode));
@@ -746,7 +746,13 @@ public class BiddingPackageService implements Loggable {
             map.put("biddingPackageName", biddingPackage.getName());
             map.put("closeTime", biddingPackage.getCloseTime());
             //send notice
-            eventService.prepareNotice(companyId, userId, dataNoti, map);
+//            eventService.prepareNotice(companyId, userId, dataNoti, map);
+            FirebaseDto dto = new FirebaseDto();
+            dto.setCid(companyId);
+            dto.setUid(biddingPackage.getCreateBy());
+            dto.setDataNoti(dataNoti);
+            dto.setMap(map);
+            applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
             // job đóng thầu
             applicationEventPublisher.publishEvent(new AsyncMoveBidsEvent(this, companyId, 2, "AsyncMoveBidsEvent", fileCmd));
         }

@@ -101,7 +101,19 @@ public class PortalService extends BasePortalService implements Loggable {
         BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.submitBiddingPackageDocument(
                 companyId, cmd.getBiddingPackageCode(), cmd.getPartNumbers(), uid);
 
-        List<DocumentDto> documents = documentService.submitBiddingPackageDocument(companyId, new HashSet<String>(cmd.getDocuments()), biddingPackageVendor.getCode());
+        List<DocumentDto> documents = documentService.submitBiddingPackageDocument(companyId, new HashSet<String>(cmd.getDocuments()), biddingPackageVendor.getCode(), cmd.getState());
+
+        return MapperUtils.map(documents, DocumentPortalDto.class);
+    }
+
+    @Transactional
+    public List<DocumentPortalDto> cancelBiddingPackageDocument(Long cid, String uid, SubmitBiddingPackageDocumentCommand cmd) {
+        Long companyId = getCacheCompanyByCompanyId(cid);
+        // validate by biddingPackage
+        BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.submitBiddingPackageDocument(
+                companyId, cmd.getBiddingPackageCode(), cmd.getPartNumbers(), uid);
+
+        List<DocumentDto> documents = documentService.cancelBiddingPackageDocument(companyId, new HashSet<String>(cmd.getDocuments()), biddingPackageVendor.getCode(), cmd.getState(), cmd.getReason());
 
         return MapperUtils.map(documents, DocumentPortalDto.class);
     }
@@ -139,7 +151,8 @@ public class PortalService extends BasePortalService implements Loggable {
 
     public Boolean checkUploadReferral(Long cid, String uid, Boolean check, String biddingCode, String vendorCode) {
         if (check){
-            biddingPackageVendorService.uploadReferral(cid, uid, biddingCode, vendorCode);
+            Long companyId = getCacheCompanyByCompanyId(cid);
+            biddingPackageVendorService.uploadReferral(companyId, uid, biddingCode, vendorCode);
         }
         return true;
     }

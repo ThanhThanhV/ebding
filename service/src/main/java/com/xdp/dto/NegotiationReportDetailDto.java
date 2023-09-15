@@ -34,6 +34,7 @@ public class NegotiationReportDetailDto {
     private String executedContract;
     private String warrantyPeriod;
     private String totalSale ;
+    private String reportNumber;
 
 
     public List<ReportCotentDto> getReportContent() {

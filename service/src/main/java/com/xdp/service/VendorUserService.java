@@ -1,16 +1,19 @@
 package com.xdp.service;
 
+import com.esotericsoftware.minlog.Log;
+import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.CreateUserCommand;
 import com.xdp.command.PortalCreateUserCommand;
 import com.xdp.command.VendorUserUpdatePassword;
-import com.xdp.dto.FirebaseDataNotiDTO;
-import com.xdp.dto.PortalUserCreateDto;
+import com.xdp.dto.*;
+import com.xdp.event.PushFirebaseNoticeEvent;
 import com.xdp.extern.HttpRequestService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.VendorUser;
@@ -21,13 +24,12 @@ import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.ValidationCode;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import javax.annotation.PostConstruct;
+import java.util.*;
 
 import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 
@@ -49,8 +51,18 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
     private final SystemConfigService systemConfigService;
     private final BiddingPackageRepository biddingPackageRepository;
 
+    private final ApplicationEventPublisher applicationEventPublisher;
+
+    private RedisCacheManager redisCacheManager;
+    private Map<Long, Long> cacheGroup;
+
+    @PostConstruct
+    public void init() {
+        cacheGroup = new HashMap<>();
+    }
+
     public VendorUserService(VendorUserRepository repository, BiddingPackageVendorService _biddingPackageVendorService,
-                             BiddingPackageVendorRepository biddingPackageVendorRepository, HttpRequestService _httpRequestService, EventService eventService, SystemConfigService _systemConfigService, BiddingPackageRepository biddingPackageRepository) {
+                             BiddingPackageVendorRepository biddingPackageVendorRepository, HttpRequestService _httpRequestService, EventService eventService, SystemConfigService _systemConfigService, BiddingPackageRepository biddingPackageRepository, ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
         this.biddingPackageVendorService = _biddingPackageVendorService;
         this.biddingPackageVendorRepository = biddingPackageVendorRepository;
@@ -58,6 +70,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         this.eventService = eventService;
         this.systemConfigService = _systemConfigService;
         this.biddingPackageRepository = biddingPackageRepository;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     public List<VendorUser> getByVendor(Long cid, String uid, String vendorCode) {
@@ -161,7 +174,14 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
                 map.put("biddingPackageName", biddingPackageOptional.get().getName());
                 map.put("vendorName", vendorUser.getName());
                 //send notice
-                eventService.prepareNotice(cid, uid, dataNoti, map);
+//                eventService.prepareNotice(cid, uid, dataNoti, map);
+                FirebaseDto dto = new FirebaseDto();
+                Long companyId = getCacheCompanyByCompanyId(cid);
+                dto.setCid(companyId);
+                dto.setUid(biddingPackageOptional.get().getCreateBy());
+                dto.setDataNoti(dataNoti);
+                dto.setMap(map);
+                applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
             }
         }
 
@@ -184,4 +204,35 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         Object data = httpRequestService.putRequest(userKey, portalCompanyId, userId, uri, command);
         return MapperUtils.map(data, PortalUserCreateDto.class);
     }
+
+    public Long getCacheCompanyByCompanyId(Long companyId) {
+        //set cache
+        if (!cacheGroup.containsKey(companyId)) {
+            try {
+                Long response = switchCompany(companyId);
+                if (response != null) {
+                    cacheGroup.put(companyId, response);
+                }
+            } catch (Exception ex) {
+                Log.error(ex.getMessage());
+            }
+        }
+        return cacheGroup.get(companyId);
+    }
+    public Long switchCompany(Long cid) {
+        // nếu chưa có cached:
+        SystemConfigContentDto config = MapperUtils.map(getConfig(cid), SystemConfigContentDto.class);
+        if (Objects.equals(config.getSource(), cid)) {
+            return config.getDestination();
+        } else {
+            return config.getSource();
+        }
+    }
+
+    private Object getConfig(Long cid) {
+        SystemConfigDto config = StaticContextAccessor.getBean(SystemConfigService.class).getData(cid, "system", com.xdp.utils.constant.Constants.SYSTEM_CONFIG_COMPANY);
+        return config.getContent();
+    }
+
+
 }

@@ -232,6 +232,7 @@ public class DocumentAppraisalReportService implements Loggable {
             put("state", documentAppraisalReport.getState());
             put("executedPerson", documentAppraisalReport.getCreateBy());
             put("executedAt", new Timestamp((new Date()).getTime()));
+            put("reason", new Timestamp((new Date()).getTime()));
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 

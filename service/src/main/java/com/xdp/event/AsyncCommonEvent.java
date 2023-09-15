@@ -1,7 +1,10 @@
 package com.xdp.event;
 
+import com.xdp.dto.FirebaseDataNotiDTO;
 import org.apache.poi.ss.formula.functions.T;
 import org.springframework.context.ApplicationEvent;
+
+import java.util.Map;
 
 @SuppressWarnings("serial")
 public class AsyncCommonEvent extends ApplicationEvent {

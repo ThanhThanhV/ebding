@@ -332,10 +332,19 @@ public class PurchaseRequisitionService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<PurchaseRequisitionDto> filterByPrNumbers(Long companyId, Set<String> prNumbers) {
+    public List<PurchaseRequisitionDto> filterByPrNumbers(Long companyId, String userId, Set<String> prNumbers) {
         List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrNumberIn
                 (companyId, prNumbers);
+
         List<PurchaseRequisitionDto> dto = MapperUtils.map(purchaseRequisitions, PurchaseRequisitionDto.class);
+        for (PurchaseRequisitionDto item : dto) {
+            List<DepartmentDto> listDepartment = request.getDepartment(userId, companyId, item.getRequesterUnit(), "/department/filter");
+            String name = "";
+            if (listDepartment.size() > 0) {
+                name = listDepartment.get(0).getName();
+            }
+            item.setRequesterUnitName(name);
+        }
         return dto;
     }
 
@@ -718,7 +727,7 @@ public class PurchaseRequisitionService implements Loggable {
     public List<PurchaseRequisitionDto> findPrRelateBiddingPackage(Long companyId, String actorId, String biddingPackageCode) {
         BiddingPackageDto biddingPackage = biddingPackageService.findOne(companyId, biddingPackageCode);
         Set<String> prNumbers = Arrays.asList(biddingPackage.getPrNumbers().split(",")).stream().collect(Collectors.toSet());
-        return filterByPrNumbers(companyId, prNumbers);
+        return filterByPrNumbers(companyId, actorId, prNumbers);
     }
 
     private Map<String, String> determineProcessByEstimateTeamV2(Long companyId, String costEstimateTeamState,

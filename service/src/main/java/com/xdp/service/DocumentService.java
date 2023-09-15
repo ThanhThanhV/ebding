@@ -11,10 +11,7 @@ import com.xdp.ebiddinglib.utils.AESUtil;
 import com.xdp.ebiddinglib.utils.enums.AuthorityLevelEnum;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.DocumentTypeEnum;
-import com.xdp.event.AsyncCommonEvent;
-import com.xdp.event.AsyncCreateDecisionEvent;
-import com.xdp.event.AsyncDownFileFromEOEvent;
-import com.xdp.event.AsyncSelfSignOffEvent;
+import com.xdp.event.*;
 import com.xdp.extern.EofficeService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
@@ -43,6 +40,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.IvParameterSpec;
+import java.sql.Timestamp;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
@@ -65,6 +63,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private final ApplicationEventPublisher applicationEventPublisher;
     private final ActionHistoryRepository actionHistoryRepository;
     private final RequestHistoryRepository requestHistoryRepository;
+    private final StateHistoryRepository stateHistoryRepository;
 
     private final EofficeService eofficeService;
     private final UserService userService;
@@ -79,7 +78,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                            ApplicationEventPublisher applicationEventPublisher,
                            ActionHistoryRepository actionHistoryRepository,
                            RequestHistoryRepository requestHistoryRepository,
-                           EofficeService eofficeService, UserService userService) {
+                           StateHistoryRepository stateHistoryRepository, EofficeService eofficeService, UserService userService) {
         super(repository);
         this.estimateAppraisalRepository = _estimateAppraisalRepository;
         this.biddingPackageRepository = biddingPackageRepository;
@@ -87,6 +86,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         this.applicationEventPublisher = applicationEventPublisher;
         this.actionHistoryRepository = actionHistoryRepository;
         this.requestHistoryRepository = requestHistoryRepository;
+        this.stateHistoryRepository = stateHistoryRepository;
         this.eofficeService = eofficeService;
         this.userService = userService;
     }
@@ -191,7 +191,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return estimateAppraisalRepository.findAllByPrNumberInAndStatusAndStateNot(prNumbers, Constants.ENTITY_ACTIVE);
     }
 
-    public Page<DocumentDto> filterByRef(String refType, String refId, String createBy, Pageable pageable) {
+    public Page<DocumentDto> filterByRef(Long cid, String uid, String refType, String refId, String createBy, Pageable pageable) {
         Page<Document> docs;
         if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
             List<String> ids = estimateAppraisalIdsByBiddingPackageCode(refId);
@@ -212,8 +212,22 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId, createBy, Constants.ENTITY_ACTIVE, docTypeSubmitPortal, pageable);
         }
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
+
+        for (DocumentDto item : dtos){
+            String key = item.getType().concat(item.getCreateBy());
+            Integer documentDto = getUploadDocument(cid, uid, key, "PORTAL");
+            item.setCount(documentDto);
+
+            List<StateHistory> stateHistory = stateHistoryRepository.findByCompanyIdAndRefTypeAndRefIdOrderByCreateDateDesc(
+                    cid, Document.class.getSimpleName(), item.getCreateBy().concat(item.getBiddingPackageCode()).concat(item.getType()).concat(documentDto.toString()));
+            if (stateHistory.size() > 0){
+                item.setReason(stateHistory.get(0).getContent());
+            }
+        }
+
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
     }
+//    doc.getCreateBy().concat(doc.getBiddingPackageCode()).concat(doc.getType()).concat(documentDto.getCount().toString())
 
     public Page<DocumentDto> filterSignedByRef(String refType, String refId, String contentType, String contentId, Pageable pageable) {
         Page<Document> docs;
@@ -1033,12 +1047,36 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         return documentDtos;
     }
 
-    public List<DocumentDto> submitBiddingPackageDocument(Long cid, Set<String> ids, String vendorCode) {
+    public List<DocumentDto> submitBiddingPackageDocument(Long cid, Set<String> ids, String vendorCode, String state) {
         List<Document> docs = repository.findByIdIn(ids);
         // check enough type of document
         for (Document doc : docs) {
+            // DocumentStatusEnum.ATTENDED.getValue()
             doc.setState(DocumentStatusEnum.ATTENDED.getValue());
             doc.setSubmitPerson(vendorCode);
+        }
+        docs = repository.saveAll(docs);
+
+        return MapperUtils.map(docs, DocumentDto.class);
+    }
+
+    public List<DocumentDto> cancelBiddingPackageDocument(Long cid, Set<String> ids, String vendorCode, String state, String reason) {
+        List<Document> docs = repository.findByIdIn(ids);
+        // check enough type of document
+        for (Document doc : docs) {
+            doc.setStatus(Constants.ENTITY_INACTIVE);
+            doc.setSubmitPerson(vendorCode);
+
+            DocumentDto documentDto = trackingUpload(cid, doc.getCreateBy(), doc.getType().concat(doc.getCreateBy()), vendorCode, "PORTAL");
+            HashMap<String, Object> changeCmd = new HashMap<>() {{
+                put("refType", Document.class.getSimpleName() );
+                put("refId", doc.getCreateBy().concat(doc.getBiddingPackageCode()).concat(doc.getType()).concat(documentDto.getCount().toString()));
+                put("state", doc.getState());
+                put("executedPerson", doc.getCreateBy());
+                put("executedAt", new Timestamp((new Date()).getTime()));
+                put("content", reason);
+            }};
+            applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
         }
         docs = repository.saveAll(docs);
 
@@ -1145,6 +1183,56 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
 
         return documentDtos;
+    }
+
+    public DocumentDto trackingUpload(Long companyId, String userId, String id, String vendorCode, String source) {
+        Document document = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+
+        ActionHistory actionHistory = actionHistoryRepository.findByTypeAndRefTypeAndRefIdAndContentTypeAndContentId(
+                ActionTypeEnum.UPLOAD.getValue(),
+                Document.class.getSimpleName(), id,
+                Document.class.getSimpleName(), vendorCode
+        ).orElse(
+                ActionHistory.builder()
+                        .count(1)
+                        .type(ActionTypeEnum.UPLOAD.getValue())
+                        .refType(Document.class.getSimpleName())
+                        .refId(id)
+                        .contentType(Document.class.getSimpleName())
+                        .contentId(vendorCode)
+                        .source(source)
+                        .build()
+        );
+        if (!actionHistory.isNew()) {
+            actionHistory.setCount(actionHistory.getCount() + 1);
+        }
+        actionHistoryRepository.save(actionHistory);
+
+        DocumentDto documentDto = MapperUtils.map(document, DocumentDto.class);
+        documentDto.setDownCount(actionHistory.getCount());
+        return documentDto;
+    }
+
+    public Integer getUploadDocument(Long companyId, String userId, String id, String source) {
+
+        ActionHistory actionHistory = actionHistoryRepository.findByTypeAndRefTypeAndRefIdAndContentType(
+                ActionTypeEnum.UPLOAD.getValue(),
+                Document.class.getSimpleName(), id,
+                Document.class.getSimpleName()
+        ).orElse(
+                ActionHistory.builder()
+                        .count(1)
+                        .type(ActionTypeEnum.UPLOAD.getValue())
+                        .refType(Document.class.getSimpleName())
+                        .refId(id)
+                        .contentType(Document.class.getSimpleName())
+                        .source(source)
+                        .build()
+        );
+        if (!actionHistory.isNew()) {
+            actionHistory.setCount(actionHistory.getCount() + 1);
+        }
+        return actionHistory.getCount();
     }
 
     public boolean eventAsync(Long cid, String uid) {

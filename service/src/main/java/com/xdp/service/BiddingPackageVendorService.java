@@ -6,6 +6,7 @@ import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncVerifyVendorEvent;
+import com.xdp.event.PushFirebaseNoticeEvent;
 import com.xdp.extern.HttpRequestService;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
@@ -382,7 +383,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             dataNoti.setAction("CARE_BIDDING");
             dataNoti.setApplication("ebidding-bsr-service");
             dataNoti.setCollapseKey("CARE_BIDDING");
-            dataNoti.setEvent("notice");
+            dataNoti.setEvent("CARE_BIDDING");
             dataNoti.setCode("bsr.notiCareBidding");
             dataNoti.setArgs("code");
             dataNoti.setParams(List.of(biddingPackage.getCode()));
@@ -392,7 +393,14 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             map.put("biddingPackageCode", biddingPackage.getCode());
             map.put("biddingPackageName", biddingPackage.getName());
             //send notice
-            eventService.prepareNotice(companyId, userId, dataNoti, map);
+//            eventService.prepareNotice(companyId, userId, dataNoti, map);
+
+            FirebaseDto dto = new FirebaseDto();
+            dto.setCid(companyId);
+            dto.setUid(biddingPackage.getCreateBy());
+            dto.setDataNoti(dataNoti);
+            dto.setMap(map);
+            applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
             // event to check vendor exist
             applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
 
@@ -590,8 +598,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     Map<String, Object> dataData = (Map<String, Object>) dataBody.get("file");
                     String idFile = (String) dataData.get("id");
 
-                    Map<String, List<String>> buyerEmails = new HashMap<>();
-                    buyerEmails.put(CC_EMAILS_KEY, Arrays.asList(biddingPackage.get().getEmail()));
+
                     monitorEmails.put(CC_EMAILS_KEY, Arrays.asList(biddingPackage.get().getEmail()));
 
                     SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
@@ -826,7 +833,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         dataNoti.setAction("SEND_OFFER_VENDOR");
         dataNoti.setApplication("ebidding-bsr-service");
         dataNoti.setCollapseKey("SEND_OFFER_VENDOR");
-        dataNoti.setEvent("notice");
+        dataNoti.setEvent("SEND_OFFER_VENDOR");
         dataNoti.setCode("bsr.notiSendOfferVendor");
         dataNoti.setArgs("code");
         dataNoti.setParams(List.of(biddingPackageCode));
@@ -838,7 +845,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             map.put("biddingPackageCode", biddingPackageVendor.getBiddingPackageCode());
             map.put("biddingPackageName", biddingPackageOptional.get().getName());
             //send notice
-            eventService.prepareNotice(companyId, userId, dataNoti, map);
+//            eventService.prepareNotice(companyId, userId, dataNoti, map);
+            FirebaseDto dto = new FirebaseDto();
+            dto.setCid(companyId);
+            dto.setUid(biddingPackageOptional.get().getCreateBy());
+            dto.setDataNoti(dataNoti);
+            dto.setMap(map);
+            applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
         }
 
         return repository.save(biddingPackageVendor);
@@ -859,7 +872,11 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             if (vendors.hasContent()) {
                 Map<Long, List<BiddingPackageVendor>> map = new HashMap<>();
                 map.put(biddingPackageDto.getExtensionNumber(), vendors.getContent());
-                return BpVendorMilestoneDto.convert(map, null);
+
+                Map<Long, Date> mapClose = new HashMap<>();
+                Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageCode, ENTITY_ACTIVE);
+                biddingPackageOptional.ifPresent(biddingPackage -> mapClose.put(biddingPackageDto.getExtensionNumber(), biddingPackage.getCloseTime()));
+                return BpVendorMilestoneDto.convert(map, mapClose);
             }
         }
 
@@ -1062,7 +1079,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             dataNoti.setAction("CONFIRM_REFERRAL");
             dataNoti.setApplication("ebidding-bsr-service");
             dataNoti.setCollapseKey("CONFIRM_REFERRAL");
-            dataNoti.setEvent("notice");
+            dataNoti.setEvent("CONFIRM_REFERRAL");
             dataNoti.setCode("bsr.notiConfirmReferral");
             dataNoti.setArgs("code");
             dataNoti.setParams(List.of(biddingPackageVendor.get().getBiddingPackageCode()));
@@ -1074,7 +1091,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 map.put("biddingPackageCode", biddingPackageVendor.get().getBiddingPackageCode());
                 map.put("biddingPackageName", biddingPackageOptional.get().getName());
                 //send notice
-                eventService.prepareNotice(cid, uid, dataNoti, map);
+//                eventService.prepareNotice(cid, uid, dataNoti, map);
+                FirebaseDto dto = new FirebaseDto();
+                dto.setCid(cid);
+                dto.setUid(biddingPackageOptional.get().getCreateBy());
+                dto.setDataNoti(dataNoti);
+                dto.setMap(map);
+                applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(cid, dto));
             }
 
         }

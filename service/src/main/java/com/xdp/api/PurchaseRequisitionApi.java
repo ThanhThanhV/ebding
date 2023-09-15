@@ -121,8 +121,9 @@ public class PurchaseRequisitionApi {
     @GetMapping("/filter")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterByPrNumbers(@RequestHeader("cid") Long companyId,
+                                            @RequestHeader("uid") String userId,
                                             @RequestParam(value = "prNumbers", required = false) Set<String> prNumbers) {
-        return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterByPrNumbers(companyId, prNumbers));
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterByPrNumbers(companyId, userId, prNumbers));
     }
 
     //    demo test
