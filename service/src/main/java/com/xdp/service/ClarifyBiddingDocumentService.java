@@ -265,7 +265,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 //                    eventService.prepareNotice(cid, uid, dataNoti, map);
                     FirebaseDto dto = new FirebaseDto();
                     dto.setCid(companyId);
-                    dto.setUid(uid);
+                    dto.setUid(biddingPackageOptional.get().getCreateBy());
                     dto.setDataNoti(dataNoti);
                     dto.setMap(map);
                     applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
@@ -299,7 +299,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
 //                    eventService.prepareNotice(cid, uid, dataNoti, map);
                     FirebaseDto dto = new FirebaseDto();
                     dto.setCid(companyId);
-                    dto.setUid(uid);
+                    dto.setUid(biddingPackageOptional.get().getCreateBy());
                     dto.setDataNoti(dataNoti);
                     dto.setMap(map);
                     applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));

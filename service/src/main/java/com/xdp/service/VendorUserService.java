@@ -178,7 +178,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
                 FirebaseDto dto = new FirebaseDto();
                 Long companyId = getCacheCompanyByCompanyId(cid);
                 dto.setCid(companyId);
-                dto.setUid(uid);
+                dto.setUid(biddingPackageOptional.get().getCreateBy());
                 dto.setDataNoti(dataNoti);
                 dto.setMap(map);
                 applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
