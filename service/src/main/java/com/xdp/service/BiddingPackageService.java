@@ -749,7 +749,7 @@ public class BiddingPackageService implements Loggable {
 //            eventService.prepareNotice(companyId, userId, dataNoti, map);
             FirebaseDto dto = new FirebaseDto();
             dto.setCid(companyId);
-            dto.setUid(userId);
+            dto.setUid(biddingPackage.getCreateBy());
             dto.setDataNoti(dataNoti);
             dto.setMap(map);
             applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
