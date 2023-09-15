@@ -397,7 +397,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
             FirebaseDto dto = new FirebaseDto();
             dto.setCid(companyId);
-            dto.setUid(userId);
+            dto.setUid(biddingPackage.getCreateBy());
             dto.setDataNoti(dataNoti);
             dto.setMap(map);
             applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
@@ -848,7 +848,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 //            eventService.prepareNotice(companyId, userId, dataNoti, map);
             FirebaseDto dto = new FirebaseDto();
             dto.setCid(companyId);
-            dto.setUid(userId);
+            dto.setUid(biddingPackageOptional.get().getCreateBy());
             dto.setDataNoti(dataNoti);
             dto.setMap(map);
             applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
@@ -1094,7 +1094,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 //                eventService.prepareNotice(cid, uid, dataNoti, map);
                 FirebaseDto dto = new FirebaseDto();
                 dto.setCid(cid);
-                dto.setUid(uid);
+                dto.setUid(biddingPackageOptional.get().getCreateBy());
                 dto.setDataNoti(dataNoti);
                 dto.setMap(map);
                 applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(cid, dto));
