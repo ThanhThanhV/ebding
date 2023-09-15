@@ -8,7 +8,6 @@ import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 import lombok.extern.log4j.Log4j2;
 
-import java.util.List;
 import java.util.Set;
 
 @Data
@@ -24,6 +23,6 @@ public class EmailSendCommand extends SendEmailCommand {
     private String id;
     private String representative;
     private String buyerFullName;
-    private List<String> shortName;
+    private String shortName;
     private String formalName;
 }
