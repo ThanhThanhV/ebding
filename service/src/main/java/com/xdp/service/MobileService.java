@@ -101,8 +101,8 @@ public class MobileService extends BasePortalService implements Loggable {
         return documentService.filterSignedByRef(refType, refId, contentType, contentId, pageable);
     }
 
-    public Page<DocumentDto> filterByRefBP(String refType, String refId, String createBy, Pageable pageable) {
-        return documentService.filterByRef(refType, refId, createBy, pageable);
+    public Page<DocumentDto> filterByRefBP(Long cid, String uid, String refType, String refId, String createBy, Pageable pageable) {
+        return documentService.filterByRef(cid, uid, refType, refId, createBy, pageable);
     }
 
     public Page<BiddingPackageVendorDto> findByBiddingPackageBP(Long cid, String biddingPackageCode, List<String> state,

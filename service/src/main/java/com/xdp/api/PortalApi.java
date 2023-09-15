@@ -86,6 +86,18 @@ public class PortalApi {
         }
     }
 
+    @PostMapping(value = "/cancel-submit")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity cancelBiddingPackageDocument(@RequestHeader(name = "cid", required = false) Long cid,
+                                                       @RequestHeader(name = "uid", required = false) String uid,
+                                                       @RequestBody @Valid SubmitBiddingPackageDocumentCommand cmd) {
+        try {
+            return ResponseUtils.handlerSuccess(portalService.cancelBiddingPackageDocument(cid, uid, cmd));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
     @GetMapping(value = "/documents/{refType}/{refId}/submited")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getDocumentSubmits(@RequestHeader("cid") Long cid,

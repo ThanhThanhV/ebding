@@ -11,6 +11,8 @@ import java.util.Optional;
 public interface ActionHistoryRepository extends BaseRepo<ActionHistory, String> {
     Optional<ActionHistory> findByTypeAndRefTypeAndRefIdAndContentTypeAndContentId(
             String type, String refType, String refId, String contentType, String contentId);
+    Optional<ActionHistory> findByTypeAndRefTypeAndRefIdAndContentType(
+            String type, String refType, String refId, String contentType);
 
     List<ActionHistory> findByTypeAndRefTypeAndRefIdInAndContentTypeAndContentIdAndSource(
             String type, String refType, List<String> refIds, String contentType, String contentId, String source);

@@ -24,6 +24,7 @@ public class  SubmitBiddingPackageDocumentCommand {
     @NotNull
     private List<String> partNumbers; // dánh ách hồ sơ
     private String state; // dánh ách hồ sơ
+    private String reason; // dánh ách hồ sơ
 //    @NotNull
 //    private String vendorSelectionPlanId;
 
