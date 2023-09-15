@@ -23,4 +23,5 @@ public class StateHistoryDto {
     private String state; // State
     private String executedPerson; // Id của user thực hiện
     private Date executedAt; // thời gian thực hiện
+    private String content; // thời gian thực hiện
 }

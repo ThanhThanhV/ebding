@@ -59,7 +59,8 @@ public class Document extends PersistableEntity<String> {
     private String movedToServer; // SUCCESS, FAILED, NULL - OR - YET --> DocumentMovedStatusEnum
     private Integer isPublic; // default null - 0 - unpublic
     private String locale; // language = vi | en
-    private Integer count; // đếm số lần
+//    private Integer count; // đếm số lần
+//    private String reason; // đếm số lần
 
     public Boolean getHasSecret() {
         if (secret != null) return Boolean.TRUE;

@@ -60,7 +60,7 @@ public class DocumentApi extends BaseApi<Document, String> {
                                      @RequestParam(required = false) String createBy,
                                      Pageable pageable) {
         try {
-            return ResponseUtils.handlerSuccess(documentService.filterByRef(refType, refId, createBy, pageable));
+            return ResponseUtils.handlerSuccess(documentService.filterByRef(cid, uid, refType, refId, createBy, pageable));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
