@@ -138,7 +138,6 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     @Query(value = "select pr " +
             " from PurchaseRequisition pr " +
             "where pr.companyId = :companyId "  +
-            "and (pr.buyerUid is null or pr.requesterUid is null) " +
             "and pr.status = 1 ")
     List<PurchaseRequisition> findByCompanyId(Long companyId);
 

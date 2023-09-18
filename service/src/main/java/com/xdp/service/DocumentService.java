@@ -820,7 +820,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     .requester(documentAction.getRequester())
                     .requestType(documentAction.getRequestType())
                     .type(documentAction.getType())
-                    .title(documentAction.getTitle())
+                    .title(String.format("[%s] %s", "DP", documentAction.getTitle()))
                     .content(documentAction.getContent())
                     .additions(documentAction.getAdditions())
                     .files(files)
@@ -834,8 +834,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     .refType(documentAction.getRefType())
                     .authorLevel(String.valueOf(authorLevel)) // cấp thẩm quyền
                     .biddingPackageCode(String.valueOf(biddingPackageCode)) // mã gói thầu
-                    .title(eOfficePushCommand.getTitle())
-                    .content(eOfficePushCommand.getContent())
+                    .title(documentAction.getTitle())
+                    .content(documentAction.getContent())
                     .type(requestType)
                     .state(RequestHistoryStateEnum.IN_PROGRESS.getValue())
                     .filterOption(documentAction.getFilterOption())
