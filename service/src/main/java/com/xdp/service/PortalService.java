@@ -110,7 +110,7 @@ public class PortalService extends BasePortalService implements Loggable {
     public List<DocumentPortalDto> cancelBiddingPackageDocument(Long cid, String uid, SubmitBiddingPackageDocumentCommand cmd) {
         Long companyId = getCacheCompanyByCompanyId(cid);
         // validate by biddingPackage
-        BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.submitBiddingPackageDocument(
+        BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.cancelBiddingPackageDocument(
                 companyId, cmd.getBiddingPackageCode(), cmd.getPartNumbers(), uid);
 
         List<DocumentDto> documents = documentService.cancelBiddingPackageDocument(companyId, new HashSet<String>(cmd.getDocuments()), biddingPackageVendor.getCode(), cmd.getState(), cmd.getReason());
