@@ -1067,7 +1067,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             doc.setStatus(Constants.ENTITY_INACTIVE);
             doc.setSubmitPerson(vendorCode);
 
-            DocumentDto documentDto = trackingUpload(cid, doc.getCreateBy(), doc.getType().concat(doc.getCreateBy()), vendorCode, "PORTAL");
+            DocumentDto documentDto = trackingUpload(cid, doc.getCreateBy(), doc.getId(), vendorCode, "PORTAL");
             HashMap<String, Object> changeCmd = new HashMap<>() {{
                 put("refType", Document.class.getSimpleName() );
                 put("refId", doc.getCreateBy().concat(doc.getBiddingPackageCode()).concat(doc.getType()).concat(documentDto.getCount().toString()));
@@ -1210,6 +1210,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         DocumentDto documentDto = MapperUtils.map(document, DocumentDto.class);
         documentDto.setDownCount(actionHistory.getCount());
+        documentDto.setCount(actionHistory.getCount());
         return documentDto;
     }
 
