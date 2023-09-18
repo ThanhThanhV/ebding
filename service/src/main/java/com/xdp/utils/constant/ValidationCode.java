@@ -43,6 +43,7 @@ public enum ValidationCode implements BusinessState {
     involve_empty("5500","validate_input","involve_empty"),
     state_not_found("5500","validate_input","state_not_found"),
     entity_exited("5500","validate_input","entity_exited"),
+    please_attach_document("5500","validate_input","please_attach_document"),
     not_allow_change_email_when_has_account("5500","validate_input","not_allow_change_email_when_has_account");
     String code;
     String title;
