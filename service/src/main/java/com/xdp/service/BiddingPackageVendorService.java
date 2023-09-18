@@ -865,25 +865,25 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         if (biddingPackageVendor.getSituation() == null || Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.NORMAL.getValue())) {
             biddingPackageVendor.setSubmitDate(new Date());
             biddingPackageVendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
-            biddingPackageVendor.setState(BpVendorStateEnum.APPROVED.getValue());
+            biddingPackageVendor.setState(BpVendorStateEnum.RECALL.getValue());
             // send mail to buyer and vendor
-//            submitSentQuotes(companyId, biddingPackageVendor);
-//            submitSentQuotesBuyer(companyId, biddingPackageVendor);
+            submitSentQuotes(companyId, biddingPackageVendor);
+            submitSentQuotesBuyer(companyId, biddingPackageVendor);
 
         } else if (Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.RE_OFFER.getValue())) {
             biddingPackageVendor.setSituationState(SituationStateEnum.FEED_BACK.getValue());
             biddingPackageVendor.setSituationSubmitDate(new Date());
         }
-
-        if (biddingPackageVendor.getEvaluationState() == null) {
-            biddingPackageVendor.setEvaluationState(BpVendorEvaluationStateEnum.NOT_YET.getValue());
-        }
+//
+//        if (biddingPackageVendor.getEvaluationState() == null) {
+//            biddingPackageVendor.setEvaluationState(BpVendorEvaluationStateEnum.NOT_YET.getValue());
+//        }
 
         if (partCodes != null && !partCodes.isEmpty()) {
             biddingPackageVendor.setPartCodes(StringFormat.convertToString(partCodes, ";"));
         }
 
-        return biddingPackageVendor;
+        return repository.save(biddingPackageVendor);
     }
 
     @Transactional(readOnly = true)
