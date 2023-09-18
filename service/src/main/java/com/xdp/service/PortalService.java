@@ -5,12 +5,14 @@ import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.RegistryBiddingPackageCommand;
 import com.xdp.command.SubmitBiddingPackageDocumentCommand;
 import com.xdp.dto.*;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.VendorUser;
 import com.xdp.repository.TenderNoticeRepository;
 import com.xdp.utils.StringFormat;
+import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.FromSourceEnum;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -96,6 +98,8 @@ public class PortalService extends BasePortalService implements Loggable {
 
     @Transactional
     public List<DocumentPortalDto> submitBiddingPackageDocument(Long cid, String uid, SubmitBiddingPackageDocumentCommand cmd) {
+        if (cmd.getDocuments().isEmpty()) throw new BusinessException(ValidationCode.please_attach_document);
+
         Long companyId = getCacheCompanyByCompanyId(cid);
         // validate by biddingPackage
         BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.submitBiddingPackageDocument(
