@@ -39,6 +39,7 @@ public enum BpVendorStateEnum {
                 NO_ACCOUNT.getValue(),
                 PENDING.getValue(),
                 IN_PROGRESS.getValue(),
+                RECALL.getValue(),
                 APPROVED.getValue());
     }
 
