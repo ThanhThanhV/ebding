@@ -221,9 +221,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             List<StateHistory> stateHistory = stateHistoryRepository.findByCompanyIdAndRefTypeAndRefIdOrderByCreateDateDesc(
                     cid, Document.class.getSimpleName(), item.getCreateBy().concat(item.getBiddingPackageCode()).concat(item.getType()).concat(documentDto.toString()));
+            List<HistoryDocumentDto> histoties = new ArrayList<>();
             if (stateHistory.size() > 0){
                 item.setReason(stateHistory.get(0).getContent());
-                List<HistoryDocumentDto> histoties = new ArrayList<>();
                 int  i = stateHistory.size();
                 for (StateHistory history : stateHistory){
                     HistoryDocumentDto dto = new HistoryDocumentDto();
