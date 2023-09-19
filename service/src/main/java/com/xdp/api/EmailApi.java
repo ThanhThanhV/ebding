@@ -252,8 +252,8 @@ public class EmailApi {
 
             Map<String, Object> mappers = new HashMap<>();
             mappers.put("biddingPackageCode", cmd.getBiddingPackageCode());
-            mappers.put("representative", cmd.getRepresentative());
-            mappers.put("shortName", cmd.getShortName());
+//            mappers.put("representative", cmd.getRepresentative());
+            mappers.put("formalName", cmd.getFormalName());
             mappers.put("buyer", cmd.getBuyerFullName());
 
             Map<String, List<String>> to = new HashMap<>();
