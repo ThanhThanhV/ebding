@@ -1122,6 +1122,7 @@ public class PurchaseRequisitionService implements Loggable {
             item.setBuyer(employee.getCode());
             item.setBuyerEmail(employee.getEmail());
             item.setCreateBy(employee.getUserId());
+            item.setBuyerUid(employee.getUserId());
         });
 
         return purchaseRequisitionRepository.saveAll(purchaseRequisitions);

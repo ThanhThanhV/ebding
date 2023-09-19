@@ -2049,13 +2049,15 @@ public class BiddingPackageService implements Loggable {
             makeShare(companyId, "system", BiddingPackage.class.getSimpleName(), biddingPackageCode,
                     biddingPackageCode, new HashSet<>(userIds), Constants.SHARE_ACCESS_READ);
             for (Map.Entry<String, List<String>> team : permisGroups.entrySet()) {
-                RoleAddUserCommand roleAddUserCommand = RoleAddUserCommand.builder()
-                        .type(team.getKey())
-                        .userIds(team.getValue())
-                        .refType(BiddingPackage.class.getSimpleName())
-                        .refId(biddingPackageCode)
-                        .build();
-                permissionService.addUserToRole(companyId, "system", roleAddUserCommand);
+                if (!team.getKey().equals(Constants.CHANGE_BUYER)) {
+                    RoleAddUserCommand roleAddUserCommand = RoleAddUserCommand.builder()
+                            .type(team.getKey())
+                            .userIds(team.getValue())
+                            .refType(BiddingPackage.class.getSimpleName())
+                            .refId(biddingPackageCode)
+                            .build();
+                    permissionService.addUserToRole(companyId, "system", roleAddUserCommand);
+                }
 
                 // nếu là thành viên tổ thẩm định dự toán, share cho PR
                 if (team.getKey().equals(SystemConfigCode.TEAM_TYPE_EXPERTISE_ESTIMATES.getValue())) {
@@ -2201,6 +2203,7 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setBuyer(employee.getCode());
         biddingPackage.setBuyerFullName(employee.getFullName());
         biddingPackage.setEmail(employee.getEmail());
+        biddingPackage.setCreateBy(employee.getUserId());
 
         // send email
         Map<String, Object> mappers = new HashMap<>();
