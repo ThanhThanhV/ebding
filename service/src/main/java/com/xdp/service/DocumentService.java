@@ -214,29 +214,6 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
 
-        for (DocumentDto item : dtos){
-            String key = item.getType().concat(item.getCreateBy());
-            Integer documentDto = getUploadDocument(cid, uid, key, "PORTAL");
-            item.setCount(documentDto);
-
-            List<StateHistory> stateHistory = stateHistoryRepository.findByCompanyIdAndRefTypeAndRefIdOrderByCreateDateDesc(
-                    cid, Document.class.getSimpleName(), createBy.concat(refId).concat(item.getType()).concat(documentDto.toString()));
-            List<HistoryDocumentDto> histoties = new ArrayList<>();
-            if (stateHistory.size() > 0){
-                item.setReason(stateHistory.get(0).getContent());
-                int  i = stateHistory.size();
-                for (StateHistory history : stateHistory){
-                    HistoryDocumentDto dto = new HistoryDocumentDto();
-                    dto.setReason(history.getContent());
-                    dto.setCreateDate(history.getCreateDate());
-                    dto.setNumber(i);
-                    histoties.add(dto);
-                    i--;
-                }
-                item.setHistory(histoties);
-            }
-        }
-
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
     }
     public Page<DocumentDto> historyFilterByRef(Long cid, String uid, String refType, String refId, String createBy, Pageable pageable) {
@@ -262,7 +239,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
 
         for (DocumentDto item : dtos){
-            String key = item.getType().concat(item.getCreateBy());
+            String key = item.getType().concat(item.getCreateBy()).concat(item.getBiddingPackageCode());
             Integer documentDto = getUploadDocument(cid, uid, key, "PORTAL");
             item.setCount(documentDto);
 
@@ -1247,7 +1224,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
     public DocumentDto trackingUpload(Long companyId, String userId, String id, String vendorCode, String source) {
         Document document = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
-        String key = document.getType().concat(document.getCreateBy());
+        String key = document.getType().concat(document.getCreateBy()).concat(document.getBiddingPackageCode());
         ActionHistory actionHistory = actionHistoryRepository.findByTypeAndRefTypeAndRefIdAndContentTypeAndContentId(
                 ActionTypeEnum.UPLOAD.getValue(),
                 Document.class.getSimpleName(), key,
