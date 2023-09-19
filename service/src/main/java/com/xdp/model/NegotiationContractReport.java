@@ -60,4 +60,6 @@ public class NegotiationContractReport extends PersistableEntity<String> {
     private Date negotiationDate;
     @Column(length = 100)
     private String reportNumber;
+    @Column(columnDefinition = "nvarchar(3000)")
+    private String supplement;  // căn cứ bổ sung
 }

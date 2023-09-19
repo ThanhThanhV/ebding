@@ -38,4 +38,5 @@ public class NegoCreateUpdateCommand implements Serializable {
     private List<NegotiationVendorDto> negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
     private Date negotiationDate;
     private String reportNumber; // số báo cáo/biên bản
+    private String supplement;
 }
