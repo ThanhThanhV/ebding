@@ -74,6 +74,7 @@ public enum BusinessCode implements BusinessState {
     invalid_input("5000", "business_exception", "invalid_input"),
     role_sample_not_config("5000", "business_exception", "role_sample_not_config"),
     role_config_not_found("5000", "business_exception", "role_config_not_found"),
+    employee_not_found("5000", "business_exception", "employee_not_found"),
     file_is_empty("5000", "business_exception", "file_is_empty");
 
     @Getter

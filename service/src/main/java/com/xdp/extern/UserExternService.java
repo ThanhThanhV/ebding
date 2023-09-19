@@ -134,6 +134,10 @@ public class UserExternService implements Loggable {
         return MapperUtils.map(((ArrayList<?>) data), UserInfoDto.class);
     }
 
+    public HashMap<String, Object> getEmployeeByEmail(Long companyId, String email) {
+        return employeeExternService.findByEmail(companyId, email);
+    }
+
     public HashMap<String, Object> getEmployeeById(Long companyId, String id) {
         //set cache
         HashMap<String, Object> response = cacheEmployee.get(id);

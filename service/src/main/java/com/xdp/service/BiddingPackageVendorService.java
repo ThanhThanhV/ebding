@@ -377,6 +377,16 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setCreateSource(CreateSourceEnum.VENDOR_REGISTRY.getValue());
 
             entity = repository.save(entity);
+
+            // prepare data
+            Map<String, Object> map = new HashMap<>();
+            map.put("vendorName", entity.getFormalName());
+            map.put("biddingPackageCode", biddingPackage.getCode());
+            map.put("biddingPackageName", biddingPackage.getName());
+            //send notice
+            // event to check vendor exist
+            applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
+
             //PREPARE NOTICE
             //get template notice
             FirebaseDataNotiDTO dataNoti = new FirebaseDataNotiDTO();
@@ -387,19 +397,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             dataNoti.setCode("bsr.notiCareBidding");
             dataNoti.setArgs("code");
             dataNoti.setParams(List.of(biddingPackage.getCode()));
-            // prepare data
-            Map<String, Object> map = new HashMap<>();
-            map.put("vendorName", entity.getFormalName());
-            map.put("biddingPackageCode", biddingPackage.getCode());
-            map.put("biddingPackageName", biddingPackage.getName());
-            //send notice
-//            eventService.prepareNotice(companyId, userId, dataNoti, map);
 
             FirebaseDto dto = new FirebaseDto();
             dto.setCid(companyId);
             dto.setUid(biddingPackage.getCreateBy());
             dto.setDataNoti(dataNoti);
             dto.setMap(map);
+
             applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
             // event to check vendor exist
             applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));

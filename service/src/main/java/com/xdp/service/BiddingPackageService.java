@@ -2033,6 +2033,15 @@ public class BiddingPackageService implements Loggable {
                     permisGroups.get(member.getDeploymentTeamId()).add(userInfoDto.getId());
                 }
             });
+
+            // nếu có thông tin đổi buyer, thực hiện đổi
+            if (member.getDeploymentTeamId().equals(Constants.CHANGE_BUYER)) {
+                HashMap<String, String> changeUserInfo = new HashMap<>(){{
+                    put("biddingPackageCode", biddingPackageCode);
+                    put("email", member.getEmail());
+                }};
+                applicationEventPublisher.publishEvent(new AsyncChangeBuyerEvent(this, companyId, 0, null, changeUserInfo));
+            }
         });
 
         // grant permission for group
@@ -2181,5 +2190,23 @@ public class BiddingPackageService implements Loggable {
         this.grantPermissionForMember(companyId, code);
 
         return biddingPackage;
+    }
+
+    public Object changeBuyer(Long companyId, String code, String employeeEmail) {
+        HashMap<String, Object> emp = userExternService.getEmployeeByEmail(companyId, employeeEmail);
+        if (!emp.containsKey("code") || !emp.containsKey("userId") || !emp.containsKey("email")) {
+            throw new BusinessException(BusinessCode.employee_not_found);
+        }
+        String empCode = (String) emp.get("code");
+        String empEmail = (String) emp.get("email");
+        String empUserId = (String) emp.get("userId");
+        String empName = (String) emp.get("fullName");
+
+        // change PR
+        // change Order
+        // change ... các bản ghi liên quan
+        // gant lại quyền
+
+        return null;
     }
 }
