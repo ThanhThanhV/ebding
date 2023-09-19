@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.*;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.DownFileFromEODto;
+import com.xdp.dto.FirebaseDto;
 import com.xdp.dto.PolicyAndDeployNoticeDto;
 import com.xdp.extern.DecideService;
 import com.xdp.extern.EofficeService;
@@ -282,6 +283,18 @@ public class AsyncCommonListener {
             CheckListCompleteAndCreateCommand cmd = MapperUtils.map(event.data, CheckListCompleteAndCreateCommand.class);
             StaticContextAccessor.getBean(CheckListService.class).checkingItemAndCreateNextTask(event.companyId,
                     cmd.getCompleteCommand().getUserId(), cmd.getCompleteCommand(), cmd.getCreateCommand());
+        }
+        catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
+    @Async
+    @EventListener
+    public void pushFirebaseNotice(PushFirebaseNoticeEvent event) {
+        System.out.println("AsyncCompleteAndCreateCheckListEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            FirebaseDto cmd = MapperUtils.map(event.data, FirebaseDto.class);
+            StaticContextAccessor.getBean(EventService.class).prepareNotice(cmd.getCid(), cmd.getUid(), cmd.getDataNoti(), cmd.getMap());
         }
         catch (Exception ex) {
             Log.error(ex.getMessage());

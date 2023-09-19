@@ -400,7 +400,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             dto.setUid(biddingPackage.getCreateBy());
             dto.setDataNoti(dataNoti);
             dto.setMap(map);
-            applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
+            applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
             // event to check vendor exist
             applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
 
@@ -851,7 +851,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             dto.setUid(biddingPackageOptional.get().getCreateBy());
             dto.setDataNoti(dataNoti);
             dto.setMap(map);
-            applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
+            applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
         }
 
         return repository.save(biddingPackageVendor);
@@ -1120,13 +1120,12 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 map.put("biddingPackageCode", biddingPackageVendor.get().getBiddingPackageCode());
                 map.put("biddingPackageName", biddingPackageOptional.get().getName());
                 //send notice
-//                eventService.prepareNotice(cid, uid, dataNoti, map);
                 FirebaseDto dto = new FirebaseDto();
                 dto.setCid(cid);
                 dto.setUid(biddingPackageOptional.get().getCreateBy());
                 dto.setDataNoti(dataNoti);
                 dto.setMap(map);
-                applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(cid, dto));
+                applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), cid, 1, null, dto));
             }
 
         }
