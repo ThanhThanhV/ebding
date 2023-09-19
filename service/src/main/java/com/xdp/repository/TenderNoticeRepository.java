@@ -145,4 +145,6 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "order by bp.createDate desc")
     Page<PortalTenderNoticeDtoInterface> getBiddingPackageByUser(String uid, @Param("query") String query,
                                                                  @Param("state") List<String> state, Pageable pageable);
+
+    List<TenderNotice> findByCompanyIdAndBiddingCode(Long companyId, String biddingPackageCode);
 }

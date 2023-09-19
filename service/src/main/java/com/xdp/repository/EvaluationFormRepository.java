@@ -57,4 +57,6 @@ public interface EvaluationFormRepository extends BaseRepo<EvaluationForm, Strin
             "and bp.status = 1 " +
             "and ef.id = :id ")
     Optional<BiddingFormInterface> findInfoByBiddingPackage(@Param("companyId") Long companyId, @Param("id") String id);
+
+    List<EvaluationForm> findByCompanyIdAndBiddingCode(Long companyId, String biddingPackageCode);
 }

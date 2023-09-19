@@ -347,4 +347,19 @@ public class BiddingPackageApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+
+    @PostMapping("/change-buyer/{code}")
+    @ActionMapping(action = {EBidPermission.GRANT, EBidPermission.ADMIN})
+    public ResponseEntity changeBuyer(@RequestHeader("cid") Long companyId,
+                                      @RequestHeader("uid") String userId,
+                                      @PathVariable("code") String biddingPackageCode,
+                                      @RequestBody HashMap<String, Object> cmd) {
+
+        try {
+            String email = (String) cmd.get("email");
+            return ResponseUtils.handlerSuccess(biddingPackageService.changeBuyer(companyId, biddingPackageCode, email));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 }
