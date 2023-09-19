@@ -2256,7 +2256,7 @@ public class BiddingPackageService implements Loggable {
         StaticContextAccessor.getBean(TenderNoticeService.class).changeBuyer(companyId, code, employee);
         // change ... các bản ghi liên quan
         // gant lại quyền
-        //this.grantAll(companyId, code);
+        this.grantAll(companyId, code);
 
         return employee;
     }
