@@ -406,7 +406,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
             applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
             // event to check vendor exist
-            applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
+//            applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
 
             return entity;
 
@@ -1142,5 +1142,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             }
 
         }
+    }
+
+    public Object verifyVendor(Long cid, String uid, String id) {
+        BiddingPackageVendor biddingPackageVendor = repository.findById(id).orElseThrow(() -> new BusinessException(BusinessCode.not_found));
+
+        mappingVendor(cid, biddingPackageVendor);
+
+        return biddingPackageVendor;
     }
 }
