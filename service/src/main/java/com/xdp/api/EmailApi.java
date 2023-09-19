@@ -318,7 +318,7 @@ public class EmailApi {
             dto.setUid(uid);
             dto.setDataNoti(dataNoti);
             dto.setMap(map);
-            applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(cid, dto));
+            applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), cid, 1, null, dto));
 //            notificationRestFullService.publishNotice(uid, cid, "firebase", content, toUserIds);
 
             return ResponseUtils.handlerSuccess("ok");
