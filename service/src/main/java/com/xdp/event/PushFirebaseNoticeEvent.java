@@ -8,8 +8,8 @@ import lombok.ToString;
 
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
-public class PushFirebaseNoticeEvent extends GenericInternalEvent<FirebaseDto> {
-    public PushFirebaseNoticeEvent(Long companyId, FirebaseDto data) {
-        super(companyId, data);
+public class PushFirebaseNoticeEvent extends AsyncCommonEvent {
+    public PushFirebaseNoticeEvent(Object source, Long companyId, int loop, String eventKey, Object data) {
+        super(source, companyId, loop, eventKey, data);
     }
 }

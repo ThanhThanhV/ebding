@@ -181,7 +181,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
                 dto.setUid(biddingPackageOptional.get().getCreateBy());
                 dto.setDataNoti(dataNoti);
                 dto.setMap(map);
-                applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
+                applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
             }
         }
 
