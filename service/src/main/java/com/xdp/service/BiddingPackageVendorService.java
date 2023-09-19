@@ -908,10 +908,12 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
                 Map<Long, Date> mapClose = new HashMap<>();
                 Map<Long, String> mapReportNumber = new HashMap<>();
+                Map<Long, Date> mapReportNumberDate = new HashMap<>();
                 Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageCode, ENTITY_ACTIVE);
                 biddingPackageOptional.ifPresent(biddingPackage -> mapClose.put(biddingPackageDto.getExtensionNumber(), biddingPackage.getCloseTime()));
                 biddingPackageOptional.ifPresent(biddingPackage -> mapReportNumber.put(biddingPackageDto.getExtensionNumber(), ""));
-                return BpVendorMilestoneDto.convert(map, mapClose, mapReportNumber);
+                biddingPackageOptional.ifPresent(biddingPackage -> mapReportNumberDate.put(biddingPackageDto.getExtensionNumber(), null));
+                return BpVendorMilestoneDto.convert(map, mapClose, mapReportNumber, mapReportNumberDate);
             }
         }
 
@@ -929,11 +931,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             Map<Long, Date> map = new HashMap<>();
 //            luu so cong van theo tung lan gia han
             Map<Long, String> reportNumber = new HashMap<>();
+            Map<Long, Date> reportNumberDate = new HashMap<>();
             for (BiddingPackageLetterDto item : dtos) {
                 map.put(0L, item.getClosedBiddingDate());
                 if (!map.containsKey(item.getExtensionNumber())) {
                     map.put(item.getExtensionNumber(), item.getNewCloseBiddingDate());
                     reportNumber.put(item.getExtensionNumber(), item.getReportNumber());
+                    reportNumberDate.put(item.getExtensionNumber(), item.getModifiedDate());
                 }
             }
 
@@ -954,7 +958,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                         .collect(Collectors.toList());
                 result.put(entry.getKey(), vendors);
             }
-            return BpVendorMilestoneDto.convert(result, map, reportNumber);
+            return BpVendorMilestoneDto.convert(result, map, reportNumber, reportNumberDate);
         }
         return new ArrayList<>();
     }
