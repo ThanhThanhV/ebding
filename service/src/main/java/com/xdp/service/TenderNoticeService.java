@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.xdp.command.EmployeesCommand;
 import com.xdp.command.TenderNoticeCreateCommand;
 import com.xdp.command.TenderNoticeUpdateCommand;
 import com.xdp.dto.*;
@@ -711,5 +712,19 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         String format = "%0" + dem + "d";
 
         return type + "_" + String.format(format, Integer.parseInt(count[1]) + 1);
+    }
+
+    public Object changeBuyer(Long companyId, String code, EmployeesCommand employee) {
+        List<TenderNotice> tenderNotices = repository.findByCompanyIdAndBiddingCode(companyId, code);
+
+        if (tenderNotices.isEmpty()) return null;
+
+        tenderNotices.forEach(tenderNotice -> {
+            tenderNotice.setCreateBy(employee.getUserId());
+            tenderNotice.setContact(employee.getCode());
+            tenderNotice.setEmail(employee.getEmail());
+        });
+
+        return repository.saveAll(tenderNotices);
     }
 }

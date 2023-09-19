@@ -57,4 +57,6 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Str
 
     @Modifying
     void deleteByBiddingId(String biddingId);
+
+    List<PolicyAndDeploy> findByCompanyIdAndBiddingId(Long companyId, String biddingPackageCode);
 }

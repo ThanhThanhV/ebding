@@ -1165,4 +1165,16 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             applicationEventPublisher.publishEvent(new AsyncSendMailDeploymentMemberEvent(this, companyId, 0, "sendMailDeploymentMember", data));
         }
     }
+
+    public Object changeBuyer(Long companyId, String code, EmployeesCommand employee) {
+        List<PolicyAndDeploy> policyAndDeploys = repository.findByCompanyIdAndBiddingId(companyId, code);
+
+        if (policyAndDeploys.isEmpty()) return null;
+
+        policyAndDeploys.forEach(policyAndDeploy -> {
+            policyAndDeploy.setCreateBy(employee.getUserId());
+        });
+
+        return repository.saveAll(policyAndDeploys);
+    }
 }

@@ -1,10 +1,7 @@
 package com.xdp.service;
 
 import com.esotericsoftware.minlog.Log;
-import com.xdp.command.BpPartCreateUpdateCommand;
-import com.xdp.command.ReceiveEOfficeCommand;
-import com.xdp.command.VspCreateUpdateCommand;
-import com.xdp.command.VspPartCreateCommand;
+import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
@@ -507,5 +504,17 @@ public class VendorSelectionPlanService implements Loggable {
         if (nexState != null) {
             changeState(companyId, null, vendorSelectionPlans.getId(), nexState, null, documentAction);
         }
+    }
+
+    public Object changeBuyer(Long companyId, String code, EmployeesCommand employee) {
+        List<VendorSelectionPlan> vendorSelectionPlans = vendorSelectionPlanRepository.findByCompanyIdAndBiddingPackageCode(companyId, code);
+
+        if (vendorSelectionPlans.isEmpty()) return null;
+
+        vendorSelectionPlans.forEach(vendorSelectionPlan -> {
+            vendorSelectionPlan.setCreateBy(employee.getUserId());
+        });
+
+        return vendorSelectionPlanRepository.saveAll(vendorSelectionPlans);
     }
 }
