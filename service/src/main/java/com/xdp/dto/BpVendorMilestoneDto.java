@@ -17,9 +17,10 @@ import java.util.*;
 public class BpVendorMilestoneDto {
     private Long extensionTime;
     private Date closeDate;
+    private String reportNumber;
     private List<BiddingPackageVendor> biddingPackageVendors;
 
-    public static List<BpVendorMilestoneDto> convert(final Map<Long, List<BiddingPackageVendor>> map, Map<Long, Date> close) {
+    public static List<BpVendorMilestoneDto> convert(final Map<Long, List<BiddingPackageVendor>> map, Map<Long, Date> close, Map<Long, String> reportNumber) {
         if (map == null || map.isEmpty()) {
             return new ArrayList<>();
         }
@@ -28,6 +29,7 @@ public class BpVendorMilestoneDto {
             BpVendorMilestoneDto item = BpVendorMilestoneDto.builder()
                     .extensionTime(entry.getKey())
                     .biddingPackageVendors(entry.getValue())
+                    .reportNumber(reportNumber.get(entry.getKey()))
                     .build();
             if (close != null) {
                 item.setCloseDate(close.get(entry.getKey()));
