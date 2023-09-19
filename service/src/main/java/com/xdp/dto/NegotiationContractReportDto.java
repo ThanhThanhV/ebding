@@ -30,6 +30,7 @@ public class NegotiationContractReportDto {
     private String state;
     private String teamSign;
     private String reportNumber; // số báo cáo/biên bản
+    private String supplement;
     private List<NegotiationContractReportDetailDto> details;
 
     public List<DecideDto> getDecision() {
