@@ -2196,9 +2196,35 @@ public class BiddingPackageService implements Loggable {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, code)
                 .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
 
+        String oldBuyerEmail =  biddingPackage.getEmail();
+
         biddingPackage.setBuyer(employee.getCode());
         biddingPackage.setBuyerFullName(employee.getFullName());
         biddingPackage.setEmail(employee.getEmail());
+
+        // send email
+        Map<String, Object> mappers = new HashMap<>();
+        mappers.put("email", employee.getEmail());
+        mappers.put("code", employee.getCode());
+        mappers.put("fullName", employee.getFullName());
+        mappers.put("biddingPackageCode", code);
+
+        HashMap<String, List<String>> itEmails = new HashMap<>();
+        itEmails.put(Constants.EMAILS_KEY, List.of(employee.getEmail()));
+        itEmails.put(Constants.CC_EMAILS_KEY, List.of(oldBuyerEmail));
+
+        SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                .userId("system")
+                .application(applicationName)
+                .code(EventCodeEnum.CHANGE_BUYER.getValue())
+                .locale("vi")
+                .actions(Set.of(EventActionEnum.CHANGE_BUYER.getValue()))
+                .channels(Set.of(Constants.EMAIL))
+                .mappers(mappers)
+                .to(itEmails)
+                .build();
+
+        eventService.sendByTemplates(companyId, "system", command);
 
         return biddingPackageRepository.save(biddingPackage);
     }
@@ -2227,7 +2253,8 @@ public class BiddingPackageService implements Loggable {
         StaticContextAccessor.getBean(TenderNoticeService.class).changeBuyer(companyId, code, employee);
         // change ... các bản ghi liên quan
         // gant lại quyền
+        this.grantAll(companyId, code);
 
-        return null;
+        return employee;
     }
 }

@@ -15,7 +15,8 @@ public enum EventCodeEnum {
     SEND_REGISTER("ebidding.send_register"), //gửi mail khi đăng kí
     SEND_CLARIFYING_ANSWER("ebidding.send_clarifying_answer"),  // gửi câu trả lời làm rõ
     CLARIFYING_QUESTION_ACTION("ebidding.clarifying_question_action"), // câu hỏi làm rõ
-    CONFIRM_SUBMISSION_REFERRAL("ebidding.confirm_submission_referral") // xác nhận nộp uỷ nhiệm chi, giấy giới thiệu
+    CONFIRM_SUBMISSION_REFERRAL("ebidding.confirm_submission_referral"), // xác nhận nộp uỷ nhiệm chi, giấy giới thiệu
+    CHANGE_BUYER("ebidding.change_buyer") // đổi buyer
     ;
 
     private final String value;
