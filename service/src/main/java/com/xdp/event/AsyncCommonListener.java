@@ -288,4 +288,18 @@ public class AsyncCommonListener {
         }
     }
 
+    @Async
+    @EventListener
+    public void changeBuyer(AsyncChangeBuyerEvent event) throws Exception {
+        System.out.println("AsyncChangeBuyerEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            HashMap<String, String> cmd = MapperUtils.map(event.data, HashMap.class);
+            StaticContextAccessor.getBean(BiddingPackageService.class).changeBuyer(event.companyId,
+                    cmd.get("biddingPackageCode"), cmd.get("email"));
+        }
+        catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
+
 }
