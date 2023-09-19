@@ -131,4 +131,5 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String NORMAL_UPDATE = "NORMAL_UPDATE";
     public static final String REQUIRE_ALL = "ALL";
     public static final String REQUIRE_ANY = "ANY";
+    public static final String CHANGE_BUYER = "CHANGE_BUYER";
 }

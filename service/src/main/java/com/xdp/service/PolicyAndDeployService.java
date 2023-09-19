@@ -448,13 +448,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     @Transactional
     public PolicyAndDeployDto changeStatePolicyAndDeploy(Long cid, String uid, String id, String state, String cancelReason) {
         PolicyAndDeployDto result;
-        Optional<PolicyAndDeploy> checkEbidding = repository.findByIdAndStateInAndStatus(id,
-                List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST, Constants.ADD), Constants.ENTITY_ACTIVE);
-
-        if (checkEbidding.isEmpty()) {
-            throw new BusinessException(ValidationCode.policy_deploy_is_not_existed);
-        }
-        PolicyAndDeploy bidding = checkEbidding.get();
+        PolicyAndDeploy bidding = repository.findByIdAndStateInAndStatus(id,
+                List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST, Constants.ADD),
+                Constants.ENTITY_ACTIVE)
+                .orElseThrow(() -> new BusinessException(ValidationCode.policy_deploy_is_not_existed));
 
         boolean states = stateService.checkNextState(Constants.POLICY_AND_DEPLOY, Constants.POLICY_AND_DEPLOY, state, bidding.getState());
         if (states) {
@@ -462,7 +459,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             if (state.equals(Constants.CANCELED_EPROCURE)) {
                 bidding.setCancelReason(cancelReason);
             }
-        } else {
+        }
+        else {
             throw new BusinessException(BusinessCode.policy_deploy_cannot_change_state);
         }
         repository.save(bidding);
@@ -514,6 +512,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 biddingPackageService.changeState(cid, uid, bidding.getBiddingId(),
                         BiddingPackageEnum.TRANSFERRED_ASSIGNMENT.getValue(), null);
             }
+            // update buyer
         }
         return result;
     }
@@ -951,17 +950,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 team.add(i.getDeploymentTeamId());
             }
         }
-        Set<String> targetSet = new HashSet<>(prNumber);
-//        String checkPR = deploymentTeamService.checkTeam(cid, targetSet);
         String listTeams = list.get(0).getTeams();
-//        if (checkPR.equals("HAVE_FULL_EXPERTISE_ESTIMATES_TEAM")){
-//            listTeams = list.get(0).getTeams() + "TEAM_TYPE_EXPERTISE_ESTIMATES" + ",";
-//        }
-
         Set<String> teams = Set.of(listTeams.split(","));
-        Set<String> result = teams.stream().filter(e -> !team.contains(e)).collect(Collectors.toSet());
-
-        return result;
+        return teams.stream().filter(e -> !team.contains(e)).collect(Collectors.toSet());
     }
 
     public Set<String> getTeamCreated(Long cid, String uid, String biddingId) {
