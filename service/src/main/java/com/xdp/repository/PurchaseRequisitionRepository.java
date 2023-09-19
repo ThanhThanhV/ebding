@@ -145,4 +145,10 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             " from PurchaseRequisition pr " +
             "where pr.companyId = :companyId ")
     Page<PurchaseRequisition> findByCompanyId(Long companyId, Pageable pageable);
+
+    @Query(value = "select pr " +
+            " from PurchaseRequisition pr " +
+            "where pr.companyId = :companyId " +
+            "and pr.biddingPackageCodes like concat(';', :biddingPackageCode, ';')")
+    List<PurchaseRequisition> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
 }

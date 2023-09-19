@@ -62,4 +62,6 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             "and vsp.status = :status ")
     Optional<VendorSelectionPlan> findActiveOne(Long companyId, String biddingPackageCode, String state, int status);
 
+    List<VendorSelectionPlan> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
+
 }

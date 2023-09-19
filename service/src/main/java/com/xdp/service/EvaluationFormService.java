@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.command.EmployeesCommand;
 import com.xdp.command.EvaluationFormCreateCommand;
 import com.xdp.command.EvaluationFormUpdateCommand;
 import com.xdp.dto.EvaluationFormDto;
@@ -231,5 +232,17 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 
         return MapperUtils.map(repository.save(evaluationForm), EvaluationFormDto.class);
+    }
+
+    public Object changeBuyer(Long companyId, String code, EmployeesCommand employee) {
+        List<EvaluationForm> evaluationForms = repository.findByCompanyIdAndBiddingCode(companyId, code);
+
+        if (evaluationForms.isEmpty()) return null;
+
+        evaluationForms.forEach(evaluationForm -> {
+            evaluationForm.setCreateBy(employee.getUserId());
+        });
+
+        return repository.saveAll(evaluationForms);
     }
 }

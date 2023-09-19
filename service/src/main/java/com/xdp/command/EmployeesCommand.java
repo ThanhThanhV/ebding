@@ -24,4 +24,5 @@ public class EmployeesCommand implements Serializable {
     private String email;
     @NotNull
     private String fullName;
+    private String userId;
 }

@@ -1111,4 +1111,19 @@ public class PurchaseRequisitionService implements Loggable {
         purchaseRequisitionRepository.save(pr);
         return true;
     }
+
+    public Object changeBuyer(Long companyId, String code, EmployeesCommand employee) {
+        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndBiddingPackageCode(
+                companyId, code);
+
+        if (purchaseRequisitions.isEmpty()) return null;
+
+        purchaseRequisitions.forEach(item -> {
+            item.setBuyer(employee.getCode());
+            item.setBuyerEmail(employee.getEmail());
+            item.setCreateBy(employee.getUserId());
+        });
+
+        return purchaseRequisitionRepository.saveAll(purchaseRequisitions);
+    }
 }
