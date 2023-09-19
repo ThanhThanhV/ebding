@@ -7,6 +7,7 @@ import com.xdp.command.*;
 import com.xdp.dto.DecideCreateDto;
 import com.xdp.dto.DocumentDto;
 import com.xdp.dto.DocumentPortalPublicDto;
+import com.xdp.dto.HistoryDocumentDto;
 import com.xdp.ebiddinglib.utils.AESUtil;
 import com.xdp.ebiddinglib.utils.enums.AuthorityLevelEnum;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
@@ -222,12 +223,22 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     cid, Document.class.getSimpleName(), item.getCreateBy().concat(item.getBiddingPackageCode()).concat(item.getType()).concat(documentDto.toString()));
             if (stateHistory.size() > 0){
                 item.setReason(stateHistory.get(0).getContent());
+                List<HistoryDocumentDto> histoties = new ArrayList<>();
+                int  i = stateHistory.size();
+                for (StateHistory history : stateHistory){
+                    HistoryDocumentDto dto = new HistoryDocumentDto();
+                    dto.setReason(history.getContent());
+                    dto.setCreateDate(history.getCreateDate());
+                    dto.setNumber(i);
+                    histoties.add(dto);
+                    i--;
+                }
+                item.setHistory(histoties);
             }
         }
 
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
     }
-//    doc.getCreateBy().concat(doc.getBiddingPackageCode()).concat(doc.getType()).concat(documentDto.getCount().toString())
 
     public Page<DocumentDto> filterSignedByRef(String refType, String refId, String contentType, String contentId, Pageable pageable) {
         Page<Document> docs;
