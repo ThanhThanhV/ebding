@@ -52,6 +52,7 @@ public class DocumentDto {
     private String lastFileId;
     private Integer count;
     private String reason;
+    private String length;
     private List<HistoryDocumentDto> history;
 
     public Integer getDownCount() {
