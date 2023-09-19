@@ -214,13 +214,37 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
 
+        return new PageImpl<>(dtos, pageable, docs.getTotalElements());
+    }
+    public Page<DocumentDto> historyFilterByRef(Long cid, String uid, String refType, String refId, String createBy, Pageable pageable) {
+        Page<Document> docs;
+        if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
+            List<String> ids = estimateAppraisalIdsByBiddingPackageCode(refId);
+            if (ids.isEmpty()) {
+                docs = repository.findByBiddingPackageCodeAndStatus(refId, Constants.ENTITY_ACTIVE, pageable);
+            } else {
+                // lấy thêm file từ thẩm định dự toán
+                docs = repository.findByBiddingPackageCodeAndEstimatedAndStatus(refId, ids, Constants.ENTITY_ACTIVE, pageable);
+            }
+        } else {
+            // loại đi các file do nhà thầu up lên nếu hiển thị trong admin hoặc chỉ hiển thị portal
+            Set<String> docTypeSubmitPortal = new HashSet<>(Arrays.asList(
+//                    "DOC_TYPE_ADDITIONAL_ATTEND_BIDDING_DOCUMENTARY",
+                    "DOC_TYPE_ATTEND_BIDDING_DOCUMENTARY",
+                    "DOC_TYPE_TECHNICAL_ATTEND_BIDDING_DOCUMENTARY",
+                    "DOC_TYPE_FINANCIAL_ATTEND_BIDDING_DOCUMENTARY"));
+
+            docs = repository.findByRefTypeAndRefIdAndStatusAll(refType, refId, createBy, Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED), docTypeSubmitPortal, pageable);
+        }
+        List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
+
         for (DocumentDto item : dtos){
-            String key = item.getType().concat(item.getCreateBy());
+            String key = item.getType().concat(item.getCreateBy()).concat(item.getBiddingPackageCode());
             Integer documentDto = getUploadDocument(cid, uid, key, "PORTAL");
             item.setCount(documentDto);
 
             List<StateHistory> stateHistory = stateHistoryRepository.findByCompanyIdAndRefTypeAndRefIdOrderByCreateDateDesc(
-                    cid, Document.class.getSimpleName(), item.getCreateBy().concat(item.getBiddingPackageCode()).concat(item.getType()).concat(documentDto.toString()));
+                    cid, Document.class.getSimpleName(), createBy.concat(refId).concat(item.getType()).concat(documentDto.toString()));
             List<HistoryDocumentDto> histoties = new ArrayList<>();
             if (stateHistory.size() > 0){
                 item.setReason(stateHistory.get(0).getContent());
@@ -1077,7 +1101,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         List<Document> docs = repository.findByIdIn(ids);
         // check enough type of document
         for (Document doc : docs) {
-            doc.setStatus(Constants.ENTITY_INACTIVE);
+            doc.setStatus(Constants.STATE_COMPLETED);
             doc.setSubmitPerson(vendorCode);
 
             DocumentDto documentDto = trackingUpload(cid, doc.getCreateBy(), doc.getId(), vendorCode, "PORTAL");
@@ -1200,17 +1224,17 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
     public DocumentDto trackingUpload(Long companyId, String userId, String id, String vendorCode, String source) {
         Document document = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
-
+        String key = document.getType().concat(document.getCreateBy()).concat(document.getBiddingPackageCode());
         ActionHistory actionHistory = actionHistoryRepository.findByTypeAndRefTypeAndRefIdAndContentTypeAndContentId(
                 ActionTypeEnum.UPLOAD.getValue(),
-                Document.class.getSimpleName(), id,
+                Document.class.getSimpleName(), key,
                 Document.class.getSimpleName(), vendorCode
         ).orElse(
                 ActionHistory.builder()
                         .count(1)
                         .type(ActionTypeEnum.UPLOAD.getValue())
                         .refType(Document.class.getSimpleName())
-                        .refId(id)
+                        .refId(key)
                         .contentType(Document.class.getSimpleName())
                         .contentId(vendorCode)
                         .source(source)

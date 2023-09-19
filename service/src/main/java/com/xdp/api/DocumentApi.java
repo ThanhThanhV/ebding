@@ -66,6 +66,21 @@ public class DocumentApi extends BaseApi<Document, String> {
         }
     }
 
+    @GetMapping(value = "/history/{refType}/{refId}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity historyFilterByRef(@RequestHeader("cid") Long cid,
+                                     @RequestHeader("uid") String uid,
+                                     @PathVariable("refType") String refType,
+                                     @PathVariable("refId") String refId,
+                                     @RequestParam(required = false) String createBy,
+                                     Pageable pageable) {
+        try {
+            return ResponseUtils.handlerSuccess(documentService.historyFilterByRef(cid, uid, refType, refId, createBy, pageable));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
     @GetMapping(value = "/{refType}/{refId}/signed")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getSignedByRefId(@RequestHeader("cid") Long cid,

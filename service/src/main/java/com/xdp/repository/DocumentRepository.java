@@ -28,6 +28,16 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "and doc.state <> 'Completed' " +
             "order by doc.createDate asc ")
     Page<Document> findByRefTypeAndRefIdAndStatus(String refType, String refId, String createBy, Integer status, Set<String> docTypeSubmitPortal, Pageable pageable);
+
+    @Query(value = "select doc from Document doc " +
+            "where doc.refType = :refType " +
+            "and doc.refId = :refId " +
+            "and (doc.createBy = :createBy or COALESCE(:createBy, '#') = '#') " +
+            "and doc.status in :status " +
+            "and (doc.type is null or doc.type not in :docTypeSubmitPortal or (doc.type in :docTypeSubmitPortal and doc.state = 'Attended')) " +
+            "and doc.state <> 'Completed' " +
+            "order by doc.createDate asc ")
+    Page<Document> findByRefTypeAndRefIdAndStatusAll(String refType, String refId, String createBy, Set<Integer> status, Set<String> docTypeSubmitPortal, Pageable pageable);
     @Query(value = "select doc from Document doc " +
             "where doc.refType = :refType " +
             "and doc.refId = :refId " +
