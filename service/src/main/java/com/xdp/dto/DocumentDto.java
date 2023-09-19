@@ -11,6 +11,7 @@ import org.apache.tomcat.util.json.JSONParser;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
+import java.util.List;
 
 @Data
 @Builder
@@ -51,6 +52,8 @@ public class DocumentDto {
     private String lastFileId;
     private Integer count;
     private String reason;
+    private String length;
+    private List<HistoryDocumentDto> history;
 
     public Integer getDownCount() {
         if (downCount == null) return 0;

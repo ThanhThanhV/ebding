@@ -15,6 +15,7 @@ public enum BpVendorStateEnum {
     IN_PROGRESS("IN_PROGRESS"), // đang nộp hồ sơ, đã xác nhận tham gia gói thầu
     CANCELED("CANCELED"), // hủy
     REJECTED("REJECTED"), // từ chối
+    RECALL("RECALL"), // Thu hồi
     APPROVED("APPROVED"); // Xác nhận, đã nộp xong hồ sơ
 
     private final String value;
@@ -38,6 +39,7 @@ public enum BpVendorStateEnum {
                 NO_ACCOUNT.getValue(),
                 PENDING.getValue(),
                 IN_PROGRESS.getValue(),
+                RECALL.getValue(),
                 APPROVED.getValue());
     }
 
