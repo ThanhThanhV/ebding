@@ -268,7 +268,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                     dto.setUid(biddingPackageOptional.get().getCreateBy());
                     dto.setDataNoti(dataNoti);
                     dto.setMap(map);
-                    applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
+                    applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
                 }
             }
             return "success";
@@ -302,7 +302,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                     dto.setUid(biddingPackageOptional.get().getCreateBy());
                     dto.setDataNoti(dataNoti);
                     dto.setMap(map);
-                    applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(companyId, dto));
+                    applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
                 }
             }
             return "success";
