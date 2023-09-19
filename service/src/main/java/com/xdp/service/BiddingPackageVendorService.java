@@ -552,7 +552,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         String uri = String.format("%s/vendor/by-tax/%s", vendorUrl, biddingPackageVendor.getTaxIdentificationNumber());
         Object data = httpRequestService.getRequest(vendorKey, companyId, "system", uri);
 
-        Log.info("mappingVendor ==> ", data.toString());
+        Log.info("mappingVendor ==> ", data == null ? "null": data.toString());
 
         if (data != null) {
             // nếu có mã số thuế, truyển sang trạng thái chưa có tài khoản
