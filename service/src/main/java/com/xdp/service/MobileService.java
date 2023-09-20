@@ -60,9 +60,10 @@ public class MobileService extends BasePortalService implements Loggable {
     public Page<PurchaseRequisitionDto> filterPR(Long companyId, String uid, String query, List<String> priority, List<String> requesterUnit,
                                                  List<String> prType, List<String> requester, List<String> state, String from, String to,
                                                  List<String> costEstimateProcessing,
+                                                 List<String> buyerCodes,
                                                  Pageable pageable) throws ParseException {
         return purchaseRequisitionService.filter(companyId, uid, query, priority,
-                requesterUnit, prType, requester, state, from, to, costEstimateProcessing, pageable);
+                requesterUnit, prType, requester, state, from, to, costEstimateProcessing, buyerCodes, pageable);
     }
 
     public PurchaseRequisitionDto findOnePR(Long companyId, String userId, String id) {
@@ -73,13 +74,14 @@ public class MobileService extends BasePortalService implements Loggable {
     public Page<BiddingPackageDto> filterBP(Long companyId, String userId, String query, List<String> state, List<String> partState,
                                             List<String> code, List<String> biddingType, List<String> vendorSelectionMethod,
                                             List<String> contractType, List<String> biddingPackageType, List<String> prNumbers,
+                                            List<String> buyerCodes,
                                             Integer canceled, Integer canCancel, Boolean canCreateDocumentary,
                                             Date closeTimeStart,
                                             Date closeTimeEnd,
                                             Integer sortRecord,
                                             Pageable pageable) {
         return biddingPackageService.filter(companyId, userId, query, state, partState, code, biddingType,
-                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel, canCreateDocumentary, closeTimeStart, closeTimeEnd, sortRecord, pageable);
+                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel, canCreateDocumentary, closeTimeStart, closeTimeEnd, sortRecord, buyerCodes, pageable);
     }
 
     @Transactional(readOnly = true)

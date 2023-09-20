@@ -58,7 +58,7 @@ public class PurchaseRequisitionService implements Loggable {
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
                                                List<String> prType, List<String> requester, List<String> state, String from, String to,
-                                               List<String> costEstimateProcessing,
+                                               List<String> costEstimateProcessing, List<String> buyerCodes,
                                                Pageable pageable) throws ParseException {
 //        from date of creating pr
         Date fromDate = null;
@@ -73,6 +73,9 @@ public class PurchaseRequisitionService implements Loggable {
         }
         if (requesterUnit == null || requesterUnit.isEmpty()) {
             requesterUnit = null;
+        }
+        if (buyerCodes == null || buyerCodes.isEmpty()) {
+            buyerCodes = null;
         }
         if (prType == null || prType.isEmpty()) {
             prType = null;
@@ -96,7 +99,7 @@ public class PurchaseRequisitionService implements Loggable {
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, PurchaseRequisition.class.getSimpleName());
 
         Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filter(companyId, query,
-                priority, prType, requester, requesterUnit, state, fromDate, toDate, costEstimateProcessing,
+                priority, prType, requester, requesterUnit, state, buyerCodes, fromDate, toDate, costEstimateProcessing,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable);
 

@@ -33,6 +33,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and (pa.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
             "  and (pa.prNumbers in (:prNumbers) or COALESCE(:prNumbers, '#') = '#')" +
+            "  and (pa.buyer in (:buyerCodes) or COALESCE(:buyerCodes, '#') = '#')" +
             "  and ((pa.partCodes <> pa.currentPartCodes or pa.state = 'CANCEL') or COALESCE(:isCanceled, 0) = 0) " +
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.filterCloseTime IS NULL or pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
@@ -45,7 +46,9 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     Page<BiddingPackage> filterDesc(@Param("companyId") Long companyId, @Param("query") String query,
                                     @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
                                     @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
-                                    @Param("biddingPackageType") List<String> biddingPackageType, @Param("prNumbers") List<String> prNumbers,
+                                    @Param("biddingPackageType") List<String> biddingPackageType,
+                                    @Param("prNumbers") List<String> prNumbers,
+                                    @Param("buyerCodes") List<String> buyerCodes,
                                     Integer isCanceled,
                                     Integer canCancel,
                                     String overCostEstimate,
@@ -72,6 +75,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and (pa.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
             "  and (pa.prNumbers in (:prNumbers) or COALESCE(:prNumbers, '#') = '#')" +
+            "  and (pa.buyer in (:buyerCodes) or COALESCE(:buyerCodes, '#') = '#')" +
             "  and ((pa.partCodes <> pa.currentPartCodes or pa.state = 'CANCEL') or COALESCE(:isCanceled, 0) = 0) " +
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.filterCloseTime BETWEEN :closeTimeStart AND :closeTimeEnd) " +
@@ -84,7 +88,9 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     Page<BiddingPackage> filterAsc(@Param("companyId") Long companyId, @Param("query") String query,
                                    @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
                                    @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
-                                   @Param("biddingPackageType") List<String> biddingPackageType, @Param("prNumbers") List<String> prNumbers,
+                                   @Param("biddingPackageType") List<String> biddingPackageType,
+                                   @Param("prNumbers") List<String> prNumbers,
+                                   @Param("buyerCodes") List<String> buyerCodes,
                                    Integer isCanceled,
                                    Integer canCancel,
                                    String overCostEstimate,
@@ -113,6 +119,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and (pa.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
             "  and (pa.prNumbers in (:prNumbers) or COALESCE(:prNumbers, '#') = '#')" +
+            "  and (pa.buyer in (:buyerCodes) or COALESCE(:buyerCodes, '#') = '#')" +
             "  and ((pa.partCodes <> pa.currentPartCodes or pa.state = 'CANCEL') or COALESCE(:isCanceled, 0) = 0) " +
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
@@ -125,7 +132,9 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     Page<BiddingPackage> filterByPartDesc(@Param("companyId") Long companyId, @Param("query") String query,
                                           @Param("state") List<String> state, @Param("biddingType") List<String> biddingType, @Param("partState") List<String> partState,
                                           @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
-                                          @Param("biddingPackageType") List<String> biddingPackageType, @Param("prNumbers") List<String> prNumbers,
+                                          @Param("biddingPackageType") List<String> biddingPackageType,
+                                          @Param("prNumbers") List<String> prNumbers,
+                                          @Param("buyerCodes") List<String> buyerCodes,
                                           Integer isCanceled,
                                           Integer canCancel,
                                           String overCostEstimate,
@@ -154,6 +163,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "  and (pa.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and (pa.biddingPackageType in (:biddingPackageType) or COALESCE(:biddingPackageType, '#') = '#') " +
             "  and (pa.prNumbers in (:prNumbers) or COALESCE(:prNumbers, '#') = '#')" +
+            "  and (pa.buyer in (:buyerCodes) or COALESCE(:buyerCodes, '#') = '#')" +
             "  and ((pa.partCodes <> pa.currentPartCodes or pa.state = 'CANCEL') or COALESCE(:isCanceled, 0) = 0) " +
             "  and (pa.currentPartCodes IS NOT NULL or COALESCE(:canCancel, 0) = 0) " +
             "  and (pa.overCostEstimate = (:overCostEstimate) or COALESCE(:overCostEstimate, '#') = '#') " +
@@ -166,7 +176,9 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     Page<BiddingPackage> filterByPartAsc(@Param("companyId") Long companyId, @Param("query") String query,
                                          @Param("state") List<String> state, @Param("biddingType") List<String> biddingType, @Param("partState") List<String> partState,
                                          @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
-                                         @Param("biddingPackageType") List<String> biddingPackageType, @Param("prNumbers") List<String> prNumbers,
+                                         @Param("biddingPackageType") List<String> biddingPackageType,
+                                         @Param("prNumbers") List<String> prNumbers,
+                                         @Param("buyerCodes") List<String> buyerCodes,
                                          Integer isCanceled,
                                          Integer canCancel,
                                          String overCostEstimate,
