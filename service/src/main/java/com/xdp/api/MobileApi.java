@@ -72,12 +72,14 @@ public class MobileApi {
     public ResponseEntity filter(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
                                  @RequestParam(required = false) String query, @RequestParam(required = false) List<String> priority,
                                  @RequestParam(required = false) List<String> requesterUnit, @RequestParam(required = false) List<String> prType,
-                                 @RequestParam(required = false) List<String> requester, @RequestParam(required = false) List<String> state,
+                                 @RequestParam(required = false) List<String> requester,
+                                 @RequestParam(required = false) List<String> state,
+                                 @RequestParam(required = false) List<String> buyerCodes,
                                  @RequestParam(required = false) String from, @RequestParam(required = false) String to,
                                  @RequestParam(required = false) List<String> costEstimateProcessing, Pageable pageable) {
         try {
             return ResponseUtils.handlerSuccess(mobileService.filterPR(companyId, uid, query, priority,
-                    requesterUnit, prType, requester, state, from, to, costEstimateProcessing, pageable));
+                    requesterUnit, prType, requester, state, from, to, costEstimateProcessing, buyerCodes, pageable));
         } catch (ParseException ex) {
             return ResponseUtils.handlerException(ex);
         }
@@ -103,6 +105,7 @@ public class MobileApi {
                                  @RequestParam(required = false) List<String> contractType,
                                  @RequestParam(required = false) List<String> biddingPackageType,
                                  @RequestParam(required = false) List<String> prNumbers,
+                                 @RequestParam(required = false) List<String> buyerCodes,
                                  @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date closeTimeStart,
                                  @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date closeTimeEnd,
                                  @RequestParam(required = false, defaultValue = "1") Integer sortRecord,
@@ -111,7 +114,7 @@ public class MobileApi {
                                  @RequestParam(required = false) Boolean canCreateDocumentary,
                                  Pageable pageable) {
         return ResponseUtils.handlerSuccess(mobileService.filterBP(companyId, userId, query, state, partState, code, biddingType,
-                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel, canCreateDocumentary, closeTimeStart, closeTimeEnd, sortRecord, pageable));
+                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, canceled, canCancel, canCreateDocumentary, closeTimeStart, closeTimeEnd, sortRecord, pageable));
     }
 
     @GetMapping("/bidding-package/{code}")

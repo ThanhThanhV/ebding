@@ -43,6 +43,7 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) List<String> contractType,
                                  @RequestParam(required = false) List<String> biddingPackageType,
                                  @RequestParam(required = false) List<String> prNumbers,
+                                 @RequestParam(required = false) List<String> buyerCodes,
                                  @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date closeTimeStart,
                                  @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date closeTimeEnd,
                                  @RequestParam(required = false, defaultValue = "1") Integer sortRecord,
@@ -51,7 +52,10 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) Boolean canCreateDocumentary,
                                  Pageable pageable) {
         return ResponseUtils.handlerSuccess(biddingPackageService.filter(companyId, userId, query, state, partState, code, biddingType,
-                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel, canCreateDocumentary, closeTimeStart, closeTimeEnd, sortRecord, pageable));
+                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled,
+                canCancel, canCreateDocumentary, closeTimeStart, closeTimeEnd, sortRecord,
+                buyerCodes,
+                pageable));
     }
 
     @GetMapping("/{code}")
