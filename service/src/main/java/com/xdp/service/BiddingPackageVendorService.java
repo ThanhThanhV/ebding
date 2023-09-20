@@ -406,7 +406,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
             applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
             // event to check vendor exist
-            applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
+//            applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
 
             return entity;
 
@@ -552,6 +552,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         String uri = String.format("%s/vendor/by-tax/%s", vendorUrl, biddingPackageVendor.getTaxIdentificationNumber());
         Object data = httpRequestService.getRequest(vendorKey, companyId, "system", uri);
 
+        Log.info("mappingVendor ==> ", data == null ? "null": data.toString());
+
         if (data != null) {
             // nếu có mã số thuế, truyển sang trạng thái chưa có tài khoản
             VendorDto vendorDto = MapperUtils.map(data, VendorDto.class);
@@ -591,6 +593,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     mappers.put("taxIdentificationNumber", biddingPackageVendor.getTaxIdentificationNumber());
                     mappers.put("shortName", biddingPackageVendor.getShortName());
                     mappers.put("addressVendor", biddingPackageVendor.getAddressVendor());
+
+                    Log.info("mappingVendor ==> send helpdesk", mappers.toString());
 
                     // fill data
                     ResponseEntity res = fillData(companyId, biddingPackageVendor);
@@ -632,6 +636,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         mappers.put("taxIdentificationNumber", biddingPackageVendor.getTaxIdentificationNumber());
         mappers.put("representative", biddingPackageVendor.getRepresentative());
         mappers.put("state", showLocale(biddingPackageVendor.getStateDisplay()));
+
+        Log.info("mappingVendor ==> send buyer", mappers.toString());
 
         Map<String, List<String>> vendorEmails = new HashMap<>();
         vendorEmails.put(EMAILS_KEY, Arrays.asList(biddingPackageVendor.getEmail()));
@@ -1142,5 +1148,13 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             }
 
         }
+    }
+
+    public Object verifyVendor(Long cid, String uid, String id) {
+        BiddingPackageVendor biddingPackageVendor = repository.findById(id).orElseThrow(() -> new BusinessException(BusinessCode.not_found));
+
+        mappingVendor(cid, biddingPackageVendor);
+
+        return biddingPackageVendor;
     }
 }

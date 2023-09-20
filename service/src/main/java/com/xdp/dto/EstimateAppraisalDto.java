@@ -51,4 +51,6 @@ public class EstimateAppraisalDto {
     private String updateBy;
     private Date modifiedDate;
     private Long version;
+    private String reportNumber; // số báo cáo/biên bản
+
 }
