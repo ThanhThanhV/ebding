@@ -50,6 +50,8 @@ public class EaCreateUpdateCommand implements Serializable {
     private String decisionNo;
     private String authorLevel;
     private Date decisionPublishDate;
+    private String reportNumber;
+
     private List<EaDecisionCreateCommand> decisions;
 
     @Data
