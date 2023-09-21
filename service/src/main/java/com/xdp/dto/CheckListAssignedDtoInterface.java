@@ -1,6 +1,8 @@
 package com.xdp.dto;
 
 
+import java.util.Date;
+
 public interface CheckListAssignedDtoInterface {
     String getId();
     String getBiddingPackageCode();
@@ -13,4 +15,5 @@ public interface CheckListAssignedDtoInterface {
     String getState();
     String getUserId();
     String getUserState();
+    Date getCreateDate();
 }
