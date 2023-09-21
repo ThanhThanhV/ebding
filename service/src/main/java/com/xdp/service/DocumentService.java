@@ -845,7 +845,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 if (List.of(
                         RequestHistoryStateEnum.RETURNED.getValue(),
                         RequestHistoryStateEnum.DRAFT.getValue()).contains(oldRequestHistory.getState())
-                        && oldRequestHistory.getRequester().equals(documentAction.getRequester())
+                        && oldRequestHistory.getRequester().equals(uid)
                 ) {
                     pushEoSession = oldRequestHistory.getRefSession() == null ? oldRequestHistory.getId() : oldRequestHistory.getRefSession();
                 }

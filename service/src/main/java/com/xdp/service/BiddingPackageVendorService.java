@@ -78,7 +78,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     @Value("${nspace.templateId:nothing}")
     public String templateExcelId;
 
-    @Value("${nspace.service.storage.URL_BSR:nothing}")
+    @Value("${nspace.service.storage.URL_BSR}")
     public String storageURL;
 
     @Value("${nspace.service.storage.key:nothing}")
