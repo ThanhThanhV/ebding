@@ -17,5 +17,6 @@ import java.util.Set;
 public class VendorInfoQuotationDto {
     private String vendorCode;
     private String vendorName;
+    private String vendorShortName;
     private Set<String> partCode;
 }
