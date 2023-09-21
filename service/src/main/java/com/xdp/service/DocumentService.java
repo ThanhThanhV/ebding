@@ -213,7 +213,35 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             docs = repository.findByRefTypeAndRefIdAndStatus(refType, refId, createBy, Constants.ENTITY_ACTIVE, docTypeSubmitPortal, pageable);
         }
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
+        List<DocumentDto> result = new ArrayList<>();
+        Set<String> documentTypes = new HashSet<>();
+        Map<String, Integer> documentTypesCount = new HashMap<>();
+        Map<String, String> reasonLast = new HashMap<>();
+        for (DocumentDto item : dtos) {
+            documentTypes.add(item.getType());
+            String key = item.getType().concat(item.getCreateBy()).concat(refId);
+            Integer count = getUploadDocument(cid, uid, key, "PORTAL");
+            documentTypesCount.put(item.getType(), count);
+            reasonLast.put(item.getType(), "");
+            item.setCount(count);
+        }
 
+        for (String item : documentTypes) {
+            DocumentDto documentDto = new DocumentDto();
+            documentDto.setType(item);
+            for (int i = 0; i < documentTypesCount.get(item); i++) {
+
+                List<StateHistory> stateHistory = stateHistoryRepository.findByCompanyIdAndRefTypeAndRefIdOrderByCreateDateDesc(
+                        cid, Document.class.getSimpleName(), createBy.concat(refId).concat(item).concat(String.valueOf(i + 1)));
+                if (stateHistory.size() > 0) {
+                    reasonLast.put(item, stateHistory.get(stateHistory.size() - 1).getContent());
+                }
+            }
+        }
+
+        for (DocumentDto item : dtos) {
+            item.setReason(reasonLast.get(item.getType()));
+        }
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
     }
 
