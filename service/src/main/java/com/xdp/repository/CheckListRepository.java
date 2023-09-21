@@ -19,20 +19,20 @@ public interface CheckListRepository extends BaseRepo<CheckList, String> {
 
     @Query(value = "SELECT c.id as id, c.biddingPackageCode as biddingPackageCode, c.refType as refType, c.refId as refId," +
             "c.requireDone as requireDone, c.payload as payload, c.title as title, c.content as content, c.state as state, " +
-            "o.userId as userId, o.state as userState " +
+            "o.userId as userId, o.state as userState, c.createDate as createDate " +
             "from CheckList c " +
             "left join ObjectAssign o " +
             "on (o.refType = 'CheckList' and o.refId = c.id) " +
             "where c.companyId = :companyId " +
             "and o.userId = :uid " +
             "and (o.state in (:states) or COALESCE(:states, '#') = '#') " +
-            "and (c.refId = :biddingPackageCode or COALESCE(:biddingPackageCode, '#') = '#') " +
-            "and (c.refId = :prNumber or COALESCE(:prNumber, '#') = '#') " +
+            "and (c.refId in (:biddingPackageCode) or c.biddingPackageCode in (:biddingPackageCode) or COALESCE(:biddingPackageCode, '#') = '#') " +
+            "and (c.refId in (:prNumber) or COALESCE(:prNumber, '#') = '#') " +
             "and ((lower(c.title)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "order by c.createDate desc " +
             "")
     Page<CheckListAssignedDtoInterface> findByCompanyIdAndAssigneePaging(Long companyId, String uid, List<String> states,
-                                                                         String biddingPackageCode, String prNumber,
+                                                                         List<String> biddingPackageCode, List<String> prNumber,
                                                                          String query, Pageable pageable);
 
     @Query(value = "SELECT count(c.id) " +

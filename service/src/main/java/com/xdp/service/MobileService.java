@@ -133,9 +133,9 @@ public class MobileService extends BasePortalService implements Loggable {
         return biddingPackageVendorService.changeState(cid, uid, id, cmd);
     }
 
-    public Page<CheckListDto> checklistAssigneds(Long cid, String uid, List<String> states, Map<String, Object> params,
-                                                 Pageable pageable) {
-        return checkListService.assigned(cid, uid, states, params, pageable);
+    public Page<CheckListDto> checklistAssigneds(Long cid, String uid, List<String> states, List<String> biddingPackageCode,
+                                                 List<String> prNumber, Map<String, Object> params, Pageable pageable) {
+        return checkListService.assigned(cid, uid, states, biddingPackageCode, prNumber, params, pageable);
     }
 
     public HashMap checklistAssignSum(Long cid, String uid, List<String> states) {
