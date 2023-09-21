@@ -163,7 +163,7 @@ public class MobileApi {
                                      @RequestHeader("uid") String uid,
                                      @PathVariable("refType") String refType,
                                      @PathVariable("refId") String refId,
-                                     @RequestParam(required = false, defaultValue = "") String createBy,
+                                     @RequestParam(required = false) String createBy,
                                      Pageable pageable) {
         try {
             return ResponseUtils.handlerSuccess(mobileService.filterByRefBP(cid, uid, refType, refId, createBy, pageable));
