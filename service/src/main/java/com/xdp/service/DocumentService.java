@@ -216,6 +216,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
         return new PageImpl<>(dtos, pageable, docs.getTotalElements());
     }
+
     public Page<DocumentDto> historyFilterByRef(Long cid, String uid, String refType, String refId, String createBy, Pageable pageable) {
         Page<Document> docs;
         if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
@@ -237,31 +238,40 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             docs = repository.findByRefTypeAndRefIdAndStatusAll(refType, refId, createBy, Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED), docTypeSubmitPortal, pageable);
         }
         List<DocumentDto> dtos = MapperUtils.map(docs.getContent(), DocumentDto.class);
-
-        for (DocumentDto item : dtos){
-            String key = item.getType().concat(item.getCreateBy()).concat(item.getBiddingPackageCode());
-            Integer documentDto = getUploadDocument(cid, uid, key, "PORTAL");
-            item.setCount(documentDto);
-
-            List<StateHistory> stateHistory = stateHistoryRepository.findByCompanyIdAndRefTypeAndRefIdOrderByCreateDateDesc(
-                    cid, Document.class.getSimpleName(), createBy.concat(refId).concat(item.getType()).concat(documentDto.toString()));
-            List<HistoryDocumentDto> histoties = new ArrayList<>();
-            if (stateHistory.size() > 0){
-                item.setReason(stateHistory.get(0).getContent());
-                int  i = stateHistory.size();
-                for (StateHistory history : stateHistory){
-                    HistoryDocumentDto dto = new HistoryDocumentDto();
-                    dto.setReason(history.getContent());
-                    dto.setCreateDate(history.getCreateDate());
-                    dto.setNumber(i);
-                    histoties.add(dto);
-                    i--;
-                }
-                item.setHistory(histoties);
-            }
+        List<DocumentDto> result = new ArrayList<>();
+        Set<String> documentTypes = new HashSet<>();
+        Map<String, Integer> documentTypesCount = new HashMap<>();
+        for (DocumentDto item : dtos) {
+            documentTypes.add(item.getType());
+            String key = item.getType().concat(item.getCreateBy()).concat(refId);
+            Integer count = getUploadDocument(cid, uid, key, "PORTAL");
+            documentTypesCount.put(item.getType(), count);
         }
 
-        return new PageImpl<>(dtos, pageable, docs.getTotalElements());
+        for (String item : documentTypes) {
+            String key = item.concat(createBy).concat(refId);
+            DocumentDto documentDto = new DocumentDto();
+            documentDto.setType(item);
+            List<HistoryDocumentDto> histoties = new ArrayList<>();
+            for (int i = 0; i < documentTypesCount.get(item); i++) {
+
+                List<StateHistory> stateHistory = stateHistoryRepository.findByCompanyIdAndRefTypeAndRefIdOrderByCreateDateDesc(
+                        cid, Document.class.getSimpleName(), createBy.concat(refId).concat(item).concat(String.valueOf(i + 1)));
+                if (stateHistory.size() > 0) {
+                    for (StateHistory history : stateHistory) {
+                        HistoryDocumentDto dto = new HistoryDocumentDto();
+                        dto.setReason(history.getContent());
+                        dto.setCreateDate(history.getCreateDate());
+                        dto.setNumber(i + 1);
+                        histoties.add(dto);
+                    }
+                }
+            }
+            documentDto.setHistory(histoties);
+            result.add(documentDto);
+        }
+
+        return new PageImpl<>(result, pageable, result.size());
     }
 
     public Page<DocumentDto> filterSignedByRef(String refType, String refId, String contentType, String contentId, Pageable pageable) {
@@ -1106,7 +1116,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             DocumentDto documentDto = trackingUpload(cid, doc.getCreateBy(), doc.getId(), vendorCode, "PORTAL");
             HashMap<String, Object> changeCmd = new HashMap<>() {{
-                put("refType", Document.class.getSimpleName() );
+                put("refType", Document.class.getSimpleName());
                 put("refId", doc.getCreateBy().concat(doc.getBiddingPackageCode()).concat(doc.getType()).concat(documentDto.getCount().toString()));
                 put("state", doc.getState());
                 put("executedPerson", doc.getCreateBy());
