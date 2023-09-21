@@ -9,6 +9,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import javax.persistence.Column;
+import java.util.Date;
 
 @Data
 @Builder
@@ -29,6 +30,7 @@ public class CheckListDto {
     private String state;
     private String userState;
     private String userId;
+    private Date createDate;
 
     public String getLastState() {
         if (this.state.equals(CheckListStateEnum.COMPLETED.getValue())) {

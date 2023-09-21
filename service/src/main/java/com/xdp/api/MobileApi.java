@@ -233,9 +233,12 @@ public class MobileApi {
     public ResponseEntity checklistAssigneds(@RequestHeader("cid") Long cid,
                                              @RequestHeader("uid") String uid,
                                              @RequestParam(required = false) List<String> states,
+                                             @RequestParam(required = false) List<String> biddingPackageCode,
+                                             @RequestParam(required = false) List<String> prNumber,
                                              @RequestParam(required = false) Map<String, Object> params,
                                              Pageable pageable) {
-        return ResponseUtils.handlerSuccess(mobileService.checklistAssigneds(cid, uid, states, params, pageable));
+        return ResponseUtils.handlerSuccess(mobileService.checklistAssigneds(
+                cid, uid, states, biddingPackageCode, prNumber, params, pageable));
     }
 
     @GetMapping("/check-list/assigned/sum")
