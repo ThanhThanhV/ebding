@@ -16,5 +16,6 @@ import java.util.Date;
 public class HistoryDocumentDto {
     private Integer number;
     private Date createDate;
+    private Date recallDate;
     private String reason;
 }

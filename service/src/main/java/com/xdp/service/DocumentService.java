@@ -292,6 +292,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         HistoryDocumentDto dto = new HistoryDocumentDto();
                         dto.setReason(history.getContent());
                         dto.setCreateDate(history.getCreateDate());
+                        dto.setRecallDate(history.getModifiedDate());
                         dto.setNumber(i + 1);
                         histoties.add(dto);
                     }
