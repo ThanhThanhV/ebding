@@ -40,4 +40,6 @@ public class BiddingReportCommand implements Serializable {
     private String evaluationDate; // lý do
     private String additionalContent; // lý do
     private String reportNumber;
+    private String evaluationMethods;
+    private String supplement;
 }
