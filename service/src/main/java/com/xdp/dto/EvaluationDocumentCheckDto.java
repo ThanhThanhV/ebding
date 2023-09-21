@@ -20,6 +20,7 @@ public class EvaluationDocumentCheckDto {
     private String biddingCode;
     private String vendorCode;
     private String vendorName;
+    private String vendorShortName;
     private String partCode;
     private String status;
     private Boolean isDone;
