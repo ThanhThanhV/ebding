@@ -24,6 +24,7 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
     List<BiddingPackageVendor> findByBiddingPackageCodeAndIdNotIn(String biddingPackageCode, List<String> ids);
 
     List<BiddingPackageVendor> findByBiddingPackageCodeIn(Set<String> biddingPackageCode);
+    List<BiddingPackageVendor> findByBiddingPackageCodeInOrderByCreateDateAsc(Set<String> biddingPackageCode);
 
     @Query(value = "select bpv " +
             "from BiddingPackageVendor bpv " +

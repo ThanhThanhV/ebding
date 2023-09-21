@@ -88,4 +88,5 @@ public class EstimateAppraisal extends PersistableEntity<String> {
     private String authorLevel;
     //    ngay ban hanh
     private Date decisionPublishDate;
+    private String reportNumber; // số báo cáo/biên bản
 }

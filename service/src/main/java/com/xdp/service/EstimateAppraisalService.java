@@ -177,6 +177,7 @@ public class EstimateAppraisalService implements Loggable {
                 .decisionNo(command.getDecisionNo())
                 .authorLevel(command.getAuthorLevel())
                 .decisionPublishDate(command.getDecisionPublishDate())
+                .reportNumber(command.getReportNumber())
                 .createBy(actorId)
                 .build();
 
@@ -228,6 +229,7 @@ public class EstimateAppraisalService implements Loggable {
         estimateAppraisal.setUpdateBy(actorId);
         estimateAppraisal.setModifiedDate(Date.from(Instant.now()));
         estimateAppraisal.setEvaluationResult(command.getEvaluationResult());
+        estimateAppraisal.setReportNumber(command.getReportNumber());
         return estimateAppraisalRepository.save(estimateAppraisal);
     }
 

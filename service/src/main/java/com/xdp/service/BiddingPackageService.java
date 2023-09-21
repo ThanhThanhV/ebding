@@ -145,7 +145,7 @@ public class BiddingPackageService implements Loggable {
                                           Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary,
                                           Date closeTimeStart,
                                           Date closeTimeEnd,
-                                          Integer sortRecord,
+                                          Integer sortRecord, List<String> buyerCodes,
                                           Pageable pageable) {
 
         if (StringUtils.isEmpty(query)) {
@@ -176,6 +176,10 @@ public class BiddingPackageService implements Loggable {
 
         if (prNumbers == null || prNumbers.isEmpty()) {
             prNumbers = null;
+        }
+
+        if (buyerCodes == null || buyerCodes.isEmpty()) {
+            buyerCodes = null;
         }
 
         if (isCanceled != null && isCanceled != 1) isCanceled = null;
@@ -216,13 +220,13 @@ public class BiddingPackageService implements Loggable {
         if (closeTimeEnd == null && closeTimeStart == null) {
             if (partState == null) {
                 pagedBiddingPackage = biddingPackageRepository.filterDesc(companyId, query, state, biddingType,
-                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
+                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, isCanceled, canCancel, overCostEstimate,
                         perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
                         start, end,
                         pageable);
             } else {
                 pagedBiddingPackage = biddingPackageRepository.filterByPartDesc(companyId, query, state, biddingType, partState,
-                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
+                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, isCanceled, canCancel, overCostEstimate,
                         perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
                         start, end,
                         pageable);
@@ -230,13 +234,13 @@ public class BiddingPackageService implements Loggable {
         } else if (sortRecord == 1) {
             if (partState == null) {
                 pagedBiddingPackage = biddingPackageRepository.filterAsc(companyId, query, state, biddingType,
-                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
+                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, isCanceled, canCancel, overCostEstimate,
                         perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
                         start, end,
                         pageable);
             } else {
                 pagedBiddingPackage = biddingPackageRepository.filterByPartAsc(companyId, query, state, biddingType, partState,
-                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, isCanceled, canCancel, overCostEstimate,
+                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, isCanceled, canCancel, overCostEstimate,
                         perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
                         start, end,
                         pageable);
