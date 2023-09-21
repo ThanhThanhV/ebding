@@ -78,6 +78,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .employeeName(i.getEmployeeName())
                     .vendorCode(i.getVendorCode())
                     .vendorName(i.getVendorName())
+                    .vendorShortName(i.getVendorShortName())
                     .biddingCode(i.getBiddingCode())
                     .type(i.getType())
                     .evaluationId(i.getEvaluationId())
@@ -136,10 +137,12 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         int i = 0;
         String vendorName = "";
+        String vendorShortName = "";
         for (BidsBaseInfoDto part : bidsBaseInfoDtos) {
             if (part.getVendorCode().equals(command.getVendorCode())) {
                 i++;
                 vendorName = part.getFormalName();
+                vendorShortName = part.getShortName();
             }
         }
         if (i == 0) {
@@ -173,6 +176,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .employeeName(command.getEmployeeName())
                         .vendorCode(command.getVendorCode())
                         .vendorName(vendorName)
+                        .vendorShortName(vendorShortName)
                         .biddingCode(command.getBiddingCode())
                         .evaluationId(evaluationType.getId())
                         .evaluationType(evaluationType.getEvaluationCode())
@@ -236,12 +240,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             List<EvaluationDocumentCheckDto> listVendor = getByBiddingCode(cid, uid, command.getBiddingCode());
             Set<EvaluationDocumentCheckDto> listVendorFilter = new HashSet<>();
             Map<String, String> mapper = new HashMap<>();
+            Map<String, String> mapperShort = new HashMap<>();
             for (EvaluationDocumentCheckDto item : listVendor) {
                 if (
                         item.getStatus().equals("PASS") &&
                                 item.getIsDone()) {
                     listVendorFilter.add(item);
                     mapper.put(item.getVendorCode(), item.getVendorName());
+                    mapperShort.put(item.getVendorCode(), item.getVendorShortName());
                 }
             }
             // Lấy thông tin từng phần theo vendors
@@ -314,6 +320,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 .employeeName(command.getEmployeeName())
                                 .vendorCode(vendor.getVendorCode())
                                 .vendorName(mapper.get(vendor.getVendorCode()))
+                                .vendorShortName(mapperShort.get(vendor.getVendorCode()))
                                 .biddingCode(command.getBiddingCode())
                                 .evaluationId(evaluationType.getId())
                                 .evaluationType(evaluationType.getEvaluationCode())
@@ -349,6 +356,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
 
             Map<String, String> mapper = new HashMap<>();
+            Map<String, String> mapperShort = new HashMap<>();
             List<EvaluationDocumentCheckDto> listVendorFilter = new ArrayList<>();
             Date now = new Date();
             EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, command.getBiddingCode());
@@ -369,6 +377,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             for (EvaluationDocumentCheckDto item : listVendorFilter) {
                 mapper.put(item.getVendorCode(), item.getVendorName());
+                mapperShort.put(item.getVendorCode(), item.getVendorShortName());
             }
 
 
@@ -403,6 +412,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .employeeName(command.getEmployeeName())
                             .vendorCode(vendor.getVendorCode())
                             .vendorName(mapper.get(vendor.getVendorCode()))
+                            .vendorShortName(mapperShort.get(vendor.getVendorCode()))
                             .biddingCode(command.getBiddingCode())
                             .evaluationId(evaluationType.getId())
                             .evaluationType(evaluationType.getEvaluationCode())
@@ -514,6 +524,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             // lấy danh sách nhà thầu đã gửi báo giá
             List<BidsBaseInfoDto> bidsBaseInfoDtos = new ArrayList<>();
             Map<String, String> listVendors = new HashMap<>();
+            Map<String, String> listVendorShort  = new HashMap<>();
             Map<String, List<String>> listPart = new HashMap<>();
 //            listQuotation = vspPartService.getPart(cid, command.getBiddingCode());
             if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
@@ -537,6 +548,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             getAllEvaluation(cid, uid, command.getBiddingCode(), "KT");
             for (BidsBaseInfoDto item : bidsBaseInfoDtos) {
                 listVendors.put(item.getVendorCode(), item.getFormalName());
+                listVendorShort.put(item.getVendorCode(), item.getShortName());
                 if (listPart.get(item.getVendorCode()) == null) {
                     listPart.put(item.getVendorCode(), List.of(item.getPartCode()));
                 } else {
@@ -599,6 +611,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 .employeeName(command.getEmployeeName())
                                 .vendorCode(vendorCode)
                                 .vendorName(listVendors.get(vendorCode))
+                                .vendorShortName(listVendorShort.get(vendorCode))
                                 .biddingCode(command.getBiddingCode())
                                 .evaluationType(evaluationType.getEvaluationCode())
                                 .evaluationId(evaluationType.getId()) // tạm thời lưu id bên master, a Thắng đang luwu thêm tên
@@ -819,6 +832,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .employeeName(evaluationDocument.getEmployeeName())
                     .vendorCode(evaluationDocument.getVendorCode())
                     .vendorName(evaluationDocument.getVendorName())
+                    .vendorShortName(evaluationDocument.getVendorShortName())
                     .biddingCode(evaluationDocument.getBiddingCode())
                     .type(evaluationDocument.getType())
                     .evaluationId(evaluationDocument.getEvaluationId())
@@ -1161,6 +1175,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .employeeName(e.getEmployeeName())
                         .vendorCode(e.getVendorCode())
                         .vendorName(e.getVendorName())
+                        .vendorShortName(e.getVendorShortName())
                         .biddingCode(e.getBiddingCode())
                         .type(e.getType())
                         .evaluationId(e.getEvaluationId())
@@ -2037,12 +2052,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 //        }
         Set<String> vendorCodes = new HashSet<>();
         Map<String, String> vendorName = new HashMap<>();
+        Map<String, String> vendorShortName = new HashMap<>();
         Map<String, String> partCode = new HashMap<>();
         Map<String, String> partIds = new HashMap<>();
 
         for (EvaluationDocument i : evaluationDocumentList) {
             vendorCodes.add(i.getVendorCode());
             vendorName.put(i.getVendorCode(), i.getVendorName());
+            vendorShortName.put(i.getVendorCode(), i.getVendorShortName());
             partCode.put(i.getVendorCode() + i.getPartCode(), i.getPartCode());
             partIds.put(i.getVendorCode() + i.getPartCode(), i.getId());
         }
@@ -2063,6 +2080,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 dto.setVendorCode(vendorCode);
                 dto.setBiddingCode(biddingCode);
                 dto.setVendorName(vendorName.get(vendorCode));
+                dto.setVendorShortName(vendorShortName.get(vendorCode));
                 dto.setPartCode(partCode.get(part));
                 dto.setId(partIds.get(part));
                 dto.setIsDone(true);
@@ -2233,12 +2251,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<EvaluationDocument> evaluationDocument = repository.findByCompanyIdAndBiddingCodeAndTypeAndFinalEvaluationAndStatusAndActive(cid, biddingCode, "KT", true, Constants.ENTITY_ACTIVE, true);
 
         Map<String, String> vendorName = new HashMap<>();
+        Map<String, String> vendorShortName = new HashMap<>();
         Map<String, Set<String>> vendorPart = new HashMap<>();
         if (evaluationDocument.isEmpty()) {
             throw new BusinessException(ValidationCode.not_found);
         }
         for (EvaluationDocument item : evaluationDocument) {
             vendorName.put(item.getVendorCode(), item.getVendorName());
+            vendorShortName.put(item.getVendorCode(), item.getVendorShortName());
             if (vendorPart.get(item.getVendorCode()) == null) {
                 vendorPart.put(item.getVendorCode(), Set.of(item.getPartCode()));
             } else {
@@ -2252,6 +2272,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             VendorInfoQuotationDto dto = new VendorInfoQuotationDto();
             dto.setVendorCode(item);
             dto.setVendorName(vendorName.get(item));
+            dto.setVendorShortName(vendorShortName.get(item));
             dto.setPartCode(vendorPart.get(item));
             result.add(dto);
         }
@@ -2509,6 +2530,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .employeeName(item.getEmployeeName())
                         .vendorCode(item.getVendorCode())
                         .vendorName(item.getVendorName())
+                        .vendorShortName(item.getVendorShortName())
                         .biddingCode(item.getBiddingCode())
                         .evaluationId(item.getEvaluationId())
                         .evaluationType(item.getEvaluationType())
