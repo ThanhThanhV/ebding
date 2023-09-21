@@ -226,7 +226,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             item.setCount(count);
         }
         if (createBy == null){
-            createBy = "",
+            createBy = "";
         }
         for (String item : documentTypes) {
             DocumentDto documentDto = new DocumentDto();
