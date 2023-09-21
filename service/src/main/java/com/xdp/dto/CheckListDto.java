@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.google.gson.Gson;
 import com.xdp.utils.enums.CheckListStateEnum;
 import lombok.AllArgsConstructor;
@@ -9,6 +10,7 @@ import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
 import javax.persistence.Column;
+import java.text.SimpleDateFormat;
 import java.util.Date;
 
 @Data
@@ -31,6 +33,8 @@ public class CheckListDto {
     private String userState;
     private String userId;
     private Date createDate;
+    @JsonIgnore
+    private Date modifiedDate;
 
     public String getLastState() {
         if (this.state.equals(CheckListStateEnum.COMPLETED.getValue())) {
@@ -45,5 +49,18 @@ public class CheckListDto {
         } catch (Exception e) {
             return new CheckListPayloadDto();
         }
+    }
+
+    public String getCreateDate() {
+        SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy | HH:mm");
+        return formatter.format(createDate).toString();
+    }
+
+    public String getCompleteDate() {
+        if (this.getLastState().equals(CheckListStateEnum.COMPLETED.getValue())) {
+            SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy | HH:mm");
+            return formatter.format(modifiedDate).toString();
+        }
+        return "";
     }
 }
