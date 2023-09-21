@@ -38,6 +38,7 @@ public class BiddingReportDto {
     private String evaluationDate;
     private String additionalContent; // lý do
     private String reportNumber;
+    private String evaluationMethods;
 
     public List<DecideDto> getDecisions() {
         try {
