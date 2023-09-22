@@ -16,4 +16,5 @@ public interface CheckListAssignedDtoInterface {
     String getUserId();
     String getUserState();
     Date getCreateDate();
+    Date getModifiedDate();
 }
