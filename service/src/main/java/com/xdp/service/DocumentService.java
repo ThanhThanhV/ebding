@@ -229,7 +229,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 maxSet.add(count);
             }
         }
-        int max = Collections.max(maxSet);
+        int max = 1;
+        if (maxSet.size()>0){
+            max = Collections.max(maxSet);
+        }
+
         if (createBy == null) {
             createBy = "";
         }
