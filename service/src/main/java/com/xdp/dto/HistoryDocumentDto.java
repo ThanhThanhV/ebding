@@ -15,7 +15,7 @@ import java.util.Date;
 @Log4j2
 public class HistoryDocumentDto {
     private Integer number;
-    private Date createDate;
+    private String createDate;
     private Date recallDate;
     private String reason;
 }

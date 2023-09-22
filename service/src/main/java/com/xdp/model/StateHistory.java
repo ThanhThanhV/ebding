@@ -10,10 +10,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.util.Date;
 
 @Entity
@@ -37,5 +34,6 @@ public class StateHistory extends PersistableEntity<String> {
     private String state; // State
     private String executedPerson; // Id của user thực hiện
     private Date executedAt; // thời gian thực hiện
+    @Column(columnDefinition = "nvarchar(1001)")
     private String content; // thời gian thực hiện
 }
