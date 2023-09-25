@@ -291,13 +291,18 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             documentTypesCount.put(item.getType(), count - 1);
         }
         Map<String, Integer> documentTypesCountMock = new HashMap<>(documentTypesCount);
+
+        for (String i : documentTypesCountMock.keySet()) {
+            documentTypesCountMock.put(i, 1);
+        }
+
         for (DocumentDto item : dtos) {
             for (String i : documentTypesCountMock.keySet()) {
                 int count = documentTypesCountMock.get(i);
 
                 if (item.getType().equals(i)) {
                     documentTypesDate.put(i + count, item.getCreateDate());
-                    count--;
+                    count++;
                 }
 
                 documentTypesCountMock.put(i, count);
