@@ -272,6 +272,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 ).orElse(MapperUtils.map(item, BiddingPackageVendor.class));
 
                 vendor.setFormalName(item.getFormalName());
+                vendor.setAddressVendor(item.getAddressVendor());
                 vendor.setShortName(item.getShortName());
                 vendor.setEmail(item.getEmail());
                 vendor.setPhoneNumber(item.getPhoneNumber());
@@ -383,6 +384,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             map.put("vendorName", entity.getFormalName());
             map.put("biddingPackageCode", biddingPackage.getCode());
             map.put("biddingPackageName", biddingPackage.getName());
+            map.put("addressVendor", entity.getAddressVendor());
             //send notice
             // event to check vendor exist
             applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
@@ -577,6 +579,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             biddingPackageVendor.setCode(vendorDto.getCode());
             biddingPackageVendor.setFormalName(vendorDto.getFormalName());
             biddingPackageVendor.setShortName(vendorDto.getShortName());
+            biddingPackageVendor.setBiddingPackageCode(vendorDto.getAddress());
 
         }
         // nếu không tồn tại mã số thuế, vendor không tồn tại
@@ -1019,6 +1022,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 biddingPackageVendor.setCode(vendor.getCode());
                 biddingPackageVendor.setShortName(vendor.getShortName());
                 biddingPackageVendor.setFormalName(vendor.getFormalName());
+                biddingPackageVendor.setAddressVendor(vendor.getAddress());
                 biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
             }
             repository.saveAll(biddingPackageVendors);

@@ -25,6 +25,7 @@ public class BiddingPackageVendorCreateCommand implements Serializable {
     private String code;
     private String formalName;
     private String shortName;
+    private String addressVendor;
     private String taxIdentificationNumber;
     private String representative; // người đại diện
     private String email;
