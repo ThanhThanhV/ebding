@@ -898,6 +898,7 @@ public class PurchaseRequisitionService implements Loggable {
                 .masterUid(newPurchaseRequisition.getBuyerUid())
                 .title("Tạo gói thầu")
                 .involve(List.of(newPurchaseRequisition.getBuyerUid()))
+                .priority(newPurchaseRequisition.getPriority())
                 .build();
         applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
 

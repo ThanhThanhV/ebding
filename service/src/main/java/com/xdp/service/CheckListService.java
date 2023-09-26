@@ -69,6 +69,7 @@ public class CheckListService implements Loggable {
             checkList.setUpdateBy(uid);
             checkList.setCompanyId(companyId);
             checkList.setState(CheckListStateEnum.PENDING.getValue());
+            checkList.setPriority(payload.getPriority());
 
             newCheckList =  checkListRepository.save(checkList);
 

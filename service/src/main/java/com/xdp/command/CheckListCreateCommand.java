@@ -34,4 +34,5 @@ public class CheckListCreateCommand {
     private String content;
     @NotNull
     private List<String> involve;
+    private String priority = "NORMAL";
 }
