@@ -525,6 +525,7 @@ public class BiddingPackageService implements Loggable {
                 .masterUid(biddingPackage.getCreateBy())
                 .title("Tạo Chủ trương và Tổ triển khai")
                 .involve(List.of(biddingPackage.getCreateBy()))
+                .priority(biddingPackage.getPriority())
                 .build();
         applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
 
