@@ -155,6 +155,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                 .masterUid(response.getCreateBy())
                 .title("Trình ký Chủ trương và Tổ triển khai")
                 .involve(List.of(response.getCreateBy()))
+//                .priority(response.get)
                 .build();
         applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, cid, 0, null, createCheckListDto));
 
