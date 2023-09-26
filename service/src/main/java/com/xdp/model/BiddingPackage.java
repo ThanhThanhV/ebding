@@ -3,6 +3,8 @@ package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
+import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.repository.PurchaseRequisitionRepository;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -15,6 +17,11 @@ import org.hibernate.annotations.Where;
 import javax.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.HashSet;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -209,6 +216,9 @@ public class BiddingPackage extends PersistableEntity<String> {
     private String folderPath;
     private Long grantGroupId; // nhóm quyền
 
+    @Transient
+    private Long priority;
+
     public String getPath() {
         if (this.getFolderPath() != null) return this.getFolderPath();
         else {
@@ -223,5 +233,30 @@ public class BiddingPackage extends PersistableEntity<String> {
 
     public Date getLastCloseDate() {
         return this.getNewCloseTime() != null ? this.getNewCloseTime() : this.getCloseTime();
+    }
+
+    public String getPriority() {
+        AtomicReference<String> _priority = new AtomicReference<>("NORMAL");
+        try {
+            List<String> prNumberList = Stream.of(prNumbers.split(",")).collect(Collectors.toList());
+            List<PurchaseRequisition> purchaseRequisitions = StaticContextAccessor.getBean(PurchaseRequisitionRepository.class)
+                    .findByCompanyIdAndPrNumberIn(getCompanyId(), new HashSet<>(prNumberList));
+
+            if (purchaseRequisitions.isEmpty()) return _priority.get();
+            purchaseRequisitions.forEach(item -> {
+                if (item.getPriority().equals("URGENT")) {
+                    _priority.set("URGENT");
+                    return;
+                }
+                if (item.getPriority().equals("EMERGENCY")) {
+                    _priority.set("EMERGENCY");
+                    return;
+                }
+            });
+
+        } catch (Exception exception) {
+            return _priority.get();
+        }
+        return _priority.get();
     }
 }

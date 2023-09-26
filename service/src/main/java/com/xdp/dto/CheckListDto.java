@@ -32,6 +32,7 @@ public class CheckListDto {
     private String state;
     private String userState;
     private String userId;
+    private String priority;
     private Date createDate;
     @JsonIgnore
     private Date modifiedDate;
@@ -62,5 +63,10 @@ public class CheckListDto {
             return formatter.format(modifiedDate).toString();
         }
         return "";
+    }
+
+    public String getPriority() {
+        if (priority == null) return "NORMAL";
+        return priority;
     }
 }
