@@ -19,7 +19,8 @@ public interface CheckListRepository extends BaseRepo<CheckList, String> {
 
     @Query(value = "SELECT c.id as id, c.biddingPackageCode as biddingPackageCode, c.refType as refType, c.refId as refId," +
             "c.requireDone as requireDone, c.payload as payload, c.title as title, c.content as content, c.state as state, " +
-            "o.userId as userId, o.state as userState, c.createDate as createDate, c.modifiedDate as modifiedDate " +
+            "o.userId as userId, o.state as userState, c.createDate as createDate, c.modifiedDate as modifiedDate, " +
+            "c.priority as priority " +
             "from CheckList c " +
             "left join ObjectAssign o " +
             "on (o.refType = 'CheckList' and o.refId = c.id) " +

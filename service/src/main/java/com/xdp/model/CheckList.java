@@ -40,4 +40,5 @@ public class CheckList extends PersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(4000)")
     private String content;
     private String state = "Pending"; // Pending, In_Progress, Completed --> CheckListStateEnum
+    private String priority;
 }
