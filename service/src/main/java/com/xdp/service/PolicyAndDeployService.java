@@ -5,7 +5,6 @@ import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.TeamTypeEnum;
 import com.xdp.event.*;
-import com.xdp.extern.DecideService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -211,6 +210,28 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 //        with getDeploymentTeamId().equals("TEAM_TYPE_EXPERTISE_ESTIMATES")
         updateCostEstimateProcessInPr(cid, listTeam, new ArrayList<>());
 
+        // TASK
+        // create policy and deploy
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(response.getBiddingId(), Constants.ENTITY_ACTIVE);
+        if (biddingPackageOptional.isPresent()) {
+            BiddingPackage biddingPackage = biddingPackageOptional.get();
+            CheckListCreateCommand checkListCreateCommand = CheckListCreateCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_40.getValue())
+                    .refType(EstimateAppraisal.class.getSimpleName())
+                    .refId(response.getId())
+                    .payload(CheckListPayloadDto.builder()
+                            .type(EstimateAppraisal.class.getSimpleName())
+                            .code(response.getBiddingId())
+                            .build()
+                    )
+                    .requireDone(Constants.REQUIRE_ALL)
+                    .masterUid(response.getCreateBy())
+                    .title("Tạo thẩm định dự toán")
+                    .involve(List.of(biddingPackage.getBuyer()))
+                    .priority(biddingPackage.getPriority())
+                    .build();
+            applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, cid, 0, null, checkListCreateCommand));
+        }
         return response;
     }
 
@@ -372,7 +393,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         List<String> listDecision = new ArrayList<>();
         List<String> listTypeDecision = new ArrayList<>();
         for (String i : listDecisionString) {
-            if (i == null || i.equals("")){
+            if (i == null || i.equals("")) {
                 continue;
             }
             List<String> a = List.of(i.split(";"));
@@ -450,8 +471,8 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
     public PolicyAndDeployDto changeStatePolicyAndDeploy(Long cid, String uid, String id, String state, String cancelReason) {
         PolicyAndDeployDto result;
         PolicyAndDeploy bidding = repository.findByIdAndStateInAndStatus(id,
-                List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST, Constants.ADD),
-                Constants.ENTITY_ACTIVE)
+                        List.of(Constants.NEW, Constants.PENDING, Constants.APPROVED, Constants.REJECT, Constants.RETRIEVE, Constants.ADJUST, Constants.ADD),
+                        Constants.ENTITY_ACTIVE)
                 .orElseThrow(() -> new BusinessException(ValidationCode.policy_deploy_is_not_existed));
 
         boolean states = stateService.checkNextState(Constants.POLICY_AND_DEPLOY, Constants.POLICY_AND_DEPLOY, state, bidding.getState());
@@ -460,8 +481,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             if (state.equals(Constants.CANCELED_EPROCURE)) {
                 bidding.setCancelReason(cancelReason);
             }
-        }
-        else {
+        } else {
             throw new BusinessException(BusinessCode.policy_deploy_cannot_change_state);
         }
         repository.save(bidding);
@@ -583,6 +603,13 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
         return check;
     }
 
+    public Boolean checkAppraisal(String biddingId) {
+        List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateAndTeamsLike(biddingId, "APPROVED", "TEAM_TYPE_EXPERT");
+        if (list.size() > 0) {
+            return true;
+        } else return false;
+    }
+
     public PolicyAndDeployDto getAllByTeamCode(Long cid, String uid, String biddingId, String teamCode) {
         PolicyAndDeployDto check = new PolicyAndDeployDto();
         List<PolicyAndDeploy> list = repository.findByBiddingIdAndStateInAndStatusOrderByCreateDateDesc(biddingId, List.of("APPROVED"), Constants.ENTITY_ACTIVE);
@@ -690,6 +717,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
 
     /**
      * Gửi email cho toạn bộ tổ chuyên gia khi có thay đổi trạng thái tổ
+     *
      * @param companyId
      * @param data
      */

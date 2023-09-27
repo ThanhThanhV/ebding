@@ -4,20 +4,18 @@ import com.esotericsoftware.minlog.Log;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.event.AsyncChangeStateEvent;
+import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
+import com.xdp.event.AsyncCreateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
-import com.xdp.model.BiddingPackage;
-import com.xdp.model.VendorSelectionPlan;
-import com.xdp.model.VendorSelectionPlanDecision;
+import com.xdp.model.*;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.VendorSelectionPlanDecisionRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
-import com.xdp.utils.enums.BiddingPackageEnum;
-import com.xdp.utils.enums.EOStateEnum;
-import com.xdp.utils.enums.QuotationTypeEnum;
-import com.xdp.utils.enums.VspStateEnum;
+import com.xdp.utils.enums.*;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
@@ -40,6 +38,7 @@ import java.util.stream.IntStream;
 @RequiredArgsConstructor
 public class VendorSelectionPlanService implements Loggable {
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
+    private final BiddingPackageRepository biddingPackageRepository;
     private final VendorSelectionPlanDecisionRepository vendorSelectionPlanDecisionRepository;
     private final VspPartService vspPartService;
     private final VspDecisionService vspDecisionService;
@@ -256,6 +255,39 @@ public class VendorSelectionPlanService implements Loggable {
                 commands.add(command);
             }
             bpPartService.create(companyId, vsp.getBiddingPackageCode(), commands);
+            // Check list
+            CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_80.getValue())
+                    .refType(VendorSelectionPlan.class.getSimpleName())
+                    .refId(vsp.getBiddingPackageCode())
+                    .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                    .userId(vsp.getCreateBy())
+                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                    .build();
+
+            CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+                    .biddingPackageCode(vsp.getBiddingPackageCode())
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_100.getValue())
+                    .refType(BiddingDocument.class.getSimpleName())
+                    .refId(vsp.getBiddingPackageCode())
+                    .payload(CheckListPayloadDto.builder()
+                            .type(BiddingPackage.class.getSimpleName())
+                            .code(vsp.getBiddingPackageCode())
+                            .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, vsp.getBiddingPackageCode()))
+                            .build()
+                    )
+                    .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                    .masterUid(vsp.getCreateBy())
+                    .title("Tao HSMT/HSYC")
+                    .involve(List.of(vsp.getCreateBy()))
+                    .build();
+
+            CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                    .completeCommand(completeCheckListDto)
+                    .createCommand(createCheckListDto)
+                    .build();
+
+            applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
         }
 
         // save part to package
@@ -406,6 +438,64 @@ public class VendorSelectionPlanService implements Loggable {
             throw new BusinessException("bidding_package_belong_to_vendor_selection_plan");
         }
         VendorSelectionPlan vsp = build(companyId, actor, vspCreateUpdateCommand);
+
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(vspCreateUpdateCommand.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);
+
+        if (biddingPackageOptional.isPresent()) {
+            BiddingPackage biddingPackage = biddingPackageOptional.get();
+            CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_70.getValue())
+                    .refType(VendorSelectionPlan.class.getSimpleName())
+                    .refId(biddingPackage.getCode())
+                    .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                    .userId(biddingPackage.getCreateBy())
+                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                    .build();
+
+            CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+                    .biddingPackageCode(vsp.getBiddingPackageCode())
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_80.getValue())
+                    .refType(VendorSelectionPlan.class.getSimpleName())
+                    .refId(vsp.getId())
+                    .payload(CheckListPayloadDto.builder()
+                            .type(BiddingPackage.class.getSimpleName())
+                            .code(vsp.getBiddingPackageCode())
+                            .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, vsp.getBiddingPackageCode()))
+                            .build()
+                    )
+                    .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                    .masterUid(vsp.getCreateBy())
+                    .title("Chuyển Kế hoạch LCNT")
+                    .involve(List.of(vsp.getCreateBy()))
+                    .build();
+
+            CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                    .completeCommand(completeCheckListDto)
+                    .createCommand(createCheckListDto)
+                    .build();
+
+            applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
+
+            // create check list for buyer
+            CheckListCreateCommand createCheckListDto2 = CheckListCreateCommand.builder()
+                    .biddingPackageCode(biddingPackage.getCode())
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_90.getValue())
+                    .refType(EvaluationForm.class.getSimpleName())
+                    .refId(biddingPackage.getCode())
+                    .payload(CheckListPayloadDto.builder()
+                            .type(BiddingPackage.class.getSimpleName())
+                            .code(biddingPackage.getCode())
+                            .name(biddingPackage.getName())
+                            .build()
+                    )
+                    .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                    .masterUid(biddingPackage.getCreateBy())
+                    .title("Tạo bộ tiêu chí đánh giá")
+                    .involve(List.of(biddingPackage.getCreateBy()))
+                    .priority(biddingPackage.getPriority())
+                    .build();
+            applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto2));
+        }
         return vendorSelectionPlanRepository.save(vsp);
     }
 

@@ -6,13 +6,17 @@ import com.google.gson.Gson;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
+import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.AsyncAdjustAmountEvent;
 import com.xdp.event.AsyncChangeStateEvent;
+import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
+import com.xdp.event.AsyncCreateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.NegotiationContractReportDetailRepository;
 import com.xdp.repository.NegotiationContractReportRepository;
 import com.xdp.utils.constant.BusinessCode;
@@ -46,6 +50,7 @@ public class NegotiationContractReportService {
     private final NegotiationContractReportDetailRepository negotiationContractReportDetailRepository;
     private final EvaluationDocumentService evaluationDocumentService;
     private final BiddingPackageService biddingPackageService;
+    private final BiddingPackageRepository biddingPackageRepository;
 
     private final StateService stateService;
     private final BpPartService bpPartService;
@@ -209,7 +214,6 @@ public class NegotiationContractReportService {
             details.add(detail);
         }
         negotiationContractReportDetailRepository.saveAll(details);
-
         commands.setId(negotiationContractReport.getId());
         commands.setState(NegotiationStateEnum.NEW.getValue());
         return commands;
@@ -805,12 +809,175 @@ public class NegotiationContractReportService {
         for (NegotiationContractReportDetailDto detailDto : dto.getDetails()) {
             ids.add(detailDto.getEvaluationId());
         }
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(negotiationContractReport.getBiddingCode(), Constants.ENTITY_ACTIVE);
 
         boolean states = stateService.checkNextState(Constants.NEGOTIATION, Constants.NEGOTIATION, state, negotiationContractReport.getState());
         if (states) {
             if (state.equals("PENDING") || state.equals(NegotiationStateEnum.CONFIRM.getValue())) {
                 if (negotiationContractReport.getType().equals("BBDPHD")) {
                     changeUseCVDP(cid, uid, negotiationContractReport.getBiddingCode(), partCodes);
+                    if (state.equals(NegotiationStateEnum.CONFIRM.getValue()) && biddingPackageOptional.get().getOverCostEstimate().contains("UNDER")) {
+
+                        // Check list
+                        CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                                .type(CheckListTypeEnum.CHECK_LIST_TYPE_340.getValue())
+                                .refType(NegotiationContractReport.class.getSimpleName())
+                                .refId(negotiationContractReport.getBiddingCode())
+                                .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                                .userId(negotiationContractReport.getCreateBy())
+                                .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                                .build();
+                        CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+
+                        createCheckListDto = CheckListCreateCommand.builder()
+                                .biddingPackageCode(negotiationContractReport.getBiddingCode())
+                                .type(CheckListTypeEnum.CHECK_LIST_TYPE_350.getValue())
+                                .refType(BidsOpenReport.class.getSimpleName())
+                                .refId(negotiationContractReport.getBiddingCode())
+                                .payload(CheckListPayloadDto.builder()
+                                        .type(BiddingPackage.class.getSimpleName())
+                                        .code(negotiationContractReport.getBiddingCode())
+                                        .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, negotiationContractReport.getBiddingCode()))
+                                        .build()
+                                )
+                                .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                                .masterUid(negotiationContractReport.getCreateBy())
+                                .title("Tạo hợp đồng")
+                                .involve(List.of(negotiationContractReport.getCreateBy()))
+                                .build();
+
+
+                        CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                                .completeCommand(completeCheckListDto)
+                                .createCommand(createCheckListDto)
+                                .build();
+
+                        applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, cid, 0, null, checkListCompleteAndCreateCommand));
+                        CheckListCreateCommand createCheckListDto1;
+                        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
+                                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()).contains(biddingPackageOptional.get().getVendorSelectionMethod())) {
+                            createCheckListDto1 = CheckListCreateCommand.builder()
+                                    .biddingPackageCode(negotiationContractReport.getBiddingCode())
+                                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_360.getValue())
+                                    .refType(BiddingReport.class.getSimpleName())
+                                    .refId(negotiationContractReport.getBiddingCode())
+                                    .payload(CheckListPayloadDto.builder()
+                                            .type(BiddingPackage.class.getSimpleName())
+                                            .code(negotiationContractReport.getBiddingCode())
+                                            .build()
+                                    )
+                                    .requireDone(Constants.REQUIRE_ALL)
+                                    .masterUid(negotiationContractReport.getCreateBy())
+                                    .title("1 túi: Tạo Báo cáo đánh giá HSDT/ HSĐX")
+                                    .involve(List.of(negotiationContractReport.getCreateBy()))
+                                    .build();
+                        } else {
+                            createCheckListDto1 = CheckListCreateCommand.builder()
+                                    .biddingPackageCode(negotiationContractReport.getBiddingCode())
+                                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_370.getValue())
+                                    .refType(BiddingReport.class.getSimpleName())
+                                    .refId(negotiationContractReport.getBiddingCode())
+                                    .payload(CheckListPayloadDto.builder()
+                                            .type(BiddingPackage.class.getSimpleName())
+                                            .code(negotiationContractReport.getBiddingCode())
+                                            .build()
+                                    )
+                                    .requireDone(Constants.REQUIRE_ALL)
+                                    .masterUid(negotiationContractReport.getCreateBy())
+                                    .title("2 túi: Tạo Báo cáo ĐG HSĐXTC")
+                                    .involve(List.of(negotiationContractReport.getCreateBy()))
+                                    .build();
+                        }
+
+                        applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, cid, 0, null, createCheckListDto1));
+
+                        CheckListCreateCommand createCheckListDto2 = CheckListCreateCommand.builder()
+                                .biddingPackageCode(negotiationContractReport.getBiddingCode())
+                                .type(CheckListTypeEnum.CHECK_LIST_TYPE_370.getValue())
+                                .refType(BiddingPackageApproval.class.getSimpleName())
+                                .refId(negotiationContractReport.getBiddingCode())
+                                .payload(CheckListPayloadDto.builder()
+                                        .type(BiddingPackage.class.getSimpleName())
+                                        .code(negotiationContractReport.getBiddingCode())
+                                        .build()
+                                )
+                                .requireDone(Constants.REQUIRE_ALL)
+                                .masterUid(negotiationContractReport.getCreateBy())
+                                .title("Xử lý tình huống")
+                                .involve(List.of(negotiationContractReport.getCreateBy()))
+                                .build();
+                        applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, cid, 0, null, createCheckListDto2));
+                    } else if (state.equals(NegotiationStateEnum.CONFIRM.getValue()) && biddingPackageOptional.get().getOverCostEstimate().contains("OVER")) {
+                        CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                                .type(CheckListTypeEnum.CHECK_LIST_TYPE_480.getValue())
+                                .refType(NegotiationContractReport.class.getSimpleName())
+                                .refId(negotiationContractReport.getBiddingCode())
+                                .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                                .userId(negotiationContractReport.getCreateBy())
+                                .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                                .build();
+                        CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+
+                        createCheckListDto = CheckListCreateCommand.builder()
+                                .biddingPackageCode(negotiationContractReport.getBiddingCode())
+                                .type(CheckListTypeEnum.CHECK_LIST_TYPE_490.getValue())
+                                .refType(BidsOpenReport.class.getSimpleName())
+                                .refId(negotiationContractReport.getBiddingCode())
+                                .payload(CheckListPayloadDto.builder()
+                                        .type(BiddingPackage.class.getSimpleName())
+                                        .code(negotiationContractReport.getBiddingCode())
+                                        .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, negotiationContractReport.getBiddingCode()))
+                                        .build()
+                                )
+                                .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                                .masterUid(negotiationContractReport.getCreateBy())
+                                .title("Tạo hợp đồng(Vuot)")
+                                .involve(List.of(negotiationContractReport.getCreateBy()))
+                                .build();
+
+
+                        CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                                .completeCommand(completeCheckListDto)
+                                .createCommand(createCheckListDto)
+                                .build();
+
+                        applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, cid, 0, null, checkListCompleteAndCreateCommand));
+                        CheckListCreateCommand createCheckListDto1;
+                        createCheckListDto1 = CheckListCreateCommand.builder()
+                                .biddingPackageCode(negotiationContractReport.getBiddingCode())
+                                .type(CheckListTypeEnum.CHECK_LIST_TYPE_500.getValue())
+                                .refType(BiddingReport.class.getSimpleName())
+                                .refId(negotiationContractReport.getBiddingCode())
+                                .payload(CheckListPayloadDto.builder()
+                                        .type(BiddingPackage.class.getSimpleName())
+                                        .code(negotiationContractReport.getBiddingCode())
+                                        .build()
+                                )
+                                .requireDone(Constants.REQUIRE_ALL)
+                                .masterUid(negotiationContractReport.getCreateBy())
+                                .title("1 túi: Tạo Báo cáo đánh giá HSDT/ HSĐX")
+                                .involve(List.of(negotiationContractReport.getCreateBy()))
+                                .build();
+
+                        applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, cid, 0, null, createCheckListDto1));
+
+                        CheckListCreateCommand createCheckListDto2 = CheckListCreateCommand.builder()
+                                .biddingPackageCode(negotiationContractReport.getBiddingCode())
+                                .type(CheckListTypeEnum.CHECK_LIST_TYPE_510.getValue())
+                                .refType(BiddingPackageApproval.class.getSimpleName())
+                                .refId(negotiationContractReport.getBiddingCode())
+                                .payload(CheckListPayloadDto.builder()
+                                        .type(BiddingPackage.class.getSimpleName())
+                                        .code(negotiationContractReport.getBiddingCode())
+                                        .build()
+                                )
+                                .requireDone(Constants.REQUIRE_ALL)
+                                .masterUid(negotiationContractReport.getCreateBy())
+                                .title("Xử lý tình huống")
+                                .involve(List.of(negotiationContractReport.getCreateBy()))
+                                .build();
+                        applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, cid, 0, null, createCheckListDto2));
+                    }
                 }
             }
 
@@ -837,6 +1004,46 @@ public class NegotiationContractReportService {
             }
 
             negotiationContractReport.setState(state);
+            if (state.equals("CONFIRM")) {
+                if (negotiationContractReport.getType().equals("CVDP")) {
+                    // Check list
+                    CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                            .type(CheckListTypeEnum.CHECK_LIST_TYPE_460.getValue())
+                            .refType(HandleSituationLetter.class.getSimpleName())
+                            .refId(negotiationContractReport.getBiddingCode())
+                            .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                            .userId(negotiationContractReport.getCreateBy())
+                            .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                            .build();
+                    CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+
+                    createCheckListDto = CheckListCreateCommand.builder()
+                            .biddingPackageCode(negotiationContractReport.getBiddingCode())
+                            .type(CheckListTypeEnum.CHECK_LIST_TYPE_480.getValue())
+                            .refType(BidsOpenReport.class.getSimpleName())
+                            .refId(negotiationContractReport.getBiddingCode())
+                            .payload(CheckListPayloadDto.builder()
+                                    .type(BiddingPackage.class.getSimpleName())
+                                    .code(negotiationContractReport.getBiddingCode())
+                                    .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, negotiationContractReport.getBiddingCode()))
+                                    .build()
+                            )
+                            .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                            .masterUid(negotiationContractReport.getCreateBy())
+                            .title("Tạo Biên bản đàm phán")
+                            .involve(List.of(negotiationContractReport.getCreateBy()))
+                            .build();
+
+
+                    CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                            .completeCommand(completeCheckListDto)
+                            .createCommand(createCheckListDto)
+                            .build();
+
+                    applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, cid, 0, null, checkListCompleteAndCreateCommand));
+
+                }
+            }
 
         } else {
             throw new BusinessException(BusinessCode.final_evaluation_cannot_change_state);

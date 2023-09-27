@@ -1,17 +1,24 @@
 package com.xdp.service;
 
 import com.google.gson.Gson;
-import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.command.*;
-import com.xdp.dto.*;
+import com.xdp.dto.BiddingReportDto;
+import com.xdp.dto.BiddingReportListDto;
+import com.xdp.dto.CheckListPayloadDto;
+import com.xdp.dto.PermissionResultDto;
+import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.AsyncChangeStateEvent;
+import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.*;
-import com.xdp.repository.*;
+import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.BiddingPackage;
+import com.xdp.model.BiddingReport;
+import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.repository.BiddingReportRepository;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
@@ -35,20 +42,25 @@ import java.util.*;
 @Service
 public class BiddingReportService extends BaseService<BiddingReport, String, BiddingReportRepository> implements Loggable {
 
-    final HashMap<String, String> CODE_PREFIX = new HashMap<String, String>(){{
+    final HashMap<String, String> CODE_PREFIX = new HashMap<String, String>() {{
         put("EVALUATE_TECHNICAL_REPORT", "BCHSĐXKT_");
         put("EVALUATE_FINANCIAL_REPORT", "BCHSĐXTC_");
         put("EVALUATE_ADJUST_QUOTATION_BRIEF_REPORT", "BCĐGHSCLG_");
         put("EVALUATE_BRIEF_REPORT", "BCHSDT_");
     }};
     private final BiddingPackageService biddingPackageService;
+    private final BiddingPackageRepository biddingPackageRepository;
     private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
-    public BiddingReportService(BiddingReportRepository repository, BiddingPackageService biddingPackageService, PermissionService permissionService, ApplicationEventPublisher applicationEventPublisher) {
+    private final PolicyAndDeployService policyAndDeployService;
+
+    public BiddingReportService(BiddingReportRepository repository, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, PermissionService permissionService, ApplicationEventPublisher applicationEventPublisher, PolicyAndDeployService policyAndDeployService) {
         super(repository);
         this.biddingPackageService = biddingPackageService;
+        this.biddingPackageRepository = biddingPackageRepository;
         this.permissionService = permissionService;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.policyAndDeployService = policyAndDeployService;
     }
 
     @Transactional(readOnly = true)
@@ -62,25 +74,25 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
                                              Pageable pageable) throws ParseException {
         Page<BiddingReport> paged;
         List<BiddingReportListDto> dto;
-        if(StringUtils.isEmpty(query)){
+        if (StringUtils.isEmpty(query)) {
             query = "#";
         }
-        if(state == null || state.isEmpty()){
+        if (state == null || state.isEmpty()) {
             state = null;
         }
-        if(biddingPackageCode == null || biddingPackageCode.isEmpty()){
+        if (biddingPackageCode == null || biddingPackageCode.isEmpty()) {
             biddingPackageCode = null;
         }
-        if(biddingType == null || biddingType.isEmpty()){
+        if (biddingType == null || biddingType.isEmpty()) {
             biddingType = null;
         }
-        if(vendorSelectionMethod == null || vendorSelectionMethod.isEmpty()){
+        if (vendorSelectionMethod == null || vendorSelectionMethod.isEmpty()) {
             vendorSelectionMethod = null;
         }
-        if(contractType == null || contractType.isEmpty()){
+        if (contractType == null || contractType.isEmpty()) {
             contractType = null;
         }
-        if(type == null || type.isEmpty()){
+        if (type == null || type.isEmpty()) {
             type = null;
         }
 
@@ -123,7 +135,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         if (biddingReport.getId() != null) {
             // check last
             List<String> canceledIds = repository.getIdByCompanyIdAndBiddingPackageCodeAndTypeAndStateInAndStatus(
-                    companyId, biddingReport.getBiddingPackageCode(), biddingReport.getType(), 
+                    companyId, biddingReport.getBiddingPackageCode(), biddingReport.getType(),
                     List.of(BiddingReportStateEnum.CANCELED.getValue(), BiddingReportStateEnum.CANCELED_USER.getValue()), Constants.ENTITY_ACTIVE);
             if (!canceledIds.isEmpty()) {
                 if (canceledIds.get(0) == biddingReport.getId()) {
@@ -152,7 +164,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         biddingReport.setCode(genericCode(companyId, command.getType()));
 
 //        TODO set value of propose by type
-        if(command.getPropose() != null) {
+        if (command.getPropose() != null) {
             if (command.getPropose() instanceof String) {
                 biddingReport.setPropose(command.getPropose().toString());
             } else {
@@ -171,7 +183,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
             biddingReport.setNegotiateContract(new Gson().toJson(command.getNegotiateContract()));
         }
 
-        if(command.getEvaluationResult() != null) {
+        if (command.getEvaluationResult() != null) {
             biddingReport.setEvaluationResult(new Gson().toJson(command.getEvaluationResult()));
         }
 
@@ -191,7 +203,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         biddingReport.setEvaluationMethods(command.getEvaluationMethods());
         biddingReport.setSupplement(command.getSupplement());
 
-        if(command.getPropose() != null) {
+        if (command.getPropose() != null) {
             if (command.getPropose() instanceof String) {
                 biddingReport.setPropose(command.getPropose().toString());
             } else {
@@ -210,7 +222,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
             biddingReport.setNegotiateContract(new Gson().toJson(command.getNegotiateContract()));
         }
 
-        if(command.getEvaluationResult() != null) {
+        if (command.getEvaluationResult() != null) {
             biddingReport.setEvaluationResult(new Gson().toJson(command.getEvaluationResult()));
         }
 
@@ -232,6 +244,87 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         //@@@FIXME: check state
         biddingReport.setState(state);
         BiddingReport newBiddingReport = repository.save(biddingReport);
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(newBiddingReport.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);
+        if (biddingPackageOptional.isPresent()) {
+            if (state.equals("CONFIRM")) {
+                if (biddingReport.getType().equals("EVALUATE_FINANCIAL_REPORT")) {
+                    // Check list
+                    CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                            .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
+                                    ? CheckListTypeEnum.CHECK_LIST_TYPE_370.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_440.getValue())
+                            .refType(BiddingReport.class.getSimpleName())
+                            .refId(biddingReport.getBiddingPackageCode())
+                            .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                            .userId(biddingReport.getCreateBy())
+                            .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                            .build();
+                    CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+                    if (policyAndDeployService.checkAppraisal(biddingReport.getBiddingPackageCode())) {
+                        createCheckListDto = CheckListCreateCommand.builder()
+                                .biddingPackageCode(biddingReport.getBiddingPackageCode())
+                                .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
+                                        ? CheckListTypeEnum.CHECK_LIST_TYPE_400.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_440_X.getValue())
+                                .refType(BiddingReport.class.getSimpleName())
+                                .refId(biddingReport.getBiddingPackageCode())
+                                .payload(CheckListPayloadDto.builder()
+                                        .type(BiddingPackage.class.getSimpleName())
+                                        .code(biddingReport.getBiddingPackageCode())
+                                        .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, biddingReport.getBiddingPackageCode()))
+                                        .build()
+                                )
+                                .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                                .masterUid(biddingReport.getCreateBy())
+                                .title("Trình ký TT/QĐ KQ Đánh giá kỹ thuật")
+                                .involve(List.of(biddingReport.getCreateBy()))
+                                .build();
+                    }
+
+
+                    CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                            .completeCommand(completeCheckListDto)
+                            .createCommand(createCheckListDto)
+                            .build();
+
+                    applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
+                } else if (biddingReport.getType().equals("EVALUATE_BRIEF_REPORT")) {
+
+                    CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                            .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
+                                    ? CheckListTypeEnum.CHECK_LIST_TYPE_360.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_430.getValue())
+                            .refType(BiddingReport.class.getSimpleName())
+                            .refId(biddingReport.getBiddingPackageCode())
+                            .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                            .userId(biddingReport.getCreateBy())
+                            .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                            .build();
+                    CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+                    if (policyAndDeployService.checkAppraisal(biddingReport.getBiddingPackageCode())) {
+                        createCheckListDto = CheckListCreateCommand.builder()
+                                .biddingPackageCode(biddingReport.getBiddingPackageCode())
+                                .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
+                                        ? CheckListTypeEnum.CHECK_LIST_TYPE_400.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_430_X.getValue())
+                                .refType(BiddingReport.class.getSimpleName())
+                                .refId(biddingReport.getBiddingPackageCode())
+                                .payload(CheckListPayloadDto.builder()
+                                        .type(BiddingPackage.class.getSimpleName())
+                                        .code(biddingReport.getBiddingPackageCode())
+                                        .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, biddingReport.getBiddingPackageCode()))
+                                        .build()
+                                )
+                                .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                                .masterUid(biddingReport.getCreateBy())
+                                .title("Trình ký TT/QĐ KQ Đánh giá kỹ thuật")
+                                .involve(List.of(biddingReport.getCreateBy()))
+                                .build();
+                    }
+
+                    CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                            .completeCommand(completeCheckListDto)
+                            .createCommand(createCheckListDto)
+                            .build();
+                }
+            }
+        }
 
         HashMap<String, Object> changeCmd = new HashMap<>() {{
             put("refType", BiddingReport.class.getSimpleName());
@@ -281,7 +374,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
 //        String state = BiddingReportStateEnum.APPROVED.getValue();
 
         if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
-                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()).contains(vendorSelectionMethod) ) {
+                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()).contains(vendorSelectionMethod)) {
             // báo cáo hồ sơ dự thầu
             types.add(BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue());
 
@@ -299,11 +392,11 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
     }
 
     @Transactional
-    public void cancelByBiddingPackage(Long companyId, String actorId, String biddingPackageCode, String vendorSelectionMethod, String task){
+    public void cancelByBiddingPackage(Long companyId, String actorId, String biddingPackageCode, String vendorSelectionMethod, String task) {
         List<String> types = new ArrayList<>();
 
         if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
-                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()).contains(vendorSelectionMethod) ) {
+                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()).contains(vendorSelectionMethod)) {
             // báo cáo hồ sơ dự thầu
             types.add(BiddingReportTypeEnum.EVALUATE_BRIEF_REPORT.getValue());
 
@@ -316,7 +409,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         List<BiddingReport> biddingReport = repository.findByBiddingPackageCodeAndTypeInAndStatusAndStateNot(
                 biddingPackageCode, types, Constants.ENTITY_ACTIVE, BiddingReportStateEnum.CANCELED.getValue());
         Date now = Date.from(Instant.now());
-        for(BiddingReport item : biddingReport){
+        for (BiddingReport item : biddingReport) {
             item.setState(BiddingReportStateEnum.CANCELED.getValue());
             item.setModifiedDate(now);
             item.setUpdateBy(actorId);

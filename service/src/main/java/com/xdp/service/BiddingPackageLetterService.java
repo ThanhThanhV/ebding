@@ -1,16 +1,17 @@
 package com.xdp.service;
 
 import com.google.gson.Gson;
-import com.xdp.command.BiddingPackageLetterDecisionCommand;
-import com.xdp.command.BpLetterCreateUpdateCommand;
-import com.xdp.command.BpLetterCriteria;
-import com.xdp.command.BpLetterStateCommand;
+import com.xdp.command.*;
 import com.xdp.dto.BiddingPackageLetterDto;
+import com.xdp.dto.CheckListPayloadDto;
 import com.xdp.dto.PermissionResultDto;
 import com.xdp.event.AsyncChangeStateEvent;
+import com.xdp.event.AsyncCompleteCheckListEvent;
+import com.xdp.event.AsyncCreateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BiddingPackageLetterDecision;
 import com.xdp.model.BiddingPackageVendor;
@@ -21,7 +22,9 @@ import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.BpLetterStateEnum;
+import com.xdp.utils.enums.CheckListTypeEnum;
 import com.xdp.utils.enums.EOStateEnum;
+import com.xdp.utils.enums.ObjectAssignStateEnum;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
@@ -233,7 +236,17 @@ public class BiddingPackageLetterService implements Loggable {
         }
 
         Date now = Date.from(Instant.now());
-
+        if (BpLetterStateEnum.PENDING.getValue().equals(command.getNextState())) {
+            CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_170.getValue())
+                    .refType(BiddingPackageLetter.class.getSimpleName())
+                    .refId(biddingPackageLetter.getBiddingPackageCode())
+                    .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                    .userId(biddingPackageLetter.getCreateBy())
+                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                    .build();
+            applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto));
+        }
 //        update bidding open time, bidding close time to bidding document
         if (BpLetterStateEnum.APPROVED.getValue().equals(command.getNextState())) {
             if (Constants.TENDER_INVITATION_LETTER.equals(biddingPackageLetter.getType())) {
@@ -272,6 +285,23 @@ public class BiddingPackageLetterService implements Loggable {
                     latestExtensionNumber = latestExtensionNumber + 1;
                 }
                 biddingPackageLetter.setExtensionNumber(latestExtensionNumber);
+
+                CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+                        .biddingPackageCode(biddingPackageLetter.getBiddingPackageCode())
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_180.getValue())
+                        .refType(BiddingPackage.class.getSimpleName())
+                        .refId(biddingPackageLetter.getBiddingPackageCode())
+                        .payload(CheckListPayloadDto.builder()
+                                .type(BiddingPackage.class.getSimpleName())
+                                .code(biddingPackageLetter.getBiddingPackageCode())
+                                .build()
+                        )
+                        .requireDone(Constants.REQUIRE_ALL)
+                        .masterUid(biddingPackageLetter.getCreateBy())
+                        .title("Mở thầu")
+                        .involve(List.of(biddingPackageLetter.getCreateBy()))
+                        .build();
+                applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
 
 //                update info for relate bidding package
                 biddingPackageService.updateInfoRelateExtensionLetter(companyId, biddingPackageLetter.getBiddingPackageCode(),
@@ -325,6 +355,7 @@ public class BiddingPackageLetterService implements Loggable {
         }
         BiddingPackageLetter biddingPackageLetter = build(companyId, userId, command);
         bpLetterVendorService.create(companyId, biddingPackageLetter.getId(), command.getBiddingPackageVendorIds());
+
         return biddingPackageLetter;
     }
 

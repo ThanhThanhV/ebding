@@ -1,12 +1,10 @@
 package com.xdp.service;
 
-import com.xdp.command.EmployeesCommand;
-import com.xdp.command.EvaluationFormCreateCommand;
-import com.xdp.command.EvaluationFormUpdateCommand;
+import com.xdp.command.*;
 import com.xdp.dto.EvaluationFormDto;
-import com.xdp.command.EvaluationFormCriteria;
 import com.xdp.dto.PermissionResultDto;
 import com.xdp.event.AsyncChangeStateEvent;
+import com.xdp.event.AsyncCompleteCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 
@@ -14,11 +12,14 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EvaluationForm;
 import com.xdp.model.EvaluationType;
+import com.xdp.model.PolicyAndDeploy;
 import com.xdp.model.VendorSelectionPlan;
 import com.xdp.repository.EvaluationFormRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
+import com.xdp.utils.enums.CheckListTypeEnum;
 import com.xdp.utils.enums.EvaluationFormStateEnum;
+import com.xdp.utils.enums.ObjectAssignStateEnum;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -68,6 +69,16 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
                 .biddingForm(evaluationFormCreateCommand.getBiddingForm())
                 .createBy(actorId)
                 .build();
+
+        CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                .type(CheckListTypeEnum.CHECK_LIST_TYPE_50.getValue())
+                .refType(PolicyAndDeploy.class.getSimpleName())
+                .refId(evaluationForm.getBiddingCode())
+                .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                .userId(evaluationForm.getCreateBy())
+                .hardComplete(Constants.FORCE_UPDATE)
+                .build();
+        applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto));
 
         return MapperUtils.map(repository.save(evaluationForm), EvaluationFormDto.class);
     }
