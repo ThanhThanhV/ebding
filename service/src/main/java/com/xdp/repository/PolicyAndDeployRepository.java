@@ -38,6 +38,7 @@ public interface PolicyAndDeployRepository extends BaseRepo<PolicyAndDeploy, Str
 
     List<PolicyAndDeploy> findByPrNumberInAndStateInAndStatus(Set<String> prNumber, Set<String> state, Integer status);
     List<PolicyAndDeploy> findByPrNumberInAndStateInAndStatusOrderByCreateDateDesc(Set<String> prNumber, Set<String> state, Integer status);
+    List<PolicyAndDeploy> findByBiddingIdAndStateAndTeamsLike(String biddingId, String state, String teams);
 
     @Query(value = "select pad " +
             "from PolicyAndDeploy pad " +

@@ -2,19 +2,20 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.xdp.command.BiddingPackageCancelCommand;
-import com.xdp.command.BpApprovalCreateUpdateCommand;
-import com.xdp.command.HsStateCommand;
+import com.xdp.command.*;
 import com.xdp.dto.BiddingPackageDto;
 import com.xdp.dto.BpApprovalDto;
 import com.xdp.dto.BpApprovalVendorReportDto;
+import com.xdp.dto.CheckListPayloadDto;
 import com.xdp.event.AsyncChangeStateEvent;
+import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.BiddingPackageApproval;
-import com.xdp.model.BpApprovalPropose;
+import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageApprovalRepository;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
@@ -36,6 +37,7 @@ public class BiddingPackageApprovalService implements Loggable {
     private final ObjectMapper objectMapper;
     private final BpApprovalVendorReportService bpApprovalVendorReportService;
     private final BiddingPackageService biddingPackageService;
+    private final BiddingPackageRepository biddingPackageRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional
@@ -81,6 +83,42 @@ public class BiddingPackageApprovalService implements Loggable {
             bpApprovalProposeService.createOrUpdate(companyId, actorId, id, command.getProposes(), Constants.CMD_CREATE);
         }
         bpApprovalVendorReportService.createOrUpdate(companyId, actorId, id, command.getVendorReports(), Constants.CMD_CREATE);
+
+        // Check list
+        CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                .type(CheckListTypeEnum.CHECK_LIST_TYPE_290.getValue())
+                .refType(DocumentAppraisalReport.class.getSimpleName())
+                .refId(savedApproval.getBiddingPackageCode())
+                .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                .userId(savedApproval.getCreateBy())
+                .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                .build();
+        CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+
+        createCheckListDto = CheckListCreateCommand.builder()
+                .biddingPackageCode(savedApproval.getBiddingPackageCode())
+                .type(CheckListTypeEnum.CHECK_LIST_TYPE_300.getValue())
+                .refType(BidsOpenReport.class.getSimpleName())
+                .refId(savedApproval.getBiddingPackageCode())
+                .payload(CheckListPayloadDto.builder()
+                        .type(BiddingPackage.class.getSimpleName())
+                        .code(savedApproval.getBiddingPackageCode())
+                        .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, savedApproval.getBiddingPackageCode()))
+                        .build()
+                )
+                .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                .masterUid(savedApproval.getCreateBy())
+                .title("Trình ký TT/QĐ KQ Đánh giá kỹ thuật")
+                .involve(List.of(savedApproval.getCreateBy()))
+                .build();
+
+
+        CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                .completeCommand(completeCheckListDto)
+                .createCommand(createCheckListDto)
+                .build();
+
+        applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
         return savedApproval;
     }
 
@@ -173,6 +211,47 @@ public class BiddingPackageApprovalService implements Loggable {
                 state = "APPROVED_RESULT_TECH";
             }
             biddingPackageService.changeState(companyId, actorId, biddingPackageApproval.getBiddingPackageCode(), state, null);
+
+            Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingPackageApproval.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);
+            if (biddingPackageOptional.isPresent()) {
+                // Check list
+                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                        .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
+                                ? CheckListTypeEnum.CHECK_LIST_TYPE_300.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_540.getValue())
+                        .refType(DocumentAppraisalReport.class.getSimpleName())
+                        .refId(biddingPackageApproval.getBiddingPackageCode())
+                        .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                        .userId(biddingPackageApproval.getCreateBy())
+                        .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                        .build();
+                CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+
+                createCheckListDto = CheckListCreateCommand.builder()
+                        .biddingPackageCode(biddingPackageApproval.getBiddingPackageCode())
+                        .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
+                                ? CheckListTypeEnum.CHECK_LIST_TYPE_310.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_550.getValue())
+                        .refType(BidsOpenReport.class.getSimpleName())
+                        .refId(biddingPackageApproval.getBiddingPackageCode())
+                        .payload(CheckListPayloadDto.builder()
+                                .type(BiddingPackage.class.getSimpleName())
+                                .code(biddingPackageApproval.getBiddingPackageCode())
+                                .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, biddingPackageApproval.getBiddingPackageCode()))
+                                .build()
+                        )
+                        .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                        .masterUid(biddingPackageApproval.getCreateBy())
+                        .title("Trình ký TT/QĐ KQ Đánh giá kỹ thuật")
+                        .involve(List.of(biddingPackageApproval.getCreateBy()))
+                        .build();
+
+
+                CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                        .completeCommand(completeCheckListDto)
+                        .createCommand(createCheckListDto)
+                        .build();
+
+                applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
+            }
         }
         if (BpApprovalStateEnum.CANCELED.getValue().equals(stateCommand.getNextState())
                 && BpApprovalTypeEnum.VENDOR_SELECTION_PLAN_APPROVAL.getValue().equals(biddingPackageApproval.getType())) {

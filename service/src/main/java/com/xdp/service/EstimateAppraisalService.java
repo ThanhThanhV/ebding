@@ -1,23 +1,23 @@
 package com.xdp.service;
 
+import com.xdp.command.CheckListCreateCommand;
 import com.xdp.command.EaCreateUpdateCommand;
 import com.xdp.command.EaStateCommand;
-import com.xdp.dto.EaCreateDto;
-import com.xdp.dto.EaCreateUpdateDto;
-import com.xdp.dto.EaDecisionDto;
-import com.xdp.dto.EstimateAppraisalDto;
-import com.xdp.event.AsyncChangeStateEvent;
-import com.xdp.event.EaCreateEvent;
-import com.xdp.event.EaCreateUpdateEvent;
+import com.xdp.dto.*;
+import com.xdp.event.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.EstimateAppraisal;
+import com.xdp.model.PurchaseRequisition;
 import com.xdp.repository.EstimateAppraisalRepository;
+import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
+import com.xdp.utils.enums.CheckListTypeEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.EstimateAppraisalEnum;
 import lombok.RequiredArgsConstructor;
@@ -37,11 +37,13 @@ public class EstimateAppraisalService implements Loggable {
     private final EstimateAppraisalDecisionService estimateAppraisalDecisionService;
     private final ApplicationEventPublisher applicationEventPublisher;
 
+    private final PurchaseRequisitionRepository purchaseRequisitionRepository;
+
     @Transactional(readOnly = true)
-    public EstimateAppraisalDto findOne(Long companyId, String actorId, String id){
+    public EstimateAppraisalDto findOne(Long companyId, String actorId, String id) {
         Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
-        if(estimateAppraisalOptional.isEmpty()){
+        if (estimateAppraisalOptional.isEmpty()) {
             throw new BusinessException("estimate_appraisal_not_found");
         }
         EstimateAppraisalDto dto = MapperUtils.map(estimateAppraisalOptional.get(), EstimateAppraisalDto.class);
@@ -51,17 +53,17 @@ public class EstimateAppraisalService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<EstimateAppraisalDto> findByPrNumber(Long companyId, String actorId, String prNumber){
+    public List<EstimateAppraisalDto> findByPrNumber(Long companyId, String actorId, String prNumber) {
         List<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndPrNumberAndStatus
                 (companyId, prNumber, Constants.ENTITY_ACTIVE);
         return MapperUtils.map(estimateAppraisalOptional, EstimateAppraisalDto.class);
     }
 
     @Transactional(readOnly = true)
-    public EstimateAppraisalDto findActiveEstimateAppraisal(Long companyId, String actorId, String prNumber){
+    public EstimateAppraisalDto findActiveEstimateAppraisal(Long companyId, String actorId, String prNumber) {
         Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndPrNumberAndStatusAndStateNot
                 (companyId, prNumber, Constants.ENTITY_ACTIVE, EstimateAppraisalEnum.CANCELED.getValue());
-        if(estimateAppraisalOptional.isEmpty()){
+        if (estimateAppraisalOptional.isEmpty()) {
             return new EstimateAppraisalDto();
         }
         EstimateAppraisalDto dto = MapperUtils.map(estimateAppraisalOptional.get(), EstimateAppraisalDto.class);
@@ -71,16 +73,16 @@ public class EstimateAppraisalService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public Map<String, EstimateAppraisal> findActiveEstimateAppraisalV2(Long companyId, String actorId, List<String> prNumbers){
+    public Map<String, EstimateAppraisal> findActiveEstimateAppraisalV2(Long companyId, String actorId, List<String> prNumbers) {
         Map<String, EstimateAppraisal> map = new HashMap<>();
         List<EstimateAppraisal> estimateAppraisals = estimateAppraisalRepository.findAllByCompanyIdAndPrNumberInAndStatusAndStateNot
                 (companyId, prNumbers, Constants.ENTITY_ACTIVE, EstimateAppraisalEnum.CANCELED.getValue());
-        if(estimateAppraisals.isEmpty()){
+        if (estimateAppraisals.isEmpty()) {
             return map;
         }
-        for(EstimateAppraisal item : estimateAppraisals){
-            for(String prNumber: prNumbers){
-                if(item.getPrNumber().equals(prNumber)){
+        for (EstimateAppraisal item : estimateAppraisals) {
+            for (String prNumber : prNumbers) {
+                if (item.getPrNumber().equals(prNumber)) {
                     map.put(item.getPrNumber(), item);
                 }
             }
@@ -89,10 +91,10 @@ public class EstimateAppraisalService implements Loggable {
     }
 
     @Transactional
-    public EstimateAppraisalDto changeState(Long companyId, String actorId, String id, EaStateCommand command){
+    public EstimateAppraisalDto changeState(Long companyId, String actorId, String id, EaStateCommand command) {
         Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
-        if(estimateAppraisalOptional.isEmpty()){
+        if (estimateAppraisalOptional.isEmpty()) {
             throw new BusinessException("estimate_appraisal_not_found");
         }
         EstimateAppraisal estimateAppraisal = estimateAppraisalOptional.get();
@@ -110,17 +112,41 @@ public class EstimateAppraisalService implements Loggable {
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
 
+        Optional<PurchaseRequisition> newPurchaseRequisitionOp = purchaseRequisitionRepository.findByPrNumber(estimateAppraisal.getPrNumber());
+        // create check list for buyer
+        if (newPurchaseRequisitionOp.isPresent()) {
+            PurchaseRequisition newPurchaseRequisition = newPurchaseRequisitionOp.get();
+            CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_30.getValue())
+                    .refType(EstimateAppraisal.class.getSimpleName())
+                    .refId(estimateAppraisal.getPrNumber())
+                    .payload(CheckListPayloadDto.builder()
+                            .type(EstimateAppraisal.class.getSimpleName())
+                            .code(newPurchaseRequisition.getDivisionRefNo())
+                            .number(estimateAppraisal.getPrNumber())
+                            .name(estimateAppraisal.getPrName())
+                            .build()
+                    )
+                    .requireDone(Constants.REQUIRE_ALL)
+                    .masterUid(newPurchaseRequisition.getBuyerUid())
+                    .title("Tạo thẩm định dự toán")
+                    .involve(List.of(newPurchaseRequisition.getBuyerUid()))
+                    .priority(newPurchaseRequisition.getPriority())
+                    .build();
+            applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, createCheckListDto));
+        }
+
         return MapperUtils.map(savedEA, EstimateAppraisalDto.class);
     }
 
     @Transactional
-    public EstimateAppraisalDto createOrUpdate(Long companyId, String actorId, EaCreateUpdateCommand createUpdateCommand){
+    public EstimateAppraisalDto createOrUpdate(Long companyId, String actorId, EaCreateUpdateCommand createUpdateCommand) {
         Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndPrNumberAndStatusAndStateNot
                 (companyId, createUpdateCommand.getPrNumber(), Constants.ENTITY_ACTIVE, EstimateAppraisalEnum.CANCELED.getValue());
         EstimateAppraisal estimateAppraisal;
-        if(estimateAppraisalOptional.isEmpty()){
+        if (estimateAppraisalOptional.isEmpty()) {
             estimateAppraisal = create(companyId, actorId, createUpdateCommand);
-        }else{
+        } else {
             estimateAppraisal = update(actorId, estimateAppraisalOptional.get(), createUpdateCommand);
         }
 
@@ -141,11 +167,11 @@ public class EstimateAppraisalService implements Loggable {
 //            throw new BusinessException("condition_create_estimate_appraisal_invalid");
 //        }
         Date requestDate, approvedDate, validFrom;
-        try{
+        try {
             requestDate = DateFormatter.formatDate(command.getRequestDate());
             approvedDate = DateFormatter.formatDate(command.getApprovedDate());
             validFrom = DateFormatter.formatDate(command.getValidFrom());
-        }catch (ParseException parseException){
+        } catch (ParseException parseException) {
             throw new BusinessException("date_format_invalid");
         }
 
@@ -187,7 +213,29 @@ public class EstimateAppraisalService implements Loggable {
                 .prNumber(estimateAppraisal.getPrNumber())
                 .build();
         applicationEventPublisher.publishEvent(new EaCreateEvent(companyId, dto));
-
+        Optional<PurchaseRequisition> newPurchaseRequisitionOp = purchaseRequisitionRepository.findByPrNumber(estimateAppraisal.getPrNumber());
+        // create check list for buyer
+        if (newPurchaseRequisitionOp.isPresent()) {
+            PurchaseRequisition newPurchaseRequisition = newPurchaseRequisitionOp.get();
+            CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_10.getValue())
+                    .refType(EstimateAppraisal.class.getSimpleName())
+                    .refId(estimateAppraisal.getPrNumber())
+                    .payload(CheckListPayloadDto.builder()
+                            .type(EstimateAppraisal.class.getSimpleName())
+                            .code(newPurchaseRequisition.getDivisionRefNo())
+                            .number(estimateAppraisal.getPrNumber())
+                            .name(estimateAppraisal.getPrName())
+                            .build()
+                    )
+                    .requireDone(Constants.REQUIRE_ALL)
+                    .masterUid(newPurchaseRequisition.getBuyerUid())
+                    .title("Tạo thẩm định dự toán")
+                    .involve(List.of(newPurchaseRequisition.getBuyerUid()))
+                    .priority(newPurchaseRequisition.getPriority())
+                    .build();
+            applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
+        }
         return estimateAppraisalRepository.save(estimateAppraisal);
     }
 
@@ -198,14 +246,14 @@ public class EstimateAppraisalService implements Loggable {
                 EstimateAppraisalEnum.REJECTED.getValue(),
                 EstimateAppraisalEnum.RECALL.getValue(),
                 EstimateAppraisalEnum.REWORK.getValue()
-                );
-        if(!estimateAppraisalStates.contains(estimateAppraisal.getState())){
+        );
+        if (!estimateAppraisalStates.contains(estimateAppraisal.getState())) {
             throw new BusinessException("estimate_appraisal_state_invalid");
         }
         Date validFrom;
-        try{
+        try {
             validFrom = DateFormatter.formatDate(command.getValidFrom());
-        }catch (ParseException parseException){
+        } catch (ParseException parseException) {
             throw new BusinessException("date_format_invalid");
         }
         estimateAppraisal.setBudgetingAndAppraisalProcess(command.getBudgetingAndAppraisalProcess());
