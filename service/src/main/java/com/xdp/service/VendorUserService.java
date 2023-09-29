@@ -2,10 +2,12 @@ package com.xdp.service;
 
 import com.esotericsoftware.minlog.Log;
 import com.xdp.cache.service.RedisCacheManager;
+import com.xdp.command.CheckListCompleteCommand;
 import com.xdp.command.CreateUserCommand;
 import com.xdp.command.PortalCreateUserCommand;
 import com.xdp.command.VendorUserUpdatePassword;
 import com.xdp.dto.*;
+import com.xdp.event.AsyncCompleteCheckListEvent;
 import com.xdp.event.PushFirebaseNoticeEvent;
 import com.xdp.extern.HttpRequestService;
 import com.xdp.lib.exceptions.BusinessException;
@@ -16,12 +18,15 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.BiddingPackageVendor;
+import com.xdp.model.PolicyAndDeploy;
 import com.xdp.model.VendorUser;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BiddingPackageVendorRepository;
 import com.xdp.repository.VendorUserRepository;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.ValidationCode;
+import com.xdp.utils.enums.CheckListTypeEnum;
+import com.xdp.utils.enums.ObjectAssignStateEnum;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
@@ -182,9 +187,18 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
                 dto.setDataNoti(dataNoti);
                 dto.setMap(map);
                 applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
+
+                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_150.getValue())
+                        .refType(BiddingPackageVendor.class.getSimpleName())
+                        .refId(biddingPackageVendor.get().getBiddingPackageCode())
+                        .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                        .userId(biddingPackageVendor.get().getCreateBy())
+                        .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                        .build();
+                applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto));
             }
         }
-
         return vendorUser;
     }
 

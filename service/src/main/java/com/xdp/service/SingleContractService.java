@@ -10,6 +10,8 @@ import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeCodeEnum;
 import com.xdp.event.AsyncChangeStateEvent;
+import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
+import com.xdp.event.AsyncCompleteCheckListEvent;
 import com.xdp.event.AsyncIntegratePOEvent;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
@@ -17,8 +19,10 @@ import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageItemRepository;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.SingleContractItemRepository;
 import com.xdp.repository.SingleContractRepository;
 import com.xdp.utils.constant.BusinessCode;
@@ -40,8 +44,8 @@ import java.sql.*;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.time.Instant;
-import java.util.*;
 import java.util.Date;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -54,6 +58,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     private final PurchaseRequisitionService pr;
     private final VendorSelectionPlanService vendorSelectionPlanService;
     private final BiddingPackageItemRepository biddingPackageItemRepository;
+    private final BiddingPackageRepository biddingPackageRepository;
     private final NegotiationContractReportService nego;
     private final PushToSap request;
     private final ObjectMapper mapper;
@@ -83,7 +88,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                                  BiddingPackageItemService biddingPackageItemService, PurchaseRequisitionService pr,
                                  VendorSelectionPlanService vendorSelectionPlanService,
                                  BiddingPackageItemRepository biddingPackageItemRepository,
-                                 NegotiationContractReportService nego, PushToSap request, ObjectMapper mapper,
+                                 BiddingPackageRepository biddingPackageRepository, NegotiationContractReportService nego, PushToSap request, ObjectMapper mapper,
                                  PermissionService permissionService,
                                  ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
@@ -95,6 +100,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         this.pr = pr;
         this.vendorSelectionPlanService = vendorSelectionPlanService;
         this.biddingPackageItemRepository = biddingPackageItemRepository;
+        this.biddingPackageRepository = biddingPackageRepository;
         this.nego = nego;
         this.request = request;
         this.mapper = mapper;
@@ -240,6 +246,47 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             itemList.add(itemSave);
         }
 
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(singleContract.getBiddingCode(), Constants.ENTITY_ACTIVE);
+        // Check list
+        if (biddingPackageOptional.isPresent()) {
+            CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                    .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
+                            ? CheckListTypeEnum.CHECK_LIST_TYPE_350.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_490.getValue())
+                    .refType(SingleContract.class.getSimpleName())
+                    .refId(result.getBiddingCode())
+                    .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                    .userId(result.getCreateBy())
+                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                    .build();
+            CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+
+            createCheckListDto = CheckListCreateCommand.builder()
+                    .biddingPackageCode(result.getBiddingCode())
+                    .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
+                            ? CheckListTypeEnum.CHECK_LIST_TYPE_480.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_490.getValue())
+                    .refType(BidsOpenReport.class.getSimpleName())
+                    .refId(result.getBiddingCode())
+                    .payload(CheckListPayloadDto.builder()
+                            .type(BiddingPackage.class.getSimpleName())
+                            .code(result.getBiddingCode())
+                            .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, singleContract.getBiddingCode()))
+                            .build()
+                    )
+                    .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                    .masterUid(result.getCreateBy())
+                    .title("Trình ký nhà thầu BBĐP và HĐ")
+                    .involve(List.of(result.getCreateBy()))
+                    .build();
+
+
+            CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                    .completeCommand(completeCheckListDto)
+                    .createCommand(createCheckListDto)
+                    .build();
+
+            applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, cid, 0, null, checkListCompleteAndCreateCommand));
+
+        }
         singleContractItemRepository.saveAll(itemList);
 
         return result;
@@ -406,17 +453,16 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         Set<String> syncPO = new HashSet<>();
         if (command.getSyncStatus() == null || command.getSyncStatus().isEmpty()) {
             command.setSyncStatus(null);
-        }
-        else if (command.getSyncStatus() != null && !command.getSyncStatus().isEmpty()) {
-            if(command.getSyncStatus().equals("NOT_SYNC")) {
+        } else if (command.getSyncStatus() != null && !command.getSyncStatus().isEmpty()) {
+            if (command.getSyncStatus().equals("NOT_SYNC")) {
                 sync.add("NOT_SYNC");
                 syncPO = null;
             }
-            if(command.getSyncStatus().equals("NOT_SYNC_PO")) {
+            if (command.getSyncStatus().equals("NOT_SYNC_PO")) {
                 syncPO.add("NOT_SYNC_PO");
                 sync = null;
             }
-            if(command.getSyncStatus().equals("SYNCED")) {
+            if (command.getSyncStatus().equals("SYNCED")) {
                 syncPO.add("SYNCED");
                 sync.add("SYNCED");
             }
@@ -446,15 +492,14 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
         PermissionResultDto perm = permissionService.checkPermission(cid, uid, SingleContract.class.getSimpleName());
 
-        if (command.getSyncStatus() == null){
+        if (command.getSyncStatus() == null) {
             sync = null;
             syncPO = null;
             list = repository.filterAndFindSuccess(cid, command.getBiddingCode(), start, end, command.getState(),
                     command.getLetter(), command.getVersionBidding(), sync, syncPO,
                     perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                     pageable);
-        }
-        else
+        } else
             list = repository.filterAndFindSuccess(cid, command.getBiddingCode(), start, end, command.getState(),
                     command.getLetter(), command.getVersionBidding(), sync, syncPO,
                     perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
@@ -647,7 +692,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                         .currency(singleContract.getBiddingCurrency())
                         .orderUnit(mappingRequesterUnit.get(mappingPR.get(item.getItemId())))
                         .ZPLANT("1200")
-                        .wareHouseInput(String.valueOf(singleContract.getWarehouse()))
+                        .wareHouseInput(String.valueOf(singleContract.getWarehouse()) == null ? "" : String.valueOf(singleContract.getWarehouse()))
                         .equipmentCode(item.getEquipmentCode())
                         .tagCode(item.getTagCode())
                         .WOCode(item.getWOCode())
@@ -925,6 +970,21 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         }
 
         singleContract.setState(nextState);
+        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(singleContract.getBiddingCode(), Constants.ENTITY_ACTIVE);
+        if (biddingPackageOptional.isPresent()) {
+            if (nextState.equals("CONFIRM")) {
+                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                        .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
+                                ? CheckListTypeEnum.CHECK_LIST_TYPE_390.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_520.getValue())
+                        .refType(SingleContract.class.getSimpleName())
+                        .refId(singleContract.getBiddingCode())
+                        .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                        .userId(singleContract.getCreateBy())
+                        .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                        .build();
+                applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, cid, 0, null, completeCheckListDto));
+            }
+        }
 
         // decide date from eoffice
         if (nextState.equals(SingleContractStateEnum.APPROVED.getValue()) && documentAction != null) {

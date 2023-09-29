@@ -1,22 +1,21 @@
 package com.xdp.service;
 
-import com.xdp.command.BiddingDocumentCreateCommand;
-import com.xdp.command.BiddingDocumentUpdateCommand;
+import com.xdp.command.*;
 import com.xdp.dto.*;
+import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
-import com.xdp.utils.enums.BiddingPackageEnum;
-import com.xdp.utils.enums.EOStateEnum;
-import com.xdp.utils.enums.EvaluationFormStateEnum;
-import com.xdp.utils.enums.VspStateEnum;
+import com.xdp.utils.enums.*;
 import lombok.extern.log4j.Log4j2;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -44,7 +43,9 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
     private final EvaluationFormService evaluationFormService;
     private final PermissionService permissionService;
 
-    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService, BiddingPackageService biddingPackageService, EvaluationFormService evaluationFormService, PermissionService permissionService) {
+    private final ApplicationEventPublisher applicationEventPublisher;
+
+    public BiddingDocumentService(BiddingDocumentRepository repository, BiddingDocumentPartRepository biddingDocumentPartRepository, EvaluationFormRepository evaluationFormRepository, VendorSelectionPlanRepository vendorSelectionPlanRepository, AppraisalBiddingDocumentRepository appraisalBiddingDocumentRepository, PolicyAndDeployService policyAndDeployService, StateService stateService, BiddingPackageService biddingPackageService, EvaluationFormService evaluationFormService, PermissionService permissionService, ApplicationEventPublisher applicationEventPublisher) {
         super(repository);
         this.biddingDocumentPartRepository = biddingDocumentPartRepository;
         this.evaluationFormRepository = evaluationFormRepository;
@@ -55,6 +56,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         this.biddingPackageService = biddingPackageService;
         this.evaluationFormService = evaluationFormService;
         this.permissionService = permissionService;
+        this.applicationEventPublisher = applicationEventPublisher;
     }
 
     @Transactional
@@ -102,6 +104,40 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 //        update state of evaluation form
         evaluationFormService.changeState(cid, uid, command.getBiddingCode(), EvaluationFormStateEnum.UNCONFIRMED.getValue());
 
+
+        // Check list
+        CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                .type(CheckListTypeEnum.CHECK_LIST_TYPE_100.getValue())
+                .refType(BiddingDocument.class.getSimpleName())
+                .refId(biddingDocument.getBiddingCode())
+                .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                .userId(biddingDocument.getCreateBy())
+                .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                .build();
+
+        CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+                .biddingPackageCode(biddingDocument.getBiddingCode())
+                .type(CheckListTypeEnum.CHECK_LIST_TYPE_110.getValue())
+                .refType(BiddingDocument.class.getSimpleName())
+                .refId(biddingDocument.getBiddingCode())
+                .payload(CheckListPayloadDto.builder()
+                        .type(BiddingPackage.class.getSimpleName())
+                        .code(biddingDocument.getBiddingCode())
+                        .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, biddingDocument.getBiddingCode()))
+                        .build()
+                )
+                .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                .masterUid(biddingDocument.getCreateBy())
+                .title("Trình ký KH LCNT, HSMT/HSYC, Thẩm định dự toán (nếu có)")
+                .involve(List.of(biddingDocument.getCreateBy()))
+                .build();
+
+        CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                .completeCommand(completeCheckListDto)
+                .createCommand(createCheckListDto)
+                .build();
+
+        applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, cid, 0, null, checkListCompleteAndCreateCommand));
         return biddingDocument;
     }
 
@@ -322,6 +358,42 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
                         bidding.getEffectiveBiddingDocumentUnit(),
                         bidding.getBidEffectiveCoverTime(),
                         bidding.getBidEffectiveCoverUnit());
+
+                // Trình ký KH LCNT, HSMT/HSYC, Thẩm định dự toán (nếu có)
+
+                // Check list
+                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_110.getValue())
+                        .refType(BiddingDocument.class.getSimpleName())
+                        .refId(bidding.getBiddingCode())
+                        .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                        .userId(bidding.getCreateBy())
+                        .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                        .build();
+
+                CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+                        .biddingPackageCode(bidding.getBiddingCode())
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_120.getValue())
+                        .refType(TenderNotice.class.getSimpleName())
+                        .refId(bidding.getBiddingCode())
+                        .payload(CheckListPayloadDto.builder()
+                                .type(BiddingPackage.class.getSimpleName())
+                                .code(bidding.getBiddingCode())
+                                .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, bidding.getBiddingCode()))
+                                .build()
+                        )
+                        .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                        .masterUid(bidding.getCreateBy())
+                        .title("Tạo Thông báo mời thầu")
+                        .involve(List.of(bidding.getCreateBy()))
+                        .build();
+
+                CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                        .completeCommand(completeCheckListDto)
+                        .createCommand(createCheckListDto)
+                        .build();
+
+                applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, cid, 0, null, checkListCompleteAndCreateCommand));
             }
             bidding.setState(state);
         } else {

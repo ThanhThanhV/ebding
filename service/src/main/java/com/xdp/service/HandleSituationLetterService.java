@@ -3,26 +3,19 @@ package com.xdp.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
-import com.xdp.command.BpPartCreateUpdateCommand;
-import com.xdp.command.DecisionCommand;
-import com.xdp.command.HsCreateUpdateCommand;
-import com.xdp.command.HsStateCommand;
+import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.event.AsyncChangeStateEvent;
+import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
+import com.xdp.event.AsyncCompleteCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
-import com.xdp.model.BiddingPackageVendor;
-import com.xdp.model.HandleSituationDetail;
-import com.xdp.model.HandleSituationLetter;
-import com.xdp.model.HandleSituationVendor;
+import com.xdp.model.*;
 import com.xdp.repository.HandleSituationDetailRepository;
 import com.xdp.repository.HandleSituationLetterRepository;
 import com.xdp.repository.HandleSituationVendorRepository;
 import com.xdp.utils.constant.ValidationCode;
-import com.xdp.utils.enums.EOStateEnum;
-import com.xdp.utils.enums.HsMethodEnum;
-import com.xdp.utils.enums.HsStateEnum;
-import com.xdp.utils.enums.SituationStateEnum;
+import com.xdp.utils.enums.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.StringUtils;
@@ -91,6 +84,54 @@ public class HandleSituationLetterService implements Loggable {
 
 //        create or update detail of handle situation letter
         handleSituationDetailService.createOrUpdate(companyId, actorId, hsLetter.getId(), command.getHsDetails(), false);
+
+        CheckListCompleteCommand completeCheckListDto0 = CheckListCompleteCommand.builder()
+                .type(CheckListTypeEnum.CHECK_LIST_TYPE_430_X.getValue())
+                .refType(BiddingReport.class.getSimpleName())
+                .refId(handleSituationLetter.getBiddingPackageCode())
+                .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                .userId(handleSituationLetter.getCreateBy())
+                .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                .build();
+        applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto0));
+
+        // Check list
+        CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                .type(CheckListTypeEnum.CHECK_LIST_TYPE_440_X.getValue())
+                .refType(BiddingReport.class.getSimpleName())
+                .refId(handleSituationLetter.getBiddingPackageCode())
+                .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                .userId(handleSituationLetter.getCreateBy())
+                .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                .build();
+        CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+
+        createCheckListDto = CheckListCreateCommand.builder()
+                .biddingPackageCode(handleSituationLetter.getBiddingPackageCode())
+                .type(CheckListTypeEnum.CHECK_LIST_TYPE_450.getValue())
+                .refType(BidsOpenReport.class.getSimpleName())
+                .refId(handleSituationLetter.getBiddingPackageCode())
+                .payload(CheckListPayloadDto.builder()
+                        .type(BiddingPackage.class.getSimpleName())
+                        .code(handleSituationLetter.getBiddingPackageCode())
+                        .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, handleSituationLetter.getBiddingPackageCode()))
+                        .build()
+                )
+                .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                .masterUid(handleSituationLetter.getCreateBy())
+                .title("Trình ký Báo cáo thẩm định Đánh giá HSĐXKT")
+                .involve(List.of(handleSituationLetter.getCreateBy()))
+                .build();
+
+
+        CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                .completeCommand(completeCheckListDto)
+                .createCommand(createCheckListDto)
+                .build();
+
+        applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
+
+
         return hsLetter;
     }
 
@@ -285,6 +326,42 @@ public class HandleSituationLetterService implements Loggable {
                 bpCommands.add(bpPartCreateUpdateCommand);
             }
             biddingPackageService.updateStateByHandleSituationLetter(companyId, biddingPackageCode, bpCommands);
+
+            // Check list
+            CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_450.getValue())
+                    .refType(HandleSituationLetter.class.getSimpleName())
+                    .refId(handleSituationLetter.getBiddingPackageCode())
+                    .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                    .userId(handleSituationLetter.getCreateBy())
+                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                    .build();
+            CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+
+            createCheckListDto = CheckListCreateCommand.builder()
+                    .biddingPackageCode(handleSituationLetter.getBiddingPackageCode())
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_460.getValue())
+                    .refType(BidsOpenReport.class.getSimpleName())
+                    .refId(handleSituationLetter.getBiddingPackageCode())
+                    .payload(CheckListPayloadDto.builder()
+                            .type(BiddingPackage.class.getSimpleName())
+                            .code(handleSituationLetter.getBiddingPackageCode())
+                            .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, handleSituationLetter.getBiddingPackageCode()))
+                            .build()
+                    )
+                    .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                    .masterUid(handleSituationLetter.getCreateBy())
+                    .title("(Vượt dự toán) trình ký E-O: 1.- 1 túi: Báo cáo đánh giá HSDT/ HSĐX - 2 túi: Báo cáo ĐG HSĐX TC ; 2. Báo cáo XLTH sau đánh giá")
+                    .involve(List.of(handleSituationLetter.getCreateBy()))
+                    .build();
+
+
+            CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                    .completeCommand(completeCheckListDto)
+                    .createCommand(createCheckListDto)
+                    .build();
+
+            applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
 
 //            cap nhat thong tin cho cac nha thau khi duoc yeu cau chao lai gia
             updateVendorsInBiddingPackage(biddingPackageCode, details);

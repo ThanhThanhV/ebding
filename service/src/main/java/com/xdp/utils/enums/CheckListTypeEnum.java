@@ -47,7 +47,9 @@ public enum CheckListTypeEnum {
     CHECK_LIST_TYPE_410("CHECK_LIST_TYPE_410"), // Trình ký Báo cáo thẩm định KQ LCNT
     CHECK_LIST_TYPE_420("CHECK_LIST_TYPE_420"), // (Không vượt dự toán) Trình ký E-O: Biên bản đàm phán, Hợp đồng ..
     CHECK_LIST_TYPE_430("CHECK_LIST_TYPE_430"), // (Vượt dự toán) 1 túi: Tạo Báo cáo đánh giá HSDT/HSĐX
+    CHECK_LIST_TYPE_430_X("CHECK_LIST_TYPE_430_X"), // (Vượt dự toán) 1 túi: xác nhận Báo cáo đánh giá HSDT/HSĐX
     CHECK_LIST_TYPE_440("CHECK_LIST_TYPE_440"), // (Vượt dự toán) 2 túi: Tạo Báo cáo ĐG HSĐXTC
+    CHECK_LIST_TYPE_440_X("CHECK_LIST_TYPE_440_X"), // (Vượt dự toán) 2 túi: xác nhận Báo cáo ĐG HSĐXTC
     CHECK_LIST_TYPE_450("CHECK_LIST_TYPE_450"), // (Vượt dự toán) Tạo XLTH sau đánh giá
     CHECK_LIST_TYPE_460("CHECK_LIST_TYPE_460"), // (Vượt dự toán) trình ký E-O: 1.- 1 túi: Báo cáo đánh giá HSDT/ HSĐX - 2 túi: Báo cáo ĐG HSĐX TC ; 2. Báo cáo XLTH sau đánh giá
     CHECK_LIST_TYPE_470("CHECK_LIST_TYPE_470"), // (Vượt dự toán) Tạo Công văn mời đàm phán

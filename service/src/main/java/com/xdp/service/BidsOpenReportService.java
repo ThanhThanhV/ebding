@@ -2,17 +2,17 @@ package com.xdp.service;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.xdp.command.BidsOpenReportCreateUpdateCommand;
-import com.xdp.command.BidsOpenReportStateCommand;
+import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.event.AsyncChangeStateEvent;
+import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.BidsOpenReportCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.CompareUtil;
-import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
-import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.*;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.BidsOpenReport;
+import com.xdp.model.DocumentAppraisalReport;
+import com.xdp.model.EvaluationDocument;
 import com.xdp.repository.BidsOpenReportRepository;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
@@ -59,40 +59,40 @@ public class BidsOpenReportService implements Loggable {
         boolean isExist = bidsOpenReportRepository.existsByCompanyIdAndBiddingPackageCodeAndTypeAndStatusAndStateNot
                 (companyId, command.getBiddingPackageCode(), command.getType(), Constants.ENTITY_ACTIVE,
                         BidsOpenReportStateEnum.CANCELED.getValue());
-        if(isExist){
+        if (isExist) {
             throw new BusinessException("bids_open_report_of_bidding_package_exist");
         }
         BiddingPackageDto biddingPackage = biddingPackageService.findOne(companyId, command.getBiddingPackageCode());
         String biddingPackageState = biddingPackage.getState();
 
 //        validate condition to create bids open report, technical proposal report, financial proposal report
-        if(BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue().equals(command.getType())){
-            if(!BiddingPackageEnum.OPEN_BIDDING.getValue().equals(biddingPackageState)){
+        if (BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue().equals(command.getType())) {
+            if (!BiddingPackageEnum.OPEN_BIDDING.getValue().equals(biddingPackageState)) {
                 throw new BusinessException("bidding_package_state_not_invalid");
             }
-        }else if(BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue().equals(command.getType())){
-            if(!BiddingPackageEnum.OPEN_TECHNICAL_PROPOSAL.getValue().equals(biddingPackageState)){
+        } else if (BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue().equals(command.getType())) {
+            if (!BiddingPackageEnum.OPEN_TECHNICAL_PROPOSAL.getValue().equals(biddingPackageState)) {
                 throw new BusinessException("bidding_package_state_not_invalid");
             }
-        }else if(BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue().equals(command.getType())){
-            if(!BiddingPackageEnum.OPEN_FINANCIAL_PROPOSAL.getValue().equals(biddingPackageState)){
+        } else if (BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue().equals(command.getType())) {
+            if (!BiddingPackageEnum.OPEN_FINANCIAL_PROPOSAL.getValue().equals(biddingPackageState)) {
                 throw new BusinessException("bidding_package_state_not_invalid");
             }
         }
         String reOfferVendors = null;
-        if(BidsOpenReportTypeEnum.PRICE_RE_OFFER_REPORT.getValue().equals(command.getType()) && command.getReOfferVendors() != null
-                && command.getReOfferVendors().size() > 0){
+        if (BidsOpenReportTypeEnum.PRICE_RE_OFFER_REPORT.getValue().equals(command.getType()) && command.getReOfferVendors() != null
+                && command.getReOfferVendors().size() > 0) {
             reOfferVendors = objectMapper.writeValueAsString(command.getReOfferVendors());
         }
         String officeRepresentatives = null;
-        if(command.getOfficeRepresentatives() != null && command.getOfficeRepresentatives().size() > 0){
+        if (command.getOfficeRepresentatives() != null && command.getOfficeRepresentatives().size() > 0) {
             officeRepresentatives = objectMapper.writeValueAsString(command.getOfficeRepresentatives());
         }
-        if(StringUtils.isEmpty(command.getReOffer())){
+        if (StringUtils.isEmpty(command.getReOffer())) {
             command.setReOffer("0");
         }
         String vendorSubmissions = null;
-        if(command.getVendorSubmissions() != null && command.getVendorSubmissions().size() > 0){
+        if (command.getVendorSubmissions() != null && command.getVendorSubmissions().size() > 0) {
             vendorSubmissions = objectMapper.writeValueAsString(command.getVendorSubmissions());
         }
         BidsOpenReport bidsOpenReport = BidsOpenReport.builder()
@@ -120,7 +120,116 @@ public class BidsOpenReportService implements Loggable {
                 .createBy(actorId)
                 .build();
         BidsOpenReport savedBidsOpenReport = bidsOpenReportRepository.save(bidsOpenReport);
+        if (BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue().equals(command.getType())) {
+            // Check list
+            CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_190.getValue())
+                    .refType(BidsOpenReport.class.getSimpleName())
+                    .refId(bidsOpenReport.getBiddingPackageCode())
+                    .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                    .userId(biddingPackage.getCreateBy())
+                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                    .build();
+            CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
 
+            createCheckListDto = CheckListCreateCommand.builder()
+                    .biddingPackageCode(bidsOpenReport.getBiddingPackageCode())
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_210.getValue())
+                    .refType(BidsOpenReport.class.getSimpleName())
+                    .refId(bidsOpenReport.getBiddingPackageCode())
+                    .payload(CheckListPayloadDto.builder()
+                            .type(BiddingPackage.class.getSimpleName())
+                            .code(bidsOpenReport.getBiddingPackageCode())
+                            .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, bidsOpenReport.getBiddingPackageCode()))
+                            .build()
+                    )
+                    .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                    .masterUid(biddingPackage.getCreateBy())
+                    .title("Tao HSMT/HSYC")
+                    .involve(List.of(biddingPackage.getCreateBy()))
+                    .build();
+
+
+            CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                    .completeCommand(completeCheckListDto)
+                    .createCommand(createCheckListDto)
+                    .build();
+
+            applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
+        } else if (BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue().equals(command.getType())) {
+            // Check list
+            CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_200.getValue())
+                    .refType(BidsOpenReport.class.getSimpleName())
+                    .refId(bidsOpenReport.getBiddingPackageCode())
+                    .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                    .userId(biddingPackage.getCreateBy())
+                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                    .build();
+            CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+
+            createCheckListDto = CheckListCreateCommand.builder()
+                    .biddingPackageCode(bidsOpenReport.getBiddingPackageCode())
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_220.getValue())
+                    .refType(BidsOpenReport.class.getSimpleName())
+                    .refId(bidsOpenReport.getBiddingPackageCode())
+                    .payload(CheckListPayloadDto.builder()
+                            .type(BiddingPackage.class.getSimpleName())
+                            .code(bidsOpenReport.getBiddingPackageCode())
+                            .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, bidsOpenReport.getBiddingPackageCode()))
+                            .build()
+                    )
+                    .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                    .masterUid(biddingPackage.getCreateBy())
+                    .title("Tao HSMT/HSYC")
+                    .involve(List.of(biddingPackage.getCreateBy()))
+                    .build();
+
+
+            CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                    .completeCommand(completeCheckListDto)
+                    .createCommand(createCheckListDto)
+                    .build();
+
+            applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
+        } else if (BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue().equals(command.getType())) {
+
+            // Check list
+            CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_310.getValue())
+                    .refType(BidsOpenReport.class.getSimpleName())
+                    .refId(bidsOpenReport.getBiddingPackageCode())
+                    .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                    .userId(bidsOpenReport.getCreateBy())
+                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                    .build();
+            CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+
+            createCheckListDto = CheckListCreateCommand.builder()
+                    .biddingPackageCode(bidsOpenReport.getBiddingPackageCode())
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_320.getValue())
+                    .refType(BidsOpenReport.class.getSimpleName())
+                    .refId(bidsOpenReport.getBiddingPackageCode())
+                    .payload(CheckListPayloadDto.builder()
+                            .type(BiddingPackage.class.getSimpleName())
+                            .code(bidsOpenReport.getBiddingPackageCode())
+                            .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, bidsOpenReport.getBiddingPackageCode()))
+                            .build()
+                    )
+                    .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                    .masterUid(bidsOpenReport.getCreateBy())
+                    .title("Trình ký Biên bản tiếp nhận và mở HSĐXTC")
+                    .involve(List.of(bidsOpenReport.getCreateBy()))
+                    .build();
+
+
+            CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                    .completeCommand(completeCheckListDto)
+                    .createCommand(createCheckListDto)
+                    .build();
+
+            applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
+        }
 //        create bids vendor, bids base info
         BidsOpenReportCreateUpdateDto data = BidsOpenReportCreateUpdateDto.builder()
                 .bidsOpenReportId(savedBidsOpenReport.getId())
@@ -152,11 +261,11 @@ public class BidsOpenReportService implements Loggable {
         bidsOpenReport.setAuthorizationLevel(command.getAuthorizationLevel());
         bidsOpenReport.setReportNumber(command.getReportNumber());
         String officeRepresentatives = null;
-        if(command.getOfficeRepresentatives() != null && command.getOfficeRepresentatives().size() > 0){
+        if (command.getOfficeRepresentatives() != null && command.getOfficeRepresentatives().size() > 0) {
             officeRepresentatives = objectMapper.writeValueAsString(command.getOfficeRepresentatives());
         }
         String vendorSubmissions = null;
-        if(command.getVendorSubmissions() != null && command.getVendorSubmissions().size() > 0){
+        if (command.getVendorSubmissions() != null && command.getVendorSubmissions().size() > 0) {
             vendorSubmissions = objectMapper.writeValueAsString(command.getVendorSubmissions());
         }
         bidsOpenReport.setOfficeRepresentatives(officeRepresentatives);
@@ -176,13 +285,13 @@ public class BidsOpenReportService implements Loggable {
     }
 
     @Transactional
-    public void cancelFinancialOpenReport(Long companyId, String biddingPackageCode, String task){
+    public void cancelFinancialOpenReport(Long companyId, String biddingPackageCode, String task) {
         List<BidsOpenReport> financialOpenReports = bidsOpenReportRepository.filterByBiddingPackageAndTypeV2
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE,
                         List.of(BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue()),
                         BidsOpenReportStateEnum.APPROVED.getValue());
         Date now = Date.from(Instant.now());
-        for(BidsOpenReport item : financialOpenReports){
+        for (BidsOpenReport item : financialOpenReports) {
             item.setState(BidsOpenReportStateEnum.CANCELED.getValue());
             item.setModifiedDate(now);
             item.setTask(task);
@@ -202,23 +311,129 @@ public class BidsOpenReportService implements Loggable {
         boolean isExistNextState = stateService.checkNextState
                 (com.xdp.utils.constant.Constants.BIDS_OPEN_LETTER,
                         com.xdp.utils.constant.Constants.BIDS_OPEN_LETTER, command.getNextState(), bidsOpenReport.getState());
-        if(!isExistNextState){
+        if (!isExistNextState) {
             throw new BusinessException("bidding_package_letter_state_invalid");
         }
 
         bidsOpenReport.setState(command.getNextState());
 
 //        update state of bidding package
-        if(BidsOpenReportStateEnum.APPROVED.getValue().equals(command.getNextState())){
-            if(BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue().equals(bidsOpenReport.getType())){
+        if (BidsOpenReportStateEnum.APPROVED.getValue().equals(command.getNextState())) {
+            if (BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue().equals(bidsOpenReport.getType())) {
                 biddingPackageService.changeState(companyId, actorId, bidsOpenReport.getBiddingPackageCode(),
                         BiddingPackageEnum.REVIEW_BIDS.getValue(), null);
-            }else if(BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue().equals(bidsOpenReport.getType())){
+                // Check list
+                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_210.getValue())
+                        .refType(BidsOpenReport.class.getSimpleName())
+                        .refId(bidsOpenReport.getBiddingPackageCode())
+                        .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                        .userId(bidsOpenReport.getCreateBy())
+                        .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                        .build();
+                CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+
+                createCheckListDto = CheckListCreateCommand.builder()
+                        .biddingPackageCode(bidsOpenReport.getBiddingPackageCode())
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_230.getValue())
+                        .refType(BidsOpenReport.class.getSimpleName())
+                        .refId(bidsOpenReport.getBiddingPackageCode())
+                        .payload(CheckListPayloadDto.builder()
+                                .type(BiddingPackage.class.getSimpleName())
+                                .code(bidsOpenReport.getBiddingPackageCode())
+                                .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, bidsOpenReport.getBiddingPackageCode()))
+                                .build()
+                        )
+                        .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                        .masterUid(bidsOpenReport.getCreateBy())
+                        .title("Tao HSMT/HSYC")
+                        .involve(List.of(bidsOpenReport.getCreateBy()))
+                        .build();
+
+
+                CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                        .completeCommand(completeCheckListDto)
+                        .createCommand(createCheckListDto)
+                        .build();
+
+                applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
+            } else if (BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue().equals(bidsOpenReport.getType())) {
                 biddingPackageService.changeState(companyId, actorId, bidsOpenReport.getBiddingPackageCode(),
                         BiddingPackageEnum.REVIEW_TECHNICAL_PROPOSAL.getValue(), null);
-            }else if(BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue().equals(bidsOpenReport.getType())){
+                // Check list
+                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_220.getValue())
+                        .refType(BidsOpenReport.class.getSimpleName())
+                        .refId(bidsOpenReport.getBiddingPackageCode())
+                        .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                        .userId(bidsOpenReport.getCreateBy())
+                        .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                        .build();
+                CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+
+                createCheckListDto = CheckListCreateCommand.builder()
+                        .biddingPackageCode(bidsOpenReport.getBiddingPackageCode())
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_250.getValue())
+                        .refType(BidsOpenReport.class.getSimpleName())
+                        .refId(bidsOpenReport.getBiddingPackageCode())
+                        .payload(CheckListPayloadDto.builder()
+                                .type(BiddingPackage.class.getSimpleName())
+                                .code(bidsOpenReport.getBiddingPackageCode())
+                                .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, bidsOpenReport.getBiddingPackageCode()))
+                                .build()
+                        )
+                        .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                        .masterUid(bidsOpenReport.getCreateBy())
+                        .title("Tao HSMT/HSYC")
+                        .involve(List.of(bidsOpenReport.getCreateBy()))
+                        .build();
+
+
+                CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                        .completeCommand(completeCheckListDto)
+                        .createCommand(createCheckListDto)
+                        .build();
+
+                applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
+            } else if (BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue().equals(bidsOpenReport.getType())) {
                 biddingPackageService.changeState(companyId, actorId, bidsOpenReport.getBiddingPackageCode(),
                         BiddingPackageEnum.REVIEW_FINANCIAL_PROPOSAL.getValue(), null);
+
+                // Check list
+                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_320.getValue())
+                        .refType(DocumentAppraisalReport.class.getSimpleName())
+                        .refId(bidsOpenReport.getBiddingPackageCode())
+                        .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                        .userId(bidsOpenReport.getCreateBy())
+                        .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                        .build();
+                CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+
+                createCheckListDto = CheckListCreateCommand.builder()
+                        .biddingPackageCode(bidsOpenReport.getBiddingPackageCode())
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_330.getValue())
+                        .refType(EvaluationDocument.class.getSimpleName())
+                        .refId(bidsOpenReport.getBiddingPackageCode())
+                        .payload(CheckListPayloadDto.builder()
+                                .type(BiddingPackage.class.getSimpleName())
+                                .code(bidsOpenReport.getBiddingPackageCode())
+                                .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, bidsOpenReport.getBiddingPackageCode()))
+                                .build()
+                        )
+                        .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                        .masterUid(bidsOpenReport.getCreateBy())
+                        .title("Trình ký TT/QĐ KQ Đánh giá kỹ thuật")
+                        .involve(List.of(bidsOpenReport.getCreateBy()))
+                        .build();
+
+
+                CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                        .completeCommand(completeCheckListDto)
+                        .createCommand(createCheckListDto)
+                        .build();
+
+                applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
             }
         }
         bidsOpenReport.setUpdateBy(actorId);
@@ -238,8 +453,8 @@ public class BidsOpenReportService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<BidsOpenReportDto> filterByBiddingPackage(Long companyId, String actorId, String biddingPackageCode, String type){
-        if(StringUtils.isEmpty(type)){
+    public List<BidsOpenReportDto> filterByBiddingPackage(Long companyId, String actorId, String biddingPackageCode, String type) {
+        if (StringUtils.isEmpty(type)) {
             type = null;
         }
         List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.filterByBiddingPackageAndType
@@ -251,7 +466,7 @@ public class BidsOpenReportService implements Loggable {
     public List<BidsBaseInfoDto> findQuotationOfVendor(Long companyId, String biddingPackageCode, String reOffer) {
         List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.filterByBiddingPackageAndTypeV2
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, List.of(BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue(),
-                        BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue(), BidsOpenReportTypeEnum.PRICE_RE_OFFER_REPORT.getValue()),
+                                BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue(), BidsOpenReportTypeEnum.PRICE_RE_OFFER_REPORT.getValue()),
                         BidsOpenReportStateEnum.APPROVED.getValue());
         if (bidsOpenReports.isEmpty()) {
             throw new BusinessException("bids_open_report_not_approved");
@@ -264,7 +479,7 @@ public class BidsOpenReportService implements Loggable {
                     .filter(o -> CompareUtil.compare(BidsOpenReportTypeEnum.PRICE_RE_OFFER_REPORT.getValue(), o.getType())
                             && CompareUtil.compare(o.getReOffer(), reOffer))
                     .findFirst();
-            if(bidsOpenReportOptional.isPresent()){
+            if (bidsOpenReportOptional.isPresent()) {
                 bidsOpenReport = bidsOpenReportOptional.get();
             }
         }
@@ -272,12 +487,12 @@ public class BidsOpenReportService implements Loggable {
     }
 
     @Transactional(readOnly = true)
-    public List<BidsBaseInfoDto> findBaseInfo(Long companyId, String biddingPackageCode, String type, String state, Boolean hasQuotation){
+    public List<BidsBaseInfoDto> findBaseInfo(Long companyId, String biddingPackageCode, String type, String state, Boolean hasQuotation) {
 
-        if(StringUtils.isEmpty(state)){
+        if (StringUtils.isEmpty(state)) {
             state = null;
         }
-        if(StringUtils.isEmpty(type)){
+        if (StringUtils.isEmpty(type)) {
             type = BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue();
         }
         List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.filterByBiddingPackageAndTypeV2

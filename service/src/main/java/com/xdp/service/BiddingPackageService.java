@@ -729,6 +729,43 @@ public class BiddingPackageService implements Loggable {
                     totalVendorInShortlist);
             if (!StringUtils.isEmpty(evaluation)) {
                 biddingPackage.setEvaluate(evaluation);
+                if (evaluation.contains("ALLOW_OPEN")){
+                    // create check list for buyer
+                    CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+                            .biddingPackageCode(biddingPackage.getCode())
+                            .type(CheckListTypeEnum.CHECK_LIST_TYPE_170.getValue())
+                            .refType(BiddingPackage.class.getSimpleName())
+                            .refId(biddingPackage.getCode())
+                            .payload(CheckListPayloadDto.builder()
+                                    .type(BiddingPackage.class.getSimpleName())
+                                    .code(biddingPackage.getCode())
+                                    .build()
+                            )
+                            .requireDone(Constants.REQUIRE_ALL)
+                            .masterUid(biddingPackage.getCreateBy())
+                            .title("Xử lý tình huống")
+                            .involve(List.of(biddingPackage.getCreateBy()))
+                            .build();
+                    applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
+                } else {
+                    // create check list for buyer
+                    CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+                            .biddingPackageCode(biddingPackage.getCode())
+                            .type(CheckListTypeEnum.CHECK_LIST_TYPE_180.getValue())
+                            .refType(BiddingPackage.class.getSimpleName())
+                            .refId(biddingPackage.getCode())
+                            .payload(CheckListPayloadDto.builder()
+                                    .type(BiddingPackage.class.getSimpleName())
+                                    .code(biddingPackage.getCode())
+                                    .build()
+                            )
+                            .requireDone(Constants.REQUIRE_ALL)
+                            .masterUid(biddingPackage.getCreateBy())
+                            .title("Mở thầu")
+                            .involve(List.of(biddingPackage.getCreateBy()))
+                            .build();
+                    applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
+                }
             }
 
             // move and grant file to server
@@ -785,6 +822,61 @@ public class BiddingPackageService implements Loggable {
         }
 //        if open bidding package then update field evaluation is ALLOW OPEN
         if (BiddingPackageEnum.OPEN_BIDDING.getValue().equals(nextState)) {
+            // Check list
+            CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_180.getValue())
+                    .refType(BiddingPackage.class.getSimpleName())
+                    .refId(biddingPackageCode)
+                    .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                    .userId(biddingPackage.getCreateBy())
+                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                    .build();
+            CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+            if(biddingPackage.getVendorSelectionMethod().equals("VSM_ONE_PHASE_ONE_BRIEFCASE")
+                    || biddingPackage.getVendorSelectionMethod().equals("VSM_TWO_PHASE_ONE_BRIEFCASE")){
+                createCheckListDto = CheckListCreateCommand.builder()
+                        .biddingPackageCode(biddingPackageCode)
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_190.getValue())
+                        .refType(BiddingDocument.class.getSimpleName())
+                        .refId(biddingPackageCode)
+                        .payload(CheckListPayloadDto.builder()
+                                .type(BiddingPackage.class.getSimpleName())
+                                .code(biddingPackageCode)
+                                .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, biddingPackageCode))
+                                .build()
+                        )
+                        .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                        .masterUid(biddingPackage.getCreateBy())
+                        .title("Tao HSMT/HSYC")
+                        .involve(List.of(biddingPackage.getCreateBy()))
+                        .build();
+            } else {
+                createCheckListDto = CheckListCreateCommand.builder()
+                        .biddingPackageCode(biddingPackageCode)
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_200.getValue())
+                        .refType(BiddingDocument.class.getSimpleName())
+                        .refId(biddingPackageCode)
+                        .payload(CheckListPayloadDto.builder()
+                                .type(BiddingPackage.class.getSimpleName())
+                                .code(biddingPackageCode)
+                                .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, biddingPackageCode))
+                                .build()
+                        )
+                        .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                        .masterUid(biddingPackage.getCreateBy())
+                        .title("Tao HSMT/HSYC")
+                        .involve(List.of(biddingPackage.getCreateBy()))
+                        .build();
+            }
+
+
+            CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                    .completeCommand(completeCheckListDto)
+                    .createCommand(createCheckListDto)
+                    .build();
+
+            applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
+
             biddingPackage.setEvaluate(BpEvaluateEnum.ALLOW_OPEN.getValue());
         }
         if (BiddingPackageEnum.OPEN_TECHNICAL_PROPOSAL.getValue().equals(nextState)) {
@@ -872,6 +964,40 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setUpdateBy(userId);
         biddingPackage.setModifiedDate(Date.from(Instant.now()));
         BiddingPackage saved = biddingPackageRepository.save(biddingPackage);
+
+        CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                .type(CheckListTypeEnum.CHECK_LIST_TYPE_60.getValue())
+                .refType(PolicyAndDeploy.class.getSimpleName())
+                .refId(biddingPackage.getCode())
+                .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                .userId(biddingPackage.getCreateBy())
+                .hardComplete(Constants.FORCE_UPDATE)
+                .build();
+
+        CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+                .biddingPackageCode(biddingPackage.getCode())
+                .type(CheckListTypeEnum.CHECK_LIST_TYPE_70.getValue())
+                .refType(VendorSelectionPlan.class.getSimpleName())
+                .refId(biddingPackage.getCode())
+                .payload(CheckListPayloadDto.builder()
+                        .type(BiddingPackage.class.getSimpleName())
+                        .code(biddingPackage.getCode())
+                        .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, biddingPackage.getCode()))
+                        .build()
+                )
+                .requireDone(Constants.REQUIRE_ALL)
+                .masterUid(biddingPackage.getCreateBy())
+                .title("Chuyển Kế hoạch LCNT")
+                .involve(List.of(biddingPackage.getCreateBy()))
+                .build();
+
+        CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                .completeCommand(completeCheckListDto)
+                .createCommand(createCheckListDto)
+                .build();
+
+        applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
+
         return MapperUtils.map(saved, BiddingPackageDto.class);
     }
 
