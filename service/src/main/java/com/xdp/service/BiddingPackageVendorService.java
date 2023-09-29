@@ -680,7 +680,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             biddingPackageVendor.setCode(vendorDto.getCode());
             biddingPackageVendor.setFormalName(vendorDto.getFormalName());
             biddingPackageVendor.setShortName(vendorDto.getShortName());
-            biddingPackageVendor.setBiddingPackageCode(vendorDto.getAddress());
+            biddingPackageVendor.setAddressVendor(vendorDto.getAddress());
 
             CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
                     .type(CheckListTypeEnum.CHECK_LIST_TYPE_140.getValue())
