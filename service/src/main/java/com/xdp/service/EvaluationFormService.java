@@ -7,13 +7,11 @@ import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EvaluationForm;
 import com.xdp.model.EvaluationType;
 import com.xdp.model.PolicyAndDeploy;
-import com.xdp.model.VendorSelectionPlan;
 import com.xdp.repository.EvaluationFormRepository;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
@@ -93,7 +91,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         EvaluationForm evaluationForm = evaluationFormOptional.get();
         List<String> validState = List.of(EvaluationFormStateEnum.NEW.getValue(),
                 EvaluationFormStateEnum.UNCONFIRMED.getValue());
-        if(!validState.contains(evaluationForm.getState())){
+        if (!validState.contains(evaluationForm.getState())) {
             throw new BusinessException("evaluation_form_state_invalid");
         }
         if (!evaluationForm.getBiddingCode().equals(command.getBiddingCode())) {
@@ -214,22 +212,35 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         return dto;
     }
 
+    @Transactional(readOnly = true)
+    public EvaluationFormDto findGeneralInfoByCode(Long companyId, String actorId, String biddingCode) {
+        Optional<EvaluationForm> evaluationFormOptional = repository.findByCompanyIdAndBiddingCodeAndStatus
+                (companyId, biddingCode, Constants.ENTITY_ACTIVE);
+        if (evaluationFormOptional.isEmpty()) {
+            return new EvaluationFormDto();
+        }
+        EvaluationFormDto dto = MapperUtils.map(evaluationFormOptional.get(), EvaluationFormDto.class);
+        List<EvaluationType> evaluationTypes = evaluationTypeService.findAllByEvaluationForm(companyId, dto.getId());
+        dto.setEvaluationTypes(evaluationTypes);
+        return dto;
+    }
+
     @Transactional
-    public EvaluationFormDto changeState(Long companyId, String actorId, String biddingCode, String nextState){
+    public EvaluationFormDto changeState(Long companyId, String actorId, String biddingCode, String nextState) {
         Optional<EvaluationForm> evaluationFormOptional = repository.findByCompanyIdAndBiddingCodeAndStatus
                 (companyId, biddingCode, Constants.ENTITY_ACTIVE);
         if (evaluationFormOptional.isEmpty()) {
             throw new BusinessException("evaluation_form_not_found");
         }
         EvaluationForm evaluationForm = evaluationFormOptional.get();
-        if(StringUtils.isEmpty(nextState)){
+        if (StringUtils.isEmpty(nextState)) {
             return MapperUtils.map(evaluationForm, EvaluationFormDto.class);
         }
         evaluationForm.setState(nextState);
         evaluationForm.setUpdateBy(actorId);
         evaluationForm.setModifiedDate(Date.from(Instant.now()));
 
-        if(EvaluationFormStateEnum.CONFIRMED.getValue().equals(nextState)){
+        if (EvaluationFormStateEnum.CONFIRMED.getValue().equals(nextState)) {
             evaluationTypeService.fillDataFromApprovingForm(companyId, evaluationForm.getId());
         }
 
