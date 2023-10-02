@@ -967,7 +967,7 @@ public class BiddingPackageService implements Loggable {
 
         CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
                 .type(CheckListTypeEnum.CHECK_LIST_TYPE_60.getValue())
-                .refType(PolicyAndDeploy.class.getSimpleName())
+                .refType(BiddingPackage.class.getSimpleName())
                 .refId(biddingPackage.getCode())
                 .state(ObjectAssignStateEnum.COMPLETED.getValue())
                 .userId(biddingPackage.getCreateBy())
