@@ -872,7 +872,6 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                             .PartnerCode(singleContract.getTaxCodeB())
                             .DurationDate("")
                             .Signer(singleContract.getUserNameA())
-                            .SignedDate(formatter.format(singleContract.getSignDay())) //ngày kí
                             .DepartmentCode(departmentCodeEPO)
                             .Implementer(List.of(biddingPackage.getEmail()))
 //                            .DepartmentFollower(List.of(singleContract.getRequestUnit()))
@@ -889,6 +888,11 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                             .PaymentPlans(paymentTermDetailDtos)
                             .EstimatePlans(List.of(estimatePlan))
                             .build();
+                    if (singleContract.getSignDay() == null) {
+                        pushEPO.setSignedDate(""); //ngày kí
+                    } else {
+                        pushEPO.setSignedDate(formatter.format(singleContract.getSignDay())); //ngày kí
+                    }
                     System.out.println("promulgate ==> " + singleContract.getPromulgateNumber());
                     System.out.println("letterNumber ==> " + singleContract.getLetterNumber());
 
