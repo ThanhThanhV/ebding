@@ -1147,7 +1147,6 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                         .payload(CheckListPayloadDto.builder()
                                 .type(BiddingPackage.class.getSimpleName())
                                 .code(policyAndDeploy.getBiddingId())
-                                .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, policyAndDeploy.getBiddingId()))
                                 .build()
                         )
                         .requireDone(Constants.REQUIRE_ALL)
@@ -1155,6 +1154,9 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                         .title("Chuyển Kế hoạch LCNT")
                         .involve(List.of(policyAndDeploy.getCreateBy()))
                         .build();
+                if ( policyAndDeploy.getBiddingId() != null) {
+                    createCheckListDto.getPayload().setName(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, policyAndDeploy.getBiddingId()));
+                }
 
                 CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
                         .completeCommand(completeCheckListDto)
