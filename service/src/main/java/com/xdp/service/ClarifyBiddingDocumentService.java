@@ -245,8 +245,8 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             //PREPARE NOTICE
             //get template notice
             if (clarifyBiddingDocuments.size() > 0) {
-                Optional<BiddingPackageVendor> biddingPackageVendor = biddingPackageVendorRepository.findByBiddingPackageCodeAndCode
-                        (clarifyBiddingDocuments.get(0).getBiddingCode(), clarifyBiddingDocuments.get(0).getVendorId());
+                Optional<BiddingPackageVendor> biddingPackageVendor = biddingPackageVendorRepository.findByBiddingPackageCodeAndCodeAndState
+                        (clarifyBiddingDocuments.get(0).getBiddingCode(), clarifyBiddingDocuments.get(0).getVendorId(), "APPROVED");
                 FirebaseDataNotiDTO dataNoti = new FirebaseDataNotiDTO();
                 dataNoti.setAction("SEND_ANSWER_VENDOR");
                 dataNoti.setApplication("ebidding-bsr-service");
