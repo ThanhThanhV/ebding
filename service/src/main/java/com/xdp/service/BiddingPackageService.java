@@ -2412,13 +2412,11 @@ public class BiddingPackageService implements Loggable {
 
         providers.forEach(provider -> {
             // process move and grant file/folder
-//            HashMap<String, HashMap<String, SmbResponseDto>> result = new HashMap<>();
-//
             SmbFileCommand smbFileCommandByProvider = MapperUtils.map(movingSmbFileCommand, SmbFileCommand.class);
             smbFileCommandByProvider.setProvider(provider);
-
-//            result = moveJoinBriefService.moveFileAndGrant(companyId, smbFileCommandByProvider, code);
-//            log.debug(result.toString());
+            smbFileCommandByProvider.getFile().forEach(file -> {
+                file.setAcl(new HashMap<>());
+            });
 
             HashMap<String, Object> fileCmd = new HashMap<>() {{
                 put("biddingPackageCode", code);
