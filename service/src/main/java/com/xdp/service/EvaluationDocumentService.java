@@ -5,6 +5,7 @@ import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
+import com.xdp.event.AsyncUpdateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.CompareUtil;
@@ -2273,6 +2274,17 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }};
         applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, cid, 0, "AsyncChangeStateEvent", changeCmd));
 
+        if (Objects.equals(check.get(0).getState(), Constants.NEW)) {
+            CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_260.getValue())
+                    .refType(EvaluationDocument.class.getSimpleName())
+                    .refId(check.get(0).getBiddingCode())
+                    .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                    .userId(check.get(0).getCreateBy())
+                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                    .build();
+            applicationEventPublisher.publishEvent(new AsyncUpdateCheckListEvent(this, cid, 0, null, completeCheckListDto));
+        }
         if (Objects.equals(state, Constants.APPROVED)) {
             String biddingPackageCode = check.get(0).getBiddingCode();
             if (!isApprovedAll(cid, biddingPackageCode)) return check;
@@ -2313,7 +2325,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 .build();
                     } else {
                         completeCheckListDto = CheckListCompleteCommand.builder()
-                                .type(CheckListTypeEnum.CHECK_LIST_TYPE_250.getValue())
+                                .type(CheckListTypeEnum.CHECK_LIST_TYPE_260.getValue())
                                 .refType(EvaluationDocument.class.getSimpleName())
                                 .refId(biddingPackageCode)
                                 .state(ObjectAssignStateEnum.COMPLETED.getValue())
@@ -2396,7 +2408,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
 
         return check;
-    }
+}
 
     public Boolean isApprovedAll(Long cid, String biddingCode) {
         List<EvaluationDocument> evaPending = repository.findByCompanyIdAndBiddingCodeAndStateNotAndFinalEvaluationAndStatusAndActive(cid, biddingCode, "APPROVED", true, Constants.ENTITY_ACTIVE, true);

@@ -17,6 +17,8 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.BiddingReport;
+import com.xdp.model.BidsOpenReport;
+import com.xdp.model.EvaluationDocument;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BiddingReportRepository;
 import com.xdp.utils.constant.BusinessCode;
@@ -188,7 +190,42 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         }
 
         biddingReport = repository.save(biddingReport);
+        if (biddingReport.getType().equals("EVALUATE_TECHNICAL_REPORT")) {
+            CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_250.getValue())
+                    .refType(BidsOpenReport.class.getSimpleName())
+                    .refId(biddingReport.getBiddingPackageCode())
+                    .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                    .userId(biddingReport.getCreateBy())
+                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                    .build();
+            CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
 
+            createCheckListDto = CheckListCreateCommand.builder()
+                    .biddingPackageCode(biddingReport.getBiddingPackageCode())
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_260.getValue())
+                    .refType(EvaluationDocument.class.getSimpleName())
+                    .refId(biddingReport.getBiddingPackageCode())
+                    .payload(CheckListPayloadDto.builder()
+                            .type(BiddingPackage.class.getSimpleName())
+                            .code(biddingReport.getBiddingPackageCode())
+                            .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, biddingReport.getBiddingPackageCode()))
+                            .build()
+                    )
+                    .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                    .masterUid(biddingReport.getCreateBy())
+                    .title("2 túi:+ Đánh giá tổng hợp /+ Tạo Báo cáo đánh giá HSĐXKT")
+                    .involve(List.of(biddingReport.getCreateBy()))
+                    .build();
+
+
+            CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                    .completeCommand(completeCheckListDto)
+                    .createCommand(createCheckListDto)
+                    .build();
+
+            applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
+        }
         return MapperUtils.map(biddingReport, BiddingReportDto.class);
     }
 
@@ -322,6 +359,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
                             .completeCommand(completeCheckListDto)
                             .createCommand(createCheckListDto)
                             .build();
+                    applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
                 }
             }
         }

@@ -6,15 +6,13 @@ import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
+import com.xdp.event.AsyncUpdateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.BiddingPackage;
-import com.xdp.model.BiddingReport;
-import com.xdp.model.BidsOpenReport;
-import com.xdp.model.DocumentAppraisalReport;
+import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.DaReportRepository;
 import com.xdp.utils.constant.Constants;
@@ -115,7 +113,7 @@ public class DocumentAppraisalReportService implements Loggable {
             throw new BusinessException("Error convert json: " + exception.getMessage());
         }
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingReport.getBiddingPackageCode(), Constants.ENTITY_ACTIVE);
-        if (biddingPackageOptional.isPresent()){
+        if (biddingPackageOptional.isPresent()) {
             if (command.getType().equals("APPRAISAL_TECH_PROPOSAL")) {
                 // Check list
                 CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
@@ -132,7 +130,7 @@ public class DocumentAppraisalReportService implements Loggable {
                 createCheckListDto = CheckListCreateCommand.builder()
                         .biddingPackageCode(biddingReport.getBiddingPackageCode())
                         .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
-                                ? CheckListTypeEnum.CHECK_LIST_TYPE_400.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_540.getValue())
+                                ? CheckListTypeEnum.CHECK_LIST_TYPE_280.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_540.getValue())
                         .refType(BidsOpenReport.class.getSimpleName())
                         .refId(biddingReport.getBiddingPackageCode())
                         .payload(CheckListPayloadDto.builder()
@@ -159,7 +157,7 @@ public class DocumentAppraisalReportService implements Loggable {
                 // Check list
                 CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
                         .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
-                                ? CheckListTypeEnum.CHECK_LIST_TYPE_390.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_530.getValue())
+                                ? CheckListTypeEnum.CHECK_LIST_TYPE_400.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_530.getValue())
                         .refType(BiddingReport.class.getSimpleName())
                         .refId(biddingReport.getBiddingPackageCode())
                         .state(ObjectAssignStateEnum.COMPLETED.getValue())
@@ -171,7 +169,7 @@ public class DocumentAppraisalReportService implements Loggable {
                 createCheckListDto = CheckListCreateCommand.builder()
                         .biddingPackageCode(biddingReport.getBiddingPackageCode())
                         .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
-                                ? CheckListTypeEnum.CHECK_LIST_TYPE_400.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_540.getValue())
+                                ? CheckListTypeEnum.CHECK_LIST_TYPE_410.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_540.getValue())
                         .refType(BidsOpenReport.class.getSimpleName())
                         .refId(biddingReport.getBiddingPackageCode())
                         .payload(CheckListPayloadDto.builder()
@@ -197,6 +195,42 @@ public class DocumentAppraisalReportService implements Loggable {
             }
         }
 
+        if (biddingReport.getType().equals("EVALUATE_TECHNICAL_REPORT")) {
+            CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_250.getValue())
+                    .refType(BidsOpenReport.class.getSimpleName())
+                    .refId(biddingReport.getBiddingPackageCode())
+                    .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                    .userId(biddingReport.getCreateBy())
+                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                    .build();
+            CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+
+            createCheckListDto = CheckListCreateCommand.builder()
+                    .biddingPackageCode(biddingReport.getBiddingPackageCode())
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_260.getValue())
+                    .refType(EvaluationDocument.class.getSimpleName())
+                    .refId(biddingReport.getBiddingPackageCode())
+                    .payload(CheckListPayloadDto.builder()
+                            .type(BiddingPackage.class.getSimpleName())
+                            .code(biddingReport.getBiddingPackageCode())
+                            .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(companyId, biddingReport.getBiddingPackageCode()))
+                            .build()
+                    )
+                    .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                    .masterUid(biddingReport.getCreateBy())
+                    .title("2 túi:+ Đánh giá tổng hợp /+ Tạo Báo cáo đánh giá HSĐXKT")
+                    .involve(List.of(biddingReport.getCreateBy()))
+                    .build();
+
+
+            CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                    .completeCommand(completeCheckListDto)
+                    .createCommand(createCheckListDto)
+                    .build();
+
+            applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
+        }
 
 
         return MapperUtils.map(report, DocumentAppraisalReportDto.class);
@@ -308,6 +342,30 @@ public class DocumentAppraisalReportService implements Loggable {
         documentAppraisalReport.setState(command.getNextState());
         documentAppraisalReport.setAppraisalTeamNo(actorId);
         documentAppraisalReport.setModifiedDate(Date.from(Instant.now()));
+
+        if (command.getNextState().equals("PENDING")) {
+            if (documentAppraisalReport.getType().equals("APPRAISAL_TECH_PROPOSAL")) {
+                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_280.getValue())
+                        .refType(DocumentAppraisalReport.class.getSimpleName())
+                        .refId(documentAppraisalReport.getBiddingPackageCode())
+                        .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                        .userId(documentAppraisalReport.getCreateBy())
+                        .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                        .build();
+                applicationEventPublisher.publishEvent(new AsyncUpdateCheckListEvent(this, companyId, 0, null, completeCheckListDto));
+            } else if (documentAppraisalReport.getType().equals("EVALUATE_BRIEF_REPORT")) {
+                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_410.getValue())
+                        .refType(DocumentAppraisalReport.class.getSimpleName())
+                        .refId(documentAppraisalReport.getBiddingPackageCode())
+                        .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                        .userId(documentAppraisalReport.getCreateBy())
+                        .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                        .build();
+                applicationEventPublisher.publishEvent(new AsyncUpdateCheckListEvent(this, companyId, 0, null, completeCheckListDto));
+            }
+        }
         if (command.getNextState().equals("APPROVED")) {
             if (documentAppraisalReport.getType().equals("APPRAISAL_TECH_PROPOSAL")) {
                 // Check list

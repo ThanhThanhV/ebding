@@ -263,6 +263,19 @@ public class AsyncCommonListener {
 
     @Async
     @EventListener
+    public void updateCheckList(AsyncCompleteCheckListEvent event) throws Exception {
+        System.out.println("AsyncCompleteCheckListEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            CheckListCompleteCommand cmd = MapperUtils.map(event.data, CheckListCompleteCommand.class);
+            StaticContextAccessor.getBean(CheckListService.class).updateItem(event.companyId, cmd.getUserId(), cmd);
+        }
+        catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
+
+    @Async
+    @EventListener
     public void completeCheckList(AsyncCompleteCheckListEvent event) throws Exception {
         System.out.println("AsyncCompleteCheckListEvent Listener : " + event.getClass().getSimpleName());
         try {

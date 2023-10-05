@@ -195,6 +195,29 @@ public class CheckListService implements Loggable {
         return MapperUtils.map(refreshCheckList, CheckListDto.class);
     }
 
+    public CheckListDto updateItem(Long companyId, String uid, CheckListCompleteCommand cmd) {
+
+        if (ObjectAssignStateEnum.of(cmd.getState()) == null) {
+            throw new BusinessException(ValidationCode.state_not_found);
+        }
+
+        CheckList checkList = checkListRepository.findByCompanyIdAndRefAndAssignee(
+                        companyId, cmd.getType(), cmd.getRefType(), cmd.getRefId(), cmd.getUserId())
+                .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+
+        if (checkList.getState().equals(CheckListStateEnum.COMPLETED.getValue())) {
+            throw new BusinessException(ValidationCode.state_not_found);
+        }
+
+        checkList.setState(CheckListStateEnum.IN_PROGRESS.getValue());
+
+        checkList = checkListRepository.save(checkList);
+
+        CheckListAssignedDtoInterface refreshCheckList = checkListRepository.getDetail(companyId, checkList.getId(), cmd.getUserId());
+
+        return MapperUtils.map(refreshCheckList, CheckListDto.class);
+    }
+
     public CheckListDto checkingItemAndCreateNextTask(Long companyId, String uid, CheckListCompleteCommand completeCmd,
                                                       CheckListCreateCommand createCmd) {
 

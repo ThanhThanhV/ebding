@@ -456,7 +456,7 @@ public class VendorSelectionPlanService implements Loggable {
                     .biddingPackageCode(vsp.getBiddingPackageCode())
                     .type(CheckListTypeEnum.CHECK_LIST_TYPE_80.getValue())
                     .refType(VendorSelectionPlan.class.getSimpleName())
-                    .refId(vsp.getId())
+                    .refId(vsp.getBiddingPackageCode())
                     .payload(CheckListPayloadDto.builder()
                             .type(BiddingPackage.class.getSimpleName())
                             .code(vsp.getBiddingPackageCode())
@@ -465,7 +465,7 @@ public class VendorSelectionPlanService implements Loggable {
                     )
                     .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
                     .masterUid(vsp.getCreateBy())
-                    .title("Chuyển Kế hoạch LCNT")
+                    .title("Xác nhận Kế hoạch LCNT")
                     .involve(List.of(vsp.getCreateBy()))
                     .build();
 

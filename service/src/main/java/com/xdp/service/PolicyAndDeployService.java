@@ -1118,7 +1118,7 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
                         .userId(policyAndDeploy.getCreateBy())
                         .hardComplete(Constants.FORCE_UPDATE)
                         .build();
-                applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto));
+                applicationEventPublisher.publishEvent(new AsyncUpdateCheckListEvent(this, companyId, 0, null, completeCheckListDto));
             }
             if (nexState.equals(Constants.APPROVED)) {
                 // grant user to group
