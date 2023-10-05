@@ -151,6 +151,7 @@ nspace:
       URL_BSR: ${ROUTE_CONTEXT}/bsr/storage
       #SMB_PREFIX: '2024/'
       PREVIEW_URL: "https://api.xdp.vn/xdp/storage"
+      SMB_BACKUP_PROVIDERS: bsrBackup
     signature:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
