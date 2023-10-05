@@ -9,10 +9,7 @@ import com.google.gson.Gson;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeCodeEnum;
-import com.xdp.event.AsyncChangeStateEvent;
-import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
-import com.xdp.event.AsyncCompleteCheckListEvent;
-import com.xdp.event.AsyncIntegratePOEvent;
+import com.xdp.event.*;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
@@ -263,7 +260,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             createCheckListDto = CheckListCreateCommand.builder()
                     .biddingPackageCode(result.getBiddingCode())
                     .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
-                            ? CheckListTypeEnum.CHECK_LIST_TYPE_480.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_490.getValue())
+                            ? CheckListTypeEnum.CHECK_LIST_TYPE_390.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_520.getValue())
                     .refType(BidsOpenReport.class.getSimpleName())
                     .refId(result.getBiddingCode())
                     .payload(CheckListPayloadDto.builder()
@@ -976,6 +973,18 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         singleContract.setState(nextState);
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(singleContract.getBiddingCode(), Constants.ENTITY_ACTIVE);
         if (biddingPackageOptional.isPresent()) {
+            if (nextState.equals("CONFIRM")) {
+                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                        .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
+                                ? CheckListTypeEnum.CHECK_LIST_TYPE_390.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_520.getValue())
+                        .refType(SingleContract.class.getSimpleName())
+                        .refId(singleContract.getBiddingCode())
+                        .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                        .userId(singleContract.getCreateBy())
+                        .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                        .build();
+                applicationEventPublisher.publishEvent(new AsyncUpdateCheckListEvent(this, cid, 0, null, completeCheckListDto));
+            }
             if (nextState.equals("CONFIRM")) {
                 CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
                         .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")

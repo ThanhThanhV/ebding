@@ -987,7 +987,7 @@ public class BiddingPackageService implements Loggable {
                 )
                 .requireDone(Constants.REQUIRE_ALL)
                 .masterUid(biddingPackage.getCreateBy())
-                .title("Chuyển Kế hoạch LCNT")
+                .title("Tạo kế hoạch LCNT")
                 .involve(List.of(biddingPackage.getCreateBy()))
                 .build();
 

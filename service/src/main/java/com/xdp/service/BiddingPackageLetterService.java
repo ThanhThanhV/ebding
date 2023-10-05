@@ -8,6 +8,7 @@ import com.xdp.dto.PermissionResultDto;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteCheckListEvent;
 import com.xdp.event.AsyncCreateCheckListEvent;
+import com.xdp.event.AsyncUpdateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -237,6 +238,18 @@ public class BiddingPackageLetterService implements Loggable {
 
         Date now = Date.from(Instant.now());
         if (BpLetterStateEnum.PENDING.getValue().equals(command.getNextState())) {
+            CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_170.getValue())
+                    .refType(BiddingPackageLetter.class.getSimpleName())
+                    .refId(biddingPackageLetter.getBiddingPackageCode())
+                    .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                    .userId(biddingPackageLetter.getCreateBy())
+                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                    .build();
+            applicationEventPublisher.publishEvent(new AsyncUpdateCheckListEvent(this, companyId, 0, null, completeCheckListDto));
+        }
+
+        if (BpLetterStateEnum.APPROVED.getValue().equals(command.getNextState())) {
             CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
                     .type(CheckListTypeEnum.CHECK_LIST_TYPE_170.getValue())
                     .refType(BiddingPackageLetter.class.getSimpleName())
