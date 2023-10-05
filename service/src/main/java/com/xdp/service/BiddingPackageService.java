@@ -2079,9 +2079,6 @@ public class BiddingPackageService implements Loggable {
                 moveJoinBriefService.updateFolderGrant(companyId, smbFolderCommand, biddingPackageCode);
             }
 
-            // move file to backup
-            moveFileToProviders(companyId, biddingPackageCode, movingSmbFileCommand);
-
         } catch (Exception ex) {
             Log.error(ex.getMessage());
         }
@@ -2103,6 +2100,9 @@ public class BiddingPackageService implements Loggable {
         });
 
         this.sendNotice(companyId, uid, smbBiddingInfoCommand);
+
+        // move file to backup
+        moveFileToProviders(companyId, biddingPackageCode, MapperUtils.map(smbFileCommand, SmbFileCommand.class));
 
         return smbBiddingInfoCommand;
     }
