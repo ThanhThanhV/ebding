@@ -9,6 +9,7 @@ import com.xdp.dto.BpApprovalVendorReportDto;
 import com.xdp.dto.CheckListPayloadDto;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
+import com.xdp.event.AsyncUpdateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -200,6 +201,16 @@ public class BiddingPackageApprovalService implements Loggable {
                     biddingPackageDto.getState().equals(BiddingPackageEnum.APPRAISAL_TECHNICAL.getValue())) {
                 biddingPackageService.changeState(companyId, actorId, biddingPackageApproval.getBiddingPackageCode(), state, null);
             }
+
+            CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_300.getValue())
+                    .refType(DocumentAppraisalReport.class.getSimpleName())
+                    .refId(biddingPackageApproval.getBiddingPackageCode())
+                    .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                    .userId(biddingPackageApproval.getCreateBy())
+                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                    .build();
+            applicationEventPublisher.publishEvent(new AsyncUpdateCheckListEvent(this, companyId, 0, null, completeCheckListDto));
         }
 
         if (BpApprovalStateEnum.APPROVED.getValue().equals(stateCommand.getNextState())) {

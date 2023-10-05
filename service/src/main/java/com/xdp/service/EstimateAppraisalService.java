@@ -1,5 +1,6 @@
 package com.xdp.service;
 
+import com.xdp.command.CheckListCompleteCommand;
 import com.xdp.command.CheckListCreateCommand;
 import com.xdp.command.EaCreateUpdateCommand;
 import com.xdp.command.EaStateCommand;
@@ -9,7 +10,6 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.BiddingPackage;
 import com.xdp.model.EstimateAppraisal;
 import com.xdp.model.PurchaseRequisition;
 import com.xdp.repository.EstimateAppraisalRepository;
@@ -20,6 +20,7 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.CheckListTypeEnum;
 import com.xdp.utils.enums.EOStateEnum;
 import com.xdp.utils.enums.EstimateAppraisalEnum;
+import com.xdp.utils.enums.ObjectAssignStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -114,27 +115,32 @@ public class EstimateAppraisalService implements Loggable {
 
         Optional<PurchaseRequisition> newPurchaseRequisitionOp = purchaseRequisitionRepository.findByPrNumber(estimateAppraisal.getPrNumber());
         // create check list for buyer
-        if (newPurchaseRequisitionOp.isPresent()) {
-            PurchaseRequisition newPurchaseRequisition = newPurchaseRequisitionOp.get();
-            CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+
+        if (estimateAppraisal.getState().equals("NEW")) {
+            CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
                     .type(CheckListTypeEnum.CHECK_LIST_TYPE_30.getValue())
                     .refType(EstimateAppraisal.class.getSimpleName())
                     .refId(estimateAppraisal.getPrNumber())
-                    .payload(CheckListPayloadDto.builder()
-                            .type(EstimateAppraisal.class.getSimpleName())
-                            .code(newPurchaseRequisition.getDivisionRefNo())
-                            .number(estimateAppraisal.getPrNumber())
-                            .name(estimateAppraisal.getPrName())
-                            .build()
-                    )
-                    .requireDone(Constants.REQUIRE_ALL)
-                    .masterUid(newPurchaseRequisition.getBuyerUid())
-                    .title("Tạo thẩm định dự toán")
-                    .involve(List.of(newPurchaseRequisition.getBuyerUid()))
-                    .priority(newPurchaseRequisition.getPriority())
+                    .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                    .userId(estimateAppraisal.getCreateBy())
+                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
                     .build();
-            applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, createCheckListDto));
+            applicationEventPublisher.publishEvent(new AsyncUpdateCheckListEvent(this, companyId, 0, null, completeCheckListDto));
         }
+        if (command.getNextState().equals("APPROVED")) {
+            if (newPurchaseRequisitionOp.isPresent()) {
+                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_30.getValue())
+                        .refType(EstimateAppraisal.class.getSimpleName())
+                        .refId(estimateAppraisal.getPrNumber())
+                        .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                        .userId(estimateAppraisal.getCreateBy())
+                        .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                        .build();
+                applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto));
+            }
+        }
+
 
         return MapperUtils.map(savedEA, EstimateAppraisalDto.class);
     }
@@ -218,7 +224,7 @@ public class EstimateAppraisalService implements Loggable {
         if (newPurchaseRequisitionOp.isPresent()) {
             PurchaseRequisition newPurchaseRequisition = newPurchaseRequisitionOp.get();
             CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
-                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_10.getValue())
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_30.getValue())
                     .refType(EstimateAppraisal.class.getSimpleName())
                     .refId(estimateAppraisal.getPrNumber())
                     .payload(CheckListPayloadDto.builder()

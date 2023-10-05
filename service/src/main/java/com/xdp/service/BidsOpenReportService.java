@@ -6,6 +6,7 @@ import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
+import com.xdp.event.AsyncUpdateCheckListEvent;
 import com.xdp.event.BidsOpenReportCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
@@ -317,6 +318,40 @@ public class BidsOpenReportService implements Loggable {
 
         bidsOpenReport.setState(command.getNextState());
 
+        if (BidsOpenReportStateEnum.PENDING.getValue().equals(command.getNextState())) {
+            if (BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue().equals(bidsOpenReport.getType())) {
+                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_210.getValue())
+                        .refType(BidsOpenReport.class.getSimpleName())
+                        .refId(bidsOpenReport.getBiddingPackageCode())
+                        .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                        .userId(bidsOpenReport.getCreateBy())
+                        .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                        .build();
+                applicationEventPublisher.publishEvent(new AsyncUpdateCheckListEvent(this, companyId, 0, null, completeCheckListDto));
+            } else if (BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue().equals(bidsOpenReport.getType())) {
+                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_220.getValue())
+                        .refType(BidsOpenReport.class.getSimpleName())
+                        .refId(bidsOpenReport.getBiddingPackageCode())
+                        .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                        .userId(bidsOpenReport.getCreateBy())
+                        .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                        .build();
+                applicationEventPublisher.publishEvent(new AsyncUpdateCheckListEvent(this, companyId, 0, null, completeCheckListDto));
+            } else if (BidsOpenReportTypeEnum.FINANCIAL_PROPOSAL_REPORT.getValue().equals(bidsOpenReport.getType())) {
+                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_320.getValue())
+                        .refType(BidsOpenReport.class.getSimpleName())
+                        .refId(bidsOpenReport.getBiddingPackageCode())
+                        .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                        .userId(bidsOpenReport.getCreateBy())
+                        .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                        .build();
+                applicationEventPublisher.publishEvent(new AsyncUpdateCheckListEvent(this, companyId, 0, null, completeCheckListDto));
+            }
+
+        }
 //        update state of bidding package
         if (BidsOpenReportStateEnum.APPROVED.getValue().equals(command.getNextState())) {
             if (BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue().equals(bidsOpenReport.getType())) {
@@ -384,7 +419,7 @@ public class BidsOpenReportService implements Loggable {
                         )
                         .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
                         .masterUid(bidsOpenReport.getCreateBy())
-                        .title("Tao HSMT/HSYC")
+                        .title("2 túi:+ Đánh giá tổng hợp /+ Tạo Báo cáo đánh giá HSĐXKT")
                         .involve(List.of(bidsOpenReport.getCreateBy()))
                         .build();
 

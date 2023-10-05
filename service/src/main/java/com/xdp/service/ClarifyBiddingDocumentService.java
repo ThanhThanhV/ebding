@@ -450,7 +450,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                 SimpleDateFormat formatter = new SimpleDateFormat("dd-MM-yyyy");
                 Date responseDate = null;
                 if (rs.getDate("response_date") != null) {
-                    responseDate = new SimpleDateFormat("dd-MM-yyyy").parse(formatter.format(rs.getDate("response_date")));
+                    responseDate = new SimpleDateFormat("dd-MM-yyyy hh:mm:ss").parse(formatter.format(rs.getDate("response_date")));
                 }
 
                 ClarifyBiddingDocumentDto i = ClarifyBiddingDocumentDto.builder()

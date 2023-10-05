@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
+import com.xdp.event.AsyncUpdateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
@@ -341,6 +342,15 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             String stateOfEvaluationForm = null;
             if(Constants.PENDING_BIDDING_DOCUMENT.equals(state)){
                 stateOfEvaluationForm = EvaluationFormStateEnum.PENDING.getValue();
+                    CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                            .type(CheckListTypeEnum.CHECK_LIST_TYPE_110.getValue())
+                            .refType(BiddingDocument.class.getSimpleName())
+                            .refId(bidding.getBiddingId())
+                            .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                            .userId(bidding.getCreateBy())
+                            .hardComplete(Constants.FORCE_UPDATE)
+                            .build();
+                    applicationEventPublisher.publishEvent(new AsyncUpdateCheckListEvent(this, cid, 0, null, completeCheckListDto));
             }else if(List.of(Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT).contains(state)){
                 stateOfEvaluationForm = EvaluationFormStateEnum.UNCONFIRMED.getValue();
             }else if(Constants.APPROVED.equals(state)){
