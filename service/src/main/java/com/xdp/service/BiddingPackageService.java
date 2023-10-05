@@ -2018,7 +2018,7 @@ public class BiddingPackageService implements Loggable {
         try {
             //step 1: move file without acl
             int loop = 1;
-            boolean grant = false;
+//            boolean grant = true;
             SmbFileCommand movingSmbFileCommand = MapperUtils.map(smbFileCommand, SmbFileCommand.class);
             while (loop >= 0) {
                 // process move and grant file/folder
@@ -2041,7 +2041,7 @@ public class BiddingPackageService implements Loggable {
                     docLog.get(_file.getKey()).setCopiedStatus(DocumentMovedStatusEnum.SUCCESS.getValue());
                 }
 
-                grant = true;
+                //grant = true;
 
                 if (failedFiles.isEmpty()) {
                     // nếu ko có file lỗi khi moving, thực hiện sang step 2: phân quyền
@@ -2060,24 +2060,23 @@ public class BiddingPackageService implements Loggable {
                 }
             }
 
-            if (grant) {
-                // save docLog --> status of document
-                //@@@FIXME: need save state of document after move success
-//            StaticContextAccessor.getBean(DocumentRepository.class).saveAll(docs);
-                //step 2: update acl
-                SmbFileCommand smbHasAcl = MapperUtils.map(smbFileCommand, SmbFileCommand.class);
-                smbHasAcl.getFile().forEach(file -> {
-                    file.setAcl(smbBiddingInfoCommand.getAcl());
-                });
-                moveJoinBriefService.updateFileGrant(companyId, smbFileCommand, biddingPackageCode);
-                //step 3: grant folder
-                // folder for grant
-                SmbFolderCommand smbFolderCommand = SmbFolderCommand.builder()
-                        .provider(smbBiddingInfoCommand.getProvider())
-                        .folder(smbFolder)
-                        .build();
-                moveJoinBriefService.updateFolderGrant(companyId, smbFolderCommand, biddingPackageCode);
-            }
+            // save docLog --> status of document
+            // @@@FIXME: need save state of document after move success
+            // StaticContextAccessor.getBean(DocumentRepository.class).saveAll(docs);
+            //step 2: update acl
+            SmbFileCommand smbHasAcl = MapperUtils.map(smbFileCommand, SmbFileCommand.class);
+            smbHasAcl.getFile().forEach(file -> {
+                file.setAcl(smbBiddingInfoCommand.getAcl());
+            });
+            moveJoinBriefService.updateFileGrant(companyId, smbFileCommand, biddingPackageCode);
+            //step 3: grant folder
+            // folder for grant
+            SmbFolderCommand smbFolderCommand = SmbFolderCommand.builder()
+                    .provider(smbBiddingInfoCommand.getProvider())
+                    .folder(smbFolder)
+                    .build();
+            moveJoinBriefService.updateFolderGrant(companyId, smbFolderCommand, biddingPackageCode);
+
 
         } catch (Exception ex) {
             Log.error(ex.getMessage());
