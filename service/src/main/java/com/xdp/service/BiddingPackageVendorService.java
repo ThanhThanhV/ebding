@@ -682,20 +682,20 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             biddingPackageVendor.setShortName(vendorDto.getShortName());
             biddingPackageVendor.setAddressVendor(vendorDto.getAddress());
 
-            CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
-                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_140.getValue())
-                    .refType(BiddingPackageVendor.class.getSimpleName())
-                    .refId(biddingPackageVendor.getBiddingPackageCode())
-                    .payload(CheckListPayloadDto.builder()
-                            .type(BiddingPackageVendor.class.getSimpleName())
-                            .build()
-                    )
-                    .requireDone(Constants.REQUIRE_ALL)
-                    .masterUid(biddingPackageVendor.getUserId())
-                    .title("Tạo nhà thầu bên SAP")
-                    .involve(List.of(biddingPackageVendor.getUserId()))
-                    .build();
-            applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
+//            CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+//                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_140.getValue())
+//                    .refType(BiddingPackageVendor.class.getSimpleName())
+//                    .refId(biddingPackageVendor.getBiddingPackageCode())
+//                    .payload(CheckListPayloadDto.builder()
+//                            .type(BiddingPackageVendor.class.getSimpleName())
+//                            .build()
+//                    )
+//                    .requireDone(Constants.REQUIRE_ALL)
+//                    .masterUid(biddingPackageVendor.getUserId())
+//                    .title("Tạo nhà thầu bên SAP")
+//                    .involve(List.of(biddingPackageVendor.getUserId() == null ? ))
+//                    .build();
+//            applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
 
         }
         // nếu không tồn tại mã số thuế, vendor không tồn tại
@@ -755,7 +755,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                         .requireDone(Constants.REQUIRE_ALL)
                         .masterUid(biddingPackageVendor.getUserId())
                         .title("Tạo nhà thầu bên SAP")
-                        .involve(List.of(biddingPackageVendor.getUserId()))
+                        .involve(List.of(biddingPackageVendor.getUserId() == null ? "" : biddingPackageVendor.getUserId()))
                         .build();
                 applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
             }
