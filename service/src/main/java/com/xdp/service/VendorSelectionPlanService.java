@@ -5,6 +5,7 @@ import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
+import com.xdp.event.AsyncCompleteCheckListEvent;
 import com.xdp.event.AsyncCreateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
@@ -288,6 +289,17 @@ public class VendorSelectionPlanService implements Loggable {
                     .build();
 
             applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
+
+            CheckListCompleteCommand completeCheckListDto1 = CheckListCompleteCommand.builder()
+                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_90.getValue())
+                    .refType(EvaluationForm.class.getSimpleName())
+                    .refId(vsp.getBiddingPackageCode())
+                    .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                    .userId(vsp.getCreateBy())
+                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                    .build();
+            applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto1));
+
         }
 
         // save part to package
