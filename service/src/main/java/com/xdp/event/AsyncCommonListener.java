@@ -263,7 +263,7 @@ public class AsyncCommonListener {
 
     @Async
     @EventListener
-    public void updateCheckList(AsyncCompleteCheckListEvent event) throws Exception {
+    public void updateCheckList(AsyncUpdateCheckListEvent event) throws Exception {
         System.out.println("AsyncCompleteCheckListEvent Listener : " + event.getClass().getSimpleName());
         try {
             CheckListCompleteCommand cmd = MapperUtils.map(event.data, CheckListCompleteCommand.class);
