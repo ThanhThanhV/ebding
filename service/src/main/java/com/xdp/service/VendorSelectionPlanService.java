@@ -12,6 +12,7 @@ import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.VendorSelectionPlanDecisionRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
+import com.xdp.user.share.UserService;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
@@ -24,7 +25,6 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.xdp.user.share.UserService;
 
 import java.math.BigDecimal;
 import java.sql.Timestamp;
@@ -173,7 +173,7 @@ public class VendorSelectionPlanService implements Loggable {
             throw new BusinessException(BusinessCode.vendor_selection_plan_part_not_empty);
         }
 //        create part of vendor selection plan
-        if(org.apache.commons.lang3.StringUtils.isEmpty(type)){
+        if (org.apache.commons.lang3.StringUtils.isEmpty(type)) {
             type = "PORTAL";
         }
 
@@ -243,11 +243,11 @@ public class VendorSelectionPlanService implements Loggable {
         }
         vsp = vendorSelectionPlanRepository.save(vsp);
 
-        if(VspStateEnum.CONFIRMED.getValue().equals(vsp.getState())){
+        if (VspStateEnum.CONFIRMED.getValue().equals(vsp.getState())) {
             List<VspPartDto> vspPartDtos = vspPartService.filterItemsByParts
                     (companyId, id, null, com.xdp.utils.constant.Constants.PART_LEVEL);
             List<BpPartCreateUpdateCommand> commands = new ArrayList<>();
-            for(VspPartDto item : vspPartDtos){
+            for (VspPartDto item : vspPartDtos) {
                 BpPartCreateUpdateCommand command = BpPartCreateUpdateCommand.builder()
                         .partCode(item.getPartCode())
                         .state(BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue())
@@ -278,7 +278,7 @@ public class VendorSelectionPlanService implements Loggable {
                     )
                     .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
                     .masterUid(vsp.getCreateBy())
-                    .title("Tao HSMT/HSYC")
+                    .title("Tạo HSMT/HSYC")
                     .involve(List.of(vsp.getCreateBy()))
                     .build();
 
@@ -328,25 +328,24 @@ public class VendorSelectionPlanService implements Loggable {
     @Transactional(readOnly = true)
     public List<VspPartQuotationDto> getItemsByBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode,
                                                               String partCode, List<String> partCodes, List<String> type) {
-        if(type == null || type.size() == 0){
+        if (type == null || type.size() == 0) {
             type = List.of("COMMON");
         }
-       List<VspPartQuotationDto> vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, List.of(vendorCode), type);
+        List<VspPartQuotationDto> vspPartQuotationDtos = calculateQuotationItemsByPart(companyId, biddingPackageCode, List.of(vendorCode), type);
 
         List<VspPartQuotationDto> result = new ArrayList<>();
-        if (partCodes != null && partCodes.size() > 0){
+        if (partCodes != null && partCodes.size() > 0) {
             for (VspPartQuotationDto item : vspPartQuotationDtos) {
-                for (String i : partCodes){
-                    if (item.getPartCode().equals(i)){
+                for (String i : partCodes) {
+                    if (item.getPartCode().equals(i)) {
                         result.add(item);
                     }
                 }
             }
             return result;
-        }
-        else if (!partCode.equals("0")) {
+        } else if (!partCode.equals("0")) {
             for (VspPartQuotationDto item : vspPartQuotationDtos) {
-                if (CompareUtil.compare(item.getPartCode(), partCode)){
+                if (CompareUtil.compare(item.getPartCode(), partCode)) {
                     result.add(item);
                 }
             }
@@ -359,7 +358,7 @@ public class VendorSelectionPlanService implements Loggable {
     public List<VspPartQuotationDto> getQuotationItemsForNegotiation(Long companyId, String biddingPackageCode, String reOffer, List<String> type) {
 //    api lấy thông tin báo giá của nhà thầu từ biên bản đàm phán để tạo báo cáo đàm phán => lấy từ hồ sơ nhà thầu hoặc hiệu chỉnh báo giá
 //    type = VENDOR_DOC
-        if(type == null || type.isEmpty()){
+        if (type == null || type.isEmpty()) {
             type = List.of(QuotationTypeEnum.VENDOR_DOC.getValue(),
                     QuotationTypeEnum.ADJUST.getValue(),
                     QuotationTypeEnum.NEGOTIATION_PROTOCOL.getValue());
@@ -468,7 +467,7 @@ public class VendorSelectionPlanService implements Loggable {
                     .title("Xác nhận Kế hoạch LCNT")
                     .involve(List.of(vsp.getCreateBy()))
                     .build();
-
+            System.out.println("log ==>:" + CheckListTypeEnum.CHECK_LIST_TYPE_80.getValue());
             CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
                     .completeCommand(completeCheckListDto)
                     .createCommand(createCheckListDto)
@@ -531,13 +530,13 @@ public class VendorSelectionPlanService implements Loggable {
 
 
     public List<VspPartQuotationDto> calculateQuotationItemsByPart(Long companyId, String biddingPackageCode,
-                                                                    List<String> vendorCodes, List<String> type) {
+                                                                   List<String> vendorCodes, List<String> type) {
         List<VspPartQuotationDto> vspPartQuotationDtos = vspPartService.filterItemsByBiddingCodeAndVendorIds
                 (companyId, biddingPackageCode, vendorCodes, type);
         return vspPartService.reCalculateAmount(vspPartQuotationDtos);
     }
 
-//    function lay thong tin bao gia cua cac phan cua goi thau cua tat ca cac nha thau
+    //    function lay thong tin bao gia cua cac phan cua goi thau cua tat ca cac nha thau
     public List<VspPartQuotationDto> calculateQuotationItemsByPartV2(Long companyId, String biddingPackageCode) {
         List<VspPartQuotationDto> vspPartQuotationDtos = vspPartService.findQuotationItemsByBiddingPackage
                 (companyId, biddingPackageCode, null);
