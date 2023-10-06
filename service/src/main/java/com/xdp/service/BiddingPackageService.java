@@ -74,6 +74,8 @@ public class BiddingPackageService implements Loggable {
 
     @Value("${nspace.receiveMails:{}}")
     public String receiveMails;
+    @Value("${nspace.service.storage.SMB_BACKUP_PROVIDERS:}")
+    public String moveFileBackUpProviders;
 
     private final BiddingPackageRepository biddingPackageRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -2016,7 +2018,7 @@ public class BiddingPackageService implements Loggable {
         try {
             //step 1: move file without acl
             int loop = 1;
-            boolean grant = false;
+//            boolean grant = true;
             SmbFileCommand movingSmbFileCommand = MapperUtils.map(smbFileCommand, SmbFileCommand.class);
             while (loop >= 0) {
                 // process move and grant file/folder
@@ -2039,12 +2041,13 @@ public class BiddingPackageService implements Loggable {
                     docLog.get(_file.getKey()).setCopiedStatus(DocumentMovedStatusEnum.SUCCESS.getValue());
                 }
 
-                grant = true;
+                //grant = true;
 
                 if (failedFiles.isEmpty()) {
                     // nếu ko có file lỗi khi moving, thực hiện sang step 2: phân quyền
                     break;
-                } else {
+                }
+                else {
                     // nếu có lỗi move file, thực hiện move lại các file lỗi
                     List<SmbFileCommand.FileCommand> smbFiles = new ArrayList<>();
                     movingSmbFileCommand.getFile().forEach(f -> {
@@ -2057,24 +2060,23 @@ public class BiddingPackageService implements Loggable {
                 }
             }
 
-            if (grant) {
-                // save docLog --> status of document
-                //@@@FIXME: need save state of document after move success
-//            StaticContextAccessor.getBean(DocumentRepository.class).saveAll(docs);
-                //step 2: update acl
-                SmbFileCommand smbHasAcl = MapperUtils.map(smbFileCommand, SmbFileCommand.class);
-                smbHasAcl.getFile().forEach(file -> {
-                    file.setAcl(smbBiddingInfoCommand.getAcl());
-                });
-                moveJoinBriefService.updateFileGrant(companyId, smbFileCommand, biddingPackageCode);
-                //step 3: grant folder
-                // folder for grant
-                SmbFolderCommand smbFolderCommand = SmbFolderCommand.builder()
-                        .provider(smbBiddingInfoCommand.getProvider())
-                        .folder(smbFolder)
-                        .build();
-                moveJoinBriefService.updateFolderGrant(companyId, smbFolderCommand, biddingPackageCode);
-            }
+            // save docLog --> status of document
+            // @@@FIXME: need save state of document after move success
+            // StaticContextAccessor.getBean(DocumentRepository.class).saveAll(docs);
+            //step 2: update acl
+            SmbFileCommand smbHasAcl = MapperUtils.map(smbFileCommand, SmbFileCommand.class);
+            smbHasAcl.getFile().forEach(file -> {
+                file.setAcl(smbBiddingInfoCommand.getAcl());
+            });
+            moveJoinBriefService.updateFileGrant(companyId, smbFileCommand, biddingPackageCode);
+            //step 3: grant folder
+            // folder for grant
+            SmbFolderCommand smbFolderCommand = SmbFolderCommand.builder()
+                    .provider(smbBiddingInfoCommand.getProvider())
+                    .folder(smbFolder)
+                    .build();
+            moveJoinBriefService.updateFolderGrant(companyId, smbFolderCommand, biddingPackageCode);
+
 
         } catch (Exception ex) {
             Log.error(ex.getMessage());
@@ -2097,6 +2099,9 @@ public class BiddingPackageService implements Loggable {
         });
 
         this.sendNotice(companyId, uid, smbBiddingInfoCommand);
+
+        // move file to backup
+        moveFileToProviders(companyId, biddingPackageCode, MapperUtils.map(smbFileCommand, SmbFileCommand.class));
 
         return smbBiddingInfoCommand;
     }
@@ -2390,5 +2395,34 @@ public class BiddingPackageService implements Loggable {
         this.grantAll(companyId, code);
 
         return employee;
+    }
+
+    public void moveFileToProviders(Long companyId, String code, SmbFileCommand movingSmbFileCommand) {
+        if (moveFileBackUpProviders == null || moveFileBackUpProviders.isEmpty()) {
+            log.debug("not need to backup file");
+            return;
+        }
+        List<String> providers = new ArrayList<String>(Arrays.asList(moveFileBackUpProviders.split(",")));
+
+        if (providers.isEmpty()) {
+            log.debug("not need to backup file");
+            return;
+        }
+
+        providers.forEach(provider -> {
+            // process move and grant file/folder
+            SmbFileCommand smbFileCommandByProvider = MapperUtils.map(movingSmbFileCommand, SmbFileCommand.class);
+            smbFileCommandByProvider.setProvider(provider);
+            smbFileCommandByProvider.getFile().forEach(file -> {
+                file.setAcl(new HashMap<>());
+            });
+
+            HashMap<String, Object> fileCmd = new HashMap<>() {{
+                put("biddingPackageCode", code);
+                put("movingSmbFileCommand", smbFileCommandByProvider);
+            }};
+
+            applicationEventPublisher.publishEvent(new AsyncMoveBidsByProviderEvent(this, companyId, 2, "AsyncMoveBidsByProviderEvent", fileCmd));
+        });
     }
 }

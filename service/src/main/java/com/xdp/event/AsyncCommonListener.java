@@ -3,10 +3,7 @@ package com.xdp.event;
 import com.esotericsoftware.minlog.Log;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.command.*;
-import com.xdp.dto.DecideCreateDto;
-import com.xdp.dto.DownFileFromEODto;
-import com.xdp.dto.FirebaseDto;
-import com.xdp.dto.PolicyAndDeployNoticeDto;
+import com.xdp.dto.*;
 import com.xdp.extern.DecideService;
 import com.xdp.extern.EofficeService;
 import com.xdp.lib.utils.MapperUtils;
@@ -28,6 +25,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+
+import static io.vertx.core.http.impl.HttpClientConnection.log;
 
 @EnableAsync
 @Configuration
@@ -322,6 +321,26 @@ public class AsyncCommonListener {
             HashMap<String, String> cmd = MapperUtils.map(event.data, HashMap.class);
             StaticContextAccessor.getBean(BiddingPackageService.class).changeBuyer(event.companyId,
                     cmd.get("biddingPackageCode"), cmd.get("email"));
+        }
+        catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
+
+    @Async
+    @EventListener
+    public void moveBidsByProviderToServer(AsyncMoveBidsByProviderEvent event) throws Exception {
+        System.out.println("AsyncMoveBidsByProviderEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            HashMap<String, Object> cmd = MapperUtils.map(event.data, HashMap.class);
+            String biddingPackageCode = (String) cmd.get("biddingPackageCode");
+
+            SmbFileCommand smbFileCommandByProvider = MapperUtils.map(cmd.get("movingSmbFileCommand"), SmbFileCommand.class);
+
+            HashMap result = StaticContextAccessor.getBean(MoveJoinBriefService.class).moveFileAndGrant(
+                    event.companyId, smbFileCommandByProvider, biddingPackageCode);
+
+            log.debug(result.toString());
         }
         catch (Exception ex) {
             Log.error(ex.getMessage());

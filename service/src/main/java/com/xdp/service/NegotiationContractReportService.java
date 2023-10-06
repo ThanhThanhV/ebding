@@ -1405,8 +1405,7 @@ public class NegotiationContractReportService {
         for (String biddingPackageCode : biddingApproved) {
             if (checkPartSuccess(cid, uid, biddingPackageCode)) {
                 ids.add(biddingPackageCode);
-            }
-            ;
+            };
         }
 
         if (ids.size() == 0) {
