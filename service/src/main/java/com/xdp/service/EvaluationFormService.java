@@ -78,6 +78,16 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
                 .build();
         applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto));
 
+        CheckListCompleteCommand completeCheckListDto1 = CheckListCompleteCommand.builder()
+                .type(CheckListTypeEnum.CHECK_LIST_TYPE_90.getValue())
+                .refType(EvaluationForm.class.getSimpleName())
+                .refId(evaluationForm.getBiddingCode())
+                .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                .userId(evaluationForm.getCreateBy())
+                .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                .build();
+        applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto1));
+
         return MapperUtils.map(repository.save(evaluationForm), EvaluationFormDto.class);
     }
 
