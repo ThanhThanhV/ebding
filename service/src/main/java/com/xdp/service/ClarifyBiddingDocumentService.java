@@ -37,12 +37,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import javax.annotation.PostConstruct;
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.ResultSet;
-import java.sql.Statement;
+import java.sql.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.Date;
 
 import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 
@@ -450,7 +448,11 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                 SimpleDateFormat formatter = new SimpleDateFormat("dd-MM-yyyy");
                 Date responseDate = null;
                 if (rs.getDate("response_date") != null) {
-                    responseDate = new SimpleDateFormat("dd-MM-yyyy hh:mm:ss").parse(formatter.format(rs.getDate("response_date")));
+                    Timestamp timestamp = rs.getTimestamp("response_date");
+                    if (timestamp != null) {
+                        responseDate = timestamp;
+                    }
+//                    responseDate = new SimpleDateFormat("dd-MM-yyyy hh:mm:ss").parse(formatter.format(rs.getDate("response_date")));
                 }
 
                 ClarifyBiddingDocumentDto i = ClarifyBiddingDocumentDto.builder()
