@@ -290,16 +290,6 @@ public class VendorSelectionPlanService implements Loggable {
 
             applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
 
-            CheckListCompleteCommand completeCheckListDto1 = CheckListCompleteCommand.builder()
-                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_90.getValue())
-                    .refType(EvaluationForm.class.getSimpleName())
-                    .refId(vsp.getBiddingPackageCode())
-                    .state(ObjectAssignStateEnum.COMPLETED.getValue())
-                    .userId(vsp.getCreateBy())
-                    .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
-                    .build();
-            applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto1));
-
         }
 
         // save part to package
