@@ -8,10 +8,13 @@ import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingPackage;
 import com.xdp.model.BiddingPackageVendor;
 import com.xdp.model.VendorUser;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.TenderNoticeRepository;
 import com.xdp.utils.StringFormat;
+import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.FromSourceEnum;
 import org.springframework.beans.factory.annotation.Value;
@@ -21,6 +24,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 
@@ -31,6 +35,7 @@ public class PortalService extends BasePortalService implements Loggable {
     public String storagePreviewPublicUrl;
 
     private final BiddingPackageVendorService biddingPackageVendorService;
+    private final BiddingPackageRepository biddingPackageRepository;
     private final VendorUserService vendorUserService;
     private final TenderNoticeRepository tenderNoticeRepository;
     private final DocumentService documentService;
@@ -38,9 +43,10 @@ public class PortalService extends BasePortalService implements Loggable {
 
     public PortalService(RedisCacheManager _redisCacheManager,
                          BiddingPackageVendorService _biddingPackageVendorService,
-                         VendorUserService _vendorUserService, TenderNoticeRepository _tenderNoticeRepository, DocumentService documentService, TenderNoticeService tenderNoticeService) {
+                         BiddingPackageRepository biddingPackageRepository, VendorUserService _vendorUserService, TenderNoticeRepository _tenderNoticeRepository, DocumentService documentService, TenderNoticeService tenderNoticeService) {
         super(_redisCacheManager);
         this.biddingPackageVendorService = _biddingPackageVendorService;
+        this.biddingPackageRepository = biddingPackageRepository;
         this.vendorUserService = _vendorUserService;
         this.tenderNoticeRepository = _tenderNoticeRepository;
         this.documentService = documentService;
@@ -101,6 +107,13 @@ public class PortalService extends BasePortalService implements Loggable {
         if (cmd.getDocuments().isEmpty()) throw new BusinessException(ValidationCode.please_attach_document);
 
         Long companyId = getCacheCompanyByCompanyId(cid);
+
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, cmd.getBiddingPackageCode())
+                .orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
+
+        if (biddingPackage.getFilterCloseTime() == null) throw new BusinessException(BusinessCode.close_time_bidding_unavailable);
+        if (biddingPackage.getFilterCloseTime().before(new Date())) throw new BusinessException(BusinessCode.close_time_bidding_over);
+
         // validate by biddingPackage
         BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.submitBiddingPackageDocument(
                 companyId, cmd.getBiddingPackageCode(), cmd.getPartNumbers(), uid);

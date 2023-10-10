@@ -3,6 +3,7 @@ package com.xdp.ebiddinglib.utils.enums;
 import lombok.Getter;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.stream.Stream;
 
 @Getter
@@ -43,5 +44,9 @@ public enum BiddingTypeEnum {
             res.put(s.name(), s.getValue());
         }
         return res;
+    }
+
+    public static List<String> negoOrPurchaseDirect() {
+        return List.of(DIRECT_PURCHASE.name(), DIRECT_NEGOTIATE.name());
     }
 }
