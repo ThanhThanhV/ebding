@@ -5,15 +5,18 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.gson.Gson;
 import com.xdp.command.*;
 import com.xdp.dto.*;
+import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncCompleteCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
+import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.HandleSituationDetailRepository;
 import com.xdp.repository.HandleSituationLetterRepository;
 import com.xdp.repository.HandleSituationVendorRepository;
+import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import lombok.RequiredArgsConstructor;
@@ -222,6 +225,9 @@ public class HandleSituationLetterService implements Loggable {
     public List<HsLetterShortDto> filterVendorsByBiddingPackage(Long companyId, String biddingPackageCode,
                                                                 String method, String categoryCode, Boolean negotiateInvitation,
                                                                 String state, String order, String groupVersion) {
+        BiddingPackage biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class)
+                .findByCompanyIdAndCode(companyId, biddingPackageCode).orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
+
         if (StringUtils.isEmpty(order)) {
             order = "desc";
         }
@@ -231,11 +237,21 @@ public class HandleSituationLetterService implements Loggable {
         Set<String> methods = new HashSet<>();
         if (method.equals("INVITE_NEGOTIATE") || method.equals("RE_OFFER")) {
             methods = Set.of("INVITE_NEGOTIATE", "RE_OFFER");
-        } else {
+        }
+        else {
             methods = Set.of(method);
         }
-        List<HandleSituationLetterDto> dto = filterByBiddingPackageV2
-                (companyId, biddingPackageCode, methods, categoryCode, negotiateInvitation, state);
+
+        List<HandleSituationLetterDto> dto;
+
+        // nếu là đàm phán / mua sắm trực tiếp
+        if (BiddingTypeEnum.negoOrPurchaseDirect().contains(biddingPackage.getBiddingType())) {
+            dto = List.of(HandleSituationLetterDto.builder().build());
+        }
+        else {
+            dto = filterByBiddingPackageV2(companyId, biddingPackageCode, methods, categoryCode, negotiateInvitation, state);
+        }
+
         List<HandleSituationVendor> vendors = new ArrayList<>();
         for (HandleSituationLetterDto item : dto) {
             if (item.getHsDetails() == null || item.getHsDetails().isEmpty()) {
@@ -258,6 +274,7 @@ public class HandleSituationLetterService implements Loggable {
             }
             map.get(item.getGroupVersion()).add(item);
         }
+
         List<HsLetterShortDto> shortDtos = new ArrayList<>();
         List<String> vendorCodes = new ArrayList<>();
         for (Map.Entry<String, List<HandleSituationVendor>> item : map.entrySet()) {
