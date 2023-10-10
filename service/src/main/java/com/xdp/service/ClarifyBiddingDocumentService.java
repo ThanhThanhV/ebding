@@ -197,7 +197,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             clarifyBiddingDocument.setContentFileId(command.getContentFileId());
             clarifyBiddingDocument.setQuestion(command.getQuestion());
             clarifyBiddingDocument.setVendorId(command.getVendorId());
-            clarifyBiddingDocument.setState(ClarifyDocumentEnum.PENDING.getValue());
+//            clarifyBiddingDocument.setState(ClarifyDocumentEnum.PENDING.getValue());
             clarifyBiddingDocument.setRequiredLocationDocument(command.getRequiredLocationDocument());
             clarifyBiddingDocument.setContentProfile(command.getContentProfile());
             clarifyBiddingDocument.setContentEvaluate(command.getContentEvaluate());
@@ -372,6 +372,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
                     "   OR (lower(d.answer) like concat ('%', lower('" + letter + "'), '%') or COALESCE('" + letter + "', '#') = '#') " +
                     "   OR (lower(d.note) like concat ('%', lower('" + letter + "'), '%') or COALESCE('" + letter + "', '#') = '#')) " +
                     "and d.bidding_code = '" + biddingCode + "' " +
+                    "and d.status = " + "1" + " " +
                     "and d.type = '" + type + "' ";
             if (contentFileId != null) {
                 sql1 = sql1 + "and d.content_file_id = '" + contentFileId + "' ";
