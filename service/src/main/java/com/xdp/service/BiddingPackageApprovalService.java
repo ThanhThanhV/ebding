@@ -99,7 +99,7 @@ public class BiddingPackageApprovalService implements Loggable {
         createCheckListDto = CheckListCreateCommand.builder()
                 .biddingPackageCode(savedApproval.getBiddingPackageCode())
                 .type(CheckListTypeEnum.CHECK_LIST_TYPE_300.getValue())
-                .refType(BidsOpenReport.class.getSimpleName())
+                .refType(DocumentAppraisalReport.class.getSimpleName())
                 .refId(savedApproval.getBiddingPackageCode())
                 .payload(CheckListPayloadDto.builder()
                         .type(BiddingPackage.class.getSimpleName())

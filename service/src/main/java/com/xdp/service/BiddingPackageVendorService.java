@@ -529,7 +529,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
                         .type(CheckListTypeEnum.CHECK_LIST_TYPE_160.getValue())
                         .refType(BiddingPackageVendor.class.getSimpleName())
-                        .refId(vendor.getBiddingPackageCode())
+                        .refId(vendor.getCode())
                         .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
                         .userId(vendor.getCreateBy())
                         .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
