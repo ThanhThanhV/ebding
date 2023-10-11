@@ -217,10 +217,10 @@ public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String,
             BiddingPackage biddingPackage = biddingPackageOptional.get();
             CheckListCreateCommand checkListCreateCommand = CheckListCreateCommand.builder()
                     .type(CheckListTypeEnum.CHECK_LIST_TYPE_40.getValue())
-                    .refType(EstimateAppraisal.class.getSimpleName())
+                    .refType(BiddingPackage.class.getSimpleName())
                     .refId(response.getBiddingId())
                     .payload(CheckListPayloadDto.builder()
-                            .type(EstimateAppraisal.class.getSimpleName())
+                            .type(BiddingPackage.class.getSimpleName())
                             .code(response.getBiddingId())
                             .build()
                     )

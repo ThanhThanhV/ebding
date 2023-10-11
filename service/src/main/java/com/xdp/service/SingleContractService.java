@@ -261,7 +261,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     .biddingPackageCode(result.getBiddingCode())
                     .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
                             ? CheckListTypeEnum.CHECK_LIST_TYPE_390.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_520.getValue())
-                    .refType(BidsOpenReport.class.getSimpleName())
+                    .refType(SingleContract.class.getSimpleName())
                     .refId(result.getBiddingCode())
                     .payload(CheckListPayloadDto.builder()
                             .type(BiddingPackage.class.getSimpleName())
