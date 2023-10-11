@@ -10,10 +10,7 @@ import com.xdp.event.AsyncUpdateCheckListEvent;
 import com.xdp.event.BidsOpenReportCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
-import com.xdp.model.BiddingPackage;
-import com.xdp.model.BidsOpenReport;
-import com.xdp.model.DocumentAppraisalReport;
-import com.xdp.model.EvaluationDocument;
+import com.xdp.model.*;
 import com.xdp.repository.BidsOpenReportRepository;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
@@ -125,7 +122,7 @@ public class BidsOpenReportService implements Loggable {
             // Check list
             CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
                     .type(CheckListTypeEnum.CHECK_LIST_TYPE_190.getValue())
-                    .refType(BidsOpenReport.class.getSimpleName())
+                    .refType(BiddingDocument.class.getSimpleName())
                     .refId(bidsOpenReport.getBiddingPackageCode())
                     .state(ObjectAssignStateEnum.COMPLETED.getValue())
                     .userId(biddingPackage.getCreateBy())
@@ -161,7 +158,7 @@ public class BidsOpenReportService implements Loggable {
             // Check list
             CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
                     .type(CheckListTypeEnum.CHECK_LIST_TYPE_200.getValue())
-                    .refType(BidsOpenReport.class.getSimpleName())
+                    .refType(BiddingDocument.class.getSimpleName())
                     .refId(bidsOpenReport.getBiddingPackageCode())
                     .state(ObjectAssignStateEnum.COMPLETED.getValue())
                     .userId(biddingPackage.getCreateBy())
@@ -371,7 +368,7 @@ public class BidsOpenReportService implements Loggable {
                 createCheckListDto = CheckListCreateCommand.builder()
                         .biddingPackageCode(bidsOpenReport.getBiddingPackageCode())
                         .type(CheckListTypeEnum.CHECK_LIST_TYPE_230.getValue())
-                        .refType(BidsOpenReport.class.getSimpleName())
+                        .refType(EvaluationDocument.class.getSimpleName())
                         .refId(bidsOpenReport.getBiddingPackageCode())
                         .payload(CheckListPayloadDto.builder()
                                 .type(BiddingPackage.class.getSimpleName())
@@ -437,7 +434,7 @@ public class BidsOpenReportService implements Loggable {
                 // Check list
                 CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
                         .type(CheckListTypeEnum.CHECK_LIST_TYPE_320.getValue())
-                        .refType(DocumentAppraisalReport.class.getSimpleName())
+                        .refType(BidsOpenReport.class.getSimpleName())
                         .refId(bidsOpenReport.getBiddingPackageCode())
                         .state(ObjectAssignStateEnum.COMPLETED.getValue())
                         .userId(bidsOpenReport.getCreateBy())

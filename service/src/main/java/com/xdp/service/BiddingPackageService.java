@@ -736,7 +736,7 @@ public class BiddingPackageService implements Loggable {
                     CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
                             .biddingPackageCode(biddingPackage.getCode())
                             .type(CheckListTypeEnum.CHECK_LIST_TYPE_170.getValue())
-                            .refType(BiddingPackage.class.getSimpleName())
+                            .refType(BiddingPackageLetter.class.getSimpleName())
                             .refId(biddingPackage.getCode())
                             .payload(CheckListPayloadDto.builder()
                                     .type(BiddingPackage.class.getSimpleName())

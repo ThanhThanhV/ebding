@@ -15,10 +15,7 @@ import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.BiddingPackage;
-import com.xdp.model.BiddingReport;
-import com.xdp.model.BidsOpenReport;
-import com.xdp.model.EvaluationDocument;
+import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BiddingReportRepository;
 import com.xdp.utils.constant.BusinessCode;
@@ -301,7 +298,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
                                 .biddingPackageCode(biddingReport.getBiddingPackageCode())
                                 .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
                                         ? CheckListTypeEnum.CHECK_LIST_TYPE_400.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_440_X.getValue())
-                                .refType(BiddingReport.class.getSimpleName())
+                                .refType(DocumentAppraisalReport.class.getSimpleName())
                                 .refId(biddingReport.getBiddingPackageCode())
                                 .payload(CheckListPayloadDto.builder()
                                         .type(BiddingPackage.class.getSimpleName())
@@ -340,7 +337,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
                                 .biddingPackageCode(biddingReport.getBiddingPackageCode())
                                 .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
                                         ? CheckListTypeEnum.CHECK_LIST_TYPE_400.getValue() : CheckListTypeEnum.CHECK_LIST_TYPE_430_X.getValue())
-                                .refType(BiddingReport.class.getSimpleName())
+                                .refType(DocumentAppraisalReport.class.getSimpleName())
                                 .refId(biddingReport.getBiddingPackageCode())
                                 .payload(CheckListPayloadDto.builder()
                                         .type(BiddingPackage.class.getSimpleName())
