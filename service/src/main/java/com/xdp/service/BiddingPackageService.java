@@ -2478,8 +2478,6 @@ public class BiddingPackageService implements Loggable {
         mapper.put("biddingPackageCode", biddingPackage.getCode());
         mapper.put("biddingPackageName", biddingPackage.getName());
         mapper.put("buyer", biddingPackage.getBuyerFullName());
-        mapper.put("", vendorEmails);
-        mapper.put("", deployEmails);
         mapper.put("value", value);
         mapper.put("values", values);
         mapper.put("closeDate", DateFormatter.toFormat(biddingPackageLetter.getNewCloseBiddingDate(), "dd/MM/yyyy HH:mm"));
@@ -2487,8 +2485,8 @@ public class BiddingPackageService implements Loggable {
         HashMap<String, List<String>> emails = new HashMap<>();
 
         emails.put(Constants.EMAILS_KEY, List.of(biddingPackage.getEmail()));
-        emails.put(Constants.CC_EMAILS_KEY, List.of(String.valueOf(deployEmails)));
-        emails.put(Constants.BCC_EMAILS_KEY, List.of(String.valueOf(vendorEmails)));
+        emails.put(Constants.CC_EMAILS_KEY, deployEmails);
+        emails.put(Constants.BCC_EMAILS_KEY, vendorEmails);
 
         SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
                 .userId("system")
