@@ -501,7 +501,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
             if (existVendors.size() > 0) {
                 for (BiddingPackageVendor checkVendor : existVendors) {
-                    if (!Objects.equals(checkVendor.getId(), vendor.getId())) {
+                    if (!Objects.equals(checkVendor.getId(), vendor.getId()) && vendor.getState().equals("IN_PROGRESS")) {
                         Object[] data = {vendor.getFormalName(), vendor.getEmail()};
                         String errorMsg = MessageContext.getMessage("package-has-vendor-duplicate", data);
                         Log.error(errorMsg);
