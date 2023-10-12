@@ -115,4 +115,14 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
 
     List<BiddingPackageLetter> findAllByCompanyIdAndBiddingPackageCodeAndStateNotInAndStatus(
             Long companyId, String biddingPackageCode, List<String> states, int status);
+
+
+    @Query(value = "select bpl " +
+            "from BiddingPackageLetter bpl " +
+            "where bpl.companyId = :companyId " +
+            "and bpl.biddingPackageCode = :biddingPackageCode " +
+            "and bpl.status = 1 " +
+            "and bpl.newCloseBiddingDate = " +
+            "   (SELECT MAX(bpl.newCloseBiddingDate) FROM BiddingPackageLetter bpl where bpl.companyId = :companyId and bpl.biddingPackageCode = :biddingPackageCode)")
+    Optional<BiddingPackageLetter> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
 }

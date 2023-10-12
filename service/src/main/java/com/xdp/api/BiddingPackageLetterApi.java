@@ -7,6 +7,7 @@ import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.BiddingPackageLetterService;
 import com.xdp.utils.constant.EBidPermission;
+import com.xdp.utils.enums.EOStateEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -70,6 +71,20 @@ public class BiddingPackageLetterApi {
                                       @PathVariable String id, @RequestBody BpLetterStateCommand command) {
         try {
             return ResponseUtils.handlerSuccess(biddingPackageLetterService.changeState(companyId, userId, id, command));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/test-ExtensionLetter/{id}")
+    @ActionMapping(action = {EBidPermission.GRANT, EBidPermission.ADMIN})
+    public ResponseEntity changeExtensionLetter(@RequestHeader("cid") Long companyId,
+                                                @PathVariable("id") String id,
+                                                @RequestParam("state") EOStateEnum state) {
+
+        try {
+            biddingPackageLetterService.handleEOffice(companyId,id,state,null);
+            return ResponseUtils.handlerSuccess("ok");
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
