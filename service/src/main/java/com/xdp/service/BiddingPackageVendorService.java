@@ -498,11 +498,11 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             // kiểm tra, nếu đã có đại diện trùng trong gói thầu, yêu cầu hủy
             List<BiddingPackageVendor> existVendors = this.repository.findByBiddingPackageCodeAndTaxIdentificationNumberAndStateInAndStatus(
                     vendor.getBiddingPackageCode(), vendor.getTaxIdentificationNumber(), BpVendorStateEnum.available(), Constants.ENTITY_ACTIVE);
-
+            List<String> states = List.of("IN_PROGRESS", "APPROVED");
             if (existVendors.size() > 0) {
                 for (BiddingPackageVendor checkVendor : existVendors) {
-                    if (!Objects.equals(checkVendor.getId(), vendor.getId()) && checkVendor.getState().equals("IN_PROGRESS")) {
-                        Object[] data = {vendor.getFormalName(), vendor.getEmail()};
+                    if (!Objects.equals(checkVendor.getId(), vendor.getId()) && states.contains(checkVendor.getState())) {
+                        Object[] data = {vendor.getFormalName(), checkVendor.getEmail()};
                         String errorMsg = MessageContext.getMessage("package-has-vendor-duplicate", data);
                         Log.error(errorMsg);
                         throw new BusinessException(errorMsg);
