@@ -2,16 +2,13 @@ package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.Document;
-import com.xdp.model.PurchaseRequisition;
-import org.camunda.feel.syntaxtree.In;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -170,4 +167,14 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "and (doc.locale = :locale or COALESCE(:locale, '#') = '#') " +
             "order by doc.createDate asc ")
     List<Document> findByRefTypeAndRefIdAndStatus2(Long companyId, String refType, String refId, String type,Integer status, String locale);
+
+    @Query(value = "select doc.ref as ref " +
+            "from Document doc " +
+            "where doc.companyId = :companyId " +
+            "and doc.biddingPackageCode = :biddingPackageCode " +
+            "and doc.name = 'F005_6 CV gui cac Cong ty gia han.pdf'" +
+            "and doc.state = 'Completed'" +
+            "and doc.type = 'DOC_TYPE_DOCUMENTARY' " )
+    List<String> findByCompanyIdAndBiddingPackageCode(@Param("companyId") Long companyId,
+                                                      @Param("biddingPackageCode") String biddingPackageCode);
 }
