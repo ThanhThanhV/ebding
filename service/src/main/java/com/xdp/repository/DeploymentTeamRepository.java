@@ -1,8 +1,8 @@
 package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
-import com.xdp.model.BiddingDocument;
 import com.xdp.model.PolicyDeployAndTeam;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
@@ -74,4 +74,11 @@ public interface DeploymentTeamRepository extends BaseRepo<PolicyDeployAndTeam, 
             "order by bd.createDate " +
             "DESC")
     List<PolicyDeployAndTeam> getAllByPolicyAndPr(String policyDeployId, Set<String> prNumbers);
+
+    @Query(value = "SELECT bd " +
+            "from PolicyDeployAndTeam bd " +
+            "where bd.biddingId = :biddingId" +
+            " and bd.status = 1 " +
+            " and bd.deploymentTeamId = 'TEAM_TYPE_EXPERT'")
+    List<PolicyDeployAndTeam> findByCompanyIdAndBiddingId(@Param("biddingId") String biddingId);
 }
