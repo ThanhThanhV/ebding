@@ -2481,8 +2481,10 @@ public class BiddingPackageService implements Loggable {
         mapper.put("buyer", biddingPackage.getBuyerFullName());
         mapper.put("value", value);
         mapper.put("values", values);
-        mapper.put("closeDate", DateFormatter.toFormat(biddingPackageLetter.getNewCloseBiddingDate(), "H 'giờ' m 'phút', 'ngày' dd 'tháng' MM 'năm' yyyy"));
-        mapper.put("openDate", DateFormatter.toFormat(biddingPackageLetter.getNewOpenedBiddingDate(), "H 'giờ' m 'phút', 'ngày' dd 'tháng' MM 'năm' yyyy"));
+        mapper.put("closeDate", DateFormatter.toFormat(biddingPackageLetter.getNewCloseBiddingDate(),
+                "H 'giờ' m 'phút' 'ngày' dd/MM/yyyy"));
+        mapper.put("openDate", DateFormatter.toFormat(biddingPackageLetter.getNewOpenedBiddingDate(),
+                "H 'giờ' m 'phút' 'ngày' dd/MM/yyyy"));
         HashMap<String, List<String>> emails = new HashMap<>();
 
         emails.put(Constants.EMAILS_KEY, List.of(biddingPackage.getEmail()));
