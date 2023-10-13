@@ -340,28 +340,28 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         if (states) {
             //update state of evaluation form
             String stateOfEvaluationForm = null;
-            if(Constants.PENDING_BIDDING_DOCUMENT.equals(state)){
+            if (Constants.PENDING_BIDDING_DOCUMENT.equals(state)) {
                 stateOfEvaluationForm = EvaluationFormStateEnum.PENDING.getValue();
-                    CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
-                            .type(CheckListTypeEnum.CHECK_LIST_TYPE_110.getValue())
-                            .refType(BiddingDocument.class.getSimpleName())
-                            .refId(bidding.getBiddingId())
-                            .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
-                            .userId(bidding.getCreateBy())
-                            .hardComplete(Constants.FORCE_UPDATE)
-                            .build();
-                    applicationEventPublisher.publishEvent(new AsyncUpdateCheckListEvent(this, cid, 0, null, completeCheckListDto));
-            }else if(List.of(Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT).contains(state)){
+                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_110.getValue())
+                        .refType(BiddingDocument.class.getSimpleName())
+                        .refId(bidding.getBiddingCode())
+                        .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
+                        .userId(bidding.getCreateBy())
+                        .hardComplete(Constants.FORCE_UPDATE)
+                        .build();
+                applicationEventPublisher.publishEvent(new AsyncUpdateCheckListEvent(this, cid, 0, null, completeCheckListDto));
+            } else if (List.of(Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT).contains(state)) {
                 stateOfEvaluationForm = EvaluationFormStateEnum.UNCONFIRMED.getValue();
-            }else if(Constants.APPROVED.equals(state)){
+            } else if (Constants.APPROVED.equals(state)) {
                 stateOfEvaluationForm = EvaluationFormStateEnum.CONFIRMED.getValue();
-            }else if(Constants.CANCELED_EOFFICE.equals(state)){
+            } else if (Constants.CANCELED_EOFFICE.equals(state)) {
                 stateOfEvaluationForm = EvaluationFormStateEnum.CANCELED.getValue();
             }
             evaluationFormService.changeState(cid, uid, bidding.getBiddingCode(), stateOfEvaluationForm);
 
 //            update some milestone in bidding package
-            if (Constants.APPROVED.equals(state)){
+            if (Constants.APPROVED.equals(state)) {
                 biddingPackageService.updateTimesRelateBiddingDocument(cid,
                         bidding.getBiddingCode(),
                         bidding.getEffectiveBiddingDocumentTime(),

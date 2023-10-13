@@ -628,7 +628,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
         CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
                 .type(CheckListTypeEnum.CHECK_LIST_TYPE_130.getValue())
-                .refType(PolicyAndDeploy.class.getSimpleName())
+                .refType(TenderNotice.class.getSimpleName())
                 .refId(result.getBiddingCode())
                 .state(ObjectAssignStateEnum.IN_PROGRESS.getValue())
                 .userId(result.getCreateBy())

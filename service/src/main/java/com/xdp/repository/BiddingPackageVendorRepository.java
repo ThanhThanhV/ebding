@@ -113,4 +113,15 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
             (Long companyId, String biddingPackageCode, List<String> codes, int status);
 
     List<BiddingPackageVendor> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
+
+
+    @Query(value = "select bpv " +
+            "from BiddingPackageVendor bpv " +
+            "where bpv.companyId = :companyId " +
+            " and bpv.biddingPackageCode = :biddingPackageCode " +
+            "  and bpv.status = 1 " +
+            "  and bpv.state != 'REJECTED'" +
+            " and bpv.state != 'NO_CONTRACTOR' ")
+    List<BiddingPackageVendor>findByCompanyIdAndBiddingPackageCodeAndStatus(@Param("companyId") Long companyId,
+                                                                        @Param("biddingPackageCode") String biddingPackageCode);
 }

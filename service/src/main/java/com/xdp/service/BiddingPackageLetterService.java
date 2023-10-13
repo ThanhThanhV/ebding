@@ -5,10 +5,7 @@ import com.xdp.command.*;
 import com.xdp.dto.BiddingPackageLetterDto;
 import com.xdp.dto.CheckListPayloadDto;
 import com.xdp.dto.PermissionResultDto;
-import com.xdp.event.AsyncChangeStateEvent;
-import com.xdp.event.AsyncCompleteCheckListEvent;
-import com.xdp.event.AsyncCreateCheckListEvent;
-import com.xdp.event.AsyncUpdateCheckListEvent;
+import com.xdp.event.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
@@ -273,11 +270,11 @@ public class BiddingPackageLetterService implements Loggable {
                         biddingPackageLetter.getDeadlineRfqReply(), null, null,
                         now, null);
             }
-            if(Constants.EXTENSION_LETTER.equals(biddingPackageLetter.getType())){
+            if (Constants.EXTENSION_LETTER.equals(biddingPackageLetter.getType())) {
                 Long latestExtensionNumber = Constants.INIT_EXTENSION_NUMBER;
                 List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository.filterApprovedExtensionLetter
                         (companyId, biddingPackageLetter.getBiddingPackageCode());
-                if(biddingPackageLetters.size() > 0){
+                if (biddingPackageLetters.size() > 0) {
                     Long currentExtensionNumber = biddingPackageLetters.get(0).getExtensionNumber();
                     List<String> idsOfExtendLetters = biddingPackageLetters.stream()
                             .map(BiddingPackageLetter::getId)
@@ -287,13 +284,13 @@ public class BiddingPackageLetterService implements Loggable {
                             "0" : currentExtensionNumber.toString();
                     getLogger().info(String.format("currentExtensionNumber '%s' in bidding package '%s' ", currentNumber, biddingPackageLetter.getBiddingPackageCode()));
 
-                    if(!idsOfExtendLetters.contains(id)){
+                    if (!idsOfExtendLetters.contains(id)) {
                         latestExtensionNumber = currentExtensionNumber == null ?
                                 Constants.INIT_EXTENSION_NUMBER :
                                 currentExtensionNumber + 1;
                     }
-                    getLogger().info(String.format("latestExtensionNumber '%s' in bidding package '%s' " , latestExtensionNumber.toString(), biddingPackageLetter.getBiddingPackageCode()));
-                }else{
+                    getLogger().info(String.format("latestExtensionNumber '%s' in bidding package '%s' ", latestExtensionNumber.toString(), biddingPackageLetter.getBiddingPackageCode()));
+                } else {
                     getLogger().info(String.format("when approving the first extension letter in bidding package '%s' ", biddingPackageLetter.getBiddingPackageCode()));
                     latestExtensionNumber = latestExtensionNumber + 1;
                 }
@@ -353,15 +350,15 @@ public class BiddingPackageLetterService implements Loggable {
         Optional<BiddingPackageLetter> latestExtensionLetterOptional = biddingPackageLetters.stream()
                 .filter(item -> BpLetterStateEnum.APPROVED.getValue().equals(item.getState()))
                 .findFirst();
-        if(latestExtensionLetterOptional.isPresent()){
+        if (latestExtensionLetterOptional.isPresent()) {
             BiddingPackageLetter latestExtensionLetter = latestExtensionLetterOptional.get();
-            if(latestExtensionLetter.getNewCloseBiddingDate() != null && command.getNewCloseBiddingDate() != null &&
-                    latestExtensionLetter.getNewCloseBiddingDate().after(command.getNewCloseBiddingDate())){
+            if (latestExtensionLetter.getNewCloseBiddingDate() != null && command.getNewCloseBiddingDate() != null &&
+                    latestExtensionLetter.getNewCloseBiddingDate().after(command.getNewCloseBiddingDate())) {
                 throw new BusinessException(String.format("New close time needs greater than latest new close time '%s'",
                         latestExtensionLetter.getNewCloseBiddingDate()));
             }
-            if(latestExtensionLetter.getNewOpenedBiddingDate() != null && command.getNewOpenedBiddingDate() != null &&
-                    latestExtensionLetter.getNewOpenedBiddingDate().after(command.getNewOpenedBiddingDate())){
+            if (latestExtensionLetter.getNewOpenedBiddingDate() != null && command.getNewOpenedBiddingDate() != null &&
+                    latestExtensionLetter.getNewOpenedBiddingDate().after(command.getNewOpenedBiddingDate())) {
                 throw new BusinessException(String.format("New open time needs greater than or equal latest new open time '%s'",
                         latestExtensionLetter.getNewOpenedBiddingDate()));
             }
@@ -452,7 +449,7 @@ public class BiddingPackageLetterService implements Loggable {
 
         if (Constants.EXTENSION_LETTER.equals(command.getType())) {
 //            TODO temp comment code
-            if(command.getDecisions() != null && command.getDecisions().size() > 0){
+            if (command.getDecisions() != null && command.getDecisions().size() > 0) {
                 biddingPackageLetterDecisionRepository.deleteByBiddingPackageLetterId(bpLetter.getId());
                 List<BiddingPackageLetterDecision> decisions = new ArrayList<>();
                 for (BiddingPackageLetterDecisionCommand i : command.getDecisions()) {
@@ -543,7 +540,7 @@ public class BiddingPackageLetterService implements Loggable {
             Long latestExtensionNumber = Constants.INIT_EXTENSION_NUMBER;
             List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository.filterApprovedExtensionLetter
                     (companyId, command.getBiddingPackageCode());
-            if(biddingPackageLetters.size() > 0 && biddingPackageLetters.get(0).getExtensionNumber() != null){
+            if (biddingPackageLetters.size() > 0 && biddingPackageLetters.get(0).getExtensionNumber() != null) {
                 latestExtensionNumber = biddingPackageLetters.get(0).getExtensionNumber();
             }
             builder = BiddingPackageLetter.builder()
@@ -594,7 +591,7 @@ public class BiddingPackageLetterService implements Loggable {
         BiddingPackageLetter result = biddingPackageLetterRepository.save(builder);
         if (Constants.EXTENSION_LETTER.equals(command.getType())) {
 //            TODO temp comment code
-            if(command.getDecisions() != null && command.getDecisions().size() > 0){
+            if (command.getDecisions() != null && command.getDecisions().size() > 0) {
                 List<BiddingPackageLetterDecision> decisions = new ArrayList<>();
                 for (BiddingPackageLetterDecisionCommand i : command.getDecisions()) {
                     BiddingPackageLetterDecision decision = BiddingPackageLetterDecision.builder()
@@ -665,15 +662,24 @@ public class BiddingPackageLetterService implements Loggable {
             BpLetterStateCommand eaState = BpLetterStateCommand.builder().nextState(nexState).build();
             changeState(companyId, null, biddingPackageLetter.getId(), eaState);
 
+            // send mail
+            if (state == EOStateEnum.APPROVED) {
+                HashMap<String, Object> cmd = new HashMap<>() {{
+                    put("biddingPackageCode", biddingPackageLetter.getBiddingPackageCode());
+                }};
+
+                applicationEventPublisher.publishEvent(new AsyncChangeExtensionLetterEvent(this, companyId, 0, "AsyncChangeExtensionLetterEvent", cmd));
+
+            }
         }
     }
 
     public void cancelIfNotCompleteYetByPackage(Long companyId, String biddingPackageCode) {
         List<String> states = List.of(
-                    BpLetterStateEnum.NEW.getValue(),
-                    BpLetterStateEnum.PENDING.getValue(),
-                    BpLetterStateEnum.RECALL.getValue()
-                );
+                BpLetterStateEnum.NEW.getValue(),
+                BpLetterStateEnum.PENDING.getValue(),
+                BpLetterStateEnum.RECALL.getValue()
+        );
         List<BiddingPackageLetter> biddingPackageLetters = biddingPackageLetterRepository
                 .findAllByCompanyIdAndBiddingPackageCodeAndStateInAndStatus(companyId, biddingPackageCode, states,
                         Constants.ENTITY_ACTIVE);
@@ -681,7 +687,7 @@ public class BiddingPackageLetterService implements Loggable {
         if (biddingPackageLetters.size() > 0) {
             BpLetterStateCommand eaState = BpLetterStateCommand.builder().nextState(BpLetterStateEnum.CANCELED.getValue()).build();
 
-            for(BiddingPackageLetter biddingPackageLetter: biddingPackageLetters) {
+            for (BiddingPackageLetter biddingPackageLetter : biddingPackageLetters) {
                 changeState(companyId, null, biddingPackageLetter.getId(), eaState);
             }
         }

@@ -346,7 +346,7 @@ public class EventService implements Loggable {
 
     public void prepareNotice(Long cid, String uid, FirebaseDataNotiDTO dataNoti, Map<String, Object> map) {
         try {
-            var userDetail = userService.getUserInfo(cid, List.of(uid));
+            var userDetail = userService.getUserInfo(cid, uid, new ArrayList<>(), uid);
             if (userDetail.isEmpty()) {
                 throw new BusinessException("User not found");
             }

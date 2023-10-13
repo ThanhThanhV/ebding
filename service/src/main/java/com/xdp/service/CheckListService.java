@@ -209,7 +209,13 @@ public class CheckListService implements Loggable {
         checkList = checkListRepository.save(checkList);
 
         CheckListAssignedDtoInterface refreshCheckList = checkListRepository.getDetail(companyId, checkList.getId(), cmd.getUserId());
+        List<ObjectAssign> objectAssigns = objectAssignService.filter(
+                companyId, null, CheckList.class.getSimpleName(), checkList.getId());
 
+        for (ObjectAssign item : objectAssigns) {
+            item.setState(CheckListStateEnum.IN_PROGRESS.getValue());
+        }
+        objectAssignRepository.saveAll(objectAssigns);
         return MapperUtils.map(refreshCheckList, CheckListDto.class);
     }
 
