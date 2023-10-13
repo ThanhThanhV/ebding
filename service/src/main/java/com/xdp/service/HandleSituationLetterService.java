@@ -190,34 +190,56 @@ public class HandleSituationLetterService implements Loggable {
     @Transactional(readOnly = true)
     public List<HandleSituationLetterDto> filterByBiddingPackageV2(Long companyId, String biddingPackageCode,
                                                                    Set<String> methods, String categoryCode, Boolean negotiateInvitation, String state) {
-        if (StringUtils.isEmpty(state)) {
-            state = null;
+
+        BiddingPackage biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class)
+                .findByCompanyIdAndCode(companyId, biddingPackageCode).orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
+
+        List<HandleSituationLetterDto> dto;
+
+        if (BiddingTypeEnum.negoOrPurchaseDirect().contains(biddingPackage.getBiddingType())) {
+//            List<HandleSituationVendor> vendor = List.of(HandleSituationVendor.builder()
+//                    .partCode(biddingPackage.getListOfPartCodes(biddingPackage.getCurrentPartCodes()))
+//                    .build());
+//            List<HandleSituationDetailDto> hsDetails = List.of(HandleSituationDetailDto.builder()
+//                    .vendors(vendor).build());
+//            dto = List.of(HandleSituationLetterDto.builder().hsDetails(hsDetails).build());
+            dto = List.of(HandleSituationLetterDto.builder().build());
         }
-        List<HandleSituationLetter> handleSituationLetters = handleSituationLetterRepository.filter
-                (biddingPackageCode, Constants.ENTITY_ACTIVE, state);
-        if (handleSituationLetters.isEmpty()) {
-            throw new BusinessException("handle_situation_letter_not_send");
-        }
-        if (methods.isEmpty()) {
-            methods = Set.of("RE_OFFER");
-        }
-        if (StringUtils.isEmpty(categoryCode)) {
-            categoryCode = "PROPOSE";
-        }
-        if (negotiateInvitation == null) {
-            negotiateInvitation = true;
-        }
-        List<String> ids = handleSituationLetters.stream().map(HandleSituationLetter::getId).collect(Collectors.toList());
-        List<HandleSituationLetterDto> dto = MapperUtils.map(handleSituationLetters, HandleSituationLetterDto.class);
-        Map<String, List<HandleSituationDetailDto>> details = handleSituationDetailService.findByHsLetterV2
-                (companyId, ids, categoryCode, methods, negotiateInvitation);
-        for (HandleSituationLetterDto item : dto) {
-            for (Map.Entry<String, List<HandleSituationDetailDto>> detailItem : details.entrySet()) {
-                if (CompareUtil.compare(item.getId(), detailItem.getKey())) {
-                    item.setHsDetails(detailItem.getValue());
+        else {
+            if (StringUtils.isEmpty(state)) {
+                state = null;
+            }
+
+            List<HandleSituationLetter> handleSituationLetters = handleSituationLetterRepository.filter
+                    (biddingPackageCode, Constants.ENTITY_ACTIVE, state);
+
+            if (handleSituationLetters.isEmpty()) {
+                throw new BusinessException("handle_situation_letter_not_send");
+            }
+            if (methods.isEmpty()) {
+                methods = Set.of("RE_OFFER");
+            }
+            if (StringUtils.isEmpty(categoryCode)) {
+                categoryCode = "PROPOSE";
+            }
+            if (negotiateInvitation == null) {
+                negotiateInvitation = true;
+            }
+            List<String> ids = handleSituationLetters.stream().map(HandleSituationLetter::getId).collect(Collectors.toList());
+            dto = MapperUtils.map(handleSituationLetters, HandleSituationLetterDto.class);
+
+            Map<String, List<HandleSituationDetailDto>> details = handleSituationDetailService.findByHsLetterV2
+                    (companyId, ids, categoryCode, methods, negotiateInvitation);
+
+            for (HandleSituationLetterDto item : dto) {
+                for (Map.Entry<String, List<HandleSituationDetailDto>> detailItem : details.entrySet()) {
+                    if (CompareUtil.compare(item.getId(), detailItem.getKey())) {
+                        item.setHsDetails(detailItem.getValue());
+                    }
                 }
             }
         }
+
         return dto;
     }
 
@@ -225,9 +247,6 @@ public class HandleSituationLetterService implements Loggable {
     public List<HsLetterShortDto> filterVendorsByBiddingPackage(Long companyId, String biddingPackageCode,
                                                                 String method, String categoryCode, Boolean negotiateInvitation,
                                                                 String state, String order, String groupVersion) {
-        BiddingPackage biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class)
-                .findByCompanyIdAndCode(companyId, biddingPackageCode).orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
-
         if (StringUtils.isEmpty(order)) {
             order = "desc";
         }
@@ -242,15 +261,7 @@ public class HandleSituationLetterService implements Loggable {
             methods = Set.of(method);
         }
 
-        List<HandleSituationLetterDto> dto;
-
-        // nếu là đàm phán / mua sắm trực tiếp
-        if (BiddingTypeEnum.negoOrPurchaseDirect().contains(biddingPackage.getBiddingType())) {
-            dto = List.of(HandleSituationLetterDto.builder().build());
-        }
-        else {
-            dto = filterByBiddingPackageV2(companyId, biddingPackageCode, methods, categoryCode, negotiateInvitation, state);
-        }
+        List<HandleSituationLetterDto> dto = filterByBiddingPackageV2(companyId, biddingPackageCode, methods, categoryCode, negotiateInvitation, state);
 
         List<HandleSituationVendor> vendors = new ArrayList<>();
         for (HandleSituationLetterDto item : dto) {
