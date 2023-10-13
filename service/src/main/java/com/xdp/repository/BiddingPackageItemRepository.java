@@ -69,7 +69,8 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
             "       group by pri.id, pri.quantity " +
             "   ) p"
             , nativeQuery = true)
-    List<Map<String, BigDecimal>> getUnAvailablePrItemIn(@Param("companyId") Long companyId, List<String> prItemIds);
+    List<Map<String, BigDecimal>> getUnAvailablePrItemIn(@Param("companyId") Long companyId,
+                                                         @Param("prItemIds") List<String> prItemIds);
 
     List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndPartCodeIn(Long companyId, String biddingPackageCode, List<String> partCodes);
     List<BiddingPackageItem> findByCompanyIdAndIdInAndStatus(Long companyId, Set<String> ids, Integer status);

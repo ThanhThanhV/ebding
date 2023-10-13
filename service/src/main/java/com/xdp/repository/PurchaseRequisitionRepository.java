@@ -41,18 +41,22 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pr.buyerEmail in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pr.createDate desc")
-    Page<PurchaseRequisition> filter(@Param("companyId") Long companyId, @Param("query") String query,
-                                     @Param("priority") List<String> priority, @Param("prType") List<String> prType,
-                                     @Param("requester") List<String> requester, @Param("requesterUnit") List<String> requesterUnit,
+    Page<PurchaseRequisition> filter(@Param("companyId") Long companyId,
+                                     @Param("query") String query,
+                                     @Param("priority") List<String> priority,
+                                     @Param("prType") List<String> prType,
+                                     @Param("requester") List<String> requester,
+                                     @Param("requesterUnit") List<String> requesterUnit,
                                      @Param("state") List<String> state,
                                      @Param("buyerCodes") List<String> buyerCodes,
-                                     @Param("from") Date from, @Param("to") Date to,
+                                     @Param("from") Date from,
+                                     @Param("to") Date to,
                                      @Param("costEstimateProcessing") List<String> costEstimateProcessing,
-                                     Integer full,
-                                     List<String> userIds,
-                                     List<String> groups,
-                                     int follow,
-                                     String orgId,
+                                     @Param("full") Integer full,
+                                     @Param("userIds") List<String> userIds,
+                                     @Param("groups") List<String> groups,
+                                     @Param("follow") int follow,
+                                     @Param("orgId") String orgId,
                                      Pageable pageable);
 
     @Query(value = "select distinct pr " +
@@ -69,11 +73,15 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "  and (pr.costEstRequestReceiving >= :costEstReceivingFrom or COALESCE(:costEstReceivingFrom, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "  and (pr.costEstRequestReceiving <= :costEstReceivingTo or COALESCE(:costEstReceivingTo, '1970-01-01 17:01:14.0000000') = '1970-01-01 17:01:14.0000000') " +
             "order by pr.createDate desc")
-    Page<PurchaseRequisition> filterPREnquireRFQ(@Param("companyId") Long companyId, @Param("query") String query,
-                                                 @Param("priority") List<String> priority, @Param("prType") List<String> prType,
-                                                 @Param("estimator") List<String> estimator, @Param("requesterUnit") List<String> requesterUnit,
+    Page<PurchaseRequisition> filterPREnquireRFQ(@Param("companyId") Long companyId,
+                                                 @Param("query") String query,
+                                                 @Param("priority") List<String> priority,
+                                                 @Param("prType") List<String> prType,
+                                                 @Param("estimator") List<String> estimator,
+                                                 @Param("requesterUnit") List<String> requesterUnit,
                                                  @Param("processState") List<String> processState,
-                                                 @Param("costEstReceivingFrom") Date costEstReceivingFrom, @Param("costEstReceivingTo") Date costEstReceivingTo,
+                                                 @Param("costEstReceivingFrom") Date costEstReceivingFrom,
+                                                 @Param("costEstReceivingTo") Date costEstReceivingTo,
                                                  Pageable pageable);
 
     Optional<PurchaseRequisition> findByCompanyIdAndId(Long companyId, String id);
@@ -100,7 +108,9 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
                 "and bipi.status = 1 " +
             ")"
     )
-    List<PurchaseRequisition> findAvailablePrByType(@Param("companyId") Long companyId, @Param("prIds") List<String> prIds);
+    List<PurchaseRequisition> findAvailablePrByType(
+            @Param("companyId") Long companyId,
+            @Param("prIds") List<String> prIds);
 
     @Query(value = "select DISTINCT pr " +
             "from PurchaseRequisition pr " +
@@ -133,7 +143,8 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "and pri.status = 1 " +
             "and bpi.status = 1 " +
             "and pri.purchaseRequisitionId in (:prIds) ")
-    List<PurchaseRequisitionItem> filterPrItemInBiddingPackage(@Param("companyId") Long companyId, @Param("prIds") List<String> prIds);
+    List<PurchaseRequisitionItem> filterPrItemInBiddingPackage(@Param("companyId") Long companyId,
+                                                               @Param("prIds") List<String> prIds);
 
     PurchaseRequisition findTopByCompanyIdAndPrNumberInAndStatusOrderByTotalBaseAmountDesc(Long companyId, List<String> prNumber, int status);
     Boolean existsByCompanyIdAndPrNumberInAndPriorityInAndStatus(Long companyId, List<String> prNumber, List<String> priorities, int status);

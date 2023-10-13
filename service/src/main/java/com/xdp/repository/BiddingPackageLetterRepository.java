@@ -33,15 +33,18 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or bpl.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by bpl.createDate desc")
-    Page<BiddingPackageLetter> filter(@Param("companyId") Long companyId, @Param("query") String query,
+    Page<BiddingPackageLetter> filter(@Param("companyId") Long companyId,
+                                      @Param("query") String query,
                                       @Param("biddingPackageCode") List<String> biddingPackageCode,
                                       @Param("state") List<String> state,
                                       @Param("type") List<String> type,
                                       @Param("from") Date from,
                                       @Param("to") Date to,
-                                      Integer full,
-                                      List<String> userIds,
-                                      List<String> groups, int follow, String orgId,
+                                      @Param("full") Integer full,
+                                      @Param("userIds") List<String> userIds,
+                                      @Param("groups") List<String> groups,
+                                      @Param("follow") int follow,
+                                      @Param("orgId") String orgId,
                                       Pageable pageable);
 
     @Query(value = "select DISTINCT bpl " +
@@ -63,16 +66,19 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or bpl.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by bpl.createDate desc")
-    Page<BiddingPackageLetter> filterV2(@Param("companyId") Long companyId, @Param("query") String query,
-                                      @Param("biddingPackageCode") List<String> biddingPackageCode,
-                                      @Param("state") List<String> state,
-                                      @Param("type") List<String> type,
-                                      @Param("from") Date from,
-                                      @Param("to") Date to,
-                                        Integer full,
-                                        List<String> userIds,
-                                        List<String> groups, int follow, String orgId,
-                                      Pageable pageable);
+    Page<BiddingPackageLetter> filterV2(@Param("companyId") Long companyId,
+                                        @Param("query") String query,
+                                        @Param("biddingPackageCode") List<String> biddingPackageCode,
+                                        @Param("state") List<String> state,
+                                        @Param("type") List<String> type,
+                                        @Param("from") Date from,
+                                        @Param("to") Date to,
+                                        @Param("full") Integer full,
+                                        @Param("userIds") List<String> userIds,
+                                        @Param("groups") List<String> groups,
+                                        @Param("follow") int follow,
+                                        @Param("orgId") String orgId,
+                                        Pageable pageable);
 
     Optional<BiddingPackageLetter> findByCompanyIdAndIdAndStatus(Long companyId, String id, int status);
 
@@ -88,7 +94,7 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
             "and bpl.type = :type " +
             "and bpl.biddingPackageCode = :biddingPackageCode " +
             "and bpl.status =  1 " +
-            "order by bpl.createDate desc " )
+            "order by bpl.createDate desc ")
     List<BiddingPackageLetter> filterExtensionLetter(@Param("companyId") Long companyId,
                                                      @Param("biddingPackageCode") String biddingPackageCode,
                                                      @Param("type") String type);

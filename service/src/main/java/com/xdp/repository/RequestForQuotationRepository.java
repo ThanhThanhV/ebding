@@ -7,12 +7,13 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
 @Repository
-public interface RequestForQuotationRepository  extends BaseRepo<RequestForQuotation, String> {
+public interface RequestForQuotationRepository extends BaseRepo<RequestForQuotation, String> {
     @Query(value = "select rfq " +
             "from RequestForQuotation rfq " +
             "where rfq.companyId = :companyId " +
@@ -37,8 +38,10 @@ public interface RequestForQuotationRepository  extends BaseRepo<RequestForQuota
             "         or (lower(rfq.rfqTitle) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "and (rfq.state in (:state) or COALESCE(:state, '#') = '#') " +
             "order by rfq.createDate desc ")
-    Page<RequestForQuotation> filterByVendor(@Param("vendor") String vendor, @Param("query") String query,
-                                     @Param("state") List<String> state, Pageable pageable);
+    Page<RequestForQuotation> filterByVendor(@Param("vendor") String vendor,
+                                             @Param("query") String query,
+                                             @Param("state") List<String> state,
+                                             Pageable pageable);
 
     Boolean existsByCompanyIdAndRfqNumber(Long companyId, String rfqNumber);
 
