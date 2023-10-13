@@ -173,8 +173,10 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "where doc.companyId = :companyId " +
             "and doc.biddingPackageCode = :biddingPackageCode " +
             "and doc.name = 'F005_6 CV gui cac Cong ty gia han.pdf'" +
-            "and doc.state = 'Completed'" +
-            "and doc.type = 'DOC_TYPE_DOCUMENTARY' " )
+            "and doc.type = 'DOC_TYPE_DOCUMENTARY'" +
+            "and doc.modifiedDate = " +
+            "  (SELECT MAX(doc.modifiedDate) FROM Document doc where doc.companyId = :companyId and doc.biddingPackageCode = :biddingPackageCode)")
+
     List<String> findByCompanyIdAndBiddingPackageCode(@Param("companyId") Long companyId,
                                                       @Param("biddingPackageCode") String biddingPackageCode);
 }
