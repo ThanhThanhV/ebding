@@ -37,7 +37,7 @@ publishing {
     }
     repositories {
         maven {
-            url "http://oss.xdp.vn/repository/maven-releases/"
+            url "https://oss.xdp.vn/repository/maven-releases/"
             allowInsecureProtocol = true
             credentials {
                 username 'ndu6'
