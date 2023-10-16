@@ -20,7 +20,8 @@ public interface EvaluationCriteriaRepository extends BaseRepo<EvaluationCriteri
             "where eva.companyId = :companyId " +
             "and eva.evaluationTypeId in (:evaluationTypeId) " +
             "and eva.status = 1")
-    Page<EvaluationCriteria> filter(@Param("companyId") Long companyId, @Param("evaluationTypeId") List<String> evaluationTypeId,
+    Page<EvaluationCriteria> filter(@Param("companyId") Long companyId,
+                                    @Param("evaluationTypeId") List<String> evaluationTypeId,
                                     Pageable pageable);
 
     @Modifying

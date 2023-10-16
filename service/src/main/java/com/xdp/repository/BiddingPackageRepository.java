@@ -43,19 +43,24 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) "
     )
-    Page<BiddingPackage> filterDesc(@Param("companyId") Long companyId, @Param("query") String query,
-                                    @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
-                                    @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
+    Page<BiddingPackage> filterDesc(@Param("companyId") Long companyId,
+                                    @Param("query") String query,
+                                    @Param("state") List<String> state,
+                                    @Param("biddingType") List<String> biddingType,
+                                    @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+                                    @Param("contractType") List<String> contractType,
                                     @Param("biddingPackageType") List<String> biddingPackageType,
                                     @Param("prNumbers") List<String> prNumbers,
                                     @Param("buyerCodes") List<String> buyerCodes,
-                                    Integer isCanceled,
-                                    Integer canCancel,
-                                    String overCostEstimate,
-                                    Integer full,
-                                    List<String> userIds,
-                                    List<String> groups, String orgId,
-                                    Date closeTimeStart, Date closeTimeEnd,
+                                    @Param("isCanceled") Integer isCanceled,
+                                    @Param("canCancel") Integer canCancel,
+                                    @Param("overCostEstimate") String overCostEstimate,
+                                    @Param("full") Integer full,
+                                    @Param("userIds") List<String> userIds,
+                                    @Param("groups") List<String> groups,
+                                    @Param("orgId") String orgId,
+                                    @Param("closeTimeStart") Date closeTimeStart,
+                                    @Param("closeTimeEnd") Date closeTimeEnd,
                                     Pageable pageable);
 
     @Query(value = "select DISTINCT pa " +
@@ -85,19 +90,24 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) "
     )
-    Page<BiddingPackage> filterAsc(@Param("companyId") Long companyId, @Param("query") String query,
-                                   @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
-                                   @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
+    Page<BiddingPackage> filterAsc(@Param("companyId") Long companyId,
+                                   @Param("query") String query,
+                                   @Param("state") List<String> state,
+                                   @Param("biddingType") List<String> biddingType,
+                                   @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+                                   @Param("contractType") List<String> contractType,
                                    @Param("biddingPackageType") List<String> biddingPackageType,
                                    @Param("prNumbers") List<String> prNumbers,
                                    @Param("buyerCodes") List<String> buyerCodes,
-                                   Integer isCanceled,
-                                   Integer canCancel,
-                                   String overCostEstimate,
-                                   Integer full,
-                                   List<String> userIds,
-                                   List<String> groups, String orgId,
-                                   Date closeTimeStart, Date closeTimeEnd,
+                                   @Param("isCanceled") Integer isCanceled,
+                                   @Param("canCancel") Integer canCancel,
+                                   @Param("overCostEstimate") String overCostEstimate,
+                                   @Param("full") Integer full,
+                                   @Param("userIds") List<String> userIds,
+                                   @Param("groups") List<String> groups,
+                                   @Param("orgId") String orgId,
+                                   @Param("closeTimeStart") Date closeTimeStart,
+                                   @Param("closeTimeEnd") Date closeTimeEnd,
                                    Pageable pageable);
 
     @Query(value = "select DISTINCT pa " +
@@ -129,19 +139,25 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) "
     )
-    Page<BiddingPackage> filterByPartDesc(@Param("companyId") Long companyId, @Param("query") String query,
-                                          @Param("state") List<String> state, @Param("biddingType") List<String> biddingType, @Param("partState") List<String> partState,
-                                          @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
+    Page<BiddingPackage> filterByPartDesc(@Param("companyId") Long companyId,
+                                          @Param("query") String query,
+                                          @Param("state") List<String> state,
+                                          @Param("biddingType") List<String> biddingType,
+                                          @Param("partState") List<String> partState,
+                                          @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+                                          @Param("contractType") List<String> contractType,
                                           @Param("biddingPackageType") List<String> biddingPackageType,
                                           @Param("prNumbers") List<String> prNumbers,
                                           @Param("buyerCodes") List<String> buyerCodes,
-                                          Integer isCanceled,
-                                          Integer canCancel,
-                                          String overCostEstimate,
-                                          Integer full,
-                                          List<String> userIds,
-                                          List<String> groups, String orgId,
-                                          Date closeTimeStart, Date closeTimeEnd,
+                                          @Param("isCanceled") Integer isCanceled,
+                                          @Param("canCancel") Integer canCancel,
+                                          @Param("overCostEstimate") String overCostEstimate,
+                                          @Param("full") Integer full,
+                                          @Param("userIds") List<String> userIds,
+                                          @Param("groups") List<String> groups,
+                                          @Param("orgId") String orgId,
+                                          @Param("closeTimeStart") Date closeTimeStart,
+                                          @Param("closeTimeEnd") Date closeTimeEnd,
                                           Pageable pageable);
 
     @Query(value = "select DISTINCT pa " +
@@ -173,19 +189,25 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) "
     )
-    Page<BiddingPackage> filterByPartAsc(@Param("companyId") Long companyId, @Param("query") String query,
-                                         @Param("state") List<String> state, @Param("biddingType") List<String> biddingType, @Param("partState") List<String> partState,
-                                         @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
+    Page<BiddingPackage> filterByPartAsc(@Param("companyId") Long companyId,
+                                         @Param("query") String query,
+                                         @Param("state") List<String> state,
+                                         @Param("biddingType") List<String> biddingType,
+                                         @Param("partState") List<String> partState,
+                                         @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+                                         @Param("contractType") List<String> contractType,
                                          @Param("biddingPackageType") List<String> biddingPackageType,
                                          @Param("prNumbers") List<String> prNumbers,
                                          @Param("buyerCodes") List<String> buyerCodes,
-                                         Integer isCanceled,
-                                         Integer canCancel,
-                                         String overCostEstimate,
-                                         Integer full,
-                                         List<String> userIds,
-                                         List<String> groups, String orgId,
-                                         Date closeTimeStart, Date closeTimeEnd,
+                                         @Param("isCanceled") Integer isCanceled,
+                                         @Param("canCancel") Integer canCancel,
+                                         @Param("overCostEstimate") String overCostEstimate,
+                                         @Param("full") Integer full,
+                                         @Param("userIds") List<String> userIds,
+                                         @Param("groups") List<String> groups,
+                                         @Param("orgId") String orgId,
+                                         @Param("closeTimeStart") Date closeTimeStart,
+                                         @Param("closeTimeEnd") Date closeTimeEnd,
                                          Pageable pageable);
 
     @Query(value = "select DISTINCT pa " +
@@ -207,13 +229,18 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or pa.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pa.createDate desc")
-    Page<BiddingPackage> filterV2(@Param("companyId") Long companyId, @Param("code") List<String> code,
-                                  @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
-                                  @Param("vendorSelectionMethod") List<String> vendorSelectionMethod, @Param("contractType") List<String> contractType,
-                                  @Param("biddingPackageType") List<String> biddingPackageType, @Param("query") String query,
-                                  Integer full,
-                                  List<String> userIds,
-                                  List<String> groups, String orgId,
+    Page<BiddingPackage> filterV2(@Param("companyId") Long companyId,
+                                  @Param("code") List<String> code,
+                                  @Param("state") List<String> state,
+                                  @Param("biddingType") List<String> biddingType,
+                                  @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
+                                  @Param("contractType") List<String> contractType,
+                                  @Param("biddingPackageType") List<String> biddingPackageType,
+                                  @Param("query") String query,
+                                  @Param("full") Integer full,
+                                  @Param("userIds") List<String> userIds,
+                                  @Param("groups") List<String> groups,
+                                  @Param("orgId") String orgId,
                                   Pageable pageable);
 
     Optional<BiddingPackage> findByCompanyIdAndCodeAndStatus(Long companyId, String code, int status);
@@ -345,9 +372,10 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                                                  @Param("typeDocument") List<String> typeDocument,
                                                                  @Param("biddingPackageType") List<String> biddingPackageType,
                                                                  @Param("type") String type,
-                                                                 Integer full,
-                                                                 List<String> userIds,
-                                                                 List<String> groups, String orgId,
+                                                                 @Param("full") Integer full,
+                                                                 @Param("userIds") List<String> userIds,
+                                                                 @Param("groups") List<String> groups,
+                                                                 @Param("orgId") String orgId,
                                                                  Pageable pageable);
 
     @Query(value = "select distinct bpl.biddingPackageCode " +

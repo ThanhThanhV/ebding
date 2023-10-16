@@ -49,9 +49,11 @@ public interface BiddingReportRepository extends BaseRepo<BiddingReport, String>
                                @Param("contractType") List<String> contractType,
                                @Param("from") Date from,
                                @Param("to") Date to,
-                               Integer full,
-                               List<String> userIds,
-                               List<String> groups, int follow, String orgId,
+                               @Param("full") Integer full,
+                               @Param("userIds") List<String> userIds,
+                               @Param("groups") List<String> groups,
+                               @Param("follow") int follow,
+                               @Param("orgId") String orgId,
                                Pageable pageable);
 
 

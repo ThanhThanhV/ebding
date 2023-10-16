@@ -143,8 +143,10 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "   or (lower(bp.code) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))" +
             "and (bpv.state in (:state) or COALESCE(:state, '#') = '#') " +
             "order by bp.createDate desc")
-    Page<PortalTenderNoticeDtoInterface> getBiddingPackageByUser(String uid, @Param("query") String query,
-                                                                 @Param("state") List<String> state, Pageable pageable);
+    Page<PortalTenderNoticeDtoInterface> getBiddingPackageByUser(@Param("uid") String uid,
+                                                                 @Param("query") String query,
+                                                                 @Param("state") List<String> state,
+                                                                 Pageable pageable);
 
     List<TenderNotice> findByCompanyIdAndBiddingCode(Long companyId, String biddingPackageCode);
 }

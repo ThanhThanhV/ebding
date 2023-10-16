@@ -22,7 +22,10 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
 
     Optional<SingleContract> findByCompanyIdAndPoCodeAndStatus(Long cid, String biddingCode, Integer status);
     @Query(value = "SELECT d from SingleContract d where d.companyId = :cid and d.contractNumber = :contractNumber and d.active = :active")
-    List<SingleContract> findByCompanyIdAndContractNumberAndActive(Long cid, @Param("contractNumber") String contractNumber, Boolean active);
+    List<SingleContract> findByCompanyIdAndContractNumberAndActive(
+            @Param("cid") Long cid,
+            @Param("contractNumber") String contractNumber,
+            @Param("active") Boolean active);
     List<SingleContract> findByCompanyIdAndBiddingCodeAndActive(Long cid, String biddingCode, Boolean active);
 
     @Query(value = "SELECT d " +

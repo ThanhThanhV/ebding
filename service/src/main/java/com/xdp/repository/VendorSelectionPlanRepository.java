@@ -36,11 +36,17 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             "       or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
             "      or vsp.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by vsp.createDate desc")
-    Page<VendorSelectionPlan> filter(@Param("companyId") Long companyId, @Param("query") String query,
-                                     @Param("state") List<String> state, @Param("biddingType") List<String> biddingType,
+    Page<VendorSelectionPlan> filter(@Param("companyId") Long companyId,
+                                     @Param("query") String query,
+                                     @Param("state") List<String> state,
+                                     @Param("biddingType") List<String> biddingType,
                                      @Param("vendorSelectionMethod") List<String> vendorSelectionMethod,
                                      @Param("contractType") List<String> contractType,
-                                     Integer full, List<String> userIds, List<String> groups, int follow, String orgId,
+                                     @Param("full") Integer full,
+                                     @Param("userIds") List<String> userIds,
+                                     @Param("groups") List<String> groups,
+                                     @Param("follow") int follow,
+                                     @Param("orgId") String orgId,
                                      Pageable pageable);
 
     Optional<VendorSelectionPlan> findByCompanyIdAndIdAndStatus(Long companyId, String id , Integer status);

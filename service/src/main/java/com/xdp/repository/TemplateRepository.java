@@ -81,5 +81,5 @@ public interface TemplateRepository extends BaseRepo<Template, String> {
             " and t.status = :status and g.status=1")
     List<Template> getByConditions(Long companyId, Integer status, String groupCode, String groupFunc, String groupType,
                                    String templeType, String templeForm, String templeMethod, String templeRole,
-                                   String templeLanguage, @Param("startDate") Date startDate);
+                                   String templeLanguage, Date startDate);
 }
