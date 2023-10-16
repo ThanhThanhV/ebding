@@ -11,9 +11,7 @@ REDIS_PORT: 6379
 REDIS_URL: redis://192.168.92.43:6379
 API_KEY: 0z2Ao37zdnpPGZYYnePR2xtCXkHDKAg7
 ANSI_STATUS: never
-#ROUTE_CONTEXT: http://api.gateway.svc.cluster.local:8082/xdp
-ROUTE_CONTEXT: http://uat-eprocure-api.bsr.vn/xdp
-#ROUTE_CONTEXT: 172.16.33.148:8094
+ROUTE_CONTEXT: http://uat-eprocure-api.bsr.com.vn/xdp
 DATE_FORMAT: yyyy-MM-dd'T'HH:mm:ssZ
 TZ: Asia/Ho_Chi_Minh
 
