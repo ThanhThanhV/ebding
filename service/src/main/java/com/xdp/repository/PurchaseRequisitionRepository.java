@@ -39,7 +39,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
-            "      or pr.buyerEmail in (:userIds) or COALESCE(:full, 0) = 1) " +
+            "      or pr.buyerEmail in (:userIds) or pr.buyerUid in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by pr.createDate desc")
     Page<PurchaseRequisition> filter(@Param("companyId") Long companyId,
                                      @Param("query") String query,

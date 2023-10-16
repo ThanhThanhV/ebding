@@ -9,10 +9,10 @@ REDIS_CONFIG: '{"singleServerConfig":{"tcpNoDelay":true,"idleConnectionTimeout":
 REDIS_HOST: 192.168.92.43
 REDIS_PORT: 6379
 REDIS_URL: redis://192.168.92.43:6379
-API_KEY: qas
+API_KEY: 0z2Ao37zdnpPGZYYnePR2xtCXkHDKAg7
 ANSI_STATUS: never
 #ROUTE_CONTEXT: http://api.gateway.svc.cluster.local:8082/xdp
-ROUTE_CONTEXT: https://qas-api.xdp.vn/xdp
+ROUTE_CONTEXT: http://uat-eprocure-api.bsr.vn/xdp
 #ROUTE_CONTEXT: 172.16.33.148:8094
 DATE_FORMAT: yyyy-MM-dd'T'HH:mm:ssZ
 TZ: Asia/Ho_Chi_Minh
@@ -128,40 +128,40 @@ nspace:
   templateId: 12345678
   service:
     bsr:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/eprocure/ebidding
       #      url: http://localhost:8093
     bsrMasterData:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/eprocure/ebidding-md
       #      URL: http://localhost:8095
     bsrSyncData:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/eprocure/sync
 #      URL: http://localhost:8093
     task:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"0"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/task
       cache:
         expires: 5
         expiresAfter: write
     storage:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"87af13c3-437b-4de0-a005-85a1d28eb3e6"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       admin: '87af13c3-437b-4de0-a005-85a1d28eb3e6'
       URL: ${ROUTE_CONTEXT}/storage
       URL_BSR: ${ROUTE_CONTEXT}/bsr/storage
       PREVIEW_URL: "https://api.xdp.vn/xdp/storage"
     signature:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/signature
     notice:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"87af13c3-437b-4de0-a005-85a1d28eb3e6"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/notice
 #      URL: http://172.16.33.148:8094
@@ -169,35 +169,35 @@ nspace:
       googleAPI: 'https://fcm.googleapis.com/fcm/send'
       googleAuthen: 'key=AAAAS5ldfDw:APA91bEIvCf4PJeikIpuLa6FxJntpVd13Nb5OClwGuUmI8mXmhlzQzI4k7N98PSmDhiovPWz-_Ju_1LmEwuxapukZ8C6WxF5pLi6hXAJGPLKXoy8jsVz2pPOWetpA6RTULwB3X57j9ZR'
     config:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"87af13c3-437b-4de0-a005-85a1d28eb3e6"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/config
       cache:
         expires: 5
         expiresAfter: write
     user:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"87af13c3-437b-4de0-a005-85a1d28eb3e6"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/account
       cache:
         expires: 5
         expiresAfter: write
     event:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/event
     person:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/person
       cache:
         expires: 5
         expiresAfter: write
     request:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       url: ${ROUTE_CONTEXT}/wf/request
     system:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       url: ${ROUTE_CONTEXT}/system
       cache:
