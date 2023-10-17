@@ -3,9 +3,9 @@ package com.xdp.service;
 import com.esotericsoftware.minlog.Log;
 import com.xdp.command.*;
 import com.xdp.dto.*;
+import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
-import com.xdp.event.AsyncCompleteCheckListEvent;
 import com.xdp.event.AsyncCreateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
@@ -40,6 +40,7 @@ import java.util.stream.IntStream;
 public class VendorSelectionPlanService implements Loggable {
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private final BiddingPackageRepository biddingPackageRepository;
+    private final BiddingPackageService biddingPackageService;
     private final VendorSelectionPlanDecisionRepository vendorSelectionPlanDecisionRepository;
     private final VspPartService vspPartService;
     private final VspDecisionService vspDecisionService;
@@ -301,6 +302,10 @@ public class VendorSelectionPlanService implements Loggable {
             StaticContextAccessor.getBean(BiddingPackageService.class).updatePartCode
                     (vsp.getBiddingPackageCode(), strPartCodes, vsp.getDurationOfContract(),
                             vsp.getDeliveryTerm(), vsp.getWarrantyPeriod());
+
+            List<String> someBiddingType = List.of(BiddingTypeEnum.DIRECT_NEGOTIATE.name(), BiddingTypeEnum.DIRECT_PURCHASE.name());
+
+            biddingPackageService.changeState(companyId, userId, vsp.getBiddingPackageCode(), "NEGOTIATE_CONTRACTOR_SELECTION", "");
         }
 
         VendorSelectionPlan finalVsp = vsp;
