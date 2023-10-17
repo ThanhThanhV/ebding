@@ -153,7 +153,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             " from PurchaseRequisition pr " +
             "where pr.companyId = :companyId "  +
             "and pr.status = 1 ")
-    List<PurchaseRequisition> findByCompanyId(Long companyId);
+    List<PurchaseRequisition> findByCompanyId(@Param("companyId") Long companyId);
 
     @Query(value = "select pr " +
             " from PurchaseRequisition pr " +
