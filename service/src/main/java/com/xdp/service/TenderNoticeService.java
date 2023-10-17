@@ -11,7 +11,10 @@ import com.xdp.event.AsyncCompleteCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.*;
-import com.xdp.model.*;
+import com.xdp.model.BiddingDocument;
+import com.xdp.model.BiddingPackage;
+import com.xdp.model.BiddingPackageVendor;
+import com.xdp.model.TenderNotice;
 import com.xdp.repository.BiddingDocumentRepository;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.BiddingPackageVendorRepository;
@@ -452,7 +455,9 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         result.setOpenNewBiddingDate(openNewDate);
         result.setCloseNewBiddingDate(closeNewDate);
         result.setStatusBidding(EXTEND_BIDDING);
-        return repository.save(result);
+        repository.save(result);
+        upPost(cid, uid, result.getId());
+        return result;
     }
 
     @Transactional
