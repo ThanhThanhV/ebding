@@ -333,8 +333,10 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     Optional<VendorUser> vendorUser = vendorUserRepository.findByVendorCodeAndEmail(vendor.getCode(), vendor.getEmail());
                     vendorUser.ifPresent(user -> vendor.setUserId(user.getUid()));
                 }
+
                 if (vendor.getUserId() != null && !BpVendorStateEnum.activation().contains(vendor.getState())) {
                     vendor.setState(BpVendorStateEnum.PENDING.getValue());
+                }
 
                 if (vendor.getState() == null) {
                     if (vendor.getUserId() == null) vendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
