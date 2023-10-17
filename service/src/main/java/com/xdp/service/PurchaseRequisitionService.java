@@ -883,24 +883,24 @@ public class PurchaseRequisitionService implements Loggable {
         grantUserAndOrg(companyId, null, newPurchaseRequisition.getPrNumber());
 
         // create check list for buyer
-        CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
-                .type(CheckListTypeEnum.CHECK_LIST_TYPE_20.getValue())
-                .refType(PurchaseRequisition.class.getSimpleName())
-                .refId(newPurchaseRequisition.getPrNumber())
-                .payload(CheckListPayloadDto.builder()
-                        .type(PurchaseRequisition.class.getSimpleName())
-                        .code(newPurchaseRequisition.getDivisionRefNo())
-                        .number(newPurchaseRequisition.getPrNumber())
-                        .name(newPurchaseRequisition.getName())
-                        .build()
-                )
-                .requireDone(Constants.REQUIRE_ALL)
-                .masterUid(newPurchaseRequisition.getBuyerUid())
-                .title("Tạo gói thầu")
-                .involve(List.of(newPurchaseRequisition.getBuyerUid()))
-                .priority(newPurchaseRequisition.getPriority())
-                .build();
-        applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
+//        CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
+//                .type(CheckListTypeEnum.CHECK_LIST_TYPE_20.getValue())
+//                .refType(PurchaseRequisition.class.getSimpleName())
+//                .refId(newPurchaseRequisition.getPrNumber())
+//                .payload(CheckListPayloadDto.builder()
+//                        .type(PurchaseRequisition.class.getSimpleName())
+//                        .code(newPurchaseRequisition.getDivisionRefNo())
+//                        .number(newPurchaseRequisition.getPrNumber())
+//                        .name(newPurchaseRequisition.getName())
+//                        .build()
+//                )
+//                .requireDone(Constants.REQUIRE_ALL)
+//                .masterUid(newPurchaseRequisition.getBuyerUid())
+//                .title("Tạo gói thầu")
+//                .involve(List.of(newPurchaseRequisition.getBuyerUid()))
+//                .priority(newPurchaseRequisition.getPriority())
+//                .build();
+//        applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
 
         return newPurchaseRequisition;
     }
