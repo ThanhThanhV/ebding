@@ -52,6 +52,7 @@ public class BiddingPackageLetterService implements Loggable {
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final TenderNoticeService tenderNoticeService;
 
     @Transactional(readOnly = true)
     public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
