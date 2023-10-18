@@ -34,7 +34,9 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "from BiddingDocument d " +
             "left join Share s " +
             "on ((d.id = s.refId and s.refType = 'BiddingDocument') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
-            "where ((lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
+            "where d.companyId = :companyId " +
+            "and ((lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
+            "and ((lower(d.biddingCode) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "and ((d.createDate BETWEEN :start AND :end)) " +
             "and (d.biddingId IN :biddingIds OR COALESCE(:biddingIds, '#') = '#') " +
             "and (d.typeDocument = :typeDocument OR COALESCE(:typeDocument, '#') = '#') " +
@@ -48,7 +50,7 @@ public interface BiddingDocumentRepository extends JpaRepository<BiddingDocument
             "      or d.createBy in (:userIds) or COALESCE(:full, 0) = 1) " +
             "order by d.createDate desc " +
             "")
-    Page filterAndFind(String letter, Date start, Date end, Set<String> biddingIds,
+    Page filterAndFind(Long companyId, String letter, Date start, Date end, Set<String> biddingIds,
                        String typeDocument, Set<String> users, Set<String> state,
                        Set<String> biddingType, Set<String> biddingMethod,
                        Integer full, List<String> userIds, List<String> groups, int follow, String orgId,
