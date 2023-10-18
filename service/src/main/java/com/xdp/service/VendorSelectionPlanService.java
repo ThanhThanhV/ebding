@@ -41,11 +41,11 @@ public class VendorSelectionPlanService implements Loggable {
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private final BiddingPackageRepository biddingPackageRepository;
     private final BiddingPackageService biddingPackageService;
+    private final BpPartService bpPartService;
     private final VendorSelectionPlanDecisionRepository vendorSelectionPlanDecisionRepository;
     private final VspPartService vspPartService;
     private final VspDecisionService vspDecisionService;
     private final StateService stateService;
-    private final BpPartService bpPartService;
     private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final UserService userService;
@@ -306,6 +306,7 @@ public class VendorSelectionPlanService implements Loggable {
             List<String> someBiddingType = List.of(BiddingTypeEnum.DIRECT_NEGOTIATE.name(), BiddingTypeEnum.DIRECT_PURCHASE.name());
 
             biddingPackageService.changeState(companyId, userId, vsp.getBiddingPackageCode(), "NEGOTIATE_CONTRACTOR_SELECTION", "");
+            bpPartService.changeStateByBiddingPackage(companyId, vsp.getBiddingPackageCode(), "INVITE_NEGOTIATE");
         }
 
         VendorSelectionPlan finalVsp = vsp;

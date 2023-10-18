@@ -337,9 +337,12 @@ public class BiddingPackageService implements Loggable {
                 null, null, null, query,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
                 pageable);
-        List<BiddingPackageDto> contentOther = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
+        List<BiddingPackageDto> contentOther = MapperUtils.map(pagedBiddingPackageOther.getContent(), BiddingPackageDto.class);
 
         for (BiddingPackageDto dto : content) {
+            dto.setPartCodeCVDP(partCode.get(dto.getCode()));
+        }
+        for (BiddingPackageDto dto : contentOther) {
             dto.setPartCodeCVDP(partCode.get(dto.getCode()));
         }
 
