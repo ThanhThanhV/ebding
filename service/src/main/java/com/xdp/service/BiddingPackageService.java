@@ -1543,6 +1543,14 @@ public class BiddingPackageService implements Loggable {
         }
     }
 
+    public void updateEstimateCost(String code, String overCostEstimate) {
+        Optional<BiddingPackage> biddingPackage = biddingPackageRepository.findByCodeAndStatus(code, ENTITY_ACTIVE);
+
+        if (biddingPackage.isPresent()) {
+            biddingPackage.get().setOverCostEstimate(overCostEstimate);
+        }
+    }
+
     @Transactional
     public void cancelEvaluationInBiddingPackage(Long companyId, String actorId, String biddingPackageCode, BiddingPackageCancelCommand command, String action) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
