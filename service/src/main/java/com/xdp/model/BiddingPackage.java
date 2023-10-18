@@ -5,6 +5,7 @@ import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.repository.PurchaseRequisitionRepository;
+import com.xdp.utils.StringFormat;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -258,5 +259,16 @@ public class BiddingPackage extends PersistableEntity<String> {
             return _priority.get();
         }
         return _priority.get();
+    }
+
+    public List<String> getListOfPartCodes(String _partCodes) {
+        try {
+            if (_partCodes == null) {
+                return null;
+            }
+            return StringFormat.parsToList(_partCodes, ";");
+        } catch (Exception ex) {
+            return null;
+        }
     }
 }
