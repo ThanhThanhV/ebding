@@ -17,11 +17,12 @@ import java.util.Set;
 
 @Repository
 public interface SystemConfigRepository extends BaseRepo<SystemConfig, String> {
-    @Query(value = "select sc from SystemConfig sc " +
-            "where sc.companyId=:cid " +
-            "and sc.type = :type ")
-    Optional<SystemConfig> findByCompanyIdAndType(@Param("cid") Long cid,
-                                                  @Param("type") String type);
+//    @Query(value = "select sc from SystemConfig sc " +
+//            "where sc.companyId=:companyId " +
+//            "and sc.type = :type ")
+    Optional<SystemConfig> findByCompanyIdAndType(@Param("companyId") Long companyId, @Param("type") String type);
+
+
 
     Optional<SystemConfig> findByStatusAndCompanyIdAndApplicationAndTypeAndLanguage(
             @Param("status") Integer status,

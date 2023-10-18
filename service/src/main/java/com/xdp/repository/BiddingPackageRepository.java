@@ -562,7 +562,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "")
     List<String> getPartCodeByBiddingPackageCode(@Param("biddingPackageCode") String biddingPackageCode);
 
-    Optional<BiddingPackage> findByCompanyIdAndCode(Long companyId, String code);
+    Optional<BiddingPackage> findByCompanyIdAndCode(@Param("companyId") Long companyId, @Param("code") String code);
 
     @Query(value = "SELECT bp from BiddingPackage bp " +
             "WHERE bp.status = 1 " +
