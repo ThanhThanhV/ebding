@@ -292,6 +292,7 @@ public class BiddingPackageService implements Loggable {
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
                 pageable);
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
+
         return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
     }
 
@@ -331,11 +332,22 @@ public class BiddingPackageService implements Loggable {
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 
+        Page<BiddingPackage> pagedBiddingPackageOther = biddingPackageRepository.filterV2(companyId, null,
+                List.of("VENDOR_SELECTION_PLAN"), List.of("DIRECT_PURCHASE", "DIRECT_NEGOTIATE"),
+                null, null, null, query,
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
+                pageable);
+        List<BiddingPackageDto> contentOther = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
+
         for (BiddingPackageDto dto : content) {
             dto.setPartCodeCVDP(partCode.get(dto.getCode()));
         }
 
-        return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
+        List<BiddingPackageDto> newList = new ArrayList<>();
+        newList.addAll(content);
+        newList.addAll(contentOther);
+
+        return new PageImpl<>(newList, pageable, pagedBiddingPackage.getTotalElements() + pagedBiddingPackageOther.getTotalElements());
     }
 
     @Transactional(readOnly = true)
