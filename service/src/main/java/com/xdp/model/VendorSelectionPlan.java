@@ -29,6 +29,7 @@ public class VendorSelectionPlan extends PersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String biddingPackageCode;
+    @Column(columnDefinition = "nvarchar(2000)")
     private String biddingPackageName;
     private String contractType;
     private BigDecimal totalAmount;

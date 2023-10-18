@@ -31,7 +31,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
     @PostMapping("/filter")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterTenderNotice(@RequestHeader("cid") Long cid,
-                                             @RequestHeader("uid") String uid,
+                                             @RequestHeader(value = "uid", required = false) String uid,
                                              @RequestBody FilterTenderNoticeDto filter,
                                              @RequestParam(required = false) String letter,
                                              Pageable pageable) {

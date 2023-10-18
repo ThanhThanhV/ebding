@@ -1353,9 +1353,9 @@ public class NegotiationContractReportService {
         Map<String, List<String>> partCode = new HashMap<>();
         List<BiddingPackagePart> listPart = bpPartService.findByCompanyIdAndStateIn(cid, uid);
 
-        if (listPart.size() == 0) {
-            return new PageImpl<>(new ArrayList<>(), pageable, 0);
-        }
+//        if (listPart.size() == 0) {
+//            return new PageImpl<>(new ArrayList<>(), pageable, 0);
+//        }
 
         for (BiddingPackagePart part : listPart) {
             ids.add(part.getBiddingPackageCode());
@@ -1369,6 +1369,7 @@ public class NegotiationContractReportService {
                 partCode.put(part.getBiddingPackageCode(), parts);
             }
         }
+        ids.add("");
 
 
         return biddingPackageService.filterByCodesCVDP(cid, uid, new ArrayList<>(ids), null, null,
