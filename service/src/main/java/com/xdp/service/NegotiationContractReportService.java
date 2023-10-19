@@ -723,7 +723,8 @@ public class NegotiationContractReportService {
                     result.add(dto);
                 }
             }
-        } else if (biddingPackageDto.getOverCostEstimate().equals("UNDER_ESTIMATE_COST")) {
+        }
+        else if (biddingPackageDto.getOverCostEstimate().equals("UNDER_ESTIMATE_COST")) {
             List<VspPartQuotationDto> check = vspPartService.filterItemsByBiddingCode(cid, uid, biddingCode, vendorCode, reOffer, "NEGOTIATION_PROTOCOL", null);
 
             if (check.isEmpty()) {
