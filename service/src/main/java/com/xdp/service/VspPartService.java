@@ -550,18 +550,17 @@ public class VspPartService implements Loggable {
 
         Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndBiddingPackageCodeAndTypeAndStatus
                 (companyId, biddingPackageCode, "BIDS_OPEN_REPORT", com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
-        if (bidsOpenReportOptional.isEmpty()) {
-            throw new BusinessException("bids_open_report_not_found");
-        }
-        List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReportOptional.get().getId(), null);
-        for (VspPartQuotationDto item : calculatedPartQuotation) {
-            item.setBidsBaseInfoDtos(bidsBaseInfoDtos);
-        }
-        if (partCodes != null && partCodes.size() > 0) {
-            return calculatedPartQuotation.stream()
-                    .filter(vspPartQuotationDto ->
-                            partCodes.contains(vspPartQuotationDto.getPartCode()))
-                    .collect(Collectors.toList());
+        if (bidsOpenReportOptional.isPresent()) {
+            List<BidsBaseInfoDto> bidsBaseInfoDtos = bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReportOptional.get().getId(), null);
+            for (VspPartQuotationDto item : calculatedPartQuotation) {
+                item.setBidsBaseInfoDtos(bidsBaseInfoDtos);
+            }
+            if (partCodes != null && partCodes.size() > 0) {
+                return calculatedPartQuotation.stream()
+                        .filter(vspPartQuotationDto ->
+                                partCodes.contains(vspPartQuotationDto.getPartCode()))
+                        .collect(Collectors.toList());
+            }
         }
 
         return calculatedPartQuotation;
