@@ -102,6 +102,7 @@ cache:
   expries: 5
   expireAfter: write
 nspace:
+  scheduleTopic: ebidding-bsr-service-local
   error:
     prefix: DP
   tenant:

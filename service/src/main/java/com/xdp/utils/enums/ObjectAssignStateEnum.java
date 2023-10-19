@@ -10,7 +10,10 @@ public enum ObjectAssignStateEnum {
     IN_PROGRESS("In_Progress"),
     COMPLETED("Completed"),
     REJECTED("Rejected"),
-    CANCEL("Canceled");
+    CANCEL("Canceled"),
+    OLDER("Older"),
+    CURRENT("Current"),
+    ;
 
     private final String value;
     ObjectAssignStateEnum(String value){

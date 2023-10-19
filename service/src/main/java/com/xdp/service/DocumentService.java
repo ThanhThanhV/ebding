@@ -673,6 +673,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             } else {
                 //throw new BusinessException(BusinessCode.not_enough_document_type);
+                // DIRECT_NEGOTIATE_LESS_50 --> Đàm phán trực tiếp dưới 50tr
             }
 
             // validate hợp đồng
@@ -891,10 +892,6 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     biddingPackageCode.set(doc.getBiddingPackageCode());
 
                 if (doc.getBiddingPackageCode() == null) doc.setBiddingPackageCode(String.valueOf(biddingPackageCode));
-
-                // @@@FIXME: cấp thẩm quyền đang ko thống nhất
-//                if (doc.getAuthorLevel() != null && authorLevel == null)
-//                    authorLevel.set(doc.getAuthorLevel());
 
                 // xử lý cho TH mà đã trình ký rồi
                 String fileLink = doc.getApprovalFileId() == null ? item.getFileLink() : doc.getApprovalFileId();

@@ -616,4 +616,36 @@ public class VendorSelectionPlanService implements Loggable {
 
         return vendorSelectionPlanRepository.saveAll(vendorSelectionPlans);
     }
+
+    @Transactional
+    public VendorSelectionPlanDto createPlanVirtualDirectFromPackage(
+            Long companyId, String actor, VspCreateUpdateDirectFromPackageCommand vspCommand) {
+
+        VendorSelectionPlan vendorSelectionPlan;
+
+        VspCreateUpdateCommand vspCreateUpdateCommand = MapperUtils.map(vspCommand, VspCreateUpdateCommand.class);
+
+        if (StringUtils.isEmpty(vspCreateUpdateCommand.getId())) {
+            vendorSelectionPlan = create(companyId, actor, vspCreateUpdateCommand);
+        }
+        else {
+        // update vendor selection plan
+            vendorSelectionPlan = update(companyId, actor, vspCreateUpdateCommand.getId(), vspCreateUpdateCommand);
+        }
+
+        if (vspCreateUpdateCommand.getParts() == null || vspCreateUpdateCommand.getParts().isEmpty()) {
+            throw new BusinessException(ValidationCode.vendor_selection_plan_part_not_empty);
+        }
+
+        // create part of vendor selection plan
+        String id = vendorSelectionPlan.getId();
+        if (vspCreateUpdateCommand.getParts() == null || vspCreateUpdateCommand.getParts().isEmpty()) {
+            throw new BusinessException(ValidationCode.vsp_part_not_empty);
+        }
+
+        vspPartService.create(companyId, actor, id, vspCreateUpdateCommand.getBiddingPackageCode(), vspCreateUpdateCommand.getParts());
+        //vspDecisionService.create(companyId, actor, id, vspCreateUpdateCommand.getDecisions());
+
+        return MapperUtils.map(vendorSelectionPlan, VendorSelectionPlanDto.class);
+    }
 }

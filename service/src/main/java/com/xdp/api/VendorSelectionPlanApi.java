@@ -1,9 +1,6 @@
 package com.xdp.api;
 
-import com.xdp.command.QuotationItemConfirmCommand;
-import com.xdp.command.VspCreateUpdateCommand;
-import com.xdp.command.VspPartCreateCommand;
-import com.xdp.command.VspStateCommand;
+import com.xdp.command.*;
 import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
@@ -120,7 +117,7 @@ public class VendorSelectionPlanApi {
 
 
     //    api lay danh sach hang hoa, dich vụ duoc bao gia theo nha thau de lam bien ban dam phan hop dong
-   //    KHONG SU DUNG
+    //    KHONG SU DUNG
     @Deprecated
     @GetMapping("/{biddingPackageCode}/part/items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
@@ -143,7 +140,7 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vendorSelectionPlanService.getAllPart(companyId, biddingPackageCode));
     }
 
-//    api lay thong tin bao gia dung chung cho cac man bao gia tren web portal, ho so nha thau, hieu chinh bao gia, bien ban dam phan
+    //    api lay thong tin bao gia dung chung cho cac man bao gia tren web portal, ho so nha thau, hieu chinh bao gia, bien ban dam phan
     @GetMapping("bidding/{id}/part-items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity getItemsByBiddingCode(@RequestHeader("cid") Long companyId,
@@ -200,7 +197,7 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vspPartService.calculatePrice(companyId, actorId, id, vendorId, reOffer, type));
     }
 
-//    api lấy thông tin liên quan đấu thầu của phần điều chỉnh dự toán => lấy từ hồ sơ nhà thầu hoặc hiệu chỉnh báo giá
+    //    api lấy thông tin liên quan đấu thầu của phần điều chỉnh dự toán => lấy từ hồ sơ nhà thầu hoặc hiệu chỉnh báo giá
     @GetMapping("/bidding-package/{code}/enquire-quotation-info")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity enquireQuotationInfo(@RequestHeader("cid") Long companyId,
@@ -210,7 +207,7 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vspPartService.findQuotationInfo(companyId, biddingPackageCode, reOffer));
     }
 
-//    api lấy thông tin báo giá của nhà thầu từ biên bản đàm phán để tạo báo cáo đàm phán => lấy từ hồ sơ nhà thầu hoặc hiệu chỉnh báo giá
+    //    api lấy thông tin báo giá của nhà thầu từ biên bản đàm phán để tạo báo cáo đàm phán => lấy từ hồ sơ nhà thầu hoặc hiệu chỉnh báo giá
 //    type = VENDOR_DOC
     @GetMapping("/bidding-package/{code}/enquire-for-negotiation")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
@@ -223,26 +220,34 @@ public class VendorSelectionPlanApi {
                 (companyId, biddingPackageCode, reOffer, type));
     }
 
-//    api chốt báo giá ở các màn hồ sơ nhà thầu, hiệu chỉnh báo giá, biên bản đàm phán, chào lại giá
+    //    api chốt báo giá ở các màn hồ sơ nhà thầu, hiệu chỉnh báo giá, biên bản đàm phán, chào lại giá
     @PutMapping("/bidding-package/{code}/confirm-quotation")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity confirmQuotation(@RequestHeader("cid") Long companyId,
                                            @RequestHeader("uid") String actorId,
                                            @PathVariable("code") String biddingPackageCode,
-                                           @RequestBody @Valid QuotationItemConfirmCommand command){
+                                           @RequestBody @Valid QuotationItemConfirmCommand command) {
         vspPartService.confirmQuotationOfItems(companyId, actorId, biddingPackageCode, command);
         return ResponseUtils.handlerSuccess();
     }
 
-//    api lấy thông tin báo giá của nhà thầu kiến nghị trúng thầu ở biên bản đàm phán để tạo
+    //    api lấy thông tin báo giá của nhà thầu kiến nghị trúng thầu ở biên bản đàm phán để tạo
 //    tờ trình, phê duyệt kết quả lựa chọn nhà thầu
     @GetMapping("/bidding-package/{code}/contractor-selection-result")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findQuotationForContractorSelectionResult(@RequestHeader("cid") Long companyId,
                                                                     @RequestHeader("uid") String actorId,
                                                                     @PathVariable("code") String biddingPackageCode,
-                                                                    @RequestParam(required = false, defaultValue = "0") String reOffer){
+                                                                    @RequestParam(required = false, defaultValue = "0") String reOffer) {
         return ResponseUtils.handlerSuccess(vspPartService.findQuotationForContractorSelectionResult
                 (companyId, actorId, biddingPackageCode, reOffer));
+    }
+
+    @PostMapping("/create-from-package")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity createPlanVirtualDirectFromPackage(@RequestHeader("cid") Long companyId,
+                                                             @RequestHeader("uid") String actorId,
+                                                             @RequestBody @Valid VspCreateUpdateDirectFromPackageCommand command) {
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.createPlanVirtualDirectFromPackage(companyId, actorId, command));
     }
 }
