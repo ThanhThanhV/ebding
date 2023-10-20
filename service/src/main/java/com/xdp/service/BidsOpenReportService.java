@@ -524,16 +524,21 @@ public class BidsOpenReportService implements Loggable {
         if (StringUtils.isEmpty(state)) {
             state = null;
         }
+
         if (StringUtils.isEmpty(type)) {
             type = BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue();
         }
-        List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.filterByBiddingPackageAndTypeV2
-                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, List.of(type), state);
+
+        List<BidsOpenReport> bidsOpenReports = bidsOpenReportRepository.filterByBiddingPackageAndTypeV2(
+                companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, List.of(type), state);
+
         if (bidsOpenReports.isEmpty()) {
             getLogger().info(String.format("Bids open report with type '%s' in bidding package '%s' is not approved", type, biddingPackageCode));
             return new ArrayList<>();
         }
+
         BidsOpenReport bidsOpenReport = bidsOpenReports.get(0);
+
         return bidsBaseInfoService.filterByBidsOpenReport(companyId, bidsOpenReport.getId(), hasQuotation);
     }
 
