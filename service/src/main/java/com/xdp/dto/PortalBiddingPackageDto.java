@@ -52,7 +52,7 @@ public class PortalBiddingPackageDto {
     private String groupVersion;
     private String buyerFullName;
     private String shortName;
-    private String biddngType;
+    private String biddingType;
 
     public Integer getAllowQuotion() {
         if (biddingPackageState == null) return 0;
