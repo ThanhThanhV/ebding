@@ -556,12 +556,19 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
                         BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue(),
                         BidsOpenReportStateEnum.APPROVED.getValue(), Boolean.TRUE);
-            } else if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
+            }
+            else if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
                             VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name())
                     .contains(biddingPackageDto.getVendorSelectionMethod())) {
                 bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
                         BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue(),
                         BidsOpenReportStateEnum.APPROVED.getValue(), null);
+            }
+            else {
+                // getVendorSelectionMethod = VSM_NON_APPLY
+                bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
+                        BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue(),
+                        BidsOpenReportStateEnum.APPROVED.getValue(), Boolean.TRUE);
             }
 //          temp comment code
             if (bidsBaseInfoDtos.isEmpty()) {
