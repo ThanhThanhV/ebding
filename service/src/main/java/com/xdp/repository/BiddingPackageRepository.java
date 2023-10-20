@@ -523,6 +523,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "       bp.state as biddingPackageState, " +
             "       bp.email as buyerEmail, " +
             "       bp.buyerFullName as buyerFullName, " +
+            "       bp.biddingType as biddingType, " +
             "       bpv.code as biddingPackageVendorCode, " +
             "       bpv.formalName as formalName, " +
             "       bpv.shortName as shortName, " +

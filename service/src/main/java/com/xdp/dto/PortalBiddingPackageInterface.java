@@ -35,4 +35,5 @@ public interface PortalBiddingPackageInterface {
     String getGroupVersion();
     String getBuyerFullName();
     String getShortName();
+    String getBiddingType();
 }
