@@ -225,12 +225,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             documentTypesCount.put(item.getType(), count);
             reasonLast.put(item.getType(), "");
             item.setCount(count);
-            if (count != 1){
+            if (count != 1) {
                 maxSet.add(count);
             }
         }
         int max = 1;
-        if (maxSet.size()>0){
+        if (maxSet.size() > 0) {
             max = Collections.max(maxSet);
         }
 
@@ -283,12 +283,16 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         List<DocumentDto> result = new ArrayList<>();
         Set<String> documentTypes = new HashSet<>();
         Map<String, Integer> documentTypesCount = new HashMap<>();
+        Map<String, DocumentDto> documentTypesCurrent = new HashMap<>();
         Map<String, String> documentTypesDate = new HashMap<>();
         for (DocumentDto item : dtos) {
             documentTypes.add(item.getType());
             String key = item.getType().concat(item.getCreateBy()).concat(refId);
             Integer count = getUploadDocument(cid, uid, key, "PORTAL");
             documentTypesCount.put(item.getType(), count - 1);
+            if (item.getStatus() == 1) {
+                documentTypesCurrent.put(item.getType(), item);
+            }
         }
         Map<String, Integer> documentTypesCountMock = new HashMap<>(documentTypesCount);
 
@@ -329,6 +333,12 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     }
                 }
             }
+            DocumentDto current = documentTypesCurrent.get(item);
+            HistoryDocumentDto currentDto = new HistoryDocumentDto();
+            currentDto.setCreateDate(current.getCreateDate());
+            currentDto.setNumber(documentTypesCount.get(item) + 1);
+            histoties.add(currentDto);
+
             documentDto.setHistory(histoties);
             result.add(documentDto);
         }

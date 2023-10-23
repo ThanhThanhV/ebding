@@ -7,6 +7,7 @@ import com.xdp.dto.FilterBiddingDocumentDto;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
+import com.xdp.model.BiddingDocument;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.service.BiddingDocumentService;
 import com.xdp.utils.constant.EBidPermission;
@@ -18,7 +19,7 @@ import javax.validation.Valid;
 
 @RestController
 @RequestMapping("/bidding-document")
-public class BiddingDocumentApi extends BaseApi<PolicyAndDeploy, String> {
+public class BiddingDocumentApi extends BaseApi<BiddingDocument, String> {
 
     private final BiddingDocumentService biddingDocumentService;
 
