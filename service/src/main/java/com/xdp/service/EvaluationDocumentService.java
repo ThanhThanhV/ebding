@@ -117,20 +117,35 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     public List<EvaluationDocument> getEvaluation(Long cid, String uid, EvaluationDocumentCommand command) {
         BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, command.getBiddingCode());
 
-        List<BidsBaseInfoDto> bidsBaseInfoDtos = new ArrayList<>();
+        List<BidsBaseInfoDto> bidsBaseInfoDtos;
 
-        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
-                        VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name())
+        if (List.of(
+                VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
+                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name())
                 .contains(biddingPackageDto.getVendorSelectionMethod())) {
-            bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
+            bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(
+                    cid,
+                    command.getBiddingCode(),
                     BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue(),
                     BidsOpenReportStateEnum.APPROVED.getValue(), Boolean.TRUE);
-        } else if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
-                        VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name())
+        }
+        else if (List.of(
+                VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
+                VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name())
                 .contains(biddingPackageDto.getVendorSelectionMethod())) {
-            bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
+            bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(
+                    cid,
+                    command.getBiddingCode(),
                     BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue(),
                     BidsOpenReportStateEnum.APPROVED.getValue(), null);
+        }
+        else {
+            // getVendorSelectionMethod = VSM_NON_APPLY
+            bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(
+                    cid,
+                    command.getBiddingCode(),
+                    BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue(),
+                    BidsOpenReportStateEnum.APPROVED.getValue(), Boolean.TRUE);
         }
 
         if (bidsBaseInfoDtos.isEmpty()) {
@@ -147,11 +162,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 vendorShortName = part.getShortName();
             }
         }
+
         if (i == 0) {
             return new ArrayList<>();
         }
+
         List<EvaluationDocument> list = repository.findByCompanyIdAndVendorCodeAndEmployeeIdAndBiddingCodeAndTypeAndActiveAndStatus
                 (cid, command.getVendorCode(), command.getEmployeeId(), command.getBiddingCode(), command.getType(), true, Constants.ENTITY_ACTIVE);
+
         if (list.size() == 0) {
 //            BiddingPackageDto checkStatusBidding = biddingPackageService.findOne(cid, command.getBiddingCode());
             List<String> validStatus = List.of("REQUEST_OPEN_BIDDING", "CLOSE_BIDDING", "INVITATION_BIDDING",
@@ -165,14 +183,17 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
             EvaluationFormDto dto = evaluationFormService.findByBiddingPackage(cid, command.getBiddingCode());
             List<EvaluationDocument> result;
+
             if (dto.getEvaluationTypes() == null) {
                 return new ArrayList<>();
             }
+
             for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
                 List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
                 if (listCheck.contains(evaluationType.getEvaluationCode())) {
                     continue;
                 }
+
                 EvaluationDocument item = EvaluationDocument.builder()
                         .employeeId(command.getEmployeeId())
                         .employeeName(command.getEmployeeName())
@@ -535,12 +556,19 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
                         BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue(),
                         BidsOpenReportStateEnum.APPROVED.getValue(), Boolean.TRUE);
-            } else if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
+            }
+            else if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_TWO_BRIEFCASE.name(),
                             VendorSelectionMethodEnum.VSM_TWO_PHASE_TWO_BRIEFCASE.name())
                     .contains(biddingPackageDto.getVendorSelectionMethod())) {
                 bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
                         BidsOpenReportTypeEnum.TECHNICAL_PROPOSAL_REPORT.getValue(),
                         BidsOpenReportStateEnum.APPROVED.getValue(), null);
+            }
+            else {
+                // getVendorSelectionMethod = VSM_NON_APPLY
+                bidsBaseInfoDtos = bidsOpenReportService.findBaseInfo(cid, command.getBiddingCode(),
+                        BidsOpenReportTypeEnum.BIDS_OPEN_REPORT.getValue(),
+                        BidsOpenReportStateEnum.APPROVED.getValue(), Boolean.TRUE);
             }
 //          temp comment code
             if (bidsBaseInfoDtos.isEmpty()) {
@@ -2408,7 +2436,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
 
         return check;
-}
+    }
 
     public Boolean isApprovedAll(Long cid, String biddingCode) {
         List<EvaluationDocument> evaPending = repository.findByCompanyIdAndBiddingCodeAndStateNotAndFinalEvaluationAndStatusAndActive(cid, biddingCode, "APPROVED", true, Constants.ENTITY_ACTIVE, true);

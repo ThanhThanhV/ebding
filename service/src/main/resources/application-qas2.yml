@@ -102,6 +102,7 @@ cache:
   expries: 5
   expireAfter: write
 nspace:
+  scheduleTopic: ebidding-bsr-service-local
   error:
     prefix: DP
   tenant:
@@ -166,6 +167,7 @@ nspace:
       token: 'fkS-VD12QzimW1BE_N589-:APA91bFAUh9XR-xx4-KcTdF0QQny6YPaIFfrYD8ig69saCebzeE6_NZ2wAKL7A2LuX-tHPjoLv2pZ_9WXC0ayDbT2T_6_agyvIZbEcVG99RPaLSko2abiOygcocf1YGopky3oPGw309O'
       googleAPI: 'https://fcm.googleapis.com/fcm/send'
       googleAuthen: 'key=AAAAS5ldfDw:APA91bEIvCf4PJeikIpuLa6FxJntpVd13Nb5OClwGuUmI8mXmhlzQzI4k7N98PSmDhiovPWz-_Ju_1LmEwuxapukZ8C6WxF5pLi6hXAJGPLKXoy8jsVz2pPOWetpA6RTULwB3X57j9ZR'
+      PREFIX: '[TEST] '
     config:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}

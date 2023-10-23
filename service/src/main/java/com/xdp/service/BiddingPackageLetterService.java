@@ -228,8 +228,16 @@ public class BiddingPackageLetterService implements Loggable {
             throw new BusinessException("bp_letter_not_found");
         }
         BiddingPackageLetter biddingPackageLetter = biddingPackageLetterOptional.get();
-        boolean isExistNextState = stateService.checkNextState
-                (Constants.BIDDING_PACKAGE_LETTER, Constants.BIDDING_PACKAGE_LETTER, command.getNextState(), biddingPackageLetter.getState());
+
+        if (biddingPackageLetter.getState().equals(command.getNextState())) {
+            return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
+        }
+
+        boolean isExistNextState = stateService.checkNextState(
+                Constants.BIDDING_PACKAGE_LETTER,
+                Constants.BIDDING_PACKAGE_LETTER,
+                command.getNextState(),
+                biddingPackageLetter.getState());
         if (!isExistNextState) {
             throw new BusinessException("bidding_package_letter_state_invalid");
         }

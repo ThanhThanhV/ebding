@@ -440,19 +440,25 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             else if (Objects.equals(refType, BiddingPackage.class.getSimpleName())) {
 
                 HashMap<String, Set<String>> refObjects = new HashMap<>();
-                docs.forEach(item -> {
+                for (Document item : docs) {
+                    if (item.getType().equals(DocumentTypeEnum.DOC_TYPE_ADDITIONAL_ATTEND_BIDDING_DOCUMENTARY.getValue())) continue;
                     if (!Objects.equals(item.getState(), EOStateEnum.APPROVED.getValue())) {
+
+                        if (item.getRefType().equals(BiddingPackage.class.getSimpleName())
+                                && item.getRefId().equals(refId)) continue;
+
                         if (refObjects.containsKey(item.getRefType())) {
                             Set<String> ids = refObjects.get(item.getRefType());
                             ids.add(item.getRefId());
                             refObjects.put(item.getRefType(), ids);
-                        } else {
+                        }
+                        else {
                             Set<String> ids = new HashSet<>();
                             ids.add(item.getRefId());
                             refObjects.put(item.getRefType(), ids);
                         }
                     }
-                });
+                };
 
                 // vòng loop
                 for (String _refType : refObjects.keySet()) {
@@ -677,6 +683,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
 
             } else {
                 //throw new BusinessException(BusinessCode.not_enough_document_type);
+                // DIRECT_NEGOTIATE_LESS_50 --> Đàm phán trực tiếp dưới 50tr
             }
 
             // validate hợp đồng
@@ -895,10 +902,6 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                     biddingPackageCode.set(doc.getBiddingPackageCode());
 
                 if (doc.getBiddingPackageCode() == null) doc.setBiddingPackageCode(String.valueOf(biddingPackageCode));
-
-                // @@@FIXME: cấp thẩm quyền đang ko thống nhất
-//                if (doc.getAuthorLevel() != null && authorLevel == null)
-//                    authorLevel.set(doc.getAuthorLevel());
 
                 // xử lý cho TH mà đã trình ký rồi
                 String fileLink = doc.getApprovalFileId() == null ? item.getFileLink() : doc.getApprovalFileId();

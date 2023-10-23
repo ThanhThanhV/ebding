@@ -54,8 +54,11 @@ public class EventService implements Loggable {
 
     @Value("${nspace.service.notice.URL}")
     public String noticeURL;
+
     @Value("${nspace.service.notice.key}")
     public String noticeKey;
+    @Value("${nspace.service.notice.PREFIX:}")
+    public String noticePrefix;
 
     private final UserService userService;
 
@@ -288,7 +291,7 @@ public class EventService implements Loggable {
             } else { // send by content
                 SingleEventSentCommand sendContent = SingleEventSentCommand.builder()
                         .content(command.getContent())
-                        .title(command.getTitle())
+                        .title(String.format("%s%s", noticePrefix, command.getTitle()))
                         .channels(Set.of(channel))
                         .mappers(command.getMappers())
                         .to(command.getTo())
