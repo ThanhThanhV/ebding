@@ -43,7 +43,7 @@ public class BiddingDocument extends PersistableEntity<String> {
     private String sourceFund;
     @Column(columnDefinition = "nvarchar(500)")
     private String contractMethod;
-    private String processTime;
+    private String processTime; // thời gian thực hiện hợp đồng
     private Long effectiveBiddingDocumentTime; // thời gian hiệu lực của HSDT
     private String effectiveBiddingDocumentUnit; // đơn vị hiệu lực của HSDT
     private Long warrantyTime;// cho HSYC // thời hạn bảo hành
