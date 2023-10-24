@@ -7,6 +7,7 @@ import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.Document;
+import com.xdp.model.SingleContract;
 import com.xdp.service.PolicyAndDeployService;
 import com.xdp.service.SingleContractService;
 import com.xdp.utils.constant.EBidPermission;
@@ -16,7 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/single-contract")
-public class SingleContractApi extends BaseApi<Document, String> {
+public class SingleContractApi extends BaseApi<SingleContract, String> {
     private final SingleContractService service;
 
     public SingleContractApi(SingleContractService service, PolicyAndDeployService _policyAndDeployService) {
