@@ -34,6 +34,8 @@ import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.xdp.utils.constant.BusinessCode.cannot_find_history_evaluation;
+
 @Service
 public class EvaluationDocumentService extends BaseService<EvaluationDocument, String, EvaluationDocumentRepository> implements Loggable {
     private final StateService stateService;
@@ -1684,7 +1686,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         }
 
         if (evaluationDocument.isEmpty()) {
-            throw new BusinessException(ValidationCode.not_found);
+            throw new BusinessException(cannot_find_history_evaluation);
         }
         Map<String, EvaluationDocument> evaluationDocumentIds = new HashMap<>();
         Map<String, List<EvaluationDocument>> listPart = new HashMap<>();

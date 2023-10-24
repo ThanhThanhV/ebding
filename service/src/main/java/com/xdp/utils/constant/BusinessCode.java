@@ -57,6 +57,7 @@ public enum BusinessCode implements BusinessState {
     bidding_document_cannot_change_state("5000", "business_exception", "bidding_document_cannot_change_state"),
     only_allow_copy_last_cancel_entity("5000", "business_exception", "only_allow_copy_last_cancel_entity"),
     cannot_create_report_same_type("5000", "business_exception", "cannot_create_report_same_type"),
+    cannot_find_history_evaluation("5000", "business_exception", "cannot_find_history_evaluation"),
     vendor_is_not_sent_letter("5000", "business_exception", "vendor_is_not_sent_letter"),
     data_error("5000", "business_exception", "data_error"),
     cannot_create_update_bidding_package_letter("5000", "business_exception", "cannot_create_update_bidding_package_letter"),
