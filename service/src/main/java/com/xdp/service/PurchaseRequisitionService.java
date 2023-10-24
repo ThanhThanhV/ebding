@@ -105,6 +105,7 @@ public class PurchaseRequisitionService implements Loggable {
 
         List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
         for (PurchaseRequisitionDto item : dtos) {
+            if (item.getRequesterUnit() == null || item.getRequesterUnit() == "") continue;
             List<DepartmentDto> listDepartment = request.getDepartment(userId, companyId, item.getRequesterUnit(), "/department/filter");
             String name = "";
             if (listDepartment.size() > 0) {
