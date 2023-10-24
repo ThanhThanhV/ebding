@@ -112,13 +112,13 @@ public class BiddingPackageService implements Loggable {
         biddingPackageCache = new LocalCache(30L, expireAfter);
 
         JsonObject receiveMails = new JsonObject(this.receiveMails);
-        if (receiveMails.containsKey("to")) {
+        if (receiveMails.containsKey("to") && !Objects.equals(receiveMails.getString("to"), "")) {
             itEmails.put(Constants.EMAILS_KEY, Arrays.asList(receiveMails.getString("to").split(",")));
         }
-        if (receiveMails.containsKey("cc")) {
+        if (receiveMails.containsKey("cc") && !Objects.equals(receiveMails.getString("cc"), "")) {
             itEmails.put(Constants.CC_EMAILS_KEY, Arrays.asList(receiveMails.getString("cc").split(",")));
         }
-        if (receiveMails.containsKey("bcc")) {
+        if (receiveMails.containsKey("bcc") && !Objects.equals(receiveMails.getString("bcc"), "")) {
             itEmails.put(Constants.BCC_EMAILS_KEY, Arrays.asList(receiveMails.getString("bcc").split(",")));
         }
     }

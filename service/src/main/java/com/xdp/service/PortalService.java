@@ -65,8 +65,8 @@ public class PortalService extends BasePortalService implements Loggable {
             state = null;
         }
 
-        Page<PortalTenderNoticeDtoInterface> tenderNotices =
-                tenderNoticeRepository.getBiddingPackageByUser(uid, query, state, pageable);
+        Page<PortalTenderNoticeDtoInterface> tenderNotices = tenderNoticeRepository.getBiddingPackageByUser(
+                uid, query, state, pageable);
         List<PortalTenderNoticeDto> dtos = MapperUtils.map(tenderNotices.getContent(), PortalTenderNoticeDto.class);
         for (PortalTenderNoticeDto item : dtos) {
             if (item.getNewCloseBiddingDate() != null ) {
