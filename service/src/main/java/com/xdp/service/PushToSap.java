@@ -16,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 
 import java.net.URI;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -112,7 +113,8 @@ public class PushToSap {
             if (response.getData().size() > 0) {
                 return response.getData();
             }
-            throw new RuntimeException("template not found");
+            return new ArrayList<>();
+//            throw new RuntimeException("template not found");
         } catch (Exception e) {
             throw new RuntimeException(e.getMessage());
         }
