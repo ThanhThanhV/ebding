@@ -125,6 +125,8 @@ nspace:
     tls: true
     port: 587
   templateId: 12345678
+  receiveMails: '{"monitor":"hsdauthau@bsr.com.vn","to":"phuongtt@ngs.com.vn","cc":"", "bcc": ""}'
+  helpDeskMails: '{"monitor":"phuongtt@ngs.com.vn"}'
   service:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
