@@ -20,4 +20,5 @@ public class EvaluationVersionDto {
     private String reOffer;
     private Integer task;
     private Date evaluationDate;
+    private String result;
 }

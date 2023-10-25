@@ -2834,6 +2834,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             EvaluationVersionDto dto = new EvaluationVersionDto();
             dto.setId(item.getId());
             dto.setTask(item.getTask());
+            dto.setResult(item.getResult());
             dto.setEvaluationDate(item.getEvaluationDate());
             result.add(dto);
         }
