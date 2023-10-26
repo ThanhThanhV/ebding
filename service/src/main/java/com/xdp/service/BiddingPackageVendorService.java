@@ -385,6 +385,9 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
             entity.setCreateSource(CreateSourceEnum.VENDOR_REGISTRY.getValue());
 
+            // event to check vendor exist
+            applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
+            
             entity = repository.save(entity);
             if (userId == null || userId.equals("")) {
                 //PREPARE NOTICE
@@ -419,8 +422,6 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 map.put("biddingPackageName", biddingPackage.getName());
                 map.put("addressVendor", entity.getAddressVendor());
                 //send notice
-                // event to check vendor exist
-                applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
 
                 //PREPARE NOTICE
                 //get template notice
