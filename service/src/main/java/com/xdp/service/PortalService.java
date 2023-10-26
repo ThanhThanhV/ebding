@@ -2,6 +2,7 @@ package com.xdp.service;
 
 
 import com.xdp.cache.service.RedisCacheManager;
+import com.xdp.command.DocumentCheckExistCommand;
 import com.xdp.command.RegistryBiddingPackageCommand;
 import com.xdp.command.SubmitBiddingPackageDocumentCommand;
 import com.xdp.dto.*;
@@ -15,6 +16,7 @@ import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.TenderNoticeRepository;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.BusinessCode;
+import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.FromSourceEnum;
 import org.springframework.beans.factory.annotation.Value;
@@ -172,5 +174,10 @@ public class PortalService extends BasePortalService implements Loggable {
             biddingPackageVendorService.uploadReferral(companyId, uid, biddingCode, vendorCode);
         }
         return true;
+    }
+
+    public Boolean checkExist(Long cid, String userId, String refType, String refId, DocumentCheckExistCommand cmd, String createBy) throws Exception {
+        Long companyId = getCacheCompanyByCompanyId(cid);
+        return documentService.checkExist(companyId, userId, refType, refId, cmd, createBy);
     }
 }
