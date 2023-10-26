@@ -23,7 +23,7 @@ public interface EvaluationFormRepository extends BaseRepo<EvaluationForm, Strin
     @Query(value = "SELECT DISTINCT d " +
             "from EvaluationForm d " +
             "left join Share s " +
-            "on ((d.id = s.refId and s.refType = 'EvaluationForm') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((d.id = s.refId and s.refType = 'EvaluationForm') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where " +
             "d.companyId = :companyId " +
             "and d.status = 1 " +

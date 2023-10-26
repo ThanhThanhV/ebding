@@ -156,7 +156,7 @@ nspace:
       admin: '87af13c3-437b-4de0-a005-85a1d28eb3e6'
       URL: ${ROUTE_CONTEXT}/storage
       URL_BSR: ${ROUTE_CONTEXT}/bsr/storage
-      PREVIEW_URL: "https://api.xdp.vn/xdp/storage"
+      PREVIEW_URL: "http://uat-eprocure-api.bsr.com.vn/xdp/storage"
     signature:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}

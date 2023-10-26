@@ -20,7 +20,7 @@ public interface DaReportRepository extends BaseRepo<DocumentAppraisalReport, St
     @Query(value = "select DISTINCT dar " +
             "from DocumentAppraisalReport as dar " +
             "left join Share s " +
-            "on ((dar.id = s.refId and s.refType = 'DocumentAppraisalReport') or (dar.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((dar.id = s.refId and s.refType = 'DocumentAppraisalReport') or (dar.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where dar.companyId = :companyId " +
             "  and dar.status = 1 " +
             "  and ((lower(dar.biddingPackageCode) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +

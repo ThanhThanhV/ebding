@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.command.DocumentCheckExistCommand;
 import com.xdp.command.RegistryBiddingPackageCommand;
 import com.xdp.command.SubmitBiddingPackageDocumentCommand;
 import com.xdp.dto.FilterTenderNoticeDto;
@@ -176,6 +177,21 @@ public class PortalApi {
             return ResponseUtils.handlerSuccess(portalService.checkUploadReferral(cid, uid, check, biddingCode, vendorCode));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping(value = "/document/{refType}/{refId}/exist")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
+    public ResponseEntity postCheckExist(@RequestHeader("cid") Long cid,
+                                         @RequestHeader("uid") String uid,
+                                         @PathVariable("refType") String refType,
+                                         @PathVariable("refId") String refId,
+                                         @RequestParam(required = false) String createBy,
+                                         @RequestBody DocumentCheckExistCommand cmd) {
+        try {
+            return ResponseUtils.handlerSuccess(portalService.checkExist(cid, uid, refType, refId, cmd, createBy));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
         }
     }
 }

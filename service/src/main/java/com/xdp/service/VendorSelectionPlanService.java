@@ -303,7 +303,11 @@ public class VendorSelectionPlanService implements Loggable {
                     (vsp.getBiddingPackageCode(), strPartCodes, vsp.getDurationOfContract(),
                             vsp.getDeliveryTerm(), vsp.getWarrantyPeriod());
 
-            List<String> someBiddingType = List.of(BiddingTypeEnum.DIRECT_NEGOTIATE.name(), BiddingTypeEnum.DIRECT_PURCHASE.name());
+            List<String> someBiddingType = List.of(
+                    BiddingTypeEnum.DIRECT_NEGOTIATE.name(),
+                    BiddingTypeEnum.DIRECT_PURCHASE.name(),
+                    BiddingTypeEnum.EXTENSION_AND_ADDITIONAL_CONTRACT.name()
+            );
             if (someBiddingType.contains(vsp.getBiddingType())) {
                 biddingPackageService.updateEstimateCost(vsp.getBiddingPackageCode(), "OVER_ESTIMATE_COST");
                 biddingPackageService.changeState(companyId, userId, vsp.getBiddingPackageCode(), "NEGOTIATE_CONTRACTOR_SELECTION", "");

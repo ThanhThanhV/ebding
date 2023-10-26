@@ -17,7 +17,7 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
     @Query(value = "select DISTINCT bpl " +
             "from BiddingPackageLetter as bpl " +
             "left join Share s " +
-            "on ((bpl.id = s.refId and s.refType = 'BiddingPackageLetter') or (bpl.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((bpl.id = s.refId and s.refType = 'BiddingPackageLetter') or (bpl.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where bpl.companyId = :companyId " +
             "  and bpl.status = 1 " +
             "  and ((lower(bpl.description) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -50,7 +50,7 @@ public interface BiddingPackageLetterRepository extends BaseRepo<BiddingPackageL
     @Query(value = "select DISTINCT bpl " +
             "from BiddingPackageLetter as bpl " +
             "left join Share s " +
-            "on ((bpl.id = s.refId and s.refType = 'BiddingPackageLetter') or (bpl.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((bpl.id = s.refId and s.refType = 'BiddingPackageLetter') or (bpl.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where bpl.companyId = :companyId " +
             "  and bpl.status = 1 " +
             "  and ((lower(bpl.description) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +

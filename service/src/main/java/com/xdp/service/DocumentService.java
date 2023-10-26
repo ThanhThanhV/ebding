@@ -671,7 +671,16 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
                         !(hasPrOverPriceCeiling && checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents))
                 ) {
-                    throw new BusinessException(ValidationCode.dose_not_vendor_selection_plan_or_pr_must_estimate_appraisal);
+//                    throw new BusinessException(ValidationCode.dose_not_vendor_selection_plan_or_pr_must_estimate_appraisal);
+                    if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents)) {
+                        throw new BusinessException(ValidationCode.dose_not_vendor_selection_plan);
+                    }
+
+                    if (hasPrOverPriceCeiling) {
+                        if (!checkExistDocument(EstimateAppraisal.class.getSimpleName(), documents)) {
+                            throw new BusinessException(ValidationCode.pr_must_estimation_appraisal);
+                        }
+                    }
                 }
 
             } else if (Objects.equals(BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(), biddingPackage.getBiddingType())) {

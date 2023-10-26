@@ -32,7 +32,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
     @Query(value = "SELECT DISTINCT d " +
             "from TenderNotice d " +
             "left join Share s " +
-            "on ((d.id = s.refId and s.refType = 'TenderNotice') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((d.id = s.refId and s.refType = 'TenderNotice') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where ((lower(d.noticeTitle) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#') " +
             "or (lower(d.code) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#') " +
             "or (lower(d.biddingName) like concat ('%', lower(:noticeTitle), '%') or COALESCE(:noticeTitle, '#') = '#'))" +
@@ -72,7 +72,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
     @Query(value = "SELECT DISTINCT d " +
             "from TenderNotice d " +
             "left join Share s " +
-            "on ((d.id = s.refId and s.refType = 'TenderNotice') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((d.id = s.refId and s.refType = 'TenderNotice') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where ((lower(d.noticeTitle) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
                 "or (lower(d.code) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#') " +
                 "or (lower(d.biddingName) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
