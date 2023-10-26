@@ -379,7 +379,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             createEvaluation(cid, uid, listEvaluationTech);
 
-        } else if (list.size() == 0 && !command.getReOffer().equals("0")) {
+        }
+        else if (list.size() == 0 && !command.getReOffer().equals("0")) {
             // Tạo đánh giá tài chính với loại là Chào giá lại
             List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
 
