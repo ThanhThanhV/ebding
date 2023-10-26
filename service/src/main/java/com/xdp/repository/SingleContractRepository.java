@@ -52,7 +52,7 @@ public interface SingleContractRepository extends JpaRepository<SingleContract, 
     @Query(value = "SELECT DISTINCT d " +
             "from SingleContract d " +
             "left join Share s " +
-            "on ((d.id = s.refId and s.refType = 'SingleContract') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
+            "on s.status = 1 and  ((d.id = s.refId and s.refType = 'SingleContract') or (d.biddingCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where d.biddingCode IN :biddingCode OR COALESCE(:biddingCode, '#') = '#' " +
             "and (((lower(d.biddingCode) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')) " +
             "   OR (lower(d.biddingName) like concat ('%', lower(:character), '%') or COALESCE(:character, '#') = '#')" +

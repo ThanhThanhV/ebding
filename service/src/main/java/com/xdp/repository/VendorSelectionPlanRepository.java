@@ -19,7 +19,7 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
     @Query(value = "select DISTINCT vsp " +
             "from VendorSelectionPlan vsp " +
             "left join Share s " +
-            "on (" +
+            "on s.status = 1 and  (" +
             "   (vsp.id = s.refId and s.refType = 'VendorSelectionPlan') " +
             "   or (vsp.biddingPackageCode = s.refId and s.refType = 'BiddingPackage' and :follow = 1) " +
             ") " +

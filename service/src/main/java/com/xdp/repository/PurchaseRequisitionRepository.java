@@ -19,7 +19,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     @Query(value = "select DISTINCT pr " +
             "from PurchaseRequisition pr " +
             "left join Share s " +
-            "on ((pr.prNumber = s.refId and s.refType = 'PurchaseRequisition') " +
+            "on s.status = 1 and ((pr.prNumber = s.refId and s.refType = 'PurchaseRequisition') " +
             "or (pr.biddingPackageCodes like concat(';', s.refId, ';') and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where pr.companyId = :companyId " +
             "  and ((lower(pr.divisionRefNo) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -115,7 +115,7 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
     @Query(value = "select DISTINCT pr " +
             "from PurchaseRequisition pr " +
             "left join Share s " +
-            "on ((pr.prNumber = s.refId and s.refType = 'PurchaseRequisition') " +
+            "on s.status = 1 and  ((pr.prNumber = s.refId and s.refType = 'PurchaseRequisition') " +
             "or (pr.biddingPackageCodes like concat(';', s.refId, ';') and s.refType = 'BiddingPackage' and :follow = 1)) " +
             "where pr.companyId = :companyId " +
             "   and pr.status = :status " +

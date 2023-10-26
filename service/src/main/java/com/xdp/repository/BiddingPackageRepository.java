@@ -19,7 +19,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     @Query(value = "select DISTINCT pa " +
             "from BiddingPackage pa " +
             "left join Share s " +
-            "on pa.code = s.refId and s.refType = 'BiddingPackage' " +
+            "on s.status = 1 and  pa.code = s.refId and s.refType = 'BiddingPackage' " +
             "where pa.companyId = :companyId " +
             "  and pa.status = 1 " +
             "  and (((lower(pa.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -66,7 +66,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     @Query(value = "select DISTINCT pa " +
             "from BiddingPackage pa " +
             "left join Share s " +
-            "on pa.code = s.refId and s.refType = 'BiddingPackage' " +
+            "on s.status = 1 and  pa.code = s.refId and s.refType = 'BiddingPackage' " +
             "where pa.companyId = :companyId " +
             "  and pa.status = 1 " +
             "  and (((lower(pa.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -115,7 +115,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "inner join BiddingPackagePart bpp " +
             "on pa.code = bpp.biddingPackageCode " +
             "left join Share s " +
-            "on pa.code = s.refId and s.refType = 'BiddingPackage' " +
+            "on s.status = 1 and  pa.code = s.refId and s.refType = 'BiddingPackage' " +
             "where pa.companyId = :companyId " +
             "  and pa.status = 1 " +
             "  and (bpp.state in (:partState) or COALESCE(:partState, '#') = '#') " +
@@ -165,7 +165,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "inner join BiddingPackagePart bpp " +
             "on pa.code = bpp.biddingPackageCode " +
             "left join Share s " +
-            "on pa.code = s.refId and s.refType = 'BiddingPackage' " +
+            "on s.status = 1 and  pa.code = s.refId and s.refType = 'BiddingPackage' " +
             "where pa.companyId = :companyId " +
             "  and pa.status = 1 " +
             "  and (bpp.state in (:partState) or COALESCE(:partState, '#') = '#') " +
@@ -213,7 +213,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
     @Query(value = "select DISTINCT pa " +
             "from BiddingPackage pa " +
             "left join Share s " +
-            "on pa.code = s.refId and s.refType = 'BiddingPackage' " +
+            "on s.status = 1 and  pa.code = s.refId and s.refType = 'BiddingPackage' " +
             "where pa.companyId = :companyId " +
             "  and pa.status = 1 " +
             "  and (((lower(pa.code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
@@ -338,7 +338,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "join BiddingDocument bid " +
             "on bip.code = bid.biddingCode " +
             "left join Share s " +
-            "on bip.code = s.refId and s.refType = 'BiddingPackage' " +
+            "on s.status = 1 and  bip.code = s.refId and s.refType = 'BiddingPackage' " +
             "where bip.code not in ( " +
             "   select tn.biddingCode from TenderNotice tn " +
             "   where tn.status <> 0 " +
