@@ -22,8 +22,6 @@ public enum BiddingTypeEnum {
     SELF_ACTUALIZATION("self_actualization"), // Tu thuc hien
     DIRECT_NEGOTIATE("direct_negotiate"), // Dam phan truc tiep
     DIRECT_NEGOTIATE_LESS_50("direct_negotiate_less_50"), // Dam phan truc tiep duoi 50tr
-//    CONTRACT_EXTENSION("contract_extension"),
-//    ADDITIONAL_CONTRACT("additional_contract"),
     EXTENSION_AND_ADDITIONAL_CONTRACT("extension_and_additional_contract"), // Gia han bo sung hop dong
     COMPARE_COMPETITIVE_QUOTE("compare_competitive_quote"), // So sanh bao gia canh tranh
     SIGN_CONTRACT_UNDER_FRAMEWORK_AGREEMENT("sign_contract_under_framework_agreement"); // Ky hop dong theo thoa thuan khung
