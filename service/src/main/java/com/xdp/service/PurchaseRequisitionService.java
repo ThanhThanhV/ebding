@@ -631,15 +631,16 @@ public class PurchaseRequisitionService implements Loggable {
 
     @Transactional
     public void updateStateAfterCreateUpdateBp(Long companyId, Set<String> prNumbers) {
-        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrNumberIn
-                (companyId, prNumbers);
+        List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrNumberIn(
+                companyId, prNumbers);
+
         Date now = Date.from(Instant.now());
         Map<String, List<PurchaseRequisitionItem>> map = new HashMap<>();
 
         List<String> prIds = purchaseRequisitions.stream().map(PurchaseRequisition::getId).collect(Collectors.toList());
 
-        List<PurchaseRequisitionItem> purchaseRequisitionItems = purchaseRequisitionRepository.filterPrItemInBiddingPackage
-                (companyId, prIds);
+        List<PurchaseRequisitionItem> purchaseRequisitionItems = purchaseRequisitionRepository.filterPrItemInBiddingPackage(companyId, prIds);
+
 //        case disable bidding package
         if (purchaseRequisitionItems.isEmpty()) {
             for (PurchaseRequisition pr : purchaseRequisitions) {
@@ -661,7 +662,7 @@ public class PurchaseRequisitionService implements Loggable {
             }
         }
 
-//      update state of pr if pr has no pr item in active bidding package
+//      update state of pr if pr has not pr item in active bidding package
         for (PurchaseRequisition pr : purchaseRequisitions) {
             if (!map.containsKey(pr.getId())) {
                 pr.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());
@@ -681,6 +682,7 @@ public class PurchaseRequisitionService implements Loggable {
                 }
             }
         }
+
         purchaseRequisitionRepository.saveAll(purchaseRequisitions);
     }
 
@@ -1078,7 +1080,8 @@ public class PurchaseRequisitionService implements Loggable {
                 maxPage = page.getTotalPages();
 
                 purchaseRequisitions = page.getContent();
-            } else {
+            }
+            else {
                 purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrNumberIn(companyId, new HashSet<>(prNumbers));
                 maxPage = 0;
             }

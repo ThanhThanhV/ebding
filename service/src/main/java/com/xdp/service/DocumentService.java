@@ -1260,8 +1260,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     public Boolean checkExist(Long companyId, String userId, String refType, String refId,
                               DocumentCheckExistCommand cmd, String createBy) throws Exception {
 
-        return repository.existsByCompanyIdAndRefTypeAndRefIdAndNameAndStatus(companyId, refType, refId, cmd.getName(),
-                Constants.ENTITY_ACTIVE);
+        return repository.existsByCompanyIdAndRefTypeAndRefIdAndCreateByAndName(
+                companyId, refType, refId, userId, cmd.getName());
     }
 
     public DocumentDto trackingDownload(Long companyId, String userId, String id, Object payload, String source) {
