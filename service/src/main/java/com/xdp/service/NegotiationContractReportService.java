@@ -1571,6 +1571,7 @@ public class NegotiationContractReportService {
                     (companyId, biddingCode, item.getVendorCode(), item.getPartCode(), new ArrayList<>(), type);
             if (vspPartQuotationDtos.size() > 0) {
                 dto.setVspItems(vspPartQuotationDtos.get(0));
+                dto.setTotalPrice(vspPartQuotationDtos.get(0).getGeneralTotalAmount());
             }
             result.add(dto);
         }
