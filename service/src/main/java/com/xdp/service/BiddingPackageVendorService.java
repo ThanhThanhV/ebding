@@ -235,7 +235,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     payload.getEmail(), Constants.ENTITY_ACTIVE);
 
             if (!vendors.isEmpty()) {
-                for(BiddingPackageVendor existVendor: vendors) {
+                for (BiddingPackageVendor existVendor : vendors) {
                     if (!BpVendorStateEnum.available().contains(existVendor.getState())) continue;
 
                     if (!Objects.equals(existVendor.getId(), vendor.getId())) {
@@ -337,8 +337,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
                         Optional<VendorUser> vendorUser = vendorUserRepository.findByVendorCodeAndEmail(vendor.getCode(), vendor.getEmail());
                         vendorUser.ifPresent(user -> vendor.setUserId(user.getUid()));
-                    }
-                    else {
+                    } else {
                         vendor.setState(BpVendorStateEnum.PENDING.getValue());
                         // create check list for buyer
                         CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
@@ -464,35 +463,62 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
             entity = repository.save(entity);
 
-            // prepare data
-            Map<String, Object> map = new HashMap<>();
-            map.put("vendorName", entity.getFormalName());
-            map.put("biddingPackageCode", biddingPackage.getCode());
-            map.put("biddingPackageName", biddingPackage.getName());
-            map.put("addressVendor", entity.getAddressVendor());
-            //send notice
             // event to check vendor exist
             applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
 
-            //PREPARE NOTICE
-            //get template notice
-            FirebaseDataNotiDTO dataNoti = new FirebaseDataNotiDTO();
-            dataNoti.setAction("CARE_BIDDING");
-            dataNoti.setApplication("ebidding-bsr-service");
-            dataNoti.setCollapseKey("CARE_BIDDING");
-            dataNoti.setEvent("CARE_BIDDING");
-            dataNoti.setCode("bsr.notiCareBidding");
-            dataNoti.setArgs("code");
-            dataNoti.setParams(List.of(biddingPackage.getCode()));
+            if (userId == null || userId.equals("")) {
+                //PREPARE NOTICE
+                //get template notice
+                FirebaseDataNotiDTO dataNoti = new FirebaseDataNotiDTO();
+                dataNoti.setAction("SIGN_UP");
+                dataNoti.setApplication("ebidding-bsr-service");
+                dataNoti.setCollapseKey("SIGN_UP");
+                dataNoti.setEvent("notice");
+                dataNoti.setCode("bsr.notiSignup");
+                dataNoti.setArgs("code");
+                dataNoti.setParams(List.of(vendor.getBiddingPackageCode()));
 
-            FirebaseDto dto = new FirebaseDto();
-            dto.setCid(companyId);
-            dto.setUid(biddingPackage.getCreateBy());
-            dto.setDataNoti(dataNoti);
-            dto.setMap(map);
+                Map<String, Object> map = new HashMap<>();
+                map.put("biddingPackageCode", vendor.getBiddingPackageCode());
+                map.put("biddingPackageName", biddingPackageOptional.get().getName());
+                map.put("vendorName", vendorUser.getName() == null ? "" : vendorUser.getName());
+                //send notice
+//                eventService.prepareNotice(cid, uid, dataNoti, map);
+                FirebaseDto dto = new FirebaseDto();
+                dto.setCid(companyId);
+                dto.setUid(biddingPackageOptional.get().getCreateBy());
+                dto.setDataNoti(dataNoti);
+                dto.setMap(map);
+                applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
 
-            applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
-            // event to check vendor exist
+            } else {
+                // prepare data
+                Map<String, Object> map = new HashMap<>();
+                map.put("vendorName", entity.getFormalName());
+                map.put("biddingPackageCode", biddingPackage.getCode());
+                map.put("biddingPackageName", biddingPackage.getName());
+                map.put("addressVendor", entity.getAddressVendor());
+                //send notice
+
+                //PREPARE NOTICE
+                //get template notice
+                FirebaseDataNotiDTO dataNoti = new FirebaseDataNotiDTO();
+                dataNoti.setAction("CARE_BIDDING");
+                dataNoti.setApplication("ebidding-bsr-service");
+                dataNoti.setCollapseKey("CARE_BIDDING");
+                dataNoti.setEvent("CARE_BIDDING");
+                dataNoti.setCode("bsr.notiCareBidding");
+                dataNoti.setArgs("code");
+                dataNoti.setParams(List.of(biddingPackage.getCode()));
+
+                FirebaseDto dto = new FirebaseDto();
+                dto.setCid(companyId);
+                dto.setUid(biddingPackage.getCreateBy());
+                dto.setDataNoti(dataNoti);
+                dto.setMap(map);
+
+                applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
+            }
 //            applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
 
             return entity;
@@ -548,14 +574,12 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                         .build();
 
                 applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto));
-            }
-            else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
+            } else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
                 vendor.setState(BpVendorStateEnum.APPROVED.getValue());
 
 //                update number of vendor sent bidding document
                 StaticContextAccessor.getBean(BiddingPackageService.class).updateDocumentSentVendor(companyId, vendor.getBiddingPackageCode());
-            }
-            else {
+            } else {
                 String str = String.format("state: %s invalid to change", vendor.getState());
                 Log.error(str);
                 throw new BusinessException(str);

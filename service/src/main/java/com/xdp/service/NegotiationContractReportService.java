@@ -723,8 +723,7 @@ public class NegotiationContractReportService {
                     result.add(dto);
                 }
             }
-        }
-        else if (biddingPackageDto.getOverCostEstimate().equals("UNDER_ESTIMATE_COST")) {
+        } else if (biddingPackageDto.getOverCostEstimate().equals("UNDER_ESTIMATE_COST")) {
             List<VspPartQuotationDto> check = vspPartService.filterItemsByBiddingCode(cid, uid, biddingCode, vendorCode, reOffer, "NEGOTIATION_PROTOCOL", null);
 
             if (check.isEmpty()) {
@@ -1413,7 +1412,8 @@ public class NegotiationContractReportService {
         for (String biddingPackageCode : biddingApproved) {
             if (checkPartSuccess(cid, uid, biddingPackageCode)) {
                 ids.add(biddingPackageCode);
-            };
+            }
+            ;
         }
 
         if (ids.size() == 0) {
@@ -1578,8 +1578,9 @@ public class NegotiationContractReportService {
     }
 
     private List<VendorEvaluationVSPDto> findVendorsBySecondBiddingType(Long companyId, String uid, String biddingCode, String reOffer, List<String> type) {
-        List<PartQuotationDto> partQuotationDtos = vspPartService.getPart(companyId, biddingCode);
-        List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(partQuotationDtos, VendorEvaluationVSPDto.class);
+        List<VendorEvaluationDto> eva = evaluationDocumentService.getAllResultByBiddingCode(companyId, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
+
+        List<VendorEvaluationVSPDto> mappedVendor = MapperUtils.map(eva, VendorEvaluationVSPDto.class);
         List<NegotiationContractReport> negotiationContractReports =
                 negotiationContractReportRepository.findByTypeAndBiddingCodeAndStateInAndStatusAndTaskIsNull("BBDPHD", biddingCode, Set.of(NegotiationStateEnum.APPROVED.getValue(), NegotiationStateEnum.CONFIRM.getValue(), NegotiationStateEnum.APPROVED_VENDOR.getValue()), Constants.ENTITY_ACTIVE);
 
