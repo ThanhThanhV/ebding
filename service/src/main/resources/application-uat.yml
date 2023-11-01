@@ -1,21 +1,19 @@
 dbschema: bus_data
-applicationName: ebidding-service
+applicationName: ebidding-bsr-service
 DB_HOST: 192.168.11.51\MSSQLSERVER2016
 DB_URL: jdbc:sqlserver://192.168.11.51\MSSQLSERVER2016;databaseName=eprocure
 DB_USERNAME: sa
 DB_PASSWORD: Ejq7HswUqF
 KAFKA_URL: 192.168.92.43:9092
+REDIS_CONFIG: '{"singleServerConfig":{"tcpNoDelay":true,"idleConnectionTimeout":10000,"connectTimeout":10000,"timeout":3000,"retryAttempts":3,"retryInterval":1500,"password":null,"subscriptionsPerConnection":100,"clientName":hcm-payroll-service,"address":${REDIS_URL},"subscriptionConnectionMinimumIdleSize":1,"subscriptionConnectionPoolSize":50,"connectionMinimumIdleSize":10,"connectionPoolSize":64,"database":2,"dnsMonitoringInterval":5000},"threads":2,"nettyThreads":2}'
 REDIS_HOST: 192.168.92.43
 REDIS_PORT: 6379
 REDIS_URL: redis://192.168.92.43:6379
-REDIS_CONFIG: '{"singleServerConfig":{"tcpNoDelay":true,"idleConnectionTimeout":10000,"connectTimeout":10000,"timeout":3000,"retryAttempts":3,"retryInterval":1500,"password":null,"subscriptionsPerConnection":100,"clientName":ebidding-bsr-service,"address":${REDIS_URL},"subscriptionConnectionMinimumIdleSize":1,"subscriptionConnectionPoolSize":50,"connectionMinimumIdleSize":10,"connectionPoolSize":64,"database":2,"dnsMonitoringInterval":5000},"threads":2,"nettyThreads":2}'
 API_KEY: 0z2Ao37zdnpPGZYYnePR2xtCXkHDKAg7
 ANSI_STATUS: never
-#ROUTE_CONTEXT: http://api.gateway.svc.cluster.local:8082/xdp
 ROUTE_CONTEXT: http://uat-eprocure-api.bsr.com.vn/xdp
 DATE_FORMAT: yyyy-MM-dd'T'HH:mm:ssZ
 TZ: Asia/Ho_Chi_Minh
-ZOOKEEPER_URL: 192.168.92.43:9092
 
 server:
   port: 8096
@@ -67,7 +65,7 @@ spring:
     enabled: false
   kafka:
     bootstrap-servers: ${KAFKA_URL}
-    group: ebidding-bsr-service
+    group: bus_data
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer
@@ -104,19 +102,18 @@ cache:
   expries: 5
   expireAfter: write
 nspace:
-  receiveMails: '{"monitor":"hsdauthau@bsr.com.vn","to":"vudc@bsr.com.vn,nhatdm@bsr.com.vn,kienhv@bsr.com.vn","cc":"", "bcc": ""}'
+  rawException: true
+  #exceptionToList: quannh@sicix.com.vn,ngakt
+#  rawExceptionSendEmailScheduleTime: 100000  --> milisecond
+#  rawExceptionCronEmailScheduleTime:
+  scheduleTopic: ebidding-bsr-service-local
+  error:
+    prefix: DP
   tenant:
     service: true
     default: true
   token: 1
   policy: false
-  businessEmail:
-    user: ndu6_plugon@ngs.com.vn
-    password: Cutit@1234567
-    host: smtp.office365.com
-#    from: hsdauthau
-    tls: false
-    port: 587
   cache:
     config: ${REDIS_CONFIG}
     expires: 0
@@ -124,75 +121,89 @@ nspace:
   application: ebidding-bsr-service
   database: qas_ebidding_service
   schema: ebidding_bsr_service
-  externService:
-    storage:
-      previewUri: "https://api.xdp.vn/xdp/storage"
+  businessEmail:
+    user: hsdauthau
+    password: D@hs1$43
+    host: 192.168.11.61
+    from: hsdauthau
+    tls: true
+    port: 587
+  templateId: 12345678
+  receiveMails: '{"monitor":"hsdauthau@bsr.com.vn","to":"phuongtt@ngs.com.vn","cc":"", "bcc": ""}'
+  helpDeskMails: '{"monitor":"phuongtt@ngs.com.vn"}'
   service:
     bsr:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/eprocure/ebidding
       #      url: http://localhost:8093
     bsrMasterData:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/eprocure/ebidding-md
       #      URL: http://localhost:8095
     bsrSyncData:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
-#      URL: ${ROUTE_CONTEXT}/eprocure/sync
-      URL: http://localhost:8093
+      URL: ${ROUTE_CONTEXT}/eprocure/sync
+    #      URL: http://localhost:8093
     task:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"0"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/task
       cache:
         expires: 5
         expiresAfter: write
     storage:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
+      admin: '87af13c3-437b-4de0-a005-85a1d28eb3e6'
       URL: ${ROUTE_CONTEXT}/storage
+      URL_BSR: ${ROUTE_CONTEXT}/bsr/storage
       PREVIEW_URL: "http://uat-eprocure-api.bsr.com.vn/xdp/storage"
     signature:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/signature
     notice:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/notice
+      #      URL: http://172.16.33.148:8094
+      token: 'fkS-VD12QzimW1BE_N589-:APA91bFAUh9XR-xx4-KcTdF0QQny6YPaIFfrYD8ig69saCebzeE6_NZ2wAKL7A2LuX-tHPjoLv2pZ_9WXC0ayDbT2T_6_agyvIZbEcVG99RPaLSko2abiOygcocf1YGopky3oPGw309O'
+      googleAPI: 'https://fcm.googleapis.com/fcm/send'
+      googleAuthen: 'key=AAAAS5ldfDw:APA91bEIvCf4PJeikIpuLa6FxJntpVd13Nb5OClwGuUmI8mXmhlzQzI4k7N98PSmDhiovPWz-_Ju_1LmEwuxapukZ8C6WxF5pLi6hXAJGPLKXoy8jsVz2pPOWetpA6RTULwB3X57j9ZR'
+      PREFIX: '[TEST] '
     config:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/config
       cache:
         expires: 5
         expiresAfter: write
     user:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/account
       cache:
         expires: 5
         expiresAfter: write
     event:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/event
     person:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/person
       cache:
         expires: 5
         expiresAfter: write
     request:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       url: ${ROUTE_CONTEXT}/wf/request
     system:
-      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       url: ${ROUTE_CONTEXT}/system
       cache:
