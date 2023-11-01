@@ -301,7 +301,7 @@ public class BiddingPackageApi {
     }
 
     @PostMapping("/move-and-grant/{code}")
-    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN, EBidPermission.SELF_CHECK})
     public ResponseEntity moveAndGrantBidsByPackage(@RequestHeader("cid") Long companyId,
                                                     @RequestHeader("uid") String userId,
                                                     @PathVariable("code") String biddingPackageCode) {
