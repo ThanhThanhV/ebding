@@ -102,6 +102,7 @@ cache:
   expries: 5
   expireAfter: write
 nspace:
+  debugMode: true
   rawException: true
   #exceptionToList: quannh@sicix.com.vn,ngakt
 #  rawExceptionSendEmailScheduleTime: 100000  --> milisecond
