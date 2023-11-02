@@ -320,7 +320,8 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
                             .build();
 
                     applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, companyId, 0, null, checkListCompleteAndCreateCommand));
-                } else if (biddingReport.getType().equals("EVALUATE_BRIEF_REPORT")) {
+                }
+                else if (biddingReport.getType().equals("EVALUATE_BRIEF_REPORT")) {
 
                     CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
                             .type(Objects.equals(biddingPackageOptional.get().getOverCostEstimate(), "UNDER_ESTIMATE_COST")
