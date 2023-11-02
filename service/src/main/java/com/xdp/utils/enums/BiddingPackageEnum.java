@@ -54,4 +54,10 @@ public enum BiddingPackageEnum {
                 EXTEND.getValue()
         );
     }
+
+    public static List<String> getStateReminderReOfferInPart() {
+        return List.of(
+                HANDLE_SITUATION.getValue()
+        );
+    }
 }

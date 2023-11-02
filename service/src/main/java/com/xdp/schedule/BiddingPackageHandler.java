@@ -13,6 +13,7 @@ import com.xdp.service.BiddingPackageService;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.enums.BiddingPackageActionEnum;
 import com.xdp.utils.enums.BiddingPackageEnum;
+import com.xdp.utils.enums.BpPartStateEnum;
 import io.vertx.core.json.Json;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
@@ -49,6 +50,7 @@ public class BiddingPackageHandler implements Handler {
                 }
             }
             if (Objects.equals(scheduleJobDto.getAction(), BiddingPackageActionEnum.CLOSE_PACKAGE.getValue())) {
+                // close package
                 StaticContextAccessor.getBean(BiddingPackageService.class).changeState(
                         scheduleJobDto.getCompanyId(),
                         scheduleJobDto.getRequesterId(),
@@ -56,6 +58,19 @@ public class BiddingPackageHandler implements Handler {
                         BiddingPackageEnum.CLOSE_BIDDING.getValue(),
                         "close expired"
                         );
+            }
+            else if (Objects.equals(scheduleJobDto.getAction(), BpPartStateEnum.DEADLINE_RE_OFFER.name())) {
+                // expired re-offer in part of package
+                StaticContextAccessor.getBean(BiddingPackageService.class).expiredReOfferInPart(
+                        scheduleJobDto.getCompanyId(),
+                        scheduleJobDto.getRequesterId(),
+                        scheduleJobDto.getObjectId(),
+                        BpPartStateEnum.DEADLINE_RE_OFFER.name(),
+                        "expired re-offer in part of package"
+                );
+            }
+            else {
+                // nothing
             }
 
         } catch (Exception e) {

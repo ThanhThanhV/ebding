@@ -78,7 +78,11 @@ public enum BusinessCode implements BusinessState {
     employee_not_found("5000", "business_exception", "employee_not_found"),
     close_time_bidding_unavailable("5000", "business_exception", "close_time_bidding_unavailable"),
     close_time_bidding_over("5000", "business_exception", "close_time_bidding_over"),
-    file_is_empty("5000", "business_exception", "file_is_empty");
+    file_is_empty("5000", "business_exception", "file_is_empty"),
+    reoffer_time_bidding_unavailable("5000", "business_exception", "reoffer_time_bidding_unavailable"),
+    reoffer_time_bidding_over("5000", "business_exception", "reoffer_time_bidding_over"),
+    state_of_bidding_package_not_available("5000", "business_exception", "state_of_bidding_package_not_available"),
+    ;
 
     @Getter
     String code;

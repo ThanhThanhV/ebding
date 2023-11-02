@@ -7,6 +7,7 @@ import com.xdp.service.*;
 import com.xdp.utils.ValidList;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.EBidPermission;
+import com.xdp.utils.enums.BiddingPackageActionEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -212,9 +213,9 @@ public class BiddingPackageApi {
                                             @PathVariable("code") String biddingPackageCode,
                                             @RequestBody HashMap<String, Object> payloads) throws ParseException {
         Date closeTime = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss").parse(payloads.get("closeTime").toString());
-        String action = payloads.get("action").toString(); // Constants.CMD_CREATE
+        String cmd = payloads.get("action").toString(); // Constants.CMD_CREATE
 
-        biddingPackageService.reminderClosePackage(companyId, biddingPackageCode, closeTime, action);
+        biddingPackageService.reminderPackageExpired(companyId, biddingPackageCode, closeTime, cmd, BiddingPackageActionEnum.CLOSE_PACKAGE.getValue());
 
         return ResponseUtils.handlerSuccess();
     }

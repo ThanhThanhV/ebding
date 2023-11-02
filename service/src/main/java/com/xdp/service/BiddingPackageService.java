@@ -1189,23 +1189,23 @@ public class BiddingPackageService implements Loggable {
         return result;
     }
 
-    public void reminderClosePackage(Long companyId, String biddingPackageCode, Date closeBiddingDate, String action) {
+    public void reminderPackageExpired(Long companyId, String biddingPackageCode, Date closeBiddingDate, String cmd, String action) {
         HashMap<String, Object> content = new HashMap<>();
         content.put("companyId", companyId);
         content.put("biddingPackageCode", biddingPackageCode);
-        content.put("closeBiddingDate", closeBiddingDate);
+        content.put("expireDate", closeBiddingDate);
 
-        String transactionId = String.format("%s.%s", biddingPackageCode, BiddingPackageActionEnum.CLOSE_PACKAGE.getValue());
+        String transactionId = String.format("%s.%s", biddingPackageCode, action);
 
         ScheduleJobDto payload = ScheduleJobDto.builder()
                 .companyId(companyId)
                 .requesterId("system")
                 .transactionId(transactionId)
                 .objectId(biddingPackageCode)
-                .action(BiddingPackageActionEnum.CLOSE_PACKAGE.getValue())
+                .action(action)
                 .dateSchedule(closeBiddingDate)
                 .event(ScheduleEventEnum.SCHEDULE_EVENT_BIDDING_PACKAGE.getValue())
-                .cmd(action)
+                .cmd(cmd)
                 .payload(content)
                 .build();
 
@@ -1214,7 +1214,7 @@ public class BiddingPackageService implements Loggable {
 
     public void executeReminderClosePackage(Long companyId, String biddingPackageCode, Date closeBiddingDate) {
 //        reminderClosePackage(companyId, biddingPackageCode, closeBiddingDate, Constants.CMD_DELETE); // hủy trước
-        reminderClosePackage(companyId, biddingPackageCode, closeBiddingDate, Constants.CMD_UPDATE); // tạo lại sau
+        reminderPackageExpired(companyId, biddingPackageCode, closeBiddingDate, Constants.CMD_UPDATE, BiddingPackageActionEnum.CLOSE_PACKAGE.getValue()); // tạo lại sau
     }
 
     public HashMap resetScheduleClosePackage(Long companyId) {
@@ -1344,19 +1344,49 @@ public class BiddingPackageService implements Loggable {
         biddingPackageRepository.save(biddingPackage);
     }
 
+    private Date getReOfferPartExpirationTime(List<BpPartCreateUpdateCommand> bpCommands) {
+        for(BpPartCreateUpdateCommand bpCommand: bpCommands) {
+            if (bpCommand.getReOfferExpirationTime() != null) return bpCommand.getReOfferExpirationTime();
+        }
+        return null;
+    }
+
     @Transactional
     public void updateStateByHandleSituationLetter(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> bpCommands) {
-        Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
-                (companyId, biddingPackageCode, ENTITY_ACTIVE);
-        if (biddingPackageOptional.isEmpty()) {
-            throw new BusinessException("bidding_package_not_found");
-        }
-        BiddingPackage biddingPackage = biddingPackageOptional.get();
-        biddingPackage.setState(BiddingPackageEnum.HANDLE_SITUATION.getValue());
-        biddingPackage.setModifiedDate(Date.from(Instant.now()));
-        biddingPackageRepository.save(biddingPackage);
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(
+                companyId, biddingPackageCode, ENTITY_ACTIVE)
+                .orElse(null);
+
+        if (biddingPackage == null) return;
 
         bpPartService.changeState(companyId, biddingPackageCode, bpCommands);
+
+        Date expireTime = getReOfferPartExpirationTime(bpCommands);
+
+        if (!biddingPackage.getState().equals(BiddingPackageEnum.HANDLE_SITUATION.getValue()) || expireTime != null) {
+            biddingPackage.setState(BiddingPackageEnum.HANDLE_SITUATION.getValue());
+
+            if (expireTime != null) {
+                biddingPackage.setReOfferExpirationTime(expireTime);
+            }
+
+            biddingPackage.setModifiedDate(Date.from(Instant.now()));
+            biddingPackageRepository.save(biddingPackage);
+
+            // create job change state of re-offer
+            if (expireTime != null) {
+                reminderPackageExpired(companyId, biddingPackageCode, expireTime, Constants.CMD_UPDATE,
+                        BpPartStateEnum.DEADLINE_RE_OFFER.name());
+            }
+        }
+    }
+
+    @Transactional
+    public void expiredReOfferInPart(Long companyId, String userId, String biddingPackageCode, String nextPartState, String reason) {
+        bpPartService.changeStateByStates(companyId, biddingPackageCode, List.of(BpPartStateEnum.RE_OFFER.name()),
+                nextPartState);
+
+        // @@@TODO : move file
     }
 
     public List<Long> findNumbersRelatedVendor(Long companyId, String biddingPackageCode, Long currentDocumentSentVendor, String step) {

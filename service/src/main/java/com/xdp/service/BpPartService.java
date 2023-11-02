@@ -42,9 +42,12 @@ public class BpPartService implements Loggable {
     }
 
     @Transactional
-    public void changeState(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> commands){
-        List<BiddingPackagePart> biddingPackageParts = bpPartRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
-                (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
+    public void baseChangeState(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> commands,
+                                List<String> states) {
+
+        List<BiddingPackagePart> biddingPackageParts = bpPartRepository.getByCompanyIdAndBiddingPackageCodeAndStates(
+                companyId, biddingPackageCode, states);
+
         for(BiddingPackagePart item : biddingPackageParts){
             for(BpPartCreateUpdateCommand command : commands){
                 if(CompareUtil.compare(item.getPartCode(), command.getPartCode())){
@@ -60,6 +63,31 @@ public class BpPartService implements Loggable {
                     applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
                 }
             }
+        }
+        bpPartRepository.saveAll(biddingPackageParts);
+    }
+
+    @Transactional
+    public void changeState(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> commands){
+        baseChangeState(companyId, biddingPackageCode, commands, null);
+    }
+
+    @Transactional
+    public void changeStateByStates(Long companyId, String biddingPackageCode, List<String> states, String nexState){
+        List<BiddingPackagePart> biddingPackageParts = bpPartRepository.getByCompanyIdAndBiddingPackageCodeAndStates(
+                companyId, biddingPackageCode, states);
+
+        for(BiddingPackagePart item : biddingPackageParts){
+            item.setState(nexState);
+
+            HashMap<String, Object> changeCmd = new HashMap<>() {{
+                put("refType", BiddingPackagePart.class.getSimpleName());
+                put("refId", item.getId());
+                put("state", item.getState());
+                put("executedPerson", item.getCreateBy());
+                put("executedAt", new Timestamp((new Date()).getTime()));
+            }};
+            applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
         }
         bpPartRepository.saveAll(biddingPackageParts);
     }

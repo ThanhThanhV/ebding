@@ -18,6 +18,7 @@ import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
+import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.FromSourceEnum;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -113,8 +114,24 @@ public class PortalService extends BasePortalService implements Loggable {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, cmd.getBiddingPackageCode())
                 .orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
 
-        if (biddingPackage.getFilterCloseTime() == null) throw new BusinessException(BusinessCode.close_time_bidding_unavailable);
-        if (biddingPackage.getFilterCloseTime().before(new Date())) throw new BusinessException(BusinessCode.close_time_bidding_over);
+        if (BiddingPackageEnum.getStateReminderCloseBidding().contains(biddingPackage.getState())) {
+            if (biddingPackage.getFilterCloseTime() == null)
+                throw new BusinessException(BusinessCode.close_time_bidding_unavailable);
+
+            if (biddingPackage.getFilterCloseTime().before(new Date()))
+                throw new BusinessException(BusinessCode.close_time_bidding_over);
+        }
+        else if (BiddingPackageEnum.getStateReminderReOfferInPart().contains(biddingPackage.getState())) {
+            if (biddingPackage.getReOfferExpirationTime() == null)
+                throw new BusinessException(BusinessCode.reoffer_time_bidding_unavailable);
+
+            if (biddingPackage.getReOfferExpirationTime().before(new Date()))
+                throw new BusinessException(BusinessCode.reoffer_time_bidding_over);
+        }
+        else {
+            // exception to unavailable state
+            throw new BusinessException(BusinessCode.state_of_bidding_package_not_available);
+        }
 
         // validate by biddingPackage
         BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.submitBiddingPackageDocument(

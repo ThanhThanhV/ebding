@@ -350,6 +350,7 @@ public class HandleSituationLetterService implements Loggable {
                 BpPartCreateUpdateCommand bpPartCreateUpdateCommand = BpPartCreateUpdateCommand.builder()
                         .partCode(item.getPartCode())
                         .state(mappingMethodWithState(item.getHandleSituationMethod()))
+                        .reOfferExpirationTime(handleSituationLetter.getReOfferExpirationTime())
                         .build();
                 bpCommands.add(bpPartCreateUpdateCommand);
             }

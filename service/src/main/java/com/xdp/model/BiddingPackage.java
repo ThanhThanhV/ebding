@@ -143,6 +143,9 @@ public class BiddingPackage extends PersistableEntity<String> {
     //    thời gian mở thầu mới
     private Date filterCloseTime;
 
+    //    thời gian hết hạn chào lại giá
+    private Date reOfferExpirationTime;
+
     private Integer validityBids;
 
     private String validityBidsTimeUnit;

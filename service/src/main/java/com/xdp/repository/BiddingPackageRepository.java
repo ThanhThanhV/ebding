@@ -250,6 +250,8 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
 
     Optional<BiddingPackage> findByCodeAndStatusAndStateIn(String code, int status, List<String> states);
 
+    Optional<BiddingPackage> findByCompanyIdAndCodeAndStateIn(Long companyId, String code, List<String> states);
+
 
     @Query(value = "select bp " +
             "from BiddingPackage bp " +
