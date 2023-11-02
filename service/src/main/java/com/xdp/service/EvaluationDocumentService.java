@@ -2568,19 +2568,25 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Map<String, BigDecimal> mapPriceQuotation = new HashMap<>();
             evaluationDocumentList = repository.findByCompanyIdAndBiddingCodeAndEvaluationTypeAndTypeAndStatusAndReOfferAndActive(cid, biddingCode, evaluationType, type, Constants.ENTITY_ACTIVE, reOffer, true);
             result = MapperUtils.map(evaluationDocumentList, VendorEvaluationDto.class);
-
+            Boolean check = false;
             for (EvaluationDocument item : evaluationDocumentList) {
                 ids.add(item.getId());
                 map.put(item.getId(), new ArrayList<>());
                 mapNegotiation.put(item.getId(), item.getStatusNegotiation());
                 mapPriceQuotation.put(item.getId(), item.getQuotationPrice());
+                if (item.getIsChange() != null && item.getEvaluationType().equals("DGTC")){
+                    check = item.getIsChange();
+                }
             }
             List<EvaluationDocumentDetail> details = evaluationDocumentDetailRepository.findByEvaluationDocumentIdInAndStatus(ids, Constants.ENTITY_ACTIVE);
-
+            BigDecimal quotationPriceSSL = new BigDecimal(0);
             for (EvaluationDocumentDetail detail : details) {
                 List<EvaluationDocumentDetail> list = map.get(detail.getEvaluationDocumentId());
                 list.add(detail);
                 map.put(detail.getEvaluationDocumentId(), list);
+                if (!check && (detail.getKeyFinance().equals("KHKTG_GDTSSL") || detail.getKeyFinance().equals("GTN_GDTSSL"))) {
+                    quotationPriceSSL = detail.getValue();
+                }
             }
             for (VendorEvaluationDto dto : result) {
                 dto.setDetails(map.get(dto.getId()));
@@ -2876,12 +2882,15 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     }
 
     public String checkOverEstimateCost(Long cid, String uid, String biddingCode, String reOffer) {
-        Long quotationPrice = 0L;
+        BigDecimal quotationPrice = new BigDecimal(0);
         Set<String> partCodes = new HashSet<>();
         List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
         for (VendorEvaluationDto item : dto) {
             if (item.getRank().equals("1")) {
-                quotationPrice += item.getQuotationPrice();
+                if (item.getQuotationPriceSSL().compareTo(new BigDecimal(0)) > 0){
+                    quotationPrice = quotationPrice.add(item.getQuotationPriceSSL());
+                }
+                quotationPrice = quotationPrice.add(item.getQuotationPrice());
                 partCodes.add(item.getPartCode());
             }
         }
@@ -2895,7 +2904,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             formatNumber = formatNumber.concat("0");
         }
         DecimalFormat df = new DecimalFormat(formatNumber);
-        if ((new BigDecimal(df.format(totalPriceEstimate))).compareTo(new BigDecimal(quotationPrice)) < 0) {
+        if ((new BigDecimal(df.format(totalPriceEstimate))).compareTo(quotationPrice) < 0) {
             return "OVER_ESTIMATE_COST";
         } else {
             return "UNDER_ESTIMATE_COST";
@@ -2906,12 +2915,12 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         CostEstimateDto result = new CostEstimateDto();
         String check = checkOverEstimateCost(cid, uid, biddingCode, reOffer);
 
-        Long quotationPrice = 0L;
+        BigDecimal quotationPrice = new BigDecimal(0);
         Set<String> partCodes = new HashSet<>();
         List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
         for (VendorEvaluationDto item : dto) {
             if (item.getRank().equals("1")) {
-                quotationPrice += item.getQuotationPrice();
+                quotationPrice = quotationPrice.add(item.getQuotationPrice());
                 partCodes.add(item.getPartCode());
             }
         }
