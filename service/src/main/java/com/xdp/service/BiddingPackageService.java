@@ -618,6 +618,7 @@ public class BiddingPackageService implements Loggable {
         biddingPackage.setBiddingForm(createCommand.getBiddingForm());
         biddingPackage.setUpdateBy(actor);
         biddingPackage.setModifiedDate(Date.from(Instant.now()));
+        biddingPackage.setRefOtherBiddingPackageCode(createCommand.getRefOtherBiddingPackageCode());
 
         // create grantGroup and grant
         if (biddingPackage.getGrantGroupId() == null) {
@@ -677,6 +678,7 @@ public class BiddingPackageService implements Loggable {
                 .biddingForm(createCommand.getBiddingForm())
                 .createBy(actor)
                 .updateBy(actor)
+                .refOtherBiddingPackageCode(createCommand.getRefOtherBiddingPackageCode())
                 .build();
     }
 

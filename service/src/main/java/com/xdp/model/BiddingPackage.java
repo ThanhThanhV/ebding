@@ -220,6 +220,9 @@ public class BiddingPackage extends PersistableEntity<String> {
     @Transient
     private Long priority;
 
+    // tham chiếu tới gói thầu gốc khi gia hạn
+    private String refOtherBiddingPackageCode;
+
     public String getPath() {
         if (this.getFolderPath() != null) return this.getFolderPath();
         else {

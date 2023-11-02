@@ -94,6 +94,7 @@ public class BiddingPackageDto {
     private String warrantyPeriod;
     private String durationOfContract;
     private List<String> partCodeCVDP;
+    private String refOtherBiddingPackageCode;
 
     public List<String> getPartCodes() {
         try {
