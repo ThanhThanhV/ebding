@@ -49,6 +49,7 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
     private String divisionRefNos;
     private String buyerUnit;
     private String biddingForm;
+    private String refOtherBiddingPackageCode;
     private List<BiddingPackageItemCreateCommand> items;
     @Valid
     private ValidList<BiddingPackageVendorCommand> vendors;

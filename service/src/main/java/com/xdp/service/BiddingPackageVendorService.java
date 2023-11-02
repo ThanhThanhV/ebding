@@ -410,7 +410,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 if (now.after(biddingPackage.getNewCloseTime())) {
                     throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
                 }
-            } else {
+            }
+            else {
                 if (now.after(biddingPackage.getCloseTime())) {
                     throw new BusinessException(ValidationCode.vendor_is_registed_over_close_time);
                 }
@@ -430,28 +431,12 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                     // đã đăng nhập
                     vendor.setState(BpVendorStateEnum.PENDING.getValue());
                     vendor.setUserId(vendorUser.getUid());
-
-                    // create check list for buyer
-//                    CheckListCreateCommand createCheckListDto = CheckListCreateCommand.builder()
-//                            .biddingPackageCode(vendor.getBiddingPackageCode())
-//                            .type(CheckListTypeEnum.CHECK_LIST_TYPE_160.getValue())
-//                            .refType(BiddingPackageVendor.class.getSimpleName())
-//                            .refId(vendor.getCode())
-//                            .payload(CheckListPayloadDto.builder()
-//                                    .type(BiddingPackage.class.getSimpleName())
-//                                    .code(vendor.getBiddingPackageCode())
-//                                    .build()
-//                            )
-//                            .requireDone(Constants.REQUIRE_ALL)
-//                            .masterUid(vendor.getCreateBy())
-//                            .title("Thêm nhà thầu vào gói thầu")
-//                            .involve(List.of(vendor.getCreateBy()))
-//                            .build();
-//                    applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
-                } else {
+                }
+                else {
                     throw new BusinessException(ValidationCode.vendor_is_created_account_by_this_email_please_login);
                 }
-            } else {
+            }
+            else {
                 entity.setState(BpVendorStateEnum.NO_CONTRACTOR.getValue());
             }
 
@@ -481,7 +466,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 Map<String, Object> map = new HashMap<>();
                 map.put("biddingPackageCode", vendor.getBiddingPackageCode());
                 map.put("biddingPackageName", biddingPackageOptional.get().getName());
-                map.put("vendorName", vendorUser.getName() == null ? "" : vendorUser.getName());
+                map.put("vendorName", entity.getFormalName());
                 //send notice
 //                eventService.prepareNotice(cid, uid, dataNoti, map);
                 FirebaseDto dto = new FirebaseDto();
@@ -519,7 +504,6 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
                 applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
             }
-//            applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
 
             return entity;
 
@@ -693,7 +677,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         String uri = String.format("%s/vendor/by-tax/%s", vendorUrl, biddingPackageVendor.getTaxIdentificationNumber());
         Object data = httpRequestService.getRequest(vendorKey, companyId, "system", uri);
 
-        Log.info("mappingVendor ==> ", data == null ? "null" : data.toString());
+        //Log.info("mappingVendor ==> ", data == null ? "null" : data.toString());
 
         if (data != null) {
             // nếu có mã số thuế, truyển sang trạng thái chưa có tài khoản
