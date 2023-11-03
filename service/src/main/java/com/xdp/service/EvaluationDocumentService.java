@@ -379,8 +379,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             createEvaluation(cid, uid, listEvaluationTech);
 
-        }
-        else if (list.size() == 0 && !command.getReOffer().equals("0")) {
+        } else if (list.size() == 0 && !command.getReOffer().equals("0")) {
             // Tạo đánh giá tài chính với loại là Chào giá lại
             List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
 
@@ -2574,7 +2573,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 map.put(item.getId(), new ArrayList<>());
                 mapNegotiation.put(item.getId(), item.getStatusNegotiation());
                 mapPriceQuotation.put(item.getId(), item.getQuotationPrice());
-                if (item.getIsChange() != null && item.getEvaluationType().equals("DGTC")){
+                if (item.getIsChange() != null && item.getEvaluationType().equals("DGTC")) {
                     check = item.getIsChange();
                 }
             }
@@ -2887,8 +2886,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null);
         for (VendorEvaluationDto item : dto) {
             if (item.getRank().equals("1")) {
-                if (item.getQuotationPriceSSL().compareTo(new BigDecimal(0)) > 0){
-                    quotationPrice = quotationPrice.add(item.getQuotationPriceSSL());
+                if (item.getQuotationPriceSSL() != null) {
+                    if (item.getQuotationPriceSSL().compareTo(new BigDecimal(0)) > 0) {
+                        quotationPrice = quotationPrice.add(item.getQuotationPriceSSL());
+                    }
                 }
                 quotationPrice = quotationPrice.add(item.getQuotationPrice());
                 partCodes.add(item.getPartCode());
