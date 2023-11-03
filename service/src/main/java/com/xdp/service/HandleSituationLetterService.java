@@ -168,6 +168,13 @@ public class HandleSituationLetterService implements Loggable {
 
 //        create or update detail of handle situation letter
         handleSituationDetailService.createOrUpdate(companyId, actorId, letter.getId(), command.getHsDetails(), true);
+
+        // update expire at
+        if (handleSituationLetter.getReOfferExpirationTime() != null) {
+            biddingPackageService.updateStateByHandleSituationLetter(companyId, letter.getBiddingPackageCode(),
+                    null, letter.getReOfferExpirationTime());
+        }
+
         return letter;
     }
 
@@ -354,7 +361,8 @@ public class HandleSituationLetterService implements Loggable {
                         .build();
                 bpCommands.add(bpPartCreateUpdateCommand);
             }
-            biddingPackageService.updateStateByHandleSituationLetter(companyId, biddingPackageCode, bpCommands);
+            biddingPackageService.updateStateByHandleSituationLetter(companyId, biddingPackageCode, bpCommands,
+                    handleSituationLetter.getReOfferExpirationTime());
 
             // Check list
             CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()

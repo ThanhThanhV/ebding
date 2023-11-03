@@ -1352,19 +1352,23 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional
-    public void updateStateByHandleSituationLetter(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> bpCommands) {
+    public void updateStateByHandleSituationLetter(Long companyId, String biddingPackageCode,
+                                                   List<BpPartCreateUpdateCommand> bpCommands, Date expireTime) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(
                 companyId, biddingPackageCode, ENTITY_ACTIVE)
                 .orElse(null);
 
         if (biddingPackage == null) return;
 
-        bpPartService.changeState(companyId, biddingPackageCode, bpCommands);
+        if (bpCommands != null)
+            bpPartService.changeState(companyId, biddingPackageCode, bpCommands);
 
-        Date expireTime = getReOfferPartExpirationTime(bpCommands);
+        expireTime = expireTime == null ? getReOfferPartExpirationTime(bpCommands) : expireTime;
 
         if (!biddingPackage.getState().equals(BiddingPackageEnum.HANDLE_SITUATION.getValue()) || expireTime != null) {
-            biddingPackage.setState(BiddingPackageEnum.HANDLE_SITUATION.getValue());
+            if (!biddingPackage.getState().equals(BiddingPackageEnum.HANDLE_SITUATION.getValue())) {
+                biddingPackage.setState(BiddingPackageEnum.HANDLE_SITUATION.getValue());
+            }
 
             if (expireTime != null) {
                 biddingPackage.setReOfferExpirationTime(expireTime);
