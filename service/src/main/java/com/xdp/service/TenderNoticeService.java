@@ -456,6 +456,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         result.setCloseNewBiddingDate(closeNewDate);
         result.setStatusBidding(EXTEND_BIDDING);
         repository.save(result);
+        fillForm(cid, uid, result.getId());
         upPost(cid, uid, result.getId());
         return result;
     }
