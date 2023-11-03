@@ -63,8 +63,10 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
     @Transactional
     public BiddingDocument createBiddingDocument(Long cid, String uid, BiddingDocumentCreateCommand command) {
 
-        boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndStateAndStatus
-                (cid, command.getBiddingCode(), VspStateEnum.CONFIRMED.getValue(), com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
+        boolean isExistsVendor = vendorSelectionPlanRepository.existsByCompanyIdAndBiddingPackageCodeAndStateInAndStatus(
+                cid, command.getBiddingCode(), List.of(VspStateEnum.CONFIRMED.getValue(), VspStateEnum.APPROVED.getValue()),
+                com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
+
         if (!isExistsVendor) {
             throw new BusinessException(BusinessCode.bidding_package_not_have_bidding_method);
         }

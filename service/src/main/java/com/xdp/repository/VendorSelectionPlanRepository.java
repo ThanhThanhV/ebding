@@ -54,11 +54,14 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
     Optional<VendorSelectionPlan> findByBiddingPackageCodeAndStatus(String id , Integer status);
 
     Optional<VendorSelectionPlan> findByIdAndStatusAndStateIn(String id, int status, List<String> states);
-    boolean existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatus
-            (Long companyId, String biddingPackageCode, String state, int status);
+    boolean existsByCompanyIdAndBiddingPackageCodeAndStateNotAndStatus(
+            Long companyId, String biddingPackageCode, String state, int status);
 
-    boolean existsByCompanyIdAndBiddingPackageCodeAndStateAndStatus
-            (Long companyId, String biddingPackageCode, String state, int status);
+    boolean existsByCompanyIdAndBiddingPackageCodeAndStateAndStatus(
+            Long companyId, String biddingPackageCode, String state, int status);
+
+    boolean existsByCompanyIdAndBiddingPackageCodeAndStateInAndStatus(
+            Long companyId, String biddingPackageCode, List<String> states, int status);
 
     @Query(value = "select vsp " +
             "from VendorSelectionPlan vsp " +
