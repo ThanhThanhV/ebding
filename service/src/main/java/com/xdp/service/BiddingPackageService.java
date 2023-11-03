@@ -1387,6 +1387,7 @@ public class BiddingPackageService implements Loggable {
                 nextPartState);
 
         // @@@TODO : move file
+        moveAndGrantBidsByPackage(companyId, userId, biddingPackageCode);
     }
 
     public List<Long> findNumbersRelatedVendor(Long companyId, String biddingPackageCode, Long currentDocumentSentVendor, String step) {
@@ -1843,7 +1844,7 @@ public class BiddingPackageService implements Loggable {
         this.moveAndGrantBids(companyId, biddingPackageCode, files);
     }
 
-    private void sendNotice(Long companyId, String uid, SmbBiddingInfoCommand smbBiddingInfoCommand) {
+    private void sendNotice(Long companyId, String uid, SmbBiddingInfoCommand smbBiddingInfoCommand, String title) {
         // send mail to IT
         StringBuilder content = new StringBuilder();
 
@@ -1880,6 +1881,7 @@ public class BiddingPackageService implements Loggable {
                     put("countSuccess", smbBiddingInfoCommand.getSuccessTotal());
                     put("countFailed", smbBiddingInfoCommand.getFailedTotal());
                     put("acl", new Gson().toJson(smbBiddingInfoCommand.getAcl()));
+                    put("title", title);
                 }}));
         for (int i = 0; i < smbBiddingInfoCommand.getVendors().size(); i++) {
             SmbBiddingInfoCommand.VendorCommand v = smbBiddingInfoCommand.getVendors().get(i);
@@ -1926,7 +1928,13 @@ public class BiddingPackageService implements Loggable {
     }
 
     /**
-     * move files that the vendor submitted: has
+     * move files that the vendor submitted
+     * 1. get all vendor (submitted for Attended or Re-Offer)
+     * 2. get all documents by userId's vendor
+     * 3. send raw files to server
+     * 4. grant to folder contain file above
+     * 5. grant all files above
+     * 6. send notification
      *
      * @param companyId
      * @param biddingPackageCode
@@ -1939,8 +1947,23 @@ public class BiddingPackageService implements Loggable {
         // lấy all file of each vendor
         // cấu trúc folder, phân quyền theo key
         // SMB_PREFIX --> bổ sung prefix = "" mặc định, ="2024" define trong cấu hình, nếu đường dẫn file thay đổi
-        List<BiddingPackageVendor> biddingPackageVendors = biddingPackageVendorRepository.filterByMilestone(
-                companyId, biddingPackageCode, List.of(BpVendorStateEnum.APPROVED.getValue()), null);
+        List<BiddingPackageVendor> biddingPackageVendors;
+        Date availableFileFromTime;
+        String notifyTitle;
+
+        // xử lý tình huống - chào lại giá
+        if (BiddingPackageEnum.getStateReminderReOfferInPart().contains(biddingPackage.getState())) {
+            biddingPackageVendors = biddingPackageVendorRepository.getAllForReOffer(companyId, biddingPackageCode,
+                    List.of(BpVendorStateEnum.APPROVED.getValue()), List.of(SituationStateEnum.FEED_BACK.getValue()));
+            availableFileFromTime = biddingPackage.getFilterCloseTime();
+            notifyTitle = "Hồ sơ Chào lại giá";
+        }
+        else { // TH nộp thông thường
+            biddingPackageVendors = biddingPackageVendorRepository.filterByMilestone(companyId, biddingPackageCode,
+                    List.of(BpVendorStateEnum.APPROVED.getValue()), null);
+            availableFileFromTime = biddingPackage.getCreateDate(); // default
+            notifyTitle = "Hồ sơ dự thầu";
+        }
 
         if (biddingPackageVendors.size() == 0) throw new BusinessException("vendor_not_found_for_move_file");
 
@@ -1958,7 +1981,7 @@ public class BiddingPackageService implements Loggable {
         String refId = biddingPackageCode;
 
         List<Document> docs = StaticContextAccessor.getBean(DocumentRepository.class).getAllByVendorSubmit(
-                companyId, refType, refId, null, ENTITY_ACTIVE, docTypeSubmitPortal);
+                companyId, refType, refId, null, ENTITY_ACTIVE, docTypeSubmitPortal, availableFileFromTime);
 
         if (docs.size() == 0) throw new BusinessException("document_is_empty_for_move_file");
         // gom các document theo createBy, những file ko thể move sang, thì thực hiện gửi lại link storage
@@ -2157,7 +2180,7 @@ public class BiddingPackageService implements Loggable {
             });
         });
 
-        this.sendNotice(companyId, uid, smbBiddingInfoCommand);
+        this.sendNotice(companyId, uid, smbBiddingInfoCommand, notifyTitle);
 
         // move file to backup
         moveFileToProviders(companyId, biddingPackageCode, MapperUtils.map(smbFileCommand, SmbFileCommand.class));

@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
+import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -158,8 +159,10 @@ public interface DocumentRepository extends JpaRepository<Document, String>, Bas
             "and (doc.createBy in (:createBy) or COALESCE(:createBy, '#') = '#') " +
             "and doc.status = :status " +
             "and doc.type in :docTypeSubmitPortal " +
+            "and ( doc.createDate > :fromTime or coalesce(:fromTime, '2023-01-01 17:01:14.0000000')  = '2023-01-01 17:01:14.0000000') " +
             "order by doc.createDate asc ")
-    List<Document> getAllByVendorSubmit(Long companyId, String refType, String refId, List<String> createBy, Integer status, Set<String> docTypeSubmitPortal);
+    List<Document> getAllByVendorSubmit(Long companyId, String refType, String refId, List<String> createBy,
+                                        Integer status, Set<String> docTypeSubmitPortal, Date fromTime);
 
     @Query(value = "select doc from Document doc " +
             "where doc.companyId = :companyId " +

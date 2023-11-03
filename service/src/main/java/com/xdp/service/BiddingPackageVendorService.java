@@ -980,7 +980,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             submitSentQuotes(companyId, biddingPackageVendor);
             submitSentQuotesBuyer(companyId, biddingPackageVendor);
 
-        } else if (Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.RE_OFFER.getValue())) {
+        } // chào lại giá
+        else if (Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.RE_OFFER.getValue())) {
             biddingPackageVendor.setSituationState(SituationStateEnum.FEED_BACK.getValue());
             biddingPackageVendor.setSituationSubmitDate(new Date());
         }

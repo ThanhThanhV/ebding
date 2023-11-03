@@ -132,4 +132,16 @@ public interface BiddingPackageVendorRepository extends BaseRepo<BiddingPackageV
             " and bpv.state != 'NO_CONTRACTOR' ")
     List<BiddingPackageVendor> findByCompanyIdAndBiddingPackageCodeAndStatus(@Param("companyId") Long companyId,
                                                                              @Param("biddingPackageCode") String biddingPackageCode);
+
+    @Query(value = "select distinct bpv " +
+            "from BiddingPackageVendor bpv " +
+            "where bpv.companyId = :companyId " +
+            " and bpv.biddingPackageCode = :biddingPackageCode " +
+            "  and bpv.status = 1 " +
+            "  and bpv.state in (:state) " +
+            "  and bpv.situationState in (:situationState) ")
+    List<BiddingPackageVendor> getAllForReOffer(@Param("companyId") Long companyId,
+                                                 @Param("biddingPackageCode") String biddingPackageCode,
+                                                 @Param("state") List<String> state,
+                                                 @Param("situationState") List<String> situationState);
 }
