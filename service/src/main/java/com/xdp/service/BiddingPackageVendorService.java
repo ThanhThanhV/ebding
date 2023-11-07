@@ -280,6 +280,10 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                         .build();
                 applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
             }
+            if (vendor.getState().equals(BpVendorStateEnum.APPROVED.getValue())) {
+                vendor.setFormalName(payload.getFormalName());
+
+            }
 
             return this.repository.save(vendor);
 
