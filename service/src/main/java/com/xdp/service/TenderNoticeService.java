@@ -456,13 +456,13 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         result.setCloseNewBiddingDate(closeNewDate);
         result.setStatusBidding(EXTEND_BIDDING);
         repository.save(result);
-        fillForm(cid, uid, result.getId());
+        fillForm(cid, uid, result.getId(), true);
         upPost(cid, uid, result.getId());
         return result;
     }
 
     @Transactional
-    public String fillForm(Long cid, String uid, String id) {
+    public String fillForm(Long cid, String uid, String id, boolean extend) {
         Optional<TenderNotice> check = repository.findByIdAndStatusIn(id,
                 Set.of(TenderNoticeStateEnum.ACTIVE.getValue(),
                         TenderNoticeStateEnum.COMPLETED.getValue(),
@@ -508,8 +508,12 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         }
 
         String postDate = "";
-        if (tenderNotice.getPostDate() != null) {
-            postDate = DateToViet.formatDate(tenderNotice.getPostDate(), "DATE", lanuage);
+        if (extend) {
+            postDate = DateToViet.formatDate(new Date(), "DATE", lanuage);
+        } else {
+            if (tenderNotice.getPostDate() != null) {
+                postDate = DateToViet.formatDate(tenderNotice.getPostDate(), "DATE", lanuage);
+            }
         }
         String postDateTBMT = "";
         if (tenderNotice.getPostDateTBMT() != null) {
