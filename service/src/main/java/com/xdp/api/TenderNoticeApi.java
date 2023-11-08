@@ -164,7 +164,7 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
                                                @PathVariable("id") String id) {
 
         try {
-            return ResponseUtils.handlerSuccess(tenderNoticeService.fillForm(cid, uid, id));
+            return ResponseUtils.handlerSuccess(tenderNoticeService.fillForm(cid, uid, id, false));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
