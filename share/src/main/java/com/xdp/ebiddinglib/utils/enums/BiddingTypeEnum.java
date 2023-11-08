@@ -45,6 +45,6 @@ public enum BiddingTypeEnum {
     }
 
     public static List<String> negoOrPurchaseDirect() {
-        return List.of(DIRECT_PURCHASE.name(), DIRECT_NEGOTIATE.name());
+        return List.of(DIRECT_PURCHASE.name(), DIRECT_NEGOTIATE.name(), COMPARE_COMPETITIVE_QUOTE.name(), EXTENSION_AND_ADDITIONAL_CONTRACT.name());
     }
 }
