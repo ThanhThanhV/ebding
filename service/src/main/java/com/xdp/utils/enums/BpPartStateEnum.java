@@ -14,6 +14,5 @@ public enum BpPartStateEnum {
     REVIEW_RE_OFFER_DOC, // dánh giá hồ sơ chào lại giá
     COMPLETE_RE_OFFER_DOC, // hoàn thành đánh giá
     VENDOR_SELECTION_COMPLETE, // hoàn thành lựa chọn nhà thầu
-    CANCEL_RE_BIDDING; // hủy - đấu thầu lại
-
+    CANCEL_RE_BIDDING // hủy - đấu thầu lại
 }

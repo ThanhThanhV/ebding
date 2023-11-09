@@ -684,11 +684,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                 }
 
             } else if (Objects.equals(BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(), biddingPackage.getBiddingType())) {
-                if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
+                /*if (!checkExistDocument(VendorSelectionPlan.class.getSimpleName(), documents) ||
                         !checkExistDocument(NegotiationContractReport.class.getSimpleName(), documents)
                 ) {
                     throw new BusinessException(ValidationCode.dose_not_vendor_selection_plan_or_negotiation_contract_report);
-                }
+                }*/
 
             } else {
                 //throw new BusinessException(BusinessCode.not_enough_document_type);

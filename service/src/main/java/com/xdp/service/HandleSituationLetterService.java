@@ -626,8 +626,7 @@ public class HandleSituationLetterService implements Loggable {
         if (vendorDtos.isEmpty()) {
             throw new BusinessException("vendor_submit_quotation_doc_empty");
         }
-        List<HsLetterShortDto> shortDtos = filterVendorsByBiddingPackage
-                (companyId, biddingPackageCode, "RE_OFFER",
+        List<HsLetterShortDto> shortDtos = filterVendorsByBiddingPackage(companyId, biddingPackageCode, "RE_OFFER",
                         "PROPOSE", null, HsStateEnum.SENT.getValue(), "asc", groupVersion);
         if (shortDtos.isEmpty()) {
             throw new BusinessException("negotate_vendor_empty");
