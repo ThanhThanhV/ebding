@@ -228,7 +228,9 @@ public class BiddingPackageLetterService implements Loggable {
             throw new BusinessException("bp_letter_not_found");
         }
         BiddingPackageLetter biddingPackageLetter = biddingPackageLetterOptional.get();
-
+        if (actorId == null) {
+            actorId = biddingPackageLetter.getCreateBy();
+        }
         if (biddingPackageLetter.getState().equals(command.getNextState())) {
             return MapperUtils.map(biddingPackageLetter, BiddingPackageLetterDto.class);
         }
@@ -299,7 +301,8 @@ public class BiddingPackageLetterService implements Loggable {
                                 currentExtensionNumber + 1;
                     }
                     getLogger().info(String.format("latestExtensionNumber '%s' in bidding package '%s' ", latestExtensionNumber.toString(), biddingPackageLetter.getBiddingPackageCode()));
-                } else {
+                }
+                else {
                     getLogger().info(String.format("when approving the first extension letter in bidding package '%s' ", biddingPackageLetter.getBiddingPackageCode()));
                     latestExtensionNumber = latestExtensionNumber + 1;
                 }
@@ -323,7 +326,7 @@ public class BiddingPackageLetterService implements Loggable {
                 applicationEventPublisher.publishEvent(new AsyncCreateCheckListEvent(this, companyId, 0, null, createCheckListDto));
 
 //                update info for relate bidding package
-                biddingPackageService.updateInfoRelateExtensionLetter(companyId, biddingPackageLetter.getBiddingPackageCode(),
+                biddingPackageService.updateInfoRelateExtensionLetter(companyId, actorId, biddingPackageLetter.getBiddingPackageCode(),
                         biddingPackageLetter.getNewCloseBiddingDate(), biddingPackageLetter.getNewOpenedBiddingDate(),
                         latestExtensionNumber);
             }

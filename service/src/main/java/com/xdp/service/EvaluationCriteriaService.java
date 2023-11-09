@@ -27,15 +27,18 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.text.DecimalFormat;
 import java.text.NumberFormat;
 import java.util.*;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.stream.Collectors;
 
+import static ch.qos.logback.classic.spi.CallerData.extract;
 import static com.xdp.lib.utils.Constants.PATTERN_URI;
 
 @Service
@@ -214,28 +217,37 @@ public class EvaluationCriteriaService {
                 })
                 .collect(Collectors.toList());
         EvaluationType type = StaticContextAccessor.getBean(EvaluationTypeRepository.class).findById(evaluationTypeId).orElse(null);
-
         if (oldCriteriaDto.size() == buildersDto.size()) {
-            String state = "Update";
-            List<ObjectChangeDto> changes = compare(oldCriteriaDto, buildersDto,state);
-            if(!changes.isEmpty()){
-                saveHistory(companyId,changes, EvaluationCriteria.class.getSimpleName(), evaluationTypeId, actorId, type );
+
+            List<ObjectChangeDto> changes = compare(oldCriteriaDto, buildersDto, "Update");
+            if (!changes.isEmpty()) {
+                saveHistory(companyId, changes,"Update", EvaluationCriteria.class.getSimpleName(), evaluationTypeId, actorId, type);
             }
         }
-        else if (oldCriteriaDto.size() < buildersDto.size()) {
-            String state = "Add";
-            save(companyId,state,EvaluationCriteria.class.getSimpleName(), evaluationTypeId, actorId, type );
-        }
-        else if (oldCriteriaDto.size() > buildersDto.size()) {
-            String state = "Delete";
-            save(companyId,state,EvaluationCriteria.class.getSimpleName(), evaluationTypeId, actorId, type );
+        List<EvaluationCriteriaDto> added = findAddedElements(oldCriteriaDto, buildersDto);
+        List<EvaluationCriteriaDto> deleted = findDeletedElements(oldCriteriaDto, buildersDto);
+
+        if (!added.isEmpty()) {
+            save(companyId, added, "Add", EvaluationCriteria.class.getSimpleName(), evaluationTypeId, actorId, type);
+        } else if (!deleted.isEmpty()) {
+            save(companyId, deleted, "Delete", EvaluationCriteria.class.getSimpleName(), evaluationTypeId, actorId, type);
         }
         else if(oldCriteriaDto.isEmpty()){
-            String state = "Create";
-            save(companyId,state,EvaluationCriteria.class.getSimpleName(), evaluationTypeId, actorId, type );
+            save(companyId,null,"Create",EvaluationCriteria.class.getSimpleName(), evaluationTypeId, actorId, type );
         }
     }
-        private void copyFields(Object source, Object destination, List<String> fieldsToCopy) {
+
+    private <T> List<T> findAddedElements(List<T> list1, List<T> list2) {
+        return list2.stream()
+                .filter(item -> !list1.contains(item))
+                .collect(Collectors.toList());
+    }
+    private <T> List<T> findDeletedElements(List<T> list1, List<T> list2) {
+        return list1.stream()
+                .filter(item -> !list2.contains(item))
+                .collect(Collectors.toList());
+    }
+    private void copyFields(Object source, Object destination, List<String> fieldsToCopy) {
         for (String field : fieldsToCopy) {
             try {
                 String getterName = "get" + field.substring(0, 1).toUpperCase() + field.substring(1);
@@ -248,6 +260,7 @@ public class EvaluationCriteriaService {
             }
         }
     }
+
     public static List<ObjectChangeDto> compare(List<EvaluationCriteriaDto> oldVersion, List<EvaluationCriteriaDto> currentVersion, String state) {
         try {
             Javers javers = JaversBuilder.javers().build();
@@ -270,18 +283,19 @@ public class EvaluationCriteriaService {
                                 .build();
                     })
                     .collect(Collectors.toList());
-                return changes;
+            return changes;
         } catch (Exception e) {
             return null;
         }
     }
-    private void saveHistory(Long companyId,List<ObjectChangeDto> changes, String refType, String evaluationTypeId, String actorId,EvaluationType type) {
+
+    private void saveHistory(Long companyId, List<ObjectChangeDto> added, String state, String refType, String evaluationTypeId, String actorId, EvaluationType type) {
         Gson gson = new Gson();
         StateHistory history = StateHistory.builder()
-                .content(gson.toJson(changes))
+                .content(gson.toJson(added))
                 .refId(evaluationTypeId)
                 .refType(refType)
-                .state("Update")
+                .state(state)
                 .executedPerson(actorId)
                 .companyId(companyId)
                 .executedAt(new Timestamp(new Date().getTime()))
@@ -289,8 +303,11 @@ public class EvaluationCriteriaService {
                 .build();
         historyRepository.save(history);
     }
-    private void save(Long companyId,String state, String refType, String evaluationTypeId, String actorId,EvaluationType type) {
+
+    private void save(Long companyId,List<EvaluationCriteriaDto> data, String state, String refType, String evaluationTypeId, String actorId, EvaluationType type) {
+        Gson gson = new Gson();
         StateHistory history = StateHistory.builder()
+                .content(gson.toJson(data))
                 .refId(evaluationTypeId)
                 .refType(refType)
                 .state(state)

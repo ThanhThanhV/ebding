@@ -1272,7 +1272,7 @@ public class BiddingPackageService implements Loggable {
     }
 
     @Transactional
-    public void updateInfoRelateExtensionLetter(Long companyId, String biddingPackageCode, Date newCloseDate,
+    public void updateInfoRelateExtensionLetter(Long companyId, String uid, String biddingPackageCode, Date newCloseDate,
                                                 Date newOpenDate, Long latestExtensionNumber) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
                 (companyId, biddingPackageCode, ENTITY_ACTIVE);
@@ -1297,7 +1297,7 @@ public class BiddingPackageService implements Loggable {
                 "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_OPEN_BIDDING");
         if (biddingTypes.contains(biddingPackage.getBiddingType())) {
             //@TODO need add type
-            StaticContextAccessor.getBean(TenderNoticeService.class).updateNewOpenClosed(companyId, null,
+            StaticContextAccessor.getBean(TenderNoticeService.class).updateNewOpenClosed(companyId, uid,
                     biddingPackageCode, null, newOpenDate, newCloseDate);
         }
         // send schedule to close package
@@ -1345,7 +1345,7 @@ public class BiddingPackageService implements Loggable {
     }
 
     private Date getReOfferPartExpirationTime(List<BpPartCreateUpdateCommand> bpCommands) {
-        for(BpPartCreateUpdateCommand bpCommand: bpCommands) {
+        for (BpPartCreateUpdateCommand bpCommand : bpCommands) {
             if (bpCommand.getReOfferExpirationTime() != null) return bpCommand.getReOfferExpirationTime();
         }
         return null;
@@ -1355,7 +1355,7 @@ public class BiddingPackageService implements Loggable {
     public void updateStateByHandleSituationLetter(Long companyId, String biddingPackageCode,
                                                    List<BpPartCreateUpdateCommand> bpCommands, Date expireTime) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(
-                companyId, biddingPackageCode, ENTITY_ACTIVE)
+                        companyId, biddingPackageCode, ENTITY_ACTIVE)
                 .orElse(null);
 
         if (biddingPackage == null) return;
@@ -1961,8 +1961,7 @@ public class BiddingPackageService implements Loggable {
                     List.of(BpVendorStateEnum.APPROVED.getValue()), List.of(SituationStateEnum.FEED_BACK.getValue()));
             availableFileFromTime = biddingPackage.getFilterCloseTime();
             notifyTitle = "Hồ sơ Chào lại giá";
-        }
-        else { // TH nộp thông thường
+        } else { // TH nộp thông thường
             biddingPackageVendors = biddingPackageVendorRepository.filterByMilestone(companyId, biddingPackageCode,
                     List.of(BpVendorStateEnum.APPROVED.getValue()), null);
             availableFileFromTime = biddingPackage.getCreateDate(); // default
