@@ -219,6 +219,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         Map<String, String> reasonLast = new HashMap<>();
         Set<Integer> maxSet = new HashSet<>();
         for (DocumentDto item : dtos) {
+            if (item.getType() == null) continue;
             documentTypes.add(item.getType());
             String key = item.getType().concat(item.getCreateBy()).concat(refId);
             Integer count = getUploadDocument(cid, uid, key, "PORTAL");
@@ -251,6 +252,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
 
         for (DocumentDto item : dtos) {
+            if (item.getType() == null) continue;
+
             item.setReason(reasonLast.get(item.getType()));
             if (item.getCount() != 1) {
                 item.setCount(max);
