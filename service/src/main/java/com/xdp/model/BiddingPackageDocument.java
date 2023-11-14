@@ -24,7 +24,7 @@ import javax.persistence.Table;
 @Table(name = "bidding_package_document")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_package_document SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BiddingPackageDocument extends PersistableEntity<String> {
+public class BiddingPackageDocument extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")

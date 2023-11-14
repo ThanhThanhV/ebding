@@ -23,7 +23,7 @@ import java.util.Date;
 @Table(name = "request_for_quotation")
 @SQLDelete(sql = "UPDATE {h-schema}request_for_quotation  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class RequestForQuotation extends PersistableEntity<String> {
+public class RequestForQuotation extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")

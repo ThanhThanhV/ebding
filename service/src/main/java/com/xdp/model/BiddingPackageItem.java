@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -13,6 +14,7 @@ import org.hibernate.annotations.Where;
 import javax.persistence.*;
 import java.math.BigDecimal;
 
+//@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -22,7 +24,7 @@ import java.math.BigDecimal;
 @Table(name = "bidding_package_item")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_package_item SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BiddingPackageItem extends PersistableEntity<String> {
+public class BiddingPackageItem extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")

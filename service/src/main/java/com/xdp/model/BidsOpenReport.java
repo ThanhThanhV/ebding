@@ -22,7 +22,7 @@ import java.util.Date;
 @Table(name = "bids_open_report")
 @SQLDelete(sql = "UPDATE {h-schema}bids_open_report SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BidsOpenReport extends PersistableEntity<String> {
+public class BidsOpenReport extends ExPersistableEntity<String> {
 //    bien ban mo ho so du thau/ ho so de xuat, ho so de xuat ky thuat, ho so de xuat tai chinh, mo ho so chao lai gia
     @Id
     @GeneratedValue(generator = "uuid")

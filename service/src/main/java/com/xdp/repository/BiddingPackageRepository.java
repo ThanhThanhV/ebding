@@ -4,18 +4,22 @@ import com.xdp.dto.BpBdInterface;
 import com.xdp.dto.PortalBiddingPackageInterface;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingPackage;
+import org.apache.commons.lang.SerializationUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import javax.persistence.PostLoad;
+import java.beans.Transient;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
 public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, String> {
+
     @Query(value = "select DISTINCT pa " +
             "from BiddingPackage pa " +
             "left join Share s " +

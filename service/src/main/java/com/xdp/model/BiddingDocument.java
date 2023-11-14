@@ -22,7 +22,7 @@ import java.util.Date;
 @Table(name = "bidding_document")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_document SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BiddingDocument extends PersistableEntity<String> {
+public class BiddingDocument extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")

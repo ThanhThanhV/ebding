@@ -11,6 +11,7 @@ import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
+import org.apache.commons.lang.SerializationUtils;
 import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
@@ -34,7 +35,7 @@ import java.util.stream.Stream;
 @Table(name = "bidding_package")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_package SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BiddingPackage extends PersistableEntity<String> {
+public class BiddingPackage extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
@@ -63,13 +64,14 @@ public class BiddingPackage extends PersistableEntity<String> {
     private BigDecimal totalAmount;
 
     //    giá trị gói thầu bằng chữ
+    @Column(columnDefinition = "nvarchar(4000)")
     private String totalAmountInWord;
 
     //    giá dự toán của gói thầu
     private BigDecimal estimatedCost;
 
     //    giá dự toán của gói thầu bằng chữ
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "nvarchar(4000)")
     private String estimatedCostInWord;
 
     //    goi thau duoc chia thanh nhieu goi

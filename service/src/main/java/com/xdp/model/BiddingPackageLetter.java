@@ -26,7 +26,7 @@ import java.util.Date;
 @Table(name = "bidding_package_letter")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_package_letter SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BiddingPackageLetter extends PersistableEntity<String> {
+public class BiddingPackageLetter extends ExPersistableEntity<String> {
 //    bang luu thong tin cua cong van moi chao thau, moi chao gia, bao cao cong van xin gia han
     @Id
     @GeneratedValue(generator = "uuid")

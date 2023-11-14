@@ -22,7 +22,7 @@ import javax.validation.constraints.NotNull;
 @Table(name = "history")
 @SQLDelete(sql = "UPDATE {h-schema}history SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class History extends PersistableEntity<String> {
+public class History extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")

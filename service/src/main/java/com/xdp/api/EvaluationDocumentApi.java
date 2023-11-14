@@ -103,7 +103,7 @@ public class EvaluationDocumentApi {
         return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetail(cid, uid, evaluationDocumentId));
     }
 
-    //Lấy thông tin chi tiết 1 tiêu chí đối với loại là Tổng họp đánh giá
+    //Lay thong tin chi tiet 1 tieu chi doi voi loai la tong hop danh gia
     @GetMapping("/final/{biddingCode}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.CREATE, EBidPermission.ADMIN})
     public ResponseEntity getByEvaluationFormIdByBiddingCodeFinal(@RequestHeader("cid") Long cid,

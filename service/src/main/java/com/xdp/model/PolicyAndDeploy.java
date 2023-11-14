@@ -23,7 +23,7 @@ import java.util.List;
 @Table(name = "policy_and_deploy")
 @SQLDelete(sql = "UPDATE {h-schema}policy_and_deploy  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class PolicyAndDeploy extends PersistableEntity<String> {
+public class PolicyAndDeploy extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid",strategy = GenerationType.AUTO)
     @GenericGenerator(name = "uuid", strategy = "uuid")

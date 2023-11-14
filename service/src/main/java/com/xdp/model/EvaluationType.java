@@ -22,7 +22,7 @@ import java.math.BigDecimal;
 @Table(name = "evaluation_type")
 @SQLDelete(sql = "UPDATE {h-schema}evaluation_type SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class EvaluationType extends PersistableEntity<String> {
+public class EvaluationType extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")

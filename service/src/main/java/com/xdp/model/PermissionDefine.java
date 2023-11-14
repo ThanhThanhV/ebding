@@ -27,7 +27,7 @@ import java.util.List;
 @Table(name = "permission_define")
 @SQLDelete(sql = "UPDATE {h-schema}permission_define  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class PermissionDefine extends PersistableEntity<String> {
+public class PermissionDefine extends ExPersistableEntity<String> {
     /**
      * phần này định nghĩa dữ liệu cấu trúc phân quyền
      * === list Quyền

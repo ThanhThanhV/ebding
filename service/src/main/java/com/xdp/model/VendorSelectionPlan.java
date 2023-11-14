@@ -23,7 +23,7 @@ import java.util.Date;
 @Table(name = "vendor_selection_plan")
 @SQLDelete(sql = "UPDATE {h-schema}vendor_selection_plan  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class VendorSelectionPlan extends PersistableEntity<String> {
+public class VendorSelectionPlan extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")

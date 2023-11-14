@@ -25,7 +25,7 @@ import java.math.BigDecimal;
 @Table(name = "vendor_selection_plan_part")
 @SQLDelete(sql = "UPDATE {h-schema}vendor_selection_plan_part  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class VendorSelectionPlanPart extends PersistableEntity<String> {
+public class VendorSelectionPlanPart extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")

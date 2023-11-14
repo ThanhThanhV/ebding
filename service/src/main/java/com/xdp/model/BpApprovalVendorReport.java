@@ -21,7 +21,7 @@ import javax.persistence.*;
 @Table(name = "bp_approval_vendor_report")
 @SQLDelete(sql = "UPDATE {h-schema}bp_approval_vendor_report SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BpApprovalVendorReport extends PersistableEntity<String> {
+public class BpApprovalVendorReport extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")

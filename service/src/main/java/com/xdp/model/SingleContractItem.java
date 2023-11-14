@@ -24,7 +24,7 @@ import java.util.Date;
 @Table(name = "single_contract_item")
 @SQLDelete(sql = "UPDATE {h-schema}single_contract_item  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class SingleContractItem extends PersistableEntity<String> {
+public class SingleContractItem extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
