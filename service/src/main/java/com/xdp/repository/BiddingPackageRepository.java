@@ -4,15 +4,12 @@ import com.xdp.dto.BpBdInterface;
 import com.xdp.dto.PortalBiddingPackageInterface;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingPackage;
-import org.apache.commons.lang.SerializationUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
-import javax.persistence.PostLoad;
-import java.beans.Transient;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -66,6 +63,22 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                     @Param("closeTimeStart") Date closeTimeStart,
                                     @Param("closeTimeEnd") Date closeTimeEnd,
                                     Pageable pageable);
+
+    @Query(value = "select DISTINCT pa " +
+            " from BiddingPackage pa " +
+            "inner join BiddingReport b " +
+            "on pa.code = b.biddingPackageCode " +
+            "left join PolicyDeployAndTeam p " +
+            "on p.status = 1 and  pa.code = p.biddingId " +
+            "where pa.companyId = :companyId" +
+            " and pa.biddingType IN :biddingTypes" +
+            " and (pa.totalAmount > 5000000000)" +
+            " and (pa.vendorSelectionMethod IN ('VSM_ONE_PHASE_ONE_BRIEFCASE','VSM_ONE_PHASE_TWO_BRIEFCASE'))" +
+            " and (p.deploymentTeamId ='TEAM_TYPE_EXPERT_LCNT_RESULT')" +
+            " and (b.state IN ('CONFIRM','APPROVED'))"
+    )
+    Page<BiddingPackage> findByBiddingTypeIn(@Param("companyId") Long companyId,
+                                             @Param("biddingTypes") List<String> biddingTypes, Pageable pageable);
 
     @Query(value = "select DISTINCT pa " +
             "from BiddingPackage pa " +
@@ -248,6 +261,7 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
                                   Pageable pageable);
 
     Optional<BiddingPackage> findByCompanyIdAndCodeAndStatus(Long companyId, String code, int status);
+
     List<BiddingPackage> findByCompanyIdAndStatusAndStateIn(Long companyId, int status, List<String> states);
 
     Optional<BiddingPackage> findByCodeAndStatus(String code, int status);
