@@ -75,13 +75,13 @@ public class MobileService extends BasePortalService implements Loggable {
                                             List<String> code, List<String> biddingType, List<String> vendorSelectionMethod,
                                             List<String> contractType, List<String> biddingPackageType, List<String> prNumbers,
                                             List<String> buyerCodes,
-                                            Integer canceled, Integer canCancel, Boolean canCreateDocumentary,
+                                            Integer canceled, Integer canCancel, Boolean canCreateDocumentary,Boolean hasPrOverPriceCeiling,
                                             Date closeTimeStart,
                                             Date closeTimeEnd,
                                             Integer sortRecord,
                                             Pageable pageable) {
         return biddingPackageService.filter(companyId, userId, query, state, partState, code, biddingType,
-                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel, canCreateDocumentary, closeTimeStart, closeTimeEnd, sortRecord, buyerCodes, pageable);
+                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel, canCreateDocumentary,hasPrOverPriceCeiling, closeTimeStart, closeTimeEnd, sortRecord, buyerCodes, pageable);
     }
 
     @Transactional(readOnly = true)

@@ -51,10 +51,11 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) Integer canceled,
                                  @RequestParam(required = false) Integer canCancel,
                                  @RequestParam(required = false) Boolean canCreateDocumentary,
+                                 @RequestParam(required = false) Boolean hasPrOverPriceCeiling,
                                  Pageable pageable) {
         return ResponseUtils.handlerSuccess(biddingPackageService.filter(companyId, userId, query, state, partState, code, biddingType,
                 vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled,
-                canCancel, canCreateDocumentary, closeTimeStart, closeTimeEnd, sortRecord,
+                canCancel, canCreateDocumentary,hasPrOverPriceCeiling, closeTimeStart, closeTimeEnd, sortRecord,
                 buyerCodes,
                 pageable));
     }

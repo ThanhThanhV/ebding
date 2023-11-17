@@ -148,7 +148,7 @@ public class BiddingPackageService implements Loggable {
     public Page<BiddingPackageDto> filter(Long companyId, String userId, String query, List<String> state, List<String> partState,
                                           List<String> code, List<String> biddingType, List<String> vendorSelectionMethod,
                                           List<String> contractType, List<String> biddingPackageType, List<String> prNumbers,
-                                          Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary,
+                                          Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling,
                                           Date closeTimeStart,
                                           Date closeTimeEnd,
                                           Integer sortRecord, List<String> buyerCodes,
@@ -237,6 +237,19 @@ public class BiddingPackageService implements Loggable {
                         start, end,
                         pageable);
             }
+            if (hasPrOverPriceCeiling != null && hasPrOverPriceCeiling) {
+                if (biddingType.stream().anyMatch(type ->
+                        type.equals(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name()) ||
+                                type.equals(BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()) ||
+                                type.equals(BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name()) ||
+                                type.equals(BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name()))) {
+                    pagedBiddingPackage = biddingPackageRepository.findByBiddingTypeIn(companyId, biddingType,
+                            pageable);
+                }
+//                else {
+//                    pagedBiddingPackage = new PageImpl<>(new ArrayList<>(), pageable, 0);
+//                }
+            }
         } else if (sortRecord == 1) {
             if (partState == null) {
                 pagedBiddingPackage = biddingPackageRepository.filterAsc(companyId, query, state, biddingType,
@@ -252,7 +265,6 @@ public class BiddingPackageService implements Loggable {
                         pageable);
             }
         } else pagedBiddingPackage = new PageImpl<>(new ArrayList<>(), pageable, 0);
-
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 
