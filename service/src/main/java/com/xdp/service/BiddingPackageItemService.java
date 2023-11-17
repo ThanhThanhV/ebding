@@ -83,6 +83,38 @@ public class BiddingPackageItemService implements Loggable {
         biddingPackageItemRepository.deleteAll(biddingPackageItems);
     }
 
+    private HashMap<String, BigDecimal> mapListOfObject(List<Object[]> items) {
+        if (items.isEmpty()) return new HashMap<>();
+
+        HashMap<String, BigDecimal> result = new HashMap<>();
+
+        for (Object[] item: items) {
+            result.put((String) item[0], (BigDecimal) item[1]);
+        }
+        
+        return result;
+    }
+
+    private HashMap<String, BigDecimal> getUnAvailablePrItemIds(List<Object[]> orgPrItem, List<Object[]> usedPrItem) {
+
+        HashMap<String, BigDecimal> orgItems = mapListOfObject(orgPrItem);
+        HashMap<String, BigDecimal> usedItems = mapListOfObject(usedPrItem);
+
+        HashMap<String, BigDecimal> resultItems = new HashMap<>();
+
+        for(Map.Entry<String, BigDecimal> entry : orgItems.entrySet()) {
+            if (usedItems.containsKey(entry.getKey())) {
+                resultItems.put(entry.getKey(), entry.getValue().subtract(resultItems.get(entry.getKey())));
+            }
+            else {
+                resultItems.put(entry.getKey(), entry.getValue());
+            }
+        }
+
+        return resultItems;
+    }
+
+
     private List<BiddingPackageItem> build(Long companyId, String actor, String biddingPackageCode,
                                            List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemCreateCommands) {
         // validate quantity available
@@ -90,20 +122,19 @@ public class BiddingPackageItemService implements Loggable {
                 BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand::getPrItemId
         ).collect(Collectors.toList());
 
-        List<Map<String, BigDecimal>> unAvailablePrItemIds = biddingPackageItemRepository.getUnAvailablePrItemIn(
-                companyId, prItemIds);
+        List<Object[]> orgPrItem = purchaseRequisitionItemRepository.getItemByQuantity(companyId, prItemIds);
+        List<Object[]> usedPrItem = biddingPackageItemRepository.getItemByUsedQuantity(companyId, prItemIds);
 
-        HashMap<String, BigDecimal> unAvailablePrItemKeyVal = new HashMap<>();
-        unAvailablePrItemIds.forEach(map -> {
-            unAvailablePrItemKeyVal.put(String.valueOf(map.get("id")), map.get("remain_quantity"));
-        });
+//        List<BiddingItemDto> usedPrItems = biddingPackageItemRepository.getAvailablePrItemIn(companyId, prItemIds);
+
+        HashMap<String, BigDecimal> availablePrItemKeyVal = getUnAvailablePrItemIds(orgPrItem, usedPrItem);
 
         // calculating
         Date now = Date.from(Instant.now());
         return itemCreateCommands.stream().map(item -> {
                     // validate
-                    if (unAvailablePrItemKeyVal.containsKey(item.getPrItemId())) {
-                        if (item.getQuantity().compareTo(unAvailablePrItemKeyVal.get(item.getPrItemId())) > 0) {
+                    if (availablePrItemKeyVal.containsKey(item.getPrItemId())) {
+                        if (item.getQuantity().compareTo(availablePrItemKeyVal.get(item.getPrItemId())) > 0) {
                             String errorMsg = MessageContext.getMessage("pr-item-unavailable", LocaleContextHolder.getLocale());
                             throw new BusinessException(errorMsg + " : " + item.getMaterialName());
                         }

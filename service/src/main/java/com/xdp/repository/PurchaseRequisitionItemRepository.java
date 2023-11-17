@@ -125,4 +125,14 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
             "and pr.status = 1) r", nativeQuery = true)
     List<PurchaseRequisitionItemInterface> findAvailablePrItemLimit(@Param("companyId") Long companyId,
                                                                     @Param("prItemIds") List<String> prItemIds);
+
+
+    @Query(value = "" +
+            "       SELECT bpi.id, bpi.quantity " +
+            "       from PurchaseRequisitionItem bpi " +
+            "       where bpi.companyId = :companyId " +
+            "       and bpi.id in (:prItemIds) " +
+            "")
+    List<Object[]> getItemByQuantity(@Param("companyId") Long companyId,
+                                     @Param("prItemIds") List<String> prItemIds);
 }

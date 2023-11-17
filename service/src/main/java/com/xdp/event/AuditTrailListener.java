@@ -22,13 +22,13 @@ public class AuditTrailListener {
 
     @PostPersist
     private <E extends ExPersistableEntity> void afterCreate(E entity) {
-        StaticContextAccessor.getBean(HistoryService.class).auditLog(entity.getCompanyId(), entity.getUpdateBy(), Constants.ACTION_ADD, entity);
+//        StaticContextAccessor.getBean(HistoryService.class).auditLog(entity.getCompanyId(), entity.getUpdateBy(), Constants.ACTION_ADD, entity);
     }
 
     @PostUpdate
 //    @PostRemove
     private <E extends ExPersistableEntity> void afterAnyUpdate(E entity) {
 //        log.info("[Entity AUDIT] add/update/delete complete for user: " + entity.getId());
-        StaticContextAccessor.getBean(HistoryService.class).auditLog(entity.getCompanyId(), entity.getUpdateBy(), Constants.ACTION_UPDATE, entity);
+//        StaticContextAccessor.getBean(HistoryService.class).auditLog(entity.getCompanyId(), entity.getUpdateBy(), Constants.ACTION_UPDATE, entity);
     }
 }
