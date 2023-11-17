@@ -14,6 +14,17 @@ import javax.persistence.Transient;
 public abstract class ExPersistableEntity<ID> extends PersistableEntity<ID> {
     @Transient
     private transient ExPersistableEntity savedState;
+//    @Transient
+//    protected transient String auditPrimaryKey = "id";
+//    @Transient
+//    protected transient String auditParentRefKey = null;
+    public String getAuditPrimaryKey() {
+        return (String) this.getId();
+    }
+
+    public String getAuditParentRefKey() {
+        return null;
+    }
 
     // @PostConstruct
     @PostLoad
@@ -36,4 +47,12 @@ public abstract class ExPersistableEntity<ID> extends PersistableEntity<ID> {
 
         }
     }
+
+//    public String getAuditPrimaryKey() {
+//        return this.auditPrimaryKey;
+//    }
+//
+//    public String getAuditParentRefKey() {
+//        return this.auditParentRefKey;
+//    }
 }

@@ -14,7 +14,7 @@ import org.hibernate.annotations.Where;
 import javax.persistence.*;
 import java.math.BigDecimal;
 
-//@EntityListeners(AuditTrailListener.class)
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -60,4 +60,9 @@ public class BiddingPackageItem extends ExPersistableEntity<String> {
     private BigDecimal pricePerUnit;
     private BigDecimal pricePerUnitNew;
     private String state; // trạng thái, mặc định các trạng thái null: BiddingPackageItemEnum
+
+    @Override
+    public String getAuditParentRefKey() {
+        return this.getBiddingPackageCode();
+    }
 }

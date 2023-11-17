@@ -63,7 +63,7 @@ public class HistoryService extends BaseService<History, String, HistoryReposito
         }
         else {
             diffs = ObjectDiff.compare(((ExPersistableEntity) entity).getSavedState(), entity);
-//            if (diffs == null) return;
+            if (diffs == null) return;
 
             action = checkAction(diffs);
         }
@@ -73,11 +73,13 @@ public class HistoryService extends BaseService<History, String, HistoryReposito
                 .companyId(companyId)
                 .content(gson.toJson(diffs))
                 .refType(entity.getClass().getSimpleName())
-                .refId((String) entity.getId())
+                .refId(entity.getAuditPrimaryKey())
+                .parentRef(entity.getAuditParentRefKey())
                 .action(action)
                 .createBy(userId)
                 .updateBy(userId)
                 .build();
-        repository.save(history);
+        History newHistory = repository.save(history);
+        log.info(String.format("Log history for object (%s, %s)", newHistory.getClass().getSimpleName(), newHistory.getId()));
     }
 }

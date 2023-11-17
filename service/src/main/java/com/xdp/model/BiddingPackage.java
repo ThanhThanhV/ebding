@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-//@EntityListeners(AuditTrailListener.class)
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -227,6 +227,11 @@ public class BiddingPackage extends ExPersistableEntity<String> {
 
     // tham chiếu tới gói thầu gốc khi gia hạn
     private String refOtherBiddingPackageCode;
+
+    @Override
+    public String getAuditPrimaryKey() {
+        return (String) this.getCode();
+    }
 
     public String getPath() {
         if (this.getFolderPath() != null) return this.getFolderPath();
