@@ -772,7 +772,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     poHeader.setLocation2("");
                 } else {
                     poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, 70));
-                    poHeader.setLocation2(singleContract.getLocationRecieve().substring(79));
+                    poHeader.setLocation2(singleContract.getLocationRecieve().substring(70, locationLength));
                 }
             }
 
