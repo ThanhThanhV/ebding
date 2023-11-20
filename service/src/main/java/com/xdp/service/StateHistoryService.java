@@ -51,16 +51,4 @@ public class StateHistoryService extends BaseService<StateHistory, String, State
             throw new BusinessException(BusinessCode.request_error);
         }
     }
-
-    @Transactional(readOnly = true)
-    public Page<StateHistoryDto> historyCriteria(Long companyId, String state, String refId, Pageable pageable) {
-
-//        Page <StateHistory> histories = repository.filter(companyId,refId,state,pageable);
-        Page<StateHistory> stateHistories = repository.findByCompanyIdAndStateAndRefId(companyId,state,refId,pageable);
-
-
-        List<StateHistoryDto> dtos = MapperUtils.map(stateHistories.getContent(), StateHistoryDto.class);
-
-        return new PageImpl<>(dtos,pageable,stateHistories.getTotalElements());
-    }
 }

@@ -80,5 +80,6 @@ public class BiddingReport extends ExPersistableEntity<String> {
     private String evaluationMethods; //phương pháp đánh giá
     @Column(columnDefinition = "nvarchar(3000)")
     private String supplement;  // căn cứ bổ sung
+    private String codeTBMT;
 
 }

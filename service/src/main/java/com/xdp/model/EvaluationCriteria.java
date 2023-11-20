@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -12,6 +13,7 @@ import org.hibernate.annotations.Where;
 
 import javax.persistence.*;
 
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -85,4 +87,14 @@ public class EvaluationCriteria extends ExPersistableEntity<String> {
 
     private Integer number;
     private Integer belong;
+
+    @Override
+    public String getAuditPrimaryKey() {
+        return (String) this.getEvaluationTypeId();
+    }
+
+    @Override
+    public String getAuditParentRefKey() {
+        return this.getId();
+    }
 }
