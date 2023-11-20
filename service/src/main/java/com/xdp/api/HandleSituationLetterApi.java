@@ -13,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 @RestController
@@ -98,9 +99,11 @@ public class HandleSituationLetterApi {
                                                  @RequestParam(required = false) Boolean negotiateInvitation){
         try {
             Set<String> methods = Set.of(method);
-            return ResponseUtils.handlerSuccess(handleSituationLetterService.filterByBiddingPackageV2
-                    (companyId, code,  methods, categoryCode, negotiateInvitation, state));
-        } catch (Exception ex) {
+            List<String> states = state == null ? null : List.of(state);
+            return ResponseUtils.handlerSuccess(handleSituationLetterService.filterByBiddingPackageV2(
+                    companyId, code,  methods, categoryCode, negotiateInvitation, states));
+        }
+        catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
     }

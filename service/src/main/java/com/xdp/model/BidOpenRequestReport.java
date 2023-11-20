@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -12,7 +13,7 @@ import org.hibernate.annotations.Where;
 
 import javax.persistence.*;
 import java.util.Date;
-
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -22,7 +23,7 @@ import java.util.Date;
 @Table(name = "bid_open_request_report")
 @SQLDelete(sql = "UPDATE {h-schema}bid_open_request_report SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BidOpenRequestReport extends PersistableEntity<String> {
+public class BidOpenRequestReport extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")

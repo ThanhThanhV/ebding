@@ -112,9 +112,10 @@ public class MobileApi {
                                  @RequestParam(required = false) Integer canceled,
                                  @RequestParam(required = false) Integer canCancel,
                                  @RequestParam(required = false) Boolean canCreateDocumentary,
+                                 @RequestParam(required = false) Boolean hasPrOverPriceCeiling,
                                  Pageable pageable) {
         return ResponseUtils.handlerSuccess(mobileService.filterBP(companyId, userId, query, state, partState, code, biddingType,
-                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, canceled, canCancel, canCreateDocumentary, closeTimeStart, closeTimeEnd, sortRecord, pageable));
+                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, canceled, canCancel, canCreateDocumentary,hasPrOverPriceCeiling, closeTimeStart, closeTimeEnd, sortRecord, pageable));
     }
 
     @GetMapping("/bidding-package/{code}")

@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -12,6 +13,7 @@ import org.hibernate.annotations.Where;
 
 import javax.persistence.*;
 
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -21,7 +23,7 @@ import javax.persistence.*;
 @Table(name = "evaluation_criteria")
 @SQLDelete(sql = "UPDATE {h-schema}evaluation_criteria SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class EvaluationCriteria extends PersistableEntity<String> {
+public class EvaluationCriteria extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
@@ -85,4 +87,9 @@ public class EvaluationCriteria extends PersistableEntity<String> {
 
     private Integer number;
     private Integer belong;
+
+    @Override
+    public String getAuditParentRefKey() {
+        return this.getEvaluationTypeId();
+    }
 }

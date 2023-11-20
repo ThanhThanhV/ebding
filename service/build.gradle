@@ -42,4 +42,5 @@ dependencies {
 }
 compileJava {
     options.compilerArgs << "-parameters"
+    //options.compilerArgs << "-encoding=UTF-8"
 }

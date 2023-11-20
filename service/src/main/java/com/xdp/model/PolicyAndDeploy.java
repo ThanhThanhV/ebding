@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -13,7 +14,7 @@ import org.hibernate.annotations.Where;
 import javax.persistence.*;
 import java.util.Date;
 import java.util.List;
-
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -23,7 +24,7 @@ import java.util.List;
 @Table(name = "policy_and_deploy")
 @SQLDelete(sql = "UPDATE {h-schema}policy_and_deploy  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class PolicyAndDeploy extends PersistableEntity<String> {
+public class PolicyAndDeploy extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid",strategy = GenerationType.AUTO)
     @GenericGenerator(name = "uuid", strategy = "uuid")

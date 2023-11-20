@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -12,7 +13,7 @@ import org.hibernate.annotations.Where;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
-
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -22,7 +23,7 @@ import java.math.BigDecimal;
 @Table(name = "purchase_requisition_item")
 @SQLDelete(sql = "UPDATE {h-schema}purchase_requisition_item  SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class PurchaseRequisitionItem extends PersistableEntity<String> {
+public class PurchaseRequisitionItem extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
@@ -53,4 +54,9 @@ public class PurchaseRequisitionItem extends PersistableEntity<String> {
     private String prNumber;
     private String divisionRefNo;
     private String statusItem;
+
+    @Override
+    public String getAuditParentRefKey() {
+        return this.getPurchaseRequisitionId();
+    }
 }

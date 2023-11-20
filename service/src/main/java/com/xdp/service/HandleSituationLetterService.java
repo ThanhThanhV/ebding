@@ -196,7 +196,8 @@ public class HandleSituationLetterService implements Loggable {
 
     @Transactional(readOnly = true)
     public List<HandleSituationLetterDto> filterByBiddingPackageV2(Long companyId, String biddingPackageCode,
-                                                                   Set<String> methods, String categoryCode, Boolean negotiateInvitation, String state) {
+                                                                   Set<String> methods, String categoryCode,
+                                                                   Boolean negotiateInvitation, List<String> state) {
 
         BiddingPackage biddingPackage = StaticContextAccessor.getBean(BiddingPackageRepository.class)
                 .findByCompanyIdAndCode(companyId, biddingPackageCode).orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
@@ -213,12 +214,12 @@ public class HandleSituationLetterService implements Loggable {
             dto = List.of(HandleSituationLetterDto.builder().build());
         }
         else {
-            if (StringUtils.isEmpty(state)) {
+            if (state != null && state.isEmpty()) {
                 state = null;
             }
 
-            List<HandleSituationLetter> handleSituationLetters = handleSituationLetterRepository.filter
-                    (biddingPackageCode, Constants.ENTITY_ACTIVE, state);
+            List<HandleSituationLetter> handleSituationLetters = handleSituationLetterRepository.filter(
+                    biddingPackageCode, Constants.ENTITY_ACTIVE, state);
 
             if (handleSituationLetters.isEmpty()) {
                 throw new BusinessException("handle_situation_letter_not_send");
@@ -253,7 +254,7 @@ public class HandleSituationLetterService implements Loggable {
     @Transactional(readOnly = true)
     public List<HsLetterShortDto> filterVendorsByBiddingPackage(Long companyId, String biddingPackageCode,
                                                                 String method, String categoryCode, Boolean negotiateInvitation,
-                                                                String state, String order, String groupVersion) {
+                                                                List<String> states, String order, String groupVersion) {
         if (StringUtils.isEmpty(order)) {
             order = "desc";
         }
@@ -268,7 +269,8 @@ public class HandleSituationLetterService implements Loggable {
             methods = Set.of(method);
         }
 
-        List<HandleSituationLetterDto> dto = filterByBiddingPackageV2(companyId, biddingPackageCode, methods, categoryCode, negotiateInvitation, state);
+        List<HandleSituationLetterDto> dto = filterByBiddingPackageV2(companyId, biddingPackageCode, methods,
+                categoryCode, negotiateInvitation, states);
 
         List<HandleSituationVendor> vendors = new ArrayList<>();
         for (HandleSituationLetterDto item : dto) {
@@ -330,6 +332,15 @@ public class HandleSituationLetterService implements Loggable {
             return shortDtos.stream().filter(o -> o.getGroupVersion().equals(finalGroupVersion)).collect(Collectors.toList());
         }
         return shortDtos;
+    }
+
+    @Transactional(readOnly = true)
+    public List<HsLetterShortDto> filterVendorsByBiddingPackage(Long companyId, String biddingPackageCode,
+                                                                String method, String categoryCode, Boolean negotiateInvitation,
+                                                                String state, String order, String groupVersion) {
+        List<String> states = state == null ? null : List.of(state);
+        return filterVendorsByBiddingPackage(companyId, biddingPackageCode, method, categoryCode, negotiateInvitation,
+                states, order, groupVersion);
     }
 
     @Transactional
@@ -622,23 +633,28 @@ public class HandleSituationLetterService implements Loggable {
         map.put("situation", "RE_OFFER");
         map.put("situationState", List.of("CONFIRMED", "FEED_BACK"));
         map.put("hasFeedBack", 1);
+
         List<BiddingPackageVendorDto> vendorDtos = biddingPackageVendorService.filterRelateQuotationDoc(companyId, userId, map);
         if (vendorDtos.isEmpty()) {
             throw new BusinessException("vendor_submit_quotation_doc_empty");
         }
-        List<HsLetterShortDto> shortDtos = filterVendorsByBiddingPackage
-                (companyId, biddingPackageCode, "RE_OFFER",
-                        "PROPOSE", null, HsStateEnum.SENT.getValue(), "asc", groupVersion);
+
+        List<HsLetterShortDto> shortDtos = filterVendorsByBiddingPackage(companyId, biddingPackageCode, "RE_OFFER",
+                "PROPOSE", null, List.of(HsStateEnum.SENT.getValue(), HsStateEnum.APPROVED.getValue()),
+                "asc", groupVersion);
+
         if (shortDtos.isEmpty()) {
             throw new BusinessException("negotate_vendor_empty");
         }
+
         if (vendorDtos.isEmpty()) {
             return new ArrayList<>();
         }
-        List<HsLetterShortDto> finalResult = shortDtos;
-        for (HsLetterShortDto item : finalResult) {
+
+        for (HsLetterShortDto item : shortDtos) {
             item.setReOfferVendors(new ArrayList<>());
         }
+
         for (BiddingPackageVendorDto item : vendorDtos) {
             for (HsLetterShortDto shortItem : shortDtos) {
                 if (CompareUtil.compare(item.getGroupVersion(), shortItem.getGroupVersion())) {
@@ -646,8 +662,9 @@ public class HandleSituationLetterService implements Loggable {
                 }
             }
         }
-        return finalResult.stream()
-                .filter(o -> o.getReOfferVendors().size() > 0)
+
+        return shortDtos.stream()
+                .filter(o -> !o.getReOfferVendors().isEmpty())
                 .collect(Collectors.toList());
     }
 

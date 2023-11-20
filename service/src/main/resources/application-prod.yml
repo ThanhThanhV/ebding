@@ -85,8 +85,9 @@ cache:
   expries: 5
   expireAfter: write
 nspace:
+  rawException: true
   receiveMails: '{"monitor":"hsdauthau@bsr.com.vn","to":"vudc@bsr.com.vn,nhatdm@bsr.com.vn,kienhv@bsr.com.vn","cc":"", "bcc": ""}'
-  helpDeskMails: '{"monitor":"servicedesk@bsr.com.vn,phuongtt@ngs.com.vn"}'
+  helpDeskMails: '{"monitor":"servicedesk@bsr.com.vn"}'
   tenant:
     service: true
     default: true

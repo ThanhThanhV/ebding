@@ -25,7 +25,7 @@ public interface HandleSituationLetterRepository  extends BaseRepo<HandleSituati
             "where " +
             " hsl.biddingPackageCode = :biddingPackageCode " +
             "and hsl.status = :status " +
-            "and ( hsl.state = :state or coalesce(:state, '#') = '#') " +
+            "and ( hsl.state in (:state) or coalesce(:state, '#') = '#') " +
             "order by hsl.createDate desc")
-    List<HandleSituationLetter> filter(String biddingPackageCode, int status, String state);
+    List<HandleSituationLetter> filter(String biddingPackageCode, int status, List<String> state);
 }

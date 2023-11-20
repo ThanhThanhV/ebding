@@ -3,6 +3,7 @@ package com.xdp.service;
 import camundajar.impl.com.google.gson.Gson;
 import camundajar.impl.scala.util.parsing.json.JSONObject;
 import com.xdp.dto.HistoryDto;
+import com.xdp.dto.StateHistoryDto;
 import com.xdp.ebiddinglib.services.dto.ObjectChangeDto;
 import com.xdp.ebiddinglib.utils.enums.ObjectDiff;
 import com.xdp.extern.EofficeService;
@@ -14,7 +15,9 @@ import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackage;
+import com.xdp.model.ExPersistableEntity;
 import com.xdp.model.History;
+import com.xdp.model.StateHistory;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.HistoryRepository;
 import com.xdp.utils.constant.Constants;
@@ -23,7 +26,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,26 +47,53 @@ public class HistoryService extends BaseService<History, String, HistoryReposito
         return new PageImpl<>(dtos, pageable, histories.getTotalElements());
     }
 
-    public <E extends PersistableEntity> void auditLog(Long companyId, String userId, String action, E entity) {
-        log.info("===========> auditLog");
-        HashMap<String, Class<?>> map = new HashMap<>(){{
-            put("BiddingPackage", BiddingPackageRepository.class);
-        }};
-        if (map.containsKey(entity.getClass().getSimpleName()) ) {
-            PersistableEntity oldEntity = StaticContextAccessor.getBean(BiddingPackageRepository.class).findById((String) entity.getId()).orElseThrow(null);
-            List<ObjectChangeDto> diffs = ObjectDiff.compare(oldEntity, entity);
+    public String checkAction(List<ObjectChangeDto> diffs) {
+        if (diffs == null) return null;
+        for(ObjectChangeDto diff: diffs) {
+            if (diff.getFieldName().equals("status") && diff.getNewValue().equals(Constants.ENTITY_INACTIVE)) {
+                return Constants.ACTION_DELETE;
+            }
+        }
+        return Constants.ACTION_UPDATE;
+    }
 
+    public <E extends ExPersistableEntity> void auditLog(Long companyId, String userId, String action, E entity) {
+        log.info("===========> auditLog");
+        List<ObjectChangeDto> diffs;
+
+        if (action.equals(Constants.ACTION_ADD)) {
+            diffs = new ArrayList<>();
+        }
+        else {
+            diffs = ObjectDiff.compare(((ExPersistableEntity) entity).getSavedState(), entity);
             if (diffs == null) return;
 
-            /*Gson gson = new Gson();
-            History history = History.builder()
-                    .content(gson.toJson(diffs))
-                    .refType(entity.getClass().getSimpleName())
-                    .refId((String) entity.getId())
-                    .action(action)
-                    .createBy(userId)
-                    .build();
-            repository.save(history);*/
+            action = checkAction(diffs);
         }
+
+        Gson gson = new Gson();
+        History history = History.builder()
+                .companyId(companyId)
+                .content(gson.toJson(diffs))
+                .refType(entity.getClass().getSimpleName())
+                .refId(entity.getAuditPrimaryKey())
+                .parentRef(entity.getAuditParentRefKey())
+                .action(action)
+                .createBy(userId)
+                .updateBy(userId)
+                .build();
+        History newHistory = repository.save(history);
+        log.info(String.format("Log history for object (%s, %s)", newHistory.getClass().getSimpleName(), newHistory.getId()));
     }
+
+    @Transactional(readOnly = true)
+    public Page<HistoryDto> historyEvaluation(Long companyId, String parentRef, Pageable pageable) {
+
+        Page<History> stateHistories = repository.findByCompanyIdAndParentRefOrderByModifiedDateDesc(companyId,parentRef,pageable);
+
+        List<HistoryDto> dtos = MapperUtils.map(stateHistories.getContent(), HistoryDto.class);
+
+        return new PageImpl<>(dtos,pageable,stateHistories.getTotalElements());
+    }
+
 }

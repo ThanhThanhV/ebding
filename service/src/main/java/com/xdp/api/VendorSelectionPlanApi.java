@@ -197,7 +197,6 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess(vspPartService.calculatePrice(companyId, actorId, id, vendorId, reOffer, type));
     }
 
-    //    api lấy thông tin liên quan đấu thầu của phần điều chỉnh dự toán => lấy từ hồ sơ nhà thầu hoặc hiệu chỉnh báo giá
     @GetMapping("/bidding-package/{code}/enquire-quotation-info")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity enquireQuotationInfo(@RequestHeader("cid") Long companyId,
@@ -231,8 +230,6 @@ public class VendorSelectionPlanApi {
         return ResponseUtils.handlerSuccess();
     }
 
-    //    api lấy thông tin báo giá của nhà thầu kiến nghị trúng thầu ở biên bản đàm phán để tạo
-//    tờ trình, phê duyệt kết quả lựa chọn nhà thầu
     @GetMapping("/bidding-package/{code}/contractor-selection-result")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findQuotationForContractorSelectionResult(@RequestHeader("cid") Long companyId,

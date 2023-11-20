@@ -42,7 +42,7 @@ public class BpPartService implements Loggable {
     }
 
     @Transactional
-    public void baseChangeState(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> commands,
+    public Object baseChangeState(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> commands,
                                 List<String> states) {
 
         List<BiddingPackagePart> biddingPackageParts = bpPartRepository.getByCompanyIdAndBiddingPackageCodeAndStates(
@@ -65,15 +65,17 @@ public class BpPartService implements Loggable {
             }
         }
         bpPartRepository.saveAll(biddingPackageParts);
+
+        return biddingPackageParts;
     }
 
     @Transactional
-    public void changeState(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> commands){
-        baseChangeState(companyId, biddingPackageCode, commands, null);
+    public Object changeState(Long companyId, String biddingPackageCode, List<BpPartCreateUpdateCommand> commands){
+        return baseChangeState(companyId, biddingPackageCode, commands, null);
     }
 
     @Transactional
-    public void changeStateByStates(Long companyId, String biddingPackageCode, List<String> states, String nexState){
+    public Object changeStateByStates(Long companyId, String biddingPackageCode, List<String> states, String nexState){
         List<BiddingPackagePart> biddingPackageParts = bpPartRepository.getByCompanyIdAndBiddingPackageCodeAndStates(
                 companyId, biddingPackageCode, states);
 
@@ -90,6 +92,8 @@ public class BpPartService implements Loggable {
             applicationEventPublisher.publishEvent(new AsyncChangeStateEvent(this, companyId, 0, "AsyncChangeStateEvent", changeCmd));
         }
         bpPartRepository.saveAll(biddingPackageParts);
+
+        return biddingPackageParts;
     }
 
     @Transactional

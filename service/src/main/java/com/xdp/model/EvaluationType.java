@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -13,6 +14,7 @@ import org.hibernate.annotations.Where;
 import javax.persistence.*;
 import java.math.BigDecimal;
 
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -22,7 +24,7 @@ import java.math.BigDecimal;
 @Table(name = "evaluation_type")
 @SQLDelete(sql = "UPDATE {h-schema}evaluation_type SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class EvaluationType extends PersistableEntity<String> {
+public class EvaluationType extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
@@ -51,4 +53,13 @@ public class EvaluationType extends PersistableEntity<String> {
     private BigDecimal financialResourceAmount;
 //    so thu tu
     private Integer number;
+// muc diem toi thieu
+    private String minimumScore;
+// muc diem toi da
+    private String maximumScore;
+
+    @Override
+    public String getAuditParentRefKey() {
+        return this.getEvaluationFormId();
+    }
 }

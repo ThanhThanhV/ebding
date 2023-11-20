@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -13,7 +14,7 @@ import org.hibernate.annotations.Where;
 
 import javax.persistence.*;
 import java.util.Date;
-
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -23,7 +24,7 @@ import java.util.Date;
 @Table(name = "bidding_report")
 @SQLDelete(sql = "UPDATE {h-schema}bidding_report SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class BiddingReport extends PersistableEntity<String> {
+public class BiddingReport extends ExPersistableEntity<String> {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
@@ -80,5 +81,6 @@ public class BiddingReport extends PersistableEntity<String> {
     private String evaluationMethods; //phương pháp đánh giá
     @Column(columnDefinition = "nvarchar(3000)")
     private String supplement;  // căn cứ bổ sung
+    private String codeTBMT;
 
 }
