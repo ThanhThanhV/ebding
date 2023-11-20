@@ -3,6 +3,7 @@ package com.xdp.service;
 import camundajar.impl.com.google.gson.Gson;
 import camundajar.impl.scala.util.parsing.json.JSONObject;
 import com.xdp.dto.HistoryDto;
+import com.xdp.dto.StateHistoryDto;
 import com.xdp.ebiddinglib.services.dto.ObjectChangeDto;
 import com.xdp.ebiddinglib.utils.enums.ObjectDiff;
 import com.xdp.extern.EofficeService;
@@ -16,6 +17,7 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.ExPersistableEntity;
 import com.xdp.model.History;
+import com.xdp.model.StateHistory;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.HistoryRepository;
 import com.xdp.utils.constant.Constants;
@@ -24,6 +26,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -82,4 +85,15 @@ public class HistoryService extends BaseService<History, String, HistoryReposito
         History newHistory = repository.save(history);
         log.info(String.format("Log history for object (%s, %s)", newHistory.getClass().getSimpleName(), newHistory.getId()));
     }
+
+    @Transactional(readOnly = true)
+    public Page<HistoryDto> historyEvaluation(Long companyId, String parentRef, Pageable pageable) {
+
+        Page<History> stateHistories = repository.findByCompanyIdAndParentRefOrderByModifiedDateDesc(companyId,parentRef,pageable);
+
+        List<HistoryDto> dtos = MapperUtils.map(stateHistories.getContent(), HistoryDto.class);
+
+        return new PageImpl<>(dtos,pageable,stateHistories.getTotalElements());
+    }
+
 }

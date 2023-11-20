@@ -12,6 +12,7 @@ import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
 import javax.persistence.*;
+
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -40,6 +41,6 @@ public class EvaluationForm extends ExPersistableEntity<String> {
 
     @Override
     public String getAuditParentRefKey() {
-        return this.getBiddingForm();
+        return this.getBiddingCode();
     }
 }

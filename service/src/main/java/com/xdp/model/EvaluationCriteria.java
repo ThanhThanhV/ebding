@@ -12,6 +12,7 @@ import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
 import javax.persistence.*;
+
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -89,6 +90,6 @@ public class EvaluationCriteria extends ExPersistableEntity<String> {
 
     @Override
     public String getAuditParentRefKey() {
-        return this.getEvaluationId();
+        return this.getEvaluationTypeId();
     }
 }

@@ -13,6 +13,7 @@ import org.hibernate.annotations.Where;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
+
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -52,9 +53,13 @@ public class EvaluationType extends ExPersistableEntity<String> {
     private BigDecimal financialResourceAmount;
 //    so thu tu
     private Integer number;
+// muc diem toi thieu
+    private String minimumScore;
+// muc diem toi da
+    private String maximumScore;
 
     @Override
     public String getAuditParentRefKey() {
-        return this.getEvaluationId();
+        return this.getEvaluationFormId();
     }
 }

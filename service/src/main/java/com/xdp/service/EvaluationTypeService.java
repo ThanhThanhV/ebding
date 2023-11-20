@@ -288,6 +288,8 @@ public class EvaluationTypeService implements Loggable {
                         .evaluationCode(command.getEvaluationCode())
                         .totalScore(command.getTotalScore())
                         .number(command.getNumber())
+                        .maximumScore(command.getMaximumScore())
+                        .minimumScore(command.getMinimumScore())
                         .createBy(actorId)
                         .build();
             } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTC.getValue())) {
@@ -393,6 +395,8 @@ public class EvaluationTypeService implements Loggable {
                     .totalScore(command.getTotalScore())
                     .score(command.getScore())
                     .number(command.getNumber())
+                    .maximumScore(command.getMaximumScore())
+                    .minimumScore(command.getMinimumScore())
                     .createBy(actorId)
                     .build();
         }
@@ -445,6 +449,8 @@ public class EvaluationTypeService implements Loggable {
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
                 evaluationType.setScore(command.getScore());
                 evaluationType.setMinScore(command.getMinScore());
+                evaluationType.setMaximumScore(command.getMaximumScore());
+                evaluationType.setMinimumScore(command.getMinimumScore());
                 evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
                 evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
                 evaluationType.setTotalScore(command.getTotalScore());
@@ -478,6 +484,8 @@ public class EvaluationTypeService implements Loggable {
             evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
             evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
             evaluationType.setMinScore(command.getMinScore());
+            evaluationType.setMaximumScore(command.getMaximumScore());
+            evaluationType.setMinimumScore(command.getMinimumScore());
             evaluationType.setTotalScore(command.getTotalScore());
             evaluationType.setScore(command.getScore());
         }
