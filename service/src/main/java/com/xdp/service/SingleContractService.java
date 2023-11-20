@@ -766,12 +766,12 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             }
 
             if (singleContract.getLocationRecieve() != null) {
-                int locationLength = singleContract.getLocationRecieve().length() - 1;
+                int locationLength = singleContract.getLocationRecieve().length();
                 if (locationLength < 70) {
                     poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, locationLength));
                     poHeader.setLocation2("");
                 } else {
-                    poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, 69));
+                    poHeader.setLocation1(singleContract.getLocationRecieve().substring(0, 70));
                     poHeader.setLocation2(singleContract.getLocationRecieve().substring(79));
                 }
             }
