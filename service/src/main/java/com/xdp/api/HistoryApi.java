@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.ebidding.response.EbiddingResponse;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
@@ -33,5 +34,18 @@ public class HistoryApi extends BaseApi<History, String> {
             return ResponseUtils.handlerException(ex);
         }
     }
-}
 
+    @GetMapping("/evaluation-history")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity historyEvaluation(@RequestHeader("cid") Long companyId,
+//                                                    @RequestParam("state") String state,
+                                            @RequestParam("parentRef") String parentRef,
+                                            Pageable pageable
+    ) {
+        try {
+            return ResponseUtils.handlerSuccess(historyService.historyEvaluation(companyId, parentRef, pageable));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+}

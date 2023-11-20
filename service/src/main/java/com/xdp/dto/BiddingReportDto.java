@@ -40,6 +40,7 @@ public class BiddingReportDto {
     private String reportNumber;
     private String evaluationMethods;
     private String supplement;
+    private String codeTBMT;
 
     public List<DecideDto> getDecisions() {
         try {

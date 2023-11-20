@@ -27,6 +27,4 @@ public interface StateHistoryRepository extends BaseRepo<StateHistory, String> {
                               @Param("state") String state,
                               Pageable pageable);
 
-
-    Page<StateHistory> findByCompanyIdAndStateAndRefId(Long companyId,String state, String refId,Pageable pageable);
 }

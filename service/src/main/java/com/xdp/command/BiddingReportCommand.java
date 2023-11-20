@@ -42,4 +42,5 @@ public class BiddingReportCommand implements Serializable {
     private String reportNumber;
     private String evaluationMethods;
     private String supplement;
+    private String codeTBMT;
 }
