@@ -87,9 +87,9 @@ public class HistoryService extends BaseService<History, String, HistoryReposito
     }
 
     @Transactional(readOnly = true)
-    public Page<HistoryDto> historyEvaluation(Long companyId, String parentRef, Pageable pageable) {
+    public Page<HistoryDto> historyEvaluation(Long companyId, String parentRef,String refId, Pageable pageable) {
 
-        Page<History> stateHistories = repository.findByCompanyIdAndParentRefOrderByModifiedDateDesc(companyId,parentRef,pageable);
+        Page<History> stateHistories = repository.findByCompanyIdAndParentRefAndRefId(companyId,parentRef,refId,pageable);
 
         List<HistoryDto> dtos = MapperUtils.map(stateHistories.getContent(), HistoryDto.class);
 
