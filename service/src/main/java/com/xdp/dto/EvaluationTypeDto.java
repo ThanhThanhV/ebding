@@ -48,4 +48,6 @@ public class EvaluationTypeDto {
     private String updateBy;
     private Date modifiedDate;
     private Long version;
+    private String minimumScore;
+    private String maximumScore;
 }
