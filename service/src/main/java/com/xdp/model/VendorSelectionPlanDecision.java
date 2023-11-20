@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -11,7 +12,7 @@ import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
 import javax.persistence.*;
-
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -36,4 +37,9 @@ public class VendorSelectionPlanDecision extends ExPersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(500)")
     private String decision;
     private String type;
+
+    @Override
+    public String getAuditParentRefKey() {
+        return this.getVendorSelectionPlanId();
+    }
 }

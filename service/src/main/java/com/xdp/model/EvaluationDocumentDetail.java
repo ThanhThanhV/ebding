@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -12,7 +13,7 @@ import org.hibernate.annotations.Where;
 
 import javax.persistence.*;
 import java.math.BigDecimal;
-
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -43,4 +44,9 @@ public class EvaluationDocumentDetail extends ExPersistableEntity<String> {
     private String keyFinance;
     private String partCode;
     private Integer belong;
+
+    @Override
+    public String getAuditParentRefKey() {
+        return this.getEvaluationDocumentId();
+    }
 }

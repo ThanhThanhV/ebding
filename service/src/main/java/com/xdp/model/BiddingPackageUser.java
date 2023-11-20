@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.utils.enums.PolicyScopeEnum;
 import com.xdp.utils.enums.RoleTypeEnum;
@@ -16,7 +17,7 @@ import org.hibernate.annotations.Where;
 import javax.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
-
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder

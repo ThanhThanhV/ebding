@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,12 +11,9 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 import java.math.BigDecimal;
-
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -37,4 +35,9 @@ public class VendorSelectionPlanPart extends ExPersistableEntity<String> {
     private BigDecimal generalTaxAmount;
     private BigDecimal generalTotalAmount;
     private BigDecimal finalTotalAmount; // là giá sau cùng, bao gồm sau điều chỉnh dự toán, mặc định bằng giá generalTotalAmount
+
+    @Override
+    public String getAuditParentRefKey() {
+        return this.getVendorSelectionPlanId();
+    }
 }

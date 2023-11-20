@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,11 +11,9 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.Entity;
-import javax.persistence.GeneratedValue;
-import javax.persistence.Id;
-import javax.persistence.Table;
+import javax.persistence.*;
 
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -32,4 +31,9 @@ public class BiddingPackagePart extends ExPersistableEntity<String> {
     private String biddingPackageCode;
     private String partCode;
     private String state;
+
+    @Override
+    public String getAuditParentRefKey() {
+        return this.getBiddingPackageCode();
+    }
 }

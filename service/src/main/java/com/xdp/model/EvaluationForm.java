@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -11,7 +12,7 @@ import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
 import javax.persistence.*;
-
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -36,4 +37,9 @@ public class EvaluationForm extends ExPersistableEntity<String> {
     private String biddingMethod;
     private String state;
     private String biddingForm;
+
+    @Override
+    public String getAuditParentRefKey() {
+        return this.getBiddingForm();
+    }
 }

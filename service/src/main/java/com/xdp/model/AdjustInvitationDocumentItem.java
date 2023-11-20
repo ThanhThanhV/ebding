@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -12,6 +13,7 @@ import org.hibernate.annotations.Where;
 
 import javax.persistence.*;
 
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -39,5 +41,8 @@ public class AdjustInvitationDocumentItem extends ExPersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(1000)")
     private String description; // ghi chú
 
-
+    @Override
+    public String getAuditParentRefKey() {
+        return this.getAdjustInvitationDocumentId();
+    }
 }

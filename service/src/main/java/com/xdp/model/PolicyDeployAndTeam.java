@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -11,7 +12,7 @@ import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
 import javax.persistence.*;
-
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -50,4 +51,9 @@ public class PolicyDeployAndTeam extends ExPersistableEntity<String> {
     @Column(columnDefinition = "nvarchar(1000)")
     private String note;
     private String groupTeam;
+
+    @Override
+    public String getAuditParentRefKey() {
+        return this.getPolicyDeployId();
+    }
 }

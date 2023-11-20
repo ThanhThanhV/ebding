@@ -13,7 +13,7 @@ import org.hibernate.annotations.Where;
 
 import javax.persistence.*;
 
-//@EntityListeners(AuditTrailListener.class)
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder

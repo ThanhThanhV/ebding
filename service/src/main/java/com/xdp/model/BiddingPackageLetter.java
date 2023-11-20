@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -17,6 +18,7 @@ import java.util.Date;
  * Công văn mời chào thầu/ mời chào giá
  * Báo cáo công văn gia hạn
  */
+@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
