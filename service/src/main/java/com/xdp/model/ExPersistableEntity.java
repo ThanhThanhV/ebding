@@ -20,10 +20,12 @@ public abstract class ExPersistableEntity<ID> extends PersistableEntity<ID> {
 //    protected transient String auditPrimaryKey = "id";
 //    @Transient
 //    protected transient String auditParentRefKey = null;
+    @JsonIgnore
     public String getAuditPrimaryKey() {
         return (String) this.getId();
     }
 
+    @JsonIgnore
     public String getAuditParentRefKey() {
         return null;
     }
