@@ -179,6 +179,7 @@ public class EvaluationCriteriaService {
                         .number(item.getNumber())
                         .belong(item.getBelong())
                         .parentNumber(item.getParentNumber())
+                        .indexNumber(item.getIndexNumber())
                         .createBy(actorId)
                         .build()
         ).collect(Collectors.toList());
