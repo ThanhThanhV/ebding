@@ -90,6 +90,11 @@ public class EvaluationCriteria extends ExPersistableEntity<String> {
 
     @Override
     public String getAuditParentRefKey() {
+        return this.getId();
+    }
+
+    @Override
+    public String getAuditPrimaryKey() {
         return this.getEvaluationTypeId();
     }
 }
