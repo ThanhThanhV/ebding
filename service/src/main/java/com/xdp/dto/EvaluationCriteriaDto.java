@@ -51,4 +51,6 @@ public class EvaluationCriteriaDto {
     private String updateBy;
     private Date modifiedDate;
     private Long version;
+    private String parentNumber;
+    private String indexNumber;
 }
