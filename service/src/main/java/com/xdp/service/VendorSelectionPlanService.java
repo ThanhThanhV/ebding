@@ -596,7 +596,7 @@ public class VendorSelectionPlanService implements Loggable {
             nexState = VspStateEnum.PENDING.getValue();
 
         } else if (state == EOStateEnum.RETURNED) {
-            nexState = VspStateEnum.RECALL.getValue();
+            nexState = VspStateEnum.REJECTED.getValue();
 
         } else if (state == EOStateEnum.DRAFT) {
             nexState = VspStateEnum.RECALL.getValue();
