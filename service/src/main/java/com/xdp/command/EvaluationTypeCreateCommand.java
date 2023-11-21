@@ -84,7 +84,7 @@ public class EvaluationTypeCreateCommand  implements Serializable {
         private Integer belong;
         private String parentNumber;
         private String indexNumber;
-        private String minimumScore;
-        private String maximumScore;
+        private Integer minimumScore;
+        private Integer maximumScore;
     }
 }
