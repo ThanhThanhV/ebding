@@ -151,6 +151,7 @@ public class EvaluationTypeService implements Loggable {
                 .isChange(command.isChange())
                 .actorId(actorId)
                 .evaluationTypeId(dto.getId())
+                .evaluationId(dto.getEvaluationFormId())
                 .createCommands(command.getCriteriaList())
                 .build();
         applicationEventPublisher.publishEvent(new EvaluationTypeCreateUpdateEvent(companyId, data));
