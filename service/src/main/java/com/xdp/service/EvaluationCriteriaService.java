@@ -178,6 +178,7 @@ public class EvaluationCriteriaService {
                         .certificate(item.getCertificate())
                         .number(item.getNumber())
                         .belong(item.getBelong())
+                        .parentNumber(item.getParentNumber())
                         .createBy(actorId)
                         .build()
         ).collect(Collectors.toList());
