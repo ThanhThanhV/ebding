@@ -89,6 +89,10 @@ public class EvaluationCriteria extends ExPersistableEntity<String> {
     private Integer belong;
     private String parentNumber;
     private String indexNumber;
+    // muc diem toi thieu
+    private String minimumScore;
+    // muc diem toi da
+    private String maximumScore;
 
     @Override
     public String getAuditParentRefKey() {
