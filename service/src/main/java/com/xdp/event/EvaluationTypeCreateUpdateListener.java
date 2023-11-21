@@ -20,6 +20,6 @@ public class EvaluationTypeCreateUpdateListener implements InternalEventListener
     public void onEvent(EvaluationTypeCreateUpdateEvent event) {
         getLogger().info("Processing event: '{}'", event.toString());
         EvaluationTypeCreateUpdateDto data = event.getData();
-        evaluationCriteriaService.create(event.getCompanyId(), data.isForBidding() , data.getActorId(), data.getEvaluationTypeId(), data.getCreateCommands());
+        evaluationCriteriaService.create(event.getCompanyId(), data.isForBidding() , data.getActorId(), data.getEvaluationTypeId(),data.getEvaluationId(), data.getCreateCommands());
     }
 }

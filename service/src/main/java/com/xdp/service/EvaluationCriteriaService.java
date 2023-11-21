@@ -56,12 +56,12 @@ public class EvaluationCriteriaService {
     }
 
     @Transactional
-    public void create(Long companyId, boolean isForBidding, String actorId, String evaluationTypeId,
+    public void create(Long companyId, boolean isForBidding, String actorId, String evaluationTypeId,String evaluationId,
                        List<EvaluationTypeCreateCommand.EvaluationCriteriaCreateCommand> command) {
         removeAllCriteria(companyId, evaluationTypeId);
 
         if (isForBidding) {
-            process(companyId, actorId, evaluationTypeId, command);
+            process(companyId, actorId, evaluationTypeId,evaluationId, command);
         }
     }
 
@@ -145,7 +145,7 @@ public class EvaluationCriteriaService {
         return evaluationCriteria;
     }
 
-    private void process(Long companyId, String actorId, String evaluationTypeId,
+    private void process(Long companyId, String actorId, String evaluationTypeId,String evaluationId,
                          List<EvaluationTypeCreateCommand.EvaluationCriteriaCreateCommand> command) {
         List<EvaluationCriteria> builders = command.stream().map(item ->
                 EvaluationCriteria.builder()
@@ -182,6 +182,7 @@ public class EvaluationCriteriaService {
                         .indexNumber(item.getIndexNumber())
                         .maximumScore(item.getMaximumScore())
                         .minimumScore(item.getMinimumScore())
+                        .evaluationId(evaluationId)
                         .createBy(actorId)
                         .build()
         ).collect(Collectors.toList());
