@@ -181,7 +181,7 @@ public class EvaluationCriteriaService {
                         .parentNumber(item.getParentNumber())
                         .indexNumber(item.getIndexNumber())
                         .maximumScore(item.getMaximumScore())
-                        .maximumScore(item.getMinimumScore())
+                        .minimumScore(item.getMinimumScore())
                         .createBy(actorId)
                         .build()
         ).collect(Collectors.toList());

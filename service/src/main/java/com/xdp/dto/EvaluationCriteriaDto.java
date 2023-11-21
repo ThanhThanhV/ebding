@@ -53,6 +53,6 @@ public class EvaluationCriteriaDto {
     private Long version;
     private String parentNumber;
     private String indexNumber;
-    private String minimumScore;
-    private String maximumScore;
+    private Integer minimumScore;
+    private Integer maximumScore;
 }
