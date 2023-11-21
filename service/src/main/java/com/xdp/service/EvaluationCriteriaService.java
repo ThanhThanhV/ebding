@@ -180,6 +180,8 @@ public class EvaluationCriteriaService {
                         .belong(item.getBelong())
                         .parentNumber(item.getParentNumber())
                         .indexNumber(item.getIndexNumber())
+                        .maximumScore(item.getMaximumScore())
+                        .maximumScore(item.getMinimumScore())
                         .createBy(actorId)
                         .build()
         ).collect(Collectors.toList());
