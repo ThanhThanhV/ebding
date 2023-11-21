@@ -85,5 +85,6 @@ public class EvaluationTypeCreateCommand  implements Serializable {
         private Integer number;
         private Integer belong;
         private String parentNumber;
+        private String indexNumber;
     }
 }
