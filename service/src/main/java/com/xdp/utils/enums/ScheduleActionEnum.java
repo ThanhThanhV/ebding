@@ -4,7 +4,7 @@ import lombok.Getter;
 
 @Getter
 public enum ScheduleActionEnum {
-    RAISE_CHECK_LIST("RAISE_CHECK_LIST"),
+    REMIND_CHECK_LIST("REMIND_CHECK_LIST"),
     DEADLINE_RE_OFFER("DEADLINE_RE_OFFER"),
     CLOSE_PACKAGE("CLOSE_PACKAGE"),
     ;

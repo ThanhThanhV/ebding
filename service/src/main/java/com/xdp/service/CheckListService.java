@@ -237,17 +237,17 @@ public class CheckListService implements Loggable {
 
     public Object createRemindJob(Long companyId, String objectId, Date executeDate, RemindJobCommand cmd) {
 
-//        String transactionId = String.format("%s.%s", StringGeneratorUtils.getUUID(), ScheduleActionEnum.RAISE_CHECK_LIST.getValue());
-        String transactionId = String.format("%s.%s", objectId, ScheduleActionEnum.RAISE_CHECK_LIST.getValue());
+//        String transactionId = String.format("%s.%s", StringGeneratorUtils.getUUID(), ScheduleActionEnum.REMIND_CHECK_LIST.getValue());
+        String transactionId = String.format("%s.%s", objectId, ScheduleActionEnum.REMIND_CHECK_LIST.getValue());
 
         ScheduleJobDto payload = ScheduleJobDto.builder()
                 .companyId(companyId)
                 .requesterId("system")
                 .transactionId(transactionId)
                 .objectId(objectId) // là id của checklist
-                .action(ScheduleActionEnum.RAISE_CHECK_LIST.getValue())
+                .action(ScheduleActionEnum.REMIND_CHECK_LIST.getValue())
                 .dateSchedule(executeDate)
-                .event(ScheduleEventEnum.SCHEDULE_EVENT_RAISE_CHECK_LIST.getValue())
+                .event(ScheduleEventEnum.SCHEDULE_EVENT_REMIND_CHECK_LIST.getValue())
                 .cmd(Constants.CMD_UPDATE)
                 .payload(new Gson().toJson(cmd))
                 .build();

@@ -72,8 +72,8 @@ public class BiddingPackageHandler implements Handler {
                         "expired re-offer in part of package"
                 );
             }
-            else if (Objects.equals(scheduleJobDto.getAction(), ScheduleActionEnum.RAISE_CHECK_LIST.getValue())) {
-                // RAISE_CHECK_LIST
+            else if (Objects.equals(scheduleJobDto.getAction(), ScheduleActionEnum.REMIND_CHECK_LIST.getValue())) {
+                // REMIND_CHECK_LIST
                 RemindJobDto remindJobCmd = MapperUtils.map(scheduleJobDto.getPayload(), RemindJobDto.class);
                 StaticContextAccessor.getBean(ApplicationEventPublisher.class).publishEvent(
                         new AsyncRemindJobEvent(this, companyId, 0, "AsyncRemindJobEvent", remindJobCmd));
