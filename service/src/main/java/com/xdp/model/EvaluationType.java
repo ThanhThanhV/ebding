@@ -53,10 +53,6 @@ public class EvaluationType extends ExPersistableEntity<String> {
     private BigDecimal financialResourceAmount;
 //    so thu tu
     private Integer number;
-// muc diem toi thieu
-    private String minimumScore;
-// muc diem toi da
-    private String maximumScore;
 
     @Override
     public String getAuditParentRefKey() {

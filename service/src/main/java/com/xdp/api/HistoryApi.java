@@ -35,15 +35,16 @@ public class HistoryApi extends BaseApi<History, String> {
         }
     }
 
-    @GetMapping("/evaluation-history")
+    @GetMapping("/history-tables")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity historyEvaluation(@RequestHeader("cid") Long companyId,
-                                            @RequestParam("parentRef") String parentRef,
-                                            @RequestParam("refId") String refId,
+    public ResponseEntity history(@RequestHeader("cid") Long companyId,
+                                            @RequestParam(required = false) String parentRef,
+                                            @RequestParam(required = false) String refId,
+                                            @RequestParam(required = false) String refType,
                                             Pageable pageable
     ) {
         try {
-            return ResponseUtils.handlerSuccess(historyService.historyEvaluation(companyId, parentRef,refId, pageable));
+            return ResponseUtils.handlerSuccess(historyService.history(companyId, parentRef,refId,refType, pageable));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
