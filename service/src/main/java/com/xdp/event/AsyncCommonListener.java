@@ -347,4 +347,19 @@ public class AsyncCommonListener {
         }
     }
 
+    @Async
+    @EventListener
+    public void remindJob(AsyncRemindJobEvent event) throws Exception {
+        System.out.println("AsyncRemindJobEvent Listener : " + event.getClass().getSimpleName());
+        try {
+            RemindJobDto cmd = MapperUtils.map(event.data, RemindJobDto.class);
+
+            Object result = StaticContextAccessor.getBean(CheckListService.class).executeRemindJob(event.companyId, cmd);
+
+            log.debug(result.toString());
+        }
+        catch (Exception ex) {
+            Log.error(ex.getMessage());
+        }
+    }
 }

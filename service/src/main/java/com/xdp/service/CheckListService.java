@@ -4,18 +4,26 @@ import com.google.gson.Gson;
 import com.xdp.command.CheckListCompleteCommand;
 import com.xdp.command.CheckListCreateCommand;
 import com.xdp.command.ObjectAssignCommand;
+import com.xdp.command.RemindJobCommand;
 import com.xdp.dto.CheckListAssignedDtoInterface;
 import com.xdp.dto.CheckListDto;
+import com.xdp.dto.RemindJobDto;
+import com.xdp.dto.ScheduleJobDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.lib.utils.StringGeneratorUtils;
 import com.xdp.model.CheckList;
 import com.xdp.model.ObjectAssign;
 import com.xdp.repository.CheckListRepository;
 import com.xdp.repository.ObjectAssignRepository;
+import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.CheckListStateEnum;
 import com.xdp.utils.enums.ObjectAssignStateEnum;
+import com.xdp.utils.enums.ScheduleActionEnum;
+import com.xdp.utils.enums.ScheduleEventEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.data.domain.Page;
@@ -24,6 +32,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import javax.transaction.Transactional;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -224,5 +233,31 @@ public class CheckListService implements Loggable {
 
         this.checkingItem(companyId, uid, completeCmd);
         return this.create(companyId, uid, createCmd);
+    }
+
+    public Object createRemindJob(Long companyId, String objectId, Date executeDate, RemindJobCommand cmd) {
+
+//        String transactionId = String.format("%s.%s", StringGeneratorUtils.getUUID(), ScheduleActionEnum.RAISE_CHECK_LIST.getValue());
+        String transactionId = String.format("%s.%s", objectId, ScheduleActionEnum.RAISE_CHECK_LIST.getValue());
+
+        ScheduleJobDto payload = ScheduleJobDto.builder()
+                .companyId(companyId)
+                .requesterId("system")
+                .transactionId(transactionId)
+                .objectId(objectId) // là id của checklist
+                .action(ScheduleActionEnum.RAISE_CHECK_LIST.getValue())
+                .dateSchedule(executeDate)
+                .event(ScheduleEventEnum.SCHEDULE_EVENT_RAISE_CHECK_LIST.getValue())
+                .cmd(Constants.CMD_UPDATE)
+                .payload(new Gson().toJson(cmd))
+                .build();
+
+        StaticContextAccessor.getBean(ScheduleService.class).createReminder(payload);
+
+        return payload;
+    }
+
+    public Object executeRemindJob(Long companyId, RemindJobDto cmd) {
+        return null;
     }
 }

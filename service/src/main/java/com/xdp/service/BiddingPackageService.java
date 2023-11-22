@@ -1226,7 +1226,7 @@ public class BiddingPackageService implements Loggable {
 
     public void executeReminderClosePackage(Long companyId, String biddingPackageCode, Date closeBiddingDate) {
 //        reminderClosePackage(companyId, biddingPackageCode, closeBiddingDate, Constants.CMD_DELETE); // hủy trước
-        reminderPackageExpired(companyId, biddingPackageCode, closeBiddingDate, Constants.CMD_UPDATE, BiddingPackageActionEnum.CLOSE_PACKAGE.getValue()); // tạo lại sau
+        reminderPackageExpired(companyId, biddingPackageCode, closeBiddingDate, Constants.CMD_UPDATE, ScheduleActionEnum.CLOSE_PACKAGE.getValue()); // tạo lại sau
     }
 
     public HashMap resetScheduleClosePackage(Long companyId) {
@@ -1392,7 +1392,7 @@ public class BiddingPackageService implements Loggable {
             // create job change state of re-offer
             if (expireTime != null) {
                 reminderPackageExpired(companyId, biddingPackageCode, expireTime, Constants.CMD_UPDATE,
-                        BpPartStateEnum.DEADLINE_RE_OFFER.name());
+                        ScheduleActionEnum.DEADLINE_RE_OFFER.name());
             }
         }
     }
