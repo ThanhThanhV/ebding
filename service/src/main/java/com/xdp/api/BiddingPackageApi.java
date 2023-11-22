@@ -185,8 +185,10 @@ public class BiddingPackageApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterBpApplyForLetters(@RequestHeader("cid") Long companyId,
                                                   @RequestHeader("uid") String userId,
+                                                  @RequestParam() String typeLetter,
                                                   BpForLetterCriteria criteria,
                                                   Pageable pageable) {
+        criteria.setTypeLetter(typeLetter);
         return ResponseUtils.handlerSuccess(biddingPackageService.filterBPApplyForLetters(companyId, criteria, pageable));
     }
 

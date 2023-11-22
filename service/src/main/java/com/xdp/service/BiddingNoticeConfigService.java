@@ -28,6 +28,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.sql.Timestamp;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
 @Service
@@ -58,7 +62,6 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
                 codes.add(item.getKey());
             }
         }
-
         return codes;
     }
 
