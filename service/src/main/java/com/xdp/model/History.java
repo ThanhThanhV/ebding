@@ -36,4 +36,6 @@ public class History extends ExPersistableEntity<String> {
     @NotNull
     private String action;
     private String parentRef; // link tới parent
+    @Column(columnDefinition = "nvarchar")
+    private String evaluationName; //ten tieu chi
 }

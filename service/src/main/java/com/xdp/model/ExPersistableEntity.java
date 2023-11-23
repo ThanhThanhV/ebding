@@ -30,6 +30,10 @@ public abstract class ExPersistableEntity<ID> extends PersistableEntity<ID> {
         return null;
     }
 
+    @JsonIgnore
+    public String getAuditName() {
+        return null;
+    }
     // @PostConstruct
     @PostLoad
     private void saveState(){

@@ -14,11 +14,9 @@ import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
-import com.xdp.model.BiddingPackage;
-import com.xdp.model.ExPersistableEntity;
-import com.xdp.model.History;
-import com.xdp.model.StateHistory;
+import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.repository.EvaluationTypeRepository;
 import com.xdp.repository.HistoryRepository;
 import com.xdp.utils.constant.Constants;
 import lombok.extern.log4j.Log4j2;
@@ -71,7 +69,8 @@ public class HistoryService extends BaseService<History, String, HistoryReposito
 
             action = checkAction(diffs);
         }
-
+        EvaluationType type = StaticContextAccessor.getBean(EvaluationTypeRepository.class).findById
+                (entity.getAuditName()).orElse(null);
         Gson gson = new Gson();
         History history = History.builder()
                 .companyId(companyId)
@@ -79,6 +78,7 @@ public class HistoryService extends BaseService<History, String, HistoryReposito
                 .refType(entity.getClass().getSimpleName())
                 .refId(entity.getAuditPrimaryKey())
                 .parentRef(entity.getAuditParentRefKey())
+                .application(type != null ? type.getEvaluationName() : null)
                 .action(action)
                 .createBy(userId)
                 .updateBy(userId)
