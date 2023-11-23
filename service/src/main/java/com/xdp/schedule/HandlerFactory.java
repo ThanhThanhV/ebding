@@ -9,6 +9,7 @@ import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.Json;
 import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
 import java.util.Map;
@@ -24,10 +25,10 @@ public class HandlerFactory implements EventHandler<DisruptorEvent<String, byte[
     private static Map<String, Handler> mapper = new ConcurrentHashMap<>();
 
     @Autowired
-    public HandlerFactory(TenantManager tenantManager) {
+    public HandlerFactory(TenantManager tenantManager, ApplicationEventPublisher applicationEventPublisher) {
 //        mapper.put(ScheduleEventEnum.SCHEDULE_EVENT_MAIL.getValue(), new NotificationHandler(tenantManager));
-        mapper.put(ScheduleEventEnum.SCHEDULE_EVENT_BIDDING_PACKAGE.getValue(), new BiddingPackageHandler(tenantManager));
-        mapper.put(ScheduleEventEnum.SCHEDULE_EVENT_REMIND_CHECK_LIST.getValue(), new BiddingPackageHandler(tenantManager));
+        mapper.put(ScheduleEventEnum.SCHEDULE_EVENT_BIDDING_PACKAGE.getValue(), new BiddingPackageHandler(tenantManager, applicationEventPublisher));
+        mapper.put(ScheduleEventEnum.SCHEDULE_EVENT_REMIND_CHECK_LIST.getValue(), new RemindJobHandler(tenantManager, applicationEventPublisher));
     }
 
     @Override
