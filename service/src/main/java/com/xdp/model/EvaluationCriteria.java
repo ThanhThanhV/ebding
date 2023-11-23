@@ -100,6 +100,6 @@ public class EvaluationCriteria extends ExPersistableEntity<String> {
     }
 
     @Override
-    public String getAuditName(){return this.getEvaluationTypeId();}
+    public String getAuditTypeId(){return this.getEvaluationTypeId();}
 
 }
