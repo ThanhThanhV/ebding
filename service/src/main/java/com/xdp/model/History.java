@@ -19,7 +19,7 @@ import javax.validation.constraints.NotNull;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
-@Table(name = "history")
+@Table(name = "history", indexes = @Index(name = "fn_index", columnList = "refType, refId"))
 @SQLDelete(sql = "UPDATE {h-schema}history SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
 public class History extends ExPersistableEntity<String> {
@@ -36,4 +36,6 @@ public class History extends ExPersistableEntity<String> {
     @NotNull
     private String action;
     private String parentRef; // link tới parent
+    @Column(columnDefinition = "nvarchar")
+    private String evaluationName; //ten tieu chi
 }

@@ -29,7 +29,7 @@ import java.util.List;
 public class ScheduleService implements Loggable {
     private final EventV2Factory eventV2Factory;
 
-    @Value("${nspace.scheduleTopic:bidding_package_schedule}")
+    @Value("${nspace.scheduleTopic:ebidding-bsr-service}")
     public String scheduleTopic; // khai báo kênh nhận
 
     public Boolean createNoticeSchedule(String uid, Long cid, Date dateSchedule, Long contractId) {

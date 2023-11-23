@@ -19,5 +19,6 @@ public class EvaluationTypeCreateUpdateDto {
     private boolean isChange;
     private String actorId;
     private String evaluationTypeId;
+    private String evaluationId;
     private List<EvaluationTypeCreateCommand.EvaluationCriteriaCreateCommand> createCommands;
 }

@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import org.apache.commons.lang.SerializationUtils;
@@ -12,20 +13,27 @@ import javax.persistence.Transient;
 //@EntityListeners(AuditTrailListener.class)
 @MappedSuperclass
 public abstract class ExPersistableEntity<ID> extends PersistableEntity<ID> {
+    @JsonIgnore
     @Transient
     private transient ExPersistableEntity savedState;
 //    @Transient
 //    protected transient String auditPrimaryKey = "id";
 //    @Transient
 //    protected transient String auditParentRefKey = null;
+    @JsonIgnore
     public String getAuditPrimaryKey() {
         return (String) this.getId();
     }
 
+    @JsonIgnore
     public String getAuditParentRefKey() {
         return null;
     }
 
+    @JsonIgnore
+    public String getAuditName() {
+        return null;
+    }
     // @PostConstruct
     @PostLoad
     private void saveState(){
