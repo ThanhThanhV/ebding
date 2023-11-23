@@ -27,6 +27,7 @@ public class HandlerFactory implements EventHandler<DisruptorEvent<String, byte[
     public HandlerFactory(TenantManager tenantManager) {
 //        mapper.put(ScheduleEventEnum.SCHEDULE_EVENT_MAIL.getValue(), new NotificationHandler(tenantManager));
         mapper.put(ScheduleEventEnum.SCHEDULE_EVENT_BIDDING_PACKAGE.getValue(), new BiddingPackageHandler(tenantManager));
+        mapper.put(ScheduleEventEnum.SCHEDULE_EVENT_REMIND_CHECK_LIST.getValue(), new BiddingPackageHandler(tenantManager));
     }
 
     @Override
