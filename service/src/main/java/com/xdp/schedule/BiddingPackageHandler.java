@@ -31,10 +31,11 @@ import java.util.Objects;
 @Log4j2
 public class BiddingPackageHandler implements Handler {
     private final TenantManager tenantManager;
+
     @Value("${nspace.tenant.default:false}")
     boolean supportTenantDefault;
 
-    public BiddingPackageHandler(TenantManager tenantManager) {
+    public BiddingPackageHandler(TenantManager tenantManager, ApplicationEventPublisher applicationEventPublisher) {
         this.tenantManager = tenantManager;
     }
 
@@ -44,6 +45,7 @@ public class BiddingPackageHandler implements Handler {
             log.info("BiddingPackageHandler : " + data.toString());
             ScheduleJobDto scheduleJobDto = MapperUtils.map(data, ScheduleJobDto.class);
             Long companyId = scheduleJobDto.getCompanyId();
+
             if (!supportTenantDefault && companyId != null) {
                 try {
                     tenantManager.setCurrentTenant(String.valueOf(companyId));
@@ -52,6 +54,7 @@ public class BiddingPackageHandler implements Handler {
                     throw new BusinessException(BusinessCode.request_error);
                 }
             }
+
             if (Objects.equals(scheduleJobDto.getAction(), ScheduleActionEnum.CLOSE_PACKAGE.getValue())) {
                 // close package
                 StaticContextAccessor.getBean(BiddingPackageService.class).changeState(
@@ -71,12 +74,6 @@ public class BiddingPackageHandler implements Handler {
                         BpPartStateEnum.DEADLINE_RE_OFFER.name(),
                         "expired re-offer in part of package"
                 );
-            }
-            else if (Objects.equals(scheduleJobDto.getAction(), ScheduleActionEnum.REMIND_CHECK_LIST.getValue())) {
-                // REMIND_CHECK_LIST
-                RemindJobDto remindJobCmd = MapperUtils.map(scheduleJobDto.getPayload(), RemindJobDto.class);
-                StaticContextAccessor.getBean(ApplicationEventPublisher.class).publishEvent(
-                        new AsyncRemindJobEvent(this, companyId, 0, "AsyncRemindJobEvent", remindJobCmd));
             }
             else {
                 // nothing

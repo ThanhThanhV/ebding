@@ -28,6 +28,7 @@ public class HistoryDto {
     private String createDate;
     private String createBy;
     private String parentRef;
+    private String evaluationName;
 
     public List<Object> getContentJon() {
         try {

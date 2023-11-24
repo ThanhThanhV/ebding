@@ -31,7 +31,7 @@ public abstract class ExPersistableEntity<ID> extends PersistableEntity<ID> {
     }
 
     @JsonIgnore
-    public String getAuditName() {
+    public String getAuditTypeId() {
         return null;
     }
     // @PostConstruct

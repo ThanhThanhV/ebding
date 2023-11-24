@@ -69,8 +69,14 @@ public class HistoryService extends BaseService<History, String, HistoryReposito
 
             action = checkAction(diffs);
         }
-        EvaluationType type = StaticContextAccessor.getBean(EvaluationTypeRepository.class).findById
-                (entity.getAuditName()).orElse(null);
+        String id = entity.getAuditTypeId();
+        EvaluationType type = null;
+        if (id != null) {
+            type = StaticContextAccessor.getBean(EvaluationTypeRepository.class)
+                    .findById(id)
+                    .orElse(null);
+        }
+
         Gson gson = new Gson();
         History history = History.builder()
                 .companyId(companyId)
@@ -78,7 +84,7 @@ public class HistoryService extends BaseService<History, String, HistoryReposito
                 .refType(entity.getClass().getSimpleName())
                 .refId(entity.getAuditPrimaryKey())
                 .parentRef(entity.getAuditParentRefKey())
-                .application(type != null ? type.getEvaluationName() : null)
+                .evaluationName(type != null ? type.getEvaluationName() : null)
                 .action(action)
                 .createBy(userId)
                 .updateBy(userId)
