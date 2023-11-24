@@ -20,6 +20,8 @@ import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
+import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -38,7 +40,9 @@ import static com.xdp.utils.constant.BusinessCode.cannot_find_history_evaluation
 
 @Service
 public class EvaluationDocumentService extends BaseService<EvaluationDocument, String, EvaluationDocumentRepository> implements Loggable {
-    private final StateService stateService;
+    @Autowired
+    StateService stateService;
+//    private final StateService stateService;
     private final VspPartService vspPartService;
     private final EvaluationDocumentDetailRepository evaluationDocumentDetailRepository;
     private final EvaluationCriteriaService evaluationCriteriaService;
@@ -54,9 +58,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     private final BpPartService bpPartService;
     private final PushToSap request;
 
-    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, VendorSelectionPlanService vendorSelectionPlanService, HandleSituationLetterService handleSituationLetterService, BidsOpenReportService bidsOpenReportService, BiddingPackageVendorService biddingPackageVendorService, PolicyAndDeployService policyAndDeployService, ApplicationEventPublisher applicationEventPublisher, BpPartService bpPartService, PushToSap request) {
+    public EvaluationDocumentService(EvaluationDocumentRepository repository,
+//                                     StateService stateService,
+                                     VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, VendorSelectionPlanService vendorSelectionPlanService, HandleSituationLetterService handleSituationLetterService, BidsOpenReportService bidsOpenReportService, BiddingPackageVendorService biddingPackageVendorService, PolicyAndDeployService policyAndDeployService, ApplicationEventPublisher applicationEventPublisher, BpPartService bpPartService, PushToSap request) {
         super(repository);
-        this.stateService = stateService;
+//        this.stateService = stateService;
         this.vspPartService = vspPartService;
         this.evaluationDocumentDetailRepository = evaluationDocumentDetailRepository;
         this.evaluationCriteriaService = evaluationCriteriaService;
@@ -2592,6 +2598,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 //                dto.setResult("PASS");
                 mapNegotiation.putIfAbsent(dto.getId(), "NO");
                 dto.setStatusNegotiation(mapNegotiation.get(dto.getId()));
+                dto.setQuotationPriceSSL(quotationPriceSSL);
             }
 
             for (String part : partAll) {
@@ -2890,8 +2897,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     if (item.getQuotationPriceSSL().compareTo(new BigDecimal(0)) > 0) {
                         quotationPrice = quotationPrice.add(item.getQuotationPriceSSL());
                     }
-                }
-                quotationPrice = quotationPrice.add(item.getQuotationPrice());
+                } else quotationPrice = quotationPrice.add(item.getQuotationPrice());
                 partCodes.add(item.getPartCode());
             }
         }
