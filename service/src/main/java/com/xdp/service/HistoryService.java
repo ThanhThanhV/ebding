@@ -2,6 +2,8 @@ package com.xdp.service;
 
 import camundajar.impl.com.google.gson.Gson;
 import camundajar.impl.scala.util.parsing.json.JSONObject;
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.dto.HistoryDto;
 import com.xdp.dto.StateHistoryDto;
 import com.xdp.ebiddinglib.services.dto.ObjectChangeDto;
@@ -27,6 +29,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -56,12 +59,32 @@ public class HistoryService extends BaseService<History, String, HistoryReposito
         return Constants.ACTION_UPDATE;
     }
 
-    public <E extends ExPersistableEntity> void auditLog(Long companyId, String userId, String action, E entity) {
+    private <E extends ExPersistableEntity> List<ObjectChangeDto> getFromObjectAlone(E entity) {
+        ObjectMapper objectMapper = new ObjectMapper();
+        List<ObjectChangeDto> diffs = new ArrayList<>();
+        Map<String, Object> map = objectMapper.convertValue(entity, new TypeReference<Map<String, Object>>() {});
+
+        for (Map.Entry<String, Object> entry : map.entrySet()) {
+            diffs.add(ObjectChangeDto.builder()
+                            .oldValue(null)
+                            .newValue(entry.getValue() != null? entry.getValue().toString() : null)
+                            .action("PROPERTY_VALUE_CHANGED")
+                            .fieldName(entry.getKey())
+                    .build());
+        }
+        return diffs;
+    }
+
+    public <E extends ExPersistableEntity> void auditLog(Long companyId, String userId, String action, E entity) throws ClassNotFoundException, InstantiationException, IllegalAccessException {
         log.info("===========> auditLog");
         List<ObjectChangeDto> diffs;
 
         if (action.equals(Constants.ACTION_ADD)) {
-            diffs = new ArrayList<>();
+            diffs = getFromObjectAlone(entity);
+        }
+        else if (action.equals(Constants.ACTION_DELETE)) {
+            diffs = getFromObjectAlone(entity);
+//            action = checkAction(diffs);
         }
         else {
             diffs = ObjectDiff.compare(((ExPersistableEntity) entity).getSavedState(), entity);

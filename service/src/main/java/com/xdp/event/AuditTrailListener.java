@@ -36,4 +36,11 @@ public class AuditTrailListener {
 //        StaticContextAccessor.getBean(HistoryService.class).auditLog(entity.getCompanyId(), entity.getUpdateBy(), Constants.ACTION_UPDATE, entity);
         applicationEventPublisher.publishEvent(new AsyncAuditEvent(this, entity.getCompanyId(), 0, Constants.ACTION_UPDATE, entity));
     }
+
+    @PostRemove
+    private <E extends ExPersistableEntity> void afterAnyRemove(E entity) {
+//        log.info("[Entity AUDIT] add/update/delete complete for user: " + entity.getId());
+//        StaticContextAccessor.getBean(HistoryService.class).auditLog(entity.getCompanyId(), entity.getUpdateBy(), Constants.ACTION_UPDATE, entity);
+        applicationEventPublisher.publishEvent(new AsyncAuditEvent(this, entity.getCompanyId(), 0, Constants.ACTION_DELETE, entity));
+    }
 }
