@@ -184,6 +184,7 @@ public class EvaluationCriteriaService {
                         .minimumScore(item.getMinimumScore())
                         .evaluationId(evaluationId)
                         .createBy(actorId)
+                        .updateBy(actorId)
                         .build()
         ).collect(Collectors.toList());
         evaluationCriteriaRepository.saveAll(builders);
