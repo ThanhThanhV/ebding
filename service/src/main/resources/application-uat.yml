@@ -147,7 +147,7 @@ nspace:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
       URL: ${ROUTE_CONTEXT}/eprocure/sync
-    #      URL: http://localhost:8093
+#      URL: http://localhost:8093
     task:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'
       key: ${API_KEY}
