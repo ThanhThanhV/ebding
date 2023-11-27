@@ -80,8 +80,10 @@ public class EvaluationDocumentApi {
                                                                     @RequestParam() String evaluationType,
                                                                     @RequestParam(required = false, defaultValue = "0") String reOffer,
                                                                     @RequestParam(required = false) Integer task,
+                                                                    @RequestParam(required = false, defaultValue = "0") String employeeId,
+                                                                    @RequestParam(required = false, defaultValue = "false") Boolean finalEvaluation,
                                                                     @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinance(cid, uid, biddingCode, evaluationType, reOffer, task));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getEvaluationDetailFinance(cid, uid, biddingCode, evaluationType, reOffer, task, employeeId, finalEvaluation));
     }
 
     @PostMapping("/finance/complete/{biddingCode}")
@@ -90,8 +92,10 @@ public class EvaluationDocumentApi {
                                                     @RequestHeader("uid") String uid,
                                                     @RequestParam() String evaluationType,
                                                     @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                                    @RequestParam(required = false, defaultValue = "0") String employeeId,
+                                                    @RequestParam(required = false, defaultValue = "false") Boolean finalEvaluation,
                                                     @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.completeEvaluationFinance(cid, uid, biddingCode, evaluationType, reOffer));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.completeEvaluationFinance(cid, uid, biddingCode, evaluationType, reOffer, employeeId, finalEvaluation));
     }
 
     //Lấy thông tin chi tiết 1 tiêu chí đối với loại là đánh giá Kĩ thuật

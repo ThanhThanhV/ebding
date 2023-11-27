@@ -23,5 +23,6 @@ public class EvaluationDocumentDetailFinanceCreateCommand implements Serializabl
     private Long totalScore;
     private String partCode;
     private String reOffer;
+    private boolean finalEvaluation;
     List<EvaluationDocumentDetailCommand> details;
 }
