@@ -16,7 +16,6 @@ import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.TenderNoticeRepository;
 import com.xdp.utils.StringFormat;
 import com.xdp.utils.constant.BusinessCode;
-import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.BiddingPackageEnum;
 import com.xdp.utils.enums.FromSourceEnum;
@@ -39,6 +38,7 @@ public class PortalService extends BasePortalService implements Loggable {
 
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final BiddingPackageRepository biddingPackageRepository;
+    private final BiddingPackageService biddingPackageService;
     private final VendorUserService vendorUserService;
     private final TenderNoticeRepository tenderNoticeRepository;
     private final DocumentService documentService;
@@ -46,10 +46,11 @@ public class PortalService extends BasePortalService implements Loggable {
 
     public PortalService(RedisCacheManager _redisCacheManager,
                          BiddingPackageVendorService _biddingPackageVendorService,
-                         BiddingPackageRepository biddingPackageRepository, VendorUserService _vendorUserService, TenderNoticeRepository _tenderNoticeRepository, DocumentService documentService, TenderNoticeService tenderNoticeService) {
+                         BiddingPackageRepository biddingPackageRepository, BiddingPackageService biddingPackageService, VendorUserService _vendorUserService, TenderNoticeRepository _tenderNoticeRepository, DocumentService documentService, TenderNoticeService tenderNoticeService) {
         super(_redisCacheManager);
         this.biddingPackageVendorService = _biddingPackageVendorService;
         this.biddingPackageRepository = biddingPackageRepository;
+        this.biddingPackageService = biddingPackageService;
         this.vendorUserService = _vendorUserService;
         this.tenderNoticeRepository = _tenderNoticeRepository;
         this.documentService = documentService;
@@ -196,5 +197,10 @@ public class PortalService extends BasePortalService implements Loggable {
     public Boolean checkExist(Long cid, String userId, String refType, String refId, DocumentCheckExistCommand cmd, String createBy) throws Exception {
         Long companyId = getCacheCompanyByCompanyId(cid);
         return documentService.checkExist(companyId, userId, refType, refId, cmd, createBy);
+    }
+
+    public BiddingPackageDto trackingView(Long cid, String userId, String code, String contenId, String source) {
+        Long companyId = getCacheCompanyByCompanyId(cid);
+        return biddingPackageService.trackingView(companyId, userId, code, contenId, source );
     }
 }
