@@ -223,48 +223,30 @@ public class BiddingPackageService implements Loggable {
         } catch (ParseException ex) {
             throw new BusinessException(ex.getMessage());
         }
+
+        Integer filterCloseTime = 1;
         if (closeTimeEnd == null && closeTimeStart == null) {
-            if (partState == null) {
-                pagedBiddingPackage = biddingPackageRepository.filterDesc(companyId, query, state, biddingType,
-                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, isCanceled, canCancel, overCostEstimate,
-                        perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
-                        start, end,
-                        pageable);
-            } else {
-                pagedBiddingPackage = biddingPackageRepository.filterByPartDesc(companyId, query, state, biddingType, partState,
-                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, isCanceled, canCancel, overCostEstimate,
-                        perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
-                        start, end,
-                        pageable);
+            filterCloseTime = 0;
+        }
+
+        pagedBiddingPackage = biddingPackageRepository.customFilter(companyId, query, state, biddingType, partState,
+                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, isCanceled, canCancel, overCostEstimate,
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
+                start, end, filterCloseTime,
+                pageable);
+
+        //@@@FIXME: cần chỉnh lại điều kiện, vì hiện nếu đk đúng, sẽ dẫn tới 2 câu lệnh query cùng lúc
+        if (hasPrOverPriceCeiling != null && hasPrOverPriceCeiling) {
+            if (biddingType.stream().anyMatch(type ->
+                    type.equals(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name()) ||
+                            type.equals(BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()) ||
+                            type.equals(BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name()) ||
+                            type.equals(BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name()))) {
+                pagedBiddingPackage = biddingPackageRepository.findByBiddingTypeIn(companyId, biddingType, pageable);
             }
-            if (hasPrOverPriceCeiling != null && hasPrOverPriceCeiling) {
-                if (biddingType.stream().anyMatch(type ->
-                        type.equals(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name()) ||
-                                type.equals(BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()) ||
-                                type.equals(BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name()) ||
-                                type.equals(BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name()))) {
-                    pagedBiddingPackage = biddingPackageRepository.findByBiddingTypeIn(companyId, biddingType,
-                            pageable);
-                }
-//                else {
-//                    pagedBiddingPackage = new PageImpl<>(new ArrayList<>(), pageable, 0);
-//                }
-            }
-        } else if (sortRecord == 1) {
-            if (partState == null) {
-                pagedBiddingPackage = biddingPackageRepository.filterAsc(companyId, query, state, biddingType,
-                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, isCanceled, canCancel, overCostEstimate,
-                        perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
-                        start, end,
-                        pageable);
-            } else {
-                pagedBiddingPackage = biddingPackageRepository.filterByPartAsc(companyId, query, state, biddingType, partState,
-                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, isCanceled, canCancel, overCostEstimate,
-                        perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
-                        start, end,
-                        pageable);
-            }
-        } else pagedBiddingPackage = new PageImpl<>(new ArrayList<>(), pageable, 0);
+
+        }
+//        else pagedBiddingPackage = new PageImpl<>(new ArrayList<>(), pageable, 0);
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 

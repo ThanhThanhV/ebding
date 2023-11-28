@@ -15,7 +15,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, String> {
+public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, String>, CustomBiddingPackageRepository {
 
     @Query(value = "select DISTINCT pa " +
             "from BiddingPackage pa " +
