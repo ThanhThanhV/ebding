@@ -212,9 +212,9 @@ public class EvaluationTypeService implements Loggable {
     private EvaluationTypeDto create(Long companyId, String actorId, EvaluationTypeCreateCommand command) {
         EvaluationType builder;
         if (command.isForBidding()) {
-            if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDT.getValue()) ||
-                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDXKT.getValue()) ||
-                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDXTC.getValue())) {
+//            if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDT.getValue()) ||
+//                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDXKT.getValue()) ||
+//                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDXTC.getValue())) {
                 if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
                     throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
                 }
@@ -230,8 +230,8 @@ public class EvaluationTypeService implements Loggable {
                         .number(command.getNumber())
                         .createBy(actorId)
                         .build();
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLNLKN.getValue()) ||
-                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNTPDB.getValue())) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLNLKN.getValue()) ||
+//                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNTPDB.getValue())) {
                 if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
                     throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
                 }
@@ -251,7 +251,7 @@ public class EvaluationTypeService implements Loggable {
                         .number(command.getNumber())
                         .createBy(actorId)
                         .build();
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNSCC.getValue())) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNSCC.getValue())) {
                 if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
                     throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
                 }
@@ -267,8 +267,8 @@ public class EvaluationTypeService implements Loggable {
                         .number(command.getNumber())
                         .createBy(actorId)
                         .build();
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKT.getValue()) ||
-                    (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKTDVPAKTTT.getValue()))) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKT.getValue()) ||
+//                    (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKTDVPAKTTT.getValue()))) {
                 if (!(CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")
                         || CompareUtil.compare(command.getEvaluationMethod(), "MARK")
                         || CompareUtil.compare(command.getEvaluationMethod(), "COMBINE"))) {
@@ -291,7 +291,7 @@ public class EvaluationTypeService implements Loggable {
                         .number(command.getNumber())
                         .createBy(actorId)
                         .build();
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTC.getValue())) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTC.getValue())) {
 //                if (!(CompareUtil.compare(command.getEvaluationMethod(), "LOWEST_PRICE")
 //                        || CompareUtil.compare(command.getEvaluationMethod(), "EVALUATION_PRICE")
 //                        || CompareUtil.compare(command.getEvaluationMethod(), "COMBINATION_TECH_PRICE"))){
@@ -311,7 +311,7 @@ public class EvaluationTypeService implements Loggable {
                         .number(command.getNumber())
                         .createBy(actorId)
                         .build();
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHL.getValue())) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHL.getValue())) {
                 builder = EvaluationType.builder()
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())
@@ -324,7 +324,7 @@ public class EvaluationTypeService implements Loggable {
                         .number(command.getNumber())
                         .createBy(actorId)
                         .build();
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXKT.getValue())) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXKT.getValue())) {
                 builder = EvaluationType.builder()
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())
@@ -337,7 +337,7 @@ public class EvaluationTypeService implements Loggable {
                         .number(command.getNumber())
                         .createBy(actorId)
                         .build();
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXTC.getValue())) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXTC.getValue())) {
                 builder = EvaluationType.builder()
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())
@@ -350,7 +350,7 @@ public class EvaluationTypeService implements Loggable {
                         .number(command.getNumber())
                         .createBy(actorId)
                         .build();
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTCHLCNTVHSDX.getValue())) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTCHLCNTVHSDX.getValue())) {
                 builder = EvaluationType.builder()
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())
@@ -363,7 +363,7 @@ public class EvaluationTypeService implements Loggable {
                         .number(command.getNumber())
                         .createBy(actorId)
                         .build();
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHL.getValue())) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHL.getValue())) {
                 builder = EvaluationType.builder()
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())
@@ -378,7 +378,7 @@ public class EvaluationTypeService implements Loggable {
                         .build();
             } else
                 throw new BusinessException(BusinessCode.evaluation_type_is_not_valid);
-        } else {
+//        } else {
             builder = EvaluationType.builder()
                     .companyId(companyId)
                     .evaluationFormId(command.getEvaluationFormId())
@@ -396,24 +396,24 @@ public class EvaluationTypeService implements Loggable {
                     .number(command.getNumber())
                     .createBy(actorId)
                     .build();
-        }
+//        }
 
         return MapperUtils.map(evaluationTypeRepository.save(builder), EvaluationTypeDto.class);
     }
 
     private EvaluationTypeDto update(String actorId, EvaluationTypeCreateCommand command, EvaluationType evaluationType) {
         if (command.isForBidding()) {
-            if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDT.getValue()) ||
-                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDXKT.getValue()) ||
-                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDXTC.getValue())) {
+//            if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDT.getValue()) ||
+//                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDXKT.getValue()) ||
+//                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDXTC.getValue())) {
                 if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
                     throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
                 }
                 evaluationType.setNumber(command.getNumber());
                 evaluationType.setForBidding(command.isForBidding());
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLNLKN.getValue()) ||
-                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNTPDB.getValue())) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLNLKN.getValue()) ||
+//                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNTPDB.getValue())) {
                 if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
                     throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
                 }
@@ -425,7 +425,7 @@ public class EvaluationTypeService implements Loggable {
                 evaluationType.setSameContractAmount(command.getSameContractAmount());
                 evaluationType.setFinancialResourceAmount(command.getFinancialResourceAmount());
 
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNSCC.getValue())) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNSCC.getValue())) {
                 if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
                     throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
                 }
@@ -433,8 +433,8 @@ public class EvaluationTypeService implements Loggable {
                 evaluationType.setForBidding(command.isForBidding());
                 evaluationType.setIsChange(command.isChange());
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKT.getValue()) ||
-                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKTDVPAKTTT.getValue())) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKT.getValue()) ||
+//                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKTDVPAKTTT.getValue())) {
                 if (!(CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")
                         || CompareUtil.compare(command.getEvaluationMethod(), "MARK")
                         || CompareUtil.compare(command.getEvaluationMethod(), "COMBINE"))) {
@@ -449,25 +449,25 @@ public class EvaluationTypeService implements Loggable {
                 evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
                 evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
                 evaluationType.setTotalScore(command.getTotalScore());
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTC.getValue())) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTC.getValue())) {
                 evaluationType.setNumber(command.getNumber());
                 evaluationType.setForBidding(command.isForBidding());
                 evaluationType.setIsChange(command.isChange());
                 evaluationType.setEvaluationMethod(command.getEvaluationMethod());
                 evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
                 evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHL.getValue())) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHL.getValue())) {
                 // no update
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXKT.getValue())) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXKT.getValue())) {
                 // no update
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXTC.getValue())) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXTC.getValue())) {
                 // no updates
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTCHLCNTVHSDX.getValue())) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTCHLCNTVHSDX.getValue())) {
                 //   no update
-            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHL.getValue())) {
+//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHL.getValue())) {
                 // no update
-            }
-        } else {
+//            }
+//        } else {
             evaluationType.setNumber(command.getNumber());
             evaluationType.setEvaluationFormId(command.getEvaluationFormId());
             evaluationType.setForBidding(command.isForBidding());
