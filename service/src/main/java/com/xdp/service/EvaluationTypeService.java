@@ -8,7 +8,6 @@ import com.xdp.dto.EvaluationTypeDto;
 import com.xdp.event.EvaluationTypeCreateUpdateEvent;
 import com.xdp.lib.dto.PageResponse;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.CompareUtil;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EvaluationForm;
@@ -168,7 +167,7 @@ public class EvaluationTypeService implements Loggable {
         Optional<BiddingFormInterface> biddingFormInterface = evaluationFormRepository.findInfoByBiddingPackage
                 (companyId, evaluationTypeDto.getEvaluationFormId());
         String currencyCode = CurrencyCodeEnum.VND.getValue();
-        if(biddingFormInterface.isPresent()){
+        if (biddingFormInterface.isPresent()) {
             currencyCode = biddingFormInterface.get().getCurrencyCode();
         }
 
@@ -215,171 +214,56 @@ public class EvaluationTypeService implements Loggable {
 //            if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDT.getValue()) ||
 //                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDXKT.getValue()) ||
 //                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDXTC.getValue())) {
-                if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
-                    throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
-                }
-                builder = EvaluationType.builder()
-                        .companyId(companyId)
-                        .evaluationFormId(command.getEvaluationFormId())
-                        .isForBidding(command.isForBidding())
-                        .isChange(command.isChange())
-                        .evaluationMethod(command.getEvaluationMethod())
-                        .evaluationId(command.getEvaluationId())
-                        .evaluationName(command.getEvaluationName())
-                        .evaluationCode(command.getEvaluationCode())
-                        .number(command.getNumber())
-                        .createBy(actorId)
-                        .build();
-//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLNLKN.getValue()) ||
-//                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNTPDB.getValue())) {
-                if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
-                    throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
-                }
-                builder = EvaluationType.builder()
-                        .companyId(companyId)
-                        .evaluationFormId(command.getEvaluationFormId())
-                        .isForBidding(command.isForBidding())
-                        .isChange(command.isChange())
-                        .evaluationMethod(command.getEvaluationMethod())
-                        .evaluationId(command.getEvaluationId())
-                        .evaluationName(command.getEvaluationName())
-                        .evaluationCode(command.getEvaluationCode())
-                        .totalBaseAmount(command.getTotalBaseAmount())
-                        .averageAnnualRevenue(command.getAverageAnnualRevenue())
-                        .sameContractAmount(command.getSameContractAmount())
-                        .financialResourceAmount(command.getFinancialResourceAmount())
-                        .number(command.getNumber())
-                        .createBy(actorId)
-                        .build();
-//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNSCC.getValue())) {
-                if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
-                    throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
-                }
-                builder = EvaluationType.builder()
-                        .companyId(companyId)
-                        .evaluationFormId(command.getEvaluationFormId())
-                        .isForBidding(command.isForBidding())
-                        .isChange(command.isChange())
-                        .evaluationMethod(command.getEvaluationMethod())
-                        .evaluationId(command.getEvaluationId())
-                        .evaluationName(command.getEvaluationName())
-                        .evaluationCode(command.getEvaluationCode())
-                        .number(command.getNumber())
-                        .createBy(actorId)
-                        .build();
-//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKT.getValue()) ||
-//                    (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKTDVPAKTTT.getValue()))) {
-                if (!(CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")
-                        || CompareUtil.compare(command.getEvaluationMethod(), "MARK")
-                        || CompareUtil.compare(command.getEvaluationMethod(), "COMBINE"))) {
-                    throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
-                }
-                builder = EvaluationType.builder()
-                        .companyId(companyId)
-                        .evaluationFormId(command.getEvaluationFormId())
-                        .isForBidding(command.isForBidding())
-                        .isChange(command.isChange())
-                        .evaluationMethod(command.getEvaluationMethod())
-                        .score(command.getScore())
-                        .minScore(command.getMinScore())
-                        .percentageScorePrice(command.getPercentageScorePrice())
-                        .percentageScoreTech(command.getPercentageScoreTech())
-                        .evaluationId(command.getEvaluationId())
-                        .evaluationName(command.getEvaluationName())
-                        .evaluationCode(command.getEvaluationCode())
-                        .totalScore(command.getTotalScore())
-                        .number(command.getNumber())
-                        .createBy(actorId)
-                        .build();
-//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTC.getValue())) {
-                if (!(CompareUtil.compare(command.getEvaluationMethod(), "LOWEST_PRICE")
-                        || CompareUtil.compare(command.getEvaluationMethod(), "EVALUATION_PRICE")
-                        || CompareUtil.compare(command.getEvaluationMethod(), "COMBINATION_TECH_PRICE"))){
-                    throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
-                }
-                builder = EvaluationType.builder()
-                        .companyId(companyId)
-                        .evaluationFormId(command.getEvaluationFormId())
-                        .isForBidding(command.isForBidding())
-                        .isChange(command.isChange())
-                        .evaluationMethod(command.getEvaluationMethod())
-                        .evaluationId(command.getEvaluationId())
-                        .evaluationName(command.getEvaluationName())
-                        .evaluationCode(command.getEvaluationCode())
-                        .percentageScorePrice(command.getPercentageScorePrice())
-                        .percentageScoreTech(command.getPercentageScoreTech())
-                        .number(command.getNumber())
-                        .createBy(actorId)
-                        .build();
-//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHL.getValue())) {
-                builder = EvaluationType.builder()
-                        .companyId(companyId)
-                        .evaluationFormId(command.getEvaluationFormId())
-                        .isForBidding(command.isForBidding())
-                        .isChange(command.isChange())
-                        .evaluationMethod(command.getEvaluationMethod())
-                        .evaluationId(command.getEvaluationId())
-                        .evaluationName(command.getEvaluationName())
-                        .evaluationCode(command.getEvaluationCode())
-                        .number(command.getNumber())
-                        .createBy(actorId)
-                        .build();
-//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXKT.getValue())) {
-                builder = EvaluationType.builder()
-                        .companyId(companyId)
-                        .evaluationFormId(command.getEvaluationFormId())
-                        .isForBidding(command.isForBidding())
-                        .isChange(command.isChange())
-                        .evaluationMethod(command.getEvaluationMethod())
-                        .evaluationId(command.getEvaluationId())
-                        .evaluationName(command.getEvaluationName())
-                        .evaluationCode(command.getEvaluationCode())
-                        .number(command.getNumber())
-                        .createBy(actorId)
-                        .build();
-//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXTC.getValue())) {
-                builder = EvaluationType.builder()
-                        .companyId(companyId)
-                        .evaluationFormId(command.getEvaluationFormId())
-                        .isForBidding(command.isForBidding())
-                        .isChange(command.isChange())
-                        .evaluationMethod(command.getEvaluationMethod())
-                        .evaluationId(command.getEvaluationId())
-                        .evaluationName(command.getEvaluationName())
-                        .evaluationCode(command.getEvaluationCode())
-                        .number(command.getNumber())
-                        .createBy(actorId)
-                        .build();
-//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTCHLCNTVHSDX.getValue())) {
-                builder = EvaluationType.builder()
-                        .companyId(companyId)
-                        .evaluationFormId(command.getEvaluationFormId())
-                        .isForBidding(command.isForBidding())
-                        .isChange(command.isChange())
-                        .evaluationMethod(command.getEvaluationMethod())
-                        .evaluationId(command.getEvaluationId())
-                        .evaluationName(command.getEvaluationName())
-                        .evaluationCode(command.getEvaluationCode())
-                        .number(command.getNumber())
-                        .createBy(actorId)
-                        .build();
-//            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHL.getValue())) {
-                builder = EvaluationType.builder()
-                        .companyId(companyId)
-                        .evaluationFormId(command.getEvaluationFormId())
-                        .isForBidding(command.isForBidding())
-                        .isChange(command.isChange())
-                        .evaluationMethod(command.getEvaluationMethod())
-                        .evaluationId(command.getEvaluationId())
-                        .evaluationName(command.getEvaluationName())
-                        .evaluationCode(command.getEvaluationCode())
-                        .number(command.getNumber())
-                        .createBy(actorId)
-                        .build();
-            } else
-                throw new BusinessException(BusinessCode.evaluation_type_is_not_valid);
-//        } else {
+//                if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
+//                    throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
+//                }
             builder = EvaluationType.builder()
+                    .companyId(companyId)
+                    .evaluationFormId(command.getEvaluationFormId())
+                    .isForBidding(command.isForBidding())
+                    .isChange(command.isChange())
+                    .evaluationMethod(command.getEvaluationMethod())
+                    .evaluationId(command.getEvaluationId())
+                    .evaluationName(command.getEvaluationName())
+                    .evaluationCode(command.getEvaluationCode())
+                    .number(command.getNumber())
+                    .companyId(companyId)
+                    .evaluationFormId(command.getEvaluationFormId())
+                    .isForBidding(command.isForBidding())
+                    .isChange(command.isChange())
+                    .evaluationMethod(command.getEvaluationMethod())
+                    .evaluationId(command.getEvaluationId())
+                    .evaluationName(command.getEvaluationName())
+                    .evaluationCode(command.getEvaluationCode())
+                    .totalBaseAmount(command.getTotalBaseAmount())
+                    .averageAnnualRevenue(command.getAverageAnnualRevenue())
+                    .sameContractAmount(command.getSameContractAmount())
+                    .financialResourceAmount(command.getFinancialResourceAmount())
+                    .number(command.getNumber())
+                    .companyId(companyId)
+                    .evaluationFormId(command.getEvaluationFormId())
+                    .isForBidding(command.isForBidding())
+                    .isChange(command.isChange())
+                    .evaluationMethod(command.getEvaluationMethod())
+                    .evaluationId(command.getEvaluationId())
+                    .evaluationName(command.getEvaluationName())
+                    .evaluationCode(command.getEvaluationCode())
+                    .number(command.getNumber())
+                    .createBy(actorId)
+                    .companyId(companyId)
+                    .evaluationFormId(command.getEvaluationFormId())
+                    .isForBidding(command.isForBidding())
+                    .isChange(command.isChange())
+                    .evaluationMethod(command.getEvaluationMethod())
+                    .score(command.getScore())
+                    .minScore(command.getMinScore())
+                    .percentageScorePrice(command.getPercentageScorePrice())
+                    .percentageScoreTech(command.getPercentageScoreTech())
+                    .evaluationId(command.getEvaluationId())
+                    .evaluationName(command.getEvaluationName())
+                    .evaluationCode(command.getEvaluationCode())
+                    .totalScore(command.getTotalScore())
+                    .number(command.getNumber())
                     .companyId(companyId)
                     .evaluationFormId(command.getEvaluationFormId())
                     .isForBidding(command.isForBidding())
@@ -390,12 +274,79 @@ public class EvaluationTypeService implements Loggable {
                     .evaluationCode(command.getEvaluationCode())
                     .percentageScorePrice(command.getPercentageScorePrice())
                     .percentageScoreTech(command.getPercentageScoreTech())
-                    .minScore(command.getMinScore())
-                    .totalScore(command.getTotalScore())
-                    .score(command.getScore())
+                    .number(command.getNumber())
+                    .createBy(actorId)
+                    .companyId(companyId)
+                    .evaluationFormId(command.getEvaluationFormId())
+                    .isForBidding(command.isForBidding())
+                    .isChange(command.isChange())
+                    .evaluationMethod(command.getEvaluationMethod())
+                    .evaluationId(command.getEvaluationId())
+                    .evaluationName(command.getEvaluationName())
+                    .evaluationCode(command.getEvaluationCode())
+                    .number(command.getNumber())
+                    .createBy(actorId)
+                    .companyId(companyId)
+                    .evaluationFormId(command.getEvaluationFormId())
+                    .isForBidding(command.isForBidding())
+                    .isChange(command.isChange())
+                    .evaluationMethod(command.getEvaluationMethod())
+                    .evaluationId(command.getEvaluationId())
+                    .evaluationName(command.getEvaluationName())
+                    .evaluationCode(command.getEvaluationCode())
+                    .number(command.getNumber())
+                    .createBy(actorId)
+                    .companyId(companyId)
+                    .evaluationFormId(command.getEvaluationFormId())
+                    .isForBidding(command.isForBidding())
+                    .isChange(command.isChange())
+                    .evaluationMethod(command.getEvaluationMethod())
+                    .evaluationId(command.getEvaluationId())
+                    .evaluationName(command.getEvaluationName())
+                    .evaluationCode(command.getEvaluationCode())
+                    .number(command.getNumber())
+                    .createBy(actorId)
+                    .companyId(companyId)
+                    .evaluationFormId(command.getEvaluationFormId())
+                    .isForBidding(command.isForBidding())
+                    .isChange(command.isChange())
+                    .evaluationMethod(command.getEvaluationMethod())
+                    .evaluationId(command.getEvaluationId())
+                    .evaluationName(command.getEvaluationName())
+                    .evaluationCode(command.getEvaluationCode())
+                    .number(command.getNumber())
+                    .createBy(actorId)
+                    .companyId(companyId)
+                    .evaluationFormId(command.getEvaluationFormId())
+                    .isForBidding(command.isForBidding())
+                    .isChange(command.isChange())
+                    .evaluationMethod(command.getEvaluationMethod())
+                    .evaluationId(command.getEvaluationId())
+                    .evaluationName(command.getEvaluationName())
+                    .evaluationCode(command.getEvaluationCode())
                     .number(command.getNumber())
                     .createBy(actorId)
                     .build();
+        } else
+            throw new BusinessException(BusinessCode.evaluation_type_is_not_valid);
+//        } else {
+        builder = EvaluationType.builder()
+                .companyId(companyId)
+                .evaluationFormId(command.getEvaluationFormId())
+                .isForBidding(command.isForBidding())
+                .isChange(command.isChange())
+                .evaluationMethod(command.getEvaluationMethod())
+                .evaluationId(command.getEvaluationId())
+                .evaluationName(command.getEvaluationName())
+                .evaluationCode(command.getEvaluationCode())
+                .percentageScorePrice(command.getPercentageScorePrice())
+                .percentageScoreTech(command.getPercentageScoreTech())
+                .minScore(command.getMinScore())
+                .totalScore(command.getTotalScore())
+                .score(command.getScore())
+                .number(command.getNumber())
+                .createBy(actorId)
+                .build();
 //        }
 
         return MapperUtils.map(evaluationTypeRepository.save(builder), EvaluationTypeDto.class);
@@ -406,66 +357,66 @@ public class EvaluationTypeService implements Loggable {
 //            if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDT.getValue()) ||
 //                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDXKT.getValue()) ||
 //                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDXTC.getValue())) {
-                if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
-                    throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
-                }
-                evaluationType.setNumber(command.getNumber());
-                evaluationType.setForBidding(command.isForBidding());
-                evaluationType.setEvaluationMethod(command.getEvaluationMethod());
+//                if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
+//                    throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
+//                }
+            evaluationType.setNumber(command.getNumber());
+            evaluationType.setForBidding(command.isForBidding());
+            evaluationType.setEvaluationMethod(command.getEvaluationMethod());
 //            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLNLKN.getValue()) ||
 //                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNTPDB.getValue())) {
-                if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
-                    throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
-                }
-                evaluationType.setNumber(command.getNumber());
-                evaluationType.setForBidding(command.isForBidding());
-                evaluationType.setIsChange(command.isChange());
-                evaluationType.setEvaluationMethod(command.getEvaluationMethod());
-                evaluationType.setAverageAnnualRevenue(command.getAverageAnnualRevenue());
-                evaluationType.setSameContractAmount(command.getSameContractAmount());
-                evaluationType.setFinancialResourceAmount(command.getFinancialResourceAmount());
+//                if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
+//                    throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
+//                }
+            evaluationType.setNumber(command.getNumber());
+            evaluationType.setForBidding(command.isForBidding());
+            evaluationType.setIsChange(command.isChange());
+            evaluationType.setEvaluationMethod(command.getEvaluationMethod());
+            evaluationType.setAverageAnnualRevenue(command.getAverageAnnualRevenue());
+            evaluationType.setSameContractAmount(command.getSameContractAmount());
+            evaluationType.setFinancialResourceAmount(command.getFinancialResourceAmount());
 
 //            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGNSCC.getValue())) {
-                if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
-                    throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
-                }
-                evaluationType.setNumber(command.getNumber());
-                evaluationType.setForBidding(command.isForBidding());
-                evaluationType.setIsChange(command.isChange());
-                evaluationType.setEvaluationMethod(command.getEvaluationMethod());
+//                if (!CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")) {
+//                    throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
+//                }
+            evaluationType.setNumber(command.getNumber());
+            evaluationType.setForBidding(command.isForBidding());
+            evaluationType.setIsChange(command.isChange());
+            evaluationType.setEvaluationMethod(command.getEvaluationMethod());
 //            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKT.getValue()) ||
 //                    CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGKTDVPAKTTT.getValue())) {
-                if (!(CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")
-                        || CompareUtil.compare(command.getEvaluationMethod(), "MARK")
-                        || CompareUtil.compare(command.getEvaluationMethod(), "COMBINE"))) {
-                    throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
-                }
-                evaluationType.setNumber(command.getNumber());
-                evaluationType.setForBidding(command.isForBidding());
-                evaluationType.setIsChange(command.isChange());
-                evaluationType.setEvaluationMethod(command.getEvaluationMethod());
-                evaluationType.setScore(command.getScore());
-                evaluationType.setMinScore(command.getMinScore());
-                evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
-                evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
-                evaluationType.setTotalScore(command.getTotalScore());
+//                if (!(CompareUtil.compare(command.getEvaluationMethod(), "PASS_OR_FAIL")
+//                        || CompareUtil.compare(command.getEvaluationMethod(), "MARK")
+//                        || CompareUtil.compare(command.getEvaluationMethod(), "COMBINE"))) {
+//                    throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
+//                }
+            evaluationType.setNumber(command.getNumber());
+            evaluationType.setForBidding(command.isForBidding());
+            evaluationType.setIsChange(command.isChange());
+            evaluationType.setEvaluationMethod(command.getEvaluationMethod());
+            evaluationType.setScore(command.getScore());
+            evaluationType.setMinScore(command.getMinScore());
+            evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
+            evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
+            evaluationType.setTotalScore(command.getTotalScore());
 //            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTC.getValue())) {
-                evaluationType.setNumber(command.getNumber());
-                evaluationType.setForBidding(command.isForBidding());
-                evaluationType.setIsChange(command.isChange());
-                evaluationType.setEvaluationMethod(command.getEvaluationMethod());
-                evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
-                evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
+            evaluationType.setNumber(command.getNumber());
+            evaluationType.setForBidding(command.isForBidding());
+            evaluationType.setIsChange(command.isChange());
+            evaluationType.setEvaluationMethod(command.getEvaluationMethod());
+            evaluationType.setPercentageScoreTech(command.getPercentageScoreTech());
+            evaluationType.setPercentageScorePrice(command.getPercentageScorePrice());
 //            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHL.getValue())) {
-                // no update
+            // no update
 //            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXKT.getValue())) {
-                // no update
+            // no update
 //            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.KTTHLCHSDXTC.getValue())) {
-                // no updates
+            // no updates
 //            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTCHLCNTVHSDX.getValue())) {
-                //   no update
+            //   no update
 //            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHL.getValue())) {
-                // no update
+            // no update
 //            }
 //        } else {
             evaluationType.setNumber(command.getNumber());
