@@ -292,11 +292,11 @@ public class EvaluationTypeService implements Loggable {
                         .createBy(actorId)
                         .build();
 //            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTC.getValue())) {
-//                if (!(CompareUtil.compare(command.getEvaluationMethod(), "LOWEST_PRICE")
-//                        || CompareUtil.compare(command.getEvaluationMethod(), "EVALUATION_PRICE")
-//                        || CompareUtil.compare(command.getEvaluationMethod(), "COMBINATION_TECH_PRICE"))){
-//                    throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
-//                }
+                if (!(CompareUtil.compare(command.getEvaluationMethod(), "LOWEST_PRICE")
+                        || CompareUtil.compare(command.getEvaluationMethod(), "EVALUATION_PRICE")
+                        || CompareUtil.compare(command.getEvaluationMethod(), "COMBINATION_TECH_PRICE"))){
+                    throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
+                }
                 builder = EvaluationType.builder()
                         .companyId(companyId)
                         .evaluationFormId(command.getEvaluationFormId())
