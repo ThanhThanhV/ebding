@@ -189,8 +189,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
 
             for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
-                List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
-                if (listCheck.contains(evaluationType.getEvaluationCode())) {
+                String[] listCheck = {"KTTHLCHSDXTC_", "DGTHLHSDXTC_", "DGTC_"};
+                if (Arrays.stream(listCheck).anyMatch(evaluationType.getEvaluationCode()::contains)) {
                     continue;
                 }
 
@@ -290,8 +290,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 return new ArrayList<>();
             }
             for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
-                List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
-                if (listCheck.contains(evaluationType.getEvaluationCode())) {
+                String[] listCheck = {"KTTHLCHSDXTC_", "DGTHLHSDXTC_", "DGTC_"};
+                if (Arrays.stream(listCheck).anyMatch(evaluationType.getEvaluationCode()::contains)) {
                     PartQuotationFinanceDto item = new PartQuotationFinanceDto();
                     item.setEvaluationType(evaluationType.getEvaluationCode());
                     item.setEvaluationName(evaluationType.getEvaluationName());
@@ -340,8 +340,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         continue;
                     }
                     for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
-                        List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
-                        if (!listCheck.contains(evaluationType.getEvaluationCode())) {
+                        String[] listCheck = {"KTTHLCHSDXTC_", "DGTHLHSDXTC_", "DGTC_"};
+                        if (!Arrays.stream(listCheck).anyMatch(evaluationType.getEvaluationCode()::contains)) {
                             continue;
                         }
 
@@ -394,8 +394,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             createEvaluation(cid, uid, listEvaluationTech);
 
-        }
-        else if (list.size() == 0 && !command.getReOffer().equals("0")) {
+        } else if (list.size() == 0 && !command.getReOffer().equals("0")) {
             // Tạo đánh giá tài chính với loại là Chào giá lại
             List<EvaluationDocumentCommand> listEvaluationTech = new ArrayList<>();
 
@@ -437,8 +436,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
                 //check xem part nào có vendor nào
                 for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
-                    List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
-                    if (!listCheck.contains(evaluationType.getEvaluationCode())) {
+                    String[] listCheck = {"KTTHLCHSDXTC_", "DGTHLHSDXTC_", "DGTC_"};
+                    if (!Arrays.stream(listCheck).anyMatch(evaluationType.getEvaluationCode()::contains)) {
                         continue;
                     }
                     PartQuotationFinanceDto partQuotationFinanceDto = new PartQuotationFinanceDto();
@@ -638,8 +637,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             for (String vendorCode : listPart.keySet()) {
 
                 for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
-                    List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
-                    if (!listCheck.contains(evaluationType.getEvaluationCode())) {
+                    String[] listCheck = {"KTTHLCHSDXTC_", "DGTHLHSDXTC_", "DGTC_"};
+                    if (!Arrays.stream(listCheck).anyMatch(evaluationType.getEvaluationCode()::contains)) {
                         PartQuotationFinanceDto item = new PartQuotationFinanceDto();
                         item.setEvaluationType(evaluationType.getEvaluationCode());
                         item.setEvaluationName(evaluationType.getEvaluationName());
@@ -652,8 +651,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 }
                 for (String partCode : listPart.get(vendorCode)) {
                     for (EvaluationType evaluationType : dto.getEvaluationTypes()) {
-                        List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
-                        if (listCheck.contains(evaluationType.getEvaluationCode())) {
+                        String[] listCheck = {"KTTHLCHSDXTC_", "DGTHLHSDXTC_", "DGTC_"};
+                        if (Arrays.stream(listCheck).anyMatch(evaluationType.getEvaluationCode()::contains)) {
                             continue;
                         }
                         EvaluationDocument item = EvaluationDocument.builder()
@@ -2724,18 +2723,18 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             return new EvaluationFormDto();
         }
         List<EvaluationType> list = new ArrayList<>();
-        List<String> listCheck = List.of("KTTHLCHSDXTC", "DGTHLHSDXTC", "DGTC");
+        String[] listCheck = {"KTTHLCHSDXTC_", "DGTHLHSDXTC_", "DGTC_"};
         for (EvaluationType item : dto.getEvaluationTypes()) {
             if (type == null) {
                 continue;
             }
             if (type.equals("KT")) {
-                if (!listCheck.contains(item.getEvaluationCode())) {
+                if (!Arrays.stream(listCheck).anyMatch(item.getEvaluationCode()::contains)) {
                     list.add(item);
                 }
             }
             if (type.equals("TC")) {
-                if (listCheck.contains(item.getEvaluationCode())) {
+                if (Arrays.stream(listCheck).anyMatch(item.getEvaluationCode()::contains)) {
                     list.add(item);
                 }
             }
