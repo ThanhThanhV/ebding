@@ -151,7 +151,7 @@ public class BiddingPackageService implements Loggable {
                                           Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling,
                                           Date closeTimeStart,
                                           Date closeTimeEnd,
-                                          Integer sortRecord, List<String> buyerCodes,
+                                          Integer sortRecord, List<String> buyerCodes, String taxNumber,
                                           Pageable pageable) {
 
         if (StringUtils.isEmpty(query)) {
@@ -232,7 +232,7 @@ public class BiddingPackageService implements Loggable {
         pagedBiddingPackage = biddingPackageRepository.customFilter(companyId, query, state, biddingType, partState,
                 vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, isCanceled, canCancel, overCostEstimate,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
-                start, end, filterCloseTime,
+                start, end, filterCloseTime, taxNumber,
                 pageable);
 
         //@@@FIXME: cần chỉnh lại điều kiện, vì hiện nếu đk đúng, sẽ dẫn tới 2 câu lệnh query cùng lúc

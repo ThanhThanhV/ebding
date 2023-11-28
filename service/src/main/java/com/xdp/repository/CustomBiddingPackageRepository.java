@@ -32,6 +32,7 @@ public interface CustomBiddingPackageRepository {
             @Param("closeTimeStart") Date closeTimeStart,
             @Param("closeTimeEnd") Date closeTimeEnd,
             @Param("filterCloseTime") Integer filterCloseTime,
+            @Param("taxNumber") String taxNumber,
             Pageable pageable
     );
 }

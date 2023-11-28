@@ -38,6 +38,7 @@ public class CustomBiddingPackageRepositoryImpl implements CustomBiddingPackageR
                                              @Param("closeTimeStart") Date closeTimeStart,
                                              @Param("closeTimeEnd") Date closeTimeEnd,
                                              @Param("filterCloseTime") Integer filterCloseTime,
+                                             @Param("taxNumber") String taxNumber,
                                              Pageable pageable) {
 
         HashMap<String, Object> _params = new HashMap<>();
@@ -69,6 +70,9 @@ public class CustomBiddingPackageRepositoryImpl implements CustomBiddingPackageR
         if (partState != null) {
             sqlSections.add(" inner join BiddingPackagePart bpp on pa.code = bpp.biddingPackageCode ");
         }
+        if (taxNumber != null && taxNumber != "") {
+            sqlSections.add(" inner join BiddingPackageVendor bpv on pa.code = bpv.biddingPackageCode ");
+        }
 
         sqlSections.add(" left join Share s on s.status = 1 and  pa.code = s.refId and s.refType = 'BiddingPackage' ");
 
@@ -98,6 +102,10 @@ public class CustomBiddingPackageRepositoryImpl implements CustomBiddingPackageR
         if (partState != null) {
             sqlSections.add(" and (bpp.state in (:partState) or COALESCE(:partState, '#') = '#') ");
             _params.put("partState", partState);
+        }
+        if (taxNumber != null && taxNumber != "") {
+            sqlSections.add(" and bpv.taxIdentificationNumber = :taxNumber ");
+            _params.put("taxNumber", taxNumber);
         }
 
         sqlSections.forEach((itemStr) -> {
