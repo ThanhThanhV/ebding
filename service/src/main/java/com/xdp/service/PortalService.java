@@ -199,8 +199,8 @@ public class PortalService extends BasePortalService implements Loggable {
         return documentService.checkExist(companyId, userId, refType, refId, cmd, createBy);
     }
 
-    public BiddingPackageDto trackingView(Long cid, String userId, String code, String contenId, String source) {
+    public BiddingPackageDto trackingViewCount(Long cid, String userId, String code, String contenId, String source) {
         Long companyId = getCacheCompanyByCompanyId(cid);
-        return biddingPackageService.trackingView(companyId, userId, code, contenId, source );
+        return biddingPackageService.trackingViewCount(companyId, userId, code, contenId, source );
     }
 }
