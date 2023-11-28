@@ -9,6 +9,7 @@ import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.PortalService;
 import com.xdp.utils.constant.EBidPermission;
+import com.xdp.utils.enums.FromSourceEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
@@ -190,6 +191,20 @@ public class PortalApi {
                                          @RequestBody DocumentCheckExistCommand cmd) {
         try {
             return ResponseUtils.handlerSuccess(portalService.checkExist(cid, uid, refType, refId, cmd, createBy));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
+
+    @PostMapping(value = "/bidding-package/tracking/{code}")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
+    public ResponseEntity postTracking(@RequestHeader("cid") Long cid,
+                                       @RequestHeader("uid") String uid,
+                                       @PathVariable("code") String code,
+                                       @RequestParam(required = false) String contentId) {
+        try {
+            String source = FromSourceEnum.PORTAL.getValue();
+            return ResponseUtils.handlerSuccess(portalService.trackingView(cid, uid, code, contentId, source ));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
