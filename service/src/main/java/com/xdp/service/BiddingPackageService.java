@@ -31,6 +31,7 @@ import io.vertx.core.json.JsonObject;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -60,6 +61,7 @@ import static io.vertx.core.http.impl.HttpClientConnection.log;
 @Service
 @RequiredArgsConstructor
 public class BiddingPackageService implements Loggable {
+
     @Value("${nspace.service.storage.SMB_PREFIX:}")
     public String SMB_PREFIX;
     @Value("${nspace.service.storage.PREVIEW_URL:nothing}")
@@ -81,6 +83,7 @@ public class BiddingPackageService implements Loggable {
 
     private final BiddingPackageRepository biddingPackageRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final ActionHistoryRepository actionHistoryRepository;
 
     private final PolicyAndDeployRepository policyAndDeployRepository;
     private final StateService stateService;
@@ -151,7 +154,7 @@ public class BiddingPackageService implements Loggable {
                                           Integer isCanceled, Integer canCancel, Boolean canCreateDocumentary, Boolean hasPrOverPriceCeiling,
                                           Date closeTimeStart,
                                           Date closeTimeEnd,
-                                          Integer sortRecord, List<String> buyerCodes,
+                                          Integer sortRecord, List<String> buyerCodes, String taxNumber,
                                           Pageable pageable) {
 
         if (StringUtils.isEmpty(query)) {
@@ -223,48 +226,30 @@ public class BiddingPackageService implements Loggable {
         } catch (ParseException ex) {
             throw new BusinessException(ex.getMessage());
         }
+
+        Integer filterCloseTime = 1;
         if (closeTimeEnd == null && closeTimeStart == null) {
-            if (partState == null) {
-                pagedBiddingPackage = biddingPackageRepository.filterDesc(companyId, query, state, biddingType,
-                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, isCanceled, canCancel, overCostEstimate,
-                        perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
-                        start, end,
-                        pageable);
-            } else {
-                pagedBiddingPackage = biddingPackageRepository.filterByPartDesc(companyId, query, state, biddingType, partState,
-                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, isCanceled, canCancel, overCostEstimate,
-                        perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
-                        start, end,
-                        pageable);
+            filterCloseTime = 0;
+        }
+
+        pagedBiddingPackage = biddingPackageRepository.customFilter(companyId, query, state, biddingType, partState,
+                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, isCanceled, canCancel, overCostEstimate,
+                perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
+                start, end, filterCloseTime, taxNumber,
+                pageable);
+
+        //@@@FIXME: cần chỉnh lại điều kiện, vì hiện nếu đk đúng, sẽ dẫn tới 2 câu lệnh query cùng lúc
+        if (hasPrOverPriceCeiling != null && hasPrOverPriceCeiling) {
+            if (biddingType.stream().anyMatch(type ->
+                    type.equals(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name()) ||
+                            type.equals(BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()) ||
+                            type.equals(BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name()) ||
+                            type.equals(BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name()))) {
+                pagedBiddingPackage = biddingPackageRepository.findByBiddingTypeIn(companyId, biddingType, pageable);
             }
-            if (hasPrOverPriceCeiling != null && hasPrOverPriceCeiling) {
-                if (biddingType.stream().anyMatch(type ->
-                        type.equals(BiddingTypeEnum.DOMESTIC_OPEN_BIDDING.name()) ||
-                                type.equals(BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name()) ||
-                                type.equals(BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name()) ||
-                                type.equals(BiddingTypeEnum.INTERNATIONAL_LIMITED_BIDDING.name()))) {
-                    pagedBiddingPackage = biddingPackageRepository.findByBiddingTypeIn(companyId, biddingType,
-                            pageable);
-                }
-//                else {
-//                    pagedBiddingPackage = new PageImpl<>(new ArrayList<>(), pageable, 0);
-//                }
-            }
-        } else if (sortRecord == 1) {
-            if (partState == null) {
-                pagedBiddingPackage = biddingPackageRepository.filterAsc(companyId, query, state, biddingType,
-                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, isCanceled, canCancel, overCostEstimate,
-                        perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
-                        start, end,
-                        pageable);
-            } else {
-                pagedBiddingPackage = biddingPackageRepository.filterByPartAsc(companyId, query, state, biddingType, partState,
-                        vendorSelectionMethod, contractType, biddingPackageType, prNumbers, buyerCodes, isCanceled, canCancel, overCostEstimate,
-                        perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getOrg(),
-                        start, end,
-                        pageable);
-            }
-        } else pagedBiddingPackage = new PageImpl<>(new ArrayList<>(), pageable, 0);
+
+        }
+//        else pagedBiddingPackage = new PageImpl<>(new ArrayList<>(), pageable, 0);
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 
@@ -2599,4 +2584,39 @@ public class BiddingPackageService implements Loggable {
                 .build();
         eventService.sendByTemplates(companyId, "system", command);
     }
+
+    public BiddingPackageDto trackingView(Long companyId, String userId, String code, String contenId, String source) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+
+        ActionHistory actionHistory = actionHistoryRepository.findVendor(
+                ActionTypeEnum.VIEW.getValue(),
+                Document.class.getSimpleName(), code,
+                contenId, VendorUser.class.getSimpleName()
+        ).orElse(
+                ActionHistory.builder()
+                        .count(1)
+                        .type(ActionTypeEnum.VIEW.getValue())
+                        .refType(Document.class.getSimpleName())
+                        .refId(code)
+                        .contentType(VendorUser.class.getSimpleName())
+                        .contentId(contenId)
+                        .source(source)
+                        .build()
+        );
+
+        if (!actionHistory.isNew()) {
+            actionHistory.setCount(actionHistory.getCount() + 1);
+        }
+        actionHistoryRepository.save(actionHistory);
+
+        BiddingPackageDto biddingPackageDto = MapperUtils.map(biddingPackage, BiddingPackageDto.class);
+
+        biddingPackageDto.setView(actionHistoryRepository.countView(ActionTypeEnum.VIEW.getValue(),
+                                                                    Document.class.getSimpleName(),
+                                                                    code,
+                                                                    VendorUser.class.getSimpleName()));
+
+        return biddingPackageDto;
+    }
+
 }

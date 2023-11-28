@@ -1263,8 +1263,8 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     public Boolean checkExist(Long companyId, String userId, String refType, String refId,
                               DocumentCheckExistCommand cmd, String createBy) throws Exception {
 
-        return repository.existsByCompanyIdAndRefTypeAndRefIdAndCreateByAndName(
-                companyId, refType, refId, userId, cmd.getName());
+        return repository.existsByCompanyIdAndRefTypeAndRefIdAndCreateByAndNameAndStatusIn(
+                companyId, refType, refId, userId, cmd.getName(), List.of(1));
     }
 
     public DocumentDto trackingDownload(Long companyId, String userId, String id, Object payload, String source) {

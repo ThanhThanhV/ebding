@@ -81,7 +81,10 @@ public class MobileService extends BasePortalService implements Loggable {
                                             Integer sortRecord,
                                             Pageable pageable) {
         return biddingPackageService.filter(companyId, userId, query, state, partState, code, biddingType,
-                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel, canCreateDocumentary,hasPrOverPriceCeiling, closeTimeStart, closeTimeEnd, sortRecord, buyerCodes, pageable);
+                vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel,
+                canCreateDocumentary,hasPrOverPriceCeiling, closeTimeStart, closeTimeEnd, sortRecord, buyerCodes,
+                null,
+                pageable);
     }
 
     @Transactional(readOnly = true)
