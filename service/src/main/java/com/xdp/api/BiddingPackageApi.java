@@ -71,15 +71,15 @@ public class BiddingPackageApi {
         return ResponseUtils.handlerSuccess(biddingPackageService.findOneDetail(companyId, code, props));
     }
 
-    @PostMapping(value = "/tracking/{code}")
+    @GetMapping(value = "/view/{code}")
     @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
-    public ResponseEntity postTracking(@RequestHeader("cid") Long cid,
+    public ResponseEntity postView(@RequestHeader("cid") Long cid,
                                        @RequestHeader("uid") String uid,
                                        @PathVariable("code") String code,
                                        @RequestParam(required = false) String contentId) {
         try {
-            String source = FromSourceEnum.PORTAL.getValue();
-            return ResponseUtils.handlerSuccess(biddingPackageService.trackingView(cid, uid, code, contentId, source ));
+            String source = FromSourceEnum.ADMIN.getValue();
+            return ResponseUtils.handlerSuccess(biddingPackageService.trackingView(cid, uid, code, contentId, source));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
