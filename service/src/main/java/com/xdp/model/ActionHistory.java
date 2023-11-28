@@ -37,4 +37,9 @@ public class ActionHistory extends PersistableEntity<String> {
     private String source; // Nguồn ADMIN or PORTAL
     private String type; // DOWNLOAD, VIEW
     private Integer count; // số lần
+
+
+    public ActionHistory orElse(ActionHistory build) {
+        return build;
+    }
 }

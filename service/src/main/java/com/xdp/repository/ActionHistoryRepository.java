@@ -2,6 +2,8 @@ package com.xdp.repository;
 
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.ActionHistory;
+import com.xdp.model.HandleSituationVendor;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -16,4 +18,20 @@ public interface ActionHistoryRepository extends BaseRepo<ActionHistory, String>
 
     List<ActionHistory> findByTypeAndRefTypeAndRefIdInAndContentTypeAndContentIdAndSource(
             String type, String refType, List<String> refIds, String contentType, String contentId, String source);
+
+    @Query(value = "select hsv from  ActionHistory hsv " +
+            "where hsv.type = :type " +
+            "and hsv.refType = :refType " +
+            "and hsv.refId = :refId " +
+            "and (hsv.contentId = :contentId OR COALESCE(:contentId, '#') = '#') " +
+            "and hsv.contentType = :contentType ")
+    Optional<ActionHistory> findVendor(String type, String refType, String refId, String contentId , String contentType);
+
+    @Query(value =  "select SUM(hsv.count) from ActionHistory hsv " +
+            "where hsv.type = :type " +
+            "and hsv.refType = :refType " +
+            "and hsv.refId = :refId " +
+            "and hsv.contentType = :contentType ")
+    Integer countView(String type, String refType, String refId, String contentType);
+
 }
