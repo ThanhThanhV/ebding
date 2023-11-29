@@ -1018,7 +1018,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             command.setReOffer("0");
         }
         List<EvaluationDocument> check;
-        if (command.isFinalEvaluation()) {
+        if (!command.isFinalEvaluation()) {
             check = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActiveAndEmployeeId
                     (cid, biddingCode, "TC", command.getEvaluationType(), Constants.ENTITY_ACTIVE, command.getReOffer(), true, command.getEmployeeId());
         } else {
