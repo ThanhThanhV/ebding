@@ -31,7 +31,6 @@ import io.vertx.core.json.JsonObject;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -2638,6 +2637,18 @@ public class BiddingPackageService implements Loggable {
                         .build()
         );
         actionHistoryRepository.save(actionHistory);
+
+        BiddingPackageDto biddingPackageDto = MapperUtils.map(biddingPackage, BiddingPackageDto.class);
+
+        biddingPackageDto.setView(actionHistoryRepository.countView(ActionTypeEnum.VIEW.getValue(),
+                Document.class.getSimpleName(),
+                code,
+                VendorUser.class.getSimpleName()));
+
+        return biddingPackageDto;
+    }
+    public BiddingPackageDto viewCount(Long companyId, String userId, String code) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         BiddingPackageDto biddingPackageDto = MapperUtils.map(biddingPackage, BiddingPackageDto.class);
 
