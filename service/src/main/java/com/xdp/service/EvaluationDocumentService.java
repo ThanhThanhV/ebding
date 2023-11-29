@@ -2095,7 +2095,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             biddingPackageRepository.save(biddingPackage);
         }
-        if (isDoneFinance(cid, biddingCode) && check.get(0).getReOffer().equals("0")) {
+        if (isDoneFinance(cid, biddingCode) && check.get(0).getReOffer().equals("0") && finalEvaluation) {
             String state = BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue();
             Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
             if (biddingPackageOptional.isPresent()) {
@@ -2181,7 +2181,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
             biddingPackageService.changeState(cid, uid, biddingCode, state, null);
         }
-        if (isDoneFinance(cid, biddingCode) && !check.get(0).getReOffer().equals("0")) {
+        if (isDoneFinance(cid, biddingCode) && !check.get(0).getReOffer().equals("0") && finalEvaluation) {
             List<BpPartCreateUpdateCommand> commands = new ArrayList<>();
             for (String part : partCode) {
                 BpPartCreateUpdateCommand bpPartCreateUpdateCommand = BpPartCreateUpdateCommand.builder()
