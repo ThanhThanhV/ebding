@@ -2649,14 +2649,21 @@ public class BiddingPackageService implements Loggable {
     }
     public BiddingPackageDto viewCount(Long companyId, String userId, String code) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
-
         BiddingPackageDto biddingPackageDto = MapperUtils.map(biddingPackage, BiddingPackageDto.class);
 
-        biddingPackageDto.setView(actionHistoryRepository.countView(ActionTypeEnum.VIEW.getValue(),
-                Document.class.getSimpleName(),
-                code,
-                VendorUser.class.getSimpleName()));
+        ActionHistory actionHistory = actionHistoryRepository.findAction(
+                ActionTypeEnum.VIEW.getValue(),
+                Document.class.getSimpleName(), code,
+                VendorUser.class.getSimpleName());
 
+        if(actionHistory == null){
+            biddingPackageDto.setView(0);
+        } else {
+            biddingPackageDto.setView(actionHistoryRepository.countView(ActionTypeEnum.VIEW.getValue(),
+                    Document.class.getSimpleName(),
+                    code,
+                    VendorUser.class.getSimpleName()));
+        }
         return biddingPackageDto;
     }
 
