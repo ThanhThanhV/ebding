@@ -2656,7 +2656,7 @@ public class BiddingPackageService implements Loggable {
                 Document.class.getSimpleName(), code,
                 VendorUser.class.getSimpleName());
 
-        if(actionHistory == null){
+        if(actionHistory.size() == 0){
             biddingPackageDto.setView(0);
         } else {
             biddingPackageDto.setView(actionHistoryRepository.countView(ActionTypeEnum.VIEW.getValue(),
