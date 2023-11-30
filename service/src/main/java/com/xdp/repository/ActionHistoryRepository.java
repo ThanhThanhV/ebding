@@ -38,5 +38,5 @@ public interface ActionHistoryRepository extends BaseRepo<ActionHistory, String>
             "and (hsv.refType = :refType OR COALESCE(:refType, '#') = '#') " +
             "and (hsv.refId = :refId OR COALESCE(:refType, '#') = '#') " +
             "and (hsv.contentType = :contentType OR COALESCE(:refType, '#') = '#') ")
-    ActionHistory findAction(String type, String refType, String refId, String contentType);
+    List<ActionHistory> findAction(String type, String refType, String refId, String contentType);
 }

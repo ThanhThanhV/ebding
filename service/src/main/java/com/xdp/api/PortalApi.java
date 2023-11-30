@@ -204,7 +204,7 @@ public class PortalApi {
                                        @RequestParam(required = false) String contentId) {
         try {
             String source = FromSourceEnum.PORTAL.getValue();
-            return ResponseUtils.handlerSuccess(portalService.trackingViewCount(cid, uid, code, contentId, source ));
+            return ResponseUtils.handlerSuccess(portalService.trackingViewIncrement(cid, uid, code, contentId, source ));
         } catch (Exception ex) {
             return ResponseUtils.handlerException(ex);
         }
