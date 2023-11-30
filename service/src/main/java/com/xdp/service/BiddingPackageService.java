@@ -2584,7 +2584,7 @@ public class BiddingPackageService implements Loggable {
         eventService.sendByTemplates(companyId, "system", command);
     }
 
-    public BiddingPackageDto trackingViewCount(Long companyId, String userId, String code, String contenId, String source) {
+    public BiddingPackageDto trackingViewIncrement(Long companyId, String userId, String code, String contenId, String source) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         ActionHistory actionHistory = actionHistoryRepository.findVendor(
@@ -2651,7 +2651,7 @@ public class BiddingPackageService implements Loggable {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         BiddingPackageDto biddingPackageDto = MapperUtils.map(biddingPackage, BiddingPackageDto.class);
 
-        ActionHistory actionHistory = actionHistoryRepository.findAction(
+        List<ActionHistory> actionHistory = actionHistoryRepository.findAction(
                 ActionTypeEnum.VIEW.getValue(),
                 Document.class.getSimpleName(), code,
                 VendorUser.class.getSimpleName());
