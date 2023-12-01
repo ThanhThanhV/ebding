@@ -523,9 +523,25 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         }
     }
 
+    private Boolean validateVendorSelectionPlanByState(String id, List<String> states) {
+        VendorSelectionPlan vendorSelectionPlan = StaticContextAccessor.getBean(VendorSelectionPlanRepository.class).findById(id)
+                .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        if (!states.contains(vendorSelectionPlan.getState())) {
+            throw new BusinessException(ValidationCode.pr_must_estimation_appraisal);
+        }
+        return true;
+    }
+
     private Boolean checkExistDocument(String refType, List<Document> documents) {
         for (Document doc : documents) {
             if (Objects.equals(doc.getRefType(), refType)) {
+                if(refType.equals(VendorSelectionPlan.class.getSimpleName())) {
+                    // check state of
+                    validateVendorSelectionPlanByState(doc.getRefId(), List.of(
+                            VspStateEnum.CONFIRMED.getValue(),
+                            VspStateEnum.APPROVED.getValue()));
+                }
+
                 return true;
             }
         }
