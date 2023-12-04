@@ -259,7 +259,7 @@ public class EventService implements Loggable {
                         }
                         SingleEventSentCommand sendContent = SingleEventSentCommand.builder()
                                 .content(tpl.getContent())
-                                .title(tpl.getTitle())
+                                .title(String.format("%s%s", noticePrefix, tpl.getTitle()))
                                 .channels(Set.of(channel))
                                 .mappers(command.getMappers())
                                 .to(command.getTo())

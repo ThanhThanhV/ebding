@@ -31,7 +31,6 @@ import io.vertx.core.json.JsonObject;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -2585,7 +2584,7 @@ public class BiddingPackageService implements Loggable {
         eventService.sendByTemplates(companyId, "system", command);
     }
 
-    public BiddingPackageDto trackingViewCount(Long companyId, String userId, String code, String contenId, String source) {
+    public BiddingPackageDto trackingViewIncrement(Long companyId, String userId, String code, String contenId, String source) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         ActionHistory actionHistory = actionHistoryRepository.findVendor(
@@ -2646,6 +2645,25 @@ public class BiddingPackageService implements Loggable {
                 code,
                 VendorUser.class.getSimpleName()));
 
+        return biddingPackageDto;
+    }
+    public BiddingPackageDto viewCount(Long companyId, String userId, String code) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        BiddingPackageDto biddingPackageDto = MapperUtils.map(biddingPackage, BiddingPackageDto.class);
+
+        List<ActionHistory> actionHistory = actionHistoryRepository.findAction(
+                ActionTypeEnum.VIEW.getValue(),
+                Document.class.getSimpleName(), code,
+                VendorUser.class.getSimpleName());
+
+        if(actionHistory.size() == 0){
+            biddingPackageDto.setView(0);
+        } else {
+            biddingPackageDto.setView(actionHistoryRepository.countView(ActionTypeEnum.VIEW.getValue(),
+                    Document.class.getSimpleName(),
+                    code,
+                    VendorUser.class.getSimpleName()));
+        }
         return biddingPackageDto;
     }
 

@@ -85,6 +85,17 @@ public class BiddingPackageApi {
             return ResponseUtils.handlerException(ex);
         }
     }
+    @GetMapping(value = "/viewCount/{code}")
+    @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
+    public ResponseEntity viewCount(@RequestHeader("cid") Long cid,
+                                   @RequestHeader("uid") String uid,
+                                   @PathVariable("code") String code) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageService.viewCount(cid, uid, code));
+        } catch (Exception ex) {
+            return ResponseUtils.handlerException(ex);
+        }
+    }
 
     @GetMapping("/{code}/items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})

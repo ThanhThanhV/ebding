@@ -333,6 +333,9 @@ public class PurchaseRequisitionService implements Loggable {
                 perm.getOrg(),
                 byBuyer
         );
+
+        // check danh sách logistic còn lại
+
         return MapperUtils.map(availablePrByType, PurchaseRequisitionDto.class);
     }
 
