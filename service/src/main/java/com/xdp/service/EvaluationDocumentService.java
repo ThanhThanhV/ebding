@@ -2095,103 +2095,103 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
             biddingPackageRepository.save(biddingPackage);
         }
-        if (isDoneFinance(cid, biddingCode) && check.get(0).getReOffer().equals("0") && finalEvaluation) {
-            String state = BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue();
-            Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
-            if (biddingPackageOptional.isPresent()) {
-                if (biddingPackageOptional.get().getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
-                    state = BiddingPackageEnum.REPORT_FINANCE_PROPOSAL.getValue();
-                }
-            }
-            if (biddingPackageOptional.isPresent()) {
-                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
-                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_330.getValue())
-                        .refType(EvaluationDocument.class.getSimpleName())
-                        .refId(check.get(0).getBiddingCode())
-                        .state(ObjectAssignStateEnum.COMPLETED.getValue())
-                        .userId(check.get(0).getCreateBy())
-                        .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
-                        .build();
-                CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
-                if (biddingPackageOptional.get().getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
-                    if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
-                            VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()).contains(biddingPackageOptional.get().getVendorSelectionMethod())) {
-                        createCheckListDto = CheckListCreateCommand.builder()
-                                .biddingPackageCode(check.get(0).getBiddingCode())
-                                .type(CheckListTypeEnum.CHECK_LIST_TYPE_430.getValue())
-                                .refType(BiddingReport.class.getSimpleName())
-                                .refId(check.get(0).getBiddingCode())
-                                .payload(CheckListPayloadDto.builder()
-                                        .type(BiddingPackage.class.getSimpleName())
-                                        .code(check.get(0).getBiddingCode())
-                                        .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, check.get(0).getBiddingCode()))
-                                        .build()
-                                )
-                                .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
-                                .masterUid(check.get(0).getCreateBy())
-                                .title("(Vượt dự toán) 1 túi: Tạo Báo cáo đánh giá HSDT/HSĐX")
-                                .involve(List.of(check.get(0).getCreateBy()))
-                                .build();
-                    } else {
-                        createCheckListDto = CheckListCreateCommand.builder()
-                                .biddingPackageCode(check.get(0).getBiddingCode())
-                                .type(CheckListTypeEnum.CHECK_LIST_TYPE_440.getValue())
-                                .refType(BiddingReport.class.getSimpleName())
-                                .refId(check.get(0).getBiddingCode())
-                                .payload(CheckListPayloadDto.builder()
-                                        .type(BiddingPackage.class.getSimpleName())
-                                        .code(check.get(0).getBiddingCode())
-                                        .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, check.get(0).getBiddingCode()))
-                                        .build()
-                                )
-                                .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
-                                .masterUid(check.get(0).getCreateBy())
-                                .title("(Vượt dự toán) 2 túi: Tạo Báo cáo ĐG HSĐXTC")
-                                .involve(List.of(check.get(0).getCreateBy()))
-                                .build();
-                    }
-
-                } else {
-                    createCheckListDto = CheckListCreateCommand.builder()
-                            .biddingPackageCode(check.get(0).getBiddingCode())
-                            .type(CheckListTypeEnum.CHECK_LIST_TYPE_340.getValue())
-                            .refType(NegotiationContractReport.class.getSimpleName())
-                            .refId(check.get(0).getBiddingCode())
-                            .payload(CheckListPayloadDto.builder()
-                                    .type(BiddingPackage.class.getSimpleName())
-                                    .code(check.get(0).getBiddingCode())
-                                    .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, check.get(0).getBiddingCode()))
-                                    .build()
-                            )
-                            .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
-                            .masterUid(check.get(0).getCreateBy())
-                            .title("Trình ký TT/QĐ KQ Đánh giá kỹ thuật")
-                            .involve(List.of(check.get(0).getCreateBy()))
-                            .build();
-                }
-
-                CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
-                        .completeCommand(completeCheckListDto)
-                        .createCommand(createCheckListDto)
-                        .build();
-
-                applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, cid, 0, null, checkListCompleteAndCreateCommand));
-            }
-            // Check list
-
-            biddingPackageService.changeState(cid, uid, biddingCode, state, null);
-        }
-        if (isDoneFinance(cid, biddingCode) && !check.get(0).getReOffer().equals("0") && finalEvaluation) {
-            List<BpPartCreateUpdateCommand> commands = new ArrayList<>();
-            for (String part : partCode) {
-                BpPartCreateUpdateCommand bpPartCreateUpdateCommand = BpPartCreateUpdateCommand.builder()
-                        .state(BpPartStateEnum.COMPLETE_RE_OFFER_DOC.name())
-                        .partCode(part)
-                        .build();
-                commands.add(bpPartCreateUpdateCommand);
-            }
-            bpPartService.changeState(cid, biddingCode, commands);
-        }
+//        if (isDoneFinance(cid, biddingCode) && check.get(0).getReOffer().equals("0") && finalEvaluation) {
+//            String state = BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue();
+//            Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
+//            if (biddingPackageOptional.isPresent()) {
+//                if (biddingPackageOptional.get().getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
+//                    state = BiddingPackageEnum.REPORT_FINANCE_PROPOSAL.getValue();
+//                }
+//            }
+//            if (biddingPackageOptional.isPresent()) {
+//                CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+//                        .type(CheckListTypeEnum.CHECK_LIST_TYPE_330.getValue())
+//                        .refType(EvaluationDocument.class.getSimpleName())
+//                        .refId(check.get(0).getBiddingCode())
+//                        .state(ObjectAssignStateEnum.COMPLETED.getValue())
+//                        .userId(check.get(0).getCreateBy())
+//                        .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+//                        .build();
+//                CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+//                if (biddingPackageOptional.get().getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
+//                    if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
+//                            VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()).contains(biddingPackageOptional.get().getVendorSelectionMethod())) {
+//                        createCheckListDto = CheckListCreateCommand.builder()
+//                                .biddingPackageCode(check.get(0).getBiddingCode())
+//                                .type(CheckListTypeEnum.CHECK_LIST_TYPE_430.getValue())
+//                                .refType(BiddingReport.class.getSimpleName())
+//                                .refId(check.get(0).getBiddingCode())
+//                                .payload(CheckListPayloadDto.builder()
+//                                        .type(BiddingPackage.class.getSimpleName())
+//                                        .code(check.get(0).getBiddingCode())
+//                                        .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, check.get(0).getBiddingCode()))
+//                                        .build()
+//                                )
+//                                .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+//                                .masterUid(check.get(0).getCreateBy())
+//                                .title("(Vượt dự toán) 1 túi: Tạo Báo cáo đánh giá HSDT/HSĐX")
+//                                .involve(List.of(check.get(0).getCreateBy()))
+//                                .build();
+//                    } else {
+//                        createCheckListDto = CheckListCreateCommand.builder()
+//                                .biddingPackageCode(check.get(0).getBiddingCode())
+//                                .type(CheckListTypeEnum.CHECK_LIST_TYPE_440.getValue())
+//                                .refType(BiddingReport.class.getSimpleName())
+//                                .refId(check.get(0).getBiddingCode())
+//                                .payload(CheckListPayloadDto.builder()
+//                                        .type(BiddingPackage.class.getSimpleName())
+//                                        .code(check.get(0).getBiddingCode())
+//                                        .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, check.get(0).getBiddingCode()))
+//                                        .build()
+//                                )
+//                                .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+//                                .masterUid(check.get(0).getCreateBy())
+//                                .title("(Vượt dự toán) 2 túi: Tạo Báo cáo ĐG HSĐXTC")
+//                                .involve(List.of(check.get(0).getCreateBy()))
+//                                .build();
+//                    }
+//
+//                } else {
+//                    createCheckListDto = CheckListCreateCommand.builder()
+//                            .biddingPackageCode(check.get(0).getBiddingCode())
+//                            .type(CheckListTypeEnum.CHECK_LIST_TYPE_340.getValue())
+//                            .refType(NegotiationContractReport.class.getSimpleName())
+//                            .refId(check.get(0).getBiddingCode())
+//                            .payload(CheckListPayloadDto.builder()
+//                                    .type(BiddingPackage.class.getSimpleName())
+//                                    .code(check.get(0).getBiddingCode())
+//                                    .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, check.get(0).getBiddingCode()))
+//                                    .build()
+//                            )
+//                            .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+//                            .masterUid(check.get(0).getCreateBy())
+//                            .title("Trình ký TT/QĐ KQ Đánh giá kỹ thuật")
+//                            .involve(List.of(check.get(0).getCreateBy()))
+//                            .build();
+//                }
+//
+//                CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+//                        .completeCommand(completeCheckListDto)
+//                        .createCommand(createCheckListDto)
+//                        .build();
+//
+//                applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, cid, 0, null, checkListCompleteAndCreateCommand));
+//            }
+//            // Check list
+//
+//            biddingPackageService.changeState(cid, uid, biddingCode, state, null);
+//        }
+//        if (isDoneFinance(cid, biddingCode) && !check.get(0).getReOffer().equals("0") && finalEvaluation) {
+//            List<BpPartCreateUpdateCommand> commands = new ArrayList<>();
+//            for (String part : partCode) {
+//                BpPartCreateUpdateCommand bpPartCreateUpdateCommand = BpPartCreateUpdateCommand.builder()
+//                        .state(BpPartStateEnum.COMPLETE_RE_OFFER_DOC.name())
+//                        .partCode(part)
+//                        .build();
+//                commands.add(bpPartCreateUpdateCommand);
+//            }
+//            bpPartService.changeState(cid, biddingCode, commands);
+//        }
         return check;
     }
 
@@ -2332,11 +2332,16 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (!check.get(0).getFinalEvaluation()) {
             throw new BusinessException(BusinessCode.cannot_change_state);
         }
-
+        String biddingCode = "";
+        boolean finalEvaluation = false;
+        Set<String> partCode = new HashSet<>();
         boolean states = stateService.checkNextState(Constants.EVALUATION_DOCUMENT, Constants.EVALUATION_DOCUMENT, state, check.get(0).getState());
         if (states) {
             for (EvaluationDocument evaluationDocument : check) {
                 evaluationDocument.setState(state);
+                biddingCode = evaluationDocument.getBiddingCode();
+                finalEvaluation = evaluationDocument.getFinalEvaluation();
+                partCode.add(evaluationDocument.getPartCode());
             }
         } else {
             throw new BusinessException(BusinessCode.final_evaluation_cannot_change_state);
@@ -2484,13 +2489,112 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 }
 
             }
+
+            // chuyển trạng thái đánh giá tài chính
+            if (isDoneFinance(cid, biddingCode) && check.get(0).getReOffer().equals("0") && finalEvaluation) {
+                String stateChange = BiddingPackageEnum.NEGOTIATE_CONTRACTOR_SELECTION.getValue();
+                Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
+                if (biddingPackageOptional.isPresent()) {
+                    if (biddingPackageOptional.get().getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
+                        stateChange = BiddingPackageEnum.REPORT_FINANCE_PROPOSAL.getValue();
+                    }
+                }
+                if (biddingPackageOptional.isPresent()) {
+                    CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
+                            .type(CheckListTypeEnum.CHECK_LIST_TYPE_330.getValue())
+                            .refType(EvaluationDocument.class.getSimpleName())
+                            .refId(check.get(0).getBiddingCode())
+                            .state(ObjectAssignStateEnum.COMPLETED.getValue())
+                            .userId(check.get(0).getCreateBy())
+                            .hardComplete(com.xdp.utils.constant.Constants.FORCE_UPDATE)
+                            .build();
+                    CheckListCreateCommand createCheckListDto = new CheckListCreateCommand();
+                    if (biddingPackageOptional.get().getOverCostEstimate().equals("OVER_ESTIMATE_COST")) {
+                        if (List.of(VendorSelectionMethodEnum.VSM_ONE_PHASE_ONE_BRIEFCASE.name(),
+                                VendorSelectionMethodEnum.VSM_TWO_PHASE_ONE_BRIEFCASE.name()).contains(biddingPackageOptional.get().getVendorSelectionMethod())) {
+                            createCheckListDto = CheckListCreateCommand.builder()
+                                    .biddingPackageCode(check.get(0).getBiddingCode())
+                                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_430.getValue())
+                                    .refType(BiddingReport.class.getSimpleName())
+                                    .refId(check.get(0).getBiddingCode())
+                                    .payload(CheckListPayloadDto.builder()
+                                            .type(BiddingPackage.class.getSimpleName())
+                                            .code(check.get(0).getBiddingCode())
+                                            .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, check.get(0).getBiddingCode()))
+                                            .build()
+                                    )
+                                    .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                                    .masterUid(check.get(0).getCreateBy())
+                                    .title("(Vượt dự toán) 1 túi: Tạo Báo cáo đánh giá HSDT/HSĐX")
+                                    .involve(List.of(check.get(0).getCreateBy()))
+                                    .build();
+                        } else {
+                            createCheckListDto = CheckListCreateCommand.builder()
+                                    .biddingPackageCode(check.get(0).getBiddingCode())
+                                    .type(CheckListTypeEnum.CHECK_LIST_TYPE_440.getValue())
+                                    .refType(BiddingReport.class.getSimpleName())
+                                    .refId(check.get(0).getBiddingCode())
+                                    .payload(CheckListPayloadDto.builder()
+                                            .type(BiddingPackage.class.getSimpleName())
+                                            .code(check.get(0).getBiddingCode())
+                                            .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, check.get(0).getBiddingCode()))
+                                            .build()
+                                    )
+                                    .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                                    .masterUid(check.get(0).getCreateBy())
+                                    .title("(Vượt dự toán) 2 túi: Tạo Báo cáo ĐG HSĐXTC")
+                                    .involve(List.of(check.get(0).getCreateBy()))
+                                    .build();
+                        }
+
+                    } else {
+                        createCheckListDto = CheckListCreateCommand.builder()
+                                .biddingPackageCode(check.get(0).getBiddingCode())
+                                .type(CheckListTypeEnum.CHECK_LIST_TYPE_340.getValue())
+                                .refType(NegotiationContractReport.class.getSimpleName())
+                                .refId(check.get(0).getBiddingCode())
+                                .payload(CheckListPayloadDto.builder()
+                                        .type(BiddingPackage.class.getSimpleName())
+                                        .code(check.get(0).getBiddingCode())
+                                        .name(StaticContextAccessor.getBean(BiddingPackageService.class).getBiddingPackageNameByCode(cid, check.get(0).getBiddingCode()))
+                                        .build()
+                                )
+                                .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
+                                .masterUid(check.get(0).getCreateBy())
+                                .title("Trình ký TT/QĐ KQ Đánh giá kỹ thuật")
+                                .involve(List.of(check.get(0).getCreateBy()))
+                                .build();
+                    }
+
+                    CheckListCompleteAndCreateCommand checkListCompleteAndCreateCommand = CheckListCompleteAndCreateCommand.builder()
+                            .completeCommand(completeCheckListDto)
+                            .createCommand(createCheckListDto)
+                            .build();
+
+                    applicationEventPublisher.publishEvent(new AsyncCompleteAndCreateCheckListEvent(this, cid, 0, null, checkListCompleteAndCreateCommand));
+                }
+                // Check list
+
+                biddingPackageService.changeState(cid, uid, biddingCode, stateChange, null);
+            }
+            if (isDoneFinance(cid, biddingCode) && !check.get(0).getReOffer().equals("0") && finalEvaluation) {
+                List<BpPartCreateUpdateCommand> commands = new ArrayList<>();
+                for (String part : partCode) {
+                    BpPartCreateUpdateCommand bpPartCreateUpdateCommand = BpPartCreateUpdateCommand.builder()
+                            .state(BpPartStateEnum.COMPLETE_RE_OFFER_DOC.name())
+                            .partCode(part)
+                            .build();
+                    commands.add(bpPartCreateUpdateCommand);
+                }
+                bpPartService.changeState(cid, biddingCode, commands);
+            }
         }
 
         return check;
     }
 
     public Boolean isApprovedAll(Long cid, String biddingCode) {
-        List<EvaluationDocument> evaPending = repository.findByCompanyIdAndBiddingCodeAndStateNotAndFinalEvaluationAndStatusAndActive(cid, biddingCode, "APPROVED", true, Constants.ENTITY_ACTIVE, true);
+        List<EvaluationDocument> evaPending = repository.findByCompanyIdAndBiddingCodeAndStateNotAndFinalEvaluationAndStatusAndActiveAndType(cid, biddingCode, "APPROVED", true, Constants.ENTITY_ACTIVE, true, "KT");
         if (evaPending.size() == 0) {
             return true;
         } else return false;
