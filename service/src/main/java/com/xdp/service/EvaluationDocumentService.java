@@ -2270,7 +2270,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
     public List<VendorEvaluationDto> getAllByVendor(Long cid, String uid, EvaluationDocumentCommand command, String vendorCode) {
         List<VendorEvaluationDto> result = new ArrayList<>();
-        List<EvaluationDocument> evaluationDocumentList = repository.findByCompanyIdAndBiddingCodeAndEvaluationTypeAndVendorCodeAndTypeAndStatusAndActiveOrderByEvaluationDateDesc(cid, command.getBiddingCode(), command.getEvaluationType(), vendorCode, "KT", Constants.ENTITY_ACTIVE, true);
+        List<EvaluationDocument> evaluationDocumentList = repository.findByCompanyIdAndBiddingCodeAndEvaluationTypeAndVendorCodeAndStatusAndActiveOrderByEvaluationDateDesc(cid, command.getBiddingCode(), command.getEvaluationType(), vendorCode, Constants.ENTITY_ACTIVE, true);
         // check existed quotation
         BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, command.getBiddingCode());
         List<BidsBaseInfoDto> listQuotation = new ArrayList<>();
