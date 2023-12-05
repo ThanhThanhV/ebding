@@ -252,6 +252,13 @@ public class BiddingPackageService implements Loggable {
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 
+        for (BiddingPackageDto biddingPackageDto : content){
+            Integer view = actionHistoryRepository.sumview(biddingPackageDto.getCode());
+            if(view == null) {
+                view = 0;
+            }
+            biddingPackageDto.setView(view);
+        }
         return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
     }
 
