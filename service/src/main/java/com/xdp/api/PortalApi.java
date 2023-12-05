@@ -199,7 +199,7 @@ public class PortalApi {
     @PostMapping(value = "/bidding-package/tracking/{code}")
     @ActionMapping(action = {EBidPermission.SELF_CHECK, EBidPermission.ADMIN})
     public ResponseEntity postTracking(@RequestHeader("cid") Long cid,
-                                       @RequestHeader("uid") String uid,
+                                       @RequestHeader(required = false) String uid,
                                        @PathVariable("code") String code,
                                        @RequestParam(required = false) String contentId) {
         try {
