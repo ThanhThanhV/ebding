@@ -4,12 +4,14 @@ import com.esotericsoftware.minlog.Log;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
+import com.xdp.ebiddinglib.utils.enums.TimeUnitEnum;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncCreateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.*;
 import com.xdp.model.*;
+import com.xdp.repository.BiddingPackageItemRepository;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.VendorSelectionPlanDecisionRepository;
 import com.xdp.repository.VendorSelectionPlanRepository;
@@ -34,6 +36,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
+
 
 @Service
 @RequiredArgsConstructor
@@ -49,6 +53,7 @@ public class VendorSelectionPlanService implements Loggable {
     private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final UserService userService;
+    private final BiddingPackageItemRepository biddingPackageItemRepository;
 
     @Transactional(readOnly = true)
     public Page<VendorSelectionPlanDto> filter(Long companyId, String userId, String query, List<String> state,
@@ -622,19 +627,18 @@ public class VendorSelectionPlanService implements Loggable {
     }
 
     @Transactional
-    public VendorSelectionPlanDto createPlanVirtualDirectFromPackage(
-            Long companyId, String actor, VspCreateUpdateDirectFromPackageCommand vspCommand) {
+    public VendorSelectionPlanDto manualCreate(Long companyId, String uid, VspCreateUpdateDirectFromPackageCommand vspCommand) {
 
         VendorSelectionPlan vendorSelectionPlan;
 
         VspCreateUpdateCommand vspCreateUpdateCommand = MapperUtils.map(vspCommand, VspCreateUpdateCommand.class);
 
         if (StringUtils.isEmpty(vspCreateUpdateCommand.getId())) {
-            vendorSelectionPlan = create(companyId, actor, vspCreateUpdateCommand);
+            vendorSelectionPlan = create(companyId, uid, vspCreateUpdateCommand);
         }
         else {
-        // update vendor selection plan
-            vendorSelectionPlan = update(companyId, actor, vspCreateUpdateCommand.getId(), vspCreateUpdateCommand);
+            // update vendor selection plan
+            vendorSelectionPlan = update(companyId, uid, vspCreateUpdateCommand.getId(), vspCreateUpdateCommand);
         }
 
         if (vspCreateUpdateCommand.getParts() == null || vspCreateUpdateCommand.getParts().isEmpty()) {
@@ -647,9 +651,50 @@ public class VendorSelectionPlanService implements Loggable {
             throw new BusinessException(ValidationCode.vsp_part_not_empty);
         }
 
-        vspPartService.create(companyId, actor, id, vspCreateUpdateCommand.getBiddingPackageCode(), vspCreateUpdateCommand.getParts());
-        //vspDecisionService.create(companyId, actor, id, vspCreateUpdateCommand.getDecisions());
+        vspPartService.create(companyId, uid, id, vspCreateUpdateCommand.getBiddingPackageCode(), vspCreateUpdateCommand.getParts());
 
         return MapperUtils.map(vendorSelectionPlan, VendorSelectionPlanDto.class);
+    }
+
+    @Transactional
+    public VendorSelectionPlanDto createVirtualPlanDirectFromPackage(Long companyId, String uid, String biddingPackageCode) {
+
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, biddingPackageCode)
+                .orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
+
+        List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCode(
+                companyId, biddingPackageCode);
+
+        List<VspPartCreateCommand.VspItemCreateCommand> items = biddingPackageItems.stream().map(
+                item -> VspPartCreateCommand.VspItemCreateCommand.builder()
+                    .id(item.getId())
+                    .materialCode(item.getMaterialCode())
+                    .itemNumber(item.getItemNumber())
+                    .build()
+        ).collect(Collectors.toList());
+
+        VspPartCreateCommand part = VspPartCreateCommand.builder()
+                .partCode("1")
+                .generalNetPrice(biddingPackage.getEstimatedCost())
+                .generalTaxAmount(biddingPackage.getTaxAmount())
+                .generalTotalAmount(biddingPackage.getTotalAmount())
+                .items(items)
+                .build();
+
+        VspCreateUpdateDirectFromPackageCommand vspCommand = VspCreateUpdateDirectFromPackageCommand.builder()
+                .biddingPackageCode(biddingPackageCode)
+                .biddingPackageName(biddingPackage.getName())
+                .totalAmount(biddingPackage.getTotalAmount())
+                .estimateCost(biddingPackage.getEstimatedCost())
+                .vendorSelectionMethod(biddingPackage.getVendorSelectionMethod())
+                .biddingType(biddingPackage.getBiddingType())
+                .fundResource(biddingPackage.getFundResource())
+                .prNumbers(biddingPackage.getPrNumbers())
+                .publishTimeUnit(TimeUnitEnum.TIME_UNIT_DAY.name())
+                .partNumber(1)
+                .parts(List.of(part))
+                .build();
+
+        return manualCreate(companyId, uid, vspCommand);
     }
 }
