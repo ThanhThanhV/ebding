@@ -60,20 +60,6 @@ public class VendorSelectionPlanService implements Loggable {
                                                List<String> biddingType, List<String> vendorSelectionMethod,
                                                List<String> contractType, String from, String to, Pageable pageable) {
 
-        Date fromDate = null, toDate = null;
-
-        try {
-            if (from != null) {
-                fromDate = DateFormatter.formatDate(from);
-            }
-            if (to != null) {
-                toDate = DateFormatter.formatDate(to);
-            }
-        } catch (Exception ex) {
-            Log.error(ex.getMessage());
-            throw new BusinessException(BusinessCode.request_error);
-        }
-
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, VendorSelectionPlan.class.getSimpleName());
 
         Page<VendorSelectionPlan> page = vendorSelectionPlanRepository.filter(
@@ -661,6 +647,8 @@ public class VendorSelectionPlanService implements Loggable {
 
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, biddingPackageCode)
                 .orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
+
+        if (!biddingPackage.getBiddingType().equals(BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name())) return null;
 
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCode(
                 companyId, biddingPackageCode);
