@@ -527,7 +527,7 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
         VendorSelectionPlan vendorSelectionPlan = StaticContextAccessor.getBean(VendorSelectionPlanRepository.class).findById(id)
                 .orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         if (!states.contains(vendorSelectionPlan.getState())) {
-            throw new BusinessException(ValidationCode.pr_must_estimation_appraisal);
+            throw new BusinessException(ValidationCode.vendor_selection_plan_has_confirmed_or_approved);
         }
         return true;
     }
