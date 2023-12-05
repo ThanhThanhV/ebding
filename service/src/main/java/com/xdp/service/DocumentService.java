@@ -535,6 +535,9 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
     private Boolean checkExistDocument(String refType, List<Document> documents) {
         for (Document doc : documents) {
             if (Objects.equals(doc.getRefType(), refType)) {
+                if (doc.getState().equals(EOStateEnum.APPROVED.getValue())) {
+                    continue;
+                }
                 if(refType.equals(VendorSelectionPlan.class.getSimpleName())) {
                     // check state of
                     validateVendorSelectionPlanByState(doc.getRefId(), List.of(
