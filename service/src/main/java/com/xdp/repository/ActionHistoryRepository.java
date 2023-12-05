@@ -39,4 +39,9 @@ public interface ActionHistoryRepository extends BaseRepo<ActionHistory, String>
             "and (hsv.refId = :refId OR COALESCE(:refType, '#') = '#') " +
             "and (hsv.contentType = :contentType OR COALESCE(:refType, '#') = '#') ")
     List<ActionHistory> findAction(String type, String refType, String refId, String contentType);
+
+    @Query(value = "select sum(hsv.count) from ActionHistory hsv " +
+    "where hsv.refId = :refId " +
+    "group by hsv.refId ")
+    Integer sumview(String refId);
 }
