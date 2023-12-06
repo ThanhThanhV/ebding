@@ -165,7 +165,7 @@ public class EvaluationDocumentApi {
                                                @RequestParam(required = false, defaultValue = "0") String reOffer,
                                                @RequestParam(required = false, defaultValue = "0") String biddingVersion,
                                                @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, type, evaluationType, reOffer, result, biddingVersion));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.getAllResultByBiddingCode(cid, uid, biddingCode, type, evaluationType, reOffer, result, biddingVersion, true));
     }
 
     @GetMapping("/all-vendor/result/{biddingCode}/general")
@@ -283,7 +283,7 @@ public class EvaluationDocumentApi {
                                             @RequestHeader("uid") String uid,
                                             @RequestParam(required = false, defaultValue = "0") String reOffer,
                                             @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.checkOverEstimateCost(cid, uid, biddingCode, reOffer));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.checkOverEstimateCost(cid, uid, biddingCode, reOffer, true));
     }
 
     @GetMapping("/test-cancel/{biddingCode}")
@@ -299,8 +299,19 @@ public class EvaluationDocumentApi {
     public ResponseEntity returnCheckOverEstimateCost(@RequestHeader("cid") Long cid,
                                                       @RequestHeader("uid") String uid,
                                                       @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                                      @RequestParam(required = false, defaultValue = "false") boolean finalEvaluation,
+                                                      @RequestParam(required = false, defaultValue = "false") String employeeId,
                                                       @PathVariable("biddingCode") String biddingCode) {
-        return ResponseUtils.handlerSuccess(evaluationDocumentService.returnCheckOverEstimateCost(cid, uid, biddingCode, reOffer));
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.returnCheckOverEstimateCost(cid, uid, biddingCode, reOffer, finalEvaluation, employeeId));
+    }
+
+    @GetMapping("/employee/{biddingCode}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity employeeEvaluation(@RequestHeader("cid") Long cid,
+                                                      @RequestHeader("uid") String uid,
+                                                      @RequestParam(required = false, defaultValue = "0") String reOffer,
+                                                      @PathVariable("biddingCode") String biddingCode) {
+        return ResponseUtils.handlerSuccess(evaluationDocumentService.employeeEvaluation(cid, uid, biddingCode, reOffer));
     }
 
 
