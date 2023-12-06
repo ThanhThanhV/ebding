@@ -240,11 +240,12 @@ public class VendorSelectionPlanApi {
                 (companyId, actorId, biddingPackageCode, reOffer));
     }
 
-    @PostMapping("/create-from-package")
+    @PostMapping("/create-from-package/{biddingPackageCode}")
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
-    public ResponseEntity createPlanVirtualDirectFromPackage(@RequestHeader("cid") Long companyId,
+    public ResponseEntity createVirtualPlanDirectFromPackage(@RequestHeader("cid") Long companyId,
                                                              @RequestHeader("uid") String actorId,
-                                                             @RequestBody @Valid VspCreateUpdateDirectFromPackageCommand command) {
-        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.createPlanVirtualDirectFromPackage(companyId, actorId, command));
+                                                            @PathVariable("biddingPackageCode") String biddingPackageCode) {
+        return ResponseUtils.handlerSuccess(vendorSelectionPlanService.createVirtualPlanDirectFromPackage(
+                companyId, actorId, biddingPackageCode));
     }
 }

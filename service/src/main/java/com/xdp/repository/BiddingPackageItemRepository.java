@@ -24,6 +24,7 @@ public interface BiddingPackageItemRepository extends BaseRepo<BiddingPackageIte
     Page<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndStatusOrderByItemNumberAsc(Long companyId, String biddingPackageCode, int status, Pageable pageable);
 
     List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCodeAndStatus(Long companyId, String biddingPackageCode, int status);
+    List<BiddingPackageItem> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
     List<BiddingPackageItem> findByBiddingPackageCodeAndStatus(String biddingPackageCode, int status);
     Optional<BiddingPackageItem> findByIdAndStatus(String id, int status);
 
