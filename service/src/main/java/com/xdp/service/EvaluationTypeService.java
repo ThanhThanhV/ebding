@@ -209,7 +209,7 @@ public class EvaluationTypeService implements Loggable {
         }
     }
 
-    private EvaluationTypeDto create(Long companyId, String actorId, EvaluationTypeCreateCommand command) {
+        private EvaluationTypeDto create(Long companyId, String actorId, EvaluationTypeCreateCommand command) {
         EvaluationType builder;
         if (command.isForBidding()) {
 //            if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDT.getValue()) ||

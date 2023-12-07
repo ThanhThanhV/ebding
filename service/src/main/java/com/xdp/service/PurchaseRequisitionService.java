@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.esotericsoftware.minlog.Log;
+import com.xdp.cache.service.LocalCache;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.ContractTypeEnum;
@@ -25,11 +26,13 @@ import com.xdp.utils.enums.*;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.PostConstruct;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.time.Instant;
@@ -39,6 +42,11 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class PurchaseRequisitionService implements Loggable {
+    @Value("${nspace.cache.expireAfter}")
+    public String expireAfter;
+    public final static String DEPARTMENT_CACHE_PREFIX = "department";
+    private LocalCache<String, DepartmentDto> cacheDepartment;
+
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final DeploymentTeamService deploymentTeamService;
@@ -54,6 +62,26 @@ public class PurchaseRequisitionService implements Loggable {
     private final EmployeeExternService employeeExternService;
     final private UserService userService;
     private final UserExternService userExternService;
+
+    @PostConstruct
+    public void init() {
+        cacheDepartment = new LocalCache(30L, expireAfter);
+    }
+
+    private DepartmentDto getDepartmentByCode(Long companyId, String userId, String departmentCode) {
+        DepartmentDto department = cacheDepartment.get(departmentCode);
+        if (department != null) {
+            return department;
+        }
+        List<DepartmentDto> listDepartment = request.getDepartment(userId, companyId, departmentCode, "/department/filter");
+
+        if (!listDepartment.isEmpty()) {
+            cacheDepartment.put(departmentCode, listDepartment.get(0));
+            return listDepartment.get(0);
+        }
+
+        return null;
+    }
 
     @Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
@@ -107,12 +135,10 @@ public class PurchaseRequisitionService implements Loggable {
         for (PurchaseRequisitionDto item : dtos) {
             if (item.getRequesterUnit() == null || item.getRequesterUnit() == "") continue;
 
-            List<DepartmentDto> listDepartment = request.getDepartment(userId, companyId, item.getRequesterUnit(), "/department/filter");
-            String name = "";
-            if (listDepartment.size() > 0) {
-                name = listDepartment.get(0).getName();
-            }
-            item.setRequesterUnitName(name);
+            DepartmentDto departmentDto = getDepartmentByCode(companyId, userId, item.getRequesterUnit());
+
+            if (departmentDto != null) item.setRequesterUnitName(departmentDto.getName());
+            else item.setRequesterUnitName("");
         }
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
     }
@@ -161,17 +187,14 @@ public class PurchaseRequisitionService implements Loggable {
             throw new BusinessException("pr_not_found");
         }
         PurchaseRequisition pr = purchaseRequisitionOptional.get();
+
         //requestor
         String urlRequestor = "/employee/" + pr.getRequester() + "/detail";
         EmployeeDto requestor = request.getEmployee(userId, companyId, urlRequestor);
         String requesterName = requestor.getFullName();
         String requesterEmail = requestor.getEmail();
 
-        List<DepartmentDto> listDepartmentRequester = request.getDepartment(userId, companyId, requestor.getDepartment(), "/department/filter");
-        String requesterUnitName = "";
-        if (listDepartmentRequester.size() > 0) {
-            requesterUnitName = listDepartmentRequester.get(0).getName();
-        }
+        DepartmentDto requesterDepartmentDto = getDepartmentByCode(companyId, userId, requestor.getDepartment());
 
         //estimator
         String urlEstimator = "/employee/" + pr.getEstimator() + "/detail";
@@ -183,21 +206,17 @@ public class PurchaseRequisitionService implements Loggable {
         EmployeeDto buyer = request.getEmployee(userId, companyId, url);
         String buyerName = buyer.getFullName();
 
-        List<DepartmentDto> listDepartmentBuyer = request.getDepartment(userId, companyId, buyer.getDepartment(), "/department/filter");
-        String buyerUnitName = "";
-        if (listDepartmentBuyer.size() > 0) {
-            buyerUnitName = listDepartmentBuyer.get(0).getName();
-        }
+        DepartmentDto buyerDepartmentDto = getDepartmentByCode(companyId, userId, buyer.getDepartment());
 
         //return result
         PurchaseRequisitionDto result = MapperUtils.map(pr, PurchaseRequisitionDto.class);
-        result.setRequesterUnitName(requesterUnitName);
+        result.setRequesterUnitName(requesterDepartmentDto != null ? requesterDepartmentDto.getName() : "");
         result.setRequesterName(requesterName);
         result.setRequesterEmail(requesterEmail);
         result.setEstimatorName(estimatorName);
         result.setEstimatorEmail(estimatorEmail);
         result.setBuyerName(buyerName);
-        result.setBuyerUnitName(buyerUnitName);
+        result.setBuyerUnitName(buyerDepartmentDto != null ? buyerDepartmentDto.getName() : "");
         return result;
     }
 
