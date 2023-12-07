@@ -474,7 +474,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .build();
                     partQuotationFinanceDto.setEvaluationDate(now);
                     partQuotationFinanceDto.setStatus(Constants.NEW);
-                    if (evaluationType.getEvaluationCode().contains("DGTC_") || evaluationType.equals("DGTC")) {
+                    if (evaluationType.getEvaluationCode().contains("DGTC_") || evaluationType.getEvaluationCode().equals("DGTC")) {
                         item.setQuotationPrice(totalPriceQuotation.get(vendor.getVendorCode() + vendor.getPartCode()));
                         item.setSalePrice(salePriceQuotation.get(vendor.getVendorCode() + vendor.getPartCode()));
                     }
@@ -2800,7 +2800,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 map.put(item.getId(), new ArrayList<>());
                 mapNegotiation.put(item.getId(), item.getStatusNegotiation());
                 mapPriceQuotation.put(item.getId(), item.getQuotationPrice());
-                if (item.getIsChange() != null && (item.getEvaluationType().contains("DGTC_") || evaluationType.equals("DGTC"))) {
+                if (item.getIsChange() != null && (item.getEvaluationType().contains("DGTC_") || item.getEvaluationType().equals("DGTC"))) {
                     check = item.getIsChange();
                 }
             }
