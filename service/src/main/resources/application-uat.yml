@@ -46,6 +46,7 @@ spring:
           default_schema: ${dbschema}
   jpa:
     open-in-view: false
+    show-sql: true
     hibernate:
       ddl-auto: update
     properties:
@@ -131,6 +132,7 @@ nspace:
     port: 587
   templateId: 12345678
   receiveMails: '{"monitor":"hsdauthau@bsr.com.vn","to":"phuongtt@ngs.com.vn","cc":"", "bcc": ""}'
+  syncPoMails: '{"monitor":"hsdauthau@bsr.com.vn","to":"phuongtt@ngs.com.vn","cc":"", "bcc": ""}'
   helpDeskMails: '{"monitor":"phuongtt@ngs.com.vn"}'
   service:
     bsr:
