@@ -206,7 +206,7 @@ public class PurchaseRequisitionService implements Loggable {
         EmployeeDto buyer = request.getEmployee(userId, companyId, url);
         String buyerName = buyer.getFullName();
 
-        DepartmentDto buyerDepartmentDto = getDepartmentByCode(companyId, userId, requestor.getDepartment());
+        DepartmentDto buyerDepartmentDto = getDepartmentByCode(companyId, userId, buyer.getDepartment());
 
         //return result
         PurchaseRequisitionDto result = MapperUtils.map(pr, PurchaseRequisitionDto.class);
