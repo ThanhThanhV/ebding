@@ -187,17 +187,14 @@ public class PurchaseRequisitionService implements Loggable {
             throw new BusinessException("pr_not_found");
         }
         PurchaseRequisition pr = purchaseRequisitionOptional.get();
+
         //requestor
         String urlRequestor = "/employee/" + pr.getRequester() + "/detail";
         EmployeeDto requestor = request.getEmployee(userId, companyId, urlRequestor);
         String requesterName = requestor.getFullName();
         String requesterEmail = requestor.getEmail();
 
-        List<DepartmentDto> listDepartmentRequester = request.getDepartment(userId, companyId, requestor.getDepartment(), "/department/filter");
-        String requesterUnitName = "";
-        if (listDepartmentRequester.size() > 0) {
-            requesterUnitName = listDepartmentRequester.get(0).getName();
-        }
+        DepartmentDto requesterDepartmentDto = getDepartmentByCode(companyId, userId, requestor.getDepartment());
 
         //estimator
         String urlEstimator = "/employee/" + pr.getEstimator() + "/detail";
@@ -209,21 +206,17 @@ public class PurchaseRequisitionService implements Loggable {
         EmployeeDto buyer = request.getEmployee(userId, companyId, url);
         String buyerName = buyer.getFullName();
 
-        List<DepartmentDto> listDepartmentBuyer = request.getDepartment(userId, companyId, buyer.getDepartment(), "/department/filter");
-        String buyerUnitName = "";
-        if (listDepartmentBuyer.size() > 0) {
-            buyerUnitName = listDepartmentBuyer.get(0).getName();
-        }
+        DepartmentDto buyerDepartmentDto = getDepartmentByCode(companyId, userId, requestor.getDepartment());
 
         //return result
         PurchaseRequisitionDto result = MapperUtils.map(pr, PurchaseRequisitionDto.class);
-        result.setRequesterUnitName(requesterUnitName);
+        result.setRequesterUnitName(requesterDepartmentDto != null ? requesterDepartmentDto.getName() : "");
         result.setRequesterName(requesterName);
         result.setRequesterEmail(requesterEmail);
         result.setEstimatorName(estimatorName);
         result.setEstimatorEmail(estimatorEmail);
         result.setBuyerName(buyerName);
-        result.setBuyerUnitName(buyerUnitName);
+        result.setBuyerUnitName(buyerDepartmentDto != null ? buyerDepartmentDto.getName() : "");
         return result;
     }
 
