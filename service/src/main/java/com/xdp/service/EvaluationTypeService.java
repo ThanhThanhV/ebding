@@ -208,7 +208,7 @@ public class EvaluationTypeService implements Loggable {
         }
     }
 
-    private EvaluationTypeDto create(Long companyId, String actorId, EvaluationTypeCreateCommand command) {
+        private EvaluationTypeDto create(Long companyId, String actorId, EvaluationTypeCreateCommand command) {
         EvaluationType builder;
         if (command.isForBidding()) {
 //            if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLHSDT.getValue()) ||
@@ -237,9 +237,10 @@ public class EvaluationTypeService implements Loggable {
                     .number(command.getNumber())
                     .createBy(actorId)
                     .updateBy(actorId)
+                    .splitPart(command.getSplitPart())
                     .build();
-        } else
-            throw new BusinessException(BusinessCode.evaluation_type_is_not_valid);
+        } else {
+//            throw new BusinessException(BusinessCode.evaluation_type_is_not_valid);
 //        } else {
         builder = EvaluationType.builder()
                 .companyId(companyId)
@@ -258,7 +259,7 @@ public class EvaluationTypeService implements Loggable {
                 .number(command.getNumber())
                 .createBy(actorId)
                 .build();
-//        }
+        }
 
         return MapperUtils.map(evaluationTypeRepository.save(builder), EvaluationTypeDto.class);
     }
