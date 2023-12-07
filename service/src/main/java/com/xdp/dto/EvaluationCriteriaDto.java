@@ -55,4 +55,5 @@ public class EvaluationCriteriaDto {
     private String indexNumber;
     private Integer minimumScore;
     private Integer maximumScore;
+    private String partCode;
 }

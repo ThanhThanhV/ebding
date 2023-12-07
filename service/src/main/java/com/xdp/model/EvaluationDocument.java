@@ -69,4 +69,5 @@ public class EvaluationDocument extends ExPersistableEntity<String> {
     private String versionBidding; // để đánh dấu xem là version nào
     private Boolean active; // trạng thái xem có đang bị active hay inactive
     private Integer numberEva; // số thứ tự của đánh giá
+    private Boolean splitPart;
 }

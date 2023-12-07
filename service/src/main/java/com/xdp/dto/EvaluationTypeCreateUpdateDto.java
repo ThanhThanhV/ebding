@@ -20,5 +20,6 @@ public class EvaluationTypeCreateUpdateDto {
     private String actorId;
     private String evaluationTypeId;
     private String evaluationId;
+    private Boolean splitPart;
     private List<EvaluationTypeCreateCommand.EvaluationCriteriaCreateCommand> createCommands;
 }

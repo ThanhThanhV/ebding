@@ -107,6 +107,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     .task(i.getTask())
                     .numberEva(i.getNumberEva() == null ? 1 : i.getNumberEva())
                     .active(true)
+                    .splitPart(i.getSplitPart())
                     .isChange(i.getIsChange())
                     .build();
             result.add(item);
@@ -208,6 +209,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .minScore(evaluationType.getMinScore())
                         .maxScore(evaluationType.getTotalScore())
                         .numberEva(evaluationType.getNumber())
+                        .splitPart(evaluationType.getSplitPart())
                         .active(true)
                         .task(0)
                         .type("KT")
@@ -379,7 +381,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 .build();
                         partQuotationFinanceDto.setEvaluationDate(now);
                         partQuotationFinanceDto.setStatus(Constants.NEW);
-                        if (evaluationType.getEvaluationCode().contains("DGTC_") || evaluationType.equals("DGTC")) {
+                        if (evaluationType.getEvaluationCode().contains("DGTC_") || evaluationType.getEvaluationCode().equals("DGTC")) {
                             item.setQuotationPrice(totalPriceQuotation.get(vendorPart));
                             item.setSalePrice(salePriceQuotation.get(vendorPart));
                         }
@@ -769,6 +771,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Long totalMaxScore = 0L;
             int countPass = 0;  // số tiêu chi đánh giá đạt trong 1 tiêu
             int countTotal = 0;  // số tiêu chi đánh giá đạt trong 1 tiêu
+            Set<String> partCodes = new HashSet<>();
+            Set<String> partCodesFail = new HashSet<>();
             Date now = new Date();
             String evaluationMethod = evaluationDocument.getEvaluationMethod();
 
@@ -827,15 +831,31 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     totalMaxScore += i.getMaxScore() == null ? 1 : i.getMaxScore();
                 } else if (evaluationMethod.equals("COMBINE") && (i.getBelong() == null ? 0 : i.getBelong()) == 1) {
                     countTotal++;
-                    if (i.getPass() == null) continue;
+                    if (i.getPass() == null) {
+                        partCodes.add(i.getPartCode());
+                        partCodesFail.add(i.getPartCode());
+                        continue;
+                    }
                     if (List.of("YES", "NA").contains(i.getPass().toUpperCase())) {
+                        partCodes.add(i.getPartCode());
                         countPass++;
+                    } else {
+                        partCodesFail.add(i.getPartCode());
+                        partCodes.add(i.getPartCode());
                     }
                 } else { //if (evaluationMethod.equals("PASS_OR_FAIL")) {
                     // check loại đánh giá là đat/không đạt
-                    if (i.getPass() == null) continue;
+                    if (i.getPass() == null) {
+                        partCodes.add(i.getPartCode());
+                        partCodesFail.add(i.getPartCode());
+                        continue;
+                    }
                     if (List.of("YES", "NA").contains(i.getPass().toUpperCase())) {
+                        partCodes.add(i.getPartCode());
                         countPass++;
+                    } else {
+                        partCodes.add(i.getPartCode());
+                        partCodesFail.add(i.getPartCode());
                     }
                 }
 
@@ -854,6 +874,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 if (countPass == command.getDetails().size()) {
                     evaluationDocument.setResult("PASS");
                 } else evaluationDocument.setResult("FAIL");
+            }
+            if (evaluationDocument.getSplitPart() != null) {
+                if (evaluationDocument.getSplitPart()) {
+                    if (partCodesFail.size() == partCodes.size()) {
+                        evaluationDocument.setResult("FAIL");
+                    } else evaluationDocument.setResult("PASS");
+                }
             }
 
             evaluationDocument.setEmployeeName(command.getEmployeeName());
@@ -918,6 +945,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             Long totalMaxScore = 0L;
             int countPass = 0;  // số tiêu chi đánh giá đạt trong 1 tiêu
             int countTotal = 0;  // số tiêu chi đánh giá đạt trong 1 tiêu
+            Set<String> partCodes = new HashSet<>();
+            Set<String> partCodesFail = new HashSet<>();
             Date now = new Date();
             String evaluationMethod = newEvaluationDocument.getEvaluationMethod();
 
@@ -960,15 +989,39 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     totalMaxScore += i.getMaxScore() == null ? 1 : i.getMaxScore();
                 } else if (evaluationMethod.equals("COMBINE") && (i.getBelong() == null ? 0 : i.getBelong()) == 1) {
                     countTotal++;
-                    if (i.getPass() == null) continue;
+                    if (i.getPass() == null) {
+                        if (!partCodes.contains(i.getPartCode())) {
+                            partCodes.add(i.getPartCode());
+                            partCodesFail.add(i.getPartCode());
+                        }
+                        continue;
+                    }
                     if (List.of("YES", "NA").contains(i.getPass().toUpperCase())) {
+                        partCodes.add(i.getPartCode());
                         countPass++;
+                    } else {
+                        if (!partCodes.contains(i.getPartCode())) {
+                            partCodes.add(i.getPartCode());
+                            partCodesFail.add(i.getPartCode());
+                        }
                     }
                 } else { //if (evaluationMethod.equals("PASS_OR_FAIL")) {
                     // check loại đánh giá là đat/không đạt
-                    if (i.getPass() == null) continue;
+                    if (i.getPass() == null) {
+                        if (!partCodes.contains(i.getPartCode())) {
+                            partCodes.add(i.getPartCode());
+                            partCodesFail.add(i.getPartCode());
+                        }
+                        continue;
+                    }
                     if (List.of("YES", "NA").contains(i.getPass().toUpperCase())) {
+                        partCodes.add(i.getPartCode());
                         countPass++;
+                    } else {
+                        if (!partCodes.contains(i.getPartCode())) {
+                            partCodes.add(i.getPartCode());
+                            partCodesFail.add(i.getPartCode());
+                        }
                     }
                 }
             }
@@ -986,6 +1039,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 if (countPass == command.getDetails().size()) {
                     newEvaluationDocument.setResult("PASS");
                 } else newEvaluationDocument.setResult("FAIL");
+            }
+
+            if (newEvaluationDocument.getSplitPart() != null) {
+                if (newEvaluationDocument.getSplitPart()) {
+                    if (partCodesFail.size() == partCodes.size()) {
+                        newEvaluationDocument.setResult("FAIL");
+                    } else newEvaluationDocument.setResult("PASS");
+                }
             }
 
             newEvaluationDocument.setEmployeeName(command.getEmployeeName());
@@ -1008,7 +1069,6 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         } else {
             throw new BusinessException(ValidationCode.evaluation_type_not_valid);
-
         }
     }
 
@@ -1604,6 +1664,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         if (evaluationDocument.isEmpty()) {
             throw new BusinessException(ValidationCode.not_found);
         }
+        Set<String> partCode = new HashSet<>();
+        Boolean splitPart = false;
         dto.setEvaluationType(evaluationDocument.get().getEvaluationType());
         dto.setComment(evaluationDocument.get().getComment());
         dto.setEmployeeId(evaluationDocument.get().getEmployeeId());
@@ -1616,6 +1678,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 throw new BusinessException(BusinessCode.cannot_evaluation_because_vendor_list_not_match);
             }
         }
+        if (evaluationDocument.get().getSplitPart() != null) {
+            splitPart = evaluationDocument.get().getSplitPart();
+        }
 
         List<EvaluationDocumentDetail> listEvaluation = evaluationDocumentDetailRepository.findByEvaluationDocumentIdAndStatus(evaluationDocumentId, Constants.ENTITY_ACTIVE);
         if (listEvaluation.size() == 0) {
@@ -1627,6 +1692,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 Page<EvaluationCriteriaDto> pageDetail = evaluationCriteriaService.filterByEvaluationType(cid, evaluationDocument.get().getEvaluationId(), Pageable.unpaged());
 
                 for (EvaluationCriteriaDto i : pageDetail.getContent()) {
+                    if (splitPart && evaluationDocument.get().getFinalEvaluation()) {
+                        if (i.getPartCode().equals(evaluationDocument.get().getPartCode())) {
+                            continue;
+                        }
+                    }
                     EvaluationDocumentDetail evaluationDocumentDetail = EvaluationDocumentDetail.builder()
                             .evaluationDocumentId(evaluationDocumentId)
                             .evaluationId(i.getId())
@@ -1644,7 +1714,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         evaluationDocumentDetail.setKeyFinance("key" + i);
                     }
                     listEvaluation.add(evaluationDocumentDetail);
+                    if (i.getPartCode() != null) {
+                        splitPart = true;
+                        partCode.add(i.getPartCode());
+                    }
                 }
+                dto.setSplitPart(splitPart);
+                dto.setPartCode(partCode);
                 dto.setDetails(listEvaluation);
             }
         } else {
@@ -3075,7 +3151,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 quotationPrice = quotationPrice.add(item.getQuotationPrice());
                 partCodes.add(item.getPartCode());
             }
-            if (item.getEmployeeId().equals(employeeId)){
+            if (item.getEmployeeId().equals(employeeId)) {
                 result.setEmployeeId(employeeId);
                 result.setEmployeeName(item.getEmployeeName());
             }
