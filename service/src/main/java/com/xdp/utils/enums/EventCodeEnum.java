@@ -18,6 +18,7 @@ public enum EventCodeEnum {
     CONFIRM_SUBMISSION_REFERRAL("ebidding.confirm_submission_referral"), // xác nhận nộp uỷ nhiệm chi, giấy giới thiệu
     CHANGE_BUYER("ebidding.change_buyer"),// đổi buyer
     SYNC_SUCCESS_BIDDING("ebidding.sync_success_bidding"),// PO được release
+    SYNC_FAIL_BIDDING("ebidding.sync_fail_bidding"),// PO đồng bộ không thành công
     SYNC_ERROR_BIDDING("ebidding.sync_error_bidding"),// Lỗi đồng bộ PO
     ;
 

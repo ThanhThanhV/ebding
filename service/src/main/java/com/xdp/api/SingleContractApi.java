@@ -168,17 +168,4 @@ public class SingleContractApi extends BaseApi<SingleContract, String> {
         }
     }
 
-    @PostMapping(value = "/{id}/{code}/sync-po-confirm")
-    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
-    public ResponseEntity syncPoConfirm(@RequestHeader("uid") String userId,
-                                        @RequestHeader("cid") Long companyId,
-                                        @PathVariable("id") String id,
-                                        @PathVariable("code") String code) {
-        try {
-            service.syncPoConfirm(companyId, userId, id, code);
-            return ResponseUtils.handlerSuccess();
-        }catch (Exception e) {
-            return ResponseUtils.handlerException(e);
-        }
-    }
 }
