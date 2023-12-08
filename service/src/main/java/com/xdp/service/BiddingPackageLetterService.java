@@ -282,8 +282,8 @@ public class BiddingPackageLetterService implements Loggable {
                         biddingPackageLetter.getDeadlineRfqReply(), null, null,
                         now, null);
                 // tạo kế hoạch lựa chọn nhà thầu (ảo) cho hình thức đàm phán trực tiếp < 50tr
-                StaticContextAccessor.getBean(VendorSelectionPlanService.class).createVirtualPlanDirectFromPackage(
-                        companyId, actorId, biddingPackageLetter.getBiddingPackageCode());
+//                StaticContextAccessor.getBean(VendorSelectionPlanService.class).createVirtualPlanDirectFromPackage(
+//                        companyId, actorId, biddingPackageLetter.getBiddingPackageCode());
             }
             if (Constants.EXTENSION_LETTER.equals(biddingPackageLetter.getType())) {
                 Long latestExtensionNumber = Constants.INIT_EXTENSION_NUMBER;
