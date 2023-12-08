@@ -685,11 +685,14 @@ public class VendorSelectionPlanService implements Loggable {
 
         VendorSelectionPlanDto vendorSelectionPlanDto = manualCreate(companyId, uid, vspCommand);
 
-        this.changeState(companyId, uid, vendorSelectionPlanDto.getId(), VspStateEnum.APPROVED.getValue(),
+        this.changeState(companyId, uid, vendorSelectionPlanDto.getId(), VspStateEnum.CONFIRMED.getValue(),
                 null,null);
+        vendorSelectionPlanDto.setState(VspStateEnum.CONFIRMED.getValue());
+
         biddingPackage.setState(BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue());
         biddingPackage.setUpdateBy(uid);
         biddingPackageRepository.save(biddingPackage);
+//        biddingPackageService.changeState(companyId, uid, biddingPackage.getCode(), BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue(), null);
 
         return vendorSelectionPlanDto;
     }
