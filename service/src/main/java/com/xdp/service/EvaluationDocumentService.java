@@ -379,7 +379,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                                 .build();
                         partQuotationFinanceDto.setEvaluationDate(now);
                         partQuotationFinanceDto.setStatus(Constants.NEW);
-                        if (evaluationType.getEvaluationCode().contains("DGTC_") || evaluationType.equals("DGTC")) {
+                        if (evaluationType.getEvaluationCode().contains("DGTC_") || evaluationType.getEvaluationCode().equals("DGTC")) {
                             item.setQuotationPrice(totalPriceQuotation.get(vendorPart));
                             item.setSalePrice(salePriceQuotation.get(vendorPart));
                         }
@@ -472,7 +472,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .build();
                     partQuotationFinanceDto.setEvaluationDate(now);
                     partQuotationFinanceDto.setStatus(Constants.NEW);
-                    if (evaluationType.getEvaluationCode().contains("DGTC_") || evaluationType.equals("DGTC")) {
+                    if (evaluationType.getEvaluationCode().contains("DGTC_") || evaluationType.getEvaluationCode().equals("DGTC")) {
                         item.setQuotationPrice(totalPriceQuotation.get(vendor.getVendorCode() + vendor.getPartCode()));
                         item.setSalePrice(salePriceQuotation.get(vendor.getVendorCode() + vendor.getPartCode()));
                     }
@@ -2724,7 +2724,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 map.put(item.getId(), new ArrayList<>());
                 mapNegotiation.put(item.getId(), item.getStatusNegotiation());
                 mapPriceQuotation.put(item.getId(), item.getQuotationPrice());
-                if (item.getIsChange() != null && (item.getEvaluationType().contains("DGTC_") || evaluationType.equals("DGTC"))) {
+                if (item.getIsChange() != null && (item.getEvaluationType().contains("DGTC_") || item.getEvaluationType().equals("DGTC"))) {
                     check = item.getIsChange();
                 }
             }
@@ -3035,7 +3035,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     public String checkOverEstimateCost(Long cid, String uid, String biddingCode, String reOffer, Boolean finalEvaluation) {
         BigDecimal quotationPrice = new BigDecimal(0);
         Set<String> partCodes = new HashSet<>();
-        List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC_", reOffer, "PASS", null, finalEvaluation);
+        List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null, finalEvaluation);
         for (VendorEvaluationDto item : dto) {
             if (item.getRank().equals("1")) {
                 if (item.getQuotationPriceSSL() != null) {
@@ -3069,7 +3069,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         BigDecimal quotationPrice = new BigDecimal(0);
         Set<String> partCodes = new HashSet<>();
-        List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC_", reOffer, "PASS", null, finalEvaluation);
+        List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "PASS", null, finalEvaluation);
         for (VendorEvaluationDto item : dto) {
             if (item.getRank().equals("1")) {
                 quotationPrice = quotationPrice.add(item.getQuotationPrice());
@@ -3091,7 +3091,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     public List<CostEstimateDto> employeeEvaluation(Long cid, String uid, String biddingCode, String reOffer) {
         List<CostEstimateDto> result = new ArrayList<>();
 
-        List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC_", reOffer, "PASS", null, false);
+        List<VendorEvaluationDto> dto = getAllResultByBiddingCode(cid, uid, biddingCode, "TC", "DGTC", reOffer, "FAIL", null, false);
         Set<String> employee = new HashSet<>();
         Map<String, String> employeeName = new HashMap<>();
         for (VendorEvaluationDto item : dto) {
