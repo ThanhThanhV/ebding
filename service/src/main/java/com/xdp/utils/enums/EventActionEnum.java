@@ -26,8 +26,9 @@ public enum EventActionEnum {
     HSDT_ANSWER("HSDT_ANSWER"),
     CHANGE_BUYER("CHANGE_BUYER"),
     CHANGE_EXTENSION_LETTER("CHANGE_EXTENSION_LETTER"),
+    SYNC_SUCCESS_BIDDING("SYNC_SUCCESS_BIDDING"),
+    SYNC_ERROR_BIDDING("SYNC_ERROR_BIDDING")
     ;
-
 
     private final String value;
     EventActionEnum(String value){

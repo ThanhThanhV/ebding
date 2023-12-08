@@ -16,7 +16,9 @@ public enum EventCodeEnum {
     SEND_CLARIFYING_ANSWER("ebidding.send_clarifying_answer"),  // gửi câu trả lời làm rõ
     CLARIFYING_QUESTION_ACTION("ebidding.clarifying_question_action"), // câu hỏi làm rõ
     CONFIRM_SUBMISSION_REFERRAL("ebidding.confirm_submission_referral"), // xác nhận nộp uỷ nhiệm chi, giấy giới thiệu
-    CHANGE_BUYER("ebidding.change_buyer") // đổi buyer
+    CHANGE_BUYER("ebidding.change_buyer"),// đổi buyer
+    SYNC_SUCCESS_BIDDING("ebidding.sync_success_bidding"),// PO được release
+    SYNC_ERROR_BIDDING("ebidding.sync_error_bidding"),// Lỗi đồng bộ PO
     ;
 
     private final String value;

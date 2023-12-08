@@ -6,21 +6,28 @@ import com.xdp.command.SingleContractFilterCommand;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.api.BaseApi;
 import com.xdp.lib.utils.ResponseUtils;
-import com.xdp.model.Document;
 import com.xdp.model.SingleContract;
+import com.xdp.repository.BiddingPackageRepository;
+import com.xdp.repository.DeploymentTeamRepository;
+import com.xdp.service.EventService;
 import com.xdp.service.PolicyAndDeployService;
 import com.xdp.service.SingleContractService;
 import com.xdp.utils.constant.EBidPermission;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
 
 @RestController
 @RequestMapping("/single-contract")
 public class SingleContractApi extends BaseApi<SingleContract, String> {
     private final SingleContractService service;
 
-    public SingleContractApi(SingleContractService service, PolicyAndDeployService _policyAndDeployService) {
+    @Value("${nspace.application:bidding-service}")
+    public String applicationName;
+
+    public SingleContractApi(SingleContractService service, PolicyAndDeployService _policyAndDeployService, BiddingPackageRepository biddingPackageRepository, DeploymentTeamRepository deploymentTeamRepository, EventService eventService) {
         super(service);
         this.service = service;
     }
@@ -151,8 +158,8 @@ public class SingleContractApi extends BaseApi<SingleContract, String> {
     @PostMapping(value = "confirm/{id}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity confirm(@RequestHeader("uid") String userId,
-                                 @RequestHeader("cid") Long companyId,
-                                 @PathVariable("id") String id) {
+                                  @RequestHeader("cid") Long companyId,
+                                  @PathVariable("id") String id) {
         try {
             service.confirm(companyId, userId, id);
             return ResponseUtils.handlerSuccess();
@@ -160,5 +167,18 @@ public class SingleContractApi extends BaseApi<SingleContract, String> {
             return ResponseUtils.handlerException(ex);
         }
     }
-}
 
+    @PostMapping(value = "/{id}/{code}/sync-po-confirm")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity syncPoConfirm(@RequestHeader("uid") String userId,
+                                        @RequestHeader("cid") Long companyId,
+                                        @PathVariable("id") String id,
+                                        @PathVariable("code") String code) {
+        try {
+            service.syncPoConfirm(companyId, userId, id, code);
+            return ResponseUtils.handlerSuccess();
+        }catch (Exception e) {
+            return ResponseUtils.handlerException(e);
+        }
+    }
+}

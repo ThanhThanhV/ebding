@@ -13,15 +13,9 @@ import com.xdp.event.*;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.CompareUtil;
-import com.xdp.lib.utils.Loggable;
-import com.xdp.lib.utils.MapperUtils;
-import com.xdp.lib.utils.StaticContextAccessor;
+import com.xdp.lib.utils.*;
 import com.xdp.model.*;
-import com.xdp.repository.BiddingPackageItemRepository;
-import com.xdp.repository.BiddingPackageRepository;
-import com.xdp.repository.SingleContractItemRepository;
-import com.xdp.repository.SingleContractRepository;
+import com.xdp.repository.*;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
@@ -36,6 +30,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import javax.annotation.PostConstruct;
 import java.math.BigDecimal;
 import java.sql.*;
 import java.text.ParseException;
@@ -44,9 +39,12 @@ import java.time.Instant;
 import java.util.Date;
 import java.util.*;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Service
 public class SingleContractService extends BaseService<SingleContract, String, SingleContractRepository> implements Loggable {
+    @Value("${nspace.application:bidding-service}")
+    public String applicationName;
     private final PushToSap push;
     private final SingleContractItemRepository singleContractItemRepository;
     private final StateService stateService;
@@ -61,6 +59,9 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     private final ObjectMapper mapper;
     private final PermissionService permissionService;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final EventService eventService;
+    private final DeploymentTeamRepository deploymentTeamRepository;
+
     @Autowired
     ApplicationEventPublisher publisher;
 
@@ -79,15 +80,21 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     @Value("${spring.datasource.password:ebidding_service}")
     public String password;
 
+    @Value("${nspace.syncErrorPoMails:{}}")
+    public String syncErrorPoMails;
+
+    private List<String> syncPoMails;
+
     public SingleContractService(SingleContractRepository repository, PushToSap push,
                                  SingleContractItemRepository singleContractItemRepository, StateService stateService,
                                  BiddingPackageService biddingPackageService,
                                  BiddingPackageItemService biddingPackageItemService, PurchaseRequisitionService pr,
                                  VendorSelectionPlanService vendorSelectionPlanService,
                                  BiddingPackageItemRepository biddingPackageItemRepository,
-                                 BiddingPackageRepository biddingPackageRepository, NegotiationContractReportService nego, PushToSap request, ObjectMapper mapper,
-                                 PermissionService permissionService,
-                                 ApplicationEventPublisher applicationEventPublisher) {
+                                 BiddingPackageRepository biddingPackageRepository, NegotiationContractReportService nego,
+                                 PushToSap request, ObjectMapper mapper, PermissionService permissionService,
+                                 ApplicationEventPublisher applicationEventPublisher, EventService eventService,
+                                 DeploymentTeamRepository deploymentTeamRepository, List<String> syncPoMails) {
         super(repository);
         this.push = push;
         this.singleContractItemRepository = singleContractItemRepository;
@@ -103,6 +110,18 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         this.mapper = mapper;
         this.permissionService = permissionService;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.eventService = eventService;
+        this.deploymentTeamRepository = deploymentTeamRepository;
+        this.syncPoMails = syncPoMails;
+    }
+
+    @PostConstruct
+    public void init() {
+        JsonObject _syncErrorPoMails = new JsonObject(this.syncErrorPoMails);
+        if (_syncErrorPoMails.containsKey("monitor")) {
+            syncPoMails = Arrays.asList(_syncErrorPoMails.getString("monitor").split(","));
+        }
+        else syncPoMails = new ArrayList<>();
     }
 
     public SingleContract createContract(Long cid, String uid, SingleContractCommand command) {
@@ -843,7 +862,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                         listFileBtecs.add(attachmentsBtecDto);
                     }
 
-                    List<PaymentTermDetail> listPaymentTermDetail = Arrays.asList(new Gson().fromJson(singleContract.getPaymentDetail(), PaymentTermDetail[].class));
+                    PaymentTermDetail[] listPaymentTermDetail = new Gson().fromJson(singleContract.getPaymentDetail(), PaymentTermDetail[].class);
                     List<PaymentTermDetailDto> paymentTermDetailDtos = new ArrayList<>();
                     for (PaymentTermDetail payment : listPaymentTermDetail) {
                         PaymentTermDetailDto dto = new PaymentTermDetailDto();
@@ -894,6 +913,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     System.out.println("letterNumber ==> " + singleContract.getLetterNumber());
 
                     JsonObject btec = JsonObject.mapFrom(pushEPO);
+
                     ResponseEntity res = push.pushData(cid, Constants.SYSTEM, "vi", btec, "/eprocure-to-sap/push-epo");
                     BaseResponse<Object> response = (BaseResponse<Object>) res.getBody();
                     Map<String, Object> data = (Map<String, Object>) response.getData();
@@ -905,10 +925,67 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                         singleContract.setSyncEPOStatus("SYNCED");
                         statusSync = "SYNCED";
                         repository.save(singleContract);
+                        // Gửi mail đồng bộ thành công
+                        List<PolicyDeployAndTeam> deployAndTeam = deploymentTeamRepository.findByCompanyIdAndBiddingId(biddingPackage.getCode());
+                        List<String> deployEmails = deployAndTeam.stream()
+                                .filter(deployAndTeams -> !("TEAM_TYPE_EXPERT".equals(deployAndTeams.getEmail())))
+                                .map(PolicyDeployAndTeam::getEmail)
+                                .collect(Collectors.toList());
+
+                        Map<String, Object> mapper = new HashMap<>();
+                        mapper.put("biddingPackageCode", biddingPackage.getCode());
+                        mapper.put("biddingPackageName", biddingPackage.getName());
+
+                        HashMap<String, List<String>> emails = new HashMap<>();
+                        emails.put(Constants.EMAILS_KEY, List.of(biddingPackage.getEmail()));
+                        emails.put(Constants.CC_EMAILS_KEY, deployEmails);
+
+                        SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                                .userId("system")
+                                .application(applicationName)
+                                .code(EventCodeEnum.SYNC_SUCCESS_BIDDING.getValue())
+                                .locale("vi")
+                                .actions(Set.of(EventActionEnum.SYNC_SUCCESS_BIDDING.getValue()))
+                                .channels(Set.of(Constants.EMAIL))
+                                .mappers(mapper)
+                                //.attachments(fileLinks)
+                                .to(emails)
+                                .build();
+                        eventService.sendByTemplates(cid, "system", command);
                     } else {
                         singleContract.setSyncEPOStatus("NOT_SYNC_PO");
                         statusSync = "NOT_SYNC_PO";
                         repository.save(singleContract);
+                        //Gửi mail đồng bộ không thành công
+                        List<PolicyDeployAndTeam> deployAndTeam = deploymentTeamRepository.findByCompanyIdAndBiddingId(biddingPackage.getCode());
+                        List<String> deployEmails = deployAndTeam.stream()
+                                .filter(deployAndTeams -> !("TEAM_TYPE_EXPERT".equals(deployAndTeams.getEmail())))
+                                .map(PolicyDeployAndTeam::getEmail)
+                                .collect(Collectors.toList());
+
+                        Map<String, Object> mapper = new HashMap<>();
+                        mapper.put("biddingPackageCode", biddingPackage.getCode());
+                        mapper.put("biddingPackageName", biddingPackage.getName());
+//                        mapper.put("exception", e.getMessage());
+
+                        HashMap<String, List<String>> emails = new HashMap<>();
+                        emails.put(Constants.EMAILS_KEY, syncPoMails);
+                        List<String> listEmail = Stream.concat(syncPoMails.stream(), Stream.of(biddingPackage.getEmail())).collect(Collectors.toList());
+                        emails.put(Constants.EMAILS_KEY, listEmail);
+                        emails.put(Constants.CC_EMAILS_KEY, deployEmails);
+
+                        SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                                .userId("system")
+                                .application(applicationName)
+                                .code(EventCodeEnum.SYNC_ERROR_BIDDING.getValue())
+                                .locale("vi")
+                                .actions(Set.of(EventActionEnum.SYNC_ERROR_BIDDING.getValue()))
+                                .channels(Set.of(Constants.EMAIL))
+                                .mappers(mapper)
+                                //.attachments(fileLinks)
+                                .to(emails)
+                                .build();
+                        eventService.sendByTemplates(cid, "system", command);
                     }
                 }
 
@@ -1097,6 +1174,73 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         }
         if (nexState != null) {
             changeState(companyId, null, singleContract.getId(), nexState, documentAction);
+        }
+    }
+    public void syncPoConfirm(Long cid, String uid, String id, String code){
+        try {
+            String singleContractService = integratePO(cid, uid, id);
+            if (singleContractService.equals("SYNCED")) {
+                BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(cid, code)
+                        .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+                List<PolicyDeployAndTeam> deployAndTeam = deploymentTeamRepository.findByCompanyIdAndBiddingId(biddingPackage.getCode());
+                List<String> deployEmails = deployAndTeam.stream()
+                        .filter(deployAndTeams -> !("TEAM_TYPE_EXPERT".equals(deployAndTeams.getEmail())))
+                        .map(PolicyDeployAndTeam::getEmail)
+                        .collect(Collectors.toList());
+
+                Map<String, Object> mapper = new HashMap<>();
+                mapper.put("biddingPackageCode", biddingPackage.getCode());
+                mapper.put("biddingPackageName", biddingPackage.getName());
+
+                HashMap<String, List<String>> emails = new HashMap<>();
+                emails.put(Constants.EMAILS_KEY, List.of(biddingPackage.getEmail()));
+                emails.put(Constants.CC_EMAILS_KEY, deployEmails);
+
+                SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                        .userId("system")
+                        .application(applicationName)
+                        .code(EventCodeEnum.SYNC_SUCCESS_BIDDING.getValue())
+                        .locale("vi")
+                        .actions(Set.of(EventActionEnum.SYNC_SUCCESS_BIDDING.getValue()))
+                        .channels(Set.of(Constants.EMAIL))
+                        .mappers(mapper)
+                        //.attachments(fileLinks)
+                        .to(emails)
+                        .build();
+                eventService.sendByTemplates(cid, "system", command);
+            }
+        }catch (Exception e) {
+            BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(cid, code)
+                    .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+            List<PolicyDeployAndTeam> deployAndTeam = deploymentTeamRepository.findByCompanyIdAndBiddingId(biddingPackage.getCode());
+            List<String> deployEmails = deployAndTeam.stream()
+                    .filter(deployAndTeams -> !("TEAM_TYPE_EXPERT".equals(deployAndTeams.getEmail())))
+                    .map(PolicyDeployAndTeam::getEmail)
+                    .collect(Collectors.toList());
+
+            Map<String, Object> mapper = new HashMap<>();
+            mapper.put("biddingPackageCode", biddingPackage.getCode());
+            mapper.put("biddingPackageName", biddingPackage.getName());
+            mapper.put("exception", e.getMessage());
+
+            HashMap<String, List<String>> emails = new HashMap<>();
+            emails.put(Constants.EMAILS_KEY, syncPoMails);
+            List<String> listEmail = Stream.concat(syncPoMails.stream(), Stream.of(biddingPackage.getEmail())).collect(Collectors.toList());
+            emails.put(Constants.EMAILS_KEY, listEmail);
+            emails.put(Constants.CC_EMAILS_KEY, deployEmails);
+
+            SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
+                    .userId("system")
+                    .application(applicationName)
+                    .code(EventCodeEnum.SYNC_ERROR_BIDDING.getValue())
+                    .locale("vi")
+                    .actions(Set.of(EventActionEnum.SYNC_ERROR_BIDDING.getValue()))
+                    .channels(Set.of(Constants.EMAIL))
+                    .mappers(mapper)
+                    //.attachments(fileLinks)
+                    .to(emails)
+                    .build();
+            eventService.sendByTemplates(cid, "system", command);
         }
     }
 
