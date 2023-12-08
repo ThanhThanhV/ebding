@@ -2166,6 +2166,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             BiddingPackage biddingPackage = biddingPackageOptional.get();
             if (reOffer.equals("0")) {
                 String checkOverCostEstimate = checkOverEstimateCost(cid, uid, biddingCode, reOffer, true);
+                if (checkOverCostEstimate.equals("COST_UNDER_50")) {
+                    checkOverCostEstimate = "OVER_ESTIMATE_COST";
+                }
                 biddingPackage.setOverCostEstimate(checkOverCostEstimate);
             }
             biddingPackageRepository.save(biddingPackage);
@@ -3134,6 +3137,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         DecimalFormat df = new DecimalFormat(formatNumber);
         if ((new BigDecimal(df.format(totalPriceEstimate))).compareTo(quotationPrice) < 0) {
             return "OVER_ESTIMATE_COST";
+        } else if (totalPriceEstimate.divide(quotationPrice).compareTo(new BigDecimal(2)) > 0) {
+            return "COST_UNDER_50";
         } else {
             return "UNDER_ESTIMATE_COST";
         }
