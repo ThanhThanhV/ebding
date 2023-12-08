@@ -537,9 +537,11 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
             if (Objects.equals(doc.getRefType(), refType)) {
                 if(refType.equals(VendorSelectionPlan.class.getSimpleName())) {
                     // check state of
-                    validateVendorSelectionPlanByState(doc.getRefId(), List.of(
-                            VspStateEnum.CONFIRMED.getValue(),
-                            VspStateEnum.APPROVED.getValue()));
+                    if (!doc.getState().equals(EOStateEnum.APPROVED.getValue())) {
+                        validateVendorSelectionPlanByState(doc.getRefId(), List.of(
+                                VspStateEnum.CONFIRMED.getValue(),
+                                VspStateEnum.APPROVED.getValue()));
+                    }
                 }
 
                 return true;

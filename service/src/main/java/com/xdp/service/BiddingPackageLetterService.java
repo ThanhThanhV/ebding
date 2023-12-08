@@ -9,6 +9,7 @@ import com.xdp.event.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.BiddingPackageLetter;
 import com.xdp.model.BiddingPackageLetterDecision;
@@ -280,6 +281,9 @@ public class BiddingPackageLetterService implements Loggable {
                 biddingPackageService.updateOpenAndCloseTime(companyId, biddingPackageLetter.getBiddingPackageCode(),
                         biddingPackageLetter.getDeadlineRfqReply(), null, null,
                         now, null);
+                // tạo kế hoạch lựa chọn nhà thầu (ảo) cho hình thức đàm phán trực tiếp < 50tr
+//                StaticContextAccessor.getBean(VendorSelectionPlanService.class).createVirtualPlanDirectFromPackage(
+//                        companyId, actorId, biddingPackageLetter.getBiddingPackageCode());
             }
             if (Constants.EXTENSION_LETTER.equals(biddingPackageLetter.getType())) {
                 Long latestExtensionNumber = Constants.INIT_EXTENSION_NUMBER;

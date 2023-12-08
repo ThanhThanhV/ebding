@@ -29,6 +29,7 @@ public interface VendorSelectionPlanRepository extends BaseRepo<VendorSelectionP
             "    or (lower(vsp.biddingPackageName) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
             "  and (vsp.state in (:state) or COALESCE(:state, '#') = '#') " +
             "  and (vsp.biddingType in (:biddingType) or COALESCE(:biddingType, '#') = '#') " +
+            "  and (vsp.biddingType <> 'DIRECT_NEGOTIATE_LESS_50') " +
             "  and (vsp.vendorSelectionMethod in (:vendorSelectionMethod) or COALESCE(:vendorSelectionMethod, '#') = '#') " +
             "  and (vsp.contractType in (:contractType) or COALESCE(:contractType, '#') = '#') " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +

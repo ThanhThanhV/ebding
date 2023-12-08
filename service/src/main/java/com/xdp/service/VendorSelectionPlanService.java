@@ -60,20 +60,6 @@ public class VendorSelectionPlanService implements Loggable {
                                                List<String> biddingType, List<String> vendorSelectionMethod,
                                                List<String> contractType, String from, String to, Pageable pageable) {
 
-        Date fromDate = null, toDate = null;
-
-        try {
-            if (from != null) {
-                fromDate = DateFormatter.formatDate(from);
-            }
-            if (to != null) {
-                toDate = DateFormatter.formatDate(to);
-            }
-        } catch (Exception ex) {
-            Log.error(ex.getMessage());
-            throw new BusinessException(BusinessCode.request_error);
-        }
-
         PermissionResultDto perm = permissionService.checkPermission(companyId, userId, VendorSelectionPlan.class.getSimpleName());
 
         Page<VendorSelectionPlan> page = vendorSelectionPlanRepository.filter(
@@ -384,7 +370,7 @@ public class VendorSelectionPlanService implements Loggable {
         }
         List<VendorEvaluationDto> vendorEvaluationDtos = StaticContextAccessor.getBean(EvaluationDocumentService.class)
                 .getAllResultByBiddingCode(companyId, null, biddingPackageCode,
-                        com.xdp.utils.constant.Constants.FINANCE_TYPE, com.xdp.utils.constant.Constants.FINANCE_EVALUATION, reOffer, "PASS", null);
+                        com.xdp.utils.constant.Constants.FINANCE_TYPE, com.xdp.utils.constant.Constants.FINANCE_EVALUATION, reOffer, "PASS", null, true);
 
         Map<String, VendorEvaluationDto> negotiatingVendor = new HashMap<>();
         for (VendorEvaluationDto item : vendorEvaluationDtos) {
@@ -662,6 +648,8 @@ public class VendorSelectionPlanService implements Loggable {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(companyId, biddingPackageCode)
                 .orElseThrow(() -> new BusinessException(BusinessCode.bidding_package_not_found));
 
+        if (!biddingPackage.getBiddingType().equals(BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name())) return null;
+
         List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndBiddingPackageCode(
                 companyId, biddingPackageCode);
 
@@ -695,6 +683,17 @@ public class VendorSelectionPlanService implements Loggable {
                 .parts(List.of(part))
                 .build();
 
-        return manualCreate(companyId, uid, vspCommand);
+        VendorSelectionPlanDto vendorSelectionPlanDto = manualCreate(companyId, uid, vspCommand);
+
+        this.changeState(companyId, uid, vendorSelectionPlanDto.getId(), VspStateEnum.CONFIRMED.getValue(),
+                null,null);
+        vendorSelectionPlanDto.setState(VspStateEnum.CONFIRMED.getValue());
+
+        biddingPackage.setState(BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue());
+        biddingPackage.setUpdateBy(uid);
+        biddingPackageRepository.save(biddingPackage);
+//        biddingPackageService.changeState(companyId, uid, biddingPackage.getCode(), BiddingPackageEnum.VENDOR_SELECTION_PLAN.getValue(), null);
+
+        return vendorSelectionPlanDto;
     }
 }
