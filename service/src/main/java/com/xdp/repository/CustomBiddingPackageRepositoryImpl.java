@@ -108,6 +108,8 @@ public class CustomBiddingPackageRepositoryImpl implements CustomBiddingPackageR
             _params.put("taxNumber", taxNumber);
         }
 
+        sqlSections.add(" ORDER BY pa.createDate DESC ");
+
         sqlSections.forEach((itemStr) -> {
             queryStr.append(itemStr + " ");
             queryCountStr.append(itemStr + " ");
