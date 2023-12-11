@@ -617,6 +617,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     .build();
             eventService.sendByTemplates(cid, "system", command);
         } else {
+            //Gửi mail đồng bộ thất bại
             emails.put(Constants.EMAILS_KEY, syncPoMails);
             List<String> listEmail = Stream.concat(syncPoMails.stream(), Stream.of(biddingPackage.getEmail())).collect(Collectors.toList());
             emails.put(Constants.EMAILS_KEY, listEmail);
@@ -637,6 +638,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             }
 //            else if(false){} NOT_SYNC_PO
              else {// exception
+                 //Gửi mail báo lỗi
                 mapper.put("exception", message);
 
                 SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
