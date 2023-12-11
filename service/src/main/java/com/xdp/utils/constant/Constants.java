@@ -132,4 +132,5 @@ public class Constants extends com.xdp.lib.utils.Constants{
     public static final String REQUIRE_ALL = "ALL";
     public static final String REQUIRE_ANY = "ANY";
     public static final String CHANGE_BUYER = "CHANGE_BUYER";
+    public static final String NOT_SYNC = "Đồng bộ không thành công";
 }

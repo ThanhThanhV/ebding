@@ -29,6 +29,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.xdp.ebiddinglib.utils.enums.*;
 
 import javax.annotation.PostConstruct;
 import java.math.BigDecimal;
@@ -585,23 +586,23 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     }
 
     private void sendEmailSyncPO(Long cid, String uid, String state, String message, HashMap map, String code) {
+        BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(cid, code)
+                .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
+        // Gửi mail đồng bộ thành công
+        List<PolicyDeployAndTeam> deployAndTeam = deploymentTeamRepository.findByCompanyIdAndBiddingId(biddingPackage.getCode());
+        List<String> deployEmails = deployAndTeam.stream()
+                .filter(deployAndTeams -> !("TEAM_TYPE_EXPERT".equals(deployAndTeams.getEmail())))
+                .map(PolicyDeployAndTeam::getEmail)
+                .collect(Collectors.toList());
+
+        Map<String, Object> mapper = new HashMap<>();
+        mapper.put("biddingPackageCode", biddingPackage.getCode());
+        mapper.put("biddingPackageName", biddingPackage.getName());
+
+        HashMap<String, List<String>> emails = new HashMap<>();
+        emails.put(Constants.CC_EMAILS_KEY, deployEmails);
         if (state.equals("SYNCED")) {
-            BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(cid, code)
-                    .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
-            // Gửi mail đồng bộ thành công
-            List<PolicyDeployAndTeam> deployAndTeam = deploymentTeamRepository.findByCompanyIdAndBiddingId(biddingPackage.getCode());
-            List<String> deployEmails = deployAndTeam.stream()
-                    .filter(deployAndTeams -> !("TEAM_TYPE_EXPERT".equals(deployAndTeams.getEmail())))
-                    .map(PolicyDeployAndTeam::getEmail)
-                    .collect(Collectors.toList());
-
-            Map<String, Object> mapper = new HashMap<>();
-            mapper.put("biddingPackageCode", biddingPackage.getCode());
-            mapper.put("biddingPackageName", biddingPackage.getName());
-
-            HashMap<String, List<String>> emails = new HashMap<>();
             emails.put(Constants.EMAILS_KEY, List.of(biddingPackage.getEmail()));
-            emails.put(Constants.CC_EMAILS_KEY, deployEmails);
 
             SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
                     .userId("system")
@@ -616,25 +617,10 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     .build();
             eventService.sendByTemplates(cid, "system", command);
         } else {
-            if (state.equals("NOT_SYNC_PO")) {
-                BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(cid, code)
-                        .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
-                List<PolicyDeployAndTeam> deployAndTeam = deploymentTeamRepository.findByCompanyIdAndBiddingId(biddingPackage.getCode());
-                List<String> deployEmails = deployAndTeam.stream()
-                        .filter(deployAndTeams -> !("TEAM_TYPE_EXPERT".equals(deployAndTeams.getEmail())))
-                        .map(PolicyDeployAndTeam::getEmail)
-                        .collect(Collectors.toList());
-
-                Map<String, Object> mapper = new HashMap<>();
-                mapper.put("biddingPackageCode", biddingPackage.getCode());
-                mapper.put("biddingPackageName", biddingPackage.getName());
-//                mapper.put("exception", e.getMessage());
-
-                HashMap<String, List<String>> emails = new HashMap<>();
-                emails.put(Constants.EMAILS_KEY, syncPoMails);
-                List<String> listEmail = Stream.concat(syncPoMails.stream(), Stream.of(biddingPackage.getEmail())).collect(Collectors.toList());
-                emails.put(Constants.EMAILS_KEY, listEmail);
-                emails.put(Constants.CC_EMAILS_KEY, deployEmails);
+            emails.put(Constants.EMAILS_KEY, syncPoMails);
+            List<String> listEmail = Stream.concat(syncPoMails.stream(), Stream.of(biddingPackage.getEmail())).collect(Collectors.toList());
+            emails.put(Constants.EMAILS_KEY, listEmail);
+            if (state.equals("NOT_SYNC")) {
 
                 SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
                         .userId("system")
@@ -651,24 +637,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             }
 //            else if(false){} NOT_SYNC_PO
              else {// exception
-                BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(cid, code)
-                        .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
-                List<PolicyDeployAndTeam> deployAndTeam = deploymentTeamRepository.findByCompanyIdAndBiddingId(biddingPackage.getCode());
-                List<String> deployEmails = deployAndTeam.stream()
-                        .filter(deployAndTeams -> !("TEAM_TYPE_EXPERT".equals(deployAndTeams.getEmail())))
-                        .map(PolicyDeployAndTeam::getEmail)
-                        .collect(Collectors.toList());
-
-                Map<String, Object> mapper = new HashMap<>();
-                mapper.put("biddingPackageCode", biddingPackage.getCode());
-                mapper.put("biddingPackageName", biddingPackage.getName());
                 mapper.put("exception", message);
-
-                HashMap<String, List<String>> emails = new HashMap<>();
-                emails.put(Constants.EMAILS_KEY, syncPoMails);
-                List<String> listEmail = Stream.concat(syncPoMails.stream(), Stream.of(biddingPackage.getEmail())).collect(Collectors.toList());
-                emails.put(Constants.EMAILS_KEY, listEmail);
-                emails.put(Constants.CC_EMAILS_KEY, deployEmails);
 
                 SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
                         .userId("system")
@@ -689,6 +658,15 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     // push PO to SAP
     @Transactional
     public String integratePO(Long cid, String uid, String id ) {
+        Optional<SingleContract> singleContractOptional = repository.findById(id);
+        if (singleContractOptional.isEmpty()) {
+            throw new BusinessException(ValidationCode.not_found);
+        }
+        if (!singleContractOptional.get().getState().equals(SingleContractStateEnum.APPROVED.getValue())) {
+            throw new BusinessException(BusinessCode.cannot_sync_because_po_not_approved);
+        }
+        SingleContract singleContract = singleContractOptional.get();
+        BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, singleContract.getBiddingCode());
         try {
             String statusSync = "SYNCED";
             POPushCommand pushCommand = new POPushCommand();
@@ -696,17 +674,6 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             List<POItemCommand> poItems = new ArrayList<>();
             List<AttachmentsDto> poAttachment = new ArrayList<>();
             List<ErrorDto> poError = new ArrayList<>();
-
-            Optional<SingleContract> singleContractOptional = repository.findById(id);
-            if (singleContractOptional.isEmpty()) {
-                throw new BusinessException(ValidationCode.not_found);
-            }
-            if (!singleContractOptional.get().getState().equals(SingleContractStateEnum.APPROVED.getValue())) {
-                throw new BusinessException(BusinessCode.cannot_sync_because_po_not_approved);
-            }
-            SingleContract singleContract = singleContractOptional.get();
-
-            BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, singleContract.getBiddingCode());
 
             // lấy thông tin departmentCode
             List<DepartmentDto> listDepartment = request.getDepartment(uid, cid, biddingPackage.getBuyerUnit(), "/department/filter");
@@ -1037,20 +1004,12 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
                 }
             }
-            sendEmailSyncPO(cid, uid, statusSync, "Đồng bộ không thành công", null, biddingPackage.getCode());
+
+            sendEmailSyncPO(cid, uid, statusSync, null, null, biddingPackage.getCode());
 
             return statusSync;
         }
         catch (Exception ex) {
-            Optional<SingleContract> singleContractOptional = repository.findById(id);
-            if (singleContractOptional.isEmpty()) {
-                throw new BusinessException(ValidationCode.not_found);
-            }
-            if (!singleContractOptional.get().getState().equals(SingleContractStateEnum.APPROVED.getValue())) {
-                throw new BusinessException(BusinessCode.cannot_sync_because_po_not_approved);
-            }
-            SingleContract singleContract = singleContractOptional.get();
-            BiddingPackageDto biddingPackage = biddingPackageService.findOne(cid, singleContract.getBiddingCode());
             sendEmailSyncPO(cid, uid, "EXCEPTION", ex.toString(), null, biddingPackage.getCode());
             throw new RuntimeException(ex);
         }
