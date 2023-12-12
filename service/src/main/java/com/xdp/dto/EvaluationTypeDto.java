@@ -50,4 +50,5 @@ public class EvaluationTypeDto {
     private Long version;
     private String minimumScore;
     private String maximumScore;
+    private Boolean splitPart;
 }
