@@ -42,4 +42,5 @@ public class EvaluationDocumentCommand implements Serializable {
     private String reOffer;
     private Integer numberEva;
     private Boolean isChange;
+    private Boolean splitPart;
 }

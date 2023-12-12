@@ -53,6 +53,7 @@ public class EvaluationType extends ExPersistableEntity<String> {
     private BigDecimal financialResourceAmount;
 //    so thu tu
     private Integer number;
+    private Boolean splitPart;
 
     @Override
     public String getAuditParentRefKey() {

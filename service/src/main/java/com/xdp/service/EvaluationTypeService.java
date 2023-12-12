@@ -151,6 +151,7 @@ public class EvaluationTypeService implements Loggable {
                 .actorId(actorId)
                 .evaluationTypeId(dto.getId())
                 .evaluationId(dto.getEvaluationFormId())
+                .splitPart(command.getSplitPart())
                 .createCommands(command.getCriteriaList())
                 .build();
         applicationEventPublisher.publishEvent(new EvaluationTypeCreateUpdateEvent(companyId, data));
@@ -237,6 +238,7 @@ public class EvaluationTypeService implements Loggable {
                     .number(command.getNumber())
                     .createBy(actorId)
                     .updateBy(actorId)
+                    .splitPart(command.getSplitPart())
                     .build();
         } else {
 //            throw new BusinessException(BusinessCode.evaluation_type_is_not_valid);
@@ -272,6 +274,7 @@ public class EvaluationTypeService implements Loggable {
 //                    throw new BusinessException(BusinessCode.evaluation_method_is_not_valid);
 //                }
             evaluationType.setNumber(command.getNumber());
+            evaluationType.setSplitPart(command.getSplitPart());
             evaluationType.setForBidding(command.isForBidding());
             evaluationType.setEvaluationMethod(command.getEvaluationMethod());
 //            } else if (CompareUtil.compare(command.getEvaluationCode(), EvaluationEnum.DGTHLNLKN.getValue()) ||
