@@ -8,7 +8,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.repository.query.Param;
 
 import javax.persistence.EntityManager;
-import javax.persistence.Parameter;
 import javax.persistence.PersistenceContext;
 import javax.persistence.Query;
 import java.util.*;
@@ -108,11 +107,12 @@ public class CustomBiddingPackageRepositoryImpl implements CustomBiddingPackageR
             _params.put("taxNumber", taxNumber);
         }
 
+
         sqlSections.forEach((itemStr) -> {
             queryStr.append(itemStr + " ");
             queryCountStr.append(itemStr + " ");
         });
-
+        queryStr.append(" ORDER BY pa.createDate DESC ");
         Query _query = entityManager.createQuery(queryStr.toString(), BiddingPackage.class);
         Query _queryTotal = entityManager.createQuery(queryCountStr.toString());
 
@@ -122,15 +122,15 @@ public class CustomBiddingPackageRepositoryImpl implements CustomBiddingPackageR
         _query.setFirstResult((pageNumber) * pageSize);
         _query.setMaxResults(pageSize);
 
-        for(Map.Entry<String, Object> item : _params.entrySet()) {
+        for (Map.Entry<String, Object> item : _params.entrySet()) {
             _query.setParameter(item.getKey(), item.getValue());
             _queryTotal.setParameter(item.getKey(), item.getValue());
         }
 
         List<BiddingPackage> dataList = _query.getResultList();
 
-        long countResult = (long)_queryTotal.getSingleResult();
-        int i=(int)countResult;
+        long countResult = (long) _queryTotal.getSingleResult();
+        int i = (int) countResult;
 
         return new PageImpl<>(dataList, pageable, i);
     }

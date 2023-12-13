@@ -1,6 +1,5 @@
 package com.xdp.dto;
 
-import com.xdp.command.EvaluationDocumentDetailCommand;
 import com.xdp.model.EvaluationDocumentDetail;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -10,6 +9,7 @@ import lombok.extern.log4j.Log4j2;
 
 import java.io.Serializable;
 import java.util.List;
+import java.util.Set;
 
 @Data
 @SuperBuilder
@@ -19,6 +19,8 @@ import java.util.List;
 public class EvaluationDocumentDetailDto implements Serializable {
     List<EvaluationDocumentDetail> details;
     private String comment;
+    private Boolean splitPart;
+    private Set<String> partCode;
     private String evaluationType;
     private String vendorCode;
     private String vendorName;
