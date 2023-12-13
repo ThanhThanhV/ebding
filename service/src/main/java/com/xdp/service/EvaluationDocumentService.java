@@ -3135,6 +3135,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             formatNumber = formatNumber.concat("0");
         }
         DecimalFormat df = new DecimalFormat(formatNumber);
+        if(quotationPrice.compareTo(new BigDecimal(0)) == 0){
+            quotationPrice = totalPriceEstimate;
+        }
+
         if ((new BigDecimal(df.format(totalPriceEstimate))).compareTo(quotationPrice) < 0) {
             return "OVER_ESTIMATE_COST";
         } else if (totalPriceEstimate.divide(quotationPrice).compareTo(new BigDecimal(2)) > 0) {
