@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import javax.validation.Valid;
+import java.util.Date;
 
 @RestController
 @RequestMapping("/tender-notice")
@@ -165,6 +166,19 @@ public class TenderNoticeApi extends BaseApi<TenderNotice, String> {
 
         try {
             return ResponseUtils.handlerSuccess(tenderNoticeService.fillForm(cid, uid, id, false));
+        } catch (Exception ex) {
+            return EbiddingResponse.handlerException(ex);
+        }
+    }
+
+    @PostMapping("/test/{id}")
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity updateNewOpenClosed(@RequestHeader("cid") Long cid,
+                                               @RequestHeader("uid") String uid,
+                                               @PathVariable("id") String id) {
+
+        try {
+            return ResponseUtils.handlerSuccess(tenderNoticeService.updateNewOpenClosed(cid, uid, id, "", new Date(), new Date()));
         } catch (Exception ex) {
             return EbiddingResponse.handlerException(ex);
         }
