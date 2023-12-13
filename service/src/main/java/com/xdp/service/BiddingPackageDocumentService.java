@@ -19,7 +19,7 @@ import java.util.List;
 public class BiddingPackageDocumentService implements Loggable {
     private final BiddingPackageDocumentRepository biddingPackageDocumentRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<BiddingPackageDocumentDto> findByBiddingPackage(Long companyId, String biddingPackageCode, Pageable pageable){
         Page<BiddingPackageDocument> page = biddingPackageDocumentRepository.findByCompanyIdAndBiddingPackageCode
                 (companyId, biddingPackageCode, pageable);

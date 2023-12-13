@@ -211,7 +211,7 @@ public class VspPartService implements Loggable {
         applicationEventPublisher.publishEvent(new VspPartQuotationCreateUpdateEvent(companyId, createDtos));
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<VspPartDto> filterItemsByParts(Long companyId, String vendorSelectionPlanId, String query, String level) {
         if (StringUtils.isEmpty(query)) {
             query = null;
@@ -236,7 +236,7 @@ public class VspPartService implements Loggable {
         return vspPartDtos;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public VspPartItemsDto filterItemsByPartsV2(Long companyId, String vendorSelectionPlanId, String query, String part,
                                                 Pageable pageable) {
         if (StringUtils.isEmpty(query)) {
@@ -266,7 +266,7 @@ public class VspPartService implements Loggable {
         vspPartRepository.deleteAll(vspParts);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<VspPartQuotationDto> filterItemsByBiddingCodeAndVendorIds(Long companyId, String biddingPackageCode,
                                                                           List<String> vendorIds, List<String> type) {
 
@@ -374,7 +374,7 @@ public class VspPartService implements Loggable {
         return oldQuotationOfItems;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<VspPartQuotationDto> findQuotationItemsByBiddingPackage(Long companyId, String biddingPackageCode, String reOffer) {
 // lay thong tin bao gia cua cac nha thau cho cac phan
         List<BiddingPackageItemQuotation> quotationItems = biddingPackageItemQuotationRepository
@@ -445,7 +445,7 @@ public class VspPartService implements Loggable {
                 .collect(Collectors.toList());
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<VspPartQuotationDto> filterItemsByBiddingCode(Long companyId, String uid, String biddingPackageCode,
                                                               String vendorId, String reOffer, String type, List<String> partCodes) {
         //bài toán cần giải quyết
@@ -566,7 +566,7 @@ public class VspPartService implements Loggable {
         return calculatedPartQuotation;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Map<String, List<VspPartQuotationDto>> findQuotationOfVendor
             (Long companyId, String biddingPackageCode, List<String> type, String state, String reOffer) {
 //  thực hiện tính toán báo giá của tất cả các nhà thầu của tất cả các phần ở hồ sơ nhà thầu
@@ -899,7 +899,7 @@ public class VspPartService implements Loggable {
         return result;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public VspQuotationDto findQuotationInfo(Long companyId, String biddingPackageCode, String reOffer) {
         Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository
                 .findByBiddingPackageCodeAndStatus(biddingPackageCode, Constants.ENTITY_ACTIVE);
@@ -1018,7 +1018,7 @@ public class VspPartService implements Loggable {
         return vspQuotationDto;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<PartQuotationDto> getPart(Long companyId, String biddingPackageCode) {
         List<PartQuotationDto> result = new ArrayList<>();
         List<BiddingPackageItemQuotation> checkQuotation = biddingPackageItemQuotationRepository.findByStateAndBiddingCode(QUOTED, biddingPackageCode);
@@ -1123,7 +1123,7 @@ public class VspPartService implements Loggable {
         }
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<VspPartQuotationDto> findQuotationForContractorSelectionResult(Long companyId,
                                                                                String actorId,
                                                                                String biddingPackageCode,

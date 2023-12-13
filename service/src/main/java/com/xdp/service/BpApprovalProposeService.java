@@ -83,7 +83,7 @@ public class BpApprovalProposeService implements Loggable {
         bpApprovalProposeRepository.saveAll(bpApprovalProposes);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BpApprovalPropose> findByBpApproval(Long companyId, String bpApprovalId) {
         return bpApprovalProposeRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus
                 (companyId, bpApprovalId, Constants.ENTITY_ACTIVE);

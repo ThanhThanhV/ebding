@@ -196,7 +196,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         return biddingDocumentOptional.get();
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public EvaluationFormDto findByBiddingPackage(Long companyId, String biddingPackageCode) {
         Optional<EvaluationForm> evaluationFormOptional = repository.findByCompanyIdAndBiddingCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
@@ -209,7 +209,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         return dto;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public EvaluationFormDto findGeneralInfo(Long companyId, String actorId, String id) {
         Optional<EvaluationForm> evaluationFormOptional = repository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
@@ -222,7 +222,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         return dto;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public EvaluationFormDto findGeneralInfoByCode(Long companyId, String actorId, String biddingCode) {
         Optional<EvaluationForm> evaluationFormOptional = repository.findByCompanyIdAndBiddingCodeAndStatus
                 (companyId, biddingCode, Constants.ENTITY_ACTIVE);

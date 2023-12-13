@@ -52,7 +52,7 @@ public class RequestForQuotationService implements Loggable {
     private final HistoryRepository historyRepository;
     private final PushToSap push;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<RequestForQuotationDto> filterByPR(Long companyId, String userId, String query, String prNumber,
                                                    List<String> state, Pageable pageable) {
         if (state == null || state.isEmpty()) {
@@ -64,7 +64,7 @@ public class RequestForQuotationService implements Loggable {
         return new PageImpl(requestForQuotationDtos, pageable, requestForQuotationPage.getTotalElements());
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public RequestForQuotationDto findOne(Long companyId, String rfqNumber) {
 //        TODO temp not check by company id
         Optional<RequestForQuotation> rfqOptional = requestForQuotationRepository.findByRfqNumber(rfqNumber);
@@ -77,7 +77,7 @@ public class RequestForQuotationService implements Loggable {
         return rfqDto;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<RequestForQuotationDto> filterByVendor(Long companyId, String uid, String vendor,
                                                        List<String> state, String query, Pageable pageable) {
         //        TODO temp not check company id

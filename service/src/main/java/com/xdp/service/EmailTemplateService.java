@@ -150,7 +150,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         return repository.filterAndFind(typeMail, channel, locale, emailGroup, status, query, pageable);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<HashMap<String, String>> defaultContentTemplate(Long companyId, String uid, String code) {
 //        List<HashMap<String, String>> codes = new ArrayList<>();
         HashMap<String, String> mapcheck = new HashMap<>();
@@ -168,7 +168,7 @@ public class EmailTemplateService extends BaseService<EmailTemplate, String, Ema
         return new ArrayList<>();
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<HashMap<String, String>> defaultContentGroupMail(Long companyId, String uid, String code) {
 //        List<HashMap<String, String>> codes = new ArrayList<>();
         HashMap<String, String> mapcheck = new HashMap<>();

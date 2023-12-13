@@ -178,7 +178,7 @@ public class HandleSituationLetterService implements Loggable {
         return letter;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public HandleSituationLetterDto findOne(Long companyId, String actorId, String id) {
         Optional<HandleSituationLetter> handleSituationLetterOptional = handleSituationLetterRepository
                 .findByCompanyIdAndIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);

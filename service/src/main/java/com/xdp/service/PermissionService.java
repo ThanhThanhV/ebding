@@ -104,7 +104,8 @@ public class PermissionService implements Loggable {
             }
         }
 
-        List<String> groups = userExternService.getUserGroups(companyId, userId);
+//        List<String> groups = userExternService.getUserGroups(companyId, userId);
+        List<String> groups = new ArrayList<>();
 
         return PermissionResultDto.builder()
                 .full(full)
@@ -185,7 +186,8 @@ public class PermissionService implements Loggable {
     public HashMap<String, List<String>> getScopeByRef(Long cid, String uid, String refType) {
         HashMap<String, List<String>> res = new HashMap<>();
 
-        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, application, refType, "");
+//        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, application, refType, "");
+        Map<String, Object> userDataPermission = userExternService.getUserDataPermission(cid, uid, application);
 
         if (userDataPermission.isEmpty()) return res;
 

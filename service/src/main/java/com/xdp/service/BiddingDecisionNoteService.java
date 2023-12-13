@@ -48,7 +48,7 @@ public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote,
         this.applicationEventPublisher = applicationEventPublisher;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<BiddingDecisionNoteListDto> filter(Long companyId, String userId, Pageable pageable) throws ParseException {
         Page<BiddingDecisionNote> paged;
         List<BiddingDecisionNoteListDto> dto;

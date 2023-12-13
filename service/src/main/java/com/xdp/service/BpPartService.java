@@ -106,7 +106,7 @@ public class BpPartService implements Loggable {
         bpPartRepository.saveAll(biddingPackageParts);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BiddingPackagePart> findByBiddingPackage(Long companyId, String biddingPackageCode){
         List<BiddingPackagePart> parts = bpPartRepository.findByCompanyIdAndBiddingPackageCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
