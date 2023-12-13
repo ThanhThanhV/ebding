@@ -28,6 +28,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.sql.Timestamp;
 import java.text.DecimalFormat;
 import java.time.Instant;
@@ -3141,7 +3142,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
         if ((new BigDecimal(df.format(totalPriceEstimate))).compareTo(quotationPrice) < 0) {
             return "OVER_ESTIMATE_COST";
-        } else if (totalPriceEstimate.divide(quotationPrice).compareTo(new BigDecimal(2)) > 0) {
+        } else if (totalPriceEstimate.divide(quotationPrice, 2, RoundingMode.HALF_UP).compareTo(new BigDecimal(2)) > 0) {
             return "COST_UNDER_50";
         } else {
             return "UNDER_ESTIMATE_COST";
