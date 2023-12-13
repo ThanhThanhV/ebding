@@ -82,14 +82,14 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
         return MapperUtils.map(bookingRoom, BookingRoomDto.class);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public BookingRoomDto detail(Long companyId, String actorId, String id) {
         BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 
         return MapperUtils.map(bookingRoom, BookingRoomDto.class);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public BookingRoomDto requestToEOffice(Long companyId, String actorId, String id) {
         BookingRoom bookingRoom = repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
 

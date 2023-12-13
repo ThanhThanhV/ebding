@@ -116,7 +116,7 @@ public class HistoryService extends BaseService<History, String, HistoryReposito
         log.info(String.format("Log history for object (%s, %s)", newHistory.getClass().getSimpleName(), newHistory.getId()));
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<HistoryDto> history(Long companyId, String parentRef,String refId,String refType, Pageable pageable) {
 
         if (refType == null) {

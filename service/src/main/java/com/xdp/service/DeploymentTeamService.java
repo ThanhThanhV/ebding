@@ -525,7 +525,7 @@ public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, Stri
         return result;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public PolicyAndDeployDto findLatestEstimationTeamByPrNumber(Long companyId, String prNumber) {
         List<PolicyAndDeploy> policyAndDeploys = policyAndDeployRepository.findEstimationTeamsPrNumber
                 (companyId, prNumber);

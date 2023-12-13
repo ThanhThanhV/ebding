@@ -64,7 +64,7 @@ public class NegotiationContractReportService {
     @Autowired
     ApplicationEventPublisher publisher;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<NegotiationContractReport> filter(Long companyId, String userId, String letter,
                                                   String biddingPackageCode,
                                                   List<String> state,
@@ -545,7 +545,7 @@ public class NegotiationContractReportService {
         return negotiationContractReportRepository.save(negotiationContractReport);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public NegotiationContractReportDto findOneNego(Long companyId, String actorId, String negotiationContractReportId) {
         Optional<NegotiationContractReport> check =
                 negotiationContractReportRepository.findById(negotiationContractReportId);
@@ -572,7 +572,7 @@ public class NegotiationContractReportService {
         return response;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public NegotiationReportDto findOneNegoReport(Long companyId, String actorId, String negotiationContractReportId) {
         Optional<NegotiationContractReport> check =
                 negotiationContractReportRepository.findById(negotiationContractReportId);
@@ -592,7 +592,7 @@ public class NegotiationContractReportService {
         return response;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<NegotiationContractReportResponseDto> getDetailOneNego(Long companyId, String actorId, String biddingCode) {
         List<NegotiationContractReport> check =
                 negotiationContractReportRepository.findByTypeAndBiddingCodeAndStatus("BBDPHD", biddingCode, Constants.ENTITY_ACTIVE);
@@ -622,7 +622,7 @@ public class NegotiationContractReportService {
     }
 
     //Lấy thông tin cua phần để lấy part dựa vào xem bị vượt hay k vượt dự toán
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Set<String> getAllPartForBCKQDP(Long cid, String uid, String biddingCode) {
         Set<String> parts = new HashSet<>();
 
@@ -648,7 +648,7 @@ public class NegotiationContractReportService {
     // nếu k vượt dự toán thì lấy từ đánh giá tài chính
     // nếu XLTH lần 1: Tạo XLTH là mời đàm phán, công văn sẽ lấy các phần có tragnj thái phần là Mời đàm phán
     // nếu XLTH chào lại giá ->  đánh giá lại tài chính (k cần check vượt dự toán) -> tạo luôn công văn (Thông tin công văn thì lại láy từ đánh giá tài chính)
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<NegotiationDateDto> getNewestNegoDate(Long cid, String uid, String biddingCode, String vendorCode, String reportId, String reOffer) {
         List<NegotiationDateDto> result = new ArrayList<>();
         BiddingPackageDto biddingPackageDto = biddingPackageService.findOne(cid, biddingCode);
@@ -1678,7 +1678,7 @@ public class NegotiationContractReportService {
         return mappedVendor;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<VspPartQuotationDto> findVendorInfos(Long companyId, String actorId, String biddingPackageCode, String reOffer) {
         List<VspPartQuotationDto> result = new ArrayList<>();
         BiddingPackageDto biddingPackage = StaticContextAccessor.getBean(BiddingPackageService.class)

@@ -912,7 +912,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return biddingPackageVendors;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BiddingPackageVendor> filterByIds(Long companyId, String actorId, Set<String> ids) {
         if (ids == null || ids.isEmpty()) {
             return new ArrayList<>();
@@ -1057,7 +1057,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return repository.save(biddingPackageVendor);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BpVendorMilestoneDto> findVendorsByMilestone(Long companyId, String uid, String biddingPackageCode) throws ParseException {
         Pageable pageable = PageRequest.of(0, 10000);
         BiddingPackageDto biddingPackageDto = StaticContextAccessor.getBean(BiddingPackageService.class).findOne(companyId, biddingPackageCode);

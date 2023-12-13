@@ -202,7 +202,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         return vendorUser;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public VendorUser getByUser(Long cid, String uid, String portalUserId) {
         Optional<VendorUser> vendorUsers = repository.findByUidAndStatus(portalUserId, Constants.ENTITY_ACTIVE);
         if (vendorUsers.isEmpty()) {

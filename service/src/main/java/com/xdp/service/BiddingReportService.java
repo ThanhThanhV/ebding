@@ -62,7 +62,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         this.policyAndDeployService = policyAndDeployService;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<BiddingReportListDto> filter(Long companyId, String userId, String query,
                                              List<String> biddingPackageCode,
                                              List<String> state,
@@ -405,7 +405,7 @@ public class BiddingReportService extends BaseService<BiddingReport, String, Bid
         }
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BiddingReportDto> getByPackage(Long companyId, String actorId, String biddingPackageCode, String vendorSelectionMethod) {
         List<String> types = new ArrayList<>();
 //        String state = BiddingReportStateEnum.APPROVED.getValue();

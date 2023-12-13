@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 public class RequestForQuotationItemService implements Loggable {
     private final RequestForQuotationItemRepository requestForQuotationItemRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<RequestForQuotationItemDto> filterByRFQ(Long companyId, String rfqNumber, Pageable pageable){
         Page<RequestForQuotationItem> page = requestForQuotationItemRepository.findByRfqNumber(rfqNumber, pageable);
         List<RequestForQuotationItemDto> dtos = MapperUtils.map(page.getContent(), RequestForQuotationItemDto.class);

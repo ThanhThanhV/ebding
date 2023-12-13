@@ -19,7 +19,7 @@ import java.util.List;
 public class BidsVendorService implements Loggable {
     private final BidsVendorRepository bidsVendorRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BidsVendorDto> filterByBidsOpenReport(Long companyId, String bidsOpenReportId){
         List<BidsVendor> bidsVendors = bidsVendorRepository.findAllByCompanyIdAndBidsOpenReportIdAndStatus
                 (companyId, bidsOpenReportId, Constants.ENTITY_ACTIVE);

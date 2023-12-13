@@ -40,7 +40,7 @@ public class EstimateAppraisalService implements Loggable {
 
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public EstimateAppraisalDto findOne(Long companyId, String actorId, String id) {
         Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
@@ -53,14 +53,14 @@ public class EstimateAppraisalService implements Loggable {
         return dto;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<EstimateAppraisalDto> findByPrNumber(Long companyId, String actorId, String prNumber) {
         List<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndPrNumberAndStatus
                 (companyId, prNumber, Constants.ENTITY_ACTIVE);
         return MapperUtils.map(estimateAppraisalOptional, EstimateAppraisalDto.class);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public EstimateAppraisalDto findActiveEstimateAppraisal(Long companyId, String actorId, String prNumber) {
         Optional<EstimateAppraisal> estimateAppraisalOptional = estimateAppraisalRepository.findByCompanyIdAndPrNumberAndStatusAndStateNot
                 (companyId, prNumber, Constants.ENTITY_ACTIVE, EstimateAppraisalEnum.CANCELED.getValue());
@@ -73,7 +73,7 @@ public class EstimateAppraisalService implements Loggable {
         return dto;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Map<String, EstimateAppraisal> findActiveEstimateAppraisalV2(Long companyId, String actorId, List<String> prNumbers) {
         Map<String, EstimateAppraisal> map = new HashMap<>();
         List<EstimateAppraisal> estimateAppraisals = estimateAppraisalRepository.findAllByCompanyIdAndPrNumberInAndStatusAndStateNot

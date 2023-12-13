@@ -20,7 +20,7 @@ import java.util.*;
 public class AppraisalContentDetailService implements Loggable {
     private final AppraisalContentDetailRepository appraisalContentDetailRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Map<String, List<AppraisalContentDetail>> findByAppraisalContents(Long companyId, String documentAppraisalReportId){
         List<AppraisalContentDetail> appraisalContentDetails =
                 appraisalContentDetailRepository.findAllByCompanyIdAndDocumentAppraisalReportIdAndStatus

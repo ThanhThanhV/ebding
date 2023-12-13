@@ -44,7 +44,7 @@ public class BpApprovalVendorService implements Loggable {
         }
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BpApprovalVendor> findByBpApproval(Long companyId, String biddingPackageApprovalId) {
         return bpApprovalVendorRepository.findByCompanyIdAndBiddingPackageApprovalIdAndStatus
                 (companyId, biddingPackageApprovalId, Constants.ENTITY_ACTIVE);

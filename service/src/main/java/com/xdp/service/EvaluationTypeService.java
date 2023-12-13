@@ -48,7 +48,7 @@ public class EvaluationTypeService implements Loggable {
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public EvaluationTypeDto findOne(Long companyId, String evaluationFormId, String evaluationId) {
         Optional<EvaluationType> evaluationTypeOptional = evaluationTypeRepository.findByCompanyIdAndEvaluationFormIdAndEvaluationIdAndStatus
                 (companyId, evaluationFormId, evaluationId, Constants.ENTITY_ACTIVE);
@@ -58,7 +58,7 @@ public class EvaluationTypeService implements Loggable {
         return MapperUtils.map(evaluationTypeOptional.get(), EvaluationTypeDto.class);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public EvaluationTypeDto findOneByBidding(Long companyId, String biddingCode) {
         Optional<EvaluationForm> evaluationFormOptional = evaluationFormRepository.findByCompanyIdAndBiddingCodeAndStatus(companyId, biddingCode, Constants.ENTITY_ACTIVE);
         EvaluationTypeDto result = new EvaluationTypeDto();
@@ -81,7 +81,7 @@ public class EvaluationTypeService implements Loggable {
         return result;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public EvaluationTypeDto findGeneralEvaluationType(Long companyId, String evaluationFormId, String evaluationId,
                                                        Pageable pageable) {
         Optional<EvaluationType> evaluationTypeOptional = evaluationTypeRepository.findByCompanyIdAndEvaluationFormIdAndEvaluationIdAndStatus
@@ -100,7 +100,7 @@ public class EvaluationTypeService implements Loggable {
         return dto;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public EvaluationTypeDto findGeneralInfoById(Long companyId, String evaluationTypeId,
                                                  Pageable pageable) {
         Optional<EvaluationType> evaluationTypeOptional = evaluationTypeRepository.findByCompanyIdAndIdAndStatus
@@ -119,14 +119,14 @@ public class EvaluationTypeService implements Loggable {
         return dto;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<EvaluationType> findByEvaluationForm(Long companyId, String evaluationFormId) {
         List<EvaluationType> evaluationTypes = evaluationTypeRepository.findByCompanyIdAndEvaluationFormIdAndStatusAndIsForBidding
                 (companyId, evaluationFormId, Constants.ENTITY_ACTIVE, true);
         return evaluationTypes;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<EvaluationType> findAllByEvaluationForm(Long companyId, String evaluationFormId) {
         List<EvaluationType> evaluationTypes = evaluationTypeRepository.findByCompanyIdAndEvaluationFormIdAndStatus
                 (companyId, evaluationFormId, Constants.ENTITY_ACTIVE);
@@ -157,7 +157,7 @@ public class EvaluationTypeService implements Loggable {
         return dto;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public PageResponse<EvaluationCriteriaDto> previewEvaluationType(Long companyId, String id, Pageable pageable) {
         EvaluationTypeDto evaluationTypeDto = findGeneralInfoById(companyId, id, pageable);
         if (evaluationTypeDto.getId() == null) {

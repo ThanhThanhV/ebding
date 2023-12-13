@@ -46,7 +46,7 @@ public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String
         this.applicationEventPublisher = applicationEventPublisher;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<NoticeConfigDto> filter(Long companyId, String uid) {
         List<NoticeConfig> noticeConfigs = repository.filter(companyId);
 

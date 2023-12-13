@@ -45,7 +45,7 @@ public class BoRequestReportService implements Loggable {
     private final BoRequestReportDecisionService boRequestReportDecisionService;
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public BoRequestReportDto findOne(Long companyId,  String id){
         Optional<BidOpenRequestReport> bidOpenRequestReportOptional = boRequestReportRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
