@@ -259,6 +259,7 @@ public class EvaluationTypeService implements Loggable {
                 .score(command.getScore())
                 .number(command.getNumber())
                 .createBy(actorId)
+                .updateBy(actorId)
                 .build();
         }
 
