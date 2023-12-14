@@ -66,6 +66,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
                 .state(EvaluationFormStateEnum.NEW.getValue())
                 .biddingForm(evaluationFormCreateCommand.getBiddingForm())
                 .createBy(actorId)
+                .updateBy(actorId)
                 .build();
 
         CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
@@ -118,6 +119,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         evaluationForm.setBiddingForm(command.getBiddingForm());
         evaluationForm.setName(command.getName());
         evaluationForm.setUpdateBy(actorId);
+        evaluationForm.setCreateBy(actorId);
         evaluationForm.setModifiedDate(Date.from(Instant.now()));
         return MapperUtils.map(repository.save(evaluationForm), EvaluationFormDto.class);
     }
