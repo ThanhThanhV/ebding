@@ -562,12 +562,19 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                         .build();
 
                 applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto));
-            } else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
-                vendor.setState(BpVendorStateEnum.APPROVED.getValue());
+            }
+            else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
+                // kiểm tra trạng thái gói thầu phải là mời thầu hoặc đóng thầu, hình thức nộp là chuyển phát
+                if (!(vendor.getSubmitMethod().equals(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue())
+                        || vendor.getSituationSubmitMethod().equals(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue()))) {
+                    throw new BusinessException(ValidationCode.only_allow_for_submit_type_is_express_delivery);
+                }
 
+                vendor.setState(BpVendorStateEnum.APPROVED.getValue());
 //                update number of vendor sent bidding document
                 StaticContextAccessor.getBean(BiddingPackageService.class).updateDocumentSentVendor(companyId, vendor.getBiddingPackageCode());
-            } else {
+            }
+            else {
                 String str = String.format("state: %s invalid to change", vendor.getState());
                 Log.error(str);
                 throw new BusinessException(str);
