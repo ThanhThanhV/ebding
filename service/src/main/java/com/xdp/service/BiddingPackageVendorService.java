@@ -255,6 +255,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             vendor.setSubmitDate(payload.getSubmitDate());
             vendor.setUserId(payload.getUserId());
             vendor.setEmail(payload.getEmail());
+            vendor.setUpdateBy(userId);
 
             if (vendor.getUserId() == null) {
                 Optional<VendorUser> vendorUser = vendorUserRepository.findByVendorCodeAndEmail(vendor.getCode(), vendor.getEmail());
@@ -519,6 +520,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
     public BiddingPackageVendor changeState(Long companyId, String userId, String id, BpVendorChangeStateCommand cmd) {
         BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        vendor.setUpdateBy(userId);
         // check BpVendorEnum
         if (Objects.equals(cmd.getState(), "Confirmed")) {
             // kiểm tra, nếu đã có đại diện trùng trong gói thầu, yêu cầu hủy
@@ -983,6 +985,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 biddingPackageCode, BpVendorStateEnum.available(), userId).orElseThrow(() ->
                 new BusinessException(ValidationCode.not_found));
 
+        biddingPackageVendor.setUpdateBy(userId);
+
         if (biddingPackageVendor.getSituation() == null || Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.NORMAL.getValue())) {
             biddingPackageVendor.setSubmitDate(new Date());
             biddingPackageVendor.setSubmitMethod(BpVendorSubmitStateEnum.ONLINE.getValue());
@@ -1189,6 +1193,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 biddingPackageVendor.setFormalName(vendor.getFormalName());
                 biddingPackageVendor.setAddressVendor(vendor.getAddress());
                 biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
+                biddingPackageVendor.setUpdateBy(userId);
             }
             repository.saveAll(biddingPackageVendors);
         }
