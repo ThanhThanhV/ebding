@@ -1557,13 +1557,19 @@ public class BiddingPackageService implements Loggable {
 
         BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(code, ENTITY_ACTIVE).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
         biddingPackage.setCurrentPartCodes(currentPartCodes);
-        if (biddingPackage.getPartCodes() == null) biddingPackage.setPartCodes(currentPartCodes);
+        if (biddingPackage.getPartCodes() == null
+                || (biddingPackage.getPartCodes().length() < currentPartCodes.length())) {
+            biddingPackage.setPartCodes(currentPartCodes);
+        }
+
         if (!StringUtils.isEmpty(durationOfContract)) {
             biddingPackage.setDurationOfContract(durationOfContract);
         }
+
         if (!StringUtils.isEmpty(deliveryTerm)) {
             biddingPackage.setDeliveryTerm(deliveryTerm);
         }
+
         if (!StringUtils.isEmpty(warrantyPeriod)) {
             biddingPackage.setWarrantyPeriod(warrantyPeriod);
         }

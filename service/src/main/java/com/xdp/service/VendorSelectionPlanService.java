@@ -237,9 +237,19 @@ public class VendorSelectionPlanService implements Loggable {
         vsp = vendorSelectionPlanRepository.save(vsp);
 
         if (VspStateEnum.CONFIRMED.getValue().equals(vsp.getState())) {
+            Integer partTotal = vsp.getPartNumber();
+            List<Integer> partCodes = IntStream.range(1, partTotal + 1).boxed().collect(Collectors.toList());
+            List<String> strPartCodes = partCodes.stream().map(Object::toString).collect(Collectors.toList());
+            // save to package
+            StaticContextAccessor.getBean(BiddingPackageService.class).updatePartCode(
+                    vsp.getBiddingPackageCode(), strPartCodes, vsp.getDurationOfContract(), vsp.getDeliveryTerm(),
+                    vsp.getWarrantyPeriod());
+
             List<VspPartDto> vspPartDtos = vspPartService.filterItemsByParts
                     (companyId, id, null, com.xdp.utils.constant.Constants.PART_LEVEL);
+
             List<BpPartCreateUpdateCommand> commands = new ArrayList<>();
+
             for (VspPartDto item : vspPartDtos) {
                 BpPartCreateUpdateCommand command = BpPartCreateUpdateCommand.builder()
                         .partCode(item.getPartCode())
@@ -247,6 +257,7 @@ public class VendorSelectionPlanService implements Loggable {
                         .build();
                 commands.add(command);
             }
+
             bpPartService.create(companyId, vsp.getBiddingPackageCode(), commands);
             // Check list
             CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
