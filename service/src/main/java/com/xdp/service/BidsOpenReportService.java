@@ -36,7 +36,7 @@ public class BidsOpenReportService implements Loggable {
     private final BiddingPackageService biddingPackageService;
     private final ObjectMapper objectMapper;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public BidsOpenReportDto findOne(Long companyId, String actorId, String id) {
         Optional<BidsOpenReport> bidsOpenReportOptional = bidsOpenReportRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
@@ -484,7 +484,7 @@ public class BidsOpenReportService implements Loggable {
         return newBidsOpenReport;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BidsOpenReportDto> filterByBiddingPackage(Long companyId, String actorId, String biddingPackageCode, String type) {
         if (StringUtils.isEmpty(type)) {
             type = null;

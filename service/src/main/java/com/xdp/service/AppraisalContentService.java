@@ -27,7 +27,7 @@ public class AppraisalContentService implements Loggable {
     private final AppraisalContentRepository appraisalContentRepository;
     private final AppraisalContentDetailService appraisalContentDetailService;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<AppraisalContentDto> findByDocumentAppraisalReport(Long companyId, String documentAppraisalReportId){
         List<AppraisalContent> appraisalContents = appraisalContentRepository.findAllByCompanyIdAndDocumentAppraisalReportIdAndStatus
                 (companyId, documentAppraisalReportId, Constants.ENTITY_ACTIVE);

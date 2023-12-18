@@ -313,7 +313,7 @@ public class DocumentAppraisalReportService implements Loggable {
         return MapperUtils.map(savedReport, DocumentAppraisalReportDto.class);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public DocumentAppraisalReportDto findOne(Long companyId, String actorId, String documentAppraisalReportId) {
         Optional<DocumentAppraisalReport> documentAppraisalReportOptional =
                 daReportRepository.findByCompanyIdAndIdAndStatus
@@ -472,7 +472,7 @@ public class DocumentAppraisalReportService implements Loggable {
     }
 
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<DaReportShortlistDto> filter(Long companyId, String userId, String query,
                                              List<String> biddingPackageCode,
                                              List<String> state,

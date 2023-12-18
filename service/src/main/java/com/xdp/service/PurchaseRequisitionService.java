@@ -84,7 +84,7 @@ public class PurchaseRequisitionService implements Loggable {
         return null;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filter(Long companyId, String userId, String query, List<String> priority, List<String> requesterUnit,
                                                List<String> prType, List<String> requester, List<String> state, String from, String to,
                                                List<String> costEstimateProcessing, List<String> buyerCodes,
@@ -144,7 +144,7 @@ public class PurchaseRequisitionService implements Loggable {
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<PurchaseRequisitionDto> filterPREnquireRFQ(Long companyId, String userId, String query, List<String> priority,
                                                            List<String> requesterUnit, List<String> prType, List<String> estimator,
                                                            List<String> processState,
@@ -181,7 +181,7 @@ public class PurchaseRequisitionService implements Loggable {
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public PurchaseRequisitionDto findOne(Long companyId, String userId, String id) {
         Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndId(companyId, id);
         if (purchaseRequisitionOptional.isEmpty()) {
@@ -221,7 +221,7 @@ public class PurchaseRequisitionService implements Loggable {
         return result;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public PurchaseRequisitionDto findByPrNumber(Long companyId, String prNumber) {
 //        temp not check company id
         Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByPrNumber(prNumber);
@@ -327,7 +327,7 @@ public class PurchaseRequisitionService implements Loggable {
         return MapperUtils.map(purchaseRequisition, PurchaseRequisitionDto.class);
     }
 
-    @Transactional(readOnly = true)
+//    @Transactional(readOnly = true)
     public List<PurchaseRequisitionDto> findAvailablePrByType(Long companyId, String userId, String prType, int byBuyer) {
         List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrTypeAndStateNotLike
                 (companyId, prType, PurchaseRequisitionStateEnum.DELETED.getValue());
@@ -359,7 +359,7 @@ public class PurchaseRequisitionService implements Loggable {
         return MapperUtils.map(availablePrByType, PurchaseRequisitionDto.class);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<PurchaseRequisitionDto> filterByPrNumbers(Long companyId, String userId, Set<String> prNumbers) {
         List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrNumberIn
                 (companyId, prNumbers);
@@ -757,7 +757,7 @@ public class PurchaseRequisitionService implements Loggable {
         return pr;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<PurchaseRequisitionDto> findPrRelateBiddingPackage(Long companyId, String actorId, String biddingPackageCode) {
         BiddingPackageDto biddingPackage = biddingPackageService.findOne(companyId, biddingPackageCode);
         Set<String> prNumbers = Arrays.asList(biddingPackage.getPrNumbers().split(",")).stream().collect(Collectors.toSet());

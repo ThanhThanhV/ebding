@@ -44,25 +44,25 @@ public class BiddingDocument extends ExPersistableEntity<String> {
     private String sourceFund;
     @Column(columnDefinition = "nvarchar(500)")
     private String contractMethod;
-    private String processTime; // thời gian thực hiện hợp đồng
+    private String processTime; // thời gian thực hiện hợp đồng, Thời gian giao hàng (cả cho mời chào giá)
     private Long effectiveBiddingDocumentTime; // thời gian hiệu lực của HSDT
     private String effectiveBiddingDocumentUnit; // đơn vị hiệu lực của HSDT
     private Long warrantyTime;// cho HSYC // thời hạn bảo hành
     @Column(columnDefinition = "nvarchar(255)")
     private String warrantyUnit;// cho HSYC // đơn vị thời hạn bảo hành
     @Column(columnDefinition = "nvarchar(500)")
-    private String serviceLocation;// cho HSYC // địa điểm giao hàng
+    private String serviceLocation;// cho HSYC // địa điểm giao hàng (cả cho mời chào giá)
     private String bidCoverValue; // đảm bảo sự thầu
     @Column(columnDefinition = "nvarchar(255)")
     private String bidCoverUnit;
-    private Long bidEffectiveCoverTime; // hiệu lực cảu đảm bảo dự thầu
-    private String bidEffectiveCoverUnit;
+    private Long bidEffectiveCoverTime; // hiệu lực đảm bảo dự thầu, hiệu lực báo giá (cả cho mời chào giá)
+    private String bidEffectiveCoverUnit; // đơn vị hiệu lực báo giá (cả cho mời chào giá)
     @Column(columnDefinition = "nvarchar(255)")
     private String multiPartBidding; // gói thầu đc chia thành nhiều phần
     @Column(columnDefinition = "nvarchar(255)")
     private String conductSurvey; // tổ chức khảo sát hiện trường
     @Column(columnDefinition = "nvarchar(255)")
-    private String alternativeTechnicalPlan; //nộp phương án kĩ thuật
+    private String alternativeTechnicalPlan; //nộp phương án kỹ thuật
     private Date closedBiddingDate;
     private Date openedBiddingDate;
     @Column(columnDefinition = "nvarchar(255)")
@@ -76,4 +76,17 @@ public class BiddingDocument extends ExPersistableEntity<String> {
     private String vendorSelectionId;
     @Column(columnDefinition = "nvarchar(2001)")
     private String otherSourceFund;
+
+    // công văn mời chào giá
+    @Column(columnDefinition = "nvarchar(255)")
+    private String currencyCode;
+    @Column(columnDefinition = "nvarchar(MAX)")
+    private String notes;
+    @Column(columnDefinition = "nvarchar(MAX)")
+    private String payExpire;
+    private Date submitExpire; // thời điểm hết hạn nộp chào giá
+    @Column(columnDefinition = "nvarchar(MAX)")
+    private String receiveLocal;
+    @Column(columnDefinition = "nvarchar(MAX)")
+    private String contact;
 }

@@ -89,6 +89,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
 
         biddingDocument = MapperUtils.map(command, BiddingDocument.class);
         biddingDocument.setCreateBy(uid);
+        biddingDocument.setUpdateBy(uid);
         biddingDocument.setTypeDocument(command.getType());
         biddingDocument.setCompanyId(cid);
         biddingDocument.setCode(genCode(command.getType()));
@@ -173,6 +174,14 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         biddingDocument.setRangeWorkingForSubvendor(command.getRangeWorkingForSubvendor());
         biddingDocument.setOtherSourceFund(command.getOtherSourceFund());
         biddingDocument.setUpdateBy(uid);
+
+        // cho phần mời chào giá
+        biddingDocument.setCurrencyCode(command.getCurrencyCode());
+        biddingDocument.setNotes(command.getNotes());
+        biddingDocument.setPayExpire(command.getPayExpire());
+        biddingDocument.setSubmitExpire(command.getSubmitExpire());
+        biddingDocument.setReceiveLocal(command.getReceiveLocal());
+        biddingDocument.setContact(command.getContact());
 
         for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
             for (BiddingDocumentPart j : biddingDocumentParts) {
@@ -441,11 +450,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         int dem = 6;
         String format = "%0" + dem + "d";
 
-        if (type.equals("HSMT")) {
-            return "HSMT_" + String.format(format, Integer.parseInt(count[1]) + 1);
-        } else if (type.equals("HSYC")) {
-            return "HSYC_" + String.format(format, Integer.parseInt(count[1]) + 1);
-        } else return "";
+        return String.format("%s_%s", type, String.format(format, Integer.parseInt(count[1]) + 1));
     }
 
     public void handleEOffice(Long companyId, String id, EOStateEnum state, String reason) {

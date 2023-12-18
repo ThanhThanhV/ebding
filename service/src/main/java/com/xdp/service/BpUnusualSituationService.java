@@ -25,7 +25,7 @@ public class BpUnusualSituationService implements Loggable {
     private final HandleSituationLetterRepository handleSituationLetterRepository;
     private final AdjustInvitationDocumentRepository adjustInvitationDocumentRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BpUnusualSituationDto> filterByBiddingPackage(Long companyId, String biddingPackageCode){
         List<BpUnusualSituationDto> result = new ArrayList<>();
 

@@ -41,4 +41,13 @@ public class BiddingDocumentUpdateCommand implements Serializable {
     private String otherSourceFund;
     private String vendorSelectionId;
     private List<BiddingDocumentPartDto> biddingDocumentPartDto;
+
+    // @@@Start - cho HSMCG
+    private String currencyCode;
+    private String notes;
+    private String payExpire;
+    private Date submitExpire; // thời điểm hết hạn nộp chào giá
+    private String receiveLocal;
+    private String contact;
+    // @@@End - cho HSMCG
 }

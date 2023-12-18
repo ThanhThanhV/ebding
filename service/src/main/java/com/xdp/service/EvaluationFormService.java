@@ -66,6 +66,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
                 .state(EvaluationFormStateEnum.NEW.getValue())
                 .biddingForm(evaluationFormCreateCommand.getBiddingForm())
                 .createBy(actorId)
+                .updateBy(actorId)
                 .build();
 
         CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
@@ -118,6 +119,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         evaluationForm.setBiddingForm(command.getBiddingForm());
         evaluationForm.setName(command.getName());
         evaluationForm.setUpdateBy(actorId);
+        evaluationForm.setCreateBy(actorId);
         evaluationForm.setModifiedDate(Date.from(Instant.now()));
         return MapperUtils.map(repository.save(evaluationForm), EvaluationFormDto.class);
     }
@@ -196,7 +198,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         return biddingDocumentOptional.get();
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public EvaluationFormDto findByBiddingPackage(Long companyId, String biddingPackageCode) {
         Optional<EvaluationForm> evaluationFormOptional = repository.findByCompanyIdAndBiddingCodeAndStatus
                 (companyId, biddingPackageCode, Constants.ENTITY_ACTIVE);
@@ -209,7 +211,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         return dto;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public EvaluationFormDto findGeneralInfo(Long companyId, String actorId, String id) {
         Optional<EvaluationForm> evaluationFormOptional = repository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
@@ -222,7 +224,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         return dto;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public EvaluationFormDto findGeneralInfoByCode(Long companyId, String actorId, String biddingCode) {
         Optional<EvaluationForm> evaluationFormOptional = repository.findByCompanyIdAndBiddingCodeAndStatus
                 (companyId, biddingCode, Constants.ENTITY_ACTIVE);
@@ -248,6 +250,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         }
         evaluationForm.setState(nextState);
         evaluationForm.setUpdateBy(actorId);
+        evaluationForm.setCreateBy(actorId);
         evaluationForm.setModifiedDate(Date.from(Instant.now()));
 
         if (EvaluationFormStateEnum.CONFIRMED.getValue().equals(nextState)) {

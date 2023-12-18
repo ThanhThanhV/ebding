@@ -123,7 +123,7 @@ public class BiddingPackageApprovalService implements Loggable {
         return savedApproval;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public BpApprovalDto findOne(Long companyId, String actorId, String id) {
         Optional<BiddingPackageApproval> biddingPackageApproval = approvalRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
