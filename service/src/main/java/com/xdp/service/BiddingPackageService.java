@@ -518,8 +518,7 @@ public class BiddingPackageService implements Loggable {
         }
         // create bidding package item
         BpCreateOrUpdateDto createDto = BpCreateOrUpdateDto.builder()
-                .actor(actor)
-                .items(createCommand.getItems())
+                .actor(actor).items(createCommand.getItems())
                 .biddingPackageCode(biddingPackage.getCode())
                 .prNumbers(createCommand.getPrNumbers())
                 .changedPrNumbers(changedPrNumbers)
