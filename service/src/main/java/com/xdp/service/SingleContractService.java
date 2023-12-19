@@ -588,7 +588,6 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     private void sendEmailSyncPO(Long cid, String uid, String state, String message, HashMap map, String code) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCompanyIdAndCode(cid, code)
                 .orElseThrow(() -> new BusinessException("bidding_package_not_found"));
-        // Gửi mail đồng bộ thành công
         List<PolicyDeployAndTeam> deployAndTeam = deploymentTeamRepository.findByCompanyIdAndBiddingId(biddingPackage.getCode());
         List<String> deployEmails = deployAndTeam.stream()
                 .filter(deployAndTeams -> !("TEAM_TYPE_EXPERT".equals(deployAndTeams.getEmail())))
@@ -602,6 +601,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         HashMap<String, List<String>> emails = new HashMap<>();
         emails.put(Constants.CC_EMAILS_KEY, deployEmails);
         if (state.equals("SYNCED")) {
+            // Gửi mail đồng bộ thành công
             emails.put(Constants.EMAILS_KEY, List.of(biddingPackage.getEmail()));
 
             SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()

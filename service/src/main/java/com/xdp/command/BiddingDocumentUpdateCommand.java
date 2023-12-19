@@ -49,5 +49,7 @@ public class BiddingDocumentUpdateCommand implements Serializable {
     private Date submitExpire; // thời điểm hết hạn nộp chào giá
     private String receiveLocal;
     private String contact;
+    private String requireContent;
+    private String handoverTime;
     // @@@End - cho HSMCG
 }
