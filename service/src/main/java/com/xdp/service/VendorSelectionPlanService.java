@@ -55,7 +55,7 @@ public class VendorSelectionPlanService implements Loggable {
     private final UserService userService;
     private final BiddingPackageItemRepository biddingPackageItemRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<VendorSelectionPlanDto> filter(Long companyId, String userId, String query, List<String> state,
                                                List<String> biddingType, List<String> vendorSelectionMethod,
                                                List<String> contractType, String from, String to, Pageable pageable) {
@@ -237,9 +237,19 @@ public class VendorSelectionPlanService implements Loggable {
         vsp = vendorSelectionPlanRepository.save(vsp);
 
         if (VspStateEnum.CONFIRMED.getValue().equals(vsp.getState())) {
+            Integer partTotal = vsp.getPartNumber();
+            List<Integer> partCodes = IntStream.range(1, partTotal + 1).boxed().collect(Collectors.toList());
+            List<String> strPartCodes = partCodes.stream().map(Object::toString).collect(Collectors.toList());
+            // save to package
+            StaticContextAccessor.getBean(BiddingPackageService.class).updatePartCode(
+                    vsp.getBiddingPackageCode(), strPartCodes, vsp.getDurationOfContract(), vsp.getDeliveryTerm(),
+                    vsp.getWarrantyPeriod());
+
             List<VspPartDto> vspPartDtos = vspPartService.filterItemsByParts
                     (companyId, id, null, com.xdp.utils.constant.Constants.PART_LEVEL);
+
             List<BpPartCreateUpdateCommand> commands = new ArrayList<>();
+
             for (VspPartDto item : vspPartDtos) {
                 BpPartCreateUpdateCommand command = BpPartCreateUpdateCommand.builder()
                         .partCode(item.getPartCode())
@@ -247,6 +257,7 @@ public class VendorSelectionPlanService implements Loggable {
                         .build();
                 commands.add(command);
             }
+
             bpPartService.create(companyId, vsp.getBiddingPackageCode(), commands);
             // Check list
             CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
@@ -319,7 +330,7 @@ public class VendorSelectionPlanService implements Loggable {
         return vsp;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<VspPartDto> filterPartItemsByBiddingPackage(Long companyId, String biddingPackageCode) {
         Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository.findActiveOne
                 (companyId, biddingPackageCode, VspStateEnum.CANCEL.getValue(), Constants.ENTITY_ACTIVE);
@@ -330,7 +341,7 @@ public class VendorSelectionPlanService implements Loggable {
         return vspPartService.filterItemsByParts(companyId, vsp.getId(), null, null);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<VspPartQuotationDto> getItemsByBiddingPackage(Long companyId, String biddingPackageCode, String vendorCode,
                                                               String partCode, List<String> partCodes, List<String> type) {
         if (type == null || type.size() == 0) {
@@ -359,7 +370,7 @@ public class VendorSelectionPlanService implements Loggable {
         return vspPartQuotationDtos;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<VspPartQuotationDto> getQuotationItemsForNegotiation(Long companyId, String biddingPackageCode, String reOffer, List<String> type) {
 //    api lấy thông tin báo giá của nhà thầu từ biên bản đàm phán để tạo báo cáo đàm phán => lấy từ hồ sơ nhà thầu hoặc hiệu chỉnh báo giá
 //    type = VENDOR_DOC
@@ -394,7 +405,7 @@ public class VendorSelectionPlanService implements Loggable {
         return calculateQuotationItemsByPart(companyId, biddingPackageCode, vendorCodes, type);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Integer getAllPart(Long companyId, String biddingPackageCode) {
         Optional<VendorSelectionPlan> vendorSelectionPlanOptional = vendorSelectionPlanRepository.findActiveOne
                 (companyId, biddingPackageCode, VspStateEnum.CANCEL.getValue(), Constants.ENTITY_ACTIVE);

@@ -55,7 +55,7 @@ public class BiddingPackageLetterService implements Loggable {
     private final ApplicationEventPublisher applicationEventPublisher;
     private final TenderNoticeService tenderNoticeService;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<BiddingPackageLetterDto> filter(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
         Page<BiddingPackageLetter> paged;
         List<BiddingPackageLetterDto> dto;
@@ -109,7 +109,7 @@ public class BiddingPackageLetterService implements Loggable {
         return new PageImpl<>(dto, pageable, paged.getTotalElements());
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<BiddingPackageLetterDto> filterV2(Long companyId, String userId, BpLetterCriteria criteria, Pageable pageable) throws ParseException {
         Page<BiddingPackageLetter> paged;
         List<BiddingPackageLetterDto> dto;
@@ -163,7 +163,7 @@ public class BiddingPackageLetterService implements Loggable {
         return new PageImpl<>(dto, pageable, paged.getTotalElements());
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public BiddingPackageLetterDto findOne(Long companyId, String userId, String id) {
         Optional<BiddingPackageLetter> biddingPackageLetterOptional = biddingPackageLetterRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);

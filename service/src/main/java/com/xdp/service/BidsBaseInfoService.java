@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 public class BidsBaseInfoService implements Loggable {
     private final BidsBaseInfoRepository bidsBaseInfoRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BidsBaseInfoDto> filterByBidsOpenReport(Long companyId, String bidsOpenReportId, Boolean hasQuotation){
         List<BidsBaseInfo> bidsBaseInfos = bidsBaseInfoRepository.findAllByCompanyIdAndBidsOpenReportIdAndStatus
                 (companyId, bidsOpenReportId, Constants.ENTITY_ACTIVE);

@@ -23,6 +23,6 @@ public class PrUpdateStateListener implements InternalEventListener<BpCreateOrUp
     @EventListener
     public void onEvent(BpCreateOrUpdateEvent event) {
         BpCreateOrUpdateDto dto = event.getData();
-        purchaseRequisitionService.updateStateAfterCreateUpdateBp(event.getCompanyId(), dto.getChangedPrNumbers());
+//        purchaseRequisitionService.updateStateAfterCreateUpdateBp(event.getCompanyId(), dto.getChangedPrNumbers());
     }
 }

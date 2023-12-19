@@ -21,7 +21,7 @@ import java.util.List;
 public class BoRequestReportVendorService implements Loggable {
     private final BoRequestReportVendorRepository boRequestReportVendorRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BoRequestReportVendorDto> filterByBoRequestReport(Long companyId, String bidOpenRequestReportId){
         List<BoRequestReportVendor> boRequestReportVendors = boRequestReportVendorRepository.findAllByCompanyIdAndBidOpenRequestReportIdAndStatus
                 (companyId, bidOpenRequestReportId, Constants.ENTITY_ACTIVE);

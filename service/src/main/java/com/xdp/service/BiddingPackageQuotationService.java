@@ -24,7 +24,7 @@ public class BiddingPackageQuotationService implements Loggable {
     private final VspPartService vspPartService;
     private final EvaluationDocumentService evaluationDocumentService;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<VendorAdjustQuotation> determineAdjustPrice(Long companyId, String biddingPackageCode, String reOffer, String biddingVersion) {
 //        function lay thong tin bao gia cua cac nha thau
 //        cau truc bao gia chi tiet: vendor code => List<Thông tin bao gia> theo phan
@@ -90,7 +90,7 @@ public class BiddingPackageQuotationService implements Loggable {
         return finalResult;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Map<String, List<VspPartQuotationDto>> findQuotationOfItems(Long companyId, String biddingPackageCode, String type, String reOffer) {
         Map<String, List<VspPartQuotationDto>> quotationOfVendors = vspPartService.findQuotationOfVendor
                 (companyId, biddingPackageCode, List.of(type), QUOTED, reOffer);

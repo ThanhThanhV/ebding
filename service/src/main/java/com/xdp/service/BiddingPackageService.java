@@ -146,7 +146,7 @@ public class BiddingPackageService implements Loggable {
         return biddingPackageName;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<BiddingPackageDto> filter(Long companyId, String userId, String query, List<String> state, List<String> partState,
                                           List<String> code, List<String> biddingType, List<String> vendorSelectionMethod,
                                           List<String> contractType, List<String> biddingPackageType, List<String> prNumbers,
@@ -262,7 +262,7 @@ public class BiddingPackageService implements Loggable {
         return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page filterByCodes(Long companyId, String userId, List<String> codes, List<String> state, List<String> biddingType,
                               List<String> vendorSelectionMethod,
                               List<String> contractType, List<String> biddingPackageType, String query,
@@ -299,7 +299,7 @@ public class BiddingPackageService implements Loggable {
         return new PageImpl<>(content, pageable, pagedBiddingPackage.getTotalElements());
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page filterByCodesCVDP(Long companyId, String userId, List<String> codes, List<String> state, List<String> biddingType,
                                   List<String> vendorSelectionMethod,
                                   List<String> contractType, List<String> biddingPackageType, String query,
@@ -356,7 +356,7 @@ public class BiddingPackageService implements Loggable {
         return new PageImpl<>(newList, pageable, pagedBiddingPackage.getTotalElements() + pagedBiddingPackageOther.getTotalElements());
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public BiddingPackageDto findOneDetail(Long companyId, String code, String props) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(companyId, code, ENTITY_ACTIVE);
         if (biddingPackageOptional.isEmpty()) {
@@ -400,7 +400,7 @@ public class BiddingPackageService implements Loggable {
         return biddingPackageDto;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public BiddingPackageDto findOne(Long companyId, String code) {
         return findOneDetail(companyId, code, null);
     }
@@ -518,8 +518,7 @@ public class BiddingPackageService implements Loggable {
         }
         // create bidding package item
         BpCreateOrUpdateDto createDto = BpCreateOrUpdateDto.builder()
-                .actor(actor)
-                .items(createCommand.getItems())
+                .actor(actor).items(createCommand.getItems())
                 .biddingPackageCode(biddingPackage.getCode())
                 .prNumbers(createCommand.getPrNumbers())
                 .changedPrNumbers(changedPrNumbers)
@@ -1557,13 +1556,19 @@ public class BiddingPackageService implements Loggable {
 
         BiddingPackage biddingPackage = biddingPackageRepository.findByCodeAndStatus(code, ENTITY_ACTIVE).orElseThrow(() -> new BusinessException("bidding_package_not_found"));
         biddingPackage.setCurrentPartCodes(currentPartCodes);
-        if (biddingPackage.getPartCodes() == null) biddingPackage.setPartCodes(currentPartCodes);
+        if (biddingPackage.getPartCodes() == null
+                || (biddingPackage.getPartCodes().length() < currentPartCodes.length())) {
+            biddingPackage.setPartCodes(currentPartCodes);
+        }
+
         if (!StringUtils.isEmpty(durationOfContract)) {
             biddingPackage.setDurationOfContract(durationOfContract);
         }
+
         if (!StringUtils.isEmpty(deliveryTerm)) {
             biddingPackage.setDeliveryTerm(deliveryTerm);
         }
+
         if (!StringUtils.isEmpty(warrantyPeriod)) {
             biddingPackage.setWarrantyPeriod(warrantyPeriod);
         }

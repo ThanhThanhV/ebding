@@ -19,7 +19,7 @@ import java.util.List;
 public class VendorShortlistService implements Loggable {
     private final VendorShortlistRepository vendorShortlistRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<VendorShortlistDto> findByBiddingPackage(Long companyId, String biddingPackageCode, Pageable pageable){
         Page<VendorShortlist> page = vendorShortlistRepository.findByCompanyIdAndBiddingPackageCode
                 (companyId, biddingPackageCode, pageable);

@@ -7,6 +7,8 @@ import com.xdp.cache.service.RedisCache;
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.RoleCloneOrGetCommand;
 import com.xdp.dto.UserInfoDto;
+import com.xdp.lib.dto.BaseResponse;
+import com.xdp.lib.utils.HttpUtils;
 import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.user.share.UserConstant;
@@ -47,12 +49,14 @@ public class UserExternService implements Loggable {
     private RedisCacheManager redisCacheManager;
 
     private LocalCache<String, String> cacheUser;
+    private LocalCache<String, HashMap<String, Object>> cacheUserDataPermission;
     private LocalCache<String, HashMap<String, Object>> cacheEmployee;
     private String supperUserId = null;
 
     @PostConstruct
     public void init() {
         cacheUser = new LocalCache(30L, expireAfter);
+        cacheUserDataPermission = new LocalCache(5L, expireAfter);
         cacheEmployee = new LocalCache(1L, expireAfter);
         JsonObject headers = new JsonObject(this.UserHeaders);
         supperUserId = headers.getString("uid");
@@ -181,5 +185,19 @@ public class UserExternService implements Loggable {
             return MapperUtils.map(((ArrayList<?>) data).get(0), HashMap.class);
         }
         return MapperUtils.map(data, HashMap.class);
+    }
+
+    public Map<String, Object> getUserDataPermission(Long cid, String uid, String application) {
+
+//        Map<String, Object> userDataPermission = userService.getUserDataPermission(cid, uid, application, null, null);
+        Map<String, Object> userDataPermission = cacheUserDataPermission.get(uid);
+        if (userDataPermission == null) {
+            userDataPermission = userService.getUserDataPermission(cid, uid);
+            if (userDataPermission != null) {
+                cacheUserDataPermission.put(uid, (HashMap<String, Object>) userDataPermission);
+            }
+        }
+
+        return userDataPermission;
     }
 }

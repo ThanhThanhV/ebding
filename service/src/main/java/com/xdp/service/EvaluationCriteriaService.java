@@ -185,6 +185,7 @@ public class EvaluationCriteriaService {
                         .evaluationId(evaluationId)
                         .createBy(actorId)
                         .updateBy(actorId)
+                        .partCode(item.getPartCode())
                         .build()
         ).collect(Collectors.toList());
         evaluationCriteriaRepository.saveAll(builders);

@@ -35,6 +35,7 @@ public class EvaluationTypeCreateCommand  implements Serializable {
     private BigDecimal sameContractAmount;
     private BigDecimal financialResourceAmount;
     private Integer number;
+    private Boolean splitPart;
     private List<EvaluationCriteriaCreateCommand> criteriaList;
 
     @Data
@@ -86,5 +87,6 @@ public class EvaluationTypeCreateCommand  implements Serializable {
         private String indexNumber;
         private Integer minimumScore;
         private Integer maximumScore;
+        private String partCode;
     }
 }

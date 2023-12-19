@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 public class PurchaseRequisitionItemService implements Loggable {
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<PurchaseRequisitionItemDto> findByIdOfPurchaseRequisition(Long companyId, String purchaseRequisitionId, Pageable pageable){
         Page<PurchaseRequisitionItem> page = purchaseRequisitionItemRepository.findByCompanyIdAndPurchaseRequisitionIdAndStatusOrderByItemNumberAsc
                 (companyId, purchaseRequisitionId, Constants.ENTITY_ACTIVE, pageable);
@@ -53,7 +53,7 @@ public class PurchaseRequisitionItemService implements Loggable {
                 prNumber);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Page<PurchaseRequisitionItemDto> filterAvailablePrItems(
             Long companyId, Set<String> prIds, Set<String> ignoreIds, String query, Pageable pageable){
         Page<PurchaseRequisitionItemInterface> page = purchaseRequisitionItemRepository.findAvailablePrItem(

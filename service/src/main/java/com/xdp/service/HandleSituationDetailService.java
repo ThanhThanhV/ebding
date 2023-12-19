@@ -38,7 +38,7 @@ public class HandleSituationDetailService implements Serializable {
         handleSituationVendorService.createdOrUpdate(companyId, actorId, handleSituationLetterId, command, update);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<HandleSituationDetailDto> findByHsLetter(Long companyId, String handleSituationLetterId){
         List<HandleSituationDetail> handleSituationDetails =
                 handleSituationDetailRepository.findByCompanyIdAndHandleSituationLetterIdAndStatus
@@ -60,7 +60,7 @@ public class HandleSituationDetailService implements Serializable {
         return dtos;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public Map<String, List<HandleSituationDetailDto>> findByHsLetterV2(Long companyId, List<String> handleSituationLetterIds,
                                                                         String categoryCode, Set<String> methods, Boolean negotiateInvitation) {
         List<HandleSituationDetail> handleSituationDetails =

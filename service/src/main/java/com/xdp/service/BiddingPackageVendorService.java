@@ -255,6 +255,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             vendor.setSubmitDate(payload.getSubmitDate());
             vendor.setUserId(payload.getUserId());
             vendor.setEmail(payload.getEmail());
+            vendor.setUpdateBy(userId);
 
             if (vendor.getUserId() == null) {
                 Optional<VendorUser> vendorUser = vendorUserRepository.findByVendorCodeAndEmail(vendor.getCode(), vendor.getEmail());
@@ -519,6 +520,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
 
     public BiddingPackageVendor changeState(Long companyId, String userId, String id, BpVendorChangeStateCommand cmd) {
         BiddingPackageVendor vendor = this.repository.findById(id).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
+        vendor.setUpdateBy(userId);
         // check BpVendorEnum
         if (Objects.equals(cmd.getState(), "Confirmed")) {
             // kiểm tra, nếu đã có đại diện trùng trong gói thầu, yêu cầu hủy
@@ -562,12 +564,19 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                         .build();
 
                 applicationEventPublisher.publishEvent(new AsyncCompleteCheckListEvent(this, companyId, 0, null, completeCheckListDto));
-            } else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
-                vendor.setState(BpVendorStateEnum.APPROVED.getValue());
+            }
+            else if (Objects.equals(vendor.getState(), BpVendorStateEnum.IN_PROGRESS.getValue())) {
+                // kiểm tra trạng thái gói thầu phải là mời thầu hoặc đóng thầu, hình thức nộp là chuyển phát
+                if (!(vendor.getSubmitMethod().equals(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue())
+                        || vendor.getSituationSubmitMethod().equals(BpVendorSubmitStateEnum.EXPRESS_DELIVERY.getValue()))) {
+                    throw new BusinessException(ValidationCode.only_allow_for_submit_type_is_express_delivery);
+                }
 
+                vendor.setState(BpVendorStateEnum.APPROVED.getValue());
 //                update number of vendor sent bidding document
                 StaticContextAccessor.getBean(BiddingPackageService.class).updateDocumentSentVendor(companyId, vendor.getBiddingPackageCode());
-            } else {
+            }
+            else {
                 String str = String.format("state: %s invalid to change", vendor.getState());
                 Log.error(str);
                 throw new BusinessException(str);
@@ -912,7 +921,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return biddingPackageVendors;
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BiddingPackageVendor> filterByIds(Long companyId, String actorId, Set<String> ids) {
         if (ids == null || ids.isEmpty()) {
             return new ArrayList<>();
@@ -975,6 +984,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         BiddingPackageVendor biddingPackageVendor = repository.findByBiddingPackageCodeAndStateInAndUserId(
                 biddingPackageCode, BpVendorStateEnum.available(), userId).orElseThrow(() ->
                 new BusinessException(ValidationCode.not_found));
+
+        biddingPackageVendor.setUpdateBy(userId);
 
         if (biddingPackageVendor.getSituation() == null || Objects.equals(biddingPackageVendor.getSituation(), HsMethodEnum.NORMAL.getValue())) {
             biddingPackageVendor.setSubmitDate(new Date());
@@ -1057,7 +1068,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return repository.save(biddingPackageVendor);
     }
 
-    @Transactional(readOnly = true)
+    //@Transactional(readOnly = true)
     public List<BpVendorMilestoneDto> findVendorsByMilestone(Long companyId, String uid, String biddingPackageCode) throws ParseException {
         Pageable pageable = PageRequest.of(0, 10000);
         BiddingPackageDto biddingPackageDto = StaticContextAccessor.getBean(BiddingPackageService.class).findOne(companyId, biddingPackageCode);
@@ -1182,6 +1193,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 biddingPackageVendor.setFormalName(vendor.getFormalName());
                 biddingPackageVendor.setAddressVendor(vendor.getAddress());
                 biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
+                biddingPackageVendor.setUpdateBy(userId);
             }
             repository.saveAll(biddingPackageVendors);
         }
