@@ -480,7 +480,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             // nexState = null;
         }
         if (nexState != null) {
-            changeStateBiddingDocument(companyId, null, biddingDocument.getId(), nexState);
+            changeStateBiddingDocument(companyId, "system", biddingDocument.getId(), nexState);
 
         }
     }

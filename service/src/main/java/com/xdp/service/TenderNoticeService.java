@@ -310,10 +310,12 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
             if (command.getType().equals("TBMT")) {
                 throw new BusinessException(BusinessCode.cannot_create_tender_notice_new);
             }
+            if (command.getType().equals("TBMCG")) {
+                throw new BusinessException(BusinessCode.cannot_create_quotation_notice_new);
+            }
             if (command.getType().equals("TBHT")) {
                 throw new BusinessException(BusinessCode.cannot_create_tender_notice_cancel);
             }
-
         }
 
         TenderNotice result = TenderNotice.builder()
@@ -381,7 +383,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
                 )
                 .requireDone(com.xdp.utils.constant.Constants.REQUIRE_ALL)
                 .masterUid(result.getCreateBy())
-                .title("Đăng tải Thông báo mời thầu")
+                .title("Đăng tải Thông báo mời thầu/ mời chào giá")
                 .involve(List.of(result.getCreateBy()))
                 .build();
 

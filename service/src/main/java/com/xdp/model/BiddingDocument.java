@@ -89,4 +89,6 @@ public class BiddingDocument extends ExPersistableEntity<String> {
     private String receiveLocal;
     @Column(columnDefinition = "nvarchar(MAX)")
     private String contact;
+    @Column(columnDefinition = "nvarchar(MAX)")
+    private String quotationRequired;
 }

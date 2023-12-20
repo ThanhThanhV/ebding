@@ -250,7 +250,7 @@ public class EvaluationFormService extends BaseService<EvaluationForm, String, E
         }
         evaluationForm.setState(nextState);
         evaluationForm.setUpdateBy(actorId);
-        evaluationForm.setCreateBy(actorId);
+        //evaluationForm.setCreateBy(actorId);
         evaluationForm.setModifiedDate(Date.from(Instant.now()));
 
         if (EvaluationFormStateEnum.CONFIRMED.getValue().equals(nextState)) {
