@@ -1296,7 +1296,7 @@ public class BiddingPackageService implements Loggable {
 
         // update info of tender notice
         List<String> biddingTypes = List.of("DOMESTIC_NORMAL_COMPETITIVE_OFFER", "REGULAR_FOREIGN_COMPETITIVE_OFFER",
-                "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_OPEN_BIDDING", "COMPARE_COMPETITIVE_QUOTE_MACHINE");
+                "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_OPEN_BIDDING");
         if (biddingTypes.contains(biddingPackage.getBiddingType())) {
             //@TODO need add type
             StaticContextAccessor.getBean(TenderNoticeService.class).updateNewOpenClosed(companyId, uid,
