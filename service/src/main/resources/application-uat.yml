@@ -134,6 +134,7 @@ nspace:
   receiveMails: '{"monitor":"hsdauthau@bsr.com.vn","to":"phuongtt@ngs.com.vn","cc":"", "bcc": ""}'
   syncPoMails: '{"monitor":"hsdauthau@bsr.com.vn","to":"phuongtt@ngs.com.vn","cc":"", "bcc": ""}'
   helpDeskMails: '{"monitor":"phuongtt@ngs.com.vn"}'
+  syncErrorPoMails: '{"monitor":"hsdauthau@bsr.com.vn,tuananh040398@gmail.com","to":"phuongtt@ngs.com.vn","cc":"", "bcc": ""}'
   service:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"489be563-69ef-4eae-8f5c-7b568d692c7e"}'

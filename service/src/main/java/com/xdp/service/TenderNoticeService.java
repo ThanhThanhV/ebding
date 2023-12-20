@@ -239,7 +239,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         if (filter.getStartPost() == null && filter.getEndPost() == null) {
             if (language.equals("vi")) {
                 data = repository.filterAndFindWithoutPostDateLanguage(letter, start, end,
-                        Set.of("DOMESTIC_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER"), filter.getType(),
+                        Set.of("DOMESTIC_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER","COMPARE_COMPETITIVE_QUOTE_MACHINE"), filter.getType(),
                         filter.getBiddingCode(), filter.getStatus(),
                         pageable);
             } else {

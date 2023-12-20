@@ -32,7 +32,7 @@ public class BiddingDocumentCreateCommand implements Serializable {
     private String biddingMethod;
     private String sourceFund;
     private String contractMethod;
-    private String processTime; //Thời gian giao hàng (cả cho mời chào giá)
+    private String processTime; //Thờid gian giao hàng (cả cho mời chào giá)
 //    @NotNull(message = "effectiveBiddingDocumentTime is not empty")
     private Long effectiveBiddingDocumentTime; // thời gian hiệu lực của HSDT
 //    @NotEmpty(message = "effectiveBiddingDocumentUnit is not empty")
@@ -64,5 +64,7 @@ public class BiddingDocumentCreateCommand implements Serializable {
     private Date submitExpire; // thời điểm hết hạn nộp chào giá
     private String receiveLocal;
     private String contact;
+    private String requireContent;
+    private String handoverTime;
     // @@@End - cho HSMCG
 }
