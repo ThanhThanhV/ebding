@@ -20,9 +20,9 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class BiddingDocumentUpdateCommand implements Serializable {
-    @NotNull(message = "effectiveBiddingDocumentTime is not empty")
+//    @NotNull(message = "effectiveBiddingDocumentTime is not empty")
     private Long effectiveBiddingDocumentTime; // thời gian hiệu lực của HSDT
-    @NotEmpty(message = "effectiveBiddingDocumentUnit is not empty")
+//    @NotEmpty(message = "effectiveBiddingDocumentUnit is not empty")
     private String effectiveBiddingDocumentUnit; // đơn vị hiệu lực của HSDT
     private Long warrantyTime;// cho HSYC // thời hạn bảo hành
     @Column(columnDefinition = "nvarchar(255)")
@@ -49,5 +49,7 @@ public class BiddingDocumentUpdateCommand implements Serializable {
     private Date submitExpire; // thời điểm hết hạn nộp chào giá
     private String receiveLocal;
     private String contact;
+    private String requireContent;
+    private String handoverTime;
     // @@@End - cho HSMCG
 }

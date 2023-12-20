@@ -303,6 +303,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     item.setState("NEW");
                     item.setReOffer(command.getReOffer());
                     item.setNumberEva(command.getNumberEva());
+                    item.setEvaluationId(evaluationType.getId());
                     listFinance.add(item);
                 }
             }
@@ -3136,7 +3137,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             formatNumber = formatNumber.concat("0");
         }
         DecimalFormat df = new DecimalFormat(formatNumber);
-        if(quotationPrice.compareTo(new BigDecimal(0)) == 0){
+        if (quotationPrice.compareTo(new BigDecimal(0)) == 0) {
             quotationPrice = totalPriceEstimate;
         }
 
@@ -3161,9 +3162,11 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                 quotationPrice = quotationPrice.add(item.getQuotationPrice());
                 partCodes.add(item.getPartCode());
             }
-            if (item.getEmployeeId().equals(employeeId)) {
-                result.setEmployeeId(employeeId);
-                result.setEmployeeName(item.getEmployeeName());
+            if (item.getEmployeeId() != null) {
+                if (item.getEmployeeId().equals(employeeId)) {
+                    result.setEmployeeId(employeeId);
+                    result.setEmployeeName(item.getEmployeeName());
+                }
             }
         }
 

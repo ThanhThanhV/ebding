@@ -5,7 +5,6 @@ import com.xdp.cache.service.LocalCache;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.ContractTypeEnum;
-import com.xdp.event.AsyncCreateCheckListEvent;
 import com.xdp.event.AsyncUpdateBuyerForPREvent;
 import com.xdp.event.PrCreateEvent;
 import com.xdp.extern.EmployeeExternService;
@@ -17,6 +16,7 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.BiddingPackageRepository;
 import com.xdp.repository.DeploymentTeamRepository;
+import com.xdp.repository.PurchaseRequisitionItemRepository;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.user.share.UserService;
 import com.xdp.utils.DateFormatter;
@@ -48,6 +48,7 @@ public class PurchaseRequisitionService implements Loggable {
     private LocalCache<String, DepartmentDto> cacheDepartment;
 
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
+    private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final DeploymentTeamService deploymentTeamService;
     private final EstimateAppraisalService estimateAppraisalService;
@@ -514,7 +515,7 @@ public class PurchaseRequisitionService implements Loggable {
 
         // create grantGroup
         String groupCode = String.format("%s.%s.%s", "NULL", PurchaseRequisition.class.getSimpleName(), pr.getPrNumber());
-        HashMap<String, Object> grantGroupDto = new HashMap<>(){{
+        HashMap<String, Object> grantGroupDto = new HashMap<>() {{
             put("userId", actor);
             put("code", groupCode);
             put("type", "org");
@@ -652,7 +653,7 @@ public class PurchaseRequisitionService implements Loggable {
     }
 
     @Transactional
-    public void updateStateAfterCreateUpdateBp(Long companyId, Set<String> prNumbers) {
+    public void updateStateAfterCreateUpdateBp(Long companyId, Set<String> prNumbers, Set<String> itemIdsInBP) {
         List<PurchaseRequisition> purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrNumberIn(
                 companyId, prNumbers);
 
@@ -662,7 +663,11 @@ public class PurchaseRequisitionService implements Loggable {
         List<String> prIds = purchaseRequisitions.stream().map(PurchaseRequisition::getId).collect(Collectors.toList());
 
         List<PurchaseRequisitionItem> purchaseRequisitionItems = purchaseRequisitionRepository.filterPrItemInBiddingPackage(companyId, prIds);
-
+        if (purchaseRequisitionItems.isEmpty()) {
+            if (itemIdsInBP.size() > 0) {
+                purchaseRequisitionItems = purchaseRequisitionItemRepository.findByIdIn(itemIdsInBP);
+            }
+        }
 //        case disable bidding package
         if (purchaseRequisitionItems.isEmpty()) {
             for (PurchaseRequisition pr : purchaseRequisitions) {
@@ -1050,7 +1055,7 @@ public class PurchaseRequisitionService implements Loggable {
         return purchaseRequisition;
     }
 
-    public void grantPermissionForMemberByPolicy(Long companyId, String policyAndDeployId , String prNumber) {
+    public void grantPermissionForMemberByPolicy(Long companyId, String policyAndDeployId, String prNumber) {
         List<PolicyDeployAndTeam> teams = StaticContextAccessor.getBean(DeploymentTeamRepository.class)
                 .getAllByPolicyAndPr(prNumber, Set.of(policyAndDeployId));
 
@@ -1086,7 +1091,7 @@ public class PurchaseRequisitionService implements Loggable {
         HashMap res = new HashMap<>();
 
         int maxPage = 40;
-        for (int i = 0; i <= 40; i ++ ) {
+        for (int i = 0; i <= 40; i++) {
             int pageSize = 50;
 
             if (i >= maxPage) break;
@@ -1102,8 +1107,7 @@ public class PurchaseRequisitionService implements Loggable {
                 maxPage = page.getTotalPages();
 
                 purchaseRequisitions = page.getContent();
-            }
-            else {
+            } else {
                 purchaseRequisitions = purchaseRequisitionRepository.findByCompanyIdAndPrNumberIn(companyId, new HashSet<>(prNumbers));
                 maxPage = 0;
             }
@@ -1130,10 +1134,10 @@ public class PurchaseRequisitionService implements Loggable {
         return res;
     }
 
-    public Object updateCostEstimateRefNo(Long cid, String uid, String id, CostEstimateSigningCommand command){
+    public Object updateCostEstimateRefNo(Long cid, String uid, String id, CostEstimateSigningCommand command) {
         Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findById(id);
 
-        if (purchaseRequisitionOptional.isEmpty()){
+        if (purchaseRequisitionOptional.isEmpty()) {
             throw new BusinessException("cannot update");
         }
         PurchaseRequisition pr = purchaseRequisitionOptional.get();

@@ -182,6 +182,8 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         biddingDocument.setSubmitExpire(command.getSubmitExpire());
         biddingDocument.setReceiveLocal(command.getReceiveLocal());
         biddingDocument.setContact(command.getContact());
+        biddingDocument.setRequireContent(command.getRequireContent());
+        biddingDocument.setHandoverTime(command.getHandoverTime());
 
         for (BiddingDocumentPartDto i : command.getBiddingDocumentPartDto()) {
             for (BiddingDocumentPart j : biddingDocumentParts) {

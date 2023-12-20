@@ -53,5 +53,7 @@ public class POHeaderCommand implements Serializable {
     private Date zndkkkhd;
     private String ztotruong;
     private String zlcnt;
+    private String potext;
+    private String porefnum;
     private List<AttachmentsDto> attachments;
 }
