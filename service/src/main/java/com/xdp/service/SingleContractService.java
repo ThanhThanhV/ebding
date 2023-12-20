@@ -13,7 +13,10 @@ import com.xdp.event.*;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.*;
+import com.xdp.lib.utils.CompareUtil;
+import com.xdp.lib.utils.Loggable;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.utils.constant.BusinessCode;
@@ -29,7 +32,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import com.xdp.ebiddinglib.utils.enums.*;
 
 import javax.annotation.PostConstruct;
 import java.math.BigDecimal;
@@ -121,8 +123,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
         JsonObject _syncErrorPoMails = new JsonObject(this.syncErrorPoMails);
         if (_syncErrorPoMails.containsKey("monitor")) {
             syncPoMails = Arrays.asList(_syncErrorPoMails.getString("monitor").split(","));
-        }
-        else syncPoMails = new ArrayList<>();
+        } else syncPoMails = new ArrayList<>();
     }
 
     public SingleContract createContract(Long cid, String uid, SingleContractCommand command) {
@@ -637,8 +638,8 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 eventService.sendByTemplates(cid, "system", command);
             }
 //            else if(false){} NOT_SYNC_PO
-             else {// exception
-                 //Gửi mail báo lỗi
+            else {// exception
+                //Gửi mail báo lỗi
                 mapper.put("exception", message);
 
                 SingleEventSentByTemplateCommand command = SingleEventSentByTemplateCommand.builder()
@@ -659,7 +660,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
 
     // push PO to SAP
     @Transactional
-    public String integratePO(Long cid, String uid, String id ) {
+    public String integratePO(Long cid, String uid, String id) {
         Optional<SingleContract> singleContractOptional = repository.findById(id);
         if (singleContractOptional.isEmpty()) {
             throw new BusinessException(ValidationCode.not_found);
@@ -676,6 +677,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             List<POItemCommand> poItems = new ArrayList<>();
             List<AttachmentsDto> poAttachment = new ArrayList<>();
             List<ErrorDto> poError = new ArrayList<>();
+            String prNumberFirst = "";
 
             // lấy thông tin departmentCode
             List<DepartmentDto> listDepartment = request.getDepartment(uid, cid, biddingPackage.getBuyerUnit(), "/department/filter");
@@ -718,15 +720,13 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     ids.add(item.getItemId());
                 }
 
-            List<PurchaseRequisitionDto> prs = pr.filterByPrNumbers(cid, uid, new HashSet<>(Arrays.asList(biddingPackage.getPrNumbers().split(","))));
-            String potext = "";
-            String porefnum = "";
-            for (PurchaseRequisitionDto i : prs) {
-                mappingRequester.put(i.getPrNumber(), i.getRequester());
-                mappingRequesterUnit.put(i.getPrNumber(), i.getRequesterUnit());
-                potext = i.getName();
-                porefnum = i.getDivisionRefNo();
-            }
+                List<PurchaseRequisitionDto> prs = pr.filterByPrNumbers(cid, uid, new HashSet<>(Arrays.asList(biddingPackage.getPrNumbers().split(","))));
+                String potext = "";
+                String porefnum = "";
+                for (PurchaseRequisitionDto i : prs) {
+                    mappingRequester.put(i.getPrNumber(), i.getRequester());
+                    mappingRequesterUnit.put(i.getPrNumber(), i.getRequesterUnit());
+                }
 
                 List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndIdInAndStatus(cid, ids, Constants.ENTITY_ACTIVE);
 
@@ -765,9 +765,14 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                 for (SingleContractItem item : items) {
                     Optional<BiddingPackageItem> biddingPackageItem = biddingPackageItemRepository.findByIdAndStatus(item.getItemId(), Constants.ENTITY_ACTIVE);
                     String prLine = "";
+                    String prNumber = "";
                     if (biddingPackageItem.isPresent()) {
                         prLine = biddingPackageItem.get().getItemNumber();
+                        prNumber = biddingPackageItem.get().getPrNumber();
                         totalPriceItem = totalPriceItem.add(biddingPackageItem.get().getTotalAmount());
+                        if (number == 1) {
+                            prNumberFirst = prNumber;
+                        }
                     }
 
                     POItemCommand itemCommand = POItemCommand.builder()
@@ -787,7 +792,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                             .tagCode(item.getTagCode())
                             .WOCode(item.getWOCode())
                             .WODescription(item.getWOdescription())
-                            .refPR(biddingPackage.getPrNumbers())
+                            .refPR(prNumber)
                             .refPRLine(prLine)
                             .taxCode(String.valueOf(item.getTax()).substring(0, String.valueOf(item.getTax()).length() - 3))
                             .ZDEL("")
@@ -819,7 +824,12 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     countLine++;
                     number++;
                 }
-
+                for (PurchaseRequisitionDto i : prs) {
+                    if (prNumberFirst.equals(i.getPrNumber())) {
+                        potext = i.getName();
+                        porefnum = i.getDivisionRefNo();
+                    }
+                }
                 poHeader = POHeaderCommand.builder()
                         .contractType(singleContract.getContractType())
                         .paymentType("")
@@ -837,28 +847,28 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                         .incontermType(singleContract.getIncontermVersion())
                         .incontermVersion(singleContract.getIncontermType())
 
-                    .surchargeHeader1(BigDecimal.valueOf(0).compareTo(totalCost) == 0 ? "" : "item") // luôn trả về string = "item"
-                    .priceCondition1(String.valueOf(totalCost))
-                    .surchargeHeader2("")
-                    .priceCondition2("")
-                    .surchargeHeader3("")
-                    .priceCondition3("")
-                    .surchargeHeader4("")
-                    .priceCondition4("")
-                    .currencyHeader(singleContract.getBiddingCurrency())
-                    .lineNumber(String.valueOf(countLine))
-                    .attachments(new ArrayList<>())
-                    .zldb("")
-                    .znqdpdkhlcnt(vendorSelectionPlanDetailDto.getSignDay())
-                    .zndkkkhd(singleContract.getSignDay())
-                    .ztotruong("")
-                    .zlcnt(biddingTypeCode)
-                    .potext(potext)
-                    .porefnum(porefnum)
-                    .build();
-            if (poHeader.getCurrencyHeader().equals(CurrencyCodeEnum.VND.getValue())) {
-                poHeader.setPriceCondition1(String.valueOf(new BigDecimal(poHeader.getPriceCondition1()).intValue()));
-            }
+                        .surchargeHeader1(BigDecimal.valueOf(0).compareTo(totalCost) == 0 ? "" : "item") // luôn trả về string = "item"
+                        .priceCondition1(String.valueOf(totalCost))
+                        .surchargeHeader2("")
+                        .priceCondition2("")
+                        .surchargeHeader3("")
+                        .priceCondition3("")
+                        .surchargeHeader4("")
+                        .priceCondition4("")
+                        .currencyHeader(singleContract.getBiddingCurrency())
+                        .lineNumber(String.valueOf(countLine))
+                        .attachments(new ArrayList<>())
+                        .zldb("")
+                        .znqdpdkhlcnt(vendorSelectionPlanDetailDto.getSignDay())
+                        .zndkkkhd(singleContract.getSignDay())
+                        .ztotruong("")
+                        .zlcnt(biddingTypeCode)
+                        .potext(potext)
+                        .porefnum(porefnum)
+                        .build();
+                if (poHeader.getCurrencyHeader().equals(CurrencyCodeEnum.VND.getValue())) {
+                    poHeader.setPriceCondition1(String.valueOf(new BigDecimal(poHeader.getPriceCondition1()).intValue()));
+                }
 
                 if (singleContract.getLocationRecieve() != null) {
                     int locationLength = singleContract.getLocationRecieve().length();
@@ -1014,8 +1024,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             sendEmailSyncPO(cid, uid, statusSync, null, null, biddingPackage.getCode());
 
             return statusSync;
-        }
-        catch (Exception ex) {
+        } catch (Exception ex) {
             sendEmailSyncPO(cid, uid, "EXCEPTION", ex.toString(), null, biddingPackage.getCode());
             throw new RuntimeException(ex);
         }
