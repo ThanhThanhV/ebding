@@ -303,6 +303,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     item.setState("NEW");
                     item.setReOffer(command.getReOffer());
                     item.setNumberEva(command.getNumberEva());
+                    item.setEvaluationId(evaluationType.getEvaluationId());
                     listFinance.add(item);
                 }
             }
