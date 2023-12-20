@@ -30,6 +30,7 @@ public class EvaluationTypeCreateCommand  implements Serializable {
     private String evaluationName;
     private String evaluationCode;
     private Integer totalScore;
+    private String partCode;
     private BigDecimal totalBaseAmount;
     private BigDecimal averageAnnualRevenue;
     private BigDecimal sameContractAmount;

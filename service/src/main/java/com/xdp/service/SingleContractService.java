@@ -718,13 +718,15 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                     ids.add(item.getItemId());
                 }
 
-                List<PurchaseRequisitionDto> prs = pr.filterByPrNumbers(cid, uid, new HashSet<>(Arrays.asList(biddingPackage.getPrNumbers().split(","))));
-
-                for (PurchaseRequisitionDto i : prs) {
-                    mappingRequester.put(i.getPrNumber(), i.getRequester());
-                    mappingRequesterUnit.put(i.getPrNumber(), i.getRequesterUnit());
-
-                }
+            List<PurchaseRequisitionDto> prs = pr.filterByPrNumbers(cid, uid, new HashSet<>(Arrays.asList(biddingPackage.getPrNumbers().split(","))));
+            String potext = "";
+            String porefnum = "";
+            for (PurchaseRequisitionDto i : prs) {
+                mappingRequester.put(i.getPrNumber(), i.getRequester());
+                mappingRequesterUnit.put(i.getPrNumber(), i.getRequesterUnit());
+                potext = i.getName();
+                porefnum = i.getDivisionRefNo();
+            }
 
                 List<BiddingPackageItem> biddingPackageItems = biddingPackageItemRepository.findByCompanyIdAndIdInAndStatus(cid, ids, Constants.ENTITY_ACTIVE);
 
@@ -835,26 +837,28 @@ public class SingleContractService extends BaseService<SingleContract, String, S
                         .incontermType(singleContract.getIncontermVersion())
                         .incontermVersion(singleContract.getIncontermType())
 
-                        .surchargeHeader1(BigDecimal.valueOf(0).compareTo(totalCost) == 0 ? "" : "item") // luôn trả về string = "item"
-                        .priceCondition1(String.valueOf(totalCost))
-                        .surchargeHeader2("")
-                        .priceCondition2("")
-                        .surchargeHeader3("")
-                        .priceCondition3("")
-                        .surchargeHeader4("")
-                        .priceCondition4("")
-                        .currencyHeader(singleContract.getBiddingCurrency())
-                        .lineNumber(String.valueOf(countLine))
-                        .attachments(new ArrayList<>())
-                        .zldb("")
-                        .znqdpdkhlcnt(vendorSelectionPlanDetailDto.getSignDay())
-                        .zndkkkhd(singleContract.getSignDay())
-                        .ztotruong("")
-                        .zlcnt(biddingTypeCode)
-                        .build();
-                if (poHeader.getCurrencyHeader().equals(CurrencyCodeEnum.VND.getValue())) {
-                    poHeader.setPriceCondition1(String.valueOf(new BigDecimal(poHeader.getPriceCondition1()).intValue()));
-                }
+                    .surchargeHeader1(BigDecimal.valueOf(0).compareTo(totalCost) == 0 ? "" : "item") // luôn trả về string = "item"
+                    .priceCondition1(String.valueOf(totalCost))
+                    .surchargeHeader2("")
+                    .priceCondition2("")
+                    .surchargeHeader3("")
+                    .priceCondition3("")
+                    .surchargeHeader4("")
+                    .priceCondition4("")
+                    .currencyHeader(singleContract.getBiddingCurrency())
+                    .lineNumber(String.valueOf(countLine))
+                    .attachments(new ArrayList<>())
+                    .zldb("")
+                    .znqdpdkhlcnt(vendorSelectionPlanDetailDto.getSignDay())
+                    .zndkkkhd(singleContract.getSignDay())
+                    .ztotruong("")
+                    .zlcnt(biddingTypeCode)
+                    .potext(potext)
+                    .porefnum(porefnum)
+                    .build();
+            if (poHeader.getCurrencyHeader().equals(CurrencyCodeEnum.VND.getValue())) {
+                poHeader.setPriceCondition1(String.valueOf(new BigDecimal(poHeader.getPriceCondition1()).intValue()));
+            }
 
                 if (singleContract.getLocationRecieve() != null) {
                     int locationLength = singleContract.getLocationRecieve().length();
