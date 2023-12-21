@@ -1430,6 +1430,7 @@ public class BiddingPackageService implements Loggable {
                 BiddingTypeEnum.INTERNATIONAL_OPEN_BIDDING.name(),
                 BiddingTypeEnum.DOMESTIC_NORMAL_COMPETITIVE_OFFER.name(),
                 BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(),
+                BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE_MACHINE.name(),
                 BiddingTypeEnum.REGULAR_FOREIGN_COMPETITIVE_OFFER.name());
 
         List<String> otherBiddingType = List.of(BiddingTypeEnum.DOMESTIC_LIMITED_BIDDING.name(),
