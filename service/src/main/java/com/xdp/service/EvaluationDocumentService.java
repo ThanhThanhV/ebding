@@ -801,6 +801,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                     evaluationDocumentDetail.setModifiedDate(new Date());
                     evaluationDocumentDetail.setUpdateBy(uid);
                     evaluationDocumentDetail.setPartCode(i.getPartCode());
+                    evaluationDocumentDetail.setIndexNumber(i.getIndexNumber());
+                    evaluationDocumentDetail.setParentNumber(i.getParentNumber());
                 } else {
                     EvaluationDocumentDetail evaluationDocumentDetail = EvaluationDocumentDetail.builder()
                             .evaluationDocumentId(evaluationDocumentId)
@@ -817,6 +819,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                             .createBy(uid)
                             .createDate(now)
                             .belong(i.getBelong())
+                            .indexNumber(i.getIndexNumber())
+                            .parentNumber(i.getParentNumber())
                             .build();
                     result.add(evaluationDocumentDetail);
                 }
@@ -974,6 +978,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         .companyId(cid)
                         .createBy(uid)
                         .belong(i.getBelong())
+                        .indexNumber(i.getIndexNumber())
+                        .parentNumber(i.getParentNumber())
                         .createDate(now)
                         .build();
                 result.add(evaluationDocumentDetail);
