@@ -1516,7 +1516,9 @@ public class NegotiationContractReportService {
                 BiddingTypeEnum.DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER.name(),
                 BiddingTypeEnum.INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER.name());
 
-        List<String> secondBiddingType = Arrays.asList(BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(),
+        List<String> secondBiddingType = Arrays.asList(
+                BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE.name(),
+                BiddingTypeEnum.COMPARE_COMPETITIVE_QUOTE_MACHINE.name(),
                 BiddingTypeEnum.DIRECT_NEGOTIATE_LESS_50.name());
 
         List<String> thirdBiddingType = Arrays.asList(BiddingTypeEnum.APPOINTING_FOREIGN_CONTRACTOR.name(),
