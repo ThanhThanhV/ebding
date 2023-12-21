@@ -17,6 +17,7 @@ public enum BusinessCode implements BusinessState {
     vendor_selection_plan_not_found("5000", "business_exception", "vendor_selection_plan_not_found"),
     vsp_state_invalid("5000", "business_exception", "vsp_state_invalid"),
     cannot_create_tender_notice_new("5000", "business_exception", "cannot_create_tender_notice_new"),
+    cannot_create_quotation_notice_new("5000", "business_exception", "cannot_create_quotation_notice_new"),
     cannot_update_tender_notice_new("5000", "business_exception", "cannot_update_tender_notice_new"),
     cannot_update_tender_notice("5000", "business_exception", "cannot_update_tender_notice"),
     cannot_create_tender_notice_cancel("5000", "business_exception", "cannot_create_tender_notice_cancel"),

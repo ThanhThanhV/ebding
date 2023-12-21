@@ -91,5 +91,6 @@ public class BiddingDocument extends ExPersistableEntity<String> {
     private String contact;
     @Column(columnDefinition = "nvarchar(MAX)")
     private String requireContent; // yêu cầu
+    @Column(columnDefinition = "nvarchar(MAX)")
     private String handoverTime; //Thời gian bàn giao (cả cho mời chào giá)
 }

@@ -321,20 +321,25 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         if (biddingDocumentOptional.isEmpty()) {
             return new BiddingDocument();
         }
+
         BiddingDocument biddingDocument = biddingDocumentOptional.get();
-        List<String> listTenderNotice = List.of("DOMESTIC_OPEN_BIDDING", "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER", "REGULAR_FOREIGN_COMPETITIVE_OFFER");
+        List<String> listTenderNotice = List.of("DOMESTIC_OPEN_BIDDING", "INTERNATIONAL_OPEN_BIDDING", "DOMESTIC_NORMAL_COMPETITIVE_OFFER", "REGULAR_FOREIGN_COMPETITIVE_OFFER","COMPARE_COMPETITIVE_QUOTE_MACHINE");
         List<String> listTenderInvitation = List.of("DOMESTIC_LIMITED_BIDDING", "APPOINTING_DOMESTIC_CONTRACTOR", "INTERNATIONAL_SHORT_TERM_COMPETITIVE_OFFER", "DOMESTIC_SHORT_TERM_COMPETITIVE_OFFER", "INTERNATIONAL_LIMITED_BIDDING");
+
         if (listTenderNotice.contains(biddingDocument.getBiddingType()) && Objects.equals(type, Constants.TENDER_NOTICE)) {
             repository.updateOpenCloseBiddingDate(biddingCode, closedBiddingDate, openedBiddingDate);
-            biddingPackageService.updateOpenAndCloseTime
-                    (biddingDocument.getCompanyId(), biddingCode, closedBiddingDate, openedBiddingDate,
-                            BiddingPackageEnum.INVITATION_BIDDING.getValue(), biddingDocumentPublish, portalOnPublishDate);
-        } else if (listTenderInvitation.contains(biddingDocument.getBiddingType()) && Objects.equals(type, Constants.TENDER_INVITATION_LETTER)) {
+            biddingPackageService.updateOpenAndCloseTime(biddingDocument.getCompanyId(), biddingCode, closedBiddingDate,
+                    openedBiddingDate, BiddingPackageEnum.INVITATION_BIDDING.getValue(), biddingDocumentPublish,
+                    portalOnPublishDate);
+
+        }
+        else if (listTenderInvitation.contains(biddingDocument.getBiddingType()) && Objects.equals(type, Constants.TENDER_INVITATION_LETTER)) {
             repository.updateOpenCloseBiddingDate(biddingCode, closedBiddingDate, openedBiddingDate);
-            biddingPackageService.updateOpenAndCloseTime
-                    (biddingDocument.getCompanyId(), biddingCode, closedBiddingDate, openedBiddingDate,
-                            BiddingPackageEnum.INVITATION_BIDDING.getValue(), biddingDocumentPublish, portalOnPublishDate);
-        } else new BiddingDocument();
+            biddingPackageService.updateOpenAndCloseTime(biddingDocument.getCompanyId(), biddingCode, closedBiddingDate,
+                    openedBiddingDate, BiddingPackageEnum.INVITATION_BIDDING.getValue(), biddingDocumentPublish,
+                    portalOnPublishDate);
+        }
+        else new BiddingDocument();
         return biddingDocument;
     }
 
@@ -482,7 +487,7 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
             // nexState = null;
         }
         if (nexState != null) {
-            changeStateBiddingDocument(companyId, null, biddingDocument.getId(), nexState);
+            changeStateBiddingDocument(companyId, "system", biddingDocument.getId(), nexState);
 
         }
     }
