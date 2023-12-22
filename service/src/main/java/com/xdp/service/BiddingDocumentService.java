@@ -348,7 +348,8 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         BiddingDocumentDto result = new BiddingDocumentDto();
         Optional<BiddingDocument> checkEbidding = repository.findByIdAndStateIn(id,
                 Set.of(Constants.NEW_BIDDING_DOCUMENT, Constants.PENDING_BIDDING_DOCUMENT, Constants.APPROVED_BIDDING_DOCUMENT,
-                        Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT));
+                        Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT, Constants.ADJUST_BIDDING_DOCUMENT,
+                        Constants.CONFIRMED_BIDDING_DOCUMENT));
         if (checkEbidding.isEmpty()) {
             throw new BusinessException(BusinessCode.bidding_document_is_not_existed);
         }
@@ -371,6 +372,10 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
                 applicationEventPublisher.publishEvent(new AsyncUpdateCheckListEvent(this, cid, 0, null, completeCheckListDto));
             } else if (List.of(Constants.REJECT_BIDDING_DOCUMENT, Constants.RETRIEVE_BIDDING_DOCUMENT).contains(state)) {
                 stateOfEvaluationForm = EvaluationFormStateEnum.UNCONFIRMED.getValue();
+            } else if (List.of(Constants.CONFIRMED_BIDDING_DOCUMENT, Constants.CONFIRMED_BIDDING_DOCUMENT).contains(state)) {
+                stateOfEvaluationForm = EvaluationFormStateEnum.CONFIRMED.getValue();
+            } else if (List.of(Constants.CANCELED_BIDDING_DOCUMENT, Constants.CANCELED_BIDDING_DOCUMENT).contains(state)) {
+                stateOfEvaluationForm = EvaluationFormStateEnum.CANCELED.getValue();
             } else if (Constants.APPROVED.equals(state)) {
                 stateOfEvaluationForm = EvaluationFormStateEnum.CONFIRMED.getValue();
             } else if (Constants.CANCELED_EOFFICE.equals(state)) {
