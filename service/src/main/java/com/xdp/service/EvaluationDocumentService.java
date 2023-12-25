@@ -827,9 +827,14 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
 
                 // check loại đánh giá là chấm điểm
                 if (evaluationMethod.equals("MARK")) {
-                    totalScore += i.getScore();
-                    totalMaxScore += i.getMaxScore();
-
+                    if(i.getIndexNumber() == null) {
+                        totalScore += i.getScore();
+                        totalMaxScore += i.getMaxScore();
+                    }
+                    if(i.getIndexNumber() != null && i.getParentNumber() == null) {
+                        totalScore += i.getScore();
+                        totalMaxScore += i.getMaxScore();
+                    }
                 } else if (evaluationMethod.equals("PASS_OR_FAIL") && evaluationDocument.getEvaluationType().contains("KTTHL")) {
                     countPass++;
                 } else if (evaluationMethod.equals("COMBINE") && (i.getBelong() == null ? 0 : i.getBelong()) == 2) {
@@ -890,10 +895,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             }
 
             evaluationDocument.setEmployeeName(command.getEmployeeName());
-            evaluationDocument.setTotalScore(totalMaxScore);
+            evaluationDocument.setTotalScore(totalScore);
             evaluationDocument.setComment(command.getComment());
             evaluationDocument.setEvaluationDate(now);
-            evaluationDocument.setTechScore(totalScore);
+            evaluationDocument.setTechScore(totalMaxScore);
             EvaluationDocument returnEva = repository.save(evaluationDocument);
 
             // update evaluation state for vendor
