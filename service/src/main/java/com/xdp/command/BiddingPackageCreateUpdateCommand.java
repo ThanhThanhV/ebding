@@ -50,12 +50,16 @@ public class BiddingPackageCreateUpdateCommand implements Serializable {
     private String buyerUnit;
     private String biddingForm;
     private String refOtherBiddingPackageCode;
+    private BigDecimal logisticCost = BigDecimal.valueOf(0);
+    private BigDecimal contingencyCost = BigDecimal.valueOf(0);
     private List<BiddingPackageItemCreateCommand> items;
     @Valid
     private ValidList<BiddingPackageVendorCommand> vendors;
     @Valid
     @NotEmpty
     private ValidList<EmployeesCommand> buyers;
+    private List<BiddingCostCommand> costs;
+    private ValidList<PrInBiddingPackageCommand> prCosts;
 
     @Data
     @Builder

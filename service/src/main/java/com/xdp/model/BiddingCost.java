@@ -14,7 +14,7 @@ import javax.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
 
-@EntityListeners(AuditTrailListener.class)
+//@EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
 @SuperBuilder
@@ -34,5 +34,6 @@ public class BiddingCost extends ExPersistableEntity<String> {
     private String refId;
     private BigDecimal price;
     private String currency;
+    private String type; // LOGISTIC_COST, contingencyCost=CONTINGENCY_COST, ESTIMATION_COST
     private BigDecimal exchangeRate = BigDecimal.valueOf(1);
 }
