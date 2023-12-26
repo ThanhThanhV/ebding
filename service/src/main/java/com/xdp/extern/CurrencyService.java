@@ -48,7 +48,7 @@ public class CurrencyService implements Loggable {
     }
 
     public List<HashMap> getAll(Long companyId) {
-        String uri = remoteURL + "/all";
+        String uri = remoteURL + "/currency/all";
         Object data = httpRequestService.getRequest(remoteKey, companyId, supperUserId, uri);
         if (data instanceof List<?>) {
             return MapperUtils.map(((ArrayList<?>) data), HashMap.class);

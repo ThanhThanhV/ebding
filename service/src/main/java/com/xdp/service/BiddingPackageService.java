@@ -20,10 +20,7 @@ import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.user.share.UserService;
-import com.xdp.utils.DateFormatter;
-import com.xdp.utils.ENumberUtils;
-import com.xdp.utils.NumToViet;
-import com.xdp.utils.StringFormat;
+import com.xdp.utils.*;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
@@ -107,6 +104,7 @@ public class BiddingPackageService implements Loggable {
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
     private final DeploymentTeamRepository deploymentTeamRepository;
     private final CurrencyService currencyService;
+    private final BiddingCostRepository biddingCostRepository;
 
     private final PushToSap request;
     private HashMap<String, List<String>> itEmails = new HashMap<>();
@@ -499,10 +497,12 @@ public class BiddingPackageService implements Loggable {
         BigDecimal totalEstimationCost = BigDecimal.valueOf(0);
 
         for (PrInBiddingPackageCommand prInBiddingPackageCommand : prInBiddingPackageCommands) {
+            BigDecimal exchangeRate = BigDecimal.valueOf(1);
+
             costs.add(BiddingCostCommand.builder()
                     .refId(prInBiddingPackageCommand.getPrNumber())
                     .refType(PurchaseRequisition.class.getSimpleName())
-                    .biddingPackageCode(null)
+                    .biddingPackageCode(command.getCode())
                     .type(BiddingCostTypeEnum.LOGISTIC_COST.getValue())
                     .price(prInBiddingPackageCommand.getLogisticCost())
                     .exchangeRate(prInBiddingPackageCommand.getExchangeRate())
@@ -512,7 +512,7 @@ public class BiddingPackageService implements Loggable {
             costs.add(BiddingCostCommand.builder()
                     .refId(prInBiddingPackageCommand.getPrNumber())
                     .refType(PurchaseRequisition.class.getSimpleName())
-                    .biddingPackageCode(null)
+                    .biddingPackageCode(command.getCode())
                     .type(BiddingCostTypeEnum.CONTINGENCY_COST.getValue())
                     .price(prInBiddingPackageCommand.getContingencyCost())
                     .exchangeRate(prInBiddingPackageCommand.getExchangeRate())
@@ -522,57 +522,97 @@ public class BiddingPackageService implements Loggable {
             costs.add(BiddingCostCommand.builder()
                     .refId(prInBiddingPackageCommand.getPrNumber())
                     .refType(PurchaseRequisition.class.getSimpleName())
-                    .biddingPackageCode(null)
+                    .biddingPackageCode(command.getCode())
                     .type(BiddingCostTypeEnum.ESTIMATION_COST.getValue())
                     .price(prInBiddingPackageCommand.getEstimatedCost())
                     .exchangeRate(prInBiddingPackageCommand.getExchangeRate())
                     .currency(prInBiddingPackageCommand.getCurrency())
                     .build());
 
-            totalLogisticCost = totalLogisticCost.add(prInBiddingPackageCommand.getLogisticCost());
+            if (!command.getCurrencyCode().equals(prInBiddingPackageCommand.getCurrency())) {
+                exchangeRate = prInBiddingPackageCommand.getExchangeRate();
+            }
+
+            totalLogisticCost = totalLogisticCost.add(prInBiddingPackageCommand.getLogisticCost().multiply(exchangeRate));
+            totalContingencyCost = totalContingencyCost.add(prInBiddingPackageCommand.getContingencyCost().multiply(exchangeRate));
+            totalEstimationCost = totalEstimationCost.add(prInBiddingPackageCommand.getEstimatedCost().multiply(exchangeRate));
         }
         command.setCosts(costs);
+        command.setLogisticCost(totalLogisticCost); // giá trị logistic theo đơn hàng
+        // giá trị dự phòng theo đơn hàng
+        if (command.getContingencyCost() == null) {
+            command.setContingencyCost(currencyService.roundUpByCode(companyId, command.getCurrencyCode(), totalContingencyCost));
+        }
+        // giá trị dự toán GT = dự toán theo ĐH + dự phòng
+        command.setEstimatedCost(currencyService.roundUpByCode(companyId, command.getCurrencyCode(), totalEstimationCost.add(totalContingencyCost)));
+        // giá trị GT = dự toán theo ĐH + logistic
+        command.setTotalAmount(currencyService.roundUpByCode(companyId, command.getCurrencyCode(), totalEstimationCost.add(totalLogisticCost)));
+
+        command.setTotalAmountInWord(NumToViet.num2String(command.getTotalAmount().longValue()));
+        command.setEstimatedCostInWord(NumToViet.num2String(command.getEstimatedCost().longValue()));
 
         return command;
     }
 
-    private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
+    private void updateListOfCost(Long companyId, String uid, String biddingPackageCode, List<BiddingCostCommand> costs) {
+        // clean by biddingPackage
+        biddingCostRepository.deleteByCompanyIdAndBiddingPackageCode(companyId, biddingPackageCode);
+
+        biddingCostRepository.saveAll(
+                costs.stream().map(item -> {
+                    BiddingCost biddingCost = MapperUtils.map(item, BiddingCost.class);
+                    biddingCost.setCompanyId(companyId);
+                    biddingCost.setCreateBy(uid);
+                    biddingCost.setUpdateBy(uid);
+                    return biddingCost;
+                }).collect(Collectors.toList())
+        );
+    }
+
+    private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand command) {
+        command.setCode(generateCode());
         // computing cost
-        createCommand = computingCost(companyId, createCommand);
+        computingCost(companyId, command);
 
-        BiddingPackage command = build(companyId, actor, createCommand);
+        BiddingPackage biddingPackageBuilder = MapperUtils.map(command, BiddingPackage.class);
+        biddingPackageBuilder.setCompanyId(companyId);
+        biddingPackageBuilder.setName(command.getName().replace("\n", " "));
+        biddingPackageBuilder.setCreateBy(actor);
+        biddingPackageBuilder.setUpdateBy(actor);
+        biddingPackageBuilder.setState(BiddingPackageEnum.NEW.getValue());
+        biddingPackageBuilder.setExtensionNumber(Constants.INIT_EXTENSION_NUMBER);
 
-        if (!createCommand.getBuyers().isEmpty()) {
-            EmployeesCommand buyer = createCommand.getBuyers().get(0);
-            command.setBuyer(buyer.getCode());
-            command.setBuyerFullName(buyer.getFullName());
-            command.setEmail(buyer.getEmail());
+        if (!command.getBuyers().isEmpty()) {
+            EmployeesCommand buyer = command.getBuyers().get(0);
+            biddingPackageBuilder.setBuyer(buyer.getCode());
+            biddingPackageBuilder.setBuyerFullName(buyer.getFullName());
+            biddingPackageBuilder.setEmail(buyer.getEmail());
         }
 
         // default partCode has one part
-        command.setPartCodes(";1;");
-        command.setCurrentPartCodes(";1;");
+        biddingPackageBuilder.setPartCodes(";1;");
+        biddingPackageBuilder.setCurrentPartCodes(";1;");
 
-        // create grantGroup and grant
-//        command.setGrantGroupId(this.grantToGroup(companyId, actor, createCommand.getCode()));
+        BiddingPackage biddingPackage = biddingPackageRepository.save(biddingPackageBuilder);
 
-        BiddingPackage biddingPackage = biddingPackageRepository.save(command);
+        // save cost
+        updateListOfCost(companyId, actor, biddingPackage.getCode(), command.getCosts());
 
         // create vendor short list
-        if (createCommand.getVendors() != null && createCommand.getVendors().size() > 0) {
+        if (command.getVendors() != null && command.getVendors().size() > 0) {
             biddingPackageVendorService.bulkUpdateOrCreateByBpCode(
-                    biddingPackage.getCode(), createCommand.getVendors(), actor, companyId);
+                    biddingPackage.getCode(), command.getVendors(), actor, companyId);
         }
 
         Set<String> changedPrNumbers = new HashSet<>();
-        if (!StringUtils.isEmpty(createCommand.getPrNumbers())) {
-            changedPrNumbers = Arrays.stream(createCommand.getPrNumbers().split(",")).collect(Collectors.toSet());
+        if (!StringUtils.isEmpty(command.getPrNumbers())) {
+            changedPrNumbers = Arrays.stream(command.getPrNumbers().split(",")).collect(Collectors.toSet());
         }
         // create bidding package item
         BpCreateOrUpdateDto createDto = BpCreateOrUpdateDto.builder()
-                .actor(actor).items(createCommand.getItems())
+                .actor(actor).items(command.getItems())
                 .biddingPackageCode(biddingPackage.getCode())
-                .prNumbers(createCommand.getPrNumbers())
+                .prNumbers(command.getPrNumbers())
                 .changedPrNumbers(changedPrNumbers)
                 .build();
         applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
@@ -620,14 +660,16 @@ public class BiddingPackageService implements Loggable {
         return biddingPackage;
     }
 
-    private BiddingPackage update(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
-        createCommand = computingCost(companyId, createCommand);
+    private BiddingPackage update(Long companyId, String actor, BiddingPackageCreateUpdateCommand command) {
+        computingCost(companyId, command);
 
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
-                (companyId, createCommand.getCode(), ENTITY_ACTIVE);
+                (companyId, command.getCode(), ENTITY_ACTIVE);
+
         if (biddingPackageOptional.isEmpty()) {
             throw new BusinessException("bidding_package_not_found");
         }
+
         BiddingPackage biddingPackage = biddingPackageOptional.get();
         List<String> validState = Arrays.asList(BiddingPackageEnum.NEW.getValue(),
                 BiddingPackageEnum.TRANSFERRING_ASSIGNMENT.getValue(),
@@ -639,102 +681,80 @@ public class BiddingPackageService implements Loggable {
 
 //        collect current pr numbers, updated pr numbers to determine state of related purchase requisitions
         String originalPrNumbers = biddingPackage.getPrNumbers();
+
         List<String> originalPrNumberList = StringUtils.isEmpty(originalPrNumbers) ?
                 new ArrayList<>() :
                 Stream.of(originalPrNumbers.split(",")).collect(Collectors.toList());
-        List<String> modifiedPrNumberList = StringUtils.isEmpty(createCommand.getPrNumbers()) ?
+
+        List<String> modifiedPrNumberList = StringUtils.isEmpty(command.getPrNumbers()) ?
                 new ArrayList<>() :
-                Stream.of(createCommand.getPrNumbers().split(",")).collect(Collectors.toList());
+                Stream.of(command.getPrNumbers().split(",")).collect(Collectors.toList());
+
         originalPrNumberList.addAll(modifiedPrNumberList);
+
         Set<String> changedPrNumbers = new HashSet<>(originalPrNumberList);
-        String name = createCommand.getName().replace("\n", " ");
 
-        BigDecimal totalAmount = createCommand.getTotalAmount();
-        BigDecimal estimateCost = createCommand.getEstimatedCost();
-        if (CurrencyCodeEnum.VND.getValue().equals(createCommand.getCurrencyCode())) {
-            totalAmount = ENumberUtils.roundUp(0, createCommand.getTotalAmount());
-            estimateCost = ENumberUtils.roundUp(0, createCommand.getEstimatedCost());
-        }
-
-        biddingPackage.setName(name);
-        biddingPackage.setBiddingType(createCommand.getBiddingType());
-        biddingPackage.setBiddingPackageType(createCommand.getBiddingPackageType());
-        biddingPackage.setVendorSelectionMethod(createCommand.getVendorSelectionMethod());
-        biddingPackage.setTotalAmount(totalAmount);
-        biddingPackage.setTotalAmountInWord(NumToViet.num2String(totalAmount.longValue()));
-        biddingPackage.setEstimatedCost(estimateCost);
-        biddingPackage.setEstimatedCostInWord(NumToViet.num2String(estimateCost.longValue()));
-        biddingPackage.setTaxAmount(createCommand.getTaxAmount());
-        biddingPackage.setPrNumbers(createCommand.getPrNumbers());
-        biddingPackage.setCurrencyCode(createCommand.getCurrencyCode());
-        biddingPackage.setFundResource(createCommand.getFundResource());
-        biddingPackage.setContractType(createCommand.getContractType());
-        biddingPackage.setDivisionRefNos(createCommand.getDivisionRefNos());
-        biddingPackage.setBuyerUnit(createCommand.getBuyerUnit());
-        biddingPackage.setBiddingForm(createCommand.getBiddingForm());
+        //update package
+        MapperUtils.copy(command, biddingPackage, "code");
         biddingPackage.setUpdateBy(actor);
-        biddingPackage.setModifiedDate(Date.from(Instant.now()));
-        biddingPackage.setRefOtherBiddingPackageCode(createCommand.getRefOtherBiddingPackageCode());
-
-        // create grantGroup and grant
-        if (biddingPackage.getGrantGroupId() == null) {
-            biddingPackage.setGrantGroupId(this.grantToGroup(companyId, actor, createCommand.getCode()));
-        }
 
         BiddingPackage modifiedBiddingPackage = biddingPackageRepository.save(biddingPackage);
 
+        // save cost
+        updateListOfCost(companyId, actor, biddingPackage.getCode(), command.getCosts());
+
         // create vendor short list
-        if (createCommand.getVendors() != null && createCommand.getVendors().size() > 0) {
+        if (command.getVendors() != null && command.getVendors().size() > 0) {
             biddingPackageVendorService.bulkUpdateOrCreateByBpCode(
-                    biddingPackage.getCode(), createCommand.getVendors(), actor, companyId);
+                    biddingPackage.getCode(), command.getVendors(), actor, companyId);
         }
 
 //        update bidding package item
         BpCreateOrUpdateDto createDto = BpCreateOrUpdateDto.builder()
                 .actor(actor)
-                .items(createCommand.getItems())
+                .items(command.getItems())
                 .biddingPackageCode(biddingPackage.getCode())
-                .prNumbers(createCommand.getPrNumbers())
+                .prNumbers(command.getPrNumbers())
                 .changedPrNumbers(changedPrNumbers)
                 .build();
         applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
         return modifiedBiddingPackage;
     }
 
-    private BiddingPackage build(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
-        String name = createCommand.getName().replace("\n", " ");
+    private BiddingPackage build(Long companyId, String actor, BiddingPackageCreateUpdateCommand command) {
+        String name = command.getName().replace("\n", " ");
 
-        BigDecimal totalAmount = createCommand.getTotalAmount();
-        BigDecimal estimateCost = createCommand.getEstimatedCost();
-        if (CurrencyCodeEnum.VND.getValue().equals(createCommand.getCurrencyCode())) {
-            totalAmount = ENumberUtils.roundUp(0, createCommand.getTotalAmount());
-            estimateCost = ENumberUtils.roundUp(0, createCommand.getEstimatedCost());
+        BigDecimal totalAmount = command.getTotalAmount();
+        BigDecimal estimateCost = command.getEstimatedCost();
+        if (CurrencyCodeEnum.VND.getValue().equals(command.getCurrencyCode())) {
+            totalAmount = ENumberUtils.roundUp(0, command.getTotalAmount());
+            estimateCost = ENumberUtils.roundUp(0, command.getEstimatedCost());
         }
 
         return BiddingPackage.builder()
                 .companyId(companyId)
                 .code(generateCode())
                 .name(name)
-                .biddingType(createCommand.getBiddingType())
-                .vendorSelectionMethod(createCommand.getVendorSelectionMethod())
-                .biddingPackageType(createCommand.getBiddingPackageType())
+                .biddingType(command.getBiddingType())
+                .vendorSelectionMethod(command.getVendorSelectionMethod())
+                .biddingPackageType(command.getBiddingPackageType())
                 .totalAmount(totalAmount)
                 .totalAmountInWord(NumToViet.num2String(totalAmount.longValue()))
                 .estimatedCost(estimateCost)
                 .estimatedCostInWord(NumToViet.num2String(estimateCost.longValue()))
-                .taxAmount(createCommand.getTaxAmount())
+                .taxAmount(command.getTaxAmount())
                 .state(BiddingPackageEnum.NEW.getValue())
-                .prNumbers(createCommand.getPrNumbers())
-                .currencyCode(createCommand.getCurrencyCode())
-                .fundResource(createCommand.getFundResource())
-                .contractType(createCommand.getContractType())
-                .divisionRefNos(createCommand.getDivisionRefNos())
-                .buyerUnit(createCommand.getBuyerUnit())
+                .prNumbers(command.getPrNumbers())
+                .currencyCode(command.getCurrencyCode())
+                .fundResource(command.getFundResource())
+                .contractType(command.getContractType())
+                .divisionRefNos(command.getDivisionRefNos())
+                .buyerUnit(command.getBuyerUnit())
                 .extensionNumber(Constants.INIT_EXTENSION_NUMBER)
-                .biddingForm(createCommand.getBiddingForm())
+                .biddingForm(command.getBiddingForm())
                 .createBy(actor)
                 .updateBy(actor)
-                .refOtherBiddingPackageCode(createCommand.getRefOtherBiddingPackageCode())
+                .refOtherBiddingPackageCode(command.getRefOtherBiddingPackageCode())
                 .build();
     }
 
