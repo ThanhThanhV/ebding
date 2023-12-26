@@ -356,6 +356,38 @@ public class BiddingPackageService implements Loggable {
         return new PageImpl<>(newList, pageable, pagedBiddingPackage.getTotalElements() + pagedBiddingPackageOther.getTotalElements());
     }
 
+    private List<PrInBiddingPackageDto> parseBiddingCostToFe(Long companyId, String biddingPackageCode) {
+        List<BiddingCost> costs = biddingCostRepository.findByCompanyIdAndBiddingPackageCode(companyId, biddingPackageCode);
+
+//        List<PrInBiddingPackageDto> prInBiddingPackageDtos = new ArrayList<>();
+        HashMap<String, PrInBiddingPackageDto> prCosts = new HashMap<>();
+
+        for (BiddingCost cost : costs) {
+            if (!cost.getRefType().equals(PurchaseRequisition.class.getSimpleName())) continue;
+
+            if (!prCosts.containsKey(cost.getRefId())) {
+                prCosts.put(cost.getRefId(), PrInBiddingPackageDto.builder()
+                        .prNumber(cost.getRefId())
+                        .exchangeRate(cost.getExchangeRate())
+                        .currency(cost.getCurrency())
+                        .build());
+            }
+
+            if (cost.getType().equals(BiddingCostTypeEnum.LOGISTIC_COST.getValue())) {
+                prCosts.get(cost.getRefId()).setLogisticCost(cost.getPrice());
+            }
+            else if (cost.getType().equals(BiddingCostTypeEnum.ESTIMATION_COST.getValue())) {
+                prCosts.get(cost.getRefId()).setEstimatedCost(cost.getPrice());
+            }
+            else {
+                prCosts.get(cost.getRefId()).setContingencyCost(cost.getPrice());
+            }
+
+        }
+
+        return MapperUtils.map(prCosts.values(), PrInBiddingPackageDto.class);
+    }
+
     //@Transactional(readOnly = true)
     public BiddingPackageDto findOneDetail(Long companyId, String code, String props) {
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus(companyId, code, ENTITY_ACTIVE);
@@ -397,6 +429,10 @@ public class BiddingPackageService implements Loggable {
         if (parts.size() > 0) {
             biddingPackageDto.setBpParts(parts);
         }
+
+        // get Bidding Costs
+        biddingPackageDto.setPrCosts(parseBiddingCostToFe(companyId, code));
+
         return biddingPackageDto;
     }
 
@@ -407,14 +443,18 @@ public class BiddingPackageService implements Loggable {
 
 
     @Transactional
-    public BiddingPackageDto createOrUpdate(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
+    public BiddingPackageDto createOrUpdate(Long companyId, String actor, BiddingPackageCreateUpdateCommand command) {
         getLogger().info("Create or update bidding package in company '{}'", companyId);
         BiddingPackage biddingPackage;
 
-        if (StringUtils.isEmpty(createCommand.getCode())) {
-            biddingPackage = create(companyId, actor, createCommand);
-        } else {
-            biddingPackage = update(companyId, actor, createCommand);
+        if (StringUtils.isEmpty(command.getCode())) {
+            command.setCode(generateCode());
+            computingCost(companyId, command);
+            biddingPackage = create(companyId, actor, command);
+        }
+        else {
+            computingCost(companyId, command);
+            biddingPackage = update(companyId, actor, command);
         }
         return MapperUtils.map(biddingPackage, BiddingPackageDto.class);
     }
@@ -544,10 +584,13 @@ public class BiddingPackageService implements Loggable {
             command.setContingencyCost(currencyService.roundUpByCode(companyId, command.getCurrencyCode(), totalContingencyCost));
         }
         // giá trị dự toán GT = dự toán theo ĐH + dự phòng
-        command.setEstimatedCost(currencyService.roundUpByCode(companyId, command.getCurrencyCode(), totalEstimationCost.add(totalContingencyCost)));
+        if (command.getEstimatedCost() == null) {
+            command.setEstimatedCost(currencyService.roundUpByCode(companyId, command.getCurrencyCode(), totalEstimationCost.add(totalContingencyCost)));
+        }
         // giá trị GT = dự toán theo ĐH + logistic
-        command.setTotalAmount(currencyService.roundUpByCode(companyId, command.getCurrencyCode(), totalEstimationCost.add(totalLogisticCost)));
-
+        if (command.getTotalAmount() == null) {
+            command.setTotalAmount(currencyService.roundUpByCode(companyId, command.getCurrencyCode(), totalEstimationCost.add(totalLogisticCost)));
+        }
         command.setTotalAmountInWord(NumToViet.num2String(command.getTotalAmount().longValue()));
         command.setEstimatedCostInWord(NumToViet.num2String(command.getEstimatedCost().longValue()));
 
@@ -570,10 +613,6 @@ public class BiddingPackageService implements Loggable {
     }
 
     private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand command) {
-        command.setCode(generateCode());
-        // computing cost
-        computingCost(companyId, command);
-
         BiddingPackage biddingPackageBuilder = MapperUtils.map(command, BiddingPackage.class);
         biddingPackageBuilder.setCompanyId(companyId);
         biddingPackageBuilder.setName(command.getName().replace("\n", " "));
@@ -661,7 +700,7 @@ public class BiddingPackageService implements Loggable {
     }
 
     private BiddingPackage update(Long companyId, String actor, BiddingPackageCreateUpdateCommand command) {
-        computingCost(companyId, command);
+//        computingCost(companyId, command);
 
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
                 (companyId, command.getCode(), ENTITY_ACTIVE);
@@ -719,43 +758,6 @@ public class BiddingPackageService implements Loggable {
                 .build();
         applicationEventPublisher.publishEvent(new BpCreateOrUpdateEvent(companyId, createDto));
         return modifiedBiddingPackage;
-    }
-
-    private BiddingPackage build(Long companyId, String actor, BiddingPackageCreateUpdateCommand command) {
-        String name = command.getName().replace("\n", " ");
-
-        BigDecimal totalAmount = command.getTotalAmount();
-        BigDecimal estimateCost = command.getEstimatedCost();
-        if (CurrencyCodeEnum.VND.getValue().equals(command.getCurrencyCode())) {
-            totalAmount = ENumberUtils.roundUp(0, command.getTotalAmount());
-            estimateCost = ENumberUtils.roundUp(0, command.getEstimatedCost());
-        }
-
-        return BiddingPackage.builder()
-                .companyId(companyId)
-                .code(generateCode())
-                .name(name)
-                .biddingType(command.getBiddingType())
-                .vendorSelectionMethod(command.getVendorSelectionMethod())
-                .biddingPackageType(command.getBiddingPackageType())
-                .totalAmount(totalAmount)
-                .totalAmountInWord(NumToViet.num2String(totalAmount.longValue()))
-                .estimatedCost(estimateCost)
-                .estimatedCostInWord(NumToViet.num2String(estimateCost.longValue()))
-                .taxAmount(command.getTaxAmount())
-                .state(BiddingPackageEnum.NEW.getValue())
-                .prNumbers(command.getPrNumbers())
-                .currencyCode(command.getCurrencyCode())
-                .fundResource(command.getFundResource())
-                .contractType(command.getContractType())
-                .divisionRefNos(command.getDivisionRefNos())
-                .buyerUnit(command.getBuyerUnit())
-                .extensionNumber(Constants.INIT_EXTENSION_NUMBER)
-                .biddingForm(command.getBiddingForm())
-                .createBy(actor)
-                .updateBy(actor)
-                .refOtherBiddingPackageCode(command.getRefOtherBiddingPackageCode())
-                .build();
     }
 
     public String generateCode() {
@@ -1027,6 +1029,9 @@ public class BiddingPackageService implements Loggable {
 
 //        inactive items belongs to bidding package
         biddingPackageItemService.deleteItemsByBiddingPackageCode(companyId, actor, code);
+
+        // remove biddingCost
+        updateListOfCost(companyId, actor, biddingPackage.getCode(), new ArrayList<>());
 
         BpDeleteDto data = BpDeleteDto.builder()
                 .prNumbers(biddingPackage.getPrNumbers())

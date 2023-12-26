@@ -2,8 +2,10 @@ package com.xdp.dto;
 
 import com.google.gson.Gson;
 import com.xdp.command.BiddingPackageCancelCommand;
+import com.xdp.command.PrInBiddingPackageCommand;
 import com.xdp.model.BiddingPackagePart;
 import com.xdp.utils.StringFormat;
+import com.xdp.utils.ValidList;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -96,6 +98,7 @@ public class BiddingPackageDto {
     private List<String> partCodeCVDP;
     private String refOtherBiddingPackageCode;
     private int view;
+    private List<PrInBiddingPackageDto> prCosts;
 
     public List<String> getPartCodes() {
         try {
