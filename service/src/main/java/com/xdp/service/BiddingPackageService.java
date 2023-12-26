@@ -10,6 +10,7 @@ import com.xdp.dto.*;
 import com.xdp.ebiddinglib.utils.enums.BiddingTypeEnum;
 import com.xdp.ebiddinglib.utils.enums.VendorSelectionMethodEnum;
 import com.xdp.event.*;
+import com.xdp.extern.CurrencyService;
 import com.xdp.extern.UserExternService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Loggable;
@@ -105,6 +106,7 @@ public class BiddingPackageService implements Loggable {
     private final ShareService shareService;
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
     private final DeploymentTeamRepository deploymentTeamRepository;
+    private final CurrencyService currencyService;
 
     private final PushToSap request;
     private HashMap<String, List<String>> itEmails = new HashMap<>();
@@ -252,9 +254,9 @@ public class BiddingPackageService implements Loggable {
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 
-        for (BiddingPackageDto biddingPackageDto : content){
+        for (BiddingPackageDto biddingPackageDto : content) {
             Integer view = actionHistoryRepository.sumview(biddingPackageDto.getCode());
-            if(view == null) {
+            if (view == null) {
                 view = 0;
             }
             biddingPackageDto.setView(view);
@@ -405,6 +407,7 @@ public class BiddingPackageService implements Loggable {
         return findOneDetail(companyId, code, null);
     }
 
+
     @Transactional
     public BiddingPackageDto createOrUpdate(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
         getLogger().info("Create or update bidding package in company '{}'", companyId);
@@ -487,7 +490,56 @@ public class BiddingPackageService implements Loggable {
         return null;
     }
 
+    private BiddingPackageCreateUpdateCommand computingCost(Long companyId, BiddingPackageCreateUpdateCommand command) {
+        List<PrInBiddingPackageCommand> prInBiddingPackageCommands = command.getPrCosts();
+
+        List<BiddingCostCommand> costs = new ArrayList<>();
+        BigDecimal totalLogisticCost = BigDecimal.valueOf(0);
+        BigDecimal totalContingencyCost = BigDecimal.valueOf(0);
+        BigDecimal totalEstimationCost = BigDecimal.valueOf(0);
+
+        for (PrInBiddingPackageCommand prInBiddingPackageCommand : prInBiddingPackageCommands) {
+            costs.add(BiddingCostCommand.builder()
+                    .refId(prInBiddingPackageCommand.getPrNumber())
+                    .refType(PurchaseRequisition.class.getSimpleName())
+                    .biddingPackageCode(null)
+                    .type(BiddingCostTypeEnum.LOGISTIC_COST.getValue())
+                    .price(prInBiddingPackageCommand.getLogisticCost())
+                    .exchangeRate(prInBiddingPackageCommand.getExchangeRate())
+                    .currency(prInBiddingPackageCommand.getCurrency())
+                    .build());
+
+            costs.add(BiddingCostCommand.builder()
+                    .refId(prInBiddingPackageCommand.getPrNumber())
+                    .refType(PurchaseRequisition.class.getSimpleName())
+                    .biddingPackageCode(null)
+                    .type(BiddingCostTypeEnum.CONTINGENCY_COST.getValue())
+                    .price(prInBiddingPackageCommand.getContingencyCost())
+                    .exchangeRate(prInBiddingPackageCommand.getExchangeRate())
+                    .currency(prInBiddingPackageCommand.getCurrency())
+                    .build());
+
+            costs.add(BiddingCostCommand.builder()
+                    .refId(prInBiddingPackageCommand.getPrNumber())
+                    .refType(PurchaseRequisition.class.getSimpleName())
+                    .biddingPackageCode(null)
+                    .type(BiddingCostTypeEnum.ESTIMATION_COST.getValue())
+                    .price(prInBiddingPackageCommand.getEstimatedCost())
+                    .exchangeRate(prInBiddingPackageCommand.getExchangeRate())
+                    .currency(prInBiddingPackageCommand.getCurrency())
+                    .build());
+
+            totalLogisticCost = totalLogisticCost.add(prInBiddingPackageCommand.getLogisticCost());
+        }
+        command.setCosts(costs);
+
+        return command;
+    }
+
     private BiddingPackage create(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
+        // computing cost
+        createCommand = computingCost(companyId, createCommand);
+
         BiddingPackage command = build(companyId, actor, createCommand);
 
         if (!createCommand.getBuyers().isEmpty()) {
@@ -569,6 +621,8 @@ public class BiddingPackageService implements Loggable {
     }
 
     private BiddingPackage update(Long companyId, String actor, BiddingPackageCreateUpdateCommand createCommand) {
+        createCommand = computingCost(companyId, createCommand);
+
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCompanyIdAndCodeAndStatus
                 (companyId, createCommand.getCode(), ENTITY_ACTIVE);
         if (biddingPackageOptional.isEmpty()) {
@@ -2624,9 +2678,9 @@ public class BiddingPackageService implements Loggable {
         BiddingPackageDto biddingPackageDto = MapperUtils.map(biddingPackage, BiddingPackageDto.class);
 
         biddingPackageDto.setView(actionHistoryRepository.countView(ActionTypeEnum.VIEW.getValue(),
-                                                                    Document.class.getSimpleName(),
-                                                                    code,
-                                                                    VendorUser.class.getSimpleName()));
+                Document.class.getSimpleName(),
+                code,
+                VendorUser.class.getSimpleName()));
 
         return biddingPackageDto;
     }
@@ -2661,6 +2715,7 @@ public class BiddingPackageService implements Loggable {
 
         return biddingPackageDto;
     }
+
     public BiddingPackageDto viewCount(Long companyId, String userId, String code) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         BiddingPackageDto biddingPackageDto = MapperUtils.map(biddingPackage, BiddingPackageDto.class);
@@ -2670,7 +2725,7 @@ public class BiddingPackageService implements Loggable {
                 Document.class.getSimpleName(), code,
                 VendorUser.class.getSimpleName());
 
-        if(actionHistory.size() == 0){
+        if (actionHistory.size() == 0) {
             biddingPackageDto.setView(0);
         } else {
             biddingPackageDto.setView(actionHistoryRepository.countView(ActionTypeEnum.VIEW.getValue(),

@@ -228,6 +228,10 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     // tham chiếu tới gói thầu gốc khi gia hạn
     private String refOtherBiddingPackageCode;
 
+    private BigDecimal logisticCost; // chi phí logistic
+    private BigDecimal contingencyCost; // chi phí dự phòng
+    private BigDecimal exchangeRate = BigDecimal.valueOf(1); // tỉ giá
+
     @Override
     public String getAuditPrimaryKey() {
         return (String) this.getCode();

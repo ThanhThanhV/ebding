@@ -34,5 +34,6 @@ public class BiddingCost extends ExPersistableEntity<String> {
     private String refId;
     private BigDecimal price;
     private String currency;
+    private String type; // LOGISTIC_COST, contingencyCost=CONTINGENCY_COST, ESTIMATION_COST
     private BigDecimal exchangeRate = BigDecimal.valueOf(1);
 }
