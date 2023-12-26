@@ -81,6 +81,7 @@ public class BiddingPackageService implements Loggable {
     public String moveFileBackUpProviders;
 
     private final BiddingPackageRepository biddingPackageRepository;
+    private final TenderNoticeService tenderNoticeService;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final ActionHistoryRepository actionHistoryRepository;
 
@@ -252,9 +253,9 @@ public class BiddingPackageService implements Loggable {
 
         List<BiddingPackageDto> content = MapperUtils.map(pagedBiddingPackage.getContent(), BiddingPackageDto.class);
 
-        for (BiddingPackageDto biddingPackageDto : content){
+        for (BiddingPackageDto biddingPackageDto : content) {
             Integer view = actionHistoryRepository.sumview(biddingPackageDto.getCode());
-            if(view == null) {
+            if (view == null) {
                 view = 0;
             }
             biddingPackageDto.setView(view);
@@ -1188,6 +1189,9 @@ public class BiddingPackageService implements Loggable {
                 item.setReleaseBiddingDocumentDate(item.getBiddingDocumentReleaseDate());
             }
         }
+
+        String statusBidding = tenderNoticeService.statusBidding(companyId, null, "TBMT", biddingPackageCode);
+        result.setStatusTenderNotice(statusBidding);
         return result;
     }
 
@@ -2624,9 +2628,9 @@ public class BiddingPackageService implements Loggable {
         BiddingPackageDto biddingPackageDto = MapperUtils.map(biddingPackage, BiddingPackageDto.class);
 
         biddingPackageDto.setView(actionHistoryRepository.countView(ActionTypeEnum.VIEW.getValue(),
-                                                                    Document.class.getSimpleName(),
-                                                                    code,
-                                                                    VendorUser.class.getSimpleName()));
+                Document.class.getSimpleName(),
+                code,
+                VendorUser.class.getSimpleName()));
 
         return biddingPackageDto;
     }
@@ -2661,6 +2665,7 @@ public class BiddingPackageService implements Loggable {
 
         return biddingPackageDto;
     }
+
     public BiddingPackageDto viewCount(Long companyId, String userId, String code) {
         BiddingPackage biddingPackage = biddingPackageRepository.findByCode(code).orElseThrow(() -> new BusinessException(ValidationCode.not_found));
         BiddingPackageDto biddingPackageDto = MapperUtils.map(biddingPackage, BiddingPackageDto.class);
@@ -2670,7 +2675,7 @@ public class BiddingPackageService implements Loggable {
                 Document.class.getSimpleName(), code,
                 VendorUser.class.getSimpleName());
 
-        if(actionHistory.size() == 0){
+        if (actionHistory.size() == 0) {
             biddingPackageDto.setView(0);
         } else {
             biddingPackageDto.setView(actionHistoryRepository.countView(ActionTypeEnum.VIEW.getValue(),

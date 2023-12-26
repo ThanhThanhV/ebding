@@ -53,6 +53,7 @@ public class PortalBiddingPackageDto {
     private String buyerFullName;
     private String shortName;
     private String biddingType;
+    private String statusTenderNotice;
 
     public Integer getAllowQuotion() {
         if (biddingPackageState == null) return 0;
