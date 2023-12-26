@@ -25,8 +25,11 @@ public enum DocumentTypeEnum {
     DOC_TYPE_APPRAISAL_REPORT("doc_type_appraisal_report"), // báo cáo thẩm định
     DOC_TYPE_EVALUATION_COUPON("doc_type_evaluation_coupon"), // Phiếu đánh giá
     DOC_TYPE_OFFER_PRICE_LIST("doc_type_offer_price_list"), // Biểu giá chào
-//    DOC_TYPE_USER_GUIDE("doc_type_user_guide"), // hướng dẫn sử dụng
-    DOC_TYPE_CONTRACT("doc_type_contract"); // hợp đồng
+    //    DOC_TYPE_USER_GUIDE("doc_type_user_guide"), // hướng dẫn sử dụng
+    DOC_TYPE_CONTRACT("doc_type_contract"),  // hợp đồng
+    DOC_TYPE_CLEAR_REQUEST_DOCUMENTARY("doc_type_clear_request_documentary"), // Làm rõ Hồ sơ yêu cầu
+    DOC_TYPE_CLEAR_ATTEND_BIDDING_DOCUMENTARY("doc_type_clear_attend_bidding_documentary"), // Làm rõ Hồ sơ dự thầu
+    ;
 
     private final String value;
 
