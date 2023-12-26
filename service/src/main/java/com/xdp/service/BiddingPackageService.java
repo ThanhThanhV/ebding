@@ -80,8 +80,10 @@ public class BiddingPackageService implements Loggable {
     @Value("${nspace.service.storage.SMB_BACKUP_PROVIDERS:}")
     public String moveFileBackUpProviders;
 
+    private static final String TENDER_INVITATION_NOTICE = "TBMT";
+
     private final BiddingPackageRepository biddingPackageRepository;
-    private final TenderNoticeService tenderNoticeService;
+    private final TenderNoticeRepository tenderNoticeRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final ActionHistoryRepository actionHistoryRepository;
 
@@ -1190,8 +1192,10 @@ public class BiddingPackageService implements Loggable {
             }
         }
 
-        String statusBidding = tenderNoticeService.statusBidding(companyId, null, "TBMT", biddingPackageCode);
-        result.setStatusTenderNotice(statusBidding);
+        Optional<TenderNotice> tenderNotice = tenderNoticeRepository.findByBiddingCodeAndTypeAndStatusIn(biddingPackageCode, TENDER_INVITATION_NOTICE, Set.of(Constants.ENTITY_ACTIVE, Constants.STATE_COMPLETED));
+        if (tenderNotice.isPresent()) {
+            result.setStatusTenderNotice(tenderNotice.get().getStatusBidding());
+        }
         return result;
     }
 
