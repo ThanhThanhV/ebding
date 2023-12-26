@@ -651,7 +651,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         return repository.save(result);
     }
 
-    public TenderNoticeListDto getById(Long cid, String uid, String id) {
+    public TenderNoticeListDto  getById(Long cid, String uid, String id) {
         TenderNoticeListDto response;
         Optional<TenderNotice> optional = repository.findById(id);
 
@@ -714,6 +714,23 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         response.setStatusBidding(statusBidding.get().getState());
 
         return response;
+    }
+    public String statusBidding(Long cid, String uid, String type, String biddingCode) {
+        TenderNoticeListDto response;
+        Optional<TenderNotice> optional = repository.findByBiddingCodeAndTypeAndStatusIn(biddingCode, type,
+                Set.of(TenderNoticeStateEnum.COMPLETED.getValue(),
+                        TenderNoticeStateEnum.CLOSE_BIDDING.getValue(),
+                        TenderNoticeStateEnum.EXTEND.getValue(),
+                        TenderNoticeStateEnum.VENDOR_SELECTION_COMPLETE.getValue(),
+                        TenderNoticeStateEnum.CONTRACTOR_EVALUATION.getValue()));
+
+        if (optional.isEmpty()) {
+            throw new BusinessException(BusinessCode.not_found_tender_notice);
+        }
+        TenderNotice tenderNotice = optional.get();
+        response = MapperUtils.map(tenderNotice, TenderNoticeListDto.class);
+
+        return response.getStatusBidding();
     }
 
     @Transactional
