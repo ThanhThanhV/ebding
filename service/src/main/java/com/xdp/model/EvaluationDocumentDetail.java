@@ -44,6 +44,8 @@ public class EvaluationDocumentDetail extends ExPersistableEntity<String> {
     private String keyFinance;
     private String partCode;
     private Integer belong;
+    private String parentNumber;
+    private String indexNumber;
 
     @Override
     public String getAuditParentRefKey() {
