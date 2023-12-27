@@ -587,13 +587,15 @@ public class BiddingPackageService implements Loggable {
         if (command.getContingencyCost() == null) {
             command.setContingencyCost(currencyService.roundUpByCode(companyId, command.getCurrencyCode(), totalContingencyCost));
         }
-        // giá trị dự toán GT = dự toán theo ĐH + dự phòng
+        // giá trị dự toán GT = dự toán theo ĐH + dự phòng + logistic
         if (command.getEstimatedCost() == null) {
-            command.setEstimatedCost(currencyService.roundUpByCode(companyId, command.getCurrencyCode(), totalEstimationCost.add(totalContingencyCost)));
+            command.setEstimatedCost(currencyService.roundUpByCode(companyId, command.getCurrencyCode(),
+                    totalEstimationCost.add(command.getContingencyCost()).add(command.getLogisticCost())));
         }
         // giá trị GT = dự toán theo ĐH + logistic
         if (command.getTotalAmount() == null) {
-            command.setTotalAmount(currencyService.roundUpByCode(companyId, command.getCurrencyCode(), totalEstimationCost.add(totalLogisticCost)));
+            command.setTotalAmount(currencyService.roundUpByCode(companyId, command.getCurrencyCode(),
+                    totalEstimationCost.add(command.getLogisticCost())));
         }
         command.setTotalAmountInWord(NumToViet.num2String(command.getTotalAmount().longValue()));
         command.setEstimatedCostInWord(NumToViet.num2String(command.getEstimatedCost().longValue()));
