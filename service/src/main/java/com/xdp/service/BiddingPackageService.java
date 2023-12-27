@@ -532,7 +532,8 @@ public class BiddingPackageService implements Loggable {
     }
 
     private BiddingPackageCreateUpdateCommand computingCost(Long companyId, BiddingPackageCreateUpdateCommand command) {
-        List<PrInBiddingPackageCommand> prInBiddingPackageCommands = command.getPrCosts();
+        List<PrInBiddingPackageCommand> prInBiddingPackageCommands = command.getPrCosts() != null
+                ? command.getPrCosts() : new ArrayList<>();
 
         List<BiddingCostCommand> costs = new ArrayList<>();
         BigDecimal totalLogisticCost = BigDecimal.valueOf(0);
