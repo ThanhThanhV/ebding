@@ -5,7 +5,7 @@ import com.xdp.command.TemplateGroupCreateCommand;
 import com.xdp.command.TemplateGroupUpdateCommand;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.model.TemplateGroup;
 import com.xdp.repository.TemplateGroupRepository;
 import com.xdp.repository.TemplateRepository;
@@ -22,7 +22,7 @@ import java.util.Set;
 
 @Service
 @Log4j2
-public class TemplateGroupService extends BaseService<TemplateGroup, String, TemplateGroupRepository> implements Loggable {
+public class TemplateGroupService extends BaseService<TemplateGroup, String, TemplateGroupRepository>  {
 
     private final TemplateRepository templateRepository;
     public TemplateGroupService(TemplateGroupRepository repository, TemplateRepository templateRepository) {

@@ -6,7 +6,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.dto.StateHistoryDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.StateHistory;
 import com.xdp.repository.StateHistoryRepository;
@@ -27,7 +27,7 @@ import java.util.List;
 
 @Service
 @Log4j2
-public class StateHistoryService extends BaseService<StateHistory, String, StateHistoryRepository> implements Loggable {
+public class StateHistoryService extends BaseService<StateHistory, String, StateHistoryRepository>  {
 
     public StateHistoryService(StateHistoryRepository repository) {
         super(repository);

@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -28,11 +28,11 @@ public class EstimateAppraisalDecision  extends ExPersistableEntity<String> {
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String number;
     private Date effectDate;
     private Date releaseDate;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String description;
     private String releaseOffice;
     private String estimateAppraisalId;

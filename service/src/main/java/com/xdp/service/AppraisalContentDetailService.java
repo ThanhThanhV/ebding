@@ -2,7 +2,7 @@ package com.xdp.service;
 
 import com.xdp.command.AcDetailCreateUpdateCommand;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.model.AppraisalContentDetail;
 import com.xdp.repository.AppraisalContentDetailRepository;
 import com.xdp.utils.constant.Constants;
@@ -17,7 +17,7 @@ import java.util.*;
 @Service
 @Log4j2
 @RequiredArgsConstructor
-public class AppraisalContentDetailService implements Loggable {
+public class AppraisalContentDetailService  {
     private final AppraisalContentDetailRepository appraisalContentDetailRepository;
 
     //@Transactional(readOnly = true)

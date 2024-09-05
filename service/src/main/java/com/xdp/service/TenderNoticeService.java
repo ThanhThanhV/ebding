@@ -29,6 +29,8 @@ import com.xdp.utils.enums.ObjectAssignStateEnum;
 import com.xdp.utils.enums.TenderNoticeStateEnum;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.LocaleUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -36,7 +38,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.servlet.ServletRequest;
+import jakarta.servlet.ServletRequest;
 import java.lang.reflect.Field;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
@@ -45,8 +47,9 @@ import java.util.*;
 
 @Service
 @Log4j2
-public class TenderNoticeService extends BaseService<TenderNotice, String, TenderNoticeRepository> implements Loggable {
+public class TenderNoticeService extends BaseService<TenderNotice, String, TenderNoticeRepository>  {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(TenderNoticeService.class);
     private static final String TENDER_INVITATION_NOTICE = "TBMT";
     private static final String OPEN_BIDDING = "open";
     private static final String CLOSE_BIDDING = "complete";
@@ -746,13 +749,13 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     @Transactional
     public void changeStateByBiddingPackage(Long companyId, String biddingPackageCode, String state) {
-        getLogger().info("change status bidding in tender notice by state '{}' of bidding package '{}' ",
+        LOGGER.info("change status bidding in tender notice by state '{}' of bidding package '{}' ",
                 state, biddingPackageCode);
         Optional<TenderNotice> tenderNoticeOptional = repository.findByBiddingCodeAndTypeAndStatusIn
                 (biddingPackageCode, TENDER_INVITATION_NOTICE, Set.of(Constants.STATE_COMPLETED));
 
         if (tenderNoticeOptional.isEmpty()) {
-            getLogger().info("Cannot find tender invitation notice of bidding package '{}' ", biddingPackageCode);
+            LOGGER.info("Cannot find tender invitation notice of bidding package '{}' ", biddingPackageCode);
             return;
         }
         TenderNotice tenderNotice = tenderNoticeOptional.get();

@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 
 @EntityListeners(AuditTrailListener.class)
@@ -30,15 +30,15 @@ public class BiddingPackageItem extends ExPersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String materialCode;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String materialName;
     private String prNumber;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String specifications;
     private String partNo;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String manufacturer;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String equivalentManufacturer;
     private BigDecimal quantity;
     private String unit;
@@ -47,9 +47,9 @@ public class BiddingPackageItem extends ExPersistableEntity<String> {
     private BigDecimal netPrice;
     private BigDecimal taxAmount;
     private BigDecimal totalAmount;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String purpose;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String remark;
     private String biddingPackageCode;
     private String itemNumber;

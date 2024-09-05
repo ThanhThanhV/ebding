@@ -2,7 +2,7 @@ package com.xdp.service;
 
 import com.xdp.dto.*;
 import com.xdp.lib.utils.CompareUtil;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.utils.enums.QuotationTypeEnum;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -19,7 +19,7 @@ import static com.xdp.utils.constant.Constants.QUOTED;
 
 @Service
 @RequiredArgsConstructor
-public class BiddingPackageQuotationService implements Loggable {
+public class BiddingPackageQuotationService  {
     private final BidsOpenReportService bidsOpenReportService;
     private final VspPartService vspPartService;
     private final EvaluationDocumentService evaluationDocumentService;

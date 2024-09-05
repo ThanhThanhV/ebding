@@ -9,7 +9,7 @@ import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncUpdateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
@@ -21,6 +21,8 @@ import com.xdp.utils.enums.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -28,10 +30,10 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
@@ -40,7 +42,8 @@ import java.util.*;
 @Service
 @Log4j2
 @RequiredArgsConstructor
-public class DocumentAppraisalReportService implements Loggable {
+public class DocumentAppraisalReportService  {
+    private static final Logger LOGGER = LoggerFactory.getLogger(DocumentAppraisalReportService.class);
     private final DaReportRepository daReportRepository;
     private final AppraisalContentService appraisalContentService;
     private final BiddingPackageRepository biddingPackageRepository;
@@ -535,7 +538,7 @@ public class DocumentAppraisalReportService implements Loggable {
             }
             return objectMapper.writeValueAsString(object);
         } catch (JsonProcessingException exception) {
-            getLogger().error("error convert json " + exception.getMessage());
+            LOGGER.error("error convert json " + exception.getMessage());
             return null;
         }
     }

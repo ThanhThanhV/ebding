@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
 @EntityListeners(AuditTrailListener.class)
@@ -31,7 +31,7 @@ public class HandleSituationLetter extends ExPersistableEntity<String> {
     private String id;
     private String biddingPackageCode;
 
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String biddingPackageName;
 
     //    giá trị gói thầu
@@ -45,28 +45,28 @@ public class HandleSituationLetter extends ExPersistableEntity<String> {
     private Integer partNumber;
 
     //    nguồn vốn
-    @Column(columnDefinition = "nvarchar(2000)")
+    @Column(columnDefinition = "varchar(2000)")
     private String fundResource;
 
 //    gia du toan tung phan
-    @Column(columnDefinition = "nvarchar(2000)")
+    @Column(columnDefinition = "varchar(2000)")
     private String partialEstimateAmount;
 
     //    tieu de
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String title;
 
     //    can cu phap ly
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String legalBase;
 
     //    can cu bo sung
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String additionalGrounds;
 
     //    block TÓM TẮT QUÁ TRÌNH TỔ CHỨC ĐẤU THẦU VÀ CHẤM THẦU
 //    phuong thuc phat hanh ho so
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String documentReleaseMethod;
 
     private String state;
@@ -78,7 +78,7 @@ public class HandleSituationLetter extends ExPersistableEntity<String> {
     //    ke hoach chao lai gia
     //    cac field cac buoc tien hanh, thoi gian dụ kien, ngay thu
     //    TODO xem xet nen dung bang hay json
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String reOfferPlan;
 
     // thời gian phê duyệt @@@FIXME: khi phê duyệt, phải update ngày cho trường này

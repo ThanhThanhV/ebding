@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class BidsBaseInfoService implements Loggable {
+public class BidsBaseInfoService  {
     private final BidsBaseInfoRepository bidsBaseInfoRepository;
 
     //@Transactional(readOnly = true)

@@ -12,7 +12,7 @@ import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
@@ -29,17 +29,17 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
 import java.util.*;
 
 @Service
-public class BiddingReportService extends BaseService<BiddingReport, String, BiddingReportRepository> implements Loggable {
+public class BiddingReportService extends BaseService<BiddingReport, String, BiddingReportRepository>  {
 
     final HashMap<String, String> CODE_PREFIX = new HashMap<String, String>() {{
         put("EVALUATE_TECHNICAL_REPORT", "BCHSĐXKT_");

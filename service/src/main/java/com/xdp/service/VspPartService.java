@@ -8,7 +8,7 @@ import com.xdp.event.VspPartQuotationCreateUpdateEvent;
 import com.xdp.lib.dto.PageResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
@@ -17,6 +17,8 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.QuotationTypeEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -33,7 +35,8 @@ import static com.xdp.utils.constant.Constants.QUOTED;
 
 @Service
 @RequiredArgsConstructor
-public class VspPartService implements Loggable {
+public class VspPartService  {
+    private static final Logger LOGGER = LoggerFactory.getLogger(VspPartService.class);
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private final VspPartRepository vspPartRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -48,7 +51,7 @@ public class VspPartService implements Loggable {
     @Transactional
     public void create(Long companyId, String actor, String vendorSelectionPlanId, String biddingPackageCode,
                        List<VspPartCreateCommand> commands) { // create or update
-        getLogger().info("Create vendor selection plan part with id '{}'", vendorSelectionPlanId);
+        LOGGER.info("Create vendor selection plan part with id '{}'", vendorSelectionPlanId);
 //        remove part of vendor selection plan
         removeByVendorSelectionPlan(companyId, vendorSelectionPlanId);
 
@@ -109,7 +112,7 @@ public class VspPartService implements Loggable {
                 }
             }
             if (updatedItems.isEmpty()) {
-                getLogger().info("No bidding package item is updated");
+                LOGGER.info("No bidding package item is updated");
             }
             result = biddingPackageItemRepository.saveAll(updatedItems);
         }

@@ -3,7 +3,7 @@ package com.xdp.service;
 
 import com.xdp.dto.BiddingPackageLetterVendorDto;
 import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.model.BiddingPackageLetterVendor;
 import com.xdp.repository.BpLetterVendorRepository;
 import lombok.RequiredArgsConstructor;
@@ -15,7 +15,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class BpLetterVendorService implements Loggable {
+public class BpLetterVendorService  {
     private final BpLetterVendorRepository bpLetterVendorRepository;
 
     @Transactional

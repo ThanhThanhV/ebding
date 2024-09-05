@@ -5,7 +5,7 @@ import com.xdp.dto.BookingRoomEOfficeDto;
 import com.xdp.dto.BookingRoomEOfficeRequestDto;
 import com.xdp.dto.BookingRoomResponseDto;
 import com.xdp.dto.DecideCreateDto;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
@@ -13,7 +13,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
@@ -22,7 +22,7 @@ import java.util.List;
 @Service
 @Log4j2
 @RequiredArgsConstructor
-public class EofficeService implements Loggable {
+public class EofficeService  {
     @Value("${nspace.service.bsrSyncData.URL:nothing}")
     public String remoteURL;
     @Value("${nspace.service.bsrSyncData.key:nothing}")

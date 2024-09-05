@@ -5,10 +5,10 @@ import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import org.apache.commons.lang.SerializationUtils;
 
-import javax.persistence.EntityListeners;
-import javax.persistence.MappedSuperclass;
-import javax.persistence.PostLoad;
-import javax.persistence.Transient;
+import jakarta.persistence.EntityListeners;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.PostLoad;
+import jakarta.persistence.Transient;
 
 //@EntityListeners(AuditTrailListener.class)
 @MappedSuperclass

@@ -4,7 +4,7 @@ import com.xdp.command.BidsOpenReportCreateUpdateCommand;
 import com.xdp.dto.BidsVendorDto;
 import com.xdp.dto.ScheduleJobDto;
 import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BidsVendor;
 import com.xdp.repository.BidsVendorRepository;
@@ -26,7 +26,7 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 @Log4j2
-public class ScheduleService implements Loggable {
+public class ScheduleService  {
     private final EventV2Factory eventV2Factory;
 
     @Value("${nspace.scheduleTopic:ebidding-bsr-service}")

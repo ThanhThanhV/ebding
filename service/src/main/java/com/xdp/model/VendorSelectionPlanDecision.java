@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -30,11 +30,11 @@ public class VendorSelectionPlanDecision extends ExPersistableEntity<String> {
     private String number;
     private String effectDate;
     private String releaseDate;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String description;
     private String releaseOffice;
     private String vendorSelectionPlanId;
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String decision;
     private String type;
 

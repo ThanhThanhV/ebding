@@ -5,7 +5,7 @@ import com.xdp.command.SmbFileCommand;
 import com.xdp.command.SmbFolderCommand;
 import com.xdp.dto.BookingRoomEOfficeRequestDto;
 import com.xdp.dto.BookingRoomResponseDto;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -19,7 +19,7 @@ import java.util.List;
 @Service
 @Log4j2
 @RequiredArgsConstructor
-public class StorageSmbService implements Loggable {
+public class StorageSmbService  {
     //@@@FIXME: convert URL2 --> URL: đang fix cho bsr
     @Value("${nspace.service.storage.URL2:#{null}}")
     public String remoteURL2;

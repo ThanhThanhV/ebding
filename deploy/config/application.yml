@@ -11,7 +11,7 @@ spring:
     date-format: ${DATE_FORMAT}
     time-zone: ${TZ}
   application:
-    name: ebidding-bsr-service
+    name: ebidding-service
   output:
     ansi:
       enabled: never
@@ -21,20 +21,20 @@ spring:
       ddl-auto: update
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.SQLServer2012Dialect
-        default_schema: ebidding_bsr_service
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        default_schema: ebidding_service
   datasource:
-    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    driver-class-name: org.postgresql.Driver
     url: ${DB_URL}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
   flyway:
     schemas:
-      - ebidding_bsr_service
+      - ebidding_service
     enabled: false
   kafka:
     bootstrap-servers: ${KAFKA_URL}
-    group: ebidding-bsr-service
+    group: ebidding-service
     producer:
       key-serializer: org.apache.kafka.common.serialization.StringSerializer
       value-serializer: org.apache.kafka.common.serialization.ByteArraySerializer

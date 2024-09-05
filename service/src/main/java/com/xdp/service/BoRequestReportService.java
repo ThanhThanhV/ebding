@@ -8,7 +8,7 @@ import com.xdp.dto.BoRequestReportVendorDto;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.BoRequestReportCreateUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BidOpenRequestReport;
 import com.xdp.model.BiddingPackageLetter;
@@ -36,7 +36,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class BoRequestReportService implements Loggable {
+public class BoRequestReportService  {
     private final BoRequestReportRepository boRequestReportRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final BiddingPackageService biddingPackageService;

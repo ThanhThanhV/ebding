@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -30,22 +30,22 @@ public class AdjustInvitationDocument extends ExPersistableEntity<String> {
     private String id;
     private String application;
 
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String title;
 
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String biddingPackageCode;
 
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String biddingPackageName;
 
     private String vendorSelectionMethod; // phương thức lựa chọn: 1 túi, 2 túi
     private String biddingType; // hình thức
 
-    @Column(columnDefinition = "nvarchar(4000)", length = 4000)
+    @Column(columnDefinition = "varchar(4000)", length = 4000)
     private String letters; // danh sách công văn
 
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String additionalBaseOn; // căn cứ bổ sung
 
     private String state;

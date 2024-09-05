@@ -4,7 +4,7 @@ import com.xdp.command.DaReportStateCommand;
 import com.xdp.command.HsStateCommand;
 import com.xdp.dto.BpEvaluationCancelDto;
 import com.xdp.event.common.InternalEventListener;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.service.*;
 import com.xdp.utils.enums.BiddingDecisionNoteStateEnum;
 import com.xdp.utils.enums.HsStateEnum;
@@ -16,7 +16,7 @@ import org.springframework.stereotype.Component;
 @Component
 @Lazy(value = false)
 @RequiredArgsConstructor
-public class BpEvaluationCancelListener  implements InternalEventListener<BpEvaluationCancelEvent>, Loggable {
+public class BpEvaluationCancelListener  implements InternalEventListener<BpEvaluationCancelEvent> {
     private final BiddingPackageApprovalService biddingPackageApprovalService;
     private final DocumentAppraisalReportService documentAppraisalReportService;
     private final BiddingReportService biddingReportService;

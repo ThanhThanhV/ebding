@@ -2,7 +2,7 @@ package com.xdp.service;
 
 import com.xdp.command.BpApprovalCreateUpdateCommand;
 import com.xdp.lib.utils.CompareUtil;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.model.BpApprovalPropose;
 import com.xdp.repository.BpApprovalProposeRepository;
 import com.xdp.utils.constant.Constants;
@@ -17,7 +17,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class BpApprovalProposeService implements Loggable {
+public class BpApprovalProposeService  {
     private final BpApprovalProposeRepository bpApprovalProposeRepository;
 
     @Transactional

@@ -19,6 +19,8 @@ import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.enums.BiddingPackageItemEnum;
 import com.xdp.utils.enums.BpVendorStateEnum;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.i18n.LocaleContextHolder;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -33,7 +35,8 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class BiddingPackageItemService implements Loggable {
+public class BiddingPackageItemService  {
+    private static final Logger LOGGER = LoggerFactory.getLogger(BiddingPackageItemService.class);
     private final BiddingPackageItemRepository biddingPackageItemRepository;
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
     private final BiddingPackageItemQuotationRepository biddingPackageItemQuotationRepository;
@@ -204,7 +207,7 @@ public class BiddingPackageItemService implements Loggable {
             }
         }
         if (updatedItems.isEmpty()) {
-            getLogger().info("No bidding package item is updated");
+            LOGGER.info("No bidding package item is updated");
         }
         biddingPackageItemRepository.saveAll(updatedItems);
     }

@@ -12,7 +12,7 @@ import com.xdp.event.RfqCreateEvent;
 import com.xdp.event.VendorRfqUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.utils.constant.Constants;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.History;
 import com.xdp.model.RequestForQuotation;
@@ -27,6 +27,8 @@ import com.xdp.utils.enums.RequestForQuotationEnum;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -34,7 +36,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Instant;
@@ -43,7 +45,8 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class RequestForQuotationService implements Loggable {
+public class RequestForQuotationService  {
+    private static final Logger LOGGER = LoggerFactory.getLogger(RequestForQuotationService.class);
     private final RequestForQuotationRepository requestForQuotationRepository;
     private final RequestForQuotationItemRepository requestForQuotationItemRepository;
     private final PurchaseRequisitionService purchaseRequisitionService;
@@ -257,7 +260,7 @@ public class RequestForQuotationService implements Loggable {
     // push RFQ to SAP
     @Transactional
     public void integrateQuotation(Long companyId, String actor, RfqIntegrateCommand command) {
-        getLogger().info("Integrate rfq information to SAP");
+        LOGGER.info("Integrate rfq information to SAP");
         List<RequestForQuotation> requestForQuotations = requestForQuotationRepository.findByCompanyIdAndRfqNumberInAndState
                 (companyId, command.getRfqNumbers(), RequestForQuotationEnum.SENT_QUOTE_VALID.getValue());
         if (requestForQuotations.isEmpty()) {

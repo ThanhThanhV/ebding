@@ -10,7 +10,7 @@ import com.xdp.dto.CheckListDto;
 import com.xdp.dto.RemindJobDto;
 import com.xdp.dto.ScheduleJobDto;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.lib.utils.StringGeneratorUtils;
@@ -31,7 +31,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -40,7 +40,7 @@ import java.util.Map;
 @Log4j2
 @Service
 @RequiredArgsConstructor
-public class CheckListService implements Loggable {
+public class CheckListService  {
 
     private final CheckListRepository checkListRepository;
     private final ObjectAssignService objectAssignService;

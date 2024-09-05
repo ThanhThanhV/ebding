@@ -4,7 +4,7 @@ import com.xdp.cache.service.LocalCache;
 import com.xdp.utils.constant.BusinessCode;
 import com.xdp.dto.CurrencyDto;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
@@ -12,7 +12,7 @@ import lombok.extern.log4j.Log4j2;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
@@ -20,7 +20,7 @@ import java.util.*;
 @Service
 @Log4j2
 @RequiredArgsConstructor
-public class CurrencyService implements Loggable {
+public class CurrencyService  {
     public final static String CURRENCY_CACHE_PREFIX = "currency";
     public final static String CURRENCY_CACHE_KEY = "currency_all";
 

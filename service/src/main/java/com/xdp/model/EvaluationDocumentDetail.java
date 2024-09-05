@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -36,10 +36,10 @@ public class EvaluationDocumentDetail extends ExPersistableEntity<String> {
     private Integer score;
     private Integer maxScore;
     private Integer minScore;
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String note;
     private BigDecimal value; //lưu về giá
-    @Column(columnDefinition = "nvarchar(100)")
+    @Column(columnDefinition = "varchar(100)")
     private String text; //lưu về giá
     private String keyFinance;
     private String partCode;

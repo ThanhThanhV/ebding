@@ -21,15 +21,15 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.validation.ConstraintViolation;
-import javax.validation.Validation;
-import javax.validation.Validator;
-import javax.validation.ValidatorFactory;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import jakarta.validation.ValidatorFactory;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
@@ -38,7 +38,7 @@ import java.util.stream.Collectors;
 @Service
 @Log4j2
 @RequiredArgsConstructor
-public class HandleSituationLetterService implements Loggable {
+public class HandleSituationLetterService  {
     private final HandleSituationLetterRepository handleSituationLetterRepository;
     private final HandleSituationDetailRepository handleSituationDetailRepository;
     private final HandleSituationVendorRepository handleSituationVendorRepository;

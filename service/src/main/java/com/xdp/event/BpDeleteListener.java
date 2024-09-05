@@ -2,7 +2,7 @@ package com.xdp.event;
 
 import com.xdp.dto.BpDeleteDto;
 import com.xdp.event.common.InternalEventListener;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.service.PolicyAndDeployService;
 import com.xdp.service.PurchaseRequisitionService;
 import lombok.RequiredArgsConstructor;
@@ -19,7 +19,7 @@ import java.util.stream.Collectors;
 @Component
 @Lazy(value = false)
 @RequiredArgsConstructor
-public class BpDeleteListener implements InternalEventListener<BpDeleteEvent>, Loggable {
+public class BpDeleteListener implements InternalEventListener<BpDeleteEvent> {
     private final PurchaseRequisitionService purchaseRequisitionService;
     private final PolicyAndDeployService policyAndDeployService;
 

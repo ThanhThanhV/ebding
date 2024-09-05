@@ -3,7 +3,7 @@ package com.xdp.service;
 import com.xdp.command.PRItemCreateCommand;
 import com.xdp.dto.PurchaseRequisitionItemDto;
 import com.xdp.dto.PurchaseRequisitionItemInterface;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.PurchaseRequisitionItem;
 import com.xdp.repository.PurchaseRequisitionItemRepository;
@@ -11,6 +11,8 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.TaxCodeHeaderEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
@@ -27,7 +29,8 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class PurchaseRequisitionItemService implements Loggable {
+public class PurchaseRequisitionItemService  {
+    private static final Logger LOGGER = LoggerFactory.getLogger(PurchaseRequisitionItemService.class);
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
 
     //@Transactional(readOnly = true)
@@ -47,7 +50,7 @@ public class PurchaseRequisitionItemService implements Loggable {
     public void createOrUpdate(Long companyId, String actor, String purchaseRequisitionId,
                                List<PRItemCreateCommand> prItemCreateCommands, String currencyCode, BigDecimal prTaxPercent,
                                String divisionRefNo, String prNumber) {
-        getLogger().info("Create or update pr item in pr id '{}' in company '{}'",
+        LOGGER.info("Create or update pr item in pr id '{}' in company '{}'",
                 purchaseRequisitionId, companyId);
         process(companyId, actor, purchaseRequisitionId, prItemCreateCommands, currencyCode, prTaxPercent, divisionRefNo,
                 prNumber);
@@ -112,7 +115,7 @@ public class PurchaseRequisitionItemService implements Loggable {
 //            calculate amount
 //                    TODO refactor code
             BigDecimal taxAmount;
-            getLogger().info("item.getTaxAmount: " + item.getTaxAmount());
+            LOGGER.info("item.getTaxAmount: " + item.getTaxAmount());
             if(StringUtils.isEmpty(item.getTaxAmount())){
                 taxAmount = prTaxPercent;
             }else{
@@ -171,7 +174,7 @@ public class PurchaseRequisitionItemService implements Loggable {
             for (PurchaseRequisitionItem item : prItems) {
                 if (itemCreateCommand.getItemNumber().equals(item.getItemNumber())) {
 //                    TODO refactor code
-                    getLogger().info("item.getTaxAmount: " + itemCreateCommand.getTaxAmount());
+                    LOGGER.info("item.getTaxAmount: " + itemCreateCommand.getTaxAmount());
                     BigDecimal taxAmount;
                     if(StringUtils.isEmpty(itemCreateCommand.getTaxAmount())){
                         taxAmount = prTaxPercent;

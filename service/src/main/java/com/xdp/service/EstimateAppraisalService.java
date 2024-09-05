@@ -7,7 +7,7 @@ import com.xdp.command.EaStateCommand;
 import com.xdp.dto.*;
 import com.xdp.event.*;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.EstimateAppraisal;
@@ -33,7 +33,7 @@ import java.util.*;
 
 @Service
 @RequiredArgsConstructor
-public class EstimateAppraisalService implements Loggable {
+public class EstimateAppraisalService  {
     private final EstimateAppraisalRepository estimateAppraisalRepository;
     private final EstimateAppraisalDecisionService estimateAppraisalDecisionService;
     private final ApplicationEventPublisher applicationEventPublisher;

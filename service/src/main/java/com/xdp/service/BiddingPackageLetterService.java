@@ -7,7 +7,7 @@ import com.xdp.dto.CheckListPayloadDto;
 import com.xdp.dto.PermissionResultDto;
 import com.xdp.event.*;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackage;
@@ -27,6 +27,8 @@ import com.xdp.utils.enums.ObjectAssignStateEnum;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -42,8 +44,9 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class BiddingPackageLetterService implements Loggable {
+public class BiddingPackageLetterService  {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(BiddingPackageLetterService.class);
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;
     private final BiddingPackageLetterDecisionRepository biddingPackageLetterDecisionRepository;
     private final BiddingPackageService biddingPackageService;
@@ -297,17 +300,17 @@ public class BiddingPackageLetterService implements Loggable {
 
                     String currentNumber = currentExtensionNumber == null ?
                             "0" : currentExtensionNumber.toString();
-                    getLogger().info(String.format("currentExtensionNumber '%s' in bidding package '%s' ", currentNumber, biddingPackageLetter.getBiddingPackageCode()));
+                    LOGGER.info(String.format("currentExtensionNumber '%s' in bidding package '%s' ", currentNumber, biddingPackageLetter.getBiddingPackageCode()));
 
                     if (!idsOfExtendLetters.contains(id)) {
                         latestExtensionNumber = currentExtensionNumber == null ?
                                 Constants.INIT_EXTENSION_NUMBER :
                                 currentExtensionNumber + 1;
                     }
-                    getLogger().info(String.format("latestExtensionNumber '%s' in bidding package '%s' ", latestExtensionNumber.toString(), biddingPackageLetter.getBiddingPackageCode()));
+                    LOGGER.info(String.format("latestExtensionNumber '%s' in bidding package '%s' ", latestExtensionNumber.toString(), biddingPackageLetter.getBiddingPackageCode()));
                 }
                 else {
-                    getLogger().info(String.format("when approving the first extension letter in bidding package '%s' ", biddingPackageLetter.getBiddingPackageCode()));
+                    LOGGER.info(String.format("when approving the first extension letter in bidding package '%s' ", biddingPackageLetter.getBiddingPackageCode()));
                     latestExtensionNumber = latestExtensionNumber + 1;
                 }
                 biddingPackageLetter.setExtensionNumber(latestExtensionNumber);

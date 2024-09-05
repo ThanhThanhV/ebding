@@ -12,7 +12,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
 @EntityListeners(AuditTrailListener.class)
@@ -34,13 +34,13 @@ public class SingleContractItem extends ExPersistableEntity<String> {
     private String biddingCode;
     private String partCode;
     private String itemId;
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String supplyCode; // mã vật tư
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String description;
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String producer; // nhà cung cấp
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String baseUnit; // đơn vị tính
     private BigDecimal quantity;
     private BigDecimal pricePerItem;

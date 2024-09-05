@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 
 @EntityListeners(AuditTrailListener.class)
@@ -38,7 +38,7 @@ public class EvaluationType extends ExPersistableEntity<String> {
     private Integer percentageScoreTech;
     private Integer percentageScorePrice;
     private String evaluationId;
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String evaluationName; //tên đánh giá
     private String evaluationCode; //loại đánh giá
     private String partCode;

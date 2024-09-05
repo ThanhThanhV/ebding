@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 
 /**
@@ -36,11 +36,11 @@ public class BiddingPackageLetter extends ExPersistableEntity<String> {
     private String id;
     private String code;
     //    noi dung cong van
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String description;
     private String biddingPackageCode;
     //    ten goi thau
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String biddingPackageName;
     //    thoi diem dong thau
     private Date closedBiddingDate;
@@ -55,7 +55,7 @@ public class BiddingPackageLetter extends ExPersistableEntity<String> {
     //ma loai tien te theo ho so moi thau/ ho so yeu cau
     private String bidCoverUnit;
     //    noi nhan
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String recipient;
 
     // thời gian hiệu lực của HSDT/HSDX
@@ -83,25 +83,25 @@ public class BiddingPackageLetter extends ExPersistableEntity<String> {
     //    don vi mua hang
     private String buyerUnit;
     //    ghi chu
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String remark;
     //    loai cong van
     private String type;
     private String state;
 //    thoi diem giao hang
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String deliveryRequirement;
 
 //    dia diem giao hang
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String addressRequirement;
 
 //    yeu cau ve thoi han thanh toan
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String deadlinePaymentRequirement;
 
 //    ghi chu cua yeu cau chao gia
-    @Column(columnDefinition = "nvarchar(MAX)")
+    @Column(columnDefinition = "text")
     private String rfqRemark;
 
 //    thoi diem hen han nop bao gia
@@ -116,48 +116,48 @@ public class BiddingPackageLetter extends ExPersistableEntity<String> {
     private String contractType;
 
 //    dia diem nhan
-    @Column(columnDefinition = "nvarchar(MAX)")
+    @Column(columnDefinition = "text")
     private String receiveLocation;
 
 //    lien he
-    @Column(columnDefinition = "nvarchar(MAX)")
+    @Column(columnDefinition = "text")
     private String contact;
 
 //    thoi diem dang tin len Portal
     private Date portalOnPublishDate;
 
     // lý do
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String extensionReason;
 
     // số lần gia hạn
     private Long extensionNumber;
 
 //    noi dung bao cao
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String report;
 
 //    hinh thuc lua chon nha thau
     private String biddingType;
 
 //    so don hang
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String divisionRefNos;
 
     //    danh sach don hang
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String prNumbers;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String noteLeader;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String noteDeputyManager;
 //    cap tham quyen
     private String authorLevel;
 
     // so quyet dinh phe duyet to chuyen gia
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String expertTeamApprovedRefNo;
-    @Column(columnDefinition = "nvarchar(2001)")
+    @Column(columnDefinition = "varchar(2001)")
     private String noteBaseAndAdditional;
 
     //    thoi diem phat hanh HSYC/HSMT

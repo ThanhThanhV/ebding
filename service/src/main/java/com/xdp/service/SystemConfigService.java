@@ -5,7 +5,7 @@ import com.xdp.dto.SystemConfigContentDto;
 import com.xdp.dto.SystemConfigDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.SystemConfig;
 import com.xdp.repository.SystemConfigRepository;
@@ -20,7 +20,7 @@ import java.util.*;
 
 @Service
 @Log4j2
-public class SystemConfigService extends BaseService<SystemConfig, String, SystemConfigRepository> implements Loggable {
+public class SystemConfigService extends BaseService<SystemConfig, String, SystemConfigRepository>  {
 
     public SystemConfigService(SystemConfigRepository repository) {
         super(repository);

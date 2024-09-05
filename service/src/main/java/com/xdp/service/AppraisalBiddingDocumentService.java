@@ -5,7 +5,7 @@ import com.xdp.dto.AppraisalBiddingDocumentDto;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.AppraisalBiddingDocument;
 import com.xdp.repository.AppraisalBiddingDocumentRepository;
@@ -24,7 +24,7 @@ import java.util.*;
 
 @Service
 @Log4j2
-public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddingDocument, String, AppraisalBiddingDocumentRepository> implements Loggable {
+public class AppraisalBiddingDocumentService extends BaseService<AppraisalBiddingDocument, String, AppraisalBiddingDocumentRepository>  {
 
     private final StateService stateService;
     private final ApplicationEventPublisher applicationEventPublisher;

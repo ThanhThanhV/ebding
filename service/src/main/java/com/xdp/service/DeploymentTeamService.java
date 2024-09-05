@@ -9,7 +9,7 @@ import com.xdp.dto.PolicyAndDeployDto;
 import com.xdp.event.EstimateTeamCreateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.PolicyAndDeploy;
 import com.xdp.model.PolicyDeployAndTeam;
@@ -30,7 +30,7 @@ import java.util.stream.Collectors;
 
 @Service
 @Log4j2
-public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, String, DeploymentTeamRepository> implements Loggable {
+public class DeploymentTeamService extends BaseService<PolicyDeployAndTeam, String, DeploymentTeamRepository>  {
     private final StateService stateService;
     private final ApplicationEventPublisher applicationEventPublisher;
 

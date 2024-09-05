@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -31,14 +31,14 @@ public class PolicyDeployAndVendor extends ExPersistableEntity<String> {
     private String biddingId; // mã gói thầu
     private String vendorId; // nhà thầu đề xuất
     private String vendorCode; // Mã nhà thầu đề xuất
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String vendorName; // Tên nhà thầu đề xuất
     private String vendorMail; // Mail nhà thầu đề xuất
     private String vendorPhone; // SĐT nhà thầu đề xuất
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String reportNumber;
     private Date reportDate;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String reason;
     private String policyDeployId;
     private String taxIdentificationNumber;

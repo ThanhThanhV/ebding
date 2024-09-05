@@ -4,7 +4,7 @@ import com.xdp.command.BpApprovalVendorCommand;
 import com.xdp.command.BpVendorReportCommand;
 import com.xdp.dto.BpApprovalVendorReportDto;
 import com.xdp.lib.utils.CompareUtil;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BpApprovalVendor;
 import com.xdp.model.BpApprovalVendorReport;
@@ -19,7 +19,7 @@ import java.util.*;
 
 @Service
 @RequiredArgsConstructor
-public class BpApprovalVendorReportService implements Loggable {
+public class BpApprovalVendorReportService  {
     private final BpApprovalVendorReportRepository bpApprovalVendorReportRepository;
     private final BpApprovalVendorService bpApprovalVendorService;
 

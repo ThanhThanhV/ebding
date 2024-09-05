@@ -8,7 +8,7 @@ import com.xdp.dto.EmailTemplateDto;
 import com.xdp.ebiddinglib.utils.enums.MailTemplateEnum;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EmailTemplate;
 import com.xdp.repository.EmailTemplateRepository;
@@ -24,7 +24,7 @@ import java.util.*;
 
 @Service
 @Log4j2
-public class EmailTemplateService extends BaseService<EmailTemplate, String, EmailTemplateRepository> implements Loggable {
+public class EmailTemplateService extends BaseService<EmailTemplate, String, EmailTemplateRepository>  {
 
     private final EmailService _emailService;
 

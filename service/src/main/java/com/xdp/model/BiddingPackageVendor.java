@@ -12,7 +12,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -31,14 +31,14 @@ public class BiddingPackageVendor extends ExPersistableEntity<String> {
     private String id;
     private String biddingPackageCode;
     private String code;
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String formalName;
-    @Column(columnDefinition = "nvarchar(200)")
+    @Column(columnDefinition = "varchar(200)")
     private String addressVendor;
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String shortName;
     private String taxIdentificationNumber;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String representative; // người đại diện
     private String email;
     private String phoneNumber;
@@ -62,7 +62,7 @@ public class BiddingPackageVendor extends ExPersistableEntity<String> {
     private String situationSubmitMethod; // hình thức báo giá
     private String partCodes; // Số phần dạng ;1;2;3;4 là số phần theo xử lý tình huống
     private String groupVersion; // phiên báo giá, số lượt báo giá
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String rejectReason; // lý do từ chối
 
     public String getStateDisplay() {

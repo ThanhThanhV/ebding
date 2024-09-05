@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -32,35 +32,35 @@ public class HandleSituationDetail extends ExPersistableEntity<String> {
 //    ma danh sach cac tab
     private String categoryCode;
 //    ten cua cac tab
-   @Column(columnDefinition = "nvarchar(500)")
+   @Column(columnDefinition = "varchar(500)")
     private String categoryName;
 //    ma cua tung phan cua goi thau
     private String partCode;
     //    ket qua danh gia
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String evaluationResult;
     //    phuong phap xu ly tinh huong
     private String handleSituationMethod;
     //    bao cao tinh huong
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String report;
     //    kien nghi
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String propose;
     //    thoi gian dam phan
     private Date negotiationTime;
     //    noi dung dam phan
     //    TODO xem xet nen dung bang hay json
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String negotiationContent;
 
     //    pp dieu chinh du toan
     //    ghi chu
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String remark;
 
     //    nguon von su dung cho dieu chinh du toan
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String fundResource;
 
     @Override

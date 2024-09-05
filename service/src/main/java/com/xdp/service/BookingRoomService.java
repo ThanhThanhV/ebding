@@ -9,7 +9,7 @@ import com.xdp.dto.BookingRoomEOfficeRequestDto;
 import com.xdp.extern.EofficeService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BookingRoom;
 import com.xdp.repository.BookingRoomRepository;
@@ -26,7 +26,7 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 
 @Service
-public class BookingRoomService extends BaseService<BookingRoom, String, BookingRoomRepository> implements Loggable {
+public class BookingRoomService extends BaseService<BookingRoom, String, BookingRoomRepository>  {
     private final EofficeService eofficeService;
 
     public BookingRoomService(BookingRoomRepository bookingRoomRepository, PushToSap push, EofficeService eofficeService) {

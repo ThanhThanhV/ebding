@@ -6,7 +6,7 @@ import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncUpdateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
@@ -30,7 +30,7 @@ import java.util.*;
 
 @Service
 @Log4j2
-public class BiddingDocumentService extends BaseService<BiddingDocument, String, BiddingDocumentRepository> implements Loggable {
+public class BiddingDocumentService extends BaseService<BiddingDocument, String, BiddingDocumentRepository>  {
 
     private final BiddingDocumentPartRepository biddingDocumentPartRepository;
     private final EvaluationFormRepository evaluationFormRepository;

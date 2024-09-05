@@ -2,7 +2,7 @@ package com.xdp.ebiddinglib.utils.enums;
 
 
 import com.xdp.ebiddinglib.services.dto.ObjectChangeDto;
-import com.xdp.lib.utils.Loggable;
+import lombok.extern.slf4j.Slf4j;
 import org.javers.core.Javers;
 import org.javers.core.JaversBuilder;
 import org.javers.core.diff.Diff;
@@ -11,7 +11,8 @@ import org.javers.core.diff.changetype.ValueChange;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public class ObjectDiff  implements Loggable {
+@Slf4j
+public class ObjectDiff {
     private static List<String> ignoreFields = List.of("modifiedDate");
     public static List<ObjectChangeDto> compare(Object oldVersion, Object currentVersion) {
         try {

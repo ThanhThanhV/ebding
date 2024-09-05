@@ -13,7 +13,7 @@ import com.xdp.event.*;
 import com.xdp.extern.CurrencyService;
 import com.xdp.extern.UserExternService;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
@@ -29,6 +29,8 @@ import io.vertx.core.json.JsonObject;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -38,7 +40,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import javax.mail.internet.AddressException;
 import javax.mail.internet.InternetAddress;
 import java.math.BigDecimal;
@@ -57,7 +59,7 @@ import static io.vertx.core.http.impl.HttpClientConnection.log;
 
 @Service
 @RequiredArgsConstructor
-public class BiddingPackageService implements Loggable {
+public class BiddingPackageService  {
 
     @Value("${nspace.service.storage.SMB_PREFIX:}")
     public String SMB_PREFIX;
@@ -78,6 +80,7 @@ public class BiddingPackageService implements Loggable {
     @Value("${nspace.service.storage.SMB_BACKUP_PROVIDERS:}")
     public String moveFileBackUpProviders;
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(BiddingPackageService.class);
     private static final String TENDER_INVITATION_NOTICE = "TBMT";
 
     private final BiddingPackageRepository biddingPackageRepository;
@@ -447,7 +450,7 @@ public class BiddingPackageService implements Loggable {
 
     @Transactional
     public BiddingPackageDto createOrUpdate(Long companyId, String actor, BiddingPackageCreateUpdateCommand command) {
-        getLogger().info("Create or update bidding package in company '{}'", companyId);
+        LOGGER.info("Create or update bidding package in company '{}'", companyId);
         BiddingPackage biddingPackage;
 
         if (StringUtils.isEmpty(command.getCode())) {
@@ -1728,7 +1731,7 @@ public class BiddingPackageService implements Loggable {
             }
             biddingPackage.setCancelReason(cancelReason);
         } catch (JsonProcessingException exception) {
-            getLogger().error(exception.getMessage());
+            LOGGER.error(exception.getMessage());
             throw new BusinessException("object_json_invalid");
         }
         biddingPackage.setModifiedDate(Date.from(Instant.now()));
@@ -1771,7 +1774,7 @@ public class BiddingPackageService implements Loggable {
             return result;
 
         } catch (Exception ex) {
-            getLogger().error(ex.getMessage());
+            LOGGER.error(ex.getMessage());
             return new ArrayList<>();
         }
     }

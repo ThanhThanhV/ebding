@@ -6,7 +6,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 
-import javax.persistence.Column;
+import jakarta.persistence.Column;
 import java.util.Date;
 import java.util.List;
 

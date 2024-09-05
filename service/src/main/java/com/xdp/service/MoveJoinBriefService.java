@@ -8,7 +8,7 @@ import com.xdp.dto.JoinBriefContentDto;
 import com.xdp.dto.MoveGrantJoinBriefDto;
 import com.xdp.dto.SmbResponseDto;
 import com.xdp.extern.StorageSmbService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StringGeneratorUtils;
 import com.xdp.model.Document;
@@ -29,7 +29,7 @@ import java.util.List;
 @Log4j2
 @Service
 @RequiredArgsConstructor
-public class MoveJoinBriefService implements Loggable {
+public class MoveJoinBriefService  {
     private final StorageSmbService storageSmbService;
     private final RequestHistoryRepository requestHistoryRepository;
 

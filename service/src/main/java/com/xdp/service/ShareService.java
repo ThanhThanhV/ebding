@@ -5,7 +5,7 @@ import com.xdp.command.ShareCreatesCommand;
 import com.xdp.dto.ShareDto;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.Share;
 import com.xdp.repository.ShareRepository;
@@ -18,7 +18,7 @@ import java.util.*;
 
 @Service
 @Log4j2
-public class ShareService extends BaseService<Share, String, ShareRepository> implements Loggable {
+public class ShareService extends BaseService<Share, String, ShareRepository>  {
 
     public ShareService(ShareRepository repository, ShareRepository shareRepository) {
         super(repository);

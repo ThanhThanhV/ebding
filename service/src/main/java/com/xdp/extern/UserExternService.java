@@ -9,7 +9,7 @@ import com.xdp.command.RoleCloneOrGetCommand;
 import com.xdp.dto.UserInfoDto;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.utils.HttpUtils;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.user.share.UserConstant;
 import com.xdp.utils.eCache;
@@ -21,13 +21,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import com.xdp.user.share.UserService;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.util.*;
 
 @Service
 @Log4j2
 @RequiredArgsConstructor
-public class UserExternService implements Loggable {
+public class UserExternService  {
     public final static String USER_CACHE_PREFIX = "user";
 
     @Value("${nspace.cache.expires}")

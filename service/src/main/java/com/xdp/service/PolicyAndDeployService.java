@@ -7,7 +7,7 @@ import com.xdp.ebiddinglib.utils.enums.TeamTypeEnum;
 import com.xdp.event.*;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
@@ -35,7 +35,7 @@ import static com.xdp.utils.constant.Constants.EMAILS_KEY;
 
 @Service
 @Log4j2
-public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String, PolicyAndDeployRepository> implements Loggable {
+public class PolicyAndDeployService extends BaseService<PolicyAndDeploy, String, PolicyAndDeployRepository>  {
 
     @Value("${nspace.application:bidding-service}")
     public String applicationName;

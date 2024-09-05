@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
 @EntityListeners(AuditTrailListener.class)
@@ -30,11 +30,11 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
 //    so don hang
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String divisionRefNo;
 //    ma don hang
     private String prNumber;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String name;
 //    ngay yêu cầu
     private Date requestDate;
@@ -60,14 +60,14 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
     private BigDecimal durationOfContract;
     private Date approvedDate;
 //    nguồn tài chính
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String financialSources;
 //    mục đính
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String purpose;
-    @Column(columnDefinition = "nvarchar(MAX)")
+    @Column(columnDefinition = "text")
     private String baseProposition;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String necessaryDocument;
     //    cost estimate information
     private BigDecimal estimatedAmount;
@@ -82,7 +82,7 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
     private BigDecimal exchangeRate;
     // ngày tỷ giá
     private Date exchangeRateDate;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String remark;
     //    tax information
     private BigDecimal totalBaseAmount;
@@ -93,7 +93,7 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
     private BigDecimal generalTaxAmount;
     private BigDecimal logisticCostAmount;
     private String contractType;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String generalComment;
     private String processState;
     private String costEstimateRefNo; // số bảng dự toán

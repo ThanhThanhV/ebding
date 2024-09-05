@@ -20,7 +20,7 @@ import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 import org.springframework.beans.BeanUtils;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -43,20 +43,20 @@ public class RequestHistory extends PersistableEntity<String> {
     private String requester;
     private String responder;
     private String refType;
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String title;
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String content;
     private String authorLevel;
     private String biddingPackageCode;
     private String refId;
     private String state;
     private String type; // SIGN_EOFFICE / MOVE FILE --> RequestHistoryTypeEnum
-    @Column(columnDefinition = "nvarchar(MAX)")
+    @Column(columnDefinition = "text")
     private String requestContent;
-    @Column(columnDefinition = "nvarchar(MAX)")
+    @Column(columnDefinition = "text")
     private String responseContent;
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String notes;
     private String filterOption; // tùy chọn cho việc lọc
     private String refOption; // tùy chọn

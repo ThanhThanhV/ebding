@@ -1,7 +1,6 @@
 package com.xdp.service;
 
 import camundajar.impl.com.google.gson.Gson;
-import camundajar.impl.scala.util.parsing.json.JSONObject;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.xdp.dto.HistoryDto;
@@ -13,7 +12,7 @@ import com.xdp.kafka.dto.EventRequest;
 import com.xdp.lib.models.PersistableEntity;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
@@ -38,7 +37,7 @@ import java.util.Map;
 
 @Service
 @Log4j2
-public class HistoryService extends BaseService<History, String, HistoryRepository> implements Loggable {
+public class HistoryService extends BaseService<History, String, HistoryRepository>  {
     public HistoryService(HistoryRepository repository) {
         super(repository);
     }

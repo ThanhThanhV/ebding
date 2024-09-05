@@ -7,7 +7,7 @@ import com.xdp.command.RegistryBiddingPackageCommand;
 import com.xdp.command.SubmitBiddingPackageDocumentCommand;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.BiddingPackageVendor;
@@ -31,7 +31,7 @@ import java.util.HashSet;
 import java.util.List;
 
 @Service
-public class PortalService extends BasePortalService implements Loggable {
+public class PortalService extends BasePortalService  {
 
     @Value("${nspace.service.storage.PREVIEW_URL:nothing}")
     public String storagePreviewPublicUrl;

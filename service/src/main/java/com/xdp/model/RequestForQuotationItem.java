@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
 @EntityListeners(AuditTrailListener.class)
@@ -36,16 +36,16 @@ public class RequestForQuotationItem extends ExPersistableEntity<String> {
     private BigDecimal prItemNumber;
     private String materialCode;
     //   short text
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String name;
     //   long text
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String description;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String remark;
     private Date plannedDeliveryTime;
     private BigDecimal quantity;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String unit;
     private BigDecimal netPrice;
     private BigDecimal perUnit;

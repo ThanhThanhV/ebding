@@ -3,7 +3,7 @@ package com.xdp.service;
 import com.xdp.command.BidsOpenReportCreateUpdateCommand;
 import com.xdp.dto.BidsVendorDto;
 import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BidsVendor;
 import com.xdp.repository.BidsVendorRepository;
@@ -16,7 +16,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class BidsVendorService implements Loggable {
+public class BidsVendorService  {
     private final BidsVendorRepository bidsVendorRepository;
 
     //@Transactional(readOnly = true)

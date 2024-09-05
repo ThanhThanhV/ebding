@@ -10,7 +10,7 @@ import com.xdp.event.PrCreateEvent;
 import com.xdp.extern.EmployeeExternService;
 import com.xdp.extern.UserExternService;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
@@ -26,13 +26,15 @@ import com.xdp.utils.enums.*;
 import io.vertx.core.json.JsonObject;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.math.BigDecimal;
 import java.text.ParseException;
 import java.time.Instant;
@@ -41,12 +43,13 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class PurchaseRequisitionService implements Loggable {
+public class PurchaseRequisitionService  {
     @Value("${nspace.cache.expireAfter}")
     public String expireAfter;
     public final static String DEPARTMENT_CACHE_PREFIX = "department";
     private LocalCache<String, DepartmentDto> cacheDepartment;
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(PurchaseRequisitionService.class);
     private final PurchaseRequisitionRepository purchaseRequisitionRepository;
     private final PurchaseRequisitionItemRepository purchaseRequisitionItemRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
@@ -380,7 +383,7 @@ public class PurchaseRequisitionService implements Loggable {
                         String necessaryDocument, String priority, String contractType, Long cid) {
         if (Constants.DELETED_OBJECT.equalsIgnoreCase(prCommand.getStatus())) {
 //            TODO add event to notify pr which is deleted in SAP
-            getLogger().info("PR '{}' is deleted ", prCommand.getPrNumber());
+            LOGGER.info("PR '{}' is deleted ", prCommand.getPrNumber());
         }
         if (StringUtils.isEmpty(prCommand.getState())) {
             prCommand.setState(PurchaseRequisitionStateEnum.PURCHASING.getValue());
@@ -551,7 +554,7 @@ public class PurchaseRequisitionService implements Loggable {
         } else if (PurchaseRequisitionPriorityEnum.NORMAL.getValue().equals(priority)) {
             return PurchaseRequisitionPriorityEnum.NORMAL.name();
         }
-        getLogger().info("Invalid priority: '{}'" + priority);
+        LOGGER.info("Invalid priority: '{}'" + priority);
         return priority;
     }
 
@@ -613,7 +616,7 @@ public class PurchaseRequisitionService implements Loggable {
                 result = ContractTypeEnum.FRAMEWORK_CONTRACT.name();
                 break;
         }
-        getLogger().info("Invalid contract type: {}", contractType);
+        LOGGER.info("Invalid contract type: {}", contractType);
         return result;
     }
 

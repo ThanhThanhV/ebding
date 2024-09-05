@@ -9,7 +9,7 @@ import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingDecisionNote;
@@ -32,7 +32,7 @@ import java.text.ParseException;
 import java.util.*;
 
 @Service
-public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote, String, BiddingDecisionNoteRepository> implements Loggable {
+public class BiddingDecisionNoteService extends BaseService<BiddingDecisionNote, String, BiddingDecisionNoteRepository>  {
     private final BiddingPackageRepository biddingPackageRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
 

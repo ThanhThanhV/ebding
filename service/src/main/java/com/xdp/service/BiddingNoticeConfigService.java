@@ -10,7 +10,7 @@ import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.NoticeConfig;
@@ -35,7 +35,7 @@ import java.util.concurrent.Executors;
 import java.util.stream.Collectors;
 
 @Service
-public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String, NoticeConfigRepository> implements Loggable {
+public class BiddingNoticeConfigService extends BaseService<NoticeConfig, String, NoticeConfigRepository>  {
 
     private final NoticeConfigItemRepository noticeConfigItemRepository;
     private final ApplicationEventPublisher applicationEventPublisher;

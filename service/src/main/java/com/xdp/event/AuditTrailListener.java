@@ -6,7 +6,7 @@ import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.springframework.context.ApplicationEventPublisher;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.HashMap;
 
 public class AuditTrailListener {

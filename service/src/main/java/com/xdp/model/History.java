@@ -10,8 +10,8 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
-import javax.validation.constraints.NotNull;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Data
@@ -31,11 +31,11 @@ public class History extends ExPersistableEntity<String> {
     private String refType;
     private String refId;
     // {key1: val1, key2: val2, ..} json
-    @Column(columnDefinition = "nvarchar", length=2000)
+    @Column(columnDefinition = "varchar", length=2000)
     private String content;
     @NotNull
     private String action;
     private String parentRef; // link tới parent
-    @Column(columnDefinition = "nvarchar")
+    @Column(columnDefinition = "varchar")
     private String evaluationName; //ten tieu chi
 }

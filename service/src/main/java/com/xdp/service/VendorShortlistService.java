@@ -1,7 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.dto.VendorShortlistDto;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.VendorShortlist;
 import com.xdp.repository.VendorShortlistRepository;
@@ -16,7 +16,7 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class VendorShortlistService implements Loggable {
+public class VendorShortlistService  {
     private final VendorShortlistRepository vendorShortlistRepository;
 
     //@Transactional(readOnly = true)

@@ -5,7 +5,7 @@ import com.xdp.command.HsStateCommand;
 import com.xdp.dto.HandleSituationVendorDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.CompareUtil;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BpApprovalVendor;
@@ -17,6 +17,8 @@ import com.xdp.utils.enums.BpApprovalStateEnum;
 import com.xdp.utils.enums.BpApprovalVendorStateEnum;
 import com.xdp.utils.enums.HsStateEnum;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -27,14 +29,15 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
-public class BpApprovalVendorService implements Loggable {
+public class BpApprovalVendorService  {
+    private static final Logger LOGGER = LoggerFactory.getLogger(BpApprovalVendorService.class);
     private final BpApprovalVendorRepository bpApprovalVendorRepository;
 
     @Transactional
     public void createOrUpdate(Long companyId, String actorId, String biddingPackageApprovalId,
                                List<BpApprovalVendorCommand> command, String action) {
         if (command == null || command.isEmpty()) {
-            getLogger().info("vendor in bidding package approval submission is empty");
+            LOGGER.info("vendor in bidding package approval submission is empty");
             return;
         }
         if (Constants.CMD_CREATE.equals(action)) {

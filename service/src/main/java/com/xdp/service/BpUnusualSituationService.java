@@ -1,7 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.dto.BpUnusualSituationDto;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.model.*;
 import com.xdp.repository.*;
 import com.xdp.utils.constant.Constants;
@@ -17,7 +17,7 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class BpUnusualSituationService implements Loggable {
+public class BpUnusualSituationService  {
     public static final String HANDLE_SITUATION = "HANDLE_SITUATION";
     private final BoRequestReportRepository boRequestReportRepository;
     private final BiddingPackageLetterRepository biddingPackageLetterRepository;

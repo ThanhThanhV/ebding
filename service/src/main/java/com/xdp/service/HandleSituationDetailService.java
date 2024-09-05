@@ -12,7 +12,7 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.HsCategoryEnum;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 

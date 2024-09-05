@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -32,7 +32,7 @@ public class BpApprovalVendor extends ExPersistableEntity<String> {
     private String vendorCode;
 
 //    ten nha thau
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String vendorName;
     //    xep hang
     private String rank;
@@ -51,11 +51,11 @@ public class BpApprovalVendor extends ExPersistableEntity<String> {
     private String state;
 
     //    pham vi cong viec
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String workContent;
 
     //    thoi gian thuc hien hop dong
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String executionTime;
 
     //    ket qua danh gia pham vi cong viec

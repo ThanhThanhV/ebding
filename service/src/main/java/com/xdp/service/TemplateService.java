@@ -9,7 +9,7 @@ import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.model.Template;
 import com.xdp.model.TemplateGroup;
 import com.xdp.repository.TemplateGroupRepository;
@@ -29,7 +29,7 @@ import java.util.stream.Stream;
 
 @Service
 @Log4j2
-public class TemplateService extends BaseService<Template, String, TemplateRepository> implements Loggable {
+public class TemplateService extends BaseService<Template, String, TemplateRepository>  {
 
     public final TemplateGroupRepository templateGroupRepository;
 

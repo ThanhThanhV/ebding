@@ -9,7 +9,7 @@ import com.xdp.event.AsyncUpdateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.CompareUtil;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
@@ -38,7 +38,7 @@ import java.util.stream.Collectors;
 import static com.xdp.utils.constant.BusinessCode.cannot_find_history_evaluation;
 
 @Service
-public class EvaluationDocumentService extends BaseService<EvaluationDocument, String, EvaluationDocumentRepository> implements Loggable {
+public class EvaluationDocumentService extends BaseService<EvaluationDocument, String, EvaluationDocumentRepository>  {
     private final StateService stateService;
     private final VspPartService vspPartService;
     private final EvaluationDocumentDetailRepository evaluationDocumentDetailRepository;

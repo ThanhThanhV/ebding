@@ -5,7 +5,7 @@ import com.xdp.command.*;
 import com.xdp.dto.*;
 import com.xdp.extern.UserExternService;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
@@ -32,7 +32,7 @@ import static com.xdp.utils.constant.Constants.ROLE_FOLLOW_BIDDING_PACKAGE;
 @Log4j2
 @Service
 @RequiredArgsConstructor
-public class PermissionService implements Loggable {
+public class PermissionService  {
 
     @Value("${nspace.ebidding.application:ebidding_bsr}")
     public String application;

@@ -14,7 +14,7 @@ import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.CompareUtil;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
@@ -24,6 +24,8 @@ import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import io.vertx.core.json.JsonObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
@@ -33,7 +35,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.math.BigDecimal;
 import java.sql.*;
 import java.text.ParseException;
@@ -45,7 +47,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 @Service
-public class SingleContractService extends BaseService<SingleContract, String, SingleContractRepository> implements Loggable {
+public class SingleContractService extends BaseService<SingleContract, String, SingleContractRepository>  {
+    private static final Logger LOGGER = LoggerFactory.getLogger(SingleContractService.class);
     @Value("${nspace.application:bidding-service}")
     public String applicationName;
     private final PushToSap push;
@@ -1045,7 +1048,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
     public void recievePONumber(Long cid, String uid, PoReceiveCommand command) {
         Optional<SingleContract> singleContract = repository.findByCompanyIdAndPoCodeAndStatus(cid, command.getPoCode(), Constants.ENTITY_ACTIVE);
         if (singleContract.isEmpty()) {
-            getLogger("fail");
+            LOGGER.info("fail");
         } else {
             if (command.getPoNumber() != null) {
                 if (!command.getPoNumber().equals("")) {

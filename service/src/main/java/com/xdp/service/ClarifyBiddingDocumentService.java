@@ -10,7 +10,7 @@ import com.xdp.dto.*;
 import com.xdp.event.PushFirebaseNoticeEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackage;
@@ -36,7 +36,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.sql.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -47,7 +47,7 @@ import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 
 @Service
 @Log4j2
-public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDocument, String, ClarifyBiddingDocumentRepository> implements Loggable {
+public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDocument, String, ClarifyBiddingDocumentRepository>  {
 
     private final StateService stateService;
     private final EventService eventService;

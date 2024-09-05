@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -29,93 +29,93 @@ public class DocumentAppraisalReport extends ExPersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
 
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String type; // BiddingReportTypeEnum
 
     private String state; // BiddingReportStateEnum
 
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String biddingPackageCode;
 
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String biddingPackageName;
 
     private String vendorSelectionMethod; // phương thức lựa chọn: 1 túi, 2 túi
 
     //   Kiến nghị của bên mời thầu về kết quả đánh giá hồ sơ đề xuất về kỹ thuật *
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String bidSolicitorPropose;
 
     //    Kiến nghị của Tổ thẩm định về kết quả lựa chọn nhà thầu *
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String appraisalTeamPropose;
 
     private String biddingType;
 
     private String contractType;
 
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String generalDecisionLegalInfo;
 
     //    danh sach quyet dinh, cong van cua thong tin co ban
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String baseInfoLegalInfo;
 
     //    can cu bo sung cua quyet dinh chung
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String decisionAddGrounds;
 
     //    can cu bo sung cua thong tin co ban
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String baseInfoAddGrounds;
 
     //    Tóm tắt toàn bộ quá trình tổ chức lựa chọn nhà thầu
     //    Báo cáo đánh giá HSĐXKT
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String techProEvaluationReport;
 
     //    bao cao  danh gia HSDXTC
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String financeProposalReport;
 
     //    Tóm tắt toàn bộ quá trình tổ chức lựa chọn nhà thầu *
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String vendorSelectionSummary;
 
     //    ý kiến của tổ thẩm định
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String appraisalTeamComment;
 
     //    ve y kien khac biet bao luu
 //    Tổng hợp các ý kiến khác biệt, bảo lưu của các thành viên tổ chuyên gia (nếu có)
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String expertDiffOpinionComment;
 
     //    Ý kiến thẩm định về các ý kiến khác biệt, bảo lưu của các thành viên tổ chuyên gia (nếu có)
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String expertDiffAppraisalComment;
 
     //    Tổng hợp các ý kiến khác biệt, bảo lưu của bên mời thầu với tổ chuyên gia (nếu có)ư
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String bidDiffOpinionComment;
 
     //    Ý kiến thẩm định về ý kiến khác biệt, bảo lưu của bên mời thầu với tổ chuyên gia (nếu có)
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String bidDiffAppraisalComment;
 
     //    nhận xét
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String comment;
 
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String propose;
 
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String appraisalTeamNo;
 
 //    thong tin nha thau kien nghi trung thau
 //    có chứa Kiến nghị của Tổ chuyên gia về kết quả lựa chọn nhà thầu *
-    @Column(columnDefinition = "nvarchar(MAX)")
+    @Column(columnDefinition = "text")
     private String proposeContractor;
 
     private String task;

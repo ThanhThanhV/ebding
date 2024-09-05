@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -30,11 +30,11 @@ public class PurchaseRequisitionItem extends ExPersistableEntity<String> {
     private String id;
     private String purchaseRequisitionId;
     private String materialCode;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String materialName;
     private String partNumber;
     private String manufacturer;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String specifications;
     private BigDecimal quantity;
     private String unit;
@@ -43,9 +43,9 @@ public class PurchaseRequisitionItem extends ExPersistableEntity<String> {
     private BigDecimal taxAmount;
     private BigDecimal totalAmount;
     private String equivalentManufacturer;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String purpose;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String remark;
     private BigDecimal pricePerUnit;
     private BigDecimal preTaxAmount;

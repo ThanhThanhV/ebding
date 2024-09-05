@@ -2,7 +2,7 @@ package com.xdp.event;
 
 import com.xdp.dto.BpCreateOrUpdateDto;
 import com.xdp.event.common.InternalEventListener;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.service.PurchaseRequisitionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Lazy;
@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
 @Component
 @Lazy(value = false)
 @RequiredArgsConstructor
-public class PrUpdateStateListener implements InternalEventListener<BpCreateOrUpdateEvent>, Loggable {
+public class PrUpdateStateListener implements InternalEventListener<BpCreateOrUpdateEvent> {
     private final PurchaseRequisitionService purchaseRequisitionService;
 
     @Override

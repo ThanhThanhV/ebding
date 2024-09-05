@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -34,18 +34,18 @@ public class BookingRoom extends ExPersistableEntity<String> {
     private String userName; // tài khoản đăng ký (ko chứa email)
     private String ownerUserName; // username người chủ trì
     private String roomCode; // mã phòng
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String summary; // tiêu đề
     private Date fromDate; // từ ngày giờ
     private Date toDate; // tới ngày giờ
     private Integer totalMembers; // tổng số ng tham dự
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String note; // ghi chú
     private String externalUrl; // link cuộc họp online
     private String externalUrlType; // loại: Khác, MSTeam, CMS : BookingRoomUrlTypeEnum
     private String members; // danh sách account nhan vien tham gia
     private String meetingVisitorEmails; // danh sách email tham dự
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String reason; // nội dung, lý do
     private String state; // trạng thái : BookingRoomStateEnum
     private String sessionCode; // mã phòng trả về từ EO

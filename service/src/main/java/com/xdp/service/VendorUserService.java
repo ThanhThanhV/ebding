@@ -13,7 +13,7 @@ import com.xdp.extern.HttpRequestService;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.BiddingPackage;
@@ -33,14 +33,14 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.util.*;
 
 import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 
 @Service
 @Log4j2
-public class VendorUserService extends BaseService<VendorUser, String, VendorUserRepository> implements Loggable {
+public class VendorUserService extends BaseService<VendorUser, String, VendorUserRepository>  {
     @Value("${nspace.service.user.URL:nothing}")
     public String userUrl;
     @Value("${nspace.service.user.key:nothing}")

@@ -9,7 +9,6 @@ import com.xdp.extern.HttpRequestService;
 import com.xdp.lib.dto.BaseResponse;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
@@ -27,7 +26,7 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import io.vertx.core.json.JsonObject;
 import lombok.extern.log4j.Log4j2;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
@@ -38,7 +37,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import javax.annotation.PostConstruct;
+import jakarta.annotation.PostConstruct;
 import java.sql.Timestamp;
 import java.text.ParseException;
 import java.time.Instant;
@@ -52,7 +51,7 @@ import static com.xdp.utils.constant.Constants.EMAILS_KEY;
 
 @Service
 @Log4j2
-public class BiddingPackageVendorService extends BaseService<BiddingPackageVendor, String, BiddingPackageVendorRepository> implements Loggable {
+public class BiddingPackageVendorService extends BaseService<BiddingPackageVendor, String, BiddingPackageVendorRepository> {
     private final ApplicationEventPublisher applicationEventPublisher;
     private final HttpRequestService httpRequestService;
     private final VendorUserRepository vendorUserRepository;
@@ -76,7 +75,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
     @Value("${nspace.templateId:nothing}")
     public String templateExcelId;
 
-    @Value("${nspace.service.storage.URL_BSR}")
+    @Value("${nspace.service.storage.URL}")
     public String storageURL;
 
     @Value("${nspace.service.storage.key:nothing}")
@@ -402,10 +401,10 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
             entity.setCreateSource(CreateSourceEnum.VENDOR_REGISTRY.getValue());
 
             entity = repository.save(entity);
-			
+
             // event to check vendor exist
             applicationEventPublisher.publishEvent(new AsyncVerifyVendorEvent(this, companyId, 2, "verifyVendor", entity));
-            
+
             entity = repository.save(entity);
             if (userId == null || userId.equals("")) {
                 //PREPARE NOTICE
@@ -418,7 +417,7 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
                 dataNoti.setCode("bsr.notiSignup");
                 dataNoti.setArgs("code");
                 dataNoti.setParams(List.of(vendor.getBiddingPackageCode()));
-
+            }
             if (userId == null || userId.equals("")) {
                 //PREPARE NOTICE
                 //get template notice

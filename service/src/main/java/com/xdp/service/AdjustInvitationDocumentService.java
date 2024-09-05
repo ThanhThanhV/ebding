@@ -8,7 +8,6 @@ import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.Constants;
-import com.xdp.lib.utils.Loggable;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.AdjustInvitationDocument;
 import com.xdp.model.AdjustInvitationDocumentItem;
@@ -27,7 +26,7 @@ import java.sql.Timestamp;
 import java.util.*;
 
 @Service
-public class AdjustInvitationDocumentService extends BaseService<AdjustInvitationDocument, String, AdjustInvitationDocumentRepository> implements Loggable {
+public class AdjustInvitationDocumentService extends BaseService<AdjustInvitationDocument, String, AdjustInvitationDocumentRepository> {
 
     private AdjustInvitationDocumentItemRepository adjustInvitationDocumentItemRepository;
     private ApplicationEventPublisher applicationEventPublisher;

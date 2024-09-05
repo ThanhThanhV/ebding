@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -30,7 +30,7 @@ public class BiddingPackageApproval extends ExPersistableEntity<String> {
     private String id;
     private String biddingPackageCode;
 
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String biddingPackageName;
 
     //    giá trị gói thầu
@@ -44,30 +44,30 @@ public class BiddingPackageApproval extends ExPersistableEntity<String> {
     private Integer partNumber;
 
     //    nguồn vốn
-    @Column(columnDefinition = "nvarchar(2000)")
+    @Column(columnDefinition = "varchar(2000)")
     private String fundResource;
 
     //    gia du toan tung phan
-    @Column(columnDefinition = "nvarchar(2000)")
+    @Column(columnDefinition = "varchar(2000)")
     private String partialEstimateAmount;
 
     //    tieu de
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String title;
 
     //    can cu phap ly
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String legalBase;
 
     //    can cu bo sung
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String additionalGrounds;
 
 //    trang thai
     private String state;
 
 //    thoi gian danh gia
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String evaluationTime;
 
 //    loai

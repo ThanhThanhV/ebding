@@ -10,7 +10,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Data
@@ -31,13 +31,13 @@ public class CheckList extends ExPersistableEntity<String> {
     private String type; // CheckListTypeEnum
     private String refType; // Document
     private String refId; // DocumentIda
-    @Column(columnDefinition = "nvarchar(MAX)")
+    @Column(columnDefinition = "text")
     private String payload; // data json
     private String requireDone; // ALL, ANY
     private String masterUid;
-    @Column(columnDefinition = "nvarchar(1000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String title;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String content;
     private String state = "Pending"; // Pending, In_Progress, Completed --> CheckListStateEnum
     private String priority;

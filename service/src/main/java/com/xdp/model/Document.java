@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.util.Date;
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -34,17 +34,17 @@ public class Document extends ExPersistableEntity<String> {
     private String refId;
     // ref to constant
     private String contentType;
-    @Column(columnDefinition = "nvarchar(4000)")
+    @Column(columnDefinition = "varchar(4000)")
     private String contentId;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String name;
     private String state; // null, normal, signing, signed, reject, reference
-    @Column(columnDefinition = "nvarchar(1000)", length = 1000)
+    @Column(columnDefinition = "varchar(1000)", length = 1000)
     private String ref; // tham chiếu tới id của văn bản gốc (Tùng note: id từ eO trả về)
     private String approvalFileId; // tham chiếu tới id của file sau download từ eo (có thể có hoặc k do có download bất đồng bộ)
     private String session; // session ký eoffice
     private String type; // loại văn bản tờ trình, quyết định, báo cáo, ...
-    @Column(columnDefinition = "nvarchar(4000)", length = 4000)
+    @Column(columnDefinition = "varchar(4000)", length = 4000)
     private String payload; // ngày ký, số văn thư
     private String notes;
     private String code; // mã văn thư tương dương symbol

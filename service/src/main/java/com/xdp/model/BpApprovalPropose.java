@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 @EntityListeners(AuditTrailListener.class)
 @Entity
@@ -34,30 +34,30 @@ public class BpApprovalPropose extends ExPersistableEntity<String> {
     private Boolean changeEstimate;
 
     //    Nguồn vốn sử dụng cho giá trị vượt dự toán *
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String financeResource;
 
     //    Ghi chú
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String remark;
 
     //    thoi han bao hanh
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String warrantyTime;
 
 //    ghi chu theo dieu chinh du toan
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String estimateRemark;
 
 //    thoi gian thuc hien hop dong
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String executionTime;
     private String vendorCode;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String vendorName;
     private String contractType;
     //        gia tri hop dong
     private BigDecimal generalTotalAmount;
-    @Column(columnDefinition = "nvarchar(500)")
+    @Column(columnDefinition = "varchar(500)")
     private String generalTotalAmountInWord;
 }

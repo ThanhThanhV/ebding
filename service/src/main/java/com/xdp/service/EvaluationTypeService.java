@@ -8,7 +8,7 @@ import com.xdp.dto.EvaluationTypeDto;
 import com.xdp.event.EvaluationTypeCreateUpdateEvent;
 import com.xdp.lib.dto.PageResponse;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EvaluationForm;
 import com.xdp.model.EvaluationType;
@@ -21,6 +21,8 @@ import com.xdp.utils.enums.CurrencyCodeEnum;
 import com.xdp.utils.enums.EvaluationEnum;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -41,7 +43,8 @@ import static com.xdp.lib.utils.Constants.PATTERN_URI;
 
 @Service
 @RequiredArgsConstructor
-public class EvaluationTypeService implements Loggable {
+public class EvaluationTypeService  {
+    private static final Logger LOGGER = LoggerFactory.getLogger(EvaluationTypeService.class);
     private final EvaluationTypeRepository evaluationTypeRepository;
     private final EvaluationFormRepository evaluationFormRepository;
     private final EvaluationCriteriaService evaluationCriteriaService;
@@ -194,7 +197,7 @@ public class EvaluationTypeService implements Loggable {
 
     @Transactional
     public void fillDataFromApprovingForm(Long companyId, String evaluationFormId) {
-        getLogger().info("Fill data for request of criteria of form '{}'", evaluationFormId);
+        LOGGER.info("Fill data for request of criteria of form '{}'", evaluationFormId);
         List<EvaluationType> evaluationTypes = evaluationTypeRepository
                 .findByCompanyIdAndEvaluationFormIdAndEvaluationCodeInAndStatusAndIsForBidding
                         (companyId, evaluationFormId, List.of(EvaluationEnum.DGNTPDB.getValue(), EvaluationEnum.DGTHLNLKN.getValue()),

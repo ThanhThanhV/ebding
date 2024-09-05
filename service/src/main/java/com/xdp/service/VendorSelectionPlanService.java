@@ -22,6 +22,8 @@ import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -41,7 +43,8 @@ import static com.xdp.lib.utils.Constants.ENTITY_ACTIVE;
 
 @Service
 @RequiredArgsConstructor
-public class VendorSelectionPlanService implements Loggable {
+public class VendorSelectionPlanService  {
+    private static final Logger LOGGER = LoggerFactory.getLogger(VendorSelectionPlanService.class);
     private final VendorSelectionPlanRepository vendorSelectionPlanRepository;
     private final BiddingPackageRepository biddingPackageRepository;
     private final BiddingPackageService biddingPackageService;
@@ -126,7 +129,7 @@ public class VendorSelectionPlanService implements Loggable {
 
     @Transactional
     public VendorSelectionPlanDto createOrUpdate(Long companyId, String actor, VspCreateUpdateCommand vspCreateUpdateCommand) {
-        getLogger().info("Create or update vendor selection plan");
+        LOGGER.info("Create or update vendor selection plan");
         VendorSelectionPlan vendorSelectionPlan;
         if (StringUtils.isEmpty(vspCreateUpdateCommand.getId())) {
             vendorSelectionPlan = create(companyId, actor, vspCreateUpdateCommand);
@@ -150,7 +153,7 @@ public class VendorSelectionPlanService implements Loggable {
     @Transactional
     public VendorSelectionPlanDto updatePart(Long companyId, String actor, List<VspPartCreateCommand> vspCreateUpdateCommand,
                                              String biddingId, String vendorId, String reOffer, String type) {
-        getLogger().info("Create or update vendor selection plan");
+        LOGGER.info("Create or update vendor selection plan");
         Optional<VendorSelectionPlan> vendorSelectionPlan;
 
         if (StringUtils.isEmpty(biddingId)) {
@@ -189,7 +192,7 @@ public class VendorSelectionPlanService implements Loggable {
 
     @Transactional
     public void delete(Long companyId, String actor, String id) {
-        getLogger().info("Delete vendor selection plan '{}' in company '{}'", id, companyId);
+        LOGGER.info("Delete vendor selection plan '{}' in company '{}'", id, companyId);
         Optional<VendorSelectionPlan> vspOptional = vendorSelectionPlanRepository.findByCompanyIdAndIdAndStatus
                 (companyId, id, Constants.ENTITY_ACTIVE);
         if (vspOptional.isEmpty()) {

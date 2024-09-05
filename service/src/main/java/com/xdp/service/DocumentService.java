@@ -49,7 +49,7 @@ import java.util.stream.Collectors;
 
 @Service
 @Log4j2
-public class DocumentService extends BaseService<Document, String, DocumentRepository> implements Loggable {
+public class DocumentService extends BaseService<Document, String, DocumentRepository>  {
 
     @Value("${nspace.service.storage.PREVIEW_URL:nothing}")
     public String storagePreviewPublicUrl;

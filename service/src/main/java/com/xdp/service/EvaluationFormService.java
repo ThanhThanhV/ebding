@@ -7,7 +7,7 @@ import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.AsyncCompleteCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.EvaluationForm;
 import com.xdp.model.EvaluationType;
@@ -32,7 +32,7 @@ import java.time.Instant;
 import java.util.*;
 
 @Service
-public class EvaluationFormService extends BaseService<EvaluationForm, String, EvaluationFormRepository> implements Loggable {
+public class EvaluationFormService extends BaseService<EvaluationForm, String, EvaluationFormRepository>  {
     private final StateService stateService;
     private final EvaluationTypeService evaluationTypeService;
     private final PermissionService permissionService;

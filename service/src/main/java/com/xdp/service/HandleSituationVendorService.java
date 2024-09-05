@@ -5,7 +5,7 @@ import com.xdp.command.HsStateCommand;
 import com.xdp.command.HsVendorCommand;
 import com.xdp.dto.HandleSituationVendorDto;
 import com.xdp.lib.exceptions.BusinessException;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.HandleSituationVendor;
@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 @Service
 @Log4j2
 @RequiredArgsConstructor
-public class HandleSituationVendorService implements Loggable {
+public class HandleSituationVendorService  {
     private final HandleSituationVendorRepository handleSituationVendorRepository;
 
     @Transactional

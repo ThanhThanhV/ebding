@@ -29,8 +29,8 @@ subprojects {
     apply plugin: 'idea'
     apply plugin: 'maven-publish'
 
-    sourceCompatibility = '11'
-    targetCompatibility = '11'
+    sourceCompatibility = '17'
+    targetCompatibility = '17'
 
     group = group
     version = version
@@ -48,8 +48,8 @@ subprojects {
         imports { mavenBom "org.keycloak.bom:keycloak-adapter-bom:${keycloakVersion}" }
 
         dependencies {
-            dependency "io.springfox:springfox-boot-starter:${springfoxVersion}"
-            dependency "io.springfox:springfox-swagger-ui:${springfoxVersion}"
+
+            dependency "org.springdoc:springdoc-openapi-starter-webmvc-ui:${springdocVersion}"
 
             dependency "com.xdp:person-share:${personShareVersion}"
             dependency "com.xdp:ns-permission:${permissionVersion}"
@@ -64,12 +64,12 @@ subprojects {
             dependency "com.xdp.erp:gl-share:${erpGlShareVersion}"
             dependency "com.esotericsoftware:kryo:${kryoVersion}"
 
-            dependency "commons-lang:commons-lang:${commonsLangVersion}"
+            dependency "commons-lang:commons-lang3:${commonsLangVersion}"
             dependency "commons-validator:commons-validator:${commonsValidatorVersion}"
             dependency "com.google.guava:guava:${guavaVersion}"
 
             dependency "org.camunda.bpm:camunda-engine:${camundaEngineVersion}"
-            dependency "com.vladmihalcea:hibernate-types-52:${vladmihalceaVersion}"
+            dependency "com.vladmihalcea:hibernate-types-60:${vladmihalceaVersion}"
             dependency "org.awaitility:awaitility:${awaitilityVersion}"
             dependency "io.vertx:vertx-core:${vertxVersion}"
             dependency "org.hibernate:hibernate-envers:${hibernateEnvers}"

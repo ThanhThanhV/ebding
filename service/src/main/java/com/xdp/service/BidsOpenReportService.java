@@ -15,7 +15,9 @@ import com.xdp.repository.BidsOpenReportRepository;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
 import lombok.RequiredArgsConstructor;
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang.StringUtils;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,7 +29,8 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
-public class BidsOpenReportService implements Loggable {
+public class BidsOpenReportService  {
+    private static final Logger LOGGER = LoggerFactory.getLogger(BidsOpenReportService.class);
     private final BidsOpenReportRepository bidsOpenReportRepository;
     private final BidsVendorService bidsVendorService;
     private final BidsBaseInfoService bidsBaseInfoService;
@@ -533,7 +536,7 @@ public class BidsOpenReportService implements Loggable {
                 companyId, biddingPackageCode, Constants.ENTITY_ACTIVE, List.of(type), state);
 
         if (bidsOpenReports.isEmpty()) {
-            getLogger().info(String.format("Bids open report with type '%s' in bidding package '%s' is not approved", type, biddingPackageCode));
+            LOGGER.info(String.format("Bids open report with type '%s' in bidding package '%s' is not approved", type, biddingPackageCode));
             return new ArrayList<>();
         }
 

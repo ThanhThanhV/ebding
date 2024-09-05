@@ -4,7 +4,7 @@ package com.xdp.service;
 import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.*;
 import com.xdp.dto.*;
-import com.xdp.lib.utils.Loggable;
+
 import com.xdp.model.BiddingPackageVendor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-public class MobileService extends BasePortalService implements Loggable {
+public class MobileService extends BasePortalService  {
     private final TenderNoticeService tenderNoticeService;
     private final SingleContractService singleContractService;
     private final PurchaseRequisitionService purchaseRequisitionService;

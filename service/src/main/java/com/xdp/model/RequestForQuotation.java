@@ -11,7 +11,7 @@ import org.hibernate.annotations.GenericGenerator;
 import org.hibernate.annotations.SQLDelete;
 import org.hibernate.annotations.Where;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
 @EntityListeners(AuditTrailListener.class)
@@ -34,10 +34,10 @@ public class RequestForQuotation extends ExPersistableEntity<String> {
     private String prNumber;
     private String vendor;
     //    BU_SORT1
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String vendorShortName;
     //    MC_NAME2
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String vendorFullName;
     private String email;
     private String phoneNumber;
@@ -49,7 +49,7 @@ public class RequestForQuotation extends ExPersistableEntity<String> {
     private String internationalCallingCode;
     private Date quotationDeadline;
     private String state;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String rfqTitle;
     private String divisionRefNo;
     //    cost estimator
@@ -59,11 +59,11 @@ public class RequestForQuotation extends ExPersistableEntity<String> {
     private BigDecimal netTotalCost;
     private BigDecimal otherCost;
     private BigDecimal totalAmount;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String totalAmountInWord;
     private BigDecimal vatAmount;
     private BigDecimal vatPercent;
-    @Column(columnDefinition = "nvarchar(255)")
+    @Column(columnDefinition = "varchar(255)")
     private String otherCostRemark;
     private String name2;
     private String name3;
