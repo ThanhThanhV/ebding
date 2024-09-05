@@ -71,15 +71,15 @@ cache:
   expries: 5
   expireAfter: write
 nspace:
-  scheduleTopic: ebidding-bsr-service
-  sync-service: md-service
+  scheduleTopic: ebidding-service
+  sync-service: ebidding-md-service
   token: 1
   policy: false
   cache:
     config: ${REDIS_CONFIG}
     expires: 0
     expireAfter: write
-  application: "ebidding-bsr-service"
+  application: "ebidding-service"
   configType: '{"emp_form":{"type":["LEAVE"],"default":"LEAVE"}}'
   configInvolve: '{"emp_form":{"LEAVE":["RESPONSIBLE","OBSERVER"]}}'
   service:
