@@ -12,7 +12,7 @@ REDIS_URL: redis://172.16.101.37:6379
 API_KEY: qas
 ANSI_STATUS: never
 #ROUTE_CONTEXT: http://api.gateway.svc.cluster.local:8082/xdp
-ROUTE_CONTEXT: https://qas-api.xdp.vn/xdp
+ROUTE_CONTEXT: https://dev-api.xdp.vn/xdp
 DATE_FORMAT: yyyy-MM-dd'T'HH:mm:ssZ
 TZ: Asia/Ho_Chi_Minh
 
