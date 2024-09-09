@@ -3142,7 +3142,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
 
         BigDecimal totalPriceEstimate = vspPartService.getCostEstimateByParts(cid, uid, biddingCode, partCodes);
-//        CurrencyDto currency = request.getCurrency(uid, cid, biddingPackageOptional.get().getCurrencyCode(), "/currency/code");
+        CurrencyDto currency = request.getCurrency(uid, cid, biddingPackageOptional.get().getCurrencyCode(), "/currency/code");
         String formatNumber = "0.";
         for (int i = 0; i < currency.getRoundLevel(); i++) {
             formatNumber = formatNumber.concat("0");
