@@ -55,8 +55,8 @@ public class AsyncCommonListener {
                 .refId(file.getId())
                 .build();
         HashMap data = new ObjectMapper().convertValue(downFileFromEODto, HashMap.class);
-        HashMap res = StaticContextAccessor.getBean(EofficeService.class).postDownLoad(event.companyId, data);
-
+//        HashMap res = StaticContextAccessor.getBean(EofficeService.class).postDownLoad(event.companyId, data);
+        HashMap res = new HashMap();
         // if download is failed to check loop, anh sleep to next step
         if (res.containsKey("file")) {
             Document document = StaticContextAccessor.getBean(DocumentRepository.class).findById(file.getId()).orElse(null);

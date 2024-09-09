@@ -50,7 +50,8 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
                 .action("create-booking")
                 .payload(MapperUtils.map(bookingRoom, BookingRoomEOfficeDto.class)).build();
 
-        BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+//        BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+        BookingRoomResponseDto res = new BookingRoomResponseDto();
         if (res.getStatusCode() == 1) {
             bookingRoom.setSessionCode((String) res.getData());
             bookingRoom.setState(BookingRoomStateEnum.BOOKED.getValue());
@@ -98,7 +99,8 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
                 .action("create-booking")
                 .payload(MapperUtils.map(bookingRoom, BookingRoomEOfficeDto.class)).build();
 
-        BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+//        BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+        BookingRoomResponseDto res = new BookingRoomResponseDto();
         if (res.getStatusCode() == 1) {
 
         }
@@ -134,7 +136,8 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
                 .action("cancel-booking")
                 .payload(payload).build();
 
-        BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+//        BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+        BookingRoomResponseDto res = new BookingRoomResponseDto();
         if (res.getStatusCode() == 1) {
             bookingRoom.setState(BookingRoomStateEnum.CANCELED.getValue());
             bookingRoom.setReason(cmd.get("reason"));
@@ -162,7 +165,8 @@ public class BookingRoomService extends BaseService<BookingRoom, String, Booking
                     .action("current-booking")
                     .payload(payload).build();
 
-            BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+//            BookingRoomResponseDto res = eofficeService.postRequestBookingRoom(companyId, bookingRoomEOfficeRequestDto);
+            BookingRoomResponseDto res = new BookingRoomResponseDto();
             if (res.getStatusCode() == 1) return res.getData();
             else return res;
 

@@ -1011,7 +1011,10 @@ public class DocumentService extends BaseService<Document, String, DocumentRepos
                         put("statusCode", 1);
                     }};
                 } else {
-                    res = eofficeService.postSigning(companyId, eOfficePushCommand);
+//                    res = eofficeService.postSigning(companyId, eOfficePushCommand);
+                    res = new HashMap<>() {{
+                        put("statusCode", 1);
+                    }};
                 }
             } catch (Exception ex) {
                 requestHistory.setResponseContent(ex.getMessage());
