@@ -83,6 +83,10 @@ nspace:
   configType: '{"emp_form":{"type":["LEAVE"],"default":"LEAVE"}}'
   configInvolve: '{"emp_form":{"LEAVE":["RESPONSIBLE","OBSERVER"]}}'
   service:
+    bsrMasterData:
+      headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
+      key: ${API_KEY}
+      URL: ${ROUTE_CONTEXT}/eprocure/ebidding-md
     task:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"0"}'
       key: ${API_KEY}
