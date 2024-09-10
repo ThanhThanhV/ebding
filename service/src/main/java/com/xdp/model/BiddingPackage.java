@@ -157,6 +157,7 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     private String modifiedValidityBidsTimeUnit;
 
     //    số đơn hàng = số văn thư, lấy từ đơn hàng
+    @Column(columnDefinition = "varchar(4000)")
     private String divisionRefNos;
 
     //    đơn vị mua hàng
