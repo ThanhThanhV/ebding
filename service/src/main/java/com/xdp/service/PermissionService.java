@@ -108,7 +108,8 @@ public class PermissionService  {
         List<String> groups = new ArrayList<>();
 
         return PermissionResultDto.builder()
-                .full(full)
+//                .full(full)
+                .full(1) //lấy full quyền, không cần check -- nếu cần check quyền thì bỏ comment dòng trên và comment dòng này
                 .allowItems(allowItems)
                 .groups(groups)
                 .follow(follow)
