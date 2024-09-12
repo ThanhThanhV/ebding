@@ -445,6 +445,7 @@ public class VendorSelectionPlanService  {
         vsp.setOtherContent(vspCreateUpdateCommand.getOtherContent());
         vsp.setUpdateBy(actor);
         vsp.setModifiedDate(Date.from(Instant.now()));
+        vsp.setState(vspCreateUpdateCommand.getState());
         return vendorSelectionPlanRepository.save(vsp);
     }
 

@@ -48,6 +48,7 @@ public class VspCreateUpdateCommand implements Serializable {
     private String deliveryTerm;
     private String warrantyPeriod;
     private String otherContent;
+    private String state; //thêm tạm đe chuyển trạng thái
 
     @Valid
     private List<VspPartCreateCommand> parts;
