@@ -34,7 +34,7 @@ public class BiddingDocumentPart extends ExPersistableEntity<String> {
     @Column(columnDefinition = "varchar(255)")
     private String processTime;
     private String coverValue;
-    @Column(columnDefinition = "varchar(500)")
+    @Column(columnDefinition = "varchar(1000)")
     private String coverUnit;
 
     @Override

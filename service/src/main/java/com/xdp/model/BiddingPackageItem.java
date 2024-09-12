@@ -33,7 +33,7 @@ public class BiddingPackageItem extends ExPersistableEntity<String> {
     @Column(columnDefinition = "varchar(4000)")
     private String materialName;
     private String prNumber;
-    @Column(columnDefinition = "varchar(4000)")
+    @Column(columnDefinition = "text")
     private String specifications;
     private String partNo;
     @Column(columnDefinition = "varchar(4000)")

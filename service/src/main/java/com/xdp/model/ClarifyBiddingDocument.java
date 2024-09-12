@@ -31,7 +31,7 @@ public class ClarifyBiddingDocument extends ExPersistableEntity<String> {
     private String type; //2 loại làm rõ HSMT/HSDT
     private Long number; //2 loại làm rõ HSMT/HSDT
     private String biddingCode;
-    @Column(columnDefinition = "varchar(255)")
+    @Column(columnDefinition = "varchar(500)")
     private String biddingName;
     private String vendorId; // id của nhà thầu
     private Date bidSubmissionDate; // thời gian nộp thầu
