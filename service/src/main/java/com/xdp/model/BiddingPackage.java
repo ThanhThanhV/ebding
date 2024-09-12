@@ -64,14 +64,14 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     private BigDecimal totalAmount;
 
     //    giá trị gói thầu bằng chữ
-    @Column(columnDefinition = "varchar(4000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String totalAmountInWord;
 
     //    giá dự toán của gói thầu
     private BigDecimal estimatedCost;
 
     //    giá dự toán của gói thầu bằng chữ
-    @Column(columnDefinition = "varchar(4000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String estimatedCostInWord;
 
     //    goi thau duoc chia thanh nhieu goi
@@ -84,6 +84,7 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     private String state;
 
     //    danh sach ma don hang
+    @Column(columnDefinition = "varchar(4000)")
     private String prNumbers;
 
     //    mã loại tiền tệ
@@ -93,21 +94,21 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     private Integer executionTerm;
 
     //    don vi thoi gian thuc hien hop dong => BỎ
-    @Column(columnDefinition = "varchar(1000)")
+    @Column(columnDefinition = "varchar(255)")
     private String executionTimeUnit;
 
     //    thoi han bao hanh => BỎ
     private Integer warrantyTerm;
 
     //    don vi thoi gian cua thoi han bao hanh => BỎ
-    @Column(columnDefinition = "varchar(1000)")
+    @Column(columnDefinition = "varchar(255)")
     private String warrantyTimeUnit;
 
     //    thoi han giao hang => BO
     private Integer deliverTerm;
 
     //    don vi thoi gian của  thoi han giao hang => BO
-    @Column(columnDefinition = "varchar(1000)")
+    @Column(columnDefinition = "varchar(255)")
     private String deliverTimeUnit;
 
     //    thoi han giao hang
@@ -123,11 +124,11 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     private String durationOfContract;
 
     //    nguồn vốn
-    @Column(columnDefinition = "varchar(4000)")
+    @Column(columnDefinition = "varchar(2000)")
     private String fundResource;
 
     //    loại hợp đồng
-    @Column(columnDefinition = "varchar(1000)")
+    @Column(columnDefinition = "varchar(255)")
     private String contractType;
 
     //    thời gian đóng thầu
@@ -161,11 +162,11 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     private String divisionRefNos;
 
     //    đơn vị mua hàng
-    @Column(columnDefinition = "varchar(1000)")
+    @Column(columnDefinition = "varchar(255)")
     private String buyerUnit;
 
     //    lí do
-    @Column(columnDefinition = "varchar(4000)")
+    @Column(columnDefinition = "varchar(255)")
     private String reason;
 
     //    so lan gia han
@@ -175,7 +176,7 @@ public class BiddingPackage extends ExPersistableEntity<String> {
     private Date biddingDocumentReleaseDate;
 
     // loai goi thau: vat tu - supply, dich vu -service
-    @Column(columnDefinition = "varchar(1000)")
+    @Column(columnDefinition = "varchar(255)")
     private String biddingForm;
 
     // so luong nha thau da nop ho so du thau => số lượng nhà thầu đã nộp hồ sơ dự thầu

@@ -667,7 +667,8 @@ public class BiddingPackageService  {
 
         // share to create-by
         List<String> prNumers = List.of(biddingPackage.getPrNumbers().split(","));
-        shareForOwerInPr(companyId, biddingPackage.getCode(), new HashSet<>(prNumers));
+        //comment để bỏ phân quyền, cần thì un-commment
+//        shareForOwerInPr(companyId, biddingPackage.getCode(), new HashSet<>(prNumers));
 
         // update package to PR
         StaticContextAccessor.getBean(PurchaseRequisitionService.class).updateBiddingPackageCodeToPr(companyId, prNumers);

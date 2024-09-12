@@ -44,7 +44,7 @@ public class Document extends ExPersistableEntity<String> {
     private String approvalFileId; // tham chiếu tới id của file sau download từ eo (có thể có hoặc k do có download bất đồng bộ)
     private String session; // session ký eoffice
     private String type; // loại văn bản tờ trình, quyết định, báo cáo, ...
-    @Column(columnDefinition = "varchar(4000)", length = 4000)
+    @Column(columnDefinition = "text")
     private String payload; // ngày ký, số văn thư
     private String notes;
     private String code; // mã văn thư tương dương symbol
