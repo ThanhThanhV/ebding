@@ -80,7 +80,7 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
                 "or (lower(d.biddingName) like concat ('%', lower(:letter), '%') or COALESCE(:letter, '#') = '#')) " +
             "and (d.createDate BETWEEN :start AND :end) " +
             "and (d.biddingCode IN :biddingCode OR COALESCE(:biddingCode, '#') = '#') " +
-            "and (d.status IN :status OR COALESCE(:status, 9) = 9) " +
+//            "and (d.status IN :status OR COALESCE(:status, 9) = 9) " +
             "  and ((s.grantType = 'User' and s.grantId in (:userIds)) " +
             "      or (s.grantType = 'Group' and s.grantId in (:groups)) " +
             "      or (s.grantType = 'Org' and s.grantId like concat('/', :orgId, '/')) " +
@@ -88,8 +88,11 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "order by d.createDate desc " +
             "")
     Page filterAndFindWithoutPostDate(String letter, Date start, Date end,
-                                      Set<String> biddingCode, Set<Integer> status,
-                                      Integer full, List<String> userIds, List<String> groups, int follow, String orgId,
+                                      Set<String> biddingCode,
+//                                      Set<Integer> status,
+                                      Integer full,
+                                      List<String> userIds,
+                                      List<String> groups, int follow, String orgId,
                                       Pageable pageable);
 
     @Query(value = "SELECT d " +
