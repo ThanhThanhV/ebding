@@ -60,7 +60,7 @@ public class PurchaseRequisitionItemService  {
     public Page<PurchaseRequisitionItemDto> filterAvailablePrItems(
             Long companyId, Set<String> prIds, Set<String> ignoreIds, String query, Pageable pageable){
         Page<PurchaseRequisitionItemInterface> page = purchaseRequisitionItemRepository.findAvailablePrItem(
-                companyId, prIds, null, ignoreIds, query, pageable
+                companyId, prIds, null,  query, pageable
         );
 
         List<PurchaseRequisitionItemDto> prItemDtos = MapperUtils.map(page.getContent(), PurchaseRequisitionItemDto.class);

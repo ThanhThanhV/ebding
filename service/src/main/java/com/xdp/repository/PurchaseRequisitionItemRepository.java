@@ -57,7 +57,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
             "and pr.id in (:prIds) " +
             "and puri.status = 1 " +
             "and (puri.id in (:prItemIds) or COALESCE(:prItemIds, '#') = '#') " +
-            "and (puri.id not in (:ignoreIds) or COALESCE(:ignoreIds, '#') = '#') " +
+//            "and (puri.id not in (:ignoreIds) or COALESCE(:ignoreIds, '#') = '#') " +
             "and (((lower(puri.material_code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
             "or (lower(puri.material_name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))" +
             "and pr.status = 1) r where r.remain_quantity > 0",
@@ -83,7 +83,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                     "and puri.status = 1 " +
                     "and pr.id in (:prIds) " +
                     "and (puri.id in (:prItemIds) or COALESCE(:prItemIds, '#') = '#') " +
-                    "and (puri.id not in (:ignoreIds) or COALESCE(:ignoreIds, '#') = '#') " +
+//                    "and (puri.id not in (:ignoreIds) or COALESCE(:ignoreIds, '#') = '#') " +
                     "and (((lower(puri.material_code)) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
                     "or (lower(puri.material_name) like concat('%', lower(:query), '%') or COALESCE(:query, '#') = '#'))" +
                     "and pr.status = 1) r where r.remain_quantity > 0",
@@ -92,7 +92,7 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
     Page<PurchaseRequisitionItemInterface> findAvailablePrItem(@Param("companyId") Long companyId,
                                                                @Param("prIds") Set<String> prIds,
                                                                @Param("prItemIds") Set<String> prItemIds,
-                                                               @Param("ignoreIds") Set<String> ignoreIds,
+//                                                               @Param("ignoreIds") Set<String> ignoreIds,
                                                                @Param("query") String query,
                                                                Pageable pageable);
 
