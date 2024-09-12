@@ -96,14 +96,14 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
                                                                Pageable pageable);
 
 
-    @Query(value = "select r.id as id, r.purchase_requisition_id as purchaseRequisitionId, r.company_id as companyId, r.pr_number as prNumber, r.material_code as materialCode, " +
-            "r.material_name as materialName, r.part_number as partNumber, r.manufacturer, r.specifications, " +
+    @Query(value = "select r.id as id, r.purchase_requisition_id as purchaseRequisitionId, r.company_id as companyId, r.pr_number as prNumber, " +
+            "r.material_code as materialCode, r.material_name as materialName, r.part_number as partNumber, r.manufacturer, r.specifications, " +
             "r.remain_quantity as quantity, r.unit, r.valuation_price as valuationPrice, r.currency_code as currencyCode, r.tax_amount as taxAmount, " +
             "r.total_amount as totalAmount, r.equivalent_manufacturer as equivalentManufacturer, r.purpose, " +
             "r.remark, r.price_per_unit as pricePerUnit, r.pre_tax_amount as preTaxAmount, " +
             "r.per_unit as perUnit, r.item_number as itemNumber, r.division_ref_no as divisionRefNo, r.status, " +
             "r.create_by as createBy, r.create_date as createDate, r.update_by as updateBy, r.modified_date as modifiedDate, r.version " +
-            "from (select isnull(p1.remain_quantity, puri.quantity) as remain_quantity, puri.* " +
+            "from (select COALESCE(p1.remain_quantity, puri.quantity) as remain_quantity, puri.* " +
             "from {h-schema}purchase_requisition_item puri " +
             "left join ( " +
             "   SELECT *, CAST((quantity - used_quantity) as INTEGER) as remain_quantity from ( " +
@@ -120,9 +120,11 @@ public interface PurchaseRequisitionItemRepository extends BaseRepo<PurchaseRequ
             "on p1.id = puri.id " +
             "join {h-schema}purchase_requisition pr on puri.purchase_requisition_id = pr.id " +
             "where pr.company_id = :companyId " +
-            "and puri.status = 1" +
+            "and puri.status = 1 " +
             "and puri.id in (:prItemIds) " +
-            "and pr.status = 1) r", nativeQuery = true)
+            "and pr.status = 1) r",
+            nativeQuery = true)
+
     List<PurchaseRequisitionItemInterface> findAvailablePrItemLimit(@Param("companyId") Long companyId,
                                                                     @Param("prItemIds") List<String> prItemIds);
 
