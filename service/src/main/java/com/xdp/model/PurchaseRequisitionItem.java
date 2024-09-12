@@ -30,11 +30,11 @@ public class PurchaseRequisitionItem extends ExPersistableEntity<String> {
     private String id;
     private String purchaseRequisitionId;
     private String materialCode;
-    @Column(columnDefinition = "varchar(4000)")
+    @Column(columnDefinition = "text")
     private String materialName;
     private String partNumber;
     private String manufacturer;
-    @Column(columnDefinition = "varchar(4000)")
+    @Column(columnDefinition = "text")
     private String specifications;
     private BigDecimal quantity;
     private String unit;
@@ -45,7 +45,7 @@ public class PurchaseRequisitionItem extends ExPersistableEntity<String> {
     private String equivalentManufacturer;
     @Column(columnDefinition = "varchar(255)")
     private String purpose;
-    @Column(columnDefinition = "varchar(255)")
+    @Column(columnDefinition = "text")
     private String remark;
     private BigDecimal pricePerUnit;
     private BigDecimal preTaxAmount;
