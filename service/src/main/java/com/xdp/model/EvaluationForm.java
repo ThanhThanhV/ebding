@@ -29,10 +29,10 @@ public class EvaluationForm extends ExPersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
     private String code;
-    @Column(columnDefinition = "varchar(255)")
+    @Column(columnDefinition = "varchar(1000)")
     private String name;
     private String biddingCode;
-    @Column(columnDefinition = "varchar(255)")
+    @Column(columnDefinition = "varchar(500)")
     private String biddingName;
     private String biddingType;
     private String biddingMethod;

@@ -33,11 +33,15 @@ public class TenderNotice extends ExPersistableEntity<String> {
     private String typeTenderNotice;
     @Column(columnDefinition = "varchar(255)")
     private String biddingCode;
-    @Column(columnDefinition = "varchar(255)")
+    @Column(columnDefinition = "text")
     private String biddingName;
     @Column(columnDefinition = "varchar(255)")
     private String typeBidding;
-    @Column(columnDefinition = "varchar(4000)")
+    @Column(columnDefinition = "varchar(50)")
+    private String biddingId;
+    @Column(columnDefinition = "varchar(50)")
+    private String tenderNoticeState;
+    //    @Column(columnDefinition = "varchar(4000)")
     private String name; //tên dự án/dự toán mua sắm
     private String typeContract; // loại hợp đồng
     @Column(columnDefinition = "varchar(255)")
@@ -51,7 +55,7 @@ public class TenderNotice extends ExPersistableEntity<String> {
     private String startSelectVendorDate; // thời gian tổ chức lựa chọn nhà thầu
     private String selectVendorType; //hình thức lựa chọn nhà thầu
     private String selectVendorMethod; // phương thức lựa chọn nhà thầu
-    @Column(columnDefinition = "varchar(2000)")
+    @Column(columnDefinition = "text")
     private String sourceFund;// Nguồn vốn
     @Column(columnDefinition = "varchar(255)")
     private String releasePrepareBiddingDocumentDate; // thời gian phát hành và chuẩn bị
@@ -60,21 +64,21 @@ public class TenderNotice extends ExPersistableEntity<String> {
     private Date openBiddingDate;
     private Date closeNewBiddingDate;
     private Date openNewBiddingDate;
-    @Column(columnDefinition = "varchar(1000)")
+    @Column(columnDefinition = "text")
     private String contact;
     private String email;
     private String phone;
     private String fax;
     private Long biddingDocumentFee; // giá bán 1 bộ HSMT/HSYC
     private String biddingDocumentFeeUnit;
-    @Column(columnDefinition = "varchar(1000)")
+    @Column(columnDefinition = "text")
     private String releaseBiddingDocumentLocation; // địa điểm phát hành
     @Column(columnDefinition = "varchar(255)")
     private String bidCoverValue; // giá trị bảo đảm
     private String timeCoverValue; // hiệu lực đảm bảo dự thầu
-    @Column(columnDefinition = "varchar(1000)")
+    @Column(columnDefinition = "text")
     private String noticeForm; // Mẫu thông báo
-    @Column(columnDefinition = "varchar(1000)")
+    @Column(columnDefinition = "text")
     private String noticeTitle; // Tiêu đề
     @Column(columnDefinition = "text")
     private String noticeContent; // nội dung

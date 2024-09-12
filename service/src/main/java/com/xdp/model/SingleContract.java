@@ -152,7 +152,7 @@ public class SingleContract extends ExPersistableEntity<String> {
     private String warehouse; // kho nhập
     private String incontermType; // kho nhập
     private String incontermVersion; // kho nhập
-    @Column(columnDefinition = "varchar(500)")
+    @Column(columnDefinition = "varchar(1000)")
     private String locationRecieve; // kho nhập
     @Column(columnDefinition = "varchar(500)")
     private String contactWareHouse; // kho nhập
@@ -165,6 +165,7 @@ public class SingleContract extends ExPersistableEntity<String> {
     private Date signDay; // ngày kí
     private String letterNumber; // số công văn
     private String promulgateNumber; // số công văn
+    @Column(columnDefinition = "text")
     private String attachments;
     private String state;
     private String syncStatus;

@@ -36,5 +36,7 @@ public class StateHistory extends PersistableEntity<String> {
     private Date executedAt; // thời gian thực hiện
     @Column(columnDefinition = "varchar(1001)")
     private String content; // thời gian thực hiện
+    @Column(columnDefinition = "varchar(2000)")
+    private String request;
 
 }

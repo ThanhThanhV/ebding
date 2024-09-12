@@ -47,6 +47,12 @@ public class HandleSituationDetail extends ExPersistableEntity<String> {
     //    kien nghi
     @Column(columnDefinition = "varchar(500)")
     private String propose;
+    @Column(columnDefinition = "varchar(50)")
+    private String reOfferExpirationTime;
+    @Column(columnDefinition = "varchar(50)")
+    private String reOfferPlan;
+    @Column(columnDefinition = "varchar(50)")
+    private String vendor;
     //    thoi gian dam phan
     private Date negotiationTime;
     //    noi dung dam phan
