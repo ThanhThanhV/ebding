@@ -67,7 +67,7 @@ public class BiddingReport extends ExPersistableEntity<String> {
 
     private String contractType;
 
-    @Column(columnDefinition = "varchar(2000)", length = 2000)
+    @Column(columnDefinition = "text")
     private String evaluationResult; // Nội dung đánh giá
 
     private String task;

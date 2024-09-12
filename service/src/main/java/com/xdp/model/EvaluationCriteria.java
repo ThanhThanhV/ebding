@@ -30,13 +30,13 @@ public class EvaluationCriteria extends ExPersistableEntity<String> {
     private String id;
     private String evaluationTypeId;
     private String evaluationId;
-    @Column(columnDefinition = "varchar(1000)")
+    @Column(columnDefinition = "varchar(2000)")
     private String description; //mô tả
-    @Column(columnDefinition = "varchar(1000)")
+    @Column(columnDefinition = "varchar(2000)")
     private String request; //yêu cầu
     @Column(columnDefinition = "varchar(4000)")
     private String evaluationContent;//nội dung đánh giá
-    @Column(columnDefinition = "varchar(1000)")
+    @Column(columnDefinition = "varchar(2000)")
     private String evaluationRequest;//nội dung yêu cầu
     @Column(columnDefinition = "varchar(1000)")
     private String requirementContent; //nội dung kiểm tra

@@ -74,7 +74,7 @@ public class BidOpenRequestReport extends ExPersistableEntity<String> {
     private String description;
 
     //    kien nghi/li do mo thau
-    @Column(columnDefinition = "varchar(500)")
+    @Column(columnDefinition = "varchar(4000)")
     private String reason;
 
 //    id cua to chuyen gia

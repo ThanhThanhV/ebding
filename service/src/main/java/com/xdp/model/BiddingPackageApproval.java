@@ -60,7 +60,7 @@ public class BiddingPackageApproval extends ExPersistableEntity<String> {
     private String legalBase;
 
     //    can cu bo sung
-    @Column(columnDefinition = "varchar(500)")
+    @Column(columnDefinition = "varchar(2000)")
     private String additionalGrounds;
 
 //    trang thai

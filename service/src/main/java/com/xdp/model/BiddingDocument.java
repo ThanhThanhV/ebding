@@ -34,7 +34,7 @@ public class BiddingDocument extends ExPersistableEntity<String> {
     private String code;
     private Date biddingDocumentReleaseDate;
     private String numberDecision;
-    @Column(columnDefinition = "varchar(255)")
+    @Column(columnDefinition = "varchar(400)")
     private String biddingDocumentName;
     @Column(columnDefinition = "varchar(500)")
     private String biddingType; //Hình thức lựa chọn nhà thầu
@@ -52,8 +52,9 @@ public class BiddingDocument extends ExPersistableEntity<String> {
     private String warrantyUnit;// cho HSYC // đơn vị thời hạn bảo hành
     @Column(columnDefinition = "varchar(500)")
     private String serviceLocation;// cho HSYC // địa điểm giao hàng (cả cho mời chào giá)
+    @Column(columnDefinition = "varchar(1000)")
     private String bidCoverValue; // đảm bảo sự thầu
-    @Column(columnDefinition = "varchar(255)")
+    @Column(columnDefinition = "varchar(400)")
     private String bidCoverUnit;
     private Long bidEffectiveCoverTime; // hiệu lực đảm bảo dự thầu, hiệu lực báo giá (cả cho mời chào giá)
     private String bidEffectiveCoverUnit; // đơn vị hiệu lực báo giá (cả cho mời chào giá)
@@ -61,16 +62,16 @@ public class BiddingDocument extends ExPersistableEntity<String> {
     private String multiPartBidding; // gói thầu đc chia thành nhiều phần
     @Column(columnDefinition = "varchar(255)")
     private String conductSurvey; // tổ chức khảo sát hiện trường
-    @Column(columnDefinition = "varchar(255)")
+    @Column(columnDefinition = "varchar(400)")
     private String alternativeTechnicalPlan; //nộp phương án kỹ thuật
     private Date closedBiddingDate;
     private Date openedBiddingDate;
     @Column(columnDefinition = "varchar(255)")
     private String specialSubvendor;
-    @Column(columnDefinition = "varchar(4000)")
+    @Column(columnDefinition = "varchar(1000)")
     private String rangeWorkingForSubvendor;
     private String evaluationId; // tiêu chuẩn đánh giá
-    @Column(columnDefinition = "varchar(4000)")
+    @Column(columnDefinition = "varchar(255)")
     private String rangeWorking; // phạm vi công việc
     private String state;
     private String vendorSelectionId;

@@ -36,5 +36,6 @@ public class AppraisalContent extends ExPersistableEntity<String> {
     //    Ý kiến thẩm định về thời gian trong quá trình tổ chức lựa chọn nhà thầu *
     //    Ý kiến thẩm định về đăng tải thông tin  *
     //    Ý kiến thẩm định về nội dung đánh giá hồ sơ dự thầu, thương thảo hợp đồng *
+    @Column(columnDefinition = "varchar(500)")
     private String appraisalComment;
 }
