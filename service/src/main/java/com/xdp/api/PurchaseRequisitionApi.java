@@ -108,7 +108,7 @@ public class PurchaseRequisitionApi {
     public ResponseEntity findAvailablePrByType(@RequestHeader("cid") Long companyId,
                                                 @RequestHeader("uid") String userId,
                                                 @PathVariable("prType") String prType) {
-        return ResponseUtils.handlerSuccess(purchaseRequisitionService.findAvailablePrByType(companyId, userId, prType, 1));
+        return ResponseUtils.handlerSuccess(purchaseRequisitionService.findAvailablePrByType(companyId, userId, prType, 0));
     }
 
     @GetMapping("/available-all/{prType}")

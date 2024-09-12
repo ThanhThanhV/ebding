@@ -21,7 +21,7 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/single-contract")
-public class SingleContractApi extends BaseApi<SingleContract, String> {
+public class    SingleContractApi extends BaseApi<SingleContract, String> {
     private final SingleContractService service;
 
     @Value("${nspace.application:bidding-service}")

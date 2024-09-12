@@ -517,17 +517,17 @@ public class PurchaseRequisitionService  {
         pr.setCostEstimateProcessing(costEstimateProcessing);
 
         // create grantGroup
-        String groupCode = String.format("%s.%s.%s", "NULL", PurchaseRequisition.class.getSimpleName(), pr.getPrNumber());
-        HashMap<String, Object> grantGroupDto = new HashMap<>() {{
-            put("userId", actor);
-            put("code", groupCode);
-            put("type", "org");
-            put("name", pr.getPrNumber());
-        }};
-        JsonObject res = userService.createGroup(companyId, grantGroupDto);
-        if (res != null) {
-            pr.setGrantGroupId(res.getLong("id"));
-        }
+//        String groupCode = String.format("%s.%s.%s", "NULL", PurchaseRequisition.class.getSimpleName(), pr.getPrNumber());
+//        HashMap<String, Object> grantGroupDto = new HashMap<>() {{
+//            put("userId", actor);
+//            put("code", groupCode);
+//            put("type", "org");
+//            put("name", pr.getPrNumber());
+//        }};
+//        JsonObject res = userService.createGroup(companyId, grantGroupDto);
+//        if (res != null) {
+//            pr.setGrantGroupId(res.getLong("id"));
+//        }
 
         return purchaseRequisitionRepository.save(pr);
     }
