@@ -107,7 +107,7 @@ public class BiddingPackageItemService  {
 
         for(Map.Entry<String, BigDecimal> entry : orgItems.entrySet()) {
             if (usedItems.containsKey(entry.getKey())) {
-                resultItems.put(entry.getKey(), entry.getValue().subtract(resultItems.get(entry.getKey())));
+                resultItems.put(entry.getKey(), entry.getValue().subtract(resultItems.get(entry.getKey()) != null ? resultItems.get(entry.getKey()) : BigDecimal.ZERO));
             }
             else {
                 resultItems.put(entry.getKey(), entry.getValue());

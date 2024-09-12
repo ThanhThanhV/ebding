@@ -127,7 +127,7 @@ public class CustomBiddingPackageRepositoryImpl implements CustomBiddingPackageR
             _queryTotal.setParameter(item.getKey(), item.getValue());
         }
 
-        List<BiddingPackage> dataList = _query.getResultList();
+        List dataList = _query.getResultList();
 
         long countResult = (long) _queryTotal.getSingleResult();
         int i = (int) countResult;
