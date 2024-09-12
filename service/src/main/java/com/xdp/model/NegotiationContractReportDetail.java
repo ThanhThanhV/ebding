@@ -45,7 +45,7 @@ public class NegotiationContractReportDetail extends ExPersistableEntity<String>
     @Column(columnDefinition = "varchar(500)")
     private String negotiationVendorName;
     ; // thành phần đàm phán 1 2 3 --> lưu json
-    @Column(columnDefinition = "text")
+    @Column(columnDefinition = "varchar(4000)")
     private String negotiationVendor; // thành phần đàm phán 1 2 3 --> lưu json
     private Date negotiationDate; //1 2
     @Column(columnDefinition = "text")
@@ -54,6 +54,7 @@ public class NegotiationContractReportDetail extends ExPersistableEntity<String>
     private String selectionPlanId; // phạm vi công việc
     @Column(columnDefinition = "text")
     private String reportContent; // nội dung biên bản
+    @Column(columnDefinition = "varchar(4000)")
     private String totalPrice; // nội dung biên bản
     @Column(columnDefinition = "varchar(500)")
     private String negotiationDecision; // số công văn đàm phán --> lưu json

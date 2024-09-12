@@ -45,7 +45,7 @@ public class RequestHistory extends PersistableEntity<String> {
     private String refType;
     @Column(columnDefinition = "varchar(1000)")
     private String title;
-    @Column(columnDefinition = "varchar(1000)")
+    @Column(columnDefinition = "text")
     private String content;
     private String authorLevel;
     private String biddingPackageCode;

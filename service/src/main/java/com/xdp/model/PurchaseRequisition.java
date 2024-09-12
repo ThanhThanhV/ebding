@@ -63,7 +63,7 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
     @Column(columnDefinition = "varchar(4000)")
     private String financialSources;
 //    mục đính
-    @Column(columnDefinition = "varchar(255)")
+    @Column(columnDefinition = "text")
     private String purpose;
     @Column(columnDefinition = "text")
     private String baseProposition;
@@ -82,7 +82,7 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
     private BigDecimal exchangeRate;
     // ngày tỷ giá
     private Date exchangeRateDate;
-    @Column(columnDefinition = "varchar(255)")
+    @Column(columnDefinition = "varchar(4000)")
     private String remark;
     //    tax information
     private BigDecimal totalBaseAmount;
@@ -93,7 +93,7 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
     private BigDecimal generalTaxAmount;
     private BigDecimal logisticCostAmount;
     private String contractType;
-    @Column(columnDefinition = "varchar(255)")
+    @Column(columnDefinition = "text")
     private String generalComment;
     private String processState;
     private String costEstimateRefNo; // số bảng dự toán

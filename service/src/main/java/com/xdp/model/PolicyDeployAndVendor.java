@@ -38,7 +38,7 @@ public class PolicyDeployAndVendor extends ExPersistableEntity<String> {
     @Column(columnDefinition = "varchar(255)")
     private String reportNumber;
     private Date reportDate;
-    @Column(columnDefinition = "varchar(255)")
+    @Column(columnDefinition = "text")
     private String reason;
     private String policyDeployId;
     private String taxIdentificationNumber;

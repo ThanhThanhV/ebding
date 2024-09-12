@@ -36,10 +36,10 @@ public class RequestForQuotationItem extends ExPersistableEntity<String> {
     private BigDecimal prItemNumber;
     private String materialCode;
     //   short text
-    @Column(columnDefinition = "varchar(255)")
+    @Column(columnDefinition = "varchar(4000)")
     private String name;
     //   long text
-    @Column(columnDefinition = "varchar(255)")
+    @Column(columnDefinition = "varchar(4000)")
     private String description;
     @Column(columnDefinition = "varchar(255)")
     private String remark;

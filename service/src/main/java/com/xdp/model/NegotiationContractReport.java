@@ -36,6 +36,35 @@ public class NegotiationContractReport extends ExPersistableEntity<String> {
     private String vendorSelectionMethod;//phương thức lựa chọn nhà thầu
     @Column(columnDefinition = "varchar(500)")
     private String vendorSelectionType;//hình thức lựa chọn nhà thầu
+    @Column(columnDefinition = "varchar(255)")
+    private String budgetAdjust;
+    @Column(columnDefinition = "varchar(255)")
+    private String budgetAdjustComment;
+    @Column(columnDefinition = "varchar(255)")
+    private String budgetAdjustContent;
+    @Column(columnDefinition = "varchar(255)")
+    private String budgetAdjustDecision;
+    @Column(columnDefinition = "varchar(255)")
+    private String clarifyContent;
+    @Column(columnDefinition = "varchar(255)")
+    private String clarifyDetail;
+    @Column(columnDefinition = "varchar(255)")
+    private String contact;
+    @Column(columnDefinition = "varchar(255)")
+    private String estimateBudgetAdjustUnit;
+    @Column(columnDefinition = "varchar(255)")
+    private String estimateBudgetAdjustValue;
+    private String negoRequest;
+    private String negotiationDecision;
+    private String partCode;
+    private String relateContent;
+    private String reportContent;
+    private String requestComment;
+    private String requestContent;
+    private String selectionPlanId;
+    private String situationReport;
+    private String tenderNoticeContent;
+    @Column(columnDefinition = "varchar(255)")
     private String priceBidding;//giá gói thầu
     @Column(columnDefinition = "varchar(500)")
     private String typeContract;// loại hợp đồng
@@ -49,7 +78,7 @@ public class NegotiationContractReport extends ExPersistableEntity<String> {
     @Column(columnDefinition = "text")
     private String teamSign; // thống nhất kí tên --> lưu json
     private String vendorCode; // thống nhất kí tên --> lưu json
-    @Column(columnDefinition = "varchar(500)")
+    @Column(columnDefinition = "varchar(4000)")
     private String negotiationBuyer; //thành phần tham gia 2 --> lưu json
     @Column(columnDefinition = "varchar(500)")
     private String negotiationVendorName;
