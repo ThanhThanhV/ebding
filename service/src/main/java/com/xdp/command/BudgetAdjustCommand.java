@@ -18,7 +18,7 @@ import java.util.List;
 @NoArgsConstructor
 @Log4j2
 public class BudgetAdjustCommand {
-    private Boolean checkBudgetAdjust;
+    private String checkBudgetAdjust;
     private  List<NegotiationVendorDto> budgetAdjustVendor; // điều chỉnh dự toán --> lưu json
     private String budgetAdjustComment; // ý kiến điều chỉnh dự toán
     private String budgetAdjustContent; // nội dung điều chỉnh dự toán
