@@ -71,7 +71,7 @@ public class NegotiationContractReportDetail extends ExPersistableEntity<String>
     @Column(columnDefinition = "varchar(500)")
     private String negoRequest; // Kiến nghị --> lưu json
     @Column(columnDefinition = "varchar(500)")
-    private Boolean checkBudgetAdjust;
+    private String checkBudgetAdjust;
     private String budgetAdjustVendor; // điều chỉnh dự toán --> lưu json
     @Column(columnDefinition = "varchar(500)")
     private String budgetAdjustComment; // ý kiến điều chỉnh dự toán

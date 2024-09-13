@@ -46,7 +46,7 @@ public class NegotiationContractReportDetailDto {
     private BigDecimal totalSale;
     private String handleSituation; // xử lí tình huôngs
     private Boolean success; // xử lí tình huôngs
-    private Boolean checkBudgetAdjust;
+    private String checkBudgetAdjust;
     private String allVendorQuote;
     private String executedContract;
     private String prDecision;
