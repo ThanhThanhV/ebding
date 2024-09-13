@@ -104,12 +104,13 @@ public interface TenderNoticeRepository extends JpaRepository<TenderNotice, Stri
             "and (d.type = :type OR COALESCE(:type, '#') = '#')" +
             "and (d.selectVendorType IN :selectVendorType) " +
             "and (d.biddingCode IN :biddingCode OR COALESCE(:biddingCode, '#') = '#') " +
-            "and (d.status IN :status OR COALESCE(:status, 9) = 9) " +
+            "and (:status IS NULL OR d.status IN :status) " +
             "order by d.createDate desc " +
             "")
-    Page filterAndFindWithoutPostDateLanguage(String letter, Date start, Date end,
+Page filterAndFindWithoutPostDateLanguage(String letter, Date start, Date end,
                                       Set<String> selectVendorType, String type,
-                                      Set<String> biddingCode, Set<Integer> status,
+                                      Set<String> biddingCode,
+                                          List<Integer> status,
                                       Pageable pageable);
 
     // @@@FIXME: cần sửa lại cho trường hợp gói thầu ko có thông báo, dành cho chỉ định nhà thầu
