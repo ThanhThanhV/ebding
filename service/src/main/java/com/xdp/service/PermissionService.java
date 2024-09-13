@@ -112,7 +112,8 @@ public class PermissionService  {
                 .full(1) //lấy full quyền, không cần check -- nếu cần check quyền thì bỏ comment dòng trên và comment dòng này
                 .allowItems(allowItems)
                 .groups(groups)
-                .follow(follow)
+                .follow(1)
+//                .follow(follow) //lấy full quyền, không cần check -- nếu cần check quyền thì bỏ comment dòng trên và comment dòng này
                 .org(organization)
                 .build();
     }

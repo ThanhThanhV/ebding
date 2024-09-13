@@ -229,9 +229,13 @@ public class BiddingDocumentService extends BaseService<BiddingDocument, String,
         PermissionResultDto perm = permissionService.checkPermission(cid, uid, BiddingDocument.class.getSimpleName());
 
         Page<BiddingDocument> list = repository.filterAndFind(
-                cid, letter, start, end
-                , filter.getBiddingIds(), filter.getTypeDocument(), filter.getCreateBy(),
-                filter.getState(), filter.getBiddingType(), filter.getBiddingMethod(),
+                cid, letter, start, end,
+                !filter.getBiddingIds().isEmpty() ? filter.getBiddingIds() : null ,
+                filter.getTypeDocument() != null ? filter.getTypeDocument() : null,
+                !filter.getCreateBy().isEmpty() ? filter.getCreateBy() : null,
+                !filter.getState().isEmpty() ? filter.getState() : null,
+                !filter.getBiddingType().isEmpty() ? filter.getBiddingType() : null,
+                !filter.getBiddingMethod().isEmpty() ? filter.getBiddingMethod() : null,
                 perm.getFull(), perm.getAllowItems(), perm.getGroups(), perm.getFollow(), perm.getOrg(),
                 pageable
         );
