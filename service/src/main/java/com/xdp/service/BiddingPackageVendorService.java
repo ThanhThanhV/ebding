@@ -1075,6 +1075,26 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         return Boolean.TRUE;
     }
 
+    public Boolean verifyFromMD(Long companyId, String userId, Object payload) {
+        VendorDto vendor = MapperUtils.map(payload, VendorDto.class);
+
+        List<BiddingPackageVendor> biddingPackageVendors = repository.findByTaxIdentificationNumberAndStateInAndStatus(vendor.getTaxIdentificationNumber(), List.of(BpVendorStateEnum.NO_CONTRACTOR.getValue(), BpVendorStateEnum.NO_ACCOUNT.getValue()), ENTITY_ACTIVE);
+
+        if (biddingPackageVendors.size() > 0) {
+            for (BiddingPackageVendor biddingPackageVendor : biddingPackageVendors) {
+                biddingPackageVendor.setCode(vendor.getCode());
+                biddingPackageVendor.setShortName(vendor.getShortName());
+                biddingPackageVendor.setFormalName(vendor.getFormalName());
+                biddingPackageVendor.setAddressVendor(vendor.getAddress());
+                biddingPackageVendor.setState(BpVendorStateEnum.NO_ACCOUNT.getValue());
+                biddingPackageVendor.setUpdateBy(userId);
+            }
+            repository.saveAll(biddingPackageVendors);
+        }
+
+        return Boolean.TRUE;
+    }
+
 
     // HashMap<String, List<String>> partCodes: eg: {vendor1: [1,2], vendor2: [3], ..}
     public List<BiddingPackageVendor> updateSituation(String biddingPackageCode, List<String> vendorCodes, String groupVersion, String situation, String situationState, HashMap<String, List<String>> partCodes) {
