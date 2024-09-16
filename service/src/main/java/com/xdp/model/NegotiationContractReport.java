@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -21,13 +22,18 @@ import java.util.Date;
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = false)
 @Table(name = "negotiation_contract_report")
-@SQLDelete(sql = "UPDATE {h-schema}negotiation_contract_report  SET status = 0 WHERE id=? AND version = ?")
+@SQLDelete(sql = "UPDATE {h-schema}negotiation_contract_report  SET status = 0 WHERE uuid=? AND version = ?")
 @Where(clause="status <> 0")
-public class NegotiationContractReport extends ExPersistableEntity<String> {
+public class NegotiationContractReport extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
     @GeneratedValue(generator = "uuid")
     @GenericGenerator(name = "uuid", strategy = "uuid")
-    private String id;
+    private String uuid;
+
+    @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
+    @GeneratedValue(generator = "id")
+    private Long id;
+
     private String type; // loại công văn đàm phán, biên bản đàm phán hợp đồng, báo cáo kết quả đàm phán 1 2
     private String biddingCode;
     @Column(columnDefinition = "varchar(500)")
@@ -74,7 +80,7 @@ public class NegotiationContractReport extends ExPersistableEntity<String> {
     private String expertTeam; // tổ chuyên gia --> lưu json
     @Column(columnDefinition = "text")
     private String decision; // cơ sở pháp lý --> lưu json
-    private String state;
+    private String biddingState;
     @Column(columnDefinition = "text")
     private String teamSign; // thống nhất kí tên --> lưu json
     private String vendorCode; // thống nhất kí tên --> lưu json
@@ -92,4 +98,9 @@ public class NegotiationContractReport extends ExPersistableEntity<String> {
     private String reportNumber;
     @Column(columnDefinition = "varchar(3000)")
     private String supplement;  // căn cứ bổ sung
+// quy trình
+    @Column(columnDefinition = "varchar(255)")
+    private String state;
+    @Column
+    private Long processInstanceId;
 }
