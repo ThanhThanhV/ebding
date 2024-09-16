@@ -305,8 +305,9 @@ public class AsyncCommonListener {
     public void pushFirebaseNotice(PushFirebaseNoticeEvent event) {
         System.out.println("AsyncCompleteAndCreateCheckListEvent Listener : " + event.getClass().getSimpleName());
         try {
-            FirebaseDto cmd = MapperUtils.map(event.data, FirebaseDto.class);
-            StaticContextAccessor.getBean(EventService.class).prepareNotice(cmd.getCid(), cmd.getUid(), cmd.getDataNoti(), cmd.getMap());
+            //tạm thời ko push firebase
+//            FirebaseDto cmd = MapperUtils.map(event.data, FirebaseDto.class);
+//            StaticContextAccessor.getBean(EventService.class).prepareNotice(cmd.getCid(), cmd.getUid(), cmd.getDataNoti(), cmd.getMap());
         }
         catch (Exception ex) {
             Log.error(ex.getMessage());

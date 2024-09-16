@@ -160,14 +160,15 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
 
         //PREPARE NOTICE
         //get template notice
-        FirebaseDataNotiDTO dataNoti = new FirebaseDataNotiDTO();
-        dataNoti.setAction("SIGN_UP");
-        dataNoti.setApplication("ebidding-bsr-service");
-        dataNoti.setCollapseKey("SIGN_UP");
-        dataNoti.setEvent("notice");
-        dataNoti.setCode("bsr.notiSignup");
-        dataNoti.setArgs("code");
-        dataNoti.setParams(List.of(vendor.getBiddingPackageCode()));
+        //comment by Son
+//        FirebaseDataNotiDTO dataNoti = new FirebaseDataNotiDTO();
+//        dataNoti.setAction("SIGN_UP");
+//        dataNoti.setApplication("ebidding-bsr-service");
+//        dataNoti.setCollapseKey("SIGN_UP");
+//        dataNoti.setEvent("notice");
+//        dataNoti.setCode("bsr.notiSignup");
+//        dataNoti.setArgs("code");
+//        dataNoti.setParams(List.of(vendor.getBiddingPackageCode()));
 
         Optional<BiddingPackageVendor> biddingPackageVendor = biddingPackageVendorRepository.findById(user.getId());
         if (biddingPackageVendor.isPresent()) {
@@ -180,13 +181,13 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
                 map.put("vendorName", vendorUser.getName());
                 //send notice
 //                eventService.prepareNotice(cid, uid, dataNoti, map);
-                FirebaseDto dto = new FirebaseDto();
+//                FirebaseDto dto = new FirebaseDto();
                 Long companyId = getCacheCompanyByCompanyId(cid);
-                dto.setCid(companyId);
-                dto.setUid(biddingPackageOptional.get().getCreateBy());
-                dto.setDataNoti(dataNoti);
-                dto.setMap(map);
-                applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
+//                dto.setCid(companyId);
+//                dto.setUid(biddingPackageOptional.get().getCreateBy());
+//                dto.setDataNoti(dataNoti);
+//                dto.setMap(map);
+//                applicationEventPublisher.publishEvent(new PushFirebaseNoticeEvent(new Object(), companyId, 1, null, dto));
 
                 CheckListCompleteCommand completeCheckListDto = CheckListCompleteCommand.builder()
                         .type(CheckListTypeEnum.CHECK_LIST_TYPE_150.getValue())
