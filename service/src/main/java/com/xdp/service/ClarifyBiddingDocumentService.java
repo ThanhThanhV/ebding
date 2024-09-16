@@ -367,7 +367,7 @@ public class ClarifyBiddingDocumentService extends BaseService<ClarifyBiddingDoc
             String sql0 = "SELECT d.* ";
             String sqlCount = "SELECT count(*) as total ";
 //            String sql1 = "from " + database + "." + schema + ".clarify_bidding_document d " + //old
-            String sql1 = "from " + "." + schema + ".clarify_bidding_document d " +
+            String sql1 = "from " + schema + ".clarify_bidding_document d " +
                     "where ((lower(d.required_location_document) like concat ('%', lower('" + letter + "'), '%') or COALESCE('" + letter + "', '#') = '#') " +
                     "   OR (lower(d.question) like concat ('%', lower('" + letter + "'), '%') or COALESCE('" + letter + "', '#') = '#') " +
                     "   OR (lower(d.answer) like concat ('%', lower('" + letter + "'), '%') or COALESCE('" + letter + "', '#') = '#') " +
