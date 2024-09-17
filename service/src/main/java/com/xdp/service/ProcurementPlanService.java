@@ -9,6 +9,7 @@ import com.xdp.specification.ProcurementPlanSpecification;
 import lombok.AllArgsConstructor;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
@@ -31,13 +32,10 @@ public class ProcurementPlanService {
         return procurementPlanRepository.save(procurementPlan);
     }
 
-    public Optional<ProcurementPlan> getProcurementPlanById(String id) {
+    public Optional<ProcurementPlan> findById(String id) {
         return procurementPlanRepository.findById(id);
     }
 
-//    public Page<ProcurementPlan> getAllProcurementPlans(Pageable pageable) {
-//        return repository.findAll(pageable);
-//    }
 
     public ProcurementPlan updateProcurementPlan(String id, ProcurementPlanDto payload, String userId) {
         ProcurementPlan procurementPlan = procurementPlanRepository.findById(id)
@@ -54,7 +52,7 @@ public class ProcurementPlanService {
         return procurementPlanRepository.save(procurementPlan);
     }
 
-    public Page<ProcurementPlan> getFilteredProcurementPlans(
+    public Page<ProcurementPlan> getProcurementPlans(
             String procurementPlanCode,
             String procurementPlanName,
             String year,
@@ -63,19 +61,27 @@ public class ProcurementPlanService {
             String responsibleUnitId,
             String createBy,
             Integer status,
-            Pageable pageable) {
-
+            int page,
+            int size
+    ) {
+        Pageable pageable = (Pageable) PageRequest.of(page, size); // Tạo Pageable với số lượng dữ liệu mỗi trang
         Specification<ProcurementPlan> specification = ProcurementPlanSpecification.filter(
-                procurementPlanCode,
-                procurementPlanName,
-                year,
-                estimatedAmount,
-                fundingSourceId,
-                responsibleUnitId,
-                createBy,
-                status);
+                procurementPlanCode, procurementPlanName, year, estimatedAmount, fundingSourceId, responsibleUnitId, createBy, status
+        );
 
         return procurementPlanRepository.findAll(specification, (org.springframework.data.domain.Pageable) pageable);
+    }
+
+
+    public ProcurementPlan updateStatus(String id, Integer status, String userId) {
+        ProcurementPlan procurementPlan = procurementPlanRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + id));
+
+        procurementPlan.setStatus(status);
+        procurementPlan.setUpdateBy(userId);
+        procurementPlan.setUpdateDate(new Date());
+
+        return procurementPlanRepository.save(procurementPlan);
     }
 
 }

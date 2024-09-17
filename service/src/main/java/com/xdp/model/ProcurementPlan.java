@@ -49,4 +49,6 @@ public class ProcurementPlan extends ExPersistableEntity<String> {
     private Integer status;
 
     private Date createDate;
+
+    private Date updateDate;
 }
