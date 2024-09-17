@@ -64,11 +64,13 @@ public class PortalService extends BasePortalService  {
     }
 
     public BiddingPackageVendor registryBiddingPackage(Long cid, String uid, RegistryBiddingPackageCommand cmd) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
         return biddingPackageVendorService.registryBiddingPackage(companyId, uid, cmd);
     }
 
     public Page<PortalTenderNoticeDto> getBiddingPackage(Long cid, String uid, String query, List<String> state, Pageable pageable) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
 
         if (state == null || state.isEmpty()) {
@@ -87,12 +89,14 @@ public class PortalService extends BasePortalService  {
     }
 
     public VendorUser getVendorByUser(Long cid, String uid, String portalUserId) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
 
         return vendorUserService.getByUser(companyId, uid, portalUserId);
     }
 
     public List<DocumentPortalDto> getDocuments(Long cid, String uid, String refType, String refId) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
 
         List<DocumentDto> documentDtos = documentService.getForPortal(companyId, uid, refType, refId);
@@ -114,6 +118,7 @@ public class PortalService extends BasePortalService  {
 
     @Transactional
     public List<DocumentPortalDto> submitBiddingPackageDocument(Long cid, String uid, SubmitBiddingPackageDocumentCommand cmd) {
+        switchTenant(tenantVendor);
         if (cmd.getDocuments().isEmpty()) throw new BusinessException(ValidationCode.please_attach_document);
 
         Long companyId = getCacheCompanyByCompanyId(cid);
@@ -151,6 +156,7 @@ public class PortalService extends BasePortalService  {
 
     @Transactional
     public List<DocumentPortalDto> cancelBiddingPackageDocument(Long cid, String uid, SubmitBiddingPackageDocumentCommand cmd) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
         // validate by biddingPackage
         BiddingPackageVendor biddingPackageVendor = biddingPackageVendorService.cancelBiddingPackageDocument(
@@ -163,6 +169,7 @@ public class PortalService extends BasePortalService  {
 
     public List<DocumentPortalDto> getDocumentSubmits(Long cid, String uid, String refType, String refId,
                                                       String createBy, List<String> docTypes) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
 
         return MapperUtils.map(documentService.getForPortalByDocType(companyId, refType, refId, createBy, docTypes), DocumentPortalDto.class);
@@ -174,6 +181,7 @@ public class PortalService extends BasePortalService  {
     }
 
     public DocumentPortalDto trackingDownload(Long cid, String uid, String id, Object payload) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
         String source = FromSourceEnum.PORTAL.getValue();
 
@@ -181,6 +189,7 @@ public class PortalService extends BasePortalService  {
     }
 
     public DocumentPortalDto updateOrCreate(Long cid, String uid, byte[] payload) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
 //        String source = FromSourceEnum.PORTAL.getValue();
 
@@ -195,6 +204,7 @@ public class PortalService extends BasePortalService  {
 
     public Boolean checkUploadReferral(Long cid, String uid, Boolean check, String biddingCode, String vendorCode) {
         if (check){
+            switchTenant(tenantVendor);
             Long companyId = getCacheCompanyByCompanyId(cid);
             biddingPackageVendorService.uploadReferral(companyId, uid, biddingCode, vendorCode);
         }
@@ -202,11 +212,13 @@ public class PortalService extends BasePortalService  {
     }
 
     public Boolean checkExist(Long cid, String userId, String refType, String refId, DocumentCheckExistCommand cmd, String createBy) throws Exception {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
         return documentService.checkExist(companyId, userId, refType, refId, cmd, createBy);
     }
 
     public BiddingPackageDto trackingViewIncrement(Long cid, String userId, String code, String contenId, String source) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
         return biddingPackageService.trackingViewIncrement(companyId, userId, code, contenId, source );
     }
