@@ -27,10 +27,12 @@ public class NegotiationContractReportDto {
     private String expertTeam;// tổ chuyên gia
     private String decision; // cơ sở pháp lý --> lưu json
     private String type;
-    private String state;
+    private String biddingState;
     private String teamSign;
     private String reportNumber; // số báo cáo/biên bản
     private String supplement;
+    private Long processInstanceId;
+    private String state;
     private List<NegotiationContractReportDetailDto> details;
 
     public List<DecideDto> getDecision() {

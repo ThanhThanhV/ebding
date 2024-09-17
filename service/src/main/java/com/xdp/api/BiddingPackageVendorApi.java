@@ -146,6 +146,18 @@ public class BiddingPackageVendorApi extends BaseApi<BiddingPackageVendor, Strin
         }
     }
 
+    @PostMapping(value = "/verify-from-md")
+    @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
+    public ResponseEntity verifyFromMD(@RequestHeader("uid") String userId,
+                                        @RequestHeader("cid") Long companyId,
+                                        @RequestBody Object payload) {
+        try {
+            return ResponseUtils.handlerSuccess(biddingPackageVendorService.verifyFromMD(companyId, userId, payload));
+        } catch (Exception var5) {
+            return ResponseUtils.handlerException(var5);
+        }
+    }
+
     @PostMapping("/change-situation-state/{id}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity changeSituationState(@RequestHeader("cid") Long cid,
