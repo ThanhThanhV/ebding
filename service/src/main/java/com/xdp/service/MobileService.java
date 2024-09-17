@@ -5,6 +5,7 @@ import com.xdp.cache.service.RedisCacheManager;
 import com.xdp.command.*;
 import com.xdp.dto.*;
 
+import com.xdp.lib.tenant.TenantNotFoundException;
 import com.xdp.model.BiddingPackageVendor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -79,7 +80,7 @@ public class MobileService extends BasePortalService  {
                                             Date closeTimeStart,
                                             Date closeTimeEnd,
                                             Integer sortRecord,
-                                            Pageable pageable) {
+                                            Pageable pageable) throws TenantNotFoundException {
         return biddingPackageService.filter(companyId, userId, query, state, partState, code, biddingType,
                 vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled, canCancel,
                 canCreateDocumentary,hasPrOverPriceCeiling, closeTimeStart, closeTimeEnd, sortRecord, buyerCodes,
