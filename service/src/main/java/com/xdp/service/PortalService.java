@@ -8,6 +8,7 @@ import com.xdp.command.SubmitBiddingPackageDocumentCommand;
 import com.xdp.dto.*;
 import com.xdp.lib.exceptions.BusinessException;
 
+import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.BiddingPackage;
 import com.xdp.model.BiddingPackageVendor;
@@ -36,6 +37,9 @@ public class PortalService extends BasePortalService  {
     @Value("${nspace.service.storage.PREVIEW_URL:nothing}")
     public String storagePreviewPublicUrl;
 
+    @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")
+    public String tenantVendor;
+
     private final BiddingPackageVendorService biddingPackageVendorService;
     private final BiddingPackageRepository biddingPackageRepository;
     private final BiddingPackageService biddingPackageService;
@@ -43,10 +47,11 @@ public class PortalService extends BasePortalService  {
     private final TenderNoticeRepository tenderNoticeRepository;
     private final DocumentService documentService;
     private final TenderNoticeService tenderNoticeService;
+    private final TenantManager tm;
 
     public PortalService(RedisCacheManager _redisCacheManager,
                          BiddingPackageVendorService _biddingPackageVendorService,
-                         BiddingPackageRepository biddingPackageRepository, BiddingPackageService biddingPackageService, VendorUserService _vendorUserService, TenderNoticeRepository _tenderNoticeRepository, DocumentService documentService, TenderNoticeService tenderNoticeService) {
+                         BiddingPackageRepository biddingPackageRepository, BiddingPackageService biddingPackageService, VendorUserService _vendorUserService, TenderNoticeRepository _tenderNoticeRepository, DocumentService documentService, TenderNoticeService tenderNoticeService, TenantManager tm) {
         super(_redisCacheManager);
         this.biddingPackageVendorService = _biddingPackageVendorService;
         this.biddingPackageRepository = biddingPackageRepository;
@@ -55,6 +60,7 @@ public class PortalService extends BasePortalService  {
         this.tenderNoticeRepository = _tenderNoticeRepository;
         this.documentService = documentService;
         this.tenderNoticeService = tenderNoticeService;
+        this.tm = tm;
     }
 
     public BiddingPackageVendor registryBiddingPackage(Long cid, String uid, RegistryBiddingPackageCommand cmd) {
@@ -163,8 +169,8 @@ public class PortalService extends BasePortalService  {
     }
 
     public Page filterTenderNoticePortal(Long cid, String uid, FilterTenderNoticeDto filter, String letter, Pageable pageable) {
-        Long companyId = getCacheCompanyByCompanyId(cid);
-        return tenderNoticeService.filterTenderNoticePortal(companyId, uid, filter, letter, pageable);
+        switchTenant(tenantVendor);
+        return tenderNoticeService.filterTenderNoticePortal(cid, uid, filter, letter, pageable);
     }
 
     public DocumentPortalDto trackingDownload(Long cid, String uid, String id, Object payload) {
@@ -202,5 +208,13 @@ public class PortalService extends BasePortalService  {
     public BiddingPackageDto trackingViewIncrement(Long cid, String userId, String code, String contenId, String source) {
         Long companyId = getCacheCompanyByCompanyId(cid);
         return biddingPackageService.trackingViewIncrement(companyId, userId, code, contenId, source );
+    }
+
+    private void switchTenant(String tenant) {
+        tm.getTenantList().forEach(t -> {
+            if (t.toString().equals(tenantVendor)) {
+                tm.getCurrentTenant().set(tenantVendor);
+            }
+        });
     }
 }

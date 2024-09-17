@@ -103,6 +103,7 @@ cache:
   expries: 5
   expireAfter: write
 nspace:
+  tenantVendor: ebiding-public-tenant
   scheduleTopic: ebidding-service-local
   tenant:
     service: true
