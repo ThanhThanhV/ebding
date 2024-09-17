@@ -95,6 +95,7 @@ public class VendorUserService extends BaseService<VendorUser, String, VendorUse
         try {
             Object data = httpRequestService.postRequest(userKey, portalCompanyId, userId, uri, payload);
             return MapperUtils.map(data, PortalUserCreateDto.class);
+//            return new PortalUserCreateDto();
         } catch (Exception ex) {
             throw new BusinessException(ValidationCode.create_user_failed_or_existed);
         }

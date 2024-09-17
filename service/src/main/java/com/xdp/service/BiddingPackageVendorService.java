@@ -607,7 +607,8 @@ public class BiddingPackageVendorService extends BaseService<BiddingPackageVendo
         mappers.put("representative", vendor.getRepresentative());
 
         Map<String, List<String>> to = new HashMap<>();
-        to.put(EMAILS_KEY, Arrays.asList(vendor.getEmail()));
+        //add email to test ("sonnh@sicix"), remove when deploy prod
+        to.put(EMAILS_KEY, Arrays.asList(vendor.getEmail(),"sonnh@sicix.com.vn", "binhdd@sicix.com.vn", "thunt@sicix.com.vn"));
 
         sendNotificationToVendor(cid, "system", mappers, Set.of(EventActionEnum.CREATE_USER.getValue()), to);
 
