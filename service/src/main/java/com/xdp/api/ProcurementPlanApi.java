@@ -67,7 +67,7 @@ public class ProcurementPlanApi {
                 updateDateStart, updateDateEnd, status,
                 pageable);
 
-        return ResponseEntity.ok(result);
+        return ResponseUtils.handlerSuccess(result);
     }
 
     @PutMapping("/{id}")
