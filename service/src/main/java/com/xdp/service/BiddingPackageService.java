@@ -16,6 +16,7 @@ import com.xdp.lib.exceptions.BusinessException;
 
 import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.tenant.TenantNotFoundException;
+import com.xdp.lib.tenant.TenantResolver;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
@@ -85,6 +86,7 @@ public class BiddingPackageService  {
     public String moveFileBackUpProviders;
 
     private final TenantManager tm;
+    private final TenantResolver tenantResolver;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BiddingPackageService.class);
     private static final String TENDER_INVITATION_NOTICE = "TBMT";
@@ -169,6 +171,8 @@ public class BiddingPackageService  {
                                           Pageable pageable) throws TenantNotFoundException {
 
         tm.setCurrentTenant(String.valueOf(companyId));
+        String tenant = tenantResolver.resolve(String.valueOf(companyId));
+        log.info("Tenant: {}", tenant);
         if (StringUtils.isEmpty(query)) {
             query = "#";
         }
