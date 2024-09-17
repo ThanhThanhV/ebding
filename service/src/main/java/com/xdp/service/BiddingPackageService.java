@@ -170,7 +170,6 @@ public class BiddingPackageService  {
                                           Integer sortRecord, List<String> buyerCodes, String taxNumber,
                                           Pageable pageable) throws TenantNotFoundException {
 
-        tm.setCurrentTenant(String.valueOf(companyId));
         String tenant = tenantResolver.resolve(String.valueOf(companyId));
         log.info("Tenant: {}", tenant);
         if (StringUtils.isEmpty(query)) {
