@@ -160,7 +160,7 @@ public class BiddingPackageService  {
         return biddingPackageName;
     }
 
-    //@Transactional(readOnly = true)
+    @Transactional
     public Page<BiddingPackageDto> filter(Long companyId, String userId, String query, List<String> state, List<String> partState,
                                           List<String> code, List<String> biddingType, List<String> vendorSelectionMethod,
                                           List<String> contractType, List<String> biddingPackageType, List<String> prNumbers,
