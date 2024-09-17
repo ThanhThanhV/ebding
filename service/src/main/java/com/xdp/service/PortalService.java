@@ -211,10 +211,11 @@ public class PortalService extends BasePortalService  {
     }
 
     private void switchTenant(String tenant) {
-        tm.getTenantList().forEach(t -> {
+        for(Object t: tm.getTenantList()) {
             if (t.toString().equals(tenantVendor)) {
                 tm.getCurrentTenant().set(tenantVendor);
+                break;
             }
-        });
+        }
     }
 }
