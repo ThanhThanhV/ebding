@@ -1,6 +1,7 @@
 package com.xdp.api;
 
 import com.xdp.dto.ProcurementPlanDto;
+import com.xdp.dto.ProcurementPlanFilter;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.ProcurementPlan;
@@ -40,9 +41,10 @@ public class ProcurementPlanApi {
     }
 
     @GetMapping("")
-    public Page<ProcurementPlan> filter(
+    public ResponseEntity filter(
+            @RequestBody ProcurementPlanFilter procurementPlanFilter,
             Pageable pageable) {
-        return procurementPlanService.filter(pageable);
+        return ResponseUtils.handlerSuccess(procurementPlanService.filter(procurementPlanFilter, pageable));
     }
 
 //    @GetMapping("/filter")
@@ -65,13 +67,4 @@ public class ProcurementPlanApi {
         return ResponseUtils.handlerSuccess( procurementPlanService.updateProcurementPlan(id, payload, userId));
     }
 
-    @PutMapping("/{id}/status")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity<ProcurementPlan> updateProcurementPlanStatus(
-            @PathVariable Long id,
-            @RequestParam Integer status,
-            @RequestHeader String userId) {
-
-        return ResponseUtils.handlerSuccess(procurementPlanService.updateStatus(id, status, userId));
-    }
 }

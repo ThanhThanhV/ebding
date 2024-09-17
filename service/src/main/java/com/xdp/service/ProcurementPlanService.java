@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.dto.ProcurementPlanDto;
+import com.xdp.dto.ProcurementPlanFilter;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.ProcurementPlan;
@@ -117,7 +118,9 @@ public class ProcurementPlanService {
 //                pageable);
 //    }
 
-    public Page<ProcurementPlan> filter(Pageable pageable) {
+    public Page<ProcurementPlan> filter(ProcurementPlanFilter procurementPlanFilter , Pageable pageable) {
+
+
         return procurementPlanRepository.findAll(pageable);
     }
 }
