@@ -16,6 +16,7 @@ import com.xdp.lib.exceptions.BusinessException;
 
 import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.tenant.TenantNotFoundException;
+import com.xdp.lib.tenant.TenantResolver;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
@@ -83,8 +84,6 @@ public class BiddingPackageService  {
     public String receiveMails;
     @Value("${nspace.service.storage.SMB_BACKUP_PROVIDERS:}")
     public String moveFileBackUpProviders;
-
-    private final TenantManager tm;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BiddingPackageService.class);
     private static final String TENDER_INVITATION_NOTICE = "TBMT";
@@ -158,7 +157,7 @@ public class BiddingPackageService  {
         return biddingPackageName;
     }
 
-    //@Transactional(readOnly = true)
+    @Transactional
     public Page<BiddingPackageDto> filter(Long companyId, String userId, String query, List<String> state, List<String> partState,
                                           List<String> code, List<String> biddingType, List<String> vendorSelectionMethod,
                                           List<String> contractType, List<String> biddingPackageType, List<String> prNumbers,
@@ -168,7 +167,6 @@ public class BiddingPackageService  {
                                           Integer sortRecord, List<String> buyerCodes, String taxNumber,
                                           Pageable pageable) throws TenantNotFoundException {
 
-        tm.setCurrentTenant(String.valueOf(companyId));
         if (StringUtils.isEmpty(query)) {
             query = "#";
         }
