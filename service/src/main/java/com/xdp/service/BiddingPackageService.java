@@ -14,6 +14,8 @@ import com.xdp.extern.CurrencyService;
 import com.xdp.extern.UserExternService;
 import com.xdp.lib.exceptions.BusinessException;
 
+import com.xdp.lib.tenant.TenantManager;
+import com.xdp.lib.tenant.TenantNotFoundException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.MessageContext;
 import com.xdp.lib.utils.StaticContextAccessor;
@@ -28,6 +30,7 @@ import com.xdp.utils.enums.*;
 import io.vertx.core.json.JsonObject;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -59,6 +62,7 @@ import static io.vertx.core.http.impl.HttpClientConnection.log;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class BiddingPackageService  {
 
     @Value("${nspace.service.storage.SMB_PREFIX:}")
@@ -79,6 +83,8 @@ public class BiddingPackageService  {
     public String receiveMails;
     @Value("${nspace.service.storage.SMB_BACKUP_PROVIDERS:}")
     public String moveFileBackUpProviders;
+
+    private final TenantManager tm;
 
     private static final Logger LOGGER = LoggerFactory.getLogger(BiddingPackageService.class);
     private static final String TENDER_INVITATION_NOTICE = "TBMT";
@@ -160,8 +166,9 @@ public class BiddingPackageService  {
                                           Date closeTimeStart,
                                           Date closeTimeEnd,
                                           Integer sortRecord, List<String> buyerCodes, String taxNumber,
-                                          Pageable pageable) {
+                                          Pageable pageable) throws TenantNotFoundException {
 
+        tm.setCurrentTenant(String.valueOf(companyId));
         if (StringUtils.isEmpty(query)) {
             query = "#";
         }
@@ -1860,7 +1867,7 @@ public class BiddingPackageService  {
                     memberEmails.add(emailAddr.getAddress());
                     memberShortNames.add(emailAddr.getAddress().split("@")[0]);
                 } catch (AddressException e) {
-                    log.error(e);
+                    log.error("error", e);
                 }
             });
         }

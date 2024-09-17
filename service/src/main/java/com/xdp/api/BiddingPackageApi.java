@@ -2,6 +2,7 @@ package com.xdp.api;
 
 import com.xdp.command.*;
 import com.xdp.lib.annotation.ActionMapping;
+import com.xdp.lib.tenant.TenantNotFoundException;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.BiddingPackage;
 import com.xdp.service.*;
@@ -56,7 +57,7 @@ public class BiddingPackageApi {
                                  @RequestParam(required = false) Boolean canCreateDocumentary,
                                  @RequestParam(required = false) Boolean hasPrOverPriceCeiling,
                                  @RequestParam(required = false) String taxNumber,
-                                 Pageable pageable) {
+                                 Pageable pageable) throws TenantNotFoundException {
         return ResponseUtils.handlerSuccess(biddingPackageService.filter(companyId, userId, query, state, partState, code, biddingType,
                 vendorSelectionMethod, contractType, biddingPackageType, prNumbers, canceled,
                 canCancel, canCreateDocumentary,hasPrOverPriceCeiling, closeTimeStart, closeTimeEnd, sortRecord,
