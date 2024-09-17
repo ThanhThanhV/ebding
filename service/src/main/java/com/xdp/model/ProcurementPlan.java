@@ -30,6 +30,7 @@ public class ProcurementPlan extends ExPersistableEntity<String> {
     @GenericGenerator(name = "uuid", strategy = "uuid")
     private String id;
 
+    @Column(unique = true) // Ensure unique constraint at the application level
     private String procurementPlanCode;
 
     private String procurementPlanName;
