@@ -85,9 +85,6 @@ public class BiddingPackageService  {
     @Value("${nspace.service.storage.SMB_BACKUP_PROVIDERS:}")
     public String moveFileBackUpProviders;
 
-    private final TenantManager tm;
-    private final TenantResolver tenantResolver;
-
     private static final Logger LOGGER = LoggerFactory.getLogger(BiddingPackageService.class);
     private static final String TENDER_INVITATION_NOTICE = "TBMT";
 
@@ -170,8 +167,6 @@ public class BiddingPackageService  {
                                           Integer sortRecord, List<String> buyerCodes, String taxNumber,
                                           Pageable pageable) throws TenantNotFoundException {
 
-        String tenant = tenantResolver.resolve(String.valueOf(companyId));
-        log.info("Tenant: {}", tenant);
         if (StringUtils.isEmpty(query)) {
             query = "#";
         }
