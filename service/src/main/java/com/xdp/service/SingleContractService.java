@@ -264,6 +264,7 @@ public class SingleContractService extends BaseService<SingleContract, String, S
             itemSave.setCompanyId(cid);
             itemSave.setWOCode(detail.getWOCode());
             itemSave.setSingleContractId(result.getId());
+            itemSave.setId(null);
             itemList.add(itemSave);
         }
 
