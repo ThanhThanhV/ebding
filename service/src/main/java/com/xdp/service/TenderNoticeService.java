@@ -10,6 +10,7 @@ import com.xdp.event.AsyncCompleteAndCreateCheckListEvent;
 import com.xdp.event.AsyncCompleteCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
+import com.xdp.lib.tenant.TenantManager;
 import com.xdp.lib.utils.*;
 import com.xdp.model.BiddingDocument;
 import com.xdp.model.BiddingPackage;
@@ -31,6 +32,7 @@ import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang.LocaleUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -48,7 +50,8 @@ import java.util.*;
 @Service
 @Log4j2
 public class TenderNoticeService extends BaseService<TenderNotice, String, TenderNoticeRepository>  {
-
+    @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")
+    public String tenantVendor;
     private static final Logger LOGGER = LoggerFactory.getLogger(TenderNoticeService.class);
     private static final String TENDER_INVITATION_NOTICE = "TBMT";
     private static final String OPEN_BIDDING = "open";
@@ -73,7 +76,9 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
 
     private final ApplicationEventPublisher applicationEventPublisher;
 
-    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, ServletRequest servletRequest, BiddingDocumentService biddingDocumentService, BiddingDocumentRepository biddingDocumentRepository, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, PermissionService permissionService, PushToSap request, ApplicationEventPublisher applicationEventPublisher) {
+    private final TenantManager tm;
+
+    public TenderNoticeService(TenderNoticeRepository repository, StateService stateService, ObjectMapper mapper, ServletRequest servletRequest, BiddingDocumentService biddingDocumentService, BiddingDocumentRepository biddingDocumentRepository, BiddingPackageVendorRepository biddingPackageVendorRepository, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, PermissionService permissionService, PushToSap request, ApplicationEventPublisher applicationEventPublisher, TenantManager tm) {
         super(repository);
         this.stateService = stateService;
         this.mapper = mapper;
@@ -86,6 +91,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         this.permissionService = permissionService;
         this.request = request;
         this.applicationEventPublisher = applicationEventPublisher;
+        this.tm = tm;
     }
 
 
@@ -667,6 +673,7 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
     }
 
     public TenderNoticeListDto  getById(Long cid, String uid, String id) {
+        switchTenant(tenantVendor);
         TenderNoticeListDto response;
         Optional<TenderNotice> optional = repository.findById(id);
 
@@ -814,5 +821,14 @@ public class TenderNoticeService extends BaseService<TenderNotice, String, Tende
         });
 
         return repository.saveAll(tenderNotices);
+    }
+
+    private void switchTenant(String tenant) {
+        for(Object t: tm.getTenantList()) {
+            if (t.toString().equals(tenantVendor)) {
+                tm.getCurrentTenant().set(tenantVendor);
+                break;
+            }
+        }
     }
 }
