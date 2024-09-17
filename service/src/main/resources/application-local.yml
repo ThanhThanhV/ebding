@@ -104,7 +104,7 @@ cache:
   expireAfter: write
 nspace:
   tenantVendor: ebiding-public-tenant
-  scheduleTopic: ebidding-service-local
+  scheduleTopic: ebidding-service
   tenant:
     service: true
     default: true
@@ -127,11 +127,11 @@ nspace:
   schema: ebidding_service #cần thực hiện gắn schema tương úng mỗi khi up profile mới
   externService:
     storage:
-      previewUri: "https://api.xdp.vn/xdp/storage"
+      previewUri: "https://api.xdp.vn/xdp/v3/storage"
   encrypt:
     key: 1234567890123456
   schedule:
-    handlerTopic: bidding_package_schedule_local
+    handlerTopic: bidding_package_schedule
   service:
     bsr:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
@@ -158,8 +158,8 @@ nspace:
     storage:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
-      URL: ${ROUTE_CONTEXT}/storage
-      PREVIEW_URL: "https://api.xdp.vn/xdp/storage"
+      URL: ${ROUTE_CONTEXT}/v3/storage
+      PREVIEW_URL: ${ROUTE_CONTEXT}/v3/storage
     signature:
       headers: '{"key":"${API_KEY}","cid":0,"uid":"system"}'
       key: ${API_KEY}
