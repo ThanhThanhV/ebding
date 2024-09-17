@@ -25,7 +25,7 @@ public class ProcurementPlanItem extends ExPersistableEntity<Long>{
     @Column
     private Long procurementPlanId;
     @Column
-    private String itemName;
+    private Long itemTypeId;
     @Column
     private BigDecimal total;
 }
