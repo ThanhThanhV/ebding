@@ -20,23 +20,23 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public abstract class SwitchTenantService {
 
-    @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")
-    public String tenantVendor;
-
-    private final TenantManager tm;
-
-    public SwitchTenantService(TenantManager tm) {
-        this.tm = tm;
-    }
-
-    public void switchTenant(String tenant) {
-        for(Object t: tm.getTenantList()) {
-            if (t.toString().equals(tenantVendor)) {
-                tm.getCurrentTenant().set(tenantVendor);
-                break;
-            }
-        }
-    }
+//    @Value("${nspace.service.tenantVendor:ebiding-public-tenant}")
+//    public String tenantVendor;
+//
+//    private final TenantManager tm;
+//
+//    public SwitchTenantService(TenantManager tm) {
+//        this.tm = tm;
+//    }
+//
+//    public void switchTenant(String tenant) {
+//        for(Object t: tm.getTenantList()) {
+//            if (t.toString().equals(tenantVendor)) {
+//                tm.getCurrentTenant().set(tenantVendor);
+//                break;
+//            }
+//        }
+//    }
 
 }
 
