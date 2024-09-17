@@ -9,25 +9,25 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import java.math.BigDecimal;
-import java.util.Date;
+import java.util.Optional;
 
 @Repository
 public interface ProcurementPlanRepository extends BaseRepo<ProcurementPlan, String>, JpaSpecificationExecutor<ProcurementPlan> {
 
-    boolean existsByProcurementPlanCode(String procurementPlanCode);
+    Optional<ProcurementPlan> findByIdAndCompanyId(Long id, Long companyId);
+
+    boolean existsByPlanCodeAndCompanyId(String planCode, Long cid);
 
     @Query(value = "SELECT p FROM ProcurementPlan p WHERE " +
-            "(p.procurementPlanCode LIKE %:procurementPlanCode%) " +
-            "and (p.procurementPlanName LIKE %:procurementPlanName%) " +
+            "(p.planCode LIKE %:planCode%) " +
+            "and (p.planName LIKE %:planName%) " +
             "and (p.year LIKE %:year%) " +
             "and (p.fundingSourceId LIKE %:fundingSourceId%) " +
             "and (p.responsibleUnitId LIKE %:responsibleUnitId%) "
-//            "and (p.status)"
     )
     Page<ProcurementPlan> customFilter(
-            @Param("procurementPlanCode") String procurementPlanCode,
-            @Param("procurementPlanName") String procurementPlanName,
+            @Param("planCode") String planCode,
+            @Param("planName") String planName,
             @Param("year") String year,
 //            @Param("estimatedAmountMin") BigDecimal estimatedAmountMin,
 //            @Param("estimatedAmountMax") BigDecimal estimatedAmountMax,

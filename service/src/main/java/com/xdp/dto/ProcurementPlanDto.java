@@ -1,34 +1,34 @@
 package com.xdp.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
+import com.xdp.model.ProcurementPlanItem;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.log4j.Log4j2;
 
 import java.math.BigDecimal;
+import java.util.Date;
+import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-@Log4j2
 public class ProcurementPlanDto {
-    private String id;
 
-    private String procurementPlanCode;
-
-    private String procurementPlanName;
-
+    private Long id;
+    private String planName;
+    private String planCode;
     private String year;
-
     private BigDecimal estimatedAmount;
-
     private String fundingSourceId;
-
     private String responsibleUnitId;
-
-    private String createBy;
-
-    private Integer status;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
+    private Date executionStartDate;
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd")
+    private Date executionEndDate;
+    private Long processInstanceId;
+    private String state;
+    private List<ProcurementPlanItem> listProcurementPlanItem;
 }

@@ -9,13 +9,10 @@ import com.xdp.utils.constant.EBidPermission;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.math.BigDecimal;
-import java.util.Date;
 
 @RestController
 @RequiredArgsConstructor
@@ -28,46 +25,37 @@ public class ProcurementPlanApi {
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity createProcurementPlan(
             @Valid @RequestBody ProcurementPlanDto payload,
-            @RequestHeader String uId) throws Exception {
+            @RequestHeader("uid") String userId,
+            @RequestHeader("cid") Long companyId) throws Exception {
 
-
-        ProcurementPlan newProcurementPlan = procurementPlanService.createProcurementPlan(payload, uId);
-
-        return ResponseUtils.handlerSuccess(newProcurementPlan);
+        return ResponseUtils.handlerSuccess( procurementPlanService.createProcurementPlan(payload, userId, companyId));
     }
 
     @GetMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity findOne(@PathVariable("code") String id
+    public ResponseEntity findOne(@PathVariable("id") Long id,
+                                  @PathVariable("cid") Long companyId
                                   ) {
-        return ResponseUtils.handlerSuccess(procurementPlanService.findById(id));
+        return ResponseUtils.handlerSuccess(procurementPlanService.findById(id, companyId));
     }
 
-    @GetMapping
-    public ResponseEntity<Page<ProcurementPlan>> filter(
-            @RequestParam(required = false) String procurementPlanCode,
-            @RequestParam(required = false) String procurementPlanName,
-            @RequestParam(required = false) String year,
-            @RequestParam(required = false) BigDecimal estimatedAmountMin,
-            @RequestParam(required = false) BigDecimal estimatedAmountMax,
-            @RequestParam(required = false) String fundingSourceId,
-            @RequestParam(required = false) String responsibleUnitId,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date createDateStart,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date createDateEnd,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date updateDateStart,
-            @RequestParam(required = false) @DateTimeFormat(pattern = "yyyy-MM-dd") Date updateDateEnd,
-            @RequestParam(required = false, defaultValue = "1") Integer status,
+    @GetMapping("")
+    public Page<ProcurementPlanDto> getAll(
+            @RequestParam(value = "page", defaultValue = "0") int page,
+            @RequestParam(value = "size", defaultValue = "20") int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+        return procurementPlanService.getAll(pageable);
+    }
+
+    @GetMapping("/filter")
+    public ResponseEntity<Page<ResponseEntity>> filter(
+            @Valid @RequestBody ProcurementPlanDto payload,
             Pageable pageable) {
 
-        Page<ProcurementPlan> result = procurementPlanService.filter(
-                procurementPlanCode,
-                procurementPlanName,
-                year, estimatedAmountMin, estimatedAmountMax,
-                fundingSourceId, responsibleUnitId, createDateStart, createDateEnd,
-                updateDateStart, updateDateEnd, status,
-                pageable);
-
-        return ResponseUtils.handlerSuccess(result);
+        return ResponseUtils.handlerSuccess(procurementPlanService.filter(
+                payload,
+                pageable));
     }
 
     @PutMapping("/{id}")
@@ -75,11 +63,9 @@ public class ProcurementPlanApi {
     public ResponseEntity updateProcurementPlan(
             @PathVariable String id,
             @RequestBody ProcurementPlanDto payload,
-            @RequestHeader String uId) {
+            @RequestHeader("uid") String userId) {
 
-        ProcurementPlan updatedProcurementPlan = procurementPlanService.updateProcurementPlan(id, payload, uId);
-
-        return ResponseUtils.handlerSuccess(updatedProcurementPlan);
+        return ResponseUtils.handlerSuccess( procurementPlanService.updateProcurementPlan(id, payload, userId));
     }
 
     @PutMapping("/{id}/status")
@@ -87,10 +73,8 @@ public class ProcurementPlanApi {
     public ResponseEntity<ProcurementPlan> updateProcurementPlanStatus(
             @PathVariable String id,
             @RequestParam Integer status,
-            @RequestHeader String uId) {
+            @RequestHeader String userId) {
 
-        ProcurementPlan updatedProcurementPlan = procurementPlanService.updateStatus(id, status, uId);
-
-        return ResponseUtils.handlerSuccess(updatedProcurementPlan);
+        return ResponseUtils.handlerSuccess(procurementPlanService.updateStatus(id, status, userId));
     }
 }
