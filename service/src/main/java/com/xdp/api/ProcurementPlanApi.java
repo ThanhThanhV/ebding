@@ -40,23 +40,21 @@ public class ProcurementPlanApi {
     }
 
     @GetMapping("")
-    public Page<ProcurementPlanDto> getAll(
+    public Page<ProcurementPlan> getAll(
             @RequestParam(value = "page", defaultValue = "0") int page,
             @RequestParam(value = "size", defaultValue = "20") int size) {
-
-        Pageable pageable = PageRequest.of(page, size);
-        return procurementPlanService.getAll(pageable);
+        return procurementPlanService.getAll(PageRequest.of(page, size));
     }
 
-    @GetMapping("/filter")
-    public ResponseEntity<Page<ResponseEntity>> filter(
-            @Valid @RequestBody ProcurementPlanDto payload,
-            Pageable pageable) {
-
-        return ResponseUtils.handlerSuccess(procurementPlanService.filter(
-                payload,
-                pageable));
-    }
+//    @GetMapping("/filter")
+//    public ResponseEntity<Page<ResponseEntity>> filter(
+//            @Valid @RequestBody ProcurementPlanDto payload,
+//            Pageable pageable) {
+//
+//        return ResponseUtils.handlerSuccess(procurementPlanService.filter(
+//                payload,
+//                pageable));
+//    }
 
     @PutMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})

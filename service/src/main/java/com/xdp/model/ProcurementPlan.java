@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -37,8 +38,10 @@ public class ProcurementPlan extends ExPersistableEntity<Long> implements Workfl
     @Column
     private String responsibleUnitId;
     @Column
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss.SSS")
     private Date executionStartDate;
     @Column
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss.SSS")
     private Date executionEndDate;
     @Column
     private Long processInstanceId;
