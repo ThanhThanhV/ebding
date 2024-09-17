@@ -21,12 +21,15 @@ public interface ProcurementPlanRepository extends BaseRepo<ProcurementPlan, Lon
 
     @Query(value = "SELECT DISTINCT p " +
             "FROM ProcurementPlan p " +
-            "WHERE p.status = :status " +
-            "AND p.fundingSourceId  =:fundingSourceId " +
-            "AND p.year = :year")
+            "WHERE COALESCE(:status, p.status) = p.status " +
+            "AND COALESCE(:fundingSourceId, p.fundingSourceId) = p.fundingSourceId " +
+            "AND COALESCE(:departmentId, p.departmentId) = p.departmentId " +
+            "AND (COALESCE(:year, EXTRACT(YEAR FROM p.year)) = EXTRACT(YEAR FROM p.year))")
     Page<ProcurementPlan> filter(
             @Param("status") Integer status,
+            @Param("departmentId") String departmentId,
             @Param("fundingSourceId") String fundingSourceId,
-            @Param("year") Date year,
+            @Param("year") Integer year,
             Pageable pageable);
+
 }

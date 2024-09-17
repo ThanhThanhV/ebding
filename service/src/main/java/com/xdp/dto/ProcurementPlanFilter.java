@@ -13,6 +13,7 @@ import java.util.Date;
 @NoArgsConstructor
 public class ProcurementPlanFilter {
     private Integer status;
+    private String departmentId;
     private String fundingSourceId;
     private Date year;
 

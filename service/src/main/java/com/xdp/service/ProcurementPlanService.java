@@ -9,12 +9,15 @@ import com.xdp.model.ProcurementPlanItem;
 import com.xdp.repository.ProcurementPlanItemRepository;
 import com.xdp.repository.ProcurementPlanRepository;
 import lombok.AllArgsConstructor;
+import org.apache.commons.lang3.time.DateUtils;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.Date;
 import java.util.List;
 
@@ -119,7 +122,13 @@ public class ProcurementPlanService {
 //    }
 
     public Page<ProcurementPlan> filter(ProcurementPlanFilter procurementPlanFilter , Pageable pageable) {
+        Integer year = getYearFromDate(procurementPlanFilter.getYear());
+        return procurementPlanRepository.filter(procurementPlanFilter.getStatus(),procurementPlanFilter.getDepartmentId(),
+                procurementPlanFilter.getFundingSourceId(), year, pageable);
+    }
 
-        return procurementPlanRepository.filter(procurementPlanFilter.getStatus(), procurementPlanFilter.getFundingSourceId(), procurementPlanFilter.getYear(), pageable);
+    private Integer getYearFromDate(Date date) {
+        LocalDate localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
+        return localDate.getYear();
     }
 }
