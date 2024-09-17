@@ -120,7 +120,6 @@ public class ProcurementPlanService {
 
     public Page<ProcurementPlan> filter(ProcurementPlanFilter procurementPlanFilter , Pageable pageable) {
 
-
-        return procurementPlanRepository.findAll(pageable);
+        return procurementPlanRepository.filter(procurementPlanFilter.getStatus(), procurementPlanFilter.getFundingSourceId(), procurementPlanFilter.getYear(), pageable);
     }
 }

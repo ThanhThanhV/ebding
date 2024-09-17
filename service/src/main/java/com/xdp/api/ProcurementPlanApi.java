@@ -35,7 +35,7 @@ public class ProcurementPlanApi {
     @GetMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findOne(@PathVariable("id") Long id,
-                                  @PathVariable("cid") Long companyId
+                                  @RequestHeader("cid") Long companyId
                                   ) {
         return ResponseUtils.handlerSuccess(procurementPlanService.getDetai(id, companyId));
     }
