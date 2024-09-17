@@ -188,6 +188,7 @@ public class PortalService extends BasePortalService  {
     }
 
     public List<DocumentPortalPublicDto> userGuide(Long cid, String uid) {
+        switchTenant(tenantVendor);
         Long companyId = getCacheCompanyByCompanyId(cid);
         return documentService.getUserGuideForPortal(companyId, uid);
     }

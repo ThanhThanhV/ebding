@@ -1,0 +1,123 @@
+package com.xdp.service;
+
+import com.xdp.dto.ProcurementPlanDto;
+import com.xdp.lib.utils.Constants;
+import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.ProcurementPlan;
+import com.xdp.model.ProcurementPlanItem;
+import com.xdp.repository.ProcurementPlanItemRepository;
+import com.xdp.repository.ProcurementPlanRepository;
+import lombok.AllArgsConstructor;
+import org.apache.kafka.common.errors.ResourceNotFoundException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.stereotype.Service;
+
+import java.util.Date;
+import java.util.List;
+
+@Service
+@AllArgsConstructor
+public class ProcurementPlanService {
+
+    private ProcurementPlanRepository procurementPlanRepository;
+
+    private ProcurementPlanItemRepository procurementPlanItemRepository;
+
+    public ProcurementPlanDto createProcurementPlan(ProcurementPlanDto payload, String userId, Long companyId) throws Exception {
+
+        boolean exists = procurementPlanRepository.existsByPlanCodeAndCompanyId(payload.getProcurementPlan().getPlanCode(), companyId);
+
+        if (exists) {
+            throw new Exception("Procurement Plan Code already exists");
+        }
+
+        ProcurementPlan procurementPlan = payload.getProcurementPlan();
+        procurementPlan.setStatus(Constants.ENTITY_ACTIVE);
+        procurementPlan.setCreateBy(userId);
+        procurementPlan.setCompanyId(companyId);
+        procurementPlan.setUpdateBy(userId);
+        ProcurementPlan entity = procurementPlanRepository.save(procurementPlan);
+
+        List<ProcurementPlanItem> listProcurementPlanItem = payload.getListProcurementPlanItem();
+        listProcurementPlanItem.forEach(item -> item.setProcurementPlanId(entity.getId()));
+
+        procurementPlanItemRepository.saveAll(listProcurementPlanItem);
+
+        return procurementPlan.toDto(procurementPlan,listProcurementPlanItem);
+    }
+
+    public ProcurementPlanDto getDetai(Long id, Long companyId) {
+        ProcurementPlan entity = procurementPlanRepository.findByIdAndCompanyId(id, companyId)
+                .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + id));
+
+        List<ProcurementPlanItem> listProcurementPlanItem = procurementPlanItemRepository.findAllByProcurementPlanId(entity.getId());
+
+
+        return entity.toDto(entity,listProcurementPlanItem);
+        }
+
+
+
+    public ProcurementPlanDto updateProcurementPlan(Long id, ProcurementPlanDto payload, String userId) {
+        ProcurementPlan exist = procurementPlanRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + id));
+
+        MapperUtils.mapIgnoreNull(payload.getProcurementPlan(), exist);
+        exist.setUpdateBy(userId);
+
+        revokeItem(exist.getId());
+
+        List<ProcurementPlanItem> listProcurementPlanItem = payload.getListProcurementPlanItem();
+        listProcurementPlanItem.forEach(item -> item.setProcurementPlanId(exist.getId()));
+
+        List<ProcurementPlanItem> newlistProcurementPlanItem = procurementPlanItemRepository.saveAll(listProcurementPlanItem);
+
+        procurementPlanRepository.save(exist);
+
+        ProcurementPlanDto response = new ProcurementPlanDto();
+        response.setProcurementPlan(exist);
+        response.setListProcurementPlanItem(listProcurementPlanItem);
+
+        return exist.toDto(exist,newlistProcurementPlanItem);
+    }
+
+
+    public void revokeItem(Long procurementPlanId){
+        List<ProcurementPlanItem> procurementPlanItemList = procurementPlanItemRepository.findAllByProcurementPlanId(procurementPlanId);
+        procurementPlanItemRepository.deleteAll(procurementPlanItemList);
+    }
+
+
+    public ProcurementPlan updateStatus(Long id, Integer status, String userId) {
+        ProcurementPlan procurementPlan = procurementPlanRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + id));
+
+        procurementPlan.setStatus(status);
+        procurementPlan.setUpdateBy(userId);
+        procurementPlan.setModifiedDate(new Date());
+
+        return procurementPlanRepository.save(procurementPlan);
+    }
+
+//    public Page<ProcurementPlan> filter(
+//            ProcurementPlanDto procurementPlanDto,
+//            Pageable pageable) {
+//
+//        return procurementPlanRepository.customFilter(
+//                procurementPlanDto.getPlanCode(),
+//                procurementPlanDto.getPlanName(),
+//                procurementPlanDto.getYear(),
+////                estimatedAmountMin, estimatedAmountMax,
+//                procurementPlanDto.getFundingSourceId(),
+//                procurementPlanDto.getResponsibleUnitId(),
+////                createDateStart, createDateEnd,
+////                updateDateStart, updateDateEnd, status,
+//                pageable);
+//    }
+
+    public Page<ProcurementPlan> filter(Pageable pageable) {
+        return procurementPlanRepository.findAll(pageable);
+    }
+}
