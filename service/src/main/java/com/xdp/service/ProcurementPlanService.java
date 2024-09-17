@@ -37,7 +37,7 @@ public class ProcurementPlanService {
         procurementPlan.setStatus(Constants.ENTITY_ACTIVE);
         procurementPlan.setCreateBy(userId);
         procurementPlan.setCompanyId(companyId);
-        procurementPlan.setCreateDate(new Date());
+        procurementPlan.setUpdateBy(userId);
         ProcurementPlan entity = procurementPlanRepository.save(procurementPlan);
 
         List<ProcurementPlanItem> listProcurementPlanItem = payload.getListProcurementPlanItem();
@@ -45,42 +45,34 @@ public class ProcurementPlanService {
 
         procurementPlanItemRepository.saveAll(listProcurementPlanItem);
 
-        ProcurementPlanDto response = new ProcurementPlanDto();
-        response.setProcurementPlan(entity);
-        response.setListProcurementPlanItem(listProcurementPlanItem);
-
-        return response;
+        return procurementPlan.toDto(procurementPlan,listProcurementPlanItem);
     }
 
-    public ProcurementPlanDto findById(Long id, Long companyId) {
+    public ProcurementPlanDto getDetai(Long id, Long companyId) {
         ProcurementPlan entity = procurementPlanRepository.findByIdAndCompanyId(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + id));
 
         List<ProcurementPlanItem> listProcurementPlanItem = procurementPlanItemRepository.findAllByProcurementPlanId(entity.getId());
 
-        ProcurementPlanDto response = new ProcurementPlanDto();
-        response.setProcurementPlan(entity);
-        response.setListProcurementPlanItem(listProcurementPlanItem);
 
-        return response;
+        return entity.toDto(entity,listProcurementPlanItem);
         }
 
 
 
-    public ProcurementPlanDto updateProcurementPlan(String id, ProcurementPlanDto payload, String userId) {
+    public ProcurementPlanDto updateProcurementPlan(Long id, ProcurementPlanDto payload, String userId) {
         ProcurementPlan exist = procurementPlanRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + id));
 
         MapperUtils.mapIgnoreNull(payload.getProcurementPlan(), exist);
         exist.setUpdateBy(userId);
-        exist.setModifiedDate(new Date());
 
         revokeItem(exist.getId());
 
         List<ProcurementPlanItem> listProcurementPlanItem = payload.getListProcurementPlanItem();
         listProcurementPlanItem.forEach(item -> item.setProcurementPlanId(exist.getId()));
 
-        procurementPlanItemRepository.saveAll(listProcurementPlanItem);
+        List<ProcurementPlanItem> newlistProcurementPlanItem = procurementPlanItemRepository.saveAll(listProcurementPlanItem);
 
         procurementPlanRepository.save(exist);
 
@@ -88,7 +80,7 @@ public class ProcurementPlanService {
         response.setProcurementPlan(exist);
         response.setListProcurementPlanItem(listProcurementPlanItem);
 
-        return response;
+        return exist.toDto(exist,newlistProcurementPlanItem);
     }
 
 
@@ -98,7 +90,7 @@ public class ProcurementPlanService {
     }
 
 
-    public ProcurementPlan updateStatus(String id, Integer status, String userId) {
+    public ProcurementPlan updateStatus(Long id, Integer status, String userId) {
         ProcurementPlan procurementPlan = procurementPlanRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + id));
 
@@ -125,7 +117,7 @@ public class ProcurementPlanService {
 //                pageable);
 //    }
 
-    public Page<ProcurementPlan> getAll(Pageable pageable) {
+    public Page<ProcurementPlan> filter(Pageable pageable) {
         return procurementPlanRepository.findAll(pageable);
     }
 }

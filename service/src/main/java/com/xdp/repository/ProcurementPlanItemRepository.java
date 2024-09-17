@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface ProcurementPlanItemRepository extends BaseRepo<ProcurementPlanItem, String> {
+public interface ProcurementPlanItemRepository extends BaseRepo<ProcurementPlanItem, Long> {
 
     List<ProcurementPlanItem> findAllByProcurementPlanId(Long procurementPlanId);
 }

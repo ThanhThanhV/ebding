@@ -36,14 +36,13 @@ public class ProcurementPlanApi {
     public ResponseEntity findOne(@PathVariable("id") Long id,
                                   @PathVariable("cid") Long companyId
                                   ) {
-        return ResponseUtils.handlerSuccess(procurementPlanService.findById(id, companyId));
+        return ResponseUtils.handlerSuccess(procurementPlanService.getDetai(id, companyId));
     }
 
     @GetMapping("")
-    public Page<ProcurementPlan> getAll(
-            @RequestParam(value = "page", defaultValue = "0") int page,
-            @RequestParam(value = "size", defaultValue = "20") int size) {
-        return procurementPlanService.getAll(PageRequest.of(page, size));
+    public Page<ProcurementPlan> filter(
+            Pageable pageable) {
+        return procurementPlanService.filter(pageable);
     }
 
 //    @GetMapping("/filter")
@@ -59,7 +58,7 @@ public class ProcurementPlanApi {
     @PutMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity updateProcurementPlan(
-            @PathVariable String id,
+            @PathVariable Long id,
             @RequestBody ProcurementPlanDto payload,
             @RequestHeader("uid") String userId) {
 
@@ -69,7 +68,7 @@ public class ProcurementPlanApi {
     @PutMapping("/{id}/status")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity<ProcurementPlan> updateProcurementPlanStatus(
-            @PathVariable String id,
+            @PathVariable Long id,
             @RequestParam Integer status,
             @RequestHeader String userId) {
 

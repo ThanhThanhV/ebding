@@ -1,6 +1,7 @@
 package com.xdp.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.xdp.dto.ProcurementPlanDto;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -14,6 +15,7 @@ import org.hibernate.annotations.GenericGenerator;
 
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
 
 @Entity
 @Data
@@ -36,7 +38,11 @@ public class ProcurementPlan extends ExPersistableEntity<Long> implements Workfl
     @Column
     private String fundingSourceId;
     @Column
-    private String responsibleUnitId;
+    private String classifyId;
+    @Column
+    private String contractId;
+    @Column
+    private String budgetPlanId;
     @Column
     @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss.SSS")
     private Date executionStartDate;
@@ -47,4 +53,19 @@ public class ProcurementPlan extends ExPersistableEntity<Long> implements Workfl
     private Long processInstanceId;
     @Column
     private String state;
+    @Column
+    private String departmentId;
+
+    public ProcurementPlanDto toDtoFilter(ProcurementPlan procurementPlan){
+        procurementPlan.setState(null);
+        return ProcurementPlanDto.builder()
+                .procurementPlan(procurementPlan).build();
+    }
+
+    public ProcurementPlanDto toDto(ProcurementPlan procurementPlan, List<ProcurementPlanItem> procurementPlanItemList){
+        procurementPlan.setState(null);
+        return ProcurementPlanDto.builder()
+                .procurementPlan(procurementPlan)
+                .listProcurementPlanItem(procurementPlanItemList).build();
+    }
 }
