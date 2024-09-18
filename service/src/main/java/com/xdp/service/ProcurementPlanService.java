@@ -6,18 +6,22 @@ import com.xdp.dto.ProcurementPlanSearchDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.model.ProcurementPlan;
 import com.xdp.model.ProcurementPlanItem;
+import com.xdp.model.ProcurementRequestItem;
 import com.xdp.repository.ProcurementPlanItemRepository;
 import com.xdp.repository.ProcurementPlanRepository;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.AllArgsConstructor;
+import org.apache.coyote.Response;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
@@ -68,53 +72,72 @@ public class ProcurementPlanService {
         ProcurementPlan entity = procurementPlanRepository.findByIdAndCompanyId(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + id));
 
-        List<ProcurementPlanItem> listProcurementPlanItem = procurementPlanItemRepository.findAllByProcurementPlanIdAndCompanyId(entity.getId(), companyId);
-
+        List<ProcurementPlanItem> listProcurementPlanItem = procurementPlanItemRepository.findAllByProcurementPlanId(entity.getId());
 
         return entity.toDto(entity,listProcurementPlanItem);
         }
 
 
 
-    public ProcurementPlanDto updateProcurementPlan(ProcurementPlanDto payload, String userId, Long companyId) {
+    public String updateProcurementPlan(ProcurementPlanDto payload, String userId, Long companyId) {
         var procurementPlan = procurementPlanRepository.findById(payload.getId()).orElseThrow(
                 () -> new RuntimeException("ProcurementPlan Request not found with id: " + payload.getId())
         );
         MapperUtils.mapIgnoreNull(payload , procurementPlan);
         procurementPlan.setUpdateBy(userId);
-
+        procurementPlan.setUpdateBy(userId);
         procurementPlanRepository.save(procurementPlan);
 
-        procurementPlan.setUpdateBy(userId);
+        List<ProcurementPlanItem> listItemNew = new ArrayList<>();
 
-        revokeItem(procurementPlan.getId(), companyId);
+        var listItemOld = procurementPlanItemRepository.findAllByProcurementPlanId(procurementPlan.getId());
+        var listProcurementPlanItem = payload.getListProcurementPlanItem();
 
-        List<ProcurementPlanItem> listProcurementPlanItem = payload.getListProcurementPlanItem();
-        listProcurementPlanItem.forEach(item -> item.setProcurementPlanId(procurementPlan.getId()));
+        listItemOld.forEach(item -> {
+            var found = listProcurementPlanItem.stream().anyMatch(i -> i.getId().equals(item.getId()));
+            if(!found) {
+                item.setStatus(com.xdp.utils.constant.Constants.ENTITY_INACTIVE);
+                procurementPlanItemRepository.save(item);
+            }
+        });
 
-        var items = procurementPlanItemRepository.saveAll(listProcurementPlanItem);
+        listProcurementPlanItem.forEach(item -> {
+            if(item.getId() == null) {
+                item.setProcurementPlanId(procurementPlan.getId());
+                item.setCreateBy(userId);
+                item.setUpdateBy(userId);
+                item.setCompanyId(companyId);
+                item.setStatus(com.xdp.utils.constant.Constants.ENTITY_ACTIVE);
+                listItemNew.add(item);
+            } else {
+                var prItem = procurementPlanItemRepository.findById(item.getId()).orElseThrow(
+                        () -> new RuntimeException("Procurement Request Item not found with id: " + item.getId())
+                );
+                MapperUtils.mapIgnoreNull(item, prItem);
+                prItem.setUpdateBy(userId);
+                procurementPlanItemRepository.save(prItem);
+            }
+        });
 
-        procurementPlanRepository.save(procurementPlan);
+        procurementPlanItemRepository.saveAll(listItemNew);
 
-        return procurementPlan.toDto(procurementPlan,items);
+        return "Success";
     }
 
+    public String delete(Long id ) {
+        var pr = procurementPlanRepository.findById(id).orElseThrow(
+                () -> new RuntimeException("Procurement Request not found with id: " + id)
+        );
+        pr.setStatus(Constants.ENTITY_INACTIVE);
+        procurementPlanRepository.save(pr);
 
-    public void revokeItem(Long procurementPlanId, Long companyId){
-        List<ProcurementPlanItem> procurementPlanItemList = procurementPlanItemRepository.findAllByProcurementPlanIdAndCompanyId(procurementPlanId, companyId);
-        procurementPlanItemRepository.deleteAll(procurementPlanItemList);
-    }
+        var listItem = procurementPlanItemRepository.findAllByProcurementPlanId(id);
+        listItem.forEach(item -> {
+            item.setStatus(Constants.ENTITY_INACTIVE);
+            procurementPlanItemRepository.save(item);
+        });
 
-
-    public ProcurementPlan delete(Long id, String userId, Long companyId) {
-        ProcurementPlan procurementPlan = procurementPlanRepository.findByIdAndCompanyId(id, companyId)
-                .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + id));
-
-        procurementPlan.setStatus(Constants.ENTITY_INACTIVE);
-        procurementPlan.setUpdateBy(userId);
-        procurementPlan.setModifiedDate(new Date());
-
-        return procurementPlanRepository.save(procurementPlan);
+        return "Success";
     }
 
     public Page<ProcurementPlan> search(ProcurementPlanSearchDto searchDto, Long cid , Pageable pageable) {
@@ -122,7 +145,6 @@ public class ProcurementPlanService {
         var departmentId = !searchDto.getDepartmentId().isEmpty() ? searchDto.getDepartmentId() : null;
         var fundingSourceId = !searchDto.getFundingSourceId().isEmpty() ? searchDto.getFundingSourceId() : null;
         var year = searchDto.getYear() != null ? searchDto.getYear() : null;
-//        var planCode = searchDto.getPlanCode() == null ? "#" : searchDto.getPlanCode();
         var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
 
         return procurementPlanRepository.search(cid ,
@@ -155,7 +177,7 @@ public class ProcurementPlanService {
         if(pr.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
-        pr.setPpState(stage);
+        pr.setState(stage);
         procurementPlanRepository.save(pr);
     }
 

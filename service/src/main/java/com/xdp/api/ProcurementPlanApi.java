@@ -72,7 +72,7 @@ public class ProcurementPlanApi {
             @RequestHeader("uid") String userId,
             @RequestHeader("cid") Long companyId) {
 
-        return ResponseUtils.handlerSuccess( procurementPlanService.delete(id, userId, companyId));
+        return ResponseUtils.handlerSuccess( procurementPlanService.delete(id));
     }
 
 

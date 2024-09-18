@@ -10,5 +10,5 @@ import java.util.List;
 @Repository
 public interface ProcurementPlanItemRepository extends BaseRepo<ProcurementPlanItem, Long> {
 
-    List<ProcurementPlanItem> findAllByProcurementPlanIdAndCompanyId(Long procurementPlanId, Long companyId);
+    List<ProcurementPlanItem> findAllByProcurementPlanId(Long procurementPlanId);
 }
