@@ -24,14 +24,16 @@ public interface ProcurementPlanRepository extends BaseRepo<ProcurementPlan, Lon
             "FROM ProcurementPlan p " +
             "WHERE (:status IS NULL OR p.status IN :status) " +
             "AND (:fundingSourceId IS NULL OR p.fundingSourceId IN :fundingSourceId) " +
-            "AND (:departmentId IS NULL OR p.departmentId IN :departmentId) "
-//            "AND (:year IS NULL OR EXTRACT(YEAR FROM p.year) = :year)"
+            "AND (:departmentId IS NULL OR p.departmentId IN :departmentId) " +
+            "AND (:year IS NULL OR EXTRACT(YEAR FROM p.year) = :year) " +
+            "AND (p.companyId = :companyId) "
     )
     Page<ProcurementPlan> customFilter(
             @Param("status") List<Integer> status,
             @Param("departmentId") List<Long> departmentId,
             @Param("fundingSourceId") List<Long> fundingSourceId,
-//            @Param("year") Integer year,
+            @Param("year") Integer year,
+            @Param("companyId") Long companyId,
             Pageable pageable);
 
 }

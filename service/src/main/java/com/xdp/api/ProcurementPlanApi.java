@@ -38,7 +38,7 @@ public class ProcurementPlanApi {
 
     @GetMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity findOne(@PathVariable("id") Long id,
+    public ResponseEntity getDetail(@PathVariable("id") Long id,
                                   @RequestHeader("cid") Long companyId
                                   ) {
         return ResponseUtils.handlerSuccess(procurementPlanService.getDetail(id, companyId));
@@ -46,19 +46,18 @@ public class ProcurementPlanApi {
 
     @GetMapping("")
     public ResponseEntity filter(
-            @RequestParam(required = false) String query,
             @RequestParam(required = false) List<Integer> status,
             @RequestParam(required = false) List<Long> departmentId,
             @RequestParam(required = false) List<Long> fundingSourceId,
-            @RequestParam(required = false) Date year,
+            @RequestParam(required = false) Integer year,
             @RequestHeader("cid") Long companyId,
             Pageable pageable) {
-        return ResponseUtils.handlerSuccess(procurementPlanService.customFilter(query, status,departmentId,fundingSourceId, year, pageable));
+        return ResponseUtils.handlerSuccess(procurementPlanService.customFilter(status,departmentId,fundingSourceId, year, pageable, companyId));
     }
 
     @PutMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity updateProcurementPlan(
+    public ResponseEntity update(
             @PathVariable Long id,
             @RequestBody ProcurementPlanDto payload,
             @RequestHeader("uid") String userId,
@@ -67,4 +66,13 @@ public class ProcurementPlanApi {
         return ResponseUtils.handlerSuccess( procurementPlanService.updateProcurementPlan(id, payload, userId, companyId));
     }
 
+    @DeleteMapping("/{id}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity delete(
+            @PathVariable Long id,
+            @RequestHeader("uid") String userId,
+            @RequestHeader("cid") Long companyId) {
+
+        return ResponseUtils.handlerSuccess( procurementPlanService.delete(id, userId, companyId));
+    }
 }

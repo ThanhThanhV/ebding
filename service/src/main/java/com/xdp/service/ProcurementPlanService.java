@@ -1,22 +1,17 @@
 package com.xdp.service;
 
-import com.xdp.dto.BiddingReportListDto;
-import com.xdp.dto.PermissionResultDto;
+
 import com.xdp.dto.ProcurementPlanDto;
-import com.xdp.dto.ProcurementPlanFilter;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.BiddingReport;
 import com.xdp.model.ProcurementPlan;
 import com.xdp.model.ProcurementPlanItem;
 import com.xdp.repository.ProcurementPlanItemRepository;
 import com.xdp.repository.ProcurementPlanRepository;
 import lombok.AllArgsConstructor;
 import org.apache.commons.lang.StringUtils;
-import org.apache.commons.lang3.time.DateUtils;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -50,7 +45,11 @@ public class ProcurementPlanService {
         ProcurementPlan entity = procurementPlanRepository.save(procurementPlan);
 
         List<ProcurementPlanItem> listProcurementPlanItem = payload.getListProcurementPlanItem();
-        listProcurementPlanItem.forEach(item -> item.setProcurementPlanId(entity.getId()));
+        listProcurementPlanItem.forEach(item -> {
+            item.setProcurementPlanId(entity.getId());
+                item.setCompanyId(companyId);
+                item.setCreateBy(userId);
+        });
 
         procurementPlanItemRepository.saveAll(listProcurementPlanItem);
 
@@ -61,7 +60,7 @@ public class ProcurementPlanService {
         ProcurementPlan entity = procurementPlanRepository.findByIdAndCompanyId(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + id));
 
-        List<ProcurementPlanItem> listProcurementPlanItem = procurementPlanItemRepository.findAllByProcurementPlanId(entity.getId());
+        List<ProcurementPlanItem> listProcurementPlanItem = procurementPlanItemRepository.findAllByProcurementPlanIdAndCompanyId(entity.getId(), companyId);
 
 
         return entity.toDto(entity,listProcurementPlanItem);
@@ -76,7 +75,7 @@ public class ProcurementPlanService {
         MapperUtils.mapIgnoreNull(payload.getProcurementPlan(), exist);
         exist.setUpdateBy(userId);
 
-        revokeItem(exist.getId());
+        revokeItem(exist.getId(), companyId);
 
         List<ProcurementPlanItem> listProcurementPlanItem = payload.getListProcurementPlanItem();
         listProcurementPlanItem.forEach(item -> item.setProcurementPlanId(exist.getId()));
@@ -93,48 +92,28 @@ public class ProcurementPlanService {
     }
 
 
-    public void revokeItem(Long procurementPlanId){
-        List<ProcurementPlanItem> procurementPlanItemList = procurementPlanItemRepository.findAllByProcurementPlanId(procurementPlanId);
+    public void revokeItem(Long procurementPlanId, Long companyId){
+        List<ProcurementPlanItem> procurementPlanItemList = procurementPlanItemRepository.findAllByProcurementPlanIdAndCompanyId(procurementPlanId, companyId);
         procurementPlanItemRepository.deleteAll(procurementPlanItemList);
     }
 
 
-    public ProcurementPlan updateStatus(Long id, Integer status, String userId, Long companyId) {
+    public ProcurementPlan delete(Long id, String userId, Long companyId) {
         ProcurementPlan procurementPlan = procurementPlanRepository.findByIdAndCompanyId(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + id));
 
-        procurementPlan.setStatus(status);
+        procurementPlan.setStatus(Constants.ENTITY_INACTIVE);
         procurementPlan.setUpdateBy(userId);
         procurementPlan.setModifiedDate(new Date());
 
         return procurementPlanRepository.save(procurementPlan);
     }
 
-    public Page<ProcurementPlan> customFilter(String query, List<Integer> status, List<Long> departmentId, List<Long> fundingSourceId, Date year , Pageable pageable) {
-        if (StringUtils.isEmpty(query)) {
-            query = "#";
-        }
-        if (status == null || status.isEmpty()) {
-            status = null;
-        }
-        if (departmentId == null || departmentId.isEmpty()) {
-            departmentId = null;
-        }
-        if (fundingSourceId == null || fundingSourceId.isEmpty()) {
-            fundingSourceId = null;
-        }
-//        Integer year = null;
-//        if (procurementPlanFilter.getYear() != null && !procurementPlanFilter.getYear().toString().trim().isEmpty()) {
-//            year = getYearFromDate(procurementPlanFilter.getYear()); // Gọi hàm xử lý year
-//        }
-
-        return procurementPlanRepository.customFilter(status,departmentId,fundingSourceId,pageable);
+    public Page<ProcurementPlan> customFilter(List<Integer> status, List<Long> departmentId, List<Long> fundingSourceId, Integer year , Pageable pageable, Long companyId) {
+        return procurementPlanRepository.customFilter(status,departmentId,fundingSourceId, year, companyId, pageable);
     }
 
-    private Integer getYearFromDate(Date date) {
-        LocalDate localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-        return localDate.getYear();
-    }
+
 
 
 }
