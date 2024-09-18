@@ -41,4 +41,6 @@ public class CostEstimate extends ExPersistableEntity<Long> {
 
     private String code;
     private String name;
+//    private Long biddingPackageId;
+//    private Date estimateDate;
 }
