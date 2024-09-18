@@ -71,10 +71,13 @@ public class ProcurementPlanService {
 
 
     public ProcurementPlanDto updateProcurementPlan(ProcurementPlanDto payload, String userId, Long companyId) {
-        procurementPlanRepository.findByIdAndCompanyId(payload.getProcurementPlan().getId(), companyId)
-                .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + payload.getProcurementPlan().getId()));
+        var procurementPlan = procurementPlanRepository.findById(payload.getProcurementPlan().getId()).orElseThrow(
+                () -> new RuntimeException("ProcurementPlan Request not found with id: " + payload.getProcurementPlan().getId())
+        );
+        MapperUtils.mapIgnoreNull(payload.getProcurementPlan(), procurementPlan);
+        procurementPlan.setUpdateBy(userId);
 
-        var procurementPlan = payload.getProcurementPlan();
+        procurementPlanRepository.save(procurementPlan);
 
 //        MapperUtils.mapIgnoreNull(payload.getProcurementPlan(), exist);
         procurementPlan.setUpdateBy(userId);
