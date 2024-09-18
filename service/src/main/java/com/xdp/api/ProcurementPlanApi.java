@@ -1,10 +1,12 @@
 package com.xdp.api;
 
 import com.xdp.dto.ProcurementPlanDto;
+import com.xdp.dto.ProcurementPlanSearchDto;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.ProcurementPlanService;
 import com.xdp.utils.constant.EBidPermission;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +18,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/procurement-plan")
+@Transactional
 public class ProcurementPlanApi {
 
     private final ProcurementPlanService procurementPlanService;
@@ -38,26 +41,24 @@ public class ProcurementPlanApi {
         return ResponseUtils.handlerSuccess(procurementPlanService.getDetail(id, companyId));
     }
 
-    @GetMapping("")
-    public ResponseEntity filter(
-            @RequestParam(required = false) List<Integer> status,
-            @RequestParam(required = false) List<Long> departmentId,
-            @RequestParam(required = false) List<Long> fundingSourceId,
-            @RequestParam(required = false) List<Integer> year,
-            @RequestHeader("cid") Long companyId,
-            Pageable pageable) {
-        return ResponseUtils.handlerSuccess(procurementPlanService.customFilter(status,departmentId,fundingSourceId, year, pageable, companyId));
+    @PostMapping("/search")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity search(
+            @RequestHeader("cid") Long cid,
+            @RequestBody ProcurementPlanSearchDto searchDto,
+            Pageable pageable
+    ) {
+        return ResponseUtils.handlerSuccess(procurementPlanService.search(searchDto, cid , pageable));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity update(
-            @PathVariable Long id,
             @RequestBody ProcurementPlanDto payload,
             @RequestHeader("uid") String userId,
             @RequestHeader("cid") Long companyId) {
 
-        return ResponseUtils.handlerSuccess( procurementPlanService.updateProcurementPlan(id, payload, userId, companyId));
+        return ResponseUtils.handlerSuccess( procurementPlanService.updateProcurementPlan(payload, userId, companyId));
     }
 
     @DeleteMapping("/{id}")
