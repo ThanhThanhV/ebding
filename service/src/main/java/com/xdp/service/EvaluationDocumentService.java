@@ -1110,9 +1110,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             command.setReOffer("0");
         }
         List<EvaluationDocument> check;
+        String empId = command.getEmployeeId() == null ? uid : command.getEmployeeId();
         if (!command.isFinalEvaluation()) {
             check = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActiveAndEmployeeId
-                    (cid, biddingCode, "TC", command.getEvaluationType(), Constants.ENTITY_ACTIVE, command.getReOffer(), true, command.getEmployeeId());
+                    (cid, biddingCode, "TC", command.getEvaluationType(), Constants.ENTITY_ACTIVE, command.getReOffer(), true, empId);
         } else {
             check = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActiveAndFinalEvaluation
                     (cid, biddingCode, "TC", command.getEvaluationType(), Constants.ENTITY_ACTIVE, command.getReOffer(), true, true);
