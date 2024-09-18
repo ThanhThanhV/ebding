@@ -43,7 +43,7 @@ public class ProcurementPlanApi {
             @RequestParam(required = false) List<Integer> status,
             @RequestParam(required = false) List<Long> departmentId,
             @RequestParam(required = false) List<Long> fundingSourceId,
-            @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) List<Integer> year,
             @RequestHeader("cid") Long companyId,
             Pageable pageable) {
         return ResponseUtils.handlerSuccess(procurementPlanService.customFilter(status,departmentId,fundingSourceId, year, pageable, companyId));

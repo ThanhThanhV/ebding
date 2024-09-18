@@ -9,12 +9,11 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
-import java.util.Date;
 import java.util.List;
 import java.util.Optional;
 
 @Repository
-public interface ProcurementPlanRepository extends BaseRepo<ProcurementPlan, Long>, JpaSpecificationExecutor<ProcurementPlan> {
+public interface ProcurementPlanRepository extends BaseRepo<ProcurementPlan, Long> {
 
     Optional<ProcurementPlan> findByIdAndCompanyId(Long id, Long companyId);
 
@@ -25,14 +24,14 @@ public interface ProcurementPlanRepository extends BaseRepo<ProcurementPlan, Lon
             "WHERE (:status IS NULL OR p.status IN :status) " +
             "AND (:fundingSourceId IS NULL OR p.fundingSourceId IN :fundingSourceId) " +
             "AND (:departmentId IS NULL OR p.departmentId IN :departmentId) " +
-            "AND (:year IS NULL OR EXTRACT(YEAR FROM p.year) = :year) " +
+            "AND (:year IS NULL OR p.year IN :year) " +
             "AND (p.companyId = :companyId) "
     )
     Page<ProcurementPlan> customFilter(
             @Param("status") List<Integer> status,
             @Param("departmentId") List<Long> departmentId,
             @Param("fundingSourceId") List<Long> fundingSourceId,
-            @Param("year") Integer year,
+            @Param("year") List<Integer> year,
             @Param("companyId") Long companyId,
             Pageable pageable);
 

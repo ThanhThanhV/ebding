@@ -32,13 +32,13 @@ public class ProcurementPlan extends ExPersistableEntity<Long> implements Workfl
     @Column
     private String planCode;
     @Column
-    private Date year;
+    private Integer year;
     @Column
     private BigDecimal estimatedAmount;
     @Column
     private Long fundingSourceId;
     @Column
-    private Long classifyId;
+    private Long classify;
     @Column
     private Long contractId;
     @Column
