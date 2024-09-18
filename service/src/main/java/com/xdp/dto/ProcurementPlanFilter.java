@@ -12,9 +12,11 @@ import java.util.Date;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ProcurementPlanFilter {
-    private Integer status;
+    private Integer status = null;
     private String departmentId;
     private String fundingSourceId;
-    private Date year;
+    private Date year = null;
+
+
 
 }

@@ -37,7 +37,7 @@ public class ProcurementPlanApi {
     public ResponseEntity findOne(@PathVariable("id") Long id,
                                   @RequestHeader("cid") Long companyId
                                   ) {
-        return ResponseUtils.handlerSuccess(procurementPlanService.getDetai(id, companyId));
+        return ResponseUtils.handlerSuccess(procurementPlanService.getDetail(id, companyId));
     }
 
     @GetMapping("")
@@ -62,9 +62,10 @@ public class ProcurementPlanApi {
     public ResponseEntity updateProcurementPlan(
             @PathVariable Long id,
             @RequestBody ProcurementPlanDto payload,
-            @RequestHeader("uid") String userId) {
+            @RequestHeader("uid") String userId,
+            @RequestHeader("cid") Long companyId) {
 
-        return ResponseUtils.handlerSuccess( procurementPlanService.updateProcurementPlan(id, payload, userId));
+        return ResponseUtils.handlerSuccess( procurementPlanService.updateProcurementPlan(id, payload, userId, companyId));
     }
 
 }

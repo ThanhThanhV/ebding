@@ -52,7 +52,7 @@ public class ProcurementPlanService {
         return procurementPlan.toDto(procurementPlan,listProcurementPlanItem);
     }
 
-    public ProcurementPlanDto getDetai(Long id, Long companyId) {
+    public ProcurementPlanDto getDetail(Long id, Long companyId) {
         ProcurementPlan entity = procurementPlanRepository.findByIdAndCompanyId(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + id));
 
@@ -64,8 +64,8 @@ public class ProcurementPlanService {
 
 
 
-    public ProcurementPlanDto updateProcurementPlan(Long id, ProcurementPlanDto payload, String userId) {
-        ProcurementPlan exist = procurementPlanRepository.findById(id)
+    public ProcurementPlanDto updateProcurementPlan(Long id, ProcurementPlanDto payload, String userId, Long companyId) {
+        ProcurementPlan exist = procurementPlanRepository.findByIdAndCompanyId(id,companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + id));
 
         MapperUtils.mapIgnoreNull(payload.getProcurementPlan(), exist);
@@ -94,8 +94,8 @@ public class ProcurementPlanService {
     }
 
 
-    public ProcurementPlan updateStatus(Long id, Integer status, String userId) {
-        ProcurementPlan procurementPlan = procurementPlanRepository.findById(id)
+    public ProcurementPlan updateStatus(Long id, Integer status, String userId, Long companyId) {
+        ProcurementPlan procurementPlan = procurementPlanRepository.findByIdAndCompanyId(id, companyId)
                 .orElseThrow(() -> new ResourceNotFoundException("ProcurementPlan not found with id: " + id));
 
         procurementPlan.setStatus(status);
@@ -122,9 +122,11 @@ public class ProcurementPlanService {
 //    }
 
     public Page<ProcurementPlan> filter(ProcurementPlanFilter procurementPlanFilter , Pageable pageable) {
-        Integer year = getYearFromDate(procurementPlanFilter.getYear());
-        return procurementPlanRepository.filter(procurementPlanFilter.getStatus(),procurementPlanFilter.getDepartmentId(),
-                procurementPlanFilter.getFundingSourceId(), year, pageable);
+//        Integer year = null;
+//        if (procurementPlanFilter.getYear() != null && !procurementPlanFilter.getYear().toString().trim().isEmpty()) {
+//            year = getYearFromDate(procurementPlanFilter.getYear()); // Gọi hàm xử lý year
+//        }
+        return procurementPlanRepository.findAll(pageable);
     }
 
     private Integer getYearFromDate(Date date) {
