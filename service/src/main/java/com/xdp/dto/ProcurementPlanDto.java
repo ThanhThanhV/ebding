@@ -1,15 +1,11 @@
 package com.xdp.dto;
 
-import com.xdp.model.ProcurementPlan;
 import com.xdp.model.ProcurementPlanItem;
-import jakarta.persistence.Column;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.GenericGenerator;
 
 import java.math.BigDecimal;
 import java.util.Date;

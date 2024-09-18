@@ -23,7 +23,7 @@ public interface ProcurementPlanRepository extends BaseRepo<ProcurementPlan, Lon
             "from ProcurementPlan as pr " +
             "where pr.companyId = :companyId " +
             "  and pr.status = 1 " +
-            "   and pr.year = :year " +
+            "  and (:year IS NULL OR pr.year = :year) " +
             "  and (" +
             "  (lower(pr.planCode) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
             "  or (lower(pr.planName) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
