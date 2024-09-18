@@ -5,6 +5,7 @@ import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.ProcurementPlanService;
 import com.xdp.utils.constant.EBidPermission;
+import jakarta.transaction.Transactional;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -16,6 +17,7 @@ import java.util.List;
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/procurement-plan")
+@Transactional
 public class ProcurementPlanApi {
 
     private final ProcurementPlanService procurementPlanService;
@@ -43,21 +45,21 @@ public class ProcurementPlanApi {
             @RequestParam(required = false) List<Integer> status,
             @RequestParam(required = false) List<Long> departmentId,
             @RequestParam(required = false) List<Long> fundingSourceId,
-            @RequestParam(required = false) List<Integer> year,
+            @RequestParam(required = false) Integer year,
+            @RequestParam(required = false) String planCode,
             @RequestHeader("cid") Long companyId,
             Pageable pageable) {
-        return ResponseUtils.handlerSuccess(procurementPlanService.customFilter(status,departmentId,fundingSourceId, year, pageable, companyId));
+        return ResponseUtils.handlerSuccess(procurementPlanService.customFilter(status,departmentId,fundingSourceId, year, planCode, pageable, companyId));
     }
 
-    @PutMapping("/{id}")
+    @PutMapping("")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity update(
-            @PathVariable Long id,
             @RequestBody ProcurementPlanDto payload,
             @RequestHeader("uid") String userId,
             @RequestHeader("cid") Long companyId) {
 
-        return ResponseUtils.handlerSuccess( procurementPlanService.updateProcurementPlan(id, payload, userId, companyId));
+        return ResponseUtils.handlerSuccess( procurementPlanService.updateProcurementPlan(payload, userId, companyId));
     }
 
     @DeleteMapping("/{id}")

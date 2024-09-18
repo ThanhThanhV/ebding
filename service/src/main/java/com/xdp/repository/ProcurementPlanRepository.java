@@ -21,18 +21,20 @@ public interface ProcurementPlanRepository extends BaseRepo<ProcurementPlan, Lon
 
     @Query(value = "SELECT DISTINCT p " +
             "FROM ProcurementPlan p " +
-            "WHERE (:status IS NULL OR p.status IN :status) " +
-            "AND (:fundingSourceId IS NULL OR p.fundingSourceId IN :fundingSourceId) " +
-            "AND (:departmentId IS NULL OR p.departmentId IN :departmentId) " +
-            "AND (:year IS NULL OR p.year IN :year) " +
-            "AND (p.companyId = :companyId) "
+            "WHERE (p.status in (:status) or COALESCE(:status, '#') = '#') " +
+            "AND (p.departmentId in (:departmentId) or COALESCE(:departmentId, '#') = '#') " +
+            "AND (p.fundingSourceId in (:fundingSourceId) or COALESCE(:fundingSourceId, '#') = '#') " +
+            "AND (:year IS NULL OR p.year = :year) " +
+            "AND p.companyId = :companyId " +
+            "AND (COALESCE(:planCode, '') = '' OR p.planCode LIKE %:planCode%) "
     )
     Page<ProcurementPlan> customFilter(
             @Param("status") List<Integer> status,
             @Param("departmentId") List<Long> departmentId,
             @Param("fundingSourceId") List<Long> fundingSourceId,
-            @Param("year") List<Integer> year,
+            @Param("year") Integer year,
             @Param("companyId") Long companyId,
+            @Param("planCode") String planCode,
             Pageable pageable);
 
 }
