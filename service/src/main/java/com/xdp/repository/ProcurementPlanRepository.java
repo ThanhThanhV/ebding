@@ -19,6 +19,10 @@ public interface ProcurementPlanRepository extends BaseRepo<ProcurementPlan, Lon
 
     boolean existsByPlanCodeAndCompanyId(String planCode, Long cid);
 
+    Optional<ProcurementPlan> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status , Long id);
+
+
+
     @Query(value = "select pr " +
             "from ProcurementPlan as pr " +
             "where pr.companyId = :companyId " +

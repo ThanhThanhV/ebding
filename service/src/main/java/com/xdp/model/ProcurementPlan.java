@@ -55,6 +55,9 @@ public class ProcurementPlan extends ExPersistableEntity<Long> implements Workfl
     private String state;
     @Column
     private Long departmentId;
+    @Column
+    private String ppState;
+
 
     public ProcurementPlanDto toDto(ProcurementPlan procurementPlan, List<ProcurementPlanItem> listProcurementPlanItem){
         return ProcurementPlanDto.builder()
