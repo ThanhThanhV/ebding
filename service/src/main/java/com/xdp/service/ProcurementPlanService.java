@@ -109,7 +109,7 @@ public class ProcurementPlanService {
         return procurementPlanRepository.save(procurementPlan);
     }
 
-    public Page<ProcurementPlan> customFilter(List<Integer> status, List<Long> departmentId, List<Long> fundingSourceId, Integer year , Pageable pageable, Long companyId) {
+    public Page<ProcurementPlan> customFilter(List<Integer> status, List<Long> departmentId, List<Long> fundingSourceId, List<Integer> year , Pageable pageable, Long companyId) {
         return procurementPlanRepository.customFilter(status,departmentId,fundingSourceId, year, companyId, pageable);
     }
 
