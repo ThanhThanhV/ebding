@@ -9,7 +9,6 @@ import com.xdp.event.AsyncUpdateCheckListEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.CompareUtil;
-
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
@@ -20,6 +19,7 @@ import com.xdp.utils.constant.BusinessCode;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
 import com.xdp.utils.enums.*;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -55,7 +55,24 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     private final BpPartService bpPartService;
     private final PushToSap request;
 
-    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService, VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository, EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService, BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository, VendorSelectionPlanService vendorSelectionPlanService, HandleSituationLetterService handleSituationLetterService, BidsOpenReportService bidsOpenReportService, BiddingPackageVendorService biddingPackageVendorService, PolicyAndDeployService policyAndDeployService, ApplicationEventPublisher applicationEventPublisher, BpPartService bpPartService, PushToSap request) {
+    private final EbiddingMdShareService ebiddingMdShareService;
+
+    @Value("${nspace.service.bsrMasterData.url:nothing}")
+    public String MDServiceURL;
+    @Value("${nspace.service.bsrMasterData.key::nothing}}")
+    public String MDServiceKey;
+
+    public EvaluationDocumentService(EvaluationDocumentRepository repository, StateService stateService,
+                                     VspPartService vspPartService, EvaluationDocumentDetailRepository evaluationDocumentDetailRepository,
+                                     EvaluationCriteriaService evaluationCriteriaService, EvaluationFormService evaluationFormService,
+                                     BiddingPackageService biddingPackageService, BiddingPackageRepository biddingPackageRepository,
+                                     VendorSelectionPlanService vendorSelectionPlanService, HandleSituationLetterService handleSituationLetterService,
+                                     BidsOpenReportService bidsOpenReportService, BiddingPackageVendorService biddingPackageVendorService,
+                                     PolicyAndDeployService policyAndDeployService, ApplicationEventPublisher applicationEventPublisher,
+                                     BpPartService bpPartService, PushToSap request,
+                                        EbiddingMdShareService ebiddingMdShareService
+
+    ) {
         super(repository);
         this.stateService = stateService;
         this.vspPartService = vspPartService;
@@ -72,6 +89,8 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         this.applicationEventPublisher = applicationEventPublisher;
         this.bpPartService = bpPartService;
         this.request = request;
+        this.ebiddingMdShareService = ebiddingMdShareService;
+
     }
 
     @Transactional
@@ -3142,7 +3161,9 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         Optional<BiddingPackage> biddingPackageOptional = biddingPackageRepository.findByCodeAndStatus(biddingCode, Constants.ENTITY_ACTIVE);
 
         BigDecimal totalPriceEstimate = vspPartService.getCostEstimateByParts(cid, uid, biddingCode, partCodes);
-        CurrencyDto currency = request.getCurrency(uid, cid, biddingPackageOptional.get().getCurrencyCode(), "/currency/code");
+//        CurrencyDto currency = request.getCurrency(uid, cid, biddingPackageOptional.get().getCurrencyCode(), "/currency/code");
+        //use MD Service instead of SAP
+        CurrencyDto currency = ebiddingMdShareService.getCurrencyByCode(cid, uid, biddingPackageOptional.get().getCurrencyCode());
         String formatNumber = "0.";
         for (int i = 0; i < currency.getRoundLevel(); i++) {
             formatNumber = formatNumber.concat("0");
