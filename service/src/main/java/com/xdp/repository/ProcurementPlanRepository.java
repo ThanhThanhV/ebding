@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.Date;
+import java.util.List;
 import java.util.Optional;
 
 @Repository
@@ -21,15 +22,16 @@ public interface ProcurementPlanRepository extends BaseRepo<ProcurementPlan, Lon
 
     @Query(value = "SELECT DISTINCT p " +
             "FROM ProcurementPlan p " +
-            "WHERE COALESCE(:status, p.status) = p.status " +
-            "AND COALESCE(:fundingSourceId, p.fundingSourceId) = p.fundingSourceId " +
-            "AND COALESCE(:departmentId, p.departmentId) = p.departmentId " +
-            "AND (COALESCE(:year, EXTRACT(YEAR FROM p.year)) = EXTRACT(YEAR FROM p.year))")
-    Page<ProcurementPlan> filter(
-            @Param("status") Integer status,
-            @Param("departmentId") String departmentId,
-            @Param("fundingSourceId") String fundingSourceId,
-            @Param("year") Integer year,
+            "WHERE (:status IS NULL OR p.status IN :status) " +
+            "AND (:fundingSourceId IS NULL OR p.fundingSourceId IN :fundingSourceId) " +
+            "AND (:departmentId IS NULL OR p.departmentId IN :departmentId) "
+//            "AND (:year IS NULL OR EXTRACT(YEAR FROM p.year) = :year)"
+    )
+    Page<ProcurementPlan> customFilter(
+            @Param("status") List<Integer> status,
+            @Param("departmentId") List<Long> departmentId,
+            @Param("fundingSourceId") List<Long> fundingSourceId,
+//            @Param("year") Integer year,
             Pageable pageable);
 
 }

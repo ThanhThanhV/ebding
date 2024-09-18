@@ -9,11 +9,15 @@ import com.xdp.service.ProcurementPlanService;
 import com.xdp.utils.constant.EBidPermission;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.apache.ibatis.annotations.Param;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.Date;
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -42,20 +46,15 @@ public class ProcurementPlanApi {
 
     @GetMapping("")
     public ResponseEntity filter(
-            @RequestBody ProcurementPlanFilter procurementPlanFilter,
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) List<Integer> status,
+            @RequestParam(required = false) List<Long> departmentId,
+            @RequestParam(required = false) List<Long> fundingSourceId,
+            @RequestParam(required = false) Date year,
+            @RequestHeader("cid") Long companyId,
             Pageable pageable) {
-        return ResponseUtils.handlerSuccess(procurementPlanService.filter(procurementPlanFilter, pageable));
+        return ResponseUtils.handlerSuccess(procurementPlanService.customFilter(query, status,departmentId,fundingSourceId, year, pageable));
     }
-
-//    @GetMapping("/filter")
-//    public ResponseEntity<Page<ResponseEntity>> filter(
-//            @Valid @RequestBody ProcurementPlanDto payload,
-//            Pageable pageable) {
-//
-//        return ResponseUtils.handlerSuccess(procurementPlanService.filter(
-//                payload,
-//                pageable));
-//    }
 
     @PutMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})

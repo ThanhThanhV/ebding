@@ -6,16 +6,18 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.util.Date;
+import java.util.List;
 
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
 public class ProcurementPlanFilter {
-    private Integer status = null;
-    private String departmentId;
-    private String fundingSourceId;
-    private Date year = null;
+    private String query;
+    private List<Integer> status;
+    private List<String> departmentId;
+    private List<String> fundingSourceId;
+    private Date year;
 
 
 

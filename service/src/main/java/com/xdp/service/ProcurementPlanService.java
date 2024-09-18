@@ -1,14 +1,18 @@
 package com.xdp.service;
 
+import com.xdp.dto.BiddingReportListDto;
+import com.xdp.dto.PermissionResultDto;
 import com.xdp.dto.ProcurementPlanDto;
 import com.xdp.dto.ProcurementPlanFilter;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.BiddingReport;
 import com.xdp.model.ProcurementPlan;
 import com.xdp.model.ProcurementPlanItem;
 import com.xdp.repository.ProcurementPlanItemRepository;
 import com.xdp.repository.ProcurementPlanRepository;
 import lombok.AllArgsConstructor;
+import org.apache.commons.lang.StringUtils;
 import org.apache.commons.lang3.time.DateUtils;
 import org.apache.kafka.common.errors.ResourceNotFoundException;
 import org.springframework.data.domain.Page;
@@ -16,6 +20,7 @@ import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.text.ParseException;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
@@ -25,9 +30,9 @@ import java.util.List;
 @AllArgsConstructor
 public class ProcurementPlanService {
 
-    private ProcurementPlanRepository procurementPlanRepository;
+    private final ProcurementPlanRepository procurementPlanRepository;
 
-    private ProcurementPlanItemRepository procurementPlanItemRepository;
+    private final ProcurementPlanItemRepository procurementPlanItemRepository;
 
     public ProcurementPlanDto createProcurementPlan(ProcurementPlanDto payload, String userId, Long companyId) throws Exception {
 
@@ -105,32 +110,31 @@ public class ProcurementPlanService {
         return procurementPlanRepository.save(procurementPlan);
     }
 
-//    public Page<ProcurementPlan> filter(
-//            ProcurementPlanDto procurementPlanDto,
-//            Pageable pageable) {
-//
-//        return procurementPlanRepository.customFilter(
-//                procurementPlanDto.getPlanCode(),
-//                procurementPlanDto.getPlanName(),
-//                procurementPlanDto.getYear(),
-////                estimatedAmountMin, estimatedAmountMax,
-//                procurementPlanDto.getFundingSourceId(),
-//                procurementPlanDto.getResponsibleUnitId(),
-////                createDateStart, createDateEnd,
-////                updateDateStart, updateDateEnd, status,
-//                pageable);
-//    }
-
-    public Page<ProcurementPlan> filter(ProcurementPlanFilter procurementPlanFilter , Pageable pageable) {
+    public Page<ProcurementPlan> customFilter(String query, List<Integer> status, List<Long> departmentId, List<Long> fundingSourceId, Date year , Pageable pageable) {
+        if (StringUtils.isEmpty(query)) {
+            query = "#";
+        }
+        if (status == null || status.isEmpty()) {
+            status = null;
+        }
+        if (departmentId == null || departmentId.isEmpty()) {
+            departmentId = null;
+        }
+        if (fundingSourceId == null || fundingSourceId.isEmpty()) {
+            fundingSourceId = null;
+        }
 //        Integer year = null;
 //        if (procurementPlanFilter.getYear() != null && !procurementPlanFilter.getYear().toString().trim().isEmpty()) {
 //            year = getYearFromDate(procurementPlanFilter.getYear()); // Gọi hàm xử lý year
 //        }
-        return procurementPlanRepository.findAll(pageable);
+
+        return procurementPlanRepository.customFilter(status,departmentId,fundingSourceId,pageable);
     }
 
     private Integer getYearFromDate(Date date) {
         LocalDate localDate = date.toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
         return localDate.getYear();
     }
+
+
 }
