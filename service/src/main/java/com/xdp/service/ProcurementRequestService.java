@@ -3,6 +3,7 @@ package com.xdp.service;
 import com.xdp.dto.ProcurementRequestDto;
 import com.xdp.dto.ProcurementRequestSearchDto;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.NegotiationContractReport;
 import com.xdp.model.ProcurementPlan;
 import com.xdp.model.ProcurementRequest;
 import com.xdp.model.ProcurementRequestItem;
@@ -10,6 +11,7 @@ import com.xdp.repository.ProcurementRequestItemRepo;
 import com.xdp.repository.ProcurementRequestRepo;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.AllArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -23,6 +25,7 @@ import java.util.List;
 public class ProcurementRequestService {
     private final ProcurementRequestRepo repo;
     private final ProcurementRequestItemRepo itemRepo;
+    private final WorkflowService workflowService;
 
     public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
         var pr = new ProcurementRequest();
@@ -44,6 +47,8 @@ public class ProcurementRequestService {
         });
 
         var item = itemRepo.saveAll(listProcurementRequestItem);
+
+        ProcurementRequest ncr = (ProcurementRequest) workflowService.startRequest(procurementRequest, cid, uid, ProcurementRequest.class.getSimpleName(), "eprocure_purchase_request", procurementRequest.getPrName(), "vi");
 
         return pr.toDto(pr, item);
     }
