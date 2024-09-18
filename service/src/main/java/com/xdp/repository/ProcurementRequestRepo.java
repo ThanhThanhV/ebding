@@ -3,6 +3,7 @@ package com.xdp.repository;
 import com.xdp.dto.ProcurementRequestDto;
 import com.xdp.lib.repo.BaseRepo;
 import com.xdp.model.BiddingReport;
+import com.xdp.model.NegotiationContractReport;
 import com.xdp.model.ProcurementPlan;
 import com.xdp.model.ProcurementRequest;
 import org.apache.ibatis.annotations.Param;
@@ -14,11 +15,13 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Long> {
     List<ProcurementRequest> findAllByCompanyIdAndStatus(Long companyId, Integer status);
 
+    Optional<ProcurementRequest> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status , Long id);
 
     @Query(value = "select pr " +
             "from ProcurementRequest as pr " +

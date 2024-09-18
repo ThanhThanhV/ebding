@@ -2,6 +2,7 @@ package com.xdp.service;
 
 import com.xdp.dto.ProcurementRequestDto;
 import com.xdp.dto.ProcurementRequestSearchDto;
+import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.model.NegotiationContractReport;
 import com.xdp.model.ProcurementPlan;
@@ -10,6 +11,7 @@ import com.xdp.model.ProcurementRequestItem;
 import com.xdp.repository.ProcurementRequestItemRepo;
 import com.xdp.repository.ProcurementRequestRepo;
 import com.xdp.utils.constant.Constants;
+import com.xdp.utils.enums.NegotiationStateEnum;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import com.xdp.workflow.sdk.service.WorkflowService;
 import lombok.AllArgsConstructor;
@@ -19,6 +21,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 @Service
 @AllArgsConstructor
@@ -141,6 +144,30 @@ public class ProcurementRequestService {
                 priorityId,
                 pageable
         );
+    }
+
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementRequestStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementRequestStateEnum.REJECT.getValue(), req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementRequestStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    }
+
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var pr = repo.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new ProcurementRequest());
+        if(pr.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        pr.setPrState(stage);
+        repo.save(pr);
     }
 
 
