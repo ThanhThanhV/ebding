@@ -32,7 +32,7 @@ public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Lon
             "  or (lower(pr.prName) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
             "  ) " +
             " and (:listState IS NULL OR pr.prState IN :listState) " +
-            " and (:listCapitalSourceId IS NULL OR pr.procurementPlanId IN :listCapitalSourceId) " +
+            " and (:listCapitalSourceId IS NULL OR pr.capitalSourceId IN :listCapitalSourceId) " +
             " and (:requestUnitId IS NULL OR pr.requestUnitId IN :requestUnitId) " +
             " and (:priorityId IS NULL OR pr.priorityId IN :priorityId) " +
             "order by pr.createDate desc")
