@@ -1,0 +1,43 @@
+package com.xdp.repository;
+
+import com.xdp.dto.ProcurementRequestDto;
+import com.xdp.lib.repo.BaseRepo;
+import com.xdp.model.BiddingReport;
+import com.xdp.model.ProcurementPlan;
+import com.xdp.model.ProcurementRequest;
+import org.apache.ibatis.annotations.Param;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.stereotype.Repository;
+
+import java.util.Date;
+import java.util.List;
+
+@Repository
+public interface ProcurementRequestRepo extends BaseRepo<ProcurementRequest, Long> {
+    List<ProcurementRequest> findAllByCompanyIdAndStatus(Long companyId, Integer status);
+
+
+    @Query(value = "select pr " +
+            "from ProcurementRequest as pr " +
+            "where pr.companyId = :companyId " +
+            "  and pr.status = 1 " +
+            "  and (" +
+            "  (lower(pr.prCode) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
+            "  or (lower(pr.prName) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
+            "  ) " +
+            " and (:listState IS NULL OR pr.prState IN :listState) " +
+            " and (:listCapitalSourceId IS NULL OR pr.procurementPlanId IN :listCapitalSourceId) " +
+            " and (:requestUnitId IS NULL OR pr.requestUnitId IN :requestUnitId) " +
+            " and (:priorityId IS NULL OR pr.priorityId IN :priorityId) " +
+            "order by pr.createDate desc")
+    Page<ProcurementRequest> search(@Param("companyId") Long companyId,
+                                    @Param("filter") String filter,
+                                    @Param("listState") List<String> listState,
+                                    @Param("listCapitalSourceId") List<String> listCapitalSourceId,
+                                    @Param("requestUnitId") List<String> requestUnitId,
+                                    @Param("priorityId") List<String> priorityId,
+                                    Pageable pageable);
+}
