@@ -6,8 +6,10 @@ import com.xdp.dto.ProcurementPlanSearchDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.Constants;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.DataProcessAutoCall;
 import com.xdp.model.ProcurementPlan;
 import com.xdp.model.ProcurementPlanItem;
+import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.repository.ProcurementPlanItemRepository;
 import com.xdp.repository.ProcurementPlanRepository;
 import com.xdp.utils.enums.ProcurementPlanStateEnum;
@@ -29,6 +31,7 @@ public class ProcurementPlanService {
     private final ProcurementPlanRepository procurementPlanRepository;
 
     private final ProcurementPlanItemRepository procurementPlanItemRepository;
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
 
     private final WorkflowService workflowService;
 
@@ -45,6 +48,7 @@ public class ProcurementPlanService {
         procurementPlan.setCreateBy(userId);
         procurementPlan.setCompanyId(companyId);
         procurementPlan.setUpdateBy(userId);
+        procurementPlan.setPpState(ProcurementPlanStateEnum.NEW.getValue());
         var entity = procurementPlanRepository.save(procurementPlan);
 
         var listProcurementPlanItem = payload.getListProcurementPlanItem();
@@ -157,6 +161,13 @@ public class ProcurementPlanService {
         }
         pr.setPpState(stage);
         procurementPlanRepository.save(pr);
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
     }
 
 
