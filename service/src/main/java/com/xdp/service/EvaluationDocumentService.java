@@ -1767,6 +1767,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
         List<VendorEvaluationFinancePartDto> listResult = new ArrayList<>();
         List<EvaluationDocument> evaluationDocument;
         List<EvaluationDocumentDetail> listEvaluation;
+        String empId = employeeId.equals("0") ? uid : employeeId;
 
         List<EvaluationDocument> evaTech;
         if (task == null) {
@@ -1775,7 +1776,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         (cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, true, true);
             } else {
                 evaluationDocument = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActiveAndEmployeeId
-                        (cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, true, employeeId);
+                        (cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, true, empId);
             }
 //            evaluationDocument = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActive(cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, true);
             evaTech = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndFinalEvaluationAndStatusAndActive(cid, biddingCode, "KT", "DGKT", true, Constants.ENTITY_ACTIVE, true);
@@ -1788,7 +1789,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
                         (cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, task, finalEvaluation);
             } else {
                 evaluationDocument = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndTaskAndEmployeeId
-                        (cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, task, employeeId);
+                        (cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, task, empId);
             }
 //            evaluationDocument = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndTask(cid, biddingCode, "TC", evaluationType, Constants.ENTITY_ACTIVE, reOffer, task);
             if (evaluationDocument.size() == 0) {

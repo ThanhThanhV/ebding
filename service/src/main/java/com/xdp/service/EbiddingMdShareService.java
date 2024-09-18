@@ -11,19 +11,25 @@ import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.utils.constant.Constants;
 import jakarta.annotation.PostConstruct;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.web.util.UriComponentsBuilder;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
-public abstract class EbiddingMdShareService {
-    @Value("${nspace.service.bsrMasterData.url}")
+@Service
+@Transactional
+@Slf4j
+public class EbiddingMdShareService {
+    @Value("${nspace.service.bsrMasterData.URL}")
     public String EbiddingMDServiceURL;
     @Value("${nspace.service.bsrMasterData.key}")
     public String EbiddingMDServiceKey;
@@ -42,12 +48,13 @@ public abstract class EbiddingMdShareService {
         final HttpHeaders headers = new HttpHeaders();
         headers.set("cid", String.valueOf(cid));
         headers.set("key", EbiddingMDServiceKey);
+        headers.set("uid", uid);
 
         Map<String, Object> map = new HashMap<>();
 
         HttpEntity requestHttp = new HttpEntity<>(map, headers);
 
-        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(EbiddingMDServiceURL + "/account/getAllByCid");
+        UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(EbiddingMDServiceURL + "/currency/code/" + code);
         var responseType = new ParameterizedTypeReference<BaseResponse<CurrencyDto>>() {
         };
 
