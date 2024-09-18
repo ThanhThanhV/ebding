@@ -36,13 +36,13 @@ public class ProcurementPlan extends ExPersistableEntity<Long> implements Workfl
     @Column
     private BigDecimal estimatedAmount;
     @Column
-    private String fundingSourceId;
+    private Long fundingSourceId;
     @Column
-    private String classifyId;
+    private Long classifyId;
     @Column
-    private String contractId;
+    private Long contractId;
     @Column
-    private String budgetPlanId;
+    private Long budgetPlanId;
     @Column
 //    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "yyyy-MM-dd HH:mm:ss.SSS")
     private Date executionStartDate;
@@ -54,7 +54,7 @@ public class ProcurementPlan extends ExPersistableEntity<Long> implements Workfl
     @Column
     private String state;
     @Column
-    private String departmentId;
+    private Long departmentId;
 
     public ProcurementPlanDto toDtoFilter(ProcurementPlan procurementPlan){
         procurementPlan.setState(null);
