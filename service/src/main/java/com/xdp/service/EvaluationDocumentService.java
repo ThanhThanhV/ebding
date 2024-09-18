@@ -2177,12 +2177,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     @Transactional
     public List<EvaluationDocument> completeEvaluationFinance(Long cid, String uid, String biddingCode, String evaluationType, String reOffer, String employeeId, Boolean finalEvaluation) {
         List<EvaluationDocument> check;
+        String empId = employeeId.equals("0") ? uid : employeeId;
         if (finalEvaluation) {
             check = repository.findByCompanyIdAndBiddingCodeAndEvaluationTypeContainsAndTypeAndStatusAndReOfferAndActiveAndFinalEvaluation
                     (cid, biddingCode, evaluationType, "TC", Constants.ENTITY_ACTIVE, reOffer, true, true);
         } else {
             check = repository.findByCompanyIdAndBiddingCodeAndEvaluationTypeAndTypeAndStatusAndReOfferAndActiveAndEmployeeId
-                    (cid, biddingCode, evaluationType, "TC", Constants.ENTITY_ACTIVE, reOffer, true, employeeId);
+                    (cid, biddingCode, evaluationType, "TC", Constants.ENTITY_ACTIVE, reOffer, true, empId);
         }
 //        List<EvaluationDocument> check = repository.findByCompanyIdAndBiddingCodeAndEvaluationTypeAndTypeAndStatusAndReOfferAndActive(cid, biddingCode, evaluationType, "TC", Constants.ENTITY_ACTIVE, reOffer, true);
         if (check.isEmpty()) {

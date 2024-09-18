@@ -38,9 +38,11 @@ public class CostEstimate extends ExPersistableEntity<Long> {
     @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
     private Long id;
-
     private String code;
     private String name;
-//    private Long biddingPackageId;
-//    private Date estimateDate;
+    private Long biddingPackageId;
+    private Date estimateDate;
+    private String estimateUserId;
+    private String description;
+
 }
