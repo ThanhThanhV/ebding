@@ -1110,9 +1110,10 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             command.setReOffer("0");
         }
         List<EvaluationDocument> check;
+        String empId = command.getEmployeeId() == null ? uid : command.getEmployeeId();
         if (!command.isFinalEvaluation()) {
             check = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActiveAndEmployeeId
-                    (cid, biddingCode, "TC", command.getEvaluationType(), Constants.ENTITY_ACTIVE, command.getReOffer(), true, command.getEmployeeId());
+                    (cid, biddingCode, "TC", command.getEvaluationType(), Constants.ENTITY_ACTIVE, command.getReOffer(), true, empId);
         } else {
             check = repository.findByCompanyIdAndBiddingCodeAndTypeAndEvaluationTypeAndStatusAndReOfferAndActiveAndFinalEvaluation
                     (cid, biddingCode, "TC", command.getEvaluationType(), Constants.ENTITY_ACTIVE, command.getReOffer(), true, true);
@@ -2176,12 +2177,13 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
     @Transactional
     public List<EvaluationDocument> completeEvaluationFinance(Long cid, String uid, String biddingCode, String evaluationType, String reOffer, String employeeId, Boolean finalEvaluation) {
         List<EvaluationDocument> check;
+        String empId = employeeId.equals("0") ? uid : employeeId;
         if (finalEvaluation) {
             check = repository.findByCompanyIdAndBiddingCodeAndEvaluationTypeContainsAndTypeAndStatusAndReOfferAndActiveAndFinalEvaluation
                     (cid, biddingCode, evaluationType, "TC", Constants.ENTITY_ACTIVE, reOffer, true, true);
         } else {
             check = repository.findByCompanyIdAndBiddingCodeAndEvaluationTypeAndTypeAndStatusAndReOfferAndActiveAndEmployeeId
-                    (cid, biddingCode, evaluationType, "TC", Constants.ENTITY_ACTIVE, reOffer, true, employeeId);
+                    (cid, biddingCode, evaluationType, "TC", Constants.ENTITY_ACTIVE, reOffer, true, empId);
         }
 //        List<EvaluationDocument> check = repository.findByCompanyIdAndBiddingCodeAndEvaluationTypeAndTypeAndStatusAndReOfferAndActive(cid, biddingCode, evaluationType, "TC", Constants.ENTITY_ACTIVE, reOffer, true);
         if (check.isEmpty()) {
