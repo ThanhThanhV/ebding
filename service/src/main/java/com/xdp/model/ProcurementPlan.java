@@ -56,16 +56,24 @@ public class ProcurementPlan extends ExPersistableEntity<Long> implements Workfl
     @Column
     private Long departmentId;
 
-    public ProcurementPlanDto toDtoFilter(ProcurementPlan procurementPlan){
-        procurementPlan.setState(null);
+    public ProcurementPlanDto toDto(ProcurementPlan procurementPlan, List<ProcurementPlanItem> listProcurementPlanItem){
         return ProcurementPlanDto.builder()
-                .procurementPlan(procurementPlan).build();
+                .id(procurementPlan.getId())
+                .planCode(procurementPlan.getPlanCode())
+                .planName(procurementPlan.getPlanName())
+                .year(procurementPlan.getYear())
+                .estimatedAmount(procurementPlan.getEstimatedAmount())
+                .fundingSourceId(procurementPlan.getFundingSourceId())
+                .classify(procurementPlan.getClassify())
+                .contractId(procurementPlan.getContractId())
+                .budgetPlanId(procurementPlan.getBudgetPlanId())
+                .executionStartDate(procurementPlan.getExecutionStartDate())
+                .executionEndDate(procurementPlan.getExecutionEndDate())
+                .processInstanceId(procurementPlan.getProcessInstanceId())
+                .state(procurementPlan.getState())
+                .departmentId(procurementPlan.getDepartmentId())
+                .listProcurementPlanItem(listProcurementPlanItem)
+                .build();
     }
 
-    public ProcurementPlanDto toDto(ProcurementPlan procurementPlan, List<ProcurementPlanItem> procurementPlanItemList){
-        procurementPlan.setState(null);
-        return ProcurementPlanDto.builder()
-                .procurementPlan(procurementPlan)
-                .listProcurementPlanItem(procurementPlanItemList).build();
-    }
 }

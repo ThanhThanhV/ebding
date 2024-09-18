@@ -19,22 +19,26 @@ public interface ProcurementPlanRepository extends BaseRepo<ProcurementPlan, Lon
 
     boolean existsByPlanCodeAndCompanyId(String planCode, Long cid);
 
-    @Query(value = "SELECT DISTINCT p " +
-            "FROM ProcurementPlan p " +
-            "WHERE (p.status in (:status) or COALESCE(:status, '#') = '#') " +
-            "AND (p.departmentId in (:departmentId) or COALESCE(:departmentId, '#') = '#') " +
-            "AND (p.fundingSourceId in (:fundingSourceId) or COALESCE(:fundingSourceId, '#') = '#') " +
-            "AND (:year IS NULL OR p.year = :year) " +
-            "AND p.companyId = :companyId " +
-            "AND (COALESCE(:planCode, '') = '' OR p.planCode LIKE %:planCode%) "
-    )
-    Page<ProcurementPlan> customFilter(
-            @Param("status") List<Integer> status,
-            @Param("departmentId") List<Long> departmentId,
-            @Param("fundingSourceId") List<Long> fundingSourceId,
-            @Param("year") Integer year,
-            @Param("companyId") Long companyId,
-            @Param("planCode") String planCode,
-            Pageable pageable);
+    @Query(value = "select pr " +
+            "from ProcurementPlan as pr " +
+            "where pr.companyId = :companyId " +
+            "  and pr.status = 1 " +
+            "   and pr.year = :year " +
+            "  and (" +
+            "  (lower(pr.planCode) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
+            "  or (lower(pr.planName) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
+            "  ) " +
+            " and (:departmentId IS NULL OR pr.departmentId IN :departmentId) " +
+            " and (:fundingSourceId IS NULL OR pr.fundingSourceId IN :fundingSourceId)" +
+            " and (:status IS NULL OR pr.status IN :status) " +
+            " order by pr.createDate desc")
+    Page<ProcurementPlan> search(@Param("companyId") Long companyId,
+                                    @Param("filter") String filter,
+                                    @Param("status") List<Integer> status,
+                                    @Param("departmentId") List<Long> departmentId,
+                                    @Param("fundingSourceId") List<Long> fundingSourceId,
+                                    @Param("year") Integer year,
+                                    Pageable pageable);
+
 
 }

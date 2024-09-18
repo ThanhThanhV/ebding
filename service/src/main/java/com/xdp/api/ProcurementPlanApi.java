@@ -1,6 +1,7 @@
 package com.xdp.api;
 
 import com.xdp.dto.ProcurementPlanDto;
+import com.xdp.dto.ProcurementPlanSearchDto;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.ProcurementPlanService;
@@ -40,16 +41,14 @@ public class ProcurementPlanApi {
         return ResponseUtils.handlerSuccess(procurementPlanService.getDetail(id, companyId));
     }
 
-    @GetMapping("")
-    public ResponseEntity filter(
-            @RequestParam(required = false) List<Integer> status,
-            @RequestParam(required = false) List<Long> departmentId,
-            @RequestParam(required = false) List<Long> fundingSourceId,
-            @RequestParam(required = false) Integer year,
-            @RequestParam(required = false) String planCode,
-            @RequestHeader("cid") Long companyId,
-            Pageable pageable) {
-        return ResponseUtils.handlerSuccess(procurementPlanService.customFilter(status,departmentId,fundingSourceId, year, planCode, pageable, companyId));
+    @PostMapping("/search")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity search(
+            @RequestHeader("cid") Long cid,
+            @RequestBody ProcurementPlanSearchDto searchDto,
+            Pageable pageable
+    ) {
+        return ResponseUtils.handlerSuccess(procurementPlanService.search(searchDto, cid , pageable));
     }
 
     @PutMapping("")
