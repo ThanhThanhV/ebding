@@ -86,8 +86,14 @@ public class ProcurementPlanApi {
             , @RequestBody Map<String, Object> request) {
         try {
             procurementPlanService.syncApprove(cid, uid, request);
+            procurementPlanService.checkLogError(request.toString() , "success");
             return ResponseUtils.handlerSuccess();
         } catch (Exception ex) {
+            if(request.get("data") != null){
+                procurementPlanService.checkLogError(request.toString() , ex.toString());
+            } else {
+                procurementPlanService.checkLogError("not data" , "not data");
+            }
             return ResponseUtils.handlerException(ex);
         }
     }
@@ -102,8 +108,14 @@ public class ProcurementPlanApi {
             , @RequestBody Map<String, Object> request) {
         try {
             procurementPlanService.syncReject(cid, uid, request);
+            procurementPlanService.checkLogError(request.toString() , "success");
             return ResponseUtils.handlerSuccess();
         } catch (Exception ex) {
+            if(request.get("data") != null){
+                procurementPlanService.checkLogError(request.toString() , ex.toString());
+            } else {
+                procurementPlanService.checkLogError("not data" , "not data");
+            }
             return ResponseUtils.handlerException(ex);
 
         }
@@ -119,8 +131,14 @@ public class ProcurementPlanApi {
             , @RequestBody Map<String, Object> request) {
         try {
             procurementPlanService.syncWaiting(cid, uid, request);
+            procurementPlanService.checkLogError(request.toString() , "success");
             return ResponseUtils.handlerSuccess();
         } catch (Exception ex) {
+            if(request.get("data") != null){
+                procurementPlanService.checkLogError(request.toString() , ex.toString());
+            } else {
+                procurementPlanService.checkLogError("not data" , "not data");
+            }
             return ResponseUtils.handlerException(ex);
         }
     }
