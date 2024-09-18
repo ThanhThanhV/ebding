@@ -2,7 +2,6 @@ package com.xdp.model;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
 import com.xdp.dto.ProcurementPlanDto;
-import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -23,7 +22,7 @@ import java.util.List;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-public class ProcurementPlan extends PersistableEntity<Long> implements WorkflowProcess {
+public class ProcurementPlan extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
     @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
