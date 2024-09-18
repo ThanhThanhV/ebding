@@ -2,6 +2,7 @@ package com.xdp.model;
 
 import com.xdp.dto.ProcurementPlanDto;
 import com.xdp.dto.ProcurementRequestDto;
+import com.xdp.lib.models.PersistableEntity;
 import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -21,7 +22,7 @@ import java.util.List;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-public class ProcurementRequest  extends ExPersistableEntity<Long> implements WorkflowProcess {
+public class ProcurementRequest  extends PersistableEntity<Long> implements WorkflowProcess {
     @Id
     @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
@@ -59,7 +60,23 @@ public class ProcurementRequest  extends ExPersistableEntity<Long> implements Wo
 
     public ProcurementRequestDto toDto(ProcurementRequest procurementRequest, List<ProcurementRequestItem> listProcurementRequestItem){
         return ProcurementRequestDto.builder()
-                .procurementRequest(procurementRequest)
-                .listProcurementRequestItem(listProcurementRequestItem).build();
+                .id(procurementRequest.getId())
+                .prCode(procurementRequest.getPrCode())
+                .prName(procurementRequest.getPrName())
+                .procurementPlanId(procurementRequest.getProcurementPlanId())
+                .prState(procurementRequest.getPrState())
+                .priorityId(procurementRequest.getPriorityId())
+                .orderTypeId(procurementRequest.getOrderTypeId())
+                .capitalSourceId(procurementRequest.getCapitalSourceId())
+                .startDate(procurementRequest.getStartDate())
+                .endDate(procurementRequest.getEndDate())
+                .requestUnitId(procurementRequest.getRequestUnitId())
+                .requester(procurementRequest.getRequester())
+                .necessity(procurementRequest.getNecessity())
+                .workScope(procurementRequest.getWorkScope())
+                .processInstanceId(procurementRequest.getProcessInstanceId())
+                .state(procurementRequest.getState())
+                .listProcurementRequestItem(listProcurementRequestItem)
+                .build();
     }
 }

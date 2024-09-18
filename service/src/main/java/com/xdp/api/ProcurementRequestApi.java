@@ -1,8 +1,8 @@
 package com.xdp.api;
 
 import com.xdp.dto.ProcurementPlanDto;
-import com.xdp.dto.ProcurementPlanFilter;
 import com.xdp.dto.ProcurementRequestDto;
+import com.xdp.dto.ProcurementRequestSearchDto;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.ProcurementRequestService;
@@ -61,12 +61,24 @@ public class ProcurementRequestApi {
 
     @DeleteMapping("/{id}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity updateProcurementPlan(
+    public ResponseEntity delete(
             @RequestHeader("uid") String uid,
             @RequestHeader("cid") Long cid,
             @PathVariable Long id
     ) {
 
         return ResponseUtils.handlerSuccess(service.delete(id));
+    }
+
+
+    @PostMapping("/search")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity search(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid,
+            @RequestBody ProcurementRequestSearchDto searchDto,
+            Pageable pageable
+    ) {
+        return ResponseUtils.handlerSuccess(service.search(searchDto , cid , pageable));
     }
 }

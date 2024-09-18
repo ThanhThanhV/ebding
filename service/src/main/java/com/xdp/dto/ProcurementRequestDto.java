@@ -16,6 +16,21 @@ import java.util.List;
 @AllArgsConstructor
 @NoArgsConstructor
 public class ProcurementRequestDto {
-    private ProcurementRequest procurementRequest;
+    private Long id;
+    private String prCode;
+    private String prName;
+    private Long procurementPlanId;
+    private String prState;
+    private String priorityId;
+    private String orderTypeId;
+    private String capitalSourceId;
+    private Date startDate;
+    private Date endDate;
+    private String requestUnitId;
+    private String requester;
+    private String necessity;
+    private String workScope;
+    private Long processInstanceId;
+    private String state;
     private List<ProcurementRequestItem> listProcurementRequestItem;
 }

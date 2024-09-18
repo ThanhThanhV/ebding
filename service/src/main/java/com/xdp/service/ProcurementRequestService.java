@@ -1,7 +1,9 @@
 package com.xdp.service;
 
 import com.xdp.dto.ProcurementRequestDto;
+import com.xdp.dto.ProcurementRequestSearchDto;
 import com.xdp.lib.utils.MapperUtils;
+import com.xdp.model.ProcurementPlan;
 import com.xdp.model.ProcurementRequest;
 import com.xdp.model.ProcurementRequestItem;
 import com.xdp.repository.ProcurementRequestItemRepo;
@@ -9,6 +11,8 @@ import com.xdp.repository.ProcurementRequestRepo;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.enums.ProcurementRequestStateEnum;
 import lombok.AllArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -21,7 +25,8 @@ public class ProcurementRequestService {
     private final ProcurementRequestItemRepo itemRepo;
 
     public ProcurementRequestDto create(ProcurementRequestDto payload, String uid, Long cid) {
-        var pr = payload.getProcurementRequest();
+        var pr = new ProcurementRequest();
+        pr = MapperUtils.map(payload, pr);
         pr.setCreateBy(uid);
         pr.setCompanyId(cid);
         pr.setUpdateBy(uid);
@@ -40,17 +45,14 @@ public class ProcurementRequestService {
 
         var item = itemRepo.saveAll(listProcurementRequestItem);
 
-        return ProcurementRequestDto.builder()
-                .procurementRequest(procurementRequest)
-                .listProcurementRequestItem(item)
-                .build();
+        return pr.toDto(pr, item);
     }
 
     public String update(ProcurementRequestDto payload, Long cid , String uid) {
-        var pr = repo.findById(payload.getProcurementRequest().getId()).orElseThrow(
-                () -> new RuntimeException("Procurement Request not found with id: " + payload.getProcurementRequest().getId())
+        var pr = repo.findById(payload.getId()).orElseThrow(
+                () -> new RuntimeException("Procurement Request not found with id: " + payload.getId())
         );
-        MapperUtils.mapIgnoreNull(payload.getProcurementRequest(), pr);
+        MapperUtils.mapIgnoreNull(payload , pr);
         pr.setUpdateBy(uid);
 
         repo.save(pr);
@@ -112,14 +114,28 @@ public class ProcurementRequestService {
         );
         var listItem = itemRepo.findAllByProcurementRequestId(id);
 
-        return ProcurementRequestDto.builder()
-                .procurementRequest(pr)
-                .listProcurementRequestItem(listItem)
-                .build();
+        return pr.toDto(pr , listItem);
     }
 
     public List<ProcurementRequest> getAll(Long cid) {
         return repo.findAllByCompanyIdAndStatus(cid , Constants.ENTITY_ACTIVE);
+    }
+
+    public Page<ProcurementRequest> search(ProcurementRequestSearchDto searchDto, Long cid , Pageable pageable) {
+        var listState = !searchDto.getPrState().isEmpty() ? searchDto.getPrState() : null;
+        var listCapitalSourceId = !searchDto.getCapitalSourceId().isEmpty() ? searchDto.getCapitalSourceId() : null;
+        var requestUnitId = !searchDto.getRequestUnitId().isEmpty() ? searchDto.getRequestUnitId() : null;
+        var priorityId = !searchDto.getPriorityId().isEmpty() ? searchDto.getPriorityId() : null;
+        var search = searchDto.getSearch() == null ? "#" : searchDto.getSearch();
+
+        return repo.search(cid ,
+                search ,
+                listState ,
+                listCapitalSourceId ,
+                requestUnitId ,
+                priorityId,
+                pageable
+        );
     }
 
 

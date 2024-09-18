@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.lib.models.PersistableEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -17,7 +18,7 @@ import java.math.BigDecimal;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-public class ProcurementRequestItem extends ExPersistableEntity<Long>{
+public class ProcurementRequestItem extends PersistableEntity<Long> {
     @Id
     @GenericGenerator(name = "id",strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
