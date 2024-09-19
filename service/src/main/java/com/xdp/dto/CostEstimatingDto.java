@@ -33,6 +33,7 @@ public class CostEstimatingDto {
     private Long orgEstimateUserId;
     private String description;
     private String state;
+    private String ceState;
     private BigDecimal totalEstimatedPrice;
 
     private List<CostEstimatingDetailDto> details;
