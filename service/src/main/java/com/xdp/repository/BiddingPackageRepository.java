@@ -17,6 +17,8 @@ import java.util.Optional;
 @Repository
 public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, String>, CustomBiddingPackageRepository {
 
+    List<BiddingPackage> findByCompanyIdAndIdInAndStatus(Long companyId, List<String> ids, int status);
+
     @Query(value = "select DISTINCT pa " +
             "from BiddingPackage pa " +
             "left join Share s " +

@@ -25,7 +25,9 @@ public class CostEstimatingDto {
     private Integer status;
     private String code;
     private String name;
-    private Long biddingPackageId;
+    private String biddingPackageId;
+    private String biddingPackageName;
+    private String biddingPackageCode;
     private Date estimateDate;
     private String estimateUserId;
     private Long orgEstimateUserId;

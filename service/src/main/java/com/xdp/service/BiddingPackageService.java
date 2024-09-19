@@ -2781,4 +2781,9 @@ public class BiddingPackageService  {
         return biddingPackageDto;
     }
 
+    public List<BiddingPackageDto> getBiddingPackageByIds(Long companyId, List<String> ids) {
+        List<BiddingPackage> biddingPackages = biddingPackageRepository.findByCompanyIdAndIdInAndStatus(companyId, ids, ENTITY_ACTIVE);
+        return biddingPackages.stream().map(biddingPackage -> MapperUtils.map(biddingPackage, BiddingPackageDto.class)).collect(Collectors.toList());
+    }
+
 }
