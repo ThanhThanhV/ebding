@@ -20,6 +20,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -114,19 +117,20 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         return res;
     }
 
-    public Page<CostEstimatingDto> filter(Long cid, String uid, Map<String, Object> payload, Pageable pageable) {
-        String search = (String) payload.get("search");
+    public Page<CostEstimatingDto> filter(Long cid, String uid, Map<String, Object> payload, Pageable pageable) throws ParseException {
+        String search = (String) payload.get("search") == null ? null : (String) payload.get("search");
         Integer status = (Integer) payload.get("status");
-        List<String> state = ((List<String>) payload.get("state"));
-        List<Long> orgId = (List<Long>) payload.get("orgEstimateUserId");
-        List<String> biddingPackageId = (List<String>) payload.get("biddingPackageId");
-        Date fromDate = (Date) payload.get("fromDate");
-        Date toDate = (Date) payload.get("toDate");
+        List<String> state = ((List<String>) payload.get("state")) == null ? null : (List<String>) payload.get("state");
+        List<Long> orgId = (List<Long>) payload.get("orgEstimateUserId") == null ? null : (List<Long>) payload.get("orgEstimateUserId");
+        List<String> biddingPackageId = (List<String>) payload.get("biddingPackageId") == null ? null : (List<String>) payload.get("biddingPackageId");
+        DateFormat simpleDateFormat= new SimpleDateFormat("yyyy-MM-dd");
+        Date fromDate = payload.get("fromDate") == null ? null : simpleDateFormat.parse((String) payload.get("fromDate"));
+        Date toDate = payload.get("toDate") == null ? null : simpleDateFormat.parse((String) payload.get("toDate"));
 
         Page<CostEstimating> costEstimatingPage = repository.search(cid, search, status, state == null || state.isEmpty() ? null : state,
                 orgId == null || orgId.isEmpty() ? null : orgId,
                 biddingPackageId == null || biddingPackageId.isEmpty() ? null : biddingPackageId,
-                fromDate, toDate, pageable);
+                fromDate == null ? null : fromDate, toDate == null ? null : toDate, pageable);
         List<CostEstimating> costEstimatingList = costEstimatingPage.getContent();
         List<Long> ids = costEstimatingList.stream().map(CostEstimating::getId).collect(Collectors.toList());
         List<CostEstimatingDetail> details = detailRepository.findByCompanyIdAndCostEstimatingIdInAndStatus(cid, ids, Constants.ENTITY_ACTIVE);
