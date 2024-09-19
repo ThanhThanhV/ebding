@@ -12,11 +12,14 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 
 
 @Repository
 public interface CostEstimatingRepository extends BaseRepo<CostEstimating, Long> {
     CostEstimating findByCompanyIdAndIdAndStatus(Long companyId, Long id, Integer status);
+
+    Optional<CostEstimating> findByCompanyIdAndStatusAndProcessInstanceId(Long companyId, Integer status, Long processInstanceId);
 
     List<CostEstimating> findByCompanyIdAndStatus(Long companyId, Integer status);
 
