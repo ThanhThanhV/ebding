@@ -21,7 +21,7 @@ public interface ProcurementPlanRepository extends BaseRepo<ProcurementPlan, Lon
 
     Optional<ProcurementPlan> findByCompanyIdAndStatusAndProcessInstanceId(Long cid, Integer status , Long id);
 
-
+    List<ProcurementPlan> findAllByCompanyIdAndStatus(Long companyId, Integer status);
 
     @Query(value = "select pr " +
             "from ProcurementPlan as pr " +
