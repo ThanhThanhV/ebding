@@ -76,6 +76,7 @@ public class ProcurementPlan extends ExPersistableEntity<Long> implements Workfl
                 .state(procurementPlan.getState())
                 .departmentId(procurementPlan.getDepartmentId())
                 .listProcurementPlanItem(listProcurementPlanItem)
+                .ppState(procurementPlan.getPpState())
                 .build();
     }
 
