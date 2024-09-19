@@ -70,6 +70,7 @@ public class CostEstimating extends ExPersistableEntity<Long> implements Workflo
                 .description(dto.getDescription())
                 .totalEstimatedPrice(dto.getTotalEstimatedPrice())
                 .state(dto.getState())
+                .processInstanceId(dto.getProcessInstanceId())
                 .ceState(dto.getCeState() == null ? "NEW" : dto.getState())
                 .build();
     }
