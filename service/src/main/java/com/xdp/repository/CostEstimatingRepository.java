@@ -25,9 +25,9 @@ public interface CostEstimatingRepository extends BaseRepo<CostEstimating, Long>
             " from CostEstimating ce " +
             " where ce.companyId = :companyId " +
             " and ( ce.status = :status or (coalesce(:status, -1) = -1) ) " +
-            " and ( ce.state = :state or (coalesce(:state, ce.state) = ce.state) ) " +
-            " and ( ce.orgEstimateUserId = :orgId or (coalesce(:orgId, ce.orgEstimateUserId) = ce.orgEstimateUserId) ) " +
-            " and ( ce.biddingPackageId = :biddingPackageId or (coalesce(:biddingPackageId, ce.biddingPackageId) = ce.biddingPackageId) ) " +
+            " and ( ce.state in (:state) or (coalesce(:state, '#') = '#') ) " +
+            " and ( ce.orgEstimateUserId in (:orgId) or (coalesce(:orgId, -1) = -1) ) " +
+            " and ( ce.biddingPackageId in (:biddingPackageId) or (coalesce(:biddingPackageId, '#') = '#') ) " +
             " and ( ce.estimateDate >= :fromDate or (coalesce(:fromDate, ce.estimateDate) = ce.estimateDate) ) " +
             " and ( ce.estimateDate <= :toDate or (coalesce(:toDate, ce.estimateDate) = ce.estimateDate) ) " +
             " and (lower(concat(coalesce(ce.code, ''), coalesce(ce.name, '')) )" +
@@ -36,9 +36,9 @@ public interface CostEstimatingRepository extends BaseRepo<CostEstimating, Long>
     Page<CostEstimating> search(@Param("companyId") Long companyId
             , @Param("search") String search
             , @Param("status") Integer status,
-            @Param("state") String state,
-            @Param("orgId") Long orgId,
-            @Param("biddingPackageId") Long biddingPackageId,
+            @Param("state") List<String> state,
+            @Param("orgId") List<Long> orgId,
+            @Param("biddingPackageId") List<String> biddingPackageId,
             @Param("fromDate") Date fromDate,
             @Param("toDate") Date toDate,
             Pageable pageable );

@@ -117,13 +117,16 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
     public Page<CostEstimatingDto> filter(Long cid, String uid, Map<String, Object> payload, Pageable pageable) {
         String search = (String) payload.get("search");
         Integer status = (Integer) payload.get("status");
-        String state = (String) payload.get("state");
-        Long orgId = (Long) payload.get("orgId");
-        Long biddingPackageId = (Long) payload.get("biddingPackageId");
+        List<String> state = ((List<String>) payload.get("state"));
+        List<Long> orgId = (List<Long>) payload.get("orgEstimateUserId");
+        List<String> biddingPackageId = (List<String>) payload.get("biddingPackageId");
         Date fromDate = (Date) payload.get("fromDate");
         Date toDate = (Date) payload.get("toDate");
 
-        Page<CostEstimating> costEstimatingPage = repository.search(cid, search, status, state, orgId, biddingPackageId, fromDate, toDate, pageable);
+        Page<CostEstimating> costEstimatingPage = repository.search(cid, search, status, state == null || state.isEmpty() ? null : state,
+                orgId == null || orgId.isEmpty() ? null : orgId,
+                biddingPackageId == null || biddingPackageId.isEmpty() ? null : biddingPackageId,
+                fromDate, toDate, pageable);
         List<CostEstimating> costEstimatingList = costEstimatingPage.getContent();
         List<Long> ids = costEstimatingList.stream().map(CostEstimating::getId).collect(Collectors.toList());
         List<CostEstimatingDetail> details = detailRepository.findByCompanyIdAndCostEstimatingIdInAndStatus(cid, ids, Constants.ENTITY_ACTIVE);
