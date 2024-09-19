@@ -139,10 +139,13 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         Date fromDate = payload.get("fromDate") == null ? null : simpleDateFormat.parse((String) payload.get("fromDate"));
         Date toDate = payload.get("toDate") == null ? null : simpleDateFormat.parse((String) payload.get("toDate"));
 
-        Page<CostEstimating> costEstimatingPage = repository.search(cid, search, status, state == null || state.isEmpty() ? null : state,
+        Page<CostEstimating> costEstimatingPage = repository.search(cid, search, status,
+                state == null || state.isEmpty() ? null : state,
                 orgId == null || orgId.isEmpty() ? null : orgId,
                 biddingPackageId == null || biddingPackageId.isEmpty() ? null : biddingPackageId,
-                fromDate == null ? null : fromDate, toDate == null ? null : toDate, pageable);
+                fromDate,
+                toDate,
+                pageable);
         List<CostEstimating> costEstimatingList = costEstimatingPage.getContent();
         List<Long> ids = costEstimatingList.stream().map(CostEstimating::getId).collect(Collectors.toList());
         List<CostEstimatingDetail> details = detailRepository.findByCompanyIdAndCostEstimatingIdInAndStatus(cid, ids, Constants.ENTITY_ACTIVE);
