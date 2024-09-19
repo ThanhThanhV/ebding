@@ -6,6 +6,7 @@ import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.repository.PurchaseRequisitionRepository;
 import com.xdp.utils.StringFormat;
+import com.xdp.workflow.sdk.model.WorkflowProcess;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Data;
@@ -34,7 +35,7 @@ import java.util.stream.Stream;
 @Table(name = "cost_estimating")
 @SQLDelete(sql = "UPDATE {h-schema}cost_estimate SET status = 0 WHERE id=? AND version = ?")
 @Where(clause="status <> 0")
-public class CostEstimating extends ExPersistableEntity<Long> {
+public class CostEstimating extends ExPersistableEntity<Long> implements WorkflowProcess {
     @Id
     @GenericGenerator(name = "id", strategy = "com.xdp.lib.generator.SnowflakeId")
     @GeneratedValue(generator = "id")
@@ -48,6 +49,8 @@ public class CostEstimating extends ExPersistableEntity<Long> {
     private String description;
     private String state;
     private BigDecimal totalEstimatedPrice;
+    private String ceState;
+    private Long processInstanceId;
 
     public static CostEstimating of(Long cid, String uid, CostEstimatingDto dto) {
         return CostEstimating.builder()
