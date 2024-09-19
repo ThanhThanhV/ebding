@@ -2734,7 +2734,7 @@ public class EvaluationDocumentService extends BaseService<EvaluationDocument, S
             vendorName.put(item.getVendorCode(), item.getVendorName());
             vendorShortName.put(item.getVendorCode(), item.getVendorShortName());
             if (vendorPart.get(item.getVendorCode()) == null) {
-                vendorPart.put(item.getVendorCode(), Set.of(item.getPartCode()));
+                vendorPart.put(item.getVendorCode(), Set.of(item.getPartCode() == null ? "" : item.getPartCode()));
             } else {
                 Set<String> vendorParts = new HashSet<>(vendorPart.get(item.getVendorCode()));
                 vendorParts.add(item.getPartCode());
