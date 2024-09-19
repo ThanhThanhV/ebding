@@ -52,7 +52,7 @@ public class ProcurementRequestService {
         var item = itemRepo.saveAll(listProcurementRequestItem);
 
         ProcurementRequest ncr = (ProcurementRequest) workflowService.startRequest(procurementRequest, cid, uid, ProcurementRequest.class.getSimpleName(), "eprocure_purchase_request", procurementRequest.getPrName(), "vi");
-
+        repo.save(ncr);
         return pr.toDto(pr, item);
     }
 
