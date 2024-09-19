@@ -4,6 +4,7 @@ import com.xdp.command.RequestOfQuotationCreateCommand;
 import com.xdp.command.RfqIntegrateCommand;
 import com.xdp.command.RfqUpdateCommand;
 import com.xdp.command.VendorRfqUpdateCommand;
+import com.xdp.dto.RequestForQuotationSearchDto;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.RequestForQuotationItemService;
@@ -46,12 +47,12 @@ public class RequestForQuotationApi {
         return ResponseUtils.handlerSuccess(requestForQuotationService.findOne(companyId, rfqNumber));
     }
 
-    @GetMapping("/vendor/{vendorCode}")
+    @PostMapping ("/vendor")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity findByVendor(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
-                                       @PathVariable("vendorCode") String vendorCode, @RequestParam(required = false) List<String> state,
-                                       @RequestParam(required = false) String query, Pageable pageable){
-        return ResponseUtils.handlerSuccess(requestForQuotationService.filterByVendor(companyId, uid, vendorCode, state, query, pageable));
+                                       @RequestBody RequestForQuotationSearchDto requestForQuotationSearchDto,
+                                       Pageable pageable){
+        return ResponseUtils.handlerSuccess(requestForQuotationService.search(companyId,uid, requestForQuotationSearchDto, pageable));
     }
 
     @PutMapping("/{rfqNumber}")

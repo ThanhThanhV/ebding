@@ -1,16 +1,15 @@
 package com.xdp.service;
 
 import com.google.gson.Gson;
+import com.xdp.dto.*;
 import com.xdp.ebiddinglib.services.dto.ObjectChangeDto;
 import com.xdp.ebiddinglib.utils.enums.ObjectDiff;
 import com.xdp.command.*;
-import com.xdp.dto.RequestForQuotationDto;
-import com.xdp.dto.RequestForQuotationCreateDto;
-import com.xdp.dto.VendorRfqUpdateDto;
 import com.xdp.event.AsyncChangeStateEvent;
 import com.xdp.event.RfqCreateEvent;
 import com.xdp.event.VendorRfqUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
+import com.xdp.model.PurchaseOrder;
 import com.xdp.utils.constant.Constants;
 
 import com.xdp.lib.utils.MapperUtils;
@@ -81,16 +80,29 @@ public class RequestForQuotationService  {
     }
 
     //@Transactional(readOnly = true)
-    public Page<RequestForQuotationDto> filterByVendor(Long companyId, String uid, String vendor,
-                                                       List<String> state, String query, Pageable pageable) {
-        //        TODO temp not check company id
-        if (state == null || state.isEmpty()) {
-            state = null;
-        }
-        Page<RequestForQuotation> rfqPage = requestForQuotationRepository.filterByVendor
-                (vendor, query, state, pageable);
-        List<RequestForQuotationDto> rfqDtos = MapperUtils.map(rfqPage.getContent(), RequestForQuotationDto.class);
-        return new PageImpl(rfqDtos, pageable, rfqPage.getTotalElements());
+//    public Page<RequestForQuotationDto> filterByVendor(Long companyId, String uid, String vendor,
+//                                                       List<String> state, String query, Pageable pageable) {
+//        //        TODO temp not check company id
+//        if (state == null || state.isEmpty()) {
+//            state = null;
+//        }
+////        Page<RequestForQuotation> rfqPage = requestForQuotationRepository.search(vendor,pageable);
+//        List<RequestForQuotationDto> rfqDtos = MapperUtils.map(rfqPage.getContent(), RequestForQuotationDto.class);
+//        return new PageImpl(rfqDtos, pageable, rfqPage.getTotalElements());
+//    }
+
+    public Page<RequestForQuotation> search(Long companyId, String uid, RequestForQuotationSearchDto payload, Pageable pageable) {
+
+        var state = !payload.getState().isEmpty() ? payload.getState() : null;
+        var vendor = payload.getVendor() == null ? "#" : payload.getVendor();
+        var filter = payload.getFilter() == null ? "#" : payload.getFilter();
+
+        return requestForQuotationRepository.search(
+                state,
+                filter,
+                vendor ,
+                pageable
+        );
     }
 
     @Transactional
