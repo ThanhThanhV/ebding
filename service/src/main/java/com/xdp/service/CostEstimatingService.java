@@ -188,12 +188,12 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new CostEstimating());
-        if(pr.isNew()){
+        var ce = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new CostEstimating());
+        if(ce.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
-        pr.setCeState(stage);
-        repository.save(pr);
+        ce.setCeState(stage);
+        repository.save(ce);
     }
 
     public void checkLogError(String data , String error) {
