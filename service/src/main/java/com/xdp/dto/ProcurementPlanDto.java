@@ -29,6 +29,7 @@ public class ProcurementPlanDto {
     private Date executionStartDate;
     private Date executionEndDate;
     private Long processInstanceId;
+    private String ppState;
     private String state;
     private Long departmentId;
     private List<ProcurementPlanItem> listProcurementPlanItem;

@@ -72,7 +72,7 @@ public class ProcurementPlanApi {
             @RequestHeader("uid") String userId,
             @RequestHeader("cid") Long companyId) {
 
-        return ResponseUtils.handlerSuccess( procurementPlanService.delete(id, userId, companyId));
+        return ResponseUtils.handlerSuccess( procurementPlanService.delete(id));
     }
 
 
@@ -86,8 +86,14 @@ public class ProcurementPlanApi {
             , @RequestBody Map<String, Object> request) {
         try {
             procurementPlanService.syncApprove(cid, uid, request);
+            procurementPlanService.checkLogError(request.toString() , "success");
             return ResponseUtils.handlerSuccess();
         } catch (Exception ex) {
+            if(request.get("data") != null){
+                procurementPlanService.checkLogError(request.toString() , ex.toString());
+            } else {
+                procurementPlanService.checkLogError("not data" , "not data");
+            }
             return ResponseUtils.handlerException(ex);
         }
     }
@@ -102,8 +108,14 @@ public class ProcurementPlanApi {
             , @RequestBody Map<String, Object> request) {
         try {
             procurementPlanService.syncReject(cid, uid, request);
+            procurementPlanService.checkLogError(request.toString() , "success");
             return ResponseUtils.handlerSuccess();
         } catch (Exception ex) {
+            if(request.get("data") != null){
+                procurementPlanService.checkLogError(request.toString() , ex.toString());
+            } else {
+                procurementPlanService.checkLogError("not data" , "not data");
+            }
             return ResponseUtils.handlerException(ex);
 
         }
@@ -119,10 +131,24 @@ public class ProcurementPlanApi {
             , @RequestBody Map<String, Object> request) {
         try {
             procurementPlanService.syncWaiting(cid, uid, request);
+            procurementPlanService.checkLogError(request.toString() , "success");
             return ResponseUtils.handlerSuccess();
         } catch (Exception ex) {
+            if(request.get("data") != null){
+                procurementPlanService.checkLogError(request.toString() , ex.toString());
+            } else {
+                procurementPlanService.checkLogError("not data" , "not data");
+            }
             return ResponseUtils.handlerException(ex);
         }
     }
 
+    @GetMapping("/get-all")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity getAll(
+            @RequestHeader("cid") Long cid,
+            @RequestHeader("uid") String uid
+    ) {
+        return ResponseUtils.handlerSuccess(procurementPlanService.getAll(cid));
+    }
 }
