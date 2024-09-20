@@ -106,7 +106,7 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
     private String biddingPackageCodes; // sample = ;GT-123;GT-456;
     private Date purchaseRequisitionCreateDate;
     private String purchaseRequisitionUserCreateId;
-    private String biddingPacketId;
+    private String biddingPackageId;
     private String biddingPackageCode;
     private String biddingPacketName;
     public PurchaseRequisitionDto toDto(PurchaseRequisition purchaseRequisition){
@@ -116,7 +116,7 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
                 .name(purchaseRequisition.getName())
                 .purchaseRequisitionCreateDate(purchaseRequisition.getPurchaseRequisitionCreateDate())
                 .purchaseRequisitionUserCreateId(purchaseRequisition.getPurchaseRequisitionUserCreateId())
-                .biddingPackageId(purchaseRequisition.getBiddingPacketId())
+                .biddingPackageId(purchaseRequisition.getBiddingPackageId())
                 .biddingPackageName(purchaseRequisition.getBiddingPacketName())
                 .biddingPackageCode(purchaseRequisition.getBiddingPackageCode())
                 .build();
