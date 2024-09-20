@@ -620,4 +620,6 @@ public interface BiddingPackageRepository extends BaseRepo<BiddingPackage, Strin
             "where bd.companyId = :companyId " +
             "and ((lower(bd.prNumbers) like concat ('%', lower(:prNumber), '%') or COALESCE(:prNumber, '#') = '#')) ")
     List<String> getCodeByPr(Long companyId, String prNumber);
+
+    List<BiddingPackage> findAllByCompanyIdAndStatus(Long companyId, Integer status);
 }

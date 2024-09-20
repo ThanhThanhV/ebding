@@ -1,5 +1,6 @@
 package com.xdp.dto;
 
+import com.xdp.model.BiddingPackageItem;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -16,19 +17,15 @@ import java.util.Date;
 @Log4j2
 public class RequestForQuotationDto {
     private String id;
-    private String rfqNumber;
-    private String rfqType;
+
     private PurchaseRequisitionDto purchaseRequisition;
-    private String vendor;
-    private String vendorShortName;
-    private String vendorFullName;
+
     private String email;
     private String phoneNumber;
     private String city;
     private String street;
     private String taxIdentificationNumber;
     private String internationalCallingCode;
-    private Date quotationDeadline;
     private String rfqTitle;
     private String divisionRefNo;
     private String estimator;
@@ -49,4 +46,18 @@ public class RequestForQuotationDto {
     private Date modifiedDate;
     private Long version;
     private String evaluationResult;
+
+    private String purchaseRequisitionId;
+    private String biddingPackageId;
+    private String biddingPackageName;
+    private String rfqNumber;
+    private String vendor;
+    private String vendorShortName;
+    private String vendorFullName;
+    private Date quotationDeadline;
+    private String rfqType;
+    private String description;
+    private String generalRequirement;
+    private BiddingPackageItem biddingPackageItem;
+
 }

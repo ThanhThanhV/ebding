@@ -1,7 +1,7 @@
 package com.xdp.model;
 
+import com.xdp.dto.PurchaseRequisitionDto;
 import com.xdp.event.AuditTrailListener;
-import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
@@ -104,4 +104,22 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
     private Long grantGroupId; // nhóm quyền
     @Column(columnDefinition = "varchar(1000)")
     private String biddingPackageCodes; // sample = ;GT-123;GT-456;
+
+    private Date purchaseRequisitionCreateDate;
+    private String purchaseRequisitionUserCreateId;
+    private String biddingPackageId;
+    private String biddingPackageCode;
+    private String biddingPackageName;
+    public PurchaseRequisitionDto toDto(PurchaseRequisition purchaseRequisition){
+        return PurchaseRequisitionDto.builder()
+                .id(purchaseRequisition.getId())
+                .prNumber(purchaseRequisition.getPrNumber())
+                .name(purchaseRequisition.getName())
+                .purchaseRequisitionCreateDate(purchaseRequisition.getPurchaseRequisitionCreateDate())
+                .purchaseRequisitionUserCreateId(purchaseRequisition.getPurchaseRequisitionUserCreateId())
+                .biddingPackageId(purchaseRequisition.getBiddingPackageId())
+                .biddingPackageName(purchaseRequisition.getBiddingPackageName())
+                .biddingPackageCode(purchaseRequisition.getBiddingPackageCode())
+                .build();
+    }
 }
