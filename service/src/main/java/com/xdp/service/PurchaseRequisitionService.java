@@ -1166,7 +1166,7 @@ public class PurchaseRequisitionService  {
     //New
     public PurchaseRequisitionDto create(PurchaseRequisitionDto payload, String userId, Long companyId) throws Exception {
 
-        boolean exists = purchaseRequisitionRepository.existsByBiddingPackageCodeAndCompanyId(payload.getBiddingPackageCode(), companyId);
+        boolean exists = purchaseRequisitionRepository.existsByBiddingPackageIdAndCompanyId(payload.getBiddingPackageId(), companyId);
         if (exists) {
             throw new Exception("Purchase Requisition with Package Code"+ payload.getBiddingPackageCode()+" already exists");
         }
