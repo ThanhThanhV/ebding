@@ -26,6 +26,21 @@ public interface RequestForQuotationRepository extends BaseRepo<RequestForQuotat
     Page<RequestForQuotation> filter(@Param("companyId") Long companyId, @Param("query") String query, @Param("prNumber") String prNumber,
                                      @Param("state") List<String> state, Pageable pageable);
 
+    @Query(value = "select pr " +
+            "from RequestForQuotation as pr " +
+            "where (lower(pr.vendor) like concat('%', lower(:vendor), '%') or COALESCE(:vendor, '#') = '#') " +
+            "and (:state IS NULL OR pr.state IN :state) " +
+            "  and (" +
+            "  (lower(pr.divisionRefNo) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
+            "  or (lower(pr.prNumber) like concat('%', lower(:filter), '%') or COALESCE(:filter, '#') = '#') " +
+            "  ) " +
+            "order by pr.createDate desc ")
+    Page<RequestForQuotation> search(
+            @Param("state") List<String> state,
+            @Param("filter") String filter,
+            @Param("vendor") String vendor,
+            Pageable pageable);
+
     Optional<RequestForQuotation> findByRfqNumber(String rfqNumber);
 
     Optional<RequestForQuotation> findByCompanyIdAndRfqNumber(Long companyId, String rfqNumber);
@@ -50,4 +65,7 @@ public interface RequestForQuotationRepository extends BaseRepo<RequestForQuotat
     List<RequestForQuotation> findByCompanyIdAndRfqNumberInAndState(Long companyId, Set<String> rfqNumbers, String state);
 
     List<RequestForQuotation> findByPrNumber(String prNumber);
+
+    boolean existsByRfqNumberAndCompanyId(String rfqNumber, Long companyId);
+
 }

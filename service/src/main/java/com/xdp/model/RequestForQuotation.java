@@ -69,4 +69,11 @@ public class RequestForQuotation extends ExPersistableEntity<String> {
     private String name3;
     private String name4;
     private String evaluationResult; // kết quả đánh giá đạt / không đạt
+
+    private String purchaseRequisitionId;
+    private String biddingPackageId;
+    private String biddingPackageName;
+    private String biddingPackageCode;
+    private String description;
+    private String generalRequirement;
 }

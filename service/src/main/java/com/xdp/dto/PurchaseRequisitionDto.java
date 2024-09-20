@@ -76,4 +76,11 @@ public class PurchaseRequisitionDto {
     private Date modifiedDate;
     private Date executedDatePC;
     private Long version;
+
+    private Date purchaseRequisitionCreateDate;
+    private String purchaseRequisitionUserCreateId;
+    private String biddingPackageId;
+    private String biddingPackageName;
+    private String biddingPackageCode;
+
 }
