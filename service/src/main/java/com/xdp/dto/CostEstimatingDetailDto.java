@@ -30,4 +30,5 @@ public class CostEstimatingDetailDto {
     private Double quantity;
     private BigDecimal minPrice;
     private BigDecimal estimatedPrice;
+    private Double tax;
 }
