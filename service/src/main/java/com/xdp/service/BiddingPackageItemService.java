@@ -71,6 +71,32 @@ public class BiddingPackageItemService  {
         return new PageImpl<>(biddingPackageItemDtos, pageable, packageItems.getTotalElements());
     }
 
+    public List<BiddingPackageItemDto> findByIds(Long companyId, Set<String> ids) {
+
+        List<BiddingPackageItem> packageItems = biddingPackageItemRepository.findByCompanyIdAndIdInAndStatus(companyId, ids, Constants.ENTITY_ACTIVE);
+        List<BiddingPackageItemDto> biddingPackageItemDtos = MapperUtils.map(packageItems,
+                BiddingPackageItemDto.class);
+
+        //        Pageable _pageable = PageRequest.of(0, 1000);
+        List<String> prItemIds = packageItems.stream().map(BiddingPackageItem::getPrItemId).collect(Collectors.toList());
+
+        List<PurchaseRequisitionItemInterface> prItemPage = purchaseRequisitionItemRepository.findAvailablePrItemLimit(
+                companyId, prItemIds);
+
+        HashMap<String, BigDecimal> prItemKeyQuantitys = new HashMap<>();
+        prItemPage.forEach(map -> {
+            prItemKeyQuantitys.put(String.valueOf(map.getId()), map.getQuantity());
+        });
+
+        biddingPackageItemDtos.forEach(item -> {
+            if (prItemKeyQuantitys.containsKey(item.getPrItemId())) {
+                item.setMaxQuantity(prItemKeyQuantitys.get(item.getPrItemId()).add(item.getQuantity()));
+            }
+        });
+
+        return biddingPackageItemDtos;
+    }
+
     @Transactional
     public List<BiddingPackageItemDto> createOrUpdate(Long companyId, String actor, String biddingPackageCode,
                                                       List<BiddingPackageCreateUpdateCommand.BiddingPackageItemCreateCommand> itemCreateCommands) {
