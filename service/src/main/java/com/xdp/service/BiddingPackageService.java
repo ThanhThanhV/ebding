@@ -2786,4 +2786,11 @@ public class BiddingPackageService  {
         return biddingPackages.stream().map(biddingPackage -> MapperUtils.map(biddingPackage, BiddingPackageDto.class)).collect(Collectors.toList());
     }
 
+    public List<BiddingPackageDto> getAll(Long cid) {
+
+        List<BiddingPackage> listBiddingPackage =  biddingPackageRepository.findAllByCompanyIdAndStatus(cid , Constants.ENTITY_ACTIVE);
+
+        return listBiddingPackage.stream().map(biddingPackage -> MapperUtils.map(biddingPackage, BiddingPackageDto.class)).collect(Collectors.toList());
+    }
+
 }

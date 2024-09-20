@@ -1,9 +1,9 @@
 package com.xdp.api;
 
-import com.xdp.command.RequestOfQuotationCreateCommand;
 import com.xdp.command.RfqIntegrateCommand;
 import com.xdp.command.RfqUpdateCommand;
 import com.xdp.command.VendorRfqUpdateCommand;
+import com.xdp.dto.RequestForQuotationDto;
 import com.xdp.dto.RequestForQuotationSearchDto;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
@@ -52,7 +52,7 @@ public class RequestForQuotationApi {
     public ResponseEntity findByVendor(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
                                        @RequestBody RequestForQuotationSearchDto requestForQuotationSearchDto,
                                        Pageable pageable){
-        return ResponseUtils.handlerSuccess(requestForQuotationService.search(companyId,uid, requestForQuotationSearchDto, pageable));
+        return ResponseUtils.handlerSuccess(requestForQuotationService.searchByVendor(companyId,uid, requestForQuotationSearchDto, pageable));
     }
 
     @PutMapping("/{rfqNumber}")
@@ -62,11 +62,22 @@ public class RequestForQuotationApi {
         return ResponseUtils.handlerSuccess(requestForQuotationService.update(companyId, actor, rfqNumber, updateCommand));
     }
 
+//    @PostMapping()
+//    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+//    public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
+//                                 @RequestBody @Valid RequestOfQuotationCreateCommand createCommand){
+//        return ResponseUtils.handlerSuccess(requestForQuotationService.create(companyId, actor, createCommand));
+//    }
+
     @PostMapping()
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
-    public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
-                                 @RequestBody @Valid RequestOfQuotationCreateCommand createCommand){
-        return ResponseUtils.handlerSuccess(requestForQuotationService.create(companyId, actor, createCommand));
+    public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                 @RequestBody @Valid RequestForQuotationDto payload) {
+        try {
+            return ResponseUtils.handlerSuccess(requestForQuotationService.create(payload, userId, companyId));
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
+        }
     }
 
     @PutMapping("send/{rfqNumber}")
