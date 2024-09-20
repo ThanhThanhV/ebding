@@ -1,6 +1,7 @@
 package com.xdp.service;
 
 import com.xdp.dto.BiddingPackageDto;
+import com.xdp.dto.BiddingPackageItemDto;
 import com.xdp.dto.CostEstimatingDetailDto;
 import com.xdp.dto.CostEstimatingDto;
 import com.xdp.lib.exceptions.BusinessException;
@@ -35,16 +36,20 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
     private final BiddingPackageService biddingPackageService;
     private final WorkflowService workflowService;
     private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
+    private final BiddingPackageItemService biddingPackageItemService;
 
 
     public CostEstimatingService(CostEstimatingRepository CostEstimatingRepository,
                                  CostEstimatingDetailRepository detailRepository,
-                                 BiddingPackageService biddingPackageService, WorkflowService workflowService, DataProcessAutoCallRepo dataProcessAutoCallRepo) {
+                                 BiddingPackageService biddingPackageService, WorkflowService workflowService,
+                                 DataProcessAutoCallRepo dataProcessAutoCallRepo,
+                                 BiddingPackageItemService biddingPackageItemService) {
         super(CostEstimatingRepository);
         this.detailRepository = detailRepository;
         this.biddingPackageService = biddingPackageService;
         this.workflowService = workflowService;
         this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
+        this.biddingPackageItemService = biddingPackageItemService;
     }
 
     private void valid(Long cid, String uid, CostEstimatingDto dto, Integer type) {
@@ -122,7 +127,10 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         Map<Long, List<CostEstimatingDetail>> detailMap = details.stream().collect(Collectors.groupingBy(CostEstimatingDetail::getCostEstimatingId));
         List<CostEstimatingDto> res = costEstimatings.stream().map(e -> {
             CostEstimatingDto dto = MapperUtils.map(e, CostEstimatingDto.class);
-            dto.setDetails(MapperUtils.map(detailMap.get(e.getId()), CostEstimatingDetailDto.class));
+            List<CostEstimatingDetail> detailList = detailMap.get(e.getId());
+            if(detailList != null) {
+                dto.setDetails(MapperUtils.map(detailList, CostEstimatingDetailDto.class));
+            }
             return dto;
         }).collect(Collectors.toList());
         return bindCostEstimating(companyId, res);
@@ -171,7 +179,22 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
     public List<CostEstimatingDto> bindCostEstimating(Long cid, List<CostEstimatingDto> costEstimatingDtos) {
         List<CostEstimatingDto> res = costEstimatingDtos;
         List<String> biddingPackageIds = costEstimatingDtos.stream().map(CostEstimatingDto::getBiddingPackageId).collect(Collectors.toList());
+        Set<String> prItemIds = new HashSet<>();
         Map<String, BiddingPackageDto> biddingPackageDtoMap = new HashMap<>();
+        Map<String, CostEstimatingDetailDto> costEstimatingDetailDtoMap = new HashMap<>();
+        Map<String, BiddingPackageItemDto> biddingPackageItemDtoMap = new HashMap<>();
+
+        costEstimatingDtos.forEach(c -> {
+            if(c.getDetails() != null) {
+                prItemIds.addAll(c.getDetails().stream().map(CostEstimatingDetailDto::getPrItemId).collect(Collectors.toList()));
+            }
+        });
+
+        if(!prItemIds.isEmpty()) {
+            List<BiddingPackageItemDto> biddingPackageItemDtos = biddingPackageItemService.findByIds(cid, prItemIds);
+            biddingPackageItemDtoMap = biddingPackageItemDtos.stream().collect(Collectors.toMap(BiddingPackageItemDto::getId, b -> b));
+        }
+
 
         if(!biddingPackageIds.isEmpty()) {
             List<BiddingPackageDto> biddingPackageDtos = biddingPackageService.getBiddingPackageByIds(cid, biddingPackageIds);
@@ -184,6 +207,14 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
                 if(biddingPackageDto != null) {
                     c.setBiddingPackageCode(biddingPackageDto.getCode());
                     c.setBiddingPackageName(biddingPackageDto.getName());
+                }
+                if(c.getDetails() != null) {
+                    for(CostEstimatingDetailDto d : c.getDetails()) {
+                        BiddingPackageItemDto biddingPackageItemDto = biddingPackageItemDtoMap.get(d.getPrItemId());
+                        if(biddingPackageItemDto != null) {
+                            d.setPrItem(biddingPackageItemDto);
+                        }
+                    }
                 }
             }
         }
