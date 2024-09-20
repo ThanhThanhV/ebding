@@ -6,13 +6,16 @@ import com.xdp.dto.CostEstimatingDto;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.service.BaseService;
 import com.xdp.lib.utils.MapperUtils;
-import com.xdp.model.BiddingPackage;
 import com.xdp.model.CostEstimating;
 import com.xdp.model.CostEstimatingDetail;
+import com.xdp.model.DataProcessAutoCall;
 import com.xdp.repository.CostEstimatingDetailRepository;
 import com.xdp.repository.CostEstimatingRepository;
+import com.xdp.repository.DataProcessAutoCallRepo;
 import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.ValidationCode;
+import com.xdp.utils.enums.ProcurementPlanStateEnum;
+import com.xdp.workflow.sdk.service.WorkflowService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
@@ -30,12 +33,18 @@ import java.util.stream.Collectors;
 public class CostEstimatingService extends BaseService<CostEstimating, Long, CostEstimatingRepository>  {
     private final CostEstimatingDetailRepository detailRepository;
     private final BiddingPackageService biddingPackageService;
+    private final WorkflowService workflowService;
+    private final DataProcessAutoCallRepo dataProcessAutoCallRepo;
+
+
     public CostEstimatingService(CostEstimatingRepository CostEstimatingRepository,
                                  CostEstimatingDetailRepository detailRepository,
-                                 BiddingPackageService biddingPackageService) {
+                                 BiddingPackageService biddingPackageService, WorkflowService workflowService, DataProcessAutoCallRepo dataProcessAutoCallRepo) {
         super(CostEstimatingRepository);
         this.detailRepository = detailRepository;
         this.biddingPackageService = biddingPackageService;
+        this.workflowService = workflowService;
+        this.dataProcessAutoCallRepo = dataProcessAutoCallRepo;
     }
 
     private void valid(Long cid, String uid, CostEstimatingDto dto, Integer type) {
@@ -58,6 +67,9 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         }
         CostEstimatingDto res = MapperUtils.map(costEstimating, CostEstimatingDto.class);
         res.setDetails(MapperUtils.map(details, CostEstimatingDetailDto.class));
+
+        CostEstimating ncr = (CostEstimating) workflowService.startRequest(costEstimating, companyId, actorId, CostEstimating.class.getSimpleName(), "eprocure_purchase_estimate", costEstimating.getCode(), "vi");
+
         return bindCostEstimating(companyId, res);
     }
 
@@ -120,16 +132,24 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         String search = (String) payload.get("search") == null ? null : (String) payload.get("search");
         Integer status = (Integer) payload.get("status");
         List<String> state = ((List<String>) payload.get("state")) == null ? null : (List<String>) payload.get("state");
-        List<Long> orgId = (List<Long>) payload.get("orgEstimateUserId") == null ? null : (List<Long>) payload.get("orgEstimateUserId");
+        List<Long> orgId = (List<Long>) payload.get("orgEstimateUserId");
         List<String> biddingPackageId = (List<String>) payload.get("biddingPackageId") == null ? null : (List<String>) payload.get("biddingPackageId");
         DateFormat simpleDateFormat= new SimpleDateFormat("yyyy-MM-dd");
         Date fromDate = payload.get("fromDate") == null ? null : simpleDateFormat.parse((String) payload.get("fromDate"));
         Date toDate = payload.get("toDate") == null ? null : simpleDateFormat.parse((String) payload.get("toDate"));
 
-        Page<CostEstimating> costEstimatingPage = repository.search(cid, search, status, state == null || state.isEmpty() ? null : state,
-                orgId == null || orgId.isEmpty() ? null : orgId,
+        if(orgId == null || orgId.isEmpty()) {
+            orgId = new ArrayList<>();
+            orgId.add(-1L);
+        }
+
+        Page<CostEstimating> costEstimatingPage = repository.search(cid, search, status,
+                state == null || state.isEmpty() ? null : state,
+                orgId,
                 biddingPackageId == null || biddingPackageId.isEmpty() ? null : biddingPackageId,
-                fromDate == null ? null : fromDate, toDate == null ? null : toDate, pageable);
+                fromDate,
+                toDate,
+                pageable);
         List<CostEstimating> costEstimatingList = costEstimatingPage.getContent();
         List<Long> ids = costEstimatingList.stream().map(CostEstimating::getId).collect(Collectors.toList());
         List<CostEstimatingDetail> details = detailRepository.findByCompanyIdAndCostEstimatingIdInAndStatus(cid, ids, Constants.ENTITY_ACTIVE);
@@ -170,6 +190,37 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
 
         return res;
 
+    }
+
+    public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.PENDING.getValue() , req); // 2 chờ phê duyệt
+    }
+
+    public void syncReject( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.REJECT.getValue(), req); // từ chối
+    }
+
+    public void syncApprove( Long cid , String uid , Map<String , Object> req) {
+        syncStage(cid , uid , ProcurementPlanStateEnum.APPROVED.getValue() , req); // 3 phê duyệt
+    }
+
+    public void syncStage(Long cid , String uid , String stage , Map<String , Object> req) {
+        if(req.get("processInstanceId") == null){
+            throw new BusinessException("ProcessInstanceId không tồn tại");
+        }
+        var ce = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new CostEstimating());
+        if(ce.isNew()){
+            throw new BusinessException("Không tìm thấy yêu cầu");
+        }
+        ce.setCeState(stage);
+        repository.save(ce);
+    }
+
+    public void checkLogError(String data , String error) {
+        var dataProcess = new DataProcessAutoCall();
+        dataProcess.setData(data);
+        dataProcess.setError(error);
+        dataProcessAutoCallRepo.save(dataProcess);
     }
 
 }
