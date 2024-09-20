@@ -133,19 +133,20 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         String search = (String) payload.get("search") == null ? null : (String) payload.get("search");
         Integer status = (Integer) payload.get("status");
         List<String> state = ((List<String>) payload.get("state")) == null ? null : (List<String>) payload.get("state");
-        List<Long> orgId = new ArrayList<>();
+        List<Long> orgId = (List<Long>) payload.get("orgEstimateUserId");
         List<String> biddingPackageId = (List<String>) payload.get("biddingPackageId") == null ? null : (List<String>) payload.get("biddingPackageId");
         DateFormat simpleDateFormat= new SimpleDateFormat("yyyy-MM-dd");
         Date fromDate = payload.get("fromDate") == null ? null : simpleDateFormat.parse((String) payload.get("fromDate"));
         Date toDate = payload.get("toDate") == null ? null : simpleDateFormat.parse((String) payload.get("toDate"));
 
-        if(payload.get("orgEstimateUserId") == null || ((List<?>) payload.get("orgEstimateUserId")).isEmpty()) {
+        if(orgId == null || orgId.isEmpty()) {
+            orgId = new ArrayList<>();
             orgId.add(-1L);
         }
 
         Page<CostEstimating> costEstimatingPage = repository.search(cid, search, status,
                 state == null || state.isEmpty() ? null : state,
-                orgId == null || orgId.isEmpty() ? null : orgId,
+                orgId,
                 biddingPackageId == null || biddingPackageId.isEmpty() ? null : biddingPackageId,
                 fromDate,
                 toDate,
