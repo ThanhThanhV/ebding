@@ -66,6 +66,7 @@ public interface EvaluationDocumentRepository extends BaseRepo<EvaluationDocumen
 
     List<EvaluationDocument> findByCompanyIdAndBiddingCodeAndEvaluationTypeAndTypeAndStatusAndReOfferAndActive(Long companyId, String biddingCode, String evaluationType, String type, int status, String reOffer, Boolean active);
     List<EvaluationDocument> findByCompanyIdAndBiddingCodeAndEvaluationTypeContainsAndTypeAndStatusAndReOfferAndActiveAndFinalEvaluation(Long companyId, String biddingCode, String evaluationType, String type, int status, String reOffer, Boolean active, Boolean finalEvaluation);
+    List<EvaluationDocument> findByCompanyIdAndBiddingCodeAndEvaluationTypeContainsAndTypeAndStatusAndReOfferAndActive(Long companyId, String biddingCode, String evaluationType, String type, int status, String reOffer, Boolean active);
     List<EvaluationDocument> findByCompanyIdAndBiddingCodeAndEvaluationTypeAndTypeAndStatusAndReOfferAndActiveAndEmployeeId(Long companyId, String biddingCode, String evaluationType, String type, int status, String reOffer, Boolean active, String employeeId);
 
     List<EvaluationDocument> findByCompanyIdAndTypeAndDoneAndStatusAndReOfferAndActive(Long companyId, String type, Boolean done, int status, String reOffer, Boolean active);

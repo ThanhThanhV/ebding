@@ -23,6 +23,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.text.DateFormat;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -67,7 +70,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
 
         CostEstimating ncr = (CostEstimating) workflowService.startRequest(costEstimating, companyId, actorId, CostEstimating.class.getSimpleName(), "eprocure_purchase_estimate", costEstimating.getCode(), "vi");
 
-        return res;
+        return bindCostEstimating(companyId, res);
     }
 
     @Transactional
@@ -99,7 +102,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         }
         CostEstimatingDto res = MapperUtils.map(currEstimating, CostEstimatingDto.class);
         res.setDetails(MapperUtils.map(details, CostEstimatingDetailDto.class));
-        return res;
+        return bindCostEstimating(companyId, res);
 
     }
 
@@ -109,7 +112,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         List<CostEstimatingDetail> details = detailRepository.findByCompanyIdAndCostEstimatingIdAndStatus(companyId, id, Constants.ENTITY_ACTIVE);
         CostEstimatingDto res = MapperUtils.map(costEstimating, CostEstimatingDto.class);
         res.setDetails(MapperUtils.map(details, CostEstimatingDetailDto.class));
-        return res;
+        return bindCostEstimating(companyId, res);
     }
 
     public List<CostEstimatingDto> list(Long companyId, String actorId) {
@@ -122,23 +125,31 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
             dto.setDetails(MapperUtils.map(detailMap.get(e.getId()), CostEstimatingDetailDto.class));
             return dto;
         }).collect(Collectors.toList());
-        bindCostEstimating(companyId, res);
-        return res;
+        return bindCostEstimating(companyId, res);
     }
 
-    public Page<CostEstimatingDto> filter(Long cid, String uid, Map<String, Object> payload, Pageable pageable) {
-        String search = (String) payload.get("search");
+    public Page<CostEstimatingDto> filter(Long cid, String uid, Map<String, Object> payload, Pageable pageable) throws ParseException {
+        String search = (String) payload.get("search") == null ? null : (String) payload.get("search");
         Integer status = (Integer) payload.get("status");
-        List<String> state = ((List<String>) payload.get("state"));
+        List<String> state = ((List<String>) payload.get("state")) == null ? null : (List<String>) payload.get("state");
         List<Long> orgId = (List<Long>) payload.get("orgEstimateUserId");
-        List<String> biddingPackageId = (List<String>) payload.get("biddingPackageId");
-        Date fromDate = (Date) payload.get("fromDate");
-        Date toDate = (Date) payload.get("toDate");
+        List<String> biddingPackageId = (List<String>) payload.get("biddingPackageId") == null ? null : (List<String>) payload.get("biddingPackageId");
+        DateFormat simpleDateFormat= new SimpleDateFormat("yyyy-MM-dd");
+        Date fromDate = payload.get("fromDate") == null ? null : simpleDateFormat.parse((String) payload.get("fromDate"));
+        Date toDate = payload.get("toDate") == null ? null : simpleDateFormat.parse((String) payload.get("toDate"));
 
-        Page<CostEstimating> costEstimatingPage = repository.search(cid, search, status, state == null || state.isEmpty() ? null : state,
-                orgId == null || orgId.isEmpty() ? null : orgId,
+        if(orgId == null || orgId.isEmpty()) {
+            orgId = new ArrayList<>();
+            orgId.add(-1L);
+        }
+
+        Page<CostEstimating> costEstimatingPage = repository.search(cid, search, status,
+                state == null || state.isEmpty() ? null : state,
+                orgId,
                 biddingPackageId == null || biddingPackageId.isEmpty() ? null : biddingPackageId,
-                fromDate, toDate, pageable);
+                fromDate,
+                toDate,
+                pageable);
         List<CostEstimating> costEstimatingList = costEstimatingPage.getContent();
         List<Long> ids = costEstimatingList.stream().map(CostEstimating::getId).collect(Collectors.toList());
         List<CostEstimatingDetail> details = detailRepository.findByCompanyIdAndCostEstimatingIdInAndStatus(cid, ids, Constants.ENTITY_ACTIVE);
@@ -148,11 +159,17 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
             dto.setDetails(MapperUtils.map(detailMap.get(e.getId()), CostEstimatingDetailDto.class));
             return dto;
         }).collect(Collectors.toList());
-        bindCostEstimating(cid, res);
-        return new PageImpl<>(res, pageable, costEstimatingPage.getTotalElements());
+        return new PageImpl<>(bindCostEstimating(cid, res), pageable, costEstimatingPage.getTotalElements());
     }
 
-    public void bindCostEstimating(Long cid, List<CostEstimatingDto> costEstimatingDtos) {
+    public CostEstimatingDto bindCostEstimating(Long cid, CostEstimatingDto costEstimatingDto) {
+        List<CostEstimatingDto> costEstimatingDtos = new ArrayList<>();
+        costEstimatingDtos.add(costEstimatingDto);
+        return bindCostEstimating(cid, costEstimatingDtos).get(0);
+    }
+
+    public List<CostEstimatingDto> bindCostEstimating(Long cid, List<CostEstimatingDto> costEstimatingDtos) {
+        List<CostEstimatingDto> res = costEstimatingDtos;
         List<String> biddingPackageIds = costEstimatingDtos.stream().map(CostEstimatingDto::getBiddingPackageId).collect(Collectors.toList());
         Map<String, BiddingPackageDto> biddingPackageDtoMap = new HashMap<>();
 
@@ -162,7 +179,7 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         }
 
         if(!biddingPackageDtoMap.isEmpty()) {
-            for(CostEstimatingDto c : costEstimatingDtos) {
+            for(CostEstimatingDto c : res) {
                 BiddingPackageDto biddingPackageDto = biddingPackageDtoMap.get(c.getBiddingPackageId());
                 if(biddingPackageDto != null) {
                     c.setBiddingPackageCode(biddingPackageDto.getCode());
@@ -170,6 +187,9 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
                 }
             }
         }
+
+        return res;
+
     }
 
     public void syncWaiting( Long cid , String uid , Map<String , Object> req) {
@@ -188,12 +208,12 @@ public class CostEstimatingService extends BaseService<CostEstimating, Long, Cos
         if(req.get("processInstanceId") == null){
             throw new BusinessException("ProcessInstanceId không tồn tại");
         }
-        var pr = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new CostEstimating());
-        if(pr.isNew()){
+        var ce = repository.findByCompanyIdAndStatusAndProcessInstanceId(cid, Constants.ENTITY_ACTIVE, Long.parseLong(req.get("processInstanceId").toString())).orElse(new CostEstimating());
+        if(ce.isNew()){
             throw new BusinessException("Không tìm thấy yêu cầu");
         }
-        pr.setCeState(stage);
-        repository.save(pr);
+        ce.setCeState(stage);
+        repository.save(ce);
     }
 
     public void checkLogError(String data , String error) {
