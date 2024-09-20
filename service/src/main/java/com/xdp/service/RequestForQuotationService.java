@@ -419,4 +419,15 @@ public class RequestForQuotationService  {
 
         return requestForQuotationRepository.save(requestForQuotation);
     }
+
+    public Page<RequestForQuotationDto> filterByPurchaseRequisitionId(Long companyId, String userId, String query, String prId,
+                                                   List<String> state, Pageable pageable) {
+        if (state == null || state.isEmpty()) {
+            state = null;
+        }
+        Page<RequestForQuotation> requestForQuotationPage = requestForQuotationRepository.filterByPurchaseRequisitionId
+                (companyId, query, prId, state, pageable);
+        List<RequestForQuotationDto> requestForQuotationDtos = MapperUtils.map(requestForQuotationPage.getContent(), RequestForQuotationDto.class);
+        return new PageImpl(requestForQuotationDtos, pageable, requestForQuotationPage.getTotalElements());
+    }
 }
