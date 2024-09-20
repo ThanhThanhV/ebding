@@ -166,5 +166,5 @@ public interface PurchaseRequisitionRepository extends BaseRepo<PurchaseRequisit
             "and pr.biddingPackageCodes like concat(';', :biddingPackageCode, ';')")
     List<PurchaseRequisition> findByCompanyIdAndBiddingPackageCode(Long companyId, String biddingPackageCode);
 
-    boolean existsByBiddingPackageIdAndCompanyId(String biddingPackageCode, Long companyId);
+    boolean existsByBiddingPackageIdAndCompanyId(String biddingPackageId, Long companyId);
 }
