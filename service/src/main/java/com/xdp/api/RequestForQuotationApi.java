@@ -26,13 +26,13 @@ public class RequestForQuotationApi {
     private final RequestForQuotationService requestForQuotationService;
     private final RequestForQuotationItemService requestForQuotationItemService;
 
-    @GetMapping("/purchase-requisition/{prNumber}")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity filterByPR(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
-                                     @PathVariable("prNumber") String prNumber, @RequestParam(required = false) List<String> state,
-                                     @RequestParam(required = false) String query, Pageable pageable){
-        return ResponseUtils.handlerSuccess(requestForQuotationService.filterByPR(companyId, uid, query, prNumber, state, pageable));
-    }
+//    @GetMapping("/purchase-requisition/{prNumber}")
+//    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+//    public ResponseEntity filterByPR(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
+//                                     @PathVariable("prNumber") String prNumber, @RequestParam(required = false) List<String> state,
+//                                     @RequestParam(required = false) String query, Pageable pageable){
+//        return ResponseUtils.handlerSuccess(requestForQuotationService.filterByPR(companyId, uid, query, prNumber, state, pageable));
+//    }
 
     @GetMapping("/{rfqNumber}/items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
@@ -107,5 +107,15 @@ public class RequestForQuotationApi {
     public ResponseEntity updateEvaluationResult(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
                                                  @PathVariable("rfqNumber") String rfqNumber, @RequestBody HashMap<String, String> eval) {
         return ResponseUtils.handlerSuccess(requestForQuotationService.updateEvaluationResult(companyId, actor, rfqNumber, eval));
+    }
+
+    @GetMapping("/purchase-requisition/{purchaseRequisitionId}")
+    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+    public ResponseEntity filterBypurchaseRequisitionId(@RequestHeader("cid") Long companyId,
+                                                        @RequestHeader("uid") String uid,
+                                                        @PathVariable("purchaseRequisitionId") String purchaseRequisitionId,
+                                                        @RequestParam(required = false) List<String> state,
+                                                        @RequestParam(required = false) String query, Pageable pageable){
+        return ResponseUtils.handlerSuccess(requestForQuotationService.filterByPurchaseRequisitionId(companyId, uid, query, purchaseRequisitionId, state, pageable));
     }
 }

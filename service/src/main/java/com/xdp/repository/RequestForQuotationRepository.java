@@ -68,4 +68,16 @@ public interface RequestForQuotationRepository extends BaseRepo<RequestForQuotat
 
     boolean existsByRfqNumberAndCompanyId(String rfqNumber, Long companyId);
 
+    @Query(value = "select rfq " +
+            "from RequestForQuotation rfq " +
+            "where rfq.companyId = :companyId " +
+            "and rfq.purchaseRequisitionId = :purchaseRequisitionId " +
+            "and ((lower(rfq.rfqNumber) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#') " +
+            "         or (lower(rfq.vendor) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')" +
+            "         or (lower(rfq.vendorFullName) like concat ('%', lower(:query), '%') or COALESCE(:query, '#') = '#')) " +
+            "and (rfq.state in (:state) or COALESCE(:state, '#') = '#') " +
+            "order by rfq.createDate desc ")
+    Page<RequestForQuotation> filterByPurchaseRequisitionId(@Param("companyId") Long companyId, @Param("query") String query, @Param("purchaseRequisitionId") String purchaseRequisitionId,
+                                     @Param("state") List<String> state, Pageable pageable);
+
 }

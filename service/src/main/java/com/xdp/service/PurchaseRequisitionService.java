@@ -1170,12 +1170,13 @@ public class PurchaseRequisitionService  {
         if (exists) {
             throw new Exception("Purchase Requisition with Package Code"+ payload.getBiddingPackageCode()+" already exists");
         }
-        var purchaseRequisition = new PurchaseRequisition();
+            var purchaseRequisition = new PurchaseRequisition();
         purchaseRequisition = MapperUtils.map(payload, purchaseRequisition);
         purchaseRequisition.setStatus(Constants.ENTITY_ACTIVE);
         purchaseRequisition.setCreateBy(userId);
         purchaseRequisition.setCompanyId(companyId);
         purchaseRequisition.setUpdateBy(userId);
+        purchaseRequisition.setProcessState(Constants.NEW);
         var entity = purchaseRequisitionRepository.save(purchaseRequisition);
 
         return purchaseRequisition.toDto(entity);

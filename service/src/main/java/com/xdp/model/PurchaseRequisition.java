@@ -104,11 +104,12 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
     private Long grantGroupId; // nhóm quyền
     @Column(columnDefinition = "varchar(1000)")
     private String biddingPackageCodes; // sample = ;GT-123;GT-456;
+
     private Date purchaseRequisitionCreateDate;
     private String purchaseRequisitionUserCreateId;
     private String biddingPackageId;
     private String biddingPackageCode;
-    private String biddingPacketName;
+    private String biddingPackageName;
     public PurchaseRequisitionDto toDto(PurchaseRequisition purchaseRequisition){
         return PurchaseRequisitionDto.builder()
                 .id(purchaseRequisition.getId())
@@ -117,7 +118,7 @@ public class PurchaseRequisition extends ExPersistableEntity<String> {
                 .purchaseRequisitionCreateDate(purchaseRequisition.getPurchaseRequisitionCreateDate())
                 .purchaseRequisitionUserCreateId(purchaseRequisition.getPurchaseRequisitionUserCreateId())
                 .biddingPackageId(purchaseRequisition.getBiddingPackageId())
-                .biddingPackageName(purchaseRequisition.getBiddingPacketName())
+                .biddingPackageName(purchaseRequisition.getBiddingPackageName())
                 .biddingPackageCode(purchaseRequisition.getBiddingPackageCode())
                 .build();
     }
