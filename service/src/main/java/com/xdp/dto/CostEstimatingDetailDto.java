@@ -23,10 +23,12 @@ public class CostEstimatingDetailDto {
     private Date modifiedDate;
     private Integer status;
     private Long costEstimatingId;
+    private String prItemId;
     private Long itemId;
     private String specification;
     private Long unitId;
     private Double quantity;
     private BigDecimal minPrice;
     private BigDecimal estimatedPrice;
+    private Double tax;
 }

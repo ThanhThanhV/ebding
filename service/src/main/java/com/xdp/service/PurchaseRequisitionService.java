@@ -14,10 +14,7 @@ import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.lib.utils.StaticContextAccessor;
 import com.xdp.model.*;
-import com.xdp.repository.BiddingPackageRepository;
-import com.xdp.repository.DeploymentTeamRepository;
-import com.xdp.repository.PurchaseRequisitionItemRepository;
-import com.xdp.repository.PurchaseRequisitionRepository;
+import com.xdp.repository.*;
 import com.xdp.user.share.UserService;
 import com.xdp.utils.DateFormatter;
 import com.xdp.utils.StringFormat;
@@ -1165,4 +1162,40 @@ public class PurchaseRequisitionService  {
 
         return purchaseRequisitionRepository.saveAll(purchaseRequisitions);
     }
+
+    //New
+    public PurchaseRequisitionDto create(PurchaseRequisitionDto payload, String userId, Long companyId) throws Exception {
+
+        boolean exists = purchaseRequisitionRepository.existsByBiddingPackageIdAndCompanyId(payload.getBiddingPackageId(), companyId);
+        if (exists) {
+            throw new Exception("Purchase Requisition with Package Code"+ payload.getBiddingPackageCode()+" already exists");
+        }
+        var purchaseRequisition = new PurchaseRequisition();
+        purchaseRequisition = MapperUtils.map(payload, purchaseRequisition);
+        purchaseRequisition.setStatus(Constants.ENTITY_ACTIVE);
+        purchaseRequisition.setCreateBy(userId);
+        purchaseRequisition.setCompanyId(companyId);
+        purchaseRequisition.setUpdateBy(userId);
+        var entity = purchaseRequisitionRepository.save(purchaseRequisition);
+
+        return purchaseRequisition.toDto(entity);
+    }
+
+    public String update(PurchaseRequisitionDto payload, String userId, Long companyId) {
+        var purchaseRequisitionDto = purchaseRequisitionRepository.findById(payload.getId()).orElseThrow(
+                () -> new RuntimeException("ProcurementPlan Request not found with id: " + payload.getId())
+        );
+        MapperUtils.mapIgnoreNull(payload , purchaseRequisitionDto);
+        purchaseRequisitionDto.setUpdateBy(userId);
+
+        purchaseRequisitionRepository.save(purchaseRequisitionDto);
+
+        return "Success";
+    }
+
+//    public List<PurchaseRequisition> getAll(Long cid) {
+//        return purchaseRequisitionRepository.findAllByCompanyIdAndProcessState(cid , Constants.NEW);
+//    }
+
+
 }

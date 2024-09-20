@@ -33,12 +33,14 @@ public class CostEstimatingDetail extends ExPersistableEntity<Long> {
     @GeneratedValue(generator = "id")
     private Long id;
     private Long costEstimatingId;
+    private String prItemId;
     private Long itemId;
     private String specification;
     private Long unitId;
     private Double quantity;
     private BigDecimal minPrice;
     private BigDecimal estimatedPrice;
+    private Double tax;
 
     public static CostEstimatingDetail of(Long cid, String uid, Long id, CostEstimatingDetailDto dto) {
         return CostEstimatingDetail.builder()
@@ -50,12 +52,14 @@ public class CostEstimatingDetail extends ExPersistableEntity<Long> {
                 .modifiedDate(dto.getModifiedDate() == null ? new Date() : dto.getModifiedDate())
                 .status(dto.getStatus() == null ? 1 : dto.getStatus())
                 .costEstimatingId(dto.getCostEstimatingId() == null ? id : dto.getCostEstimatingId())
+                .prItemId(dto.getPrItemId())
                 .itemId(dto.getItemId())
                 .specification(dto.getSpecification())
                 .unitId(dto.getUnitId())
                 .quantity(dto.getQuantity())
                 .minPrice(dto.getMinPrice())
                 .estimatedPrice(dto.getEstimatedPrice())
+                .tax(dto.getTax())
                 .build();
     }
 
