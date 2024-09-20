@@ -33,6 +33,7 @@ public class CostEstimatingDetail extends ExPersistableEntity<Long> {
     @GeneratedValue(generator = "id")
     private Long id;
     private Long costEstimatingId;
+    private String prItemId;
     private Long itemId;
     private String specification;
     private Long unitId;
