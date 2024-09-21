@@ -149,6 +149,7 @@ public class PurchaseRequisitionService  {
                                                            List<String> requesterUnit, List<String> prType, List<String> estimator,
                                                            List<String> processState,
                                                            String estimateReceivingFrom, String estimateReceivingTo,
+                                                           String purchaseRequisitionUserCreateId,
                                                            Pageable pageable) throws ParseException {
         Date costEstReceivingTo = null;
         Date costEstReceivingFrom = null;
@@ -174,9 +175,10 @@ public class PurchaseRequisitionService  {
         if (estimateReceivingTo != null) {
             costEstReceivingTo = DateFormatter.formatDate(estimateReceivingTo);
         }
+        purchaseRequisitionUserCreateId = purchaseRequisitionUserCreateId == null ? "#" : purchaseRequisitionUserCreateId;
         Page<PurchaseRequisition> pagedPurchaseRequisition = purchaseRequisitionRepository.filterPREnquireRFQ
                 (companyId, query, priority, prType, estimator, requesterUnit, processState,
-                        costEstReceivingFrom, costEstReceivingTo, pageable);
+                        costEstReceivingFrom, costEstReceivingTo,purchaseRequisitionUserCreateId, pageable);
         List<PurchaseRequisitionDto> dtos = MapperUtils.map(pagedPurchaseRequisition.getContent(), PurchaseRequisitionDto.class);
         return new PageImpl<>(dtos, pageable, pagedPurchaseRequisition.getTotalElements());
     }
@@ -232,9 +234,8 @@ public class PurchaseRequisitionService  {
     }
 
     @Transactional
-    public void updateGeneralComment(Long companyId, String prNumber, String generalComment) {
-        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
-                (companyId, prNumber);
+    public void updateGeneralComment(Long companyId, String prNumber, String biddingPackageId, String generalComment) {
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndBiddingPackageId(companyId, biddingPackageId);
         if (purchaseRequisitionOptional.isEmpty()) {
             throw new BusinessException("pr_not_found");
         }
@@ -261,14 +262,14 @@ public class PurchaseRequisitionService  {
         String priority = determinePriority(prCommand.getPriority());
         String contractType = determineContractType(command.getPrCommand().getContractType());
 
-        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
-                (companyId, prCommand.getPrNumber());
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndBiddingPackageId
+                (companyId, prCommand.getBiddingPackageId());
         PurchaseRequisition purchaseRequisition;
 
         // check xem PR đã được dùng ở gói thầu nào chưa, nếu đã được dùng thì ko đc cập nhật
         if (purchaseRequisitionOptional.isPresent()) {
             if (purchaseRequisitionOptional.get().getState().equals(PurchaseRequisitionStateEnum.PURCHASED.getValue()) ||
-                    checkPRInBiddingPackage(companyId, purchaseRequisitionOptional.get().getPrNumber(), null)) {
+                    checkPRInBiddingPackage(companyId, purchaseRequisitionOptional.get().getBiddingPackageId(), null)) {
                 return new PurchaseRequisitionDto();
             }
         }
@@ -291,6 +292,7 @@ public class PurchaseRequisitionService  {
         // update email, uid for buyer
         HashMap<String, String> cmd = new HashMap<>() {{
             put("prNumber", purchaseRequisition.getPrNumber());
+            put("biddingPackageId", purchaseRequisition.getBiddingPackageId());
         }};
         applicationEventPublisher.publishEvent(new AsyncUpdateBuyerForPREvent(this, companyId, 2, "updateBuyerForPR", cmd));
 
@@ -301,6 +303,7 @@ public class PurchaseRequisitionService  {
                             DocumentCreateCommand.builder()
                                     .companyId(companyId)
                                     .refId(purchaseRequisition.getPrNumber())
+                                    .biddingPackageId(purchaseRequisition.getBiddingPackageId())
                                     .refType(PurchaseRequisition.class.getSimpleName())
                                     .contentType(Constants.DOCTYPE_LINK)
                                     .contentId(item.getUrl())
@@ -321,6 +324,7 @@ public class PurchaseRequisitionService  {
                     .prTaxPercent(purchaseRequisition.getTaxPercentage())
                     .divisionRefNo(purchaseRequisition.getDivisionRefNo())
                     .prNumber(purchaseRequisition.getPrNumber())
+                    .biddingPackageId(purchaseRequisition.getBiddingPackageId())
                     .build();
             applicationEventPublisher.publishEvent(new PrCreateEvent(companyId, prCreateDto));
         }
@@ -438,6 +442,11 @@ public class PurchaseRequisitionService  {
         pr.setExecutedDatePC(prCommand.getExecutedDatePC());
         pr.setCurrencyCode(prCommand.getCurrencyCode());
         pr.setDepartmentLeader(prCommand.getDepartmentLeader());
+        pr.setBiddingPackageId(prCommand.getBiddingPackageId());
+        pr.setBiddingPackageName(prCommand.getBiddingPackageName());
+        pr.setBiddingPackageCode(prCommand.getBiddingPackageCode());
+        pr.setPurchaseRequisitionCreateDate(prCommand.getPurchaseRequisitionCreateDate());
+        pr.setPurchaseRequisitionUserCreateId(prCommand.getPurchaseRequisitionCreateUserId());
         purchaseRequisitionRepository.save(pr);
     }
 
@@ -506,6 +515,11 @@ public class PurchaseRequisitionService  {
                 .currencyCode(prCommand.getCurrencyCode())
                 .executedDatePC(prCommand.getExecutedDatePC())
                 .departmentLeader(prCommand.getDepartmentLeader())
+                .purchaseRequisitionCreateDate(prCommand.getPurchaseRequisitionCreateDate())
+                .purchaseRequisitionUserCreateId(prCommand.getPurchaseRequisitionCreateUserId())
+                .biddingPackageId(prCommand.getBiddingPackageId())
+                .biddingPackageName(prCommand.getBiddingPackageName())
+                .biddingPackageCode(prCommand.getBiddingPackageCode())
                 .build();
         if (Constants.INDIRECT_ACTION.equals(source)) {
             pr.setProcessState(PurchaseRequisitionProcessEnum.NEW.getValue());
@@ -642,8 +656,8 @@ public class PurchaseRequisitionService  {
     }
 
     @Transactional
-    public void updateAfterReceivingQuotation(String prNumber) {
-        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByPrNumber(prNumber);
+    public void updateAfterReceivingQuotation(Long companyId, String biddingPackageId) {
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndBiddingPackageId(companyId, biddingPackageId);
         if (purchaseRequisitionOptional.isEmpty()) {
             throw new BusinessException("pr_not_found");
         }
