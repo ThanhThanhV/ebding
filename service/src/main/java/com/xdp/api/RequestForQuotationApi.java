@@ -50,10 +50,10 @@ public class RequestForQuotationApi {
 
     @PostMapping ("/vendor")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity findByVendor(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
+    public ResponseEntity filterByVendor(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String uid,
                                        @RequestBody RequestForQuotationSearchDto requestForQuotationSearchDto,
                                        Pageable pageable){
-        return ResponseUtils.handlerSuccess(requestForQuotationService.searchByVendor(companyId,uid, requestForQuotationSearchDto, pageable));
+        return ResponseUtils.handlerSuccess(requestForQuotationService.filterByVendor(companyId,uid, requestForQuotationSearchDto, pageable));
     }
 
     @PutMapping("/{rfqNumber}")

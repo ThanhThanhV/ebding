@@ -88,7 +88,7 @@ public class RequestForQuotationService  {
 //        return new PageImpl(rfqDtos, pageable, rfqPage.getTotalElements());
 //    }
 
-    public Page<RequestForQuotation> searchByVendor(Long companyId, String uid, RequestForQuotationSearchDto payload, Pageable pageable) {
+    public Page<RequestForQuotation> filterByVendor(Long companyId, String uid, RequestForQuotationSearchDto payload, Pageable pageable) {
 
         var state = !payload.getState().isEmpty() ? payload.getState() : null;
         var vendor = payload.getVendor() == null ? "#" : payload.getVendor();
