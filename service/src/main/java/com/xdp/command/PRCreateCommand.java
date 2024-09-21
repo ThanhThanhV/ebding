@@ -67,7 +67,8 @@ public class PRCreateCommand implements Serializable {
     private String departmentLeader;
     //update
     private String biddingPackageId;
+    private String biddingPackageCode;
     private String biddingPackageName;
-    private String PurchaseRequisitionCreateUser;
-    private Date PurchaseRequisitionCreateDate;
+    private String purchaseRequisitionCreateUserId;
+    private Date purchaseRequisitionCreateDate;
 }

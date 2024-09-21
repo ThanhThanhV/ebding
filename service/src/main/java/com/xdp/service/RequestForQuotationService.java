@@ -10,6 +10,7 @@ import com.xdp.event.VendorRfqUpdateEvent;
 import com.xdp.lib.exceptions.BusinessException;
 import com.xdp.model.*;
 import com.xdp.utils.constant.Constants;
+import com.xdp.event.RfqCreateEvent;
 
 import com.xdp.lib.utils.MapperUtils;
 import com.xdp.repository.HistoryRepository;
@@ -75,7 +76,7 @@ public class RequestForQuotationService  {
         return rfqDto;
     }
 
-    //@Transactional(readOnly = true)
+//    @Transactional(readOnly = true)
 //    public Page<RequestForQuotationDto> filterByVendor(Long companyId, String uid, String vendor,
 //                                                       List<String> state, String query, Pageable pageable) {
 //        //        TODO temp not check company id
@@ -97,6 +98,7 @@ public class RequestForQuotationService  {
                 state,
                 filter,
                 vendor ,
+                Constants.ONLINE,
                 pageable
         );
     }
@@ -167,70 +169,87 @@ public class RequestForQuotationService  {
         return MapperUtils.map(save, RequestForQuotationDto.class);
     }
 
-//    @Transactional
-//    public RequestForQuotationDto create(Long companyId, String actor, RequestOfQuotationCreateCommand createCommand) {
-//        RfqCreateCommand command = createCommand.getRfqCreateCommand();
-//        List<RfqItemCreateCommand> itemCreateCommands = createCommand.getItemCreateCommands();
-//        if (itemCreateCommands.isEmpty()) {
-//            throw new BusinessException("rfq_item_empty");
-//        }
-//        RfqItemCreateCommand firstItemCreateCommand = itemCreateCommands.get(0);
-//        String prNumber = firstItemCreateCommand.getPrNumber();
-//        Boolean isExist = requestForQuotationRepository.existsByCompanyIdAndRfqNumber(companyId, command.getRfqNumber());
-//        if (isExist) {
-//            throw new BusinessException("rfq_is_exists");
-//        }
-//
-//        RequestForQuotation rfq = RequestForQuotation.builder()
-//                .companyId(companyId)
-//                .prNumber(prNumber)
-//                .rfqNumber(command.getRfqNumber())
-//                .vendor(command.getVendor())
-//                .vendorFullName(command.getVendorFullName())
-//                .vendorShortName(command.getVendorShortName())
-//                .email(command.getEmail())
-//                .phoneNumber(command.getPhoneNumber())
-//                .city(command.getCity())
-//                .street(command.getStreet())
-//                .taxIdentificationNumber(command.getTaxIdentificationNumber())
-//                .internationalCallingCode(command.getInternationalCallingCode())
-//                .quotationDeadline(command.getQuotationDeadline())
-//                .state(RequestForQuotationEnum.NEW.getValue())
-//                .rfqTitle(command.getRfqTitle())
-//                .divisionRefNo(command.getDivisionRefNo())
-//                .estimator(command.getEstimator())
-//                .createBy(actor)
-//                .name2(command.getName2())
-//                .name3(command.getName3())
-//                .name4(command.getName4())
-//                .build();
-//        RequestForQuotation savedRfq = requestForQuotationRepository.save(rfq);
-//
-//        //        if pr is not exist then temp create pr with pr number
-//        PRCreateCommand prCommand = PRCreateCommand.builder()
-//                .prNumber(prNumber)
-//                .build();
-//        List<PRItemCreateCommand> prItemCreateCommand = new ArrayList<>();
-//        List<PRAttachmentCommand> prAttachmentCommands = new ArrayList<>();
-//        PurchaseRequisitionCreateCommand prCreateCommand = PurchaseRequisitionCreateCommand
-//                .builder()
-//                .prCommand(prCommand)
-//                .prItemCommand(prItemCreateCommand)
-//                .prAttachmentCommand(prAttachmentCommands)
-//                .build();
-//        purchaseRequisitionService.createOrUpdate(companyId, actor, prCreateCommand, Constants.INDIRECT_ACTION);
-//
-////        publish event to save data of item in rfq
-//        RequestForQuotationCreateDto createDto = RequestForQuotationCreateDto
-//                .builder()
-//                .actor(actor)
-//                .rfqNumber(rfq.getRfqNumber())
-//                .items(createCommand.getItemCreateCommands())
-//                .build();
-//        applicationEventPublisher.publishEvent(new RfqCreateEvent(companyId, createDto));
-//
-//        return MapperUtils.map(savedRfq, RequestForQuotationDto.class);
-//    }
+    @Transactional
+    public RequestForQuotationDto create(Long companyId, String actor, RequestOfQuotationCreateCommand createCommand) {
+        RfqCreateCommand command = createCommand.getRfqCreateCommand();
+        List<RfqItemCreateCommand> itemCreateCommands = createCommand.getItemCreateCommands();
+        if (itemCreateCommands.isEmpty()) {
+            throw new BusinessException("rfq_item_empty");
+        }
+        RfqItemCreateCommand firstItemCreateCommand = itemCreateCommands.get(0);
+        String prNumber = firstItemCreateCommand.getPrNumber();
+        String biddingPackageId = firstItemCreateCommand.getBiddingPackageId();
+        String biddingPackageCode = firstItemCreateCommand.getBiddingPackageCode();
+        Boolean isExist = requestForQuotationRepository.existsByCompanyIdAndRfqNumber(companyId, command.getRfqNumber());
+        if (isExist) {
+            throw new BusinessException("rfq_is_exists");
+        }
+
+        RequestForQuotation rfq = RequestForQuotation.builder()
+                .companyId(companyId)
+                .prNumber(prNumber)
+                .rfqNumber(command.getRfqNumber())
+                .vendor(command.getVendor())
+                .vendorFullName(command.getVendorFullName())
+                .vendorShortName(command.getVendorShortName())
+                .email(command.getEmail())
+                .phoneNumber(command.getPhoneNumber())
+                .city(command.getCity())
+                .street(command.getStreet())
+                .taxIdentificationNumber(command.getTaxIdentificationNumber())
+                .internationalCallingCode(command.getInternationalCallingCode())
+                .quotationDeadline(command.getQuotationDeadline())
+                .state(RequestForQuotationEnum.NEW.getValue())
+                .rfqTitle(command.getRfqTitle())
+                .divisionRefNo(command.getDivisionRefNo())
+                .estimator(command.getEstimator())
+                .createBy(actor)
+                .name2(command.getName2())
+                .name3(command.getName3())
+                .name4(command.getName4())
+                .biddingPackageCode(command.getBiddingPackageCode())
+                .biddingPackageName(command.getBiddingPackageName())
+                .biddingPackageId(command.getBiddingPackageId())
+                .purchaseRequisitionId(command.getPurchaseRequisitionId())
+                .description(command.getDescription())
+                .generalRequirement(command.getGeneralRequirement())
+                .purchaseRequisitionId(command.getPurchaseRequisitionId())
+                .biddingPackageId(command.getBiddingPackageId())
+                .biddingPackageName(command.getBiddingPackageName())
+                .biddingPackageCode(command.getBiddingPackageCode())
+                .description(command.getDescription())
+                .generalRequirement(command.getGeneralRequirement())
+                .rfqType(command.getRfqType())
+                .build();
+        RequestForQuotation savedRfq = requestForQuotationRepository.save(rfq);
+
+        //        if pr is not exist then temp create pr with pr number
+        PRCreateCommand prCommand = PRCreateCommand.builder()
+                .prNumber(prNumber)
+                .biddingPackageId(biddingPackageId)
+                .biddingPackageCode(biddingPackageCode)
+                .build();
+        List<PRItemCreateCommand> prItemCreateCommand = new ArrayList<>();
+        List<PRAttachmentCommand> prAttachmentCommands = new ArrayList<>();
+        PurchaseRequisitionCreateCommand prCreateCommand = PurchaseRequisitionCreateCommand
+                .builder()
+                .prCommand(prCommand)
+                .prItemCommand(prItemCreateCommand)
+                .prAttachmentCommand(prAttachmentCommands)
+                .build();
+        purchaseRequisitionService.createOrUpdate(companyId, actor, prCreateCommand, Constants.INDIRECT_ACTION);
+
+//        publish event to save data of item in rfq
+        RequestForQuotationCreateDto createDto = RequestForQuotationCreateDto
+                .builder()
+                .actor(actor)
+                .rfqNumber(rfq.getRfqNumber())
+                .items(createCommand.getItemCreateCommands())
+                .build();
+        applicationEventPublisher.publishEvent(new RfqCreateEvent(companyId, createDto));
+
+        return MapperUtils.map(savedRfq, RequestForQuotationDto.class);
+    }
 
     @Transactional
     public RequestForQuotationDto updateQuotationByVendor(Long companyId, String actor, String rfqNumber, VendorRfqUpdateCommand updateCommand) {
@@ -420,7 +439,7 @@ public class RequestForQuotationService  {
         return requestForQuotationRepository.save(requestForQuotation);
     }
 
-    public Page<RequestForQuotationDto> filterByPurchaseRequisitionId(Long companyId, String userId, String query, String prId,
+    public Page<RequestForQuotationDto> filterByBiddingPackageId(Long companyId, String userId, String query, String prId,
                                                    List<String> state, Pageable pageable) {
         if (state == null || state.isEmpty()) {
             state = null;

@@ -1,5 +1,6 @@
 package com.xdp.api;
 
+import com.xdp.command.RequestOfQuotationCreateCommand;
 import com.xdp.command.RfqIntegrateCommand;
 import com.xdp.command.RfqUpdateCommand;
 import com.xdp.command.VendorRfqUpdateCommand;
@@ -62,23 +63,23 @@ public class RequestForQuotationApi {
         return ResponseUtils.handlerSuccess(requestForQuotationService.update(companyId, actor, rfqNumber, updateCommand));
     }
 
-//    @PostMapping()
-//    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
-//    public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
-//                                 @RequestBody @Valid RequestOfQuotationCreateCommand createCommand){
-//        return ResponseUtils.handlerSuccess(requestForQuotationService.create(companyId, actor, createCommand));
-//    }
-
     @PostMapping()
     @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
-    public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                 @RequestBody @Valid RequestForQuotationDto payload) {
-        try {
-            return ResponseUtils.handlerSuccess(requestForQuotationService.create(payload, userId, companyId));
-        } catch (Exception exception) {
-            return ResponseUtils.handlerException(exception);
-        }
+    public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
+                                 @RequestBody @Valid RequestOfQuotationCreateCommand createCommand){
+        return ResponseUtils.handlerSuccess(requestForQuotationService.create(companyId, actor, createCommand));
     }
+
+//    @PostMapping()
+//    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+//    public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+//                                 @RequestBody @Valid RequestForQuotationDto payload) {
+//        try {
+//            return ResponseUtils.handlerSuccess(requestForQuotationService.create(payload, userId, companyId));
+//        } catch (Exception exception) {
+//            return ResponseUtils.handlerException(exception);
+//        }
+//    }
 
     @PutMapping("send/{rfqNumber}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
@@ -109,13 +110,13 @@ public class RequestForQuotationApi {
         return ResponseUtils.handlerSuccess(requestForQuotationService.updateEvaluationResult(companyId, actor, rfqNumber, eval));
     }
 
-    @GetMapping("/purchase-requisition/{purchaseRequisitionId}")
+    @GetMapping("/purchase-requisition/{biddingPackageId}")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
     public ResponseEntity filterBypurchaseRequisitionId(@RequestHeader("cid") Long companyId,
                                                         @RequestHeader("uid") String uid,
-                                                        @PathVariable("purchaseRequisitionId") String purchaseRequisitionId,
+                                                        @PathVariable("biddingPackageId") String biddingPackageId,
                                                         @RequestParam(required = false) List<String> state,
                                                         @RequestParam(required = false) String query, Pageable pageable){
-        return ResponseUtils.handlerSuccess(requestForQuotationService.filterByPurchaseRequisitionId(companyId, uid, query, purchaseRequisitionId, state, pageable));
+        return ResponseUtils.handlerSuccess(requestForQuotationService.filterByBiddingPackageId(companyId, uid, query, biddingPackageId, state, pageable));
     }
 }

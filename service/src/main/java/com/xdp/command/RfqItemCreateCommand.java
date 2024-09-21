@@ -43,4 +43,6 @@ public class RfqItemCreateCommand implements Serializable {
     private String totalAmountInWord;
     private String serialNumber;
     private String oem;
+    private String biddingPackageId;
+    private String biddingPackageCode;
 }

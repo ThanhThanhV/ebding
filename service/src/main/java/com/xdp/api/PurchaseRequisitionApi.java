@@ -1,11 +1,13 @@
 package com.xdp.api;
 
 import com.xdp.command.CostEstimateSigningCommand;
+import com.xdp.command.PurchaseRequisitionCreateCommand;
 import com.xdp.dto.PurchaseRequisitionDto;
 import com.xdp.lib.annotation.ActionMapping;
 import com.xdp.lib.utils.ResponseUtils;
 import com.xdp.service.PurchaseRequisitionItemService;
 import com.xdp.service.PurchaseRequisitionService;
+import com.xdp.utils.constant.Constants;
 import com.xdp.utils.constant.EBidPermission;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
@@ -49,10 +51,11 @@ public class PurchaseRequisitionApi {
                                       @RequestParam(required = false) List<String> estimator, @RequestParam(required = false) List<String> processState,
                                       @RequestParam(required = false) String estimateReceivingFrom,
                                       @RequestParam(required = false) String estimateReceivingTo,
+                                      @RequestParam(required = false) String purchaseRequisitionUserCreateId,
                                       Pageable pageable) {
         try {
             return ResponseUtils.handlerSuccess(purchaseRequisitionService.filterPREnquireRFQ
-                    (companyId, uid, query, priority, requesterUnit, prType, estimator, processState, estimateReceivingFrom, estimateReceivingTo, pageable));
+                    (companyId, uid, query, priority, requesterUnit, prType, estimator, processState, estimateReceivingFrom, estimateReceivingTo,purchaseRequisitionUserCreateId, pageable));
         } catch (ParseException ex) {
             return ResponseUtils.handlerException(ex);
         }
@@ -74,38 +77,38 @@ public class PurchaseRequisitionApi {
         return ResponseUtils.handlerSuccess(purchaseRequisitionService.findOne(companyId, userId, purchaseRequisitionId));
     }
 
-    @PostMapping()
-    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
-    public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-                                 @RequestBody @Valid PurchaseRequisitionDto payload) {
-        try {
-            return ResponseUtils.handlerSuccess(purchaseRequisitionService.create(payload, userId, companyId));
-        } catch (Exception exception) {
-            return ResponseUtils.handlerException(exception);
-        }
-    }
-
-    @PutMapping("")
-    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
-    public ResponseEntity update(
-            @RequestBody PurchaseRequisitionDto payload,
-            @RequestHeader("uid") String userId,
-            @RequestHeader("cid") Long companyId) {
-
-        return ResponseUtils.handlerSuccess( purchaseRequisitionService.update(payload, userId, companyId));
-    }
-
 //    @PostMapping()
 //    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
 //    public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
-//                                 @RequestBody @Valid PurchaseRequisitionCreateCommand createCommand) {
+//                                 @RequestBody @Valid PurchaseRequisitionDto payload) {
 //        try {
-//            return ResponseUtils.handlerSuccess(purchaseRequisitionService.createOrUpdate(companyId, userId, createCommand,
-//                    Constants.DIRECT_ACTION));
+//            return ResponseUtils.handlerSuccess(purchaseRequisitionService.create(payload, userId, companyId));
 //        } catch (Exception exception) {
 //            return ResponseUtils.handlerException(exception);
 //        }
 //    }
+
+//    @PutMapping("")
+//    @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
+//    public ResponseEntity update(
+//            @RequestBody PurchaseRequisitionDto payload,
+//            @RequestHeader("uid") String userId,
+//            @RequestHeader("cid") Long companyId) {
+//
+//        return ResponseUtils.handlerSuccess( purchaseRequisitionService.update(payload, userId, companyId));
+//    }
+
+    @PostMapping()
+    @ActionMapping(action = {EBidPermission.CREATE, EBidPermission.ADMIN})
+    public ResponseEntity create(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String userId,
+                                 @RequestBody @Valid PurchaseRequisitionCreateCommand createCommand) {
+        try {
+            return ResponseUtils.handlerSuccess(purchaseRequisitionService.createOrUpdate(companyId, userId, createCommand,
+                    Constants.DIRECT_ACTION));
+        } catch (Exception exception) {
+            return ResponseUtils.handlerException(exception);
+        }
+    }
 
     @GetMapping("/available-items")
     @ActionMapping(action = {EBidPermission.VIEW, EBidPermission.ADMIN})
