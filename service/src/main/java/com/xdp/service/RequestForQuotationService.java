@@ -198,7 +198,7 @@ public class RequestForQuotationService  {
                 .filter(o -> RequestForQuotationEnum.RECEIVED_QUOTE.getValue().equals(o.getState()))
                 .collect(Collectors.toList());
         if(requestForQuotations.size() == sentQuotationRfq.size()){
-            purchaseRequisitionService.updateAfterReceivingQuotation(companyId, rfq.getPrNumber());
+            purchaseRequisitionService.updateAfterReceivingQuotation(companyId, rfq.getBiddingPackageId());
         }
         return MapperUtils.map(save, RequestForQuotationDto.class);
     }
