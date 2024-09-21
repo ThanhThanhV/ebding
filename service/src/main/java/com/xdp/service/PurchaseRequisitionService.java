@@ -234,9 +234,8 @@ public class PurchaseRequisitionService  {
     }
 
     @Transactional
-    public void updateGeneralComment(Long companyId, String prNumber, String generalComment) {
-        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndPrNumber
-                (companyId, prNumber);
+    public void updateGeneralComment(Long companyId, String prNumber, String biddingPackageId, String generalComment) {
+        Optional<PurchaseRequisition> purchaseRequisitionOptional = purchaseRequisitionRepository.findByCompanyIdAndBiddingPackageId(companyId, biddingPackageId);
         if (purchaseRequisitionOptional.isEmpty()) {
             throw new BusinessException("pr_not_found");
         }

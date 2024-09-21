@@ -59,7 +59,8 @@ public class RequestForQuotationApi {
     @PutMapping("/{rfqNumber}")
     @ActionMapping(action = {EBidPermission.UPDATE, EBidPermission.ADMIN})
     public ResponseEntity update(@RequestHeader("cid") Long companyId, @RequestHeader("uid") String actor,
-                                 @PathVariable("rfqNumber") String rfqNumber, @RequestBody @Valid RfqUpdateCommand updateCommand) {
+                                 @PathVariable("rfqNumber") String rfqNumber,
+                                 @RequestBody @Valid RfqUpdateCommand updateCommand) {
         return ResponseUtils.handlerSuccess(requestForQuotationService.update(companyId, actor, rfqNumber, updateCommand));
     }
 

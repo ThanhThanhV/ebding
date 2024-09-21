@@ -29,7 +29,6 @@ public class RequestForQuotationItemDto {
     private String unit;
     private Integer perUnit;
     private String currencyCode;
-    private BigDecimal netTotalAmount;
     private String oem;
     private Integer status;
     private String createBy;
@@ -45,6 +44,7 @@ public class RequestForQuotationItemDto {
     private String serialNumber;
     private Integer quantity;
     private BigDecimal netPrice;
+    private BigDecimal netTotalAmount;
     private BigDecimal taxAmount;
     private String taxPercent;
     private BigDecimal totalAmount;

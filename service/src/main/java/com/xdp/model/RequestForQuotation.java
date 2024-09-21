@@ -1,5 +1,6 @@
 package com.xdp.model;
 
+import com.xdp.dto.RequestForQuotationDto;
 import com.xdp.event.AuditTrailListener;
 import com.xdp.lib.models.PersistableEntity;
 import lombok.AllArgsConstructor;
@@ -14,6 +15,8 @@ import org.hibernate.annotations.Where;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.util.Date;
+import java.util.List;
+
 @EntityListeners(AuditTrailListener.class)
 @Entity
 @Data
@@ -76,4 +79,12 @@ public class RequestForQuotation extends ExPersistableEntity<String> {
     private String biddingPackageCode;
     private String description;
     private String generalRequirement;
+
+    public RequestForQuotationDto toDto(RequestForQuotation rfq, List<RequestForQuotationItem> requestForQuotationItemList){
+        return RequestForQuotationDto.builder()
+                .requestForQuotationItemList(requestForQuotationItemList)
+                .build();
+
+
+    }
 }

@@ -137,9 +137,43 @@ public class RequestForQuotationService  {
                 .build();
         historyRepository.save(history);
 
+        var listItemOld = requestForQuotationItemRepository.findByCompanyIdAndRfqNumber(companyId, rfqNumber);
+        var listRequestForQuotationItemList = command.getListRequestForQuotationItemList();
+
+        List<RequestForQuotationItem> listItemNew = new ArrayList<>();
+
+        listItemOld.forEach(item -> {
+            var found = listItemOld.stream().anyMatch(i -> i.getId().equals(item.getId()));
+            if(!found) {
+                item.setStatus(com.xdp.lib.utils.Constants.ENTITY_INACTIVE);
+                requestForQuotationItemRepository.save(item);
+            }
+        });
+
+        listRequestForQuotationItemList.forEach(item -> {
+            if(item.getId() == null) {
+                item.setRfqNumber(rfqNumber);
+                item.setCreateBy(actor);
+                item.setUpdateBy(actor);
+                item.setCompanyId(companyId);
+                item.setStatus(com.xdp.lib.utils.Constants.ENTITY_ACTIVE);
+                listItemNew.add(item);
+            } else {
+                var prItem = requestForQuotationItemRepository.findById(item.getId()).orElseThrow(
+                        () -> new RuntimeException("Procurement Request Item not found with id: " + item.getId())
+                );
+                MapperUtils.mapIgnoreNull(item, prItem);
+                prItem.setUpdateBy(actor);
+                requestForQuotationItemRepository.save(prItem);
+            }
+        });
+
+        var listNew = requestForQuotationItemRepository.saveAll(listItemNew);
+
+
 //        update general comment
-        purchaseRequisitionService.updateGeneralComment(companyId, rfq.getPrNumber(), command.getGeneralComment());
-        return MapperUtils.map(save, RequestForQuotationDto.class);
+        purchaseRequisitionService.updateGeneralComment(companyId, rfq.getPrNumber(),rfq.getBiddingPackageId(), command.getGeneralComment());
+        return save.toDto(save,listNew);
     }
 
     @Transactional
@@ -199,7 +233,7 @@ public class RequestForQuotationService  {
                 .taxIdentificationNumber(command.getTaxIdentificationNumber())
                 .internationalCallingCode(command.getInternationalCallingCode())
                 .quotationDeadline(command.getQuotationDeadline())
-                .state(RequestForQuotationEnum.NEW.getValue())
+                .state(RequestForQuotationEnum.SENT_RFQ.getValue())
                 .rfqTitle(command.getRfqTitle())
                 .divisionRefNo(command.getDivisionRefNo())
                 .estimator(command.getEstimator())
